@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-22T10:04:56.641Z",
+  "generatedAt": "2026-12-22T11:02:39.987Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 40,
-    "allowed": 0,
+    "total": 41,
+    "allowed": 1,
     "blocked": 40,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 12,
       "kein konkretes Angebot erkennbar": 6,
@@ -47,6 +47,13 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 1
         }
+      },
+      "Firecrawl Food #2": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "Firecrawl Gastro #2 Search": {
         "total": 4,
@@ -153,7 +160,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "food3-x8xok7",
+      "title": "food.mit.tim: (unbezahlte Werbung) 1+1 Döner für 6,50€ bei ...",
+      "brand": "food.mit.tim",
+      "source": "Firecrawl Food #2",
+      "url": "https://www.instagram.com/reel/DhKtbsEBn9b/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-20T10:40:06.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -910,8 +936,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-22",
-    "input": 176,
-    "selected": 40,
+    "input": 177,
+    "selected": 41,
     "skipped": 136,
     "counts": {
       "directoryOnly": 132,
@@ -936,23 +962,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51029114086",
-    "headSha": "d91d5cfc32d2fc2dd4ec1053a95e9da4b918b845",
-    "checkoutSha": "d91d5cfc32d2fc2dd4ec1053a95e9da4b918b845",
+    "runId": "51039671049",
+    "headSha": "0ef3fcf2f94cd200ab82f31dc15cfa8432fba1ef",
+    "checkoutSha": "f9f01ca31553217a032283abfea5da08fc5e619e",
     "triggeringRun": {
-      "runId": "51029025758",
-      "headSha": "396a6c552dcc6fc326b5c9b0d84927ce7a5b3b76",
-      "event": "schedule",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-22T10:02:30.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51029025758"
+      "runId": "51039210302",
+      "headSha": "8b3a51e0dd662d02754c993b85e988888083152d",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Key 2 - Food",
+      "startedAt": "2026-12-22T10:54:06.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51039210302"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51029114086"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51039671049"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-22T10:04:56.668Z",
+    "checkedAt": "2026-12-22T11:02:48.307Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -975,7 +1001,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-22T10:04:56.669Z",
+    "checkedAt": "2026-12-22T11:02:48.308Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

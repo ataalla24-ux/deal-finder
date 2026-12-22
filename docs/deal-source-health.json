@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T10:03:53.829Z",
+  "generatedAt": "2026-12-22T11:01:21.881Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T09:41:38.216Z",
+      "feedbackUpdatedAt": "2026-12-22T10:41:27.297Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 372,
-    "uniqueCandidates": 356,
-    "distinctCandidates": 364,
+    "totalCandidates": 374,
+    "uniqueCandidates": 358,
+    "distinctCandidates": 366,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "healthScore": 75,
+        "totalDeals": 2
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -636,6 +642,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 71,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 57,
@@ -652,12 +664,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
         "totalDeals": 92
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 51,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -705,6 +711,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 74,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -721,15 +733,15 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 5
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 61,
-        "totalDeals": 7
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 61,
+        "totalDeals": 2
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -753,12 +765,6 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 47,
         "totalDeals": 6
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 46,
-        "totalDeals": 10
       }
     ],
     "topSourcesToFix": [
@@ -778,16 +784,6 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 0,
-        "issues": [
-          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -822,6 +818,22 @@
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 25,
+        "issues": [
+          "letzter Lauf enthält nur übernommene Kandidaten",
+          "letzter Pipeline-Lauf ist fehlgeschlagen",
+          "wenige Deals sind frischer als 1 Tag",
+          "wenige klare Gratis-/Promo-Signale",
+          "Wien-Signal ist zu schwach",
+          "hohe Überschneidung mit anderen Quellen"
+        ],
+        "sampleTitles": [
+          "Team Waffel oder Team Churros? 🧇 -15% bei für FH Technikum Wien Studierende bis Ende Dezember. Studierendenau"
+        ]
       }
     ],
     "pipelineRuns": {
@@ -843,6 +855,91 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 1,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Döner: (unbezahlte Werbung) 1+1 Döner für 6,50 € bei ...",
+        "Brünner Str. 19: Eine 1+1-Premium-Döner-Aktion, bei der ihr den zweiten ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T10:55:03.941Z",
+        "finishedAt": "2026-12-22T10:56:21.619Z",
+        "observedAt": "2026-12-22T10:56:21.619Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 5,
+          "normalizedCandidates": 10,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 0,
+          "retained": 0
+        },
+        "durationMs": 77678,
+        "rejectedByReason": {},
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-22T10:56:21.619Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 70,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 75,
+      "missionFitScore": 71,
+      "coverageScore": 14,
+      "precisionScore": 74,
+      "sourceWeightScore": 61
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1189,22 +1286,22 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-21T23:11:54.774Z",
-        "finishedAt": "2026-12-21T23:52:07.444Z",
-        "observedAt": "2026-12-21T23:52:07.444Z",
+        "startedAt": "2026-12-22T09:56:23.747Z",
+        "finishedAt": "2026-12-22T10:35:13.837Z",
+        "observedAt": "2026-12-22T10:35:13.837Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 150,
-          "freshlyVerified": 22,
-          "retained": 61,
+          "freshPostsFetched": 2681,
+          "freshlyVerified": 30,
+          "retained": 37,
           "newCollectorIds": 14
         },
         "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 13,
+        "newDistinct": 14,
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
@@ -3088,80 +3185,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-21T10:24:50.510Z",
-        "finishedAt": "2026-12-21T10:25:28.974Z",
-        "observedAt": "2026-12-21T10:25:28.974Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 6,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 1,
-          "retained": 0
-        },
-        "durationMs": 38464,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-21T10:25:28.974Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
