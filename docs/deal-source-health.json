@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:16:01.897Z",
+  "generatedAt": "2026-12-22T13:24:10.447Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 374,
-    "uniqueCandidates": 358,
-    "distinctCandidates": 366,
-    "duplicateClusters": 8,
+    "totalCandidates": 331,
+    "uniqueCandidates": 317,
+    "distinctCandidates": 324,
+    "duplicateClusters": 7,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 75,
-        "totalDeals": 2
+        "healthScore": 64,
+        "totalDeals": 1
       },
       {
         "sourceKey": "wien-combined",
@@ -622,16 +622,16 @@
         "totalDeals": 7
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 59,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 58,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 56,
+        "totalDeals": 5
       }
     ],
     "topMissionSources": [
@@ -644,8 +644,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 71,
-        "totalDeals": 2
+        "missionFitScore": 63,
+        "totalDeals": 1
       },
       {
         "sourceKey": "joe",
@@ -660,10 +660,10 @@
         "totalDeals": 5
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 51,
-        "totalDeals": 92
+        "sourceKey": "instagram-verified",
+        "sourceLabel": "Instagram",
+        "missionFitScore": 50,
+        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -671,36 +671,36 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 72,
-        "totalDeals": 92,
+        "totalDeals": 51,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 46,
+        "coverageScore": 65,
         "totalDeals": 33,
         "fresh1dCount": 33
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 29,
+        "coverageScore": 49,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 28,
+        "coverageScore": 47,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 28,
-        "totalDeals": 25,
-        "fresh1dCount": 9
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 46,
+        "totalDeals": 32,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -711,42 +711,36 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 74,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 63,
-        "totalDeals": 92
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 5
-      }
-    ],
-    "topWeightedSources": [
+      },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 61,
-        "totalDeals": 2
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 61,
+        "totalDeals": 7
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 92
+        "precisionScore": 61,
+        "totalDeals": 51
+      }
+    ],
+    "topWeightedSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 56,
+        "totalDeals": 51
       },
       {
         "sourceKey": "tiktok",
@@ -755,16 +749,22 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 52,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 48,
+        "sourceWeightScore": 49,
         "totalDeals": 7
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 47,
-        "totalDeals": 6
+        "totalDeals": 10
       }
     ],
     "topSourcesToFix": [
@@ -857,19 +857,18 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
+      "totalDeals": 1,
+      "uniqueDeals": 1,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 1,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Döner: (unbezahlte Werbung) 1+1 Döner für 6,50 € bei ...",
-        "Brünner Str. 19: Eine 1+1-Premium-Döner-Aktion, bei der ihr den zweiten ..."
+        "Döner: (unbezahlte Werbung) 1+1 Döner für 6,50 € bei ..."
       ],
       "lastRun": {
         "status": "completed",
@@ -910,7 +909,7 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 0.5,
+      "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
@@ -918,24 +917,24 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "bogo",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 75,
-      "missionFitScore": 71,
-      "coverageScore": 14,
-      "precisionScore": 74,
-      "sourceWeightScore": 61
+      "healthScore": 64,
+      "missionFitScore": 63,
+      "coverageScore": 11,
+      "precisionScore": 60,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "wien-combined",
@@ -1040,116 +1039,9 @@
       ],
       "healthScore": 61,
       "missionFitScore": 49,
-      "coverageScore": 14,
+      "coverageScore": 18,
       "precisionScore": 61,
-      "sourceWeightScore": 48
-    },
-    {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 6,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wedl Genusskarte 100 - Wien",
-        "Mode -50% bei Scotch & Soda, 1140 Wien",
-        "BILLA"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-21T06:09:43.385Z",
-        "finishedAt": "2026-12-21T06:17:15.023Z",
-        "observedAt": "2026-12-21T06:17:15.023Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 14,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 4,
-          "previousDeals": 37,
-          "acceptedDeals": 4,
-          "rejectedDeals": 10,
-          "retained": 33
-        },
-        "durationMs": 451638,
-        "rejectedByReason": {
-          "excluded-downstream-source:NeoTaste": 1,
-          "non-guaranteed-prize": 1,
-          "wrong-host": 8
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-21T06:17:15.023Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 14,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.5,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 1,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 62.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 59,
-      "missionFitScore": 51,
-      "coverageScore": 13,
-      "precisionScore": 57,
-      "sourceWeightScore": 47
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "gastro2",
@@ -1256,53 +1148,156 @@
       ],
       "healthScore": 58,
       "missionFitScore": 49,
-      "coverageScore": 15,
+      "coverageScore": 21,
       "precisionScore": 54,
-      "sourceWeightScore": 46
+      "sourceWeightScore": 47
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 5,
+      "uniqueDeals": 4,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 5,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Wedl Genusskarte 100 - Wien",
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "BILLA"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-21T06:09:43.385Z",
+        "finishedAt": "2026-12-21T06:17:15.023Z",
+        "observedAt": "2026-12-21T06:17:15.023Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 4,
+          "previousDeals": 37,
+          "acceptedDeals": 4,
+          "rejectedDeals": 10,
+          "retained": 33
+        },
+        "durationMs": 451638,
+        "rejectedByReason": {
+          "excluded-downstream-source:NeoTaste": 1,
+          "non-guaranteed-prize": 1,
+          "wrong-host": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-21T06:17:15.023Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 14,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.4,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 1,
+      "promoRate": 0.2,
+      "missingUrlRate": 0,
+      "averageQualityScore": 62,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 56,
+      "missionFitScore": 47,
+      "coverageScore": 14,
+      "precisionScore": 52,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 85,
-      "duplicateDeals": 7,
+      "totalDeals": 51,
+      "uniqueDeals": 46,
+      "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
-      "fresh7dCount": 68,
-      "viennaCount": 77,
-      "foodDrinkCount": 62,
-      "promoCount": 50,
+      "fresh7dCount": 50,
+      "viennaCount": 42,
+      "foodDrinkCount": 33,
+      "promoCount": 26,
       "missingUrlCount": 0,
       "sampleTitles": [
         "🧅 Zwiebeln im Angebot bei MEGA SUPERMARKT 5 kg nur 2,27 € Gültig von Montag, 21.12. bis Donnerstag, 24.12.2026 in allen Filialen",
-        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
-        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu"
+        "❄️ FREE THINGS TO DO IN VIENNA",
+        "Kinder bis 5 Jahren gratis"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-22T13:09:55.562Z",
-        "finishedAt": "2026-12-22T13:10:52.064Z",
-        "observedAt": "2026-12-22T13:10:52.064Z",
+        "startedAt": "2026-12-22T13:18:36.032Z",
+        "finishedAt": "2026-12-22T13:19:27.218Z",
+        "observedAt": "2026-12-22T13:19:27.218Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
           "freshPostsFetched": 0,
-          "freshlyVerified": 32,
-          "retained": 35,
-          "newCollectorIds": 16
+          "freshlyVerified": 1,
+          "retained": 50,
+          "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 16,
-        "currentVienna": null,
+        "newDistinct": 0,
+        "currentVienna": 0,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 93,
@@ -1312,58 +1307,58 @@
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.7,
+      "fresh7dRate": 1,
       "viennaRate": 0.8,
-      "foodDrinkRate": 0.7,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 42
+          "count": 23
         },
         {
           "value": "shopping",
-          "count": 18
+          "count": 12
         },
         {
           "value": "kaffee",
-          "count": 14
-        },
-        {
-          "value": "freizeit",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 4
+          "count": 9
         },
         {
           "value": "beauty",
-          "count": 3
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        },
+        {
+          "value": "fitness",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 50
+          "count": 32
         },
         {
           "value": "gratis",
-          "count": 30
-        },
-        {
-          "value": "freebie",
-          "count": 8
+          "count": 14
         },
         {
           "value": "bogo",
           "count": 2
         },
         {
-          "value": "gutschein",
+          "value": "freebie",
           "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
         }
       ],
       "issues": [
@@ -1371,10 +1366,10 @@
         "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 51,
+      "missionFitScore": 47,
       "coverageScore": 72,
-      "precisionScore": 63,
-      "sourceWeightScore": 57
+      "precisionScore": 61,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -1471,9 +1466,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 15,
+      "coverageScore": 21,
       "precisionScore": 55,
-      "sourceWeightScore": 46
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "instagram-ai",
@@ -1549,7 +1544,7 @@
       ],
       "healthScore": 48,
       "missionFitScore": 50,
-      "coverageScore": 10,
+      "coverageScore": 11,
       "precisionScore": 58,
       "sourceWeightScore": 43
     },
@@ -1707,9 +1702,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 29,
+      "coverageScore": 49,
       "precisionScore": 35,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "gemeinde",
@@ -1775,9 +1770,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 28,
+      "coverageScore": 47,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "gutscheine",
@@ -1858,9 +1853,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 46,
+      "coverageScore": 65,
       "precisionScore": 26,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "freikirchen",
@@ -1926,9 +1921,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 46,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gottesdienste",
@@ -1994,9 +1989,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 42,
       "precisionScore": 36,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "member-benefits",
@@ -2096,9 +2091,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 28,
+      "coverageScore": 42,
       "precisionScore": 39,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "power",
@@ -2211,9 +2206,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 45,
-      "coverageScore": 21,
+      "coverageScore": 32,
       "precisionScore": 53,
-      "sourceWeightScore": 36
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "flights",
@@ -2278,9 +2273,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 8,
+      "coverageScore": 12,
       "precisionScore": 26,
-      "sourceWeightScore": 21
+      "sourceWeightScore": 22
     },
     {
       "sourceKey": "instagram-verified",
@@ -2357,9 +2352,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 13,
+      "coverageScore": 17,
       "precisionScore": 58,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "vienna-websites",
@@ -2457,9 +2452,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 56,
-      "coverageScore": 13,
+      "coverageScore": 16,
       "precisionScore": 62,
-      "sourceWeightScore": 40
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "church-events",
@@ -2523,7 +2518,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 11,
+      "coverageScore": 13,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },
@@ -2589,7 +2584,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 11,
+      "coverageScore": 13,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },
@@ -2655,7 +2650,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 11,
+      "coverageScore": 13,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },
@@ -2734,9 +2729,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 46,
-      "coverageScore": 10,
+      "coverageScore": 12,
       "precisionScore": 48,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "instagram-discovery",
@@ -2824,7 +2819,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 9,
+      "coverageScore": 10,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
@@ -2894,7 +2889,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 43,
-      "coverageScore": 11,
+      "coverageScore": 13,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
@@ -2974,7 +2969,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 5,
+      "coverageScore": 6,
       "precisionScore": 30,
       "sourceWeightScore": 25
     },
