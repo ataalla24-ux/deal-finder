@@ -87,6 +87,12 @@ for(const [mode,code,attempts] of [['busy','discovery-main-race',3],['policy','c
 test('only a confirmed refusal on main is eligible for a fresh parent check',()=>{
   const refused="!\tHEAD:refs/heads/main\t[remote rejected] (cannot lock ref 'refs/heads/main': is at "+'a'.repeat(40)+' but expected '+'b'.repeat(40)+')';
   assert.equal(rejectedInstagramMainUpdate({stdout:refused,status:1}),true);
+  // The runner and macOS report different messages for the identical race.
+  for(const reason of ['incorrect old value provided','failed to update ref']) {
+    const stdout='!\tHEAD:refs/heads/main\t[remote rejected] ('+reason+')\nDone\n';
+    assert.equal(rejectedInstagramMainUpdate({stdout,status:1}),true);
+    assert.equal(rejectedInstagramMainUpdate({stdout,status:1,error:Error('timed out')}),false);
+  }
   for(const stdout of [refused.replace('main','another'),refused.replace('cannot lock','blocked'),
     '!\tHEAD:refs/heads/main\t[remote rejected] (pre-receive hook declined)','']) {
     assert.equal(rejectedInstagramMainUpdate({stdout,status:1}),false);

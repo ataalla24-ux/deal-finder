@@ -92,7 +92,7 @@ export function rejectedInstagramMainUpdate(result) {
   const reason=/^!\t[^\t\n]+:refs\/heads\/main\t([^\n]+)$/m.exec(result.stdout||'')?.[1];
   if(!reason) return false;
   if(/^\[rejected\] \((?:fetch first|non-fast-forward)\)$/.test(reason)) return true;
-  return /^\[remote rejected\] \((?:failed to update ref|cannot lock ref 'refs\/heads\/main': is at [a-f0-9]{40} but expected [a-f0-9]{40})\)$/.test(reason);
+  return /^\[remote rejected\] \((?:incorrect old value provided|failed to update ref|cannot lock ref 'refs\/heads\/main': is at [a-f0-9]{40} but expected [a-f0-9]{40})\)$/.test(reason);
 }
 const gitOperations=new Set(['fetch','push','ls-files','diff','rev-parse','merge-base','ls-tree',
   'cat-file','read-tree','update-index','hash-object','write-tree','commit-tree']);
