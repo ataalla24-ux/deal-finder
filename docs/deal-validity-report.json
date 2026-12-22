@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-22T18:18:46.039Z",
+  "generatedAt": "2026-12-22T18:56:00.040Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 33,
+    "total": 36,
     "allowed": 0,
-    "blocked": 33,
+    "blocked": 36,
     "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 12,
@@ -20,6 +20,7 @@
       "ausgeschlossene Quelle (gastro.news)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 3,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-21)": 1
     },
@@ -31,7 +32,8 @@
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "ausgeschlossene Quelle": 2,
-      "abgelaufen": 2
+      "abgelaufen": 2,
+      "kein echtes Post-Datum": 3
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -51,6 +53,15 @@
         "reasonCategoryCounts": {
           "nicht Wien": 4,
           "kein konkreter Deal": 1
+        }
+      },
+      "Google News RSS": {
+        "total": 3,
+        "allowed": 0,
+        "blocked": 3,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 3
         }
       },
       "Gutscheine.at": {
@@ -738,6 +749,63 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1rikfsf",
+      "title": "GRATIS: Ferhat und Lidl: Für gratis Döner-Croissants stehen Menschen in Favoriten Schlange",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOalFLZnpiUDM3UVBIbWxLODNiVDZMRHF5cllnaWRvLUdXTWQ1RUUxY0VUMVR3eXI3ZDY3NXBLNkJhNXJjbVpIZDRjVUtxNHRTWjJkWXJ0QU1Ob05Dc3hkSmdiTG5jVmxpSzNsU3d1ekpvUHBESDFXdFRUUUJ3SW5hbWtqbC01MEdVcU5VNmVsSDk4MC1Gc2JjSExJZF85YVUyUEZvTmRwb1lEbkZrajNENDRRY1UxZVp4TnFUQzJMaw?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -777,16 +845,15 @@
   "discoveryScreen": {
     "day": "2026-12-22",
     "input": 168,
-    "selected": 33,
-    "skipped": 135,
+    "selected": 36,
+    "skipped": 132,
     "counts": {
-      "directoryOnly": 132,
-      "unchangedHeld": 3
+      "directoryOnly": 132
     },
     "retry": {
-      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797963962788,
-      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797963962788,
-      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797963962788
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797987355509,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797987355509,
+      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797987355509
     }
   },
   "campaigns": [],
@@ -801,16 +868,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51132089188",
-    "headSha": "39fd01f0e494b0bc124200642f215a2399e639a4",
-    "checkoutSha": "790b8a4c2f7b385173d780ed2c6523804f6e59b9",
+    "runId": "51141772016",
+    "headSha": "fccb29a32be2f350bd607eda6d3302a061455473",
+    "checkoutSha": "af883bfc0a65090bf37864afb80f43db040b8fa6",
     "triggeringRun": null,
-    "event": "schedule",
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51132089188"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51141772016"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-22T18:18:46.065Z",
+    "checkedAt": "2026-12-22T18:56:00.066Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -849,7 +916,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-22T18:18:46.066Z",
+    "checkedAt": "2026-12-22T18:56:00.067Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
