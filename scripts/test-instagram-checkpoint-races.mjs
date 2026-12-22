@@ -6,7 +6,7 @@ import os from 'node:os';
 import {randomBytes} from 'node:crypto';
 import {syncBuiltinESMExports} from 'node:module';
 import childProcess, {execFileSync} from 'node:child_process';
-import {publishDiscoveryCheckpoint,discoveryFailureCode} from './discovery-work-publish.mjs';
+import {publishDiscoveryCheckpoint,discoveryFailureCode,rejectedInstagramMainUpdate} from './discovery-work-publish.mjs';
 import {loadDiscoveryState,saveDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
 import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
 
@@ -48,7 +48,15 @@ function setup(t,advance) {
         if(advance==='ack')saveDiscoveryState(source,acked,{root:rival,key});
         if(advance==='producer')saveDiscoveryState(source,{...initial,queue:[{key:'other'}]},{root:rival,key});
         if(advance==='policy')fs.writeFileSync(path.join(rival,'policy.js'),'export const revision=2;');
-        git(rival,'add','.');git(rival,'commit','-m','Central change');git(rival,'push','origin','main');
+        git(rival,'add','.');git(rival,'commit','-m','Central change');
+        if(advance==='locked') {
+          // Move main inside the remote's update phase, after the push
+          // advertises its refs. Exercise Git's actual lock-race response.
+          git(rival,'push','origin','HEAD:refs/heads/other');
+          const other=git(rival,'rev-parse','HEAD');
+          fs.writeFileSync(path.join(remote,'hooks','update'),
+            '#!/bin/sh\nif [ "$2" != "'+other+'" ]; then git update-ref refs/heads/main '+other+' "$2"; fi\n',{mode:0o700});
+        } else git(rival,'push','origin','main');
       }
     }
     return actual(cmd,args,opts);
@@ -61,7 +69,7 @@ function setup(t,advance) {
       return {data:loadDiscoveryState(source,{root:dest,key}),feed:JSON.parse(fs.readFileSync(path.join(dest,'docs/deals.json')))};
     }};
 }
-for(const mode of ['unrelated','ack'])test('a proven main race retains new intake and '+mode+' updates',t=>{
+for(const mode of ['unrelated','ack','locked'])test('a proven main race retains new intake and '+mode+' updates',t=>{
   const f=setup(t,mode);
   assert.equal(f.publish().published,true);
   assert.equal(f.pushes(),2);
@@ -69,12 +77,21 @@ for(const mode of ['unrelated','ack'])test('a proven main race retains new intak
   assert.deepEqual(f.read(),{data:mode==='ack'?{...acked,queue:stored.queue}:stored,feed:{revision:1}});
 });
 for(const [mode,code,attempts] of [['busy','discovery-main-race',3],['policy','changed-discovery-source',1],
-  ['producer','concurrent-discovery-producer-change',1],['timeout','discovery-git-operation-failed',1],
-  ['blocked','discovery-git-operation-failed',1]])test('no false receipt on '+mode,t=>{
+  ['producer','concurrent-discovery-producer-change',1],['timeout','discovery-git-push-failed',1],
+  ['blocked','discovery-git-push-failed',1]])test('no false receipt on '+mode,t=>{
   const f=setup(t,mode);
   assert.throws(f.publish,err=>discoveryFailureCode(err)===code);
   assert.equal(f.pushes(),attempts);
   assert.equal(f.receipt(),false);
+});
+test('only a confirmed refusal on main is eligible for a fresh parent check',()=>{
+  const refused="!\tHEAD:refs/heads/main\t[remote rejected] (cannot lock ref 'refs/heads/main': is at "+'a'.repeat(40)+' but expected '+'b'.repeat(40)+')';
+  assert.equal(rejectedInstagramMainUpdate({stdout:refused,status:1}),true);
+  for(const stdout of [refused.replace('main','another'),refused.replace('cannot lock','blocked'),
+    '!\tHEAD:refs/heads/main\t[remote rejected] (pre-receive hook declined)','']) {
+    assert.equal(rejectedInstagramMainUpdate({stdout,status:1}),false);
+  }
+  assert.equal(rejectedInstagramMainUpdate({stdout:refused,status:128}),false);
 });
 test('checkpoint diagnostics only expose known, fixed codes',()=>{
   assert.equal(discoveryFailureCode(new Error('conflicting-discovery-candidate')),'conflicting-discovery-candidate');

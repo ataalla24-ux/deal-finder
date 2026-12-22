@@ -84,6 +84,18 @@ export function mergeDiscoveryPublication(base,remote,local) {
 // A rejected non-fast-forward is an unambiguous refusal. A timeout, server
 // error, hook or access failure is not. Never retry a model call here.
 const raced=Symbol('discovery-main-race');
+// Git can reject while advertising refs or later, after it has accepted
+// the pack but lost the atomic ref update. Only explicit refusals for this
+// branch qualify. Both callers then verify that main really advanced.
+export function rejectedInstagramMainUpdate(result) {
+  if(result.error || result.status!==1) return false;
+  const reason=/^!\t[^\t\n]+:refs\/heads\/main\t([^\n]+)$/m.exec(result.stdout||'')?.[1];
+  if(!reason) return false;
+  if(/^\[rejected\] \((?:fetch first|non-fast-forward)\)$/.test(reason)) return true;
+  return /^\[remote rejected\] \((?:failed to update ref|cannot lock ref 'refs\/heads\/main': is at [a-f0-9]{40} but expected [a-f0-9]{40})\)$/.test(reason);
+}
+const gitOperations=new Set(['fetch','push','ls-files','diff','rev-parse','merge-base','ls-tree',
+  'cat-file','read-tree','update-index','hash-object','write-tree','commit-tree']);
 const safeFailures=new Set([
   'changed-discovery-source','uncommitted-discovery-source','discovery-main-race',
   'concurrent-discovery-producer-change','conflicting-discovery-candidate',
@@ -91,6 +103,7 @@ const safeFailures=new Set([
   'invalid-discovery-state','invalid-discovery-state-blob','missing-remote-discovery-checkpoint',
   'invalid-discovery-state-path','missing-discovery-manifest','invalid-discovery-local-receipt',
   'discovery-git-operation-failed','discovery-state-capacity','discovery-state-key-required',
+  ...[...gitOperations].map(name=>'discovery-git-'+name+'-failed'),
 ]);
 export function discoveryFailureCode(error) {
   return safeFailures.has(error?.message) ? error.message : 'discovery-checkpoint-failed';
@@ -127,13 +140,16 @@ function publishOnce(source,options,rejected) {
   const git=(args,extra={})=>{
     const r=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:45000,maxBuffer:160*1024*1024,
       ...extra,env:{...process.env,GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'gc.auto',GIT_CONFIG_VALUE_0:'0',GIT_CONFIG_KEY_1:'maintenance.auto',GIT_CONFIG_VALUE_1:'false',...extra.env}});
-    if(!r.error && r.status===1 && args[0]==='push' && args[1]==='--porcelain'
-      && /^!\t[^\t\n]+:refs\/heads\/main\t\[rejected\] \((?:fetch first|non-fast-forward)\)$/m.test(r.stdout||'')) {
+    if(args[0]==='push' && args[1]==='--porcelain' && rejectedInstagramMainUpdate(r)) {
       const error=Error('discovery-main-race');
       error[raced]=pushParent;
       throw error;
     }
-    if(r.error || r.status!==0) throw Error('discovery-git-operation-failed');return r.stdout;
+    if(r.error || r.status!==0) {
+      const operation=args[0]==='-c'?'commit-tree':args[0];
+      throw Error('discovery-git-'+(gitOperations.has(operation)?operation:'operation')+'-failed');
+    }
+    return r.stdout;
   };
   let pushParent;
   try {

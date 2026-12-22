@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
+import {rejectedInstagramMainUpdate} from './discovery-work-publish.mjs';
 import {buildInstagramGraphEvidencePayload, loadInstagramGraphEvidenceReferences} from '../scraper/instagram-graph-evidence.js';
 
 const registry = 'docs/instagram-merchant-registry.json';
@@ -182,7 +183,7 @@ function publish(argv) {
       return console.log('Published Instagram results on verified parent',parent.head,commit);
     }
     // Never replay an ambiguous transport failure, or retry a stale snapshot.
-    if (push.error || push.status !== 1 || !/^!\t[^\t\n]+:refs\/heads\/main\t\[rejected\] \((?:fetch first|non-fast-forward)\)$/m.test(push.stdout || ''))
+    if (!rejectedInstagramMainUpdate(push))
       throw Error('Instagram push failed without a confirmed main race');
     previous = parent.head;
   }
