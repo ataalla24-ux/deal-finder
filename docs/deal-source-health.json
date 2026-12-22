@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T05:24:54.479Z",
+  "generatedAt": "2026-12-22T06:13:55.784Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T05:12:22.226Z",
+      "feedbackUpdatedAt": "2026-12-22T05:41:44.161Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 377,
-    "uniqueCandidates": 361,
-    "distinctCandidates": 369,
+    "totalCandidates": 372,
+    "uniqueCandidates": 356,
+    "distinctCandidates": 364,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -1109,8 +1109,8 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 31,
-        "confirmedApproved": 2,
+        "confirmedSlack": 25,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 0.9,
@@ -2009,40 +2009,40 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 24,
-      "uniqueDeals": 24,
+      "totalDeals": 19,
+      "uniqueDeals": 19,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 7,
-      "foodDrinkCount": 18,
-      "promoCount": 11,
+      "foodDrinkCount": 13,
+      "promoCount": 10,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
         "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
-        "Mittwoch ist Schnitzeltag: ab 16:00 Uhr Gebackenes Schweineschnitzel mit Kartoffelsalat (A,C,G) um 8,20 Euro"
+        "Tägliches Angebot: KAFFEE UND KUCHEN Veganer Apfelkuchen und Cappuccino oder Schoko-Kuchen und Cappuccino € 7,90"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-21T14:56:09.912Z",
-        "finishedAt": "2026-12-21T14:57:50.094Z",
-        "observedAt": "2026-12-21T14:57:50.094Z",
+        "startedAt": "2026-12-22T06:10:40.706Z",
+        "finishedAt": "2026-12-22T06:12:39.490Z",
+        "observedAt": "2026-12-22T06:12:39.490Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 24,
-          "normalizedCandidates": 24,
+          "rawCandidates": 22,
+          "normalizedCandidates": 19,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 24,
+          "acceptedDeals": 19,
           "rejectedDeals": 0
         },
-        "durationMs": 100182,
+        "durationMs": 118784,
         "rejectedByReason": {},
-        "errorCount": 21,
+        "errorCount": 24,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
@@ -2062,23 +2062,23 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.8,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.7,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 60.1,
+      "averageQualityScore": 61.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 16
+          "count": 10
+        },
+        {
+          "value": "kaffee",
+          "count": 3
         },
         {
           "value": "technik",
           "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
         },
         {
           "value": "sport",
@@ -2092,18 +2092,18 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 17
+          "count": 13
         },
         {
           "value": "gratis",
           "count": 4
         },
         {
-          "value": "freebie",
-          "count": 2
+          "value": "bogo",
+          "count": 1
         },
         {
-          "value": "bogo",
+          "value": "freebie",
           "count": 1
         }
       ],
@@ -2114,10 +2114,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 47,
-      "coverageScore": 25,
+      "missionFitScore": 45,
+      "coverageScore": 21,
       "precisionScore": 53,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "flights",
