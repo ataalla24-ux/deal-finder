@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-22T07:54:47.319Z",
+  "generatedAt": "2026-12-22T07:58:34.182Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-22T01:22:01.173Z",
+        "observedAt": "2026-12-22T07:56:05.823Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-23T01:21:39.358Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-22T01:22:01.173Z",
+        "observedAt": "2026-12-22T07:56:05.823Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-22T01:22:01.173Z",
+        "observedAt": "2026-12-22T07:56:05.823Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T07:27:31.704Z",
+      "feedbackUpdatedAt": "2026-12-22T07:57:38.059Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -1403,8 +1403,8 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-22T01:22:01.173Z",
-        "observedAt": "2026-12-22T01:22:01.173Z",
+        "finishedAt": "2026-12-22T07:56:05.823Z",
+        "observedAt": "2026-12-22T07:56:05.823Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
