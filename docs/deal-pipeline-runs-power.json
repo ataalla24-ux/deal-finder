@@ -2,9 +2,74 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-21T14:57:50.094Z",
+  "updatedAt": "2026-12-22T06:12:39.490Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50987472638",
+        "headSha": "78a9a3de3489f270e777fa7916165799e6787fac",
+        "checkoutSha": "78a9a3de3489f270e777fa7916165799e6787fac",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50987472638"
+      },
+      "runId": "power-2026-12-22T06:12:39.490Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-22T06:10:40.706Z",
+      "finishedAt": "2026-12-22T06:12:39.490Z",
+      "durationMs": 118784,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 22,
+        "normalizedCandidates": 19,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 19,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 34,
+        "failedSources": 24,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-25T14:25:29.858Z",
+        "Mömax Restaurant: deferred until 2026-12-27T06:25:22.457Z",
+        "Lets be Frank: The operation was aborted due to timeout",
+        "Gasthaus Maria: The operation was aborted due to timeout",
+        "IKEA Food: The operation was aborted due to timeout",
+        "Ströck: The operation was aborted due to timeout",
+        "Vapiano: The operation was aborted due to timeout",
+        "NORDSEE: The operation was aborted due to timeout",
+        "Burger King: deferred until 2026-12-23T06:25:27.573Z",
+        "Santos: The operation was aborted due to timeout",
+        "Cuadro: The operation was aborted due to timeout",
+        "BILLA Plus: deferred until 2026-12-24T14:57:08.760Z",
+        "MediaMarkt: deferred until 2026-12-22T14:10:42.477Z",
+        "Spar: deferred until 2026-12-26T14:10:42.640Z",
+        "dm: deferred until 2026-12-24T14:57:18.016Z",
+        "Müller: deferred until 2026-12-26T14:10:42.803Z",
+        "Conrad: deferred until 2026-12-25T14:25:45.303Z",
+        "Decathlon: deferred until 2026-12-25T14:25:45.750Z",
+        "XXXLutz: deferred until 2026-12-25T14:25:46.621Z",
+        "Möbelix: deferred until 2026-12-25T14:25:46.841Z",
+        "Lego Store: deferred until 2026-12-25T14:25:47.023Z",
+        "Thalia: deferred until 2026-12-25T14:25:47.096Z",
+        "Libro: deferred until 2026-12-23T09:55:39.550Z",
+        "Erlebniswelt: page.goto: Timeout 8000ms exceeded. Call log: - navigating to \"https://www.erlebniswelt.at/\", waiting until \"domcontentloaded\""
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4606,49 +4671,6 @@
         "Möbelix: deferred until 2026-11-05T11:39:30.950Z",
         "Lego Store: deferred until 2026-11-05T11:39:31.067Z",
         "Thalia: deferred until 2026-11-05T11:39:31.094Z",
-        "Libro: deferred until 2026-11-02T19:28:01.216Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-29T11:39:40.493Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-29T11:39:12.722Z",
-      "finishedAt": "2026-10-29T11:39:40.493Z",
-      "durationMs": 27771,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 39,
-        "normalizedCandidates": 39,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 39,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 46,
-        "failedSources": 12,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-11-04T11:28:53.892Z",
-        "BackWerk: deferred until 2026-10-31T11:29:02.705Z",
-        "MediaMarkt: HTTP 404",
-        "Saturn: deferred until 2026-10-30T09:40:24.536Z",
-        "Spar: deferred until 2026-10-30T09:40:25.390Z",
-        "Conrad: HTTP 403",
-        "Decathlon: HTTP 403",
-        "XXXLutz: HTTP 403",
-        "Möbelix: HTTP 403",
-        "Lego Store: HTTP 403",
-        "Thalia: HTTP 403",
         "Libro: deferred until 2026-11-02T19:28:01.216Z"
       ]
     }
