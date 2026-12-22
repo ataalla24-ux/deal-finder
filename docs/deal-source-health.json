@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T01:00:15.179Z",
+  "generatedAt": "2026-12-22T01:03:29.845Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 374,
-    "uniqueCandidates": 356,
-    "distinctCandidates": 365,
-    "duplicateClusters": 9,
+    "totalCandidates": 377,
+    "uniqueCandidates": 361,
+    "distinctCandidates": 369,
+    "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 65,
+        "totalDeals": 7
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -636,6 +642,12 @@
         "totalDeals": 9
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 56,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 56,
@@ -646,12 +658,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
         "totalDeals": 92
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 51,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -699,6 +705,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 65,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -715,12 +727,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 5
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 58,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -737,6 +743,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 52,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 47,
@@ -747,12 +759,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 46,
         "totalDeals": 10
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 46,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -827,7 +833,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "wien-combined",
         "meta-instagram",
         "tiktok",
         "instagram-ai",
@@ -836,6 +841,113 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 4,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!",
+        "Mach die Mittagspause zum Highlight: Mittagsmenü um 11,90 € (Mo–Fr bis 15 Uhr): 1/2 Chicken, 8 Wings, 4 Strips oder 3 Boneless Thighs – je m",
+        "15 % Rabatt erhältlich"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T00:58:14.408Z",
+        "finishedAt": "2026-12-22T00:59:58.750Z",
+        "observedAt": "2026-12-22T00:59:58.750Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 98,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 4,
+          "previousDeals": 0,
+          "acceptedDeals": 4,
+          "rejectedDeals": 133,
+          "retained": 3
+        },
+        "durationMs": 104342,
+        "rejectedByReason": {
+          "no-concrete-offer": 101,
+          "alcohol-offer": 7,
+          "general-recommendation": 12,
+          "non-offer-content": 1,
+          "excluded-promotion-type": 7,
+          "weak-food-offer": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-22T00:59:58.750Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.6,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 65,
+      "missionFitScore": 56,
+      "coverageScore": 16,
+      "precisionScore": 65,
+      "sourceWeightScore": 52
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1058,9 +1170,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 92,
-      "uniqueDeals": 84,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 85,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
       "fresh7dCount": 73,
       "viennaCount": 77,
@@ -1344,105 +1456,6 @@
       "coverageScore": 10,
       "precisionScore": 58,
       "sourceWeightScore": 43
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 4,
-      "uniqueDeals": 0,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 4,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Angebot für Schüler*innen & Student*innen‼️ 🥙 Hühner-Kebap Sandwich: 5,50 € 🥤 + Ayran oder Pepsi: 6,10 € Kommt vorbei und gönnt euch!😋 An",
-        "👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü!",
-        "20 % Rabatt auf ausgewählte Gerichte"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-21T16:01:24.036Z",
-        "finishedAt": "2026-12-21T16:01:33.951Z",
-        "observedAt": "2026-12-21T16:01:33.951Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 44,
-          "retained": 3
-        },
-        "durationMs": 9915,
-        "rejectedByReason": {
-          "no-concrete-offer": 35,
-          "general-recommendation": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1,
-          "alcohol-offer": 3,
-          "weak-food-offer": 1
-        },
-        "errorCount": 4,
-        "lastSuccessfulAt": "2026-12-20T21:54:57.994Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 44,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 52,
-      "sourceWeightScore": 40
     },
     {
       "sourceKey": "firecrawl2",
