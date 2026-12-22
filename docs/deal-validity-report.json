@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T20:00:06.226Z",
+  "generatedAt": "2026-12-22T20:09:18.123Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 33,
-    "allowed": 0,
-    "blocked": 33,
-    "warnings": 0,
+    "total": 35,
+    "allowed": 1,
+    "blocked": 34,
+    "warnings": 1,
     "reasonCounts": {
-      "nicht eindeutig in Wien": 12,
+      "nicht eindeutig in Wien": 13,
       "kein konkretes Angebot erkennbar": 6,
       "URL ungültig (HTTP 404)": 8,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 3,
@@ -24,7 +24,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-21)": 1
     },
     "reasonCategoryCounts": {
-      "nicht Wien": 12,
+      "nicht Wien": 13,
       "kein konkreter Deal": 6,
       "ungültige URL": 8,
       "sonstiges": 6,
@@ -101,11 +101,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 6,
-        "allowed": 0,
-        "blocked": 6,
-        "warnings": 0,
+        "total": 8,
+        "allowed": 1,
+        "blocked": 7,
+        "warnings": 1,
         "reasonCategoryCounts": {
+          "nicht Wien": 1,
           "kein konkreter Deal": 3,
           "sonstiges": 3,
           "ausgeschlossene Quelle": 1
@@ -152,7 +153,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18119545343139665",
+      "title": "10% Rabattcode LISAMARIA10 bei crimerunners Der Escape Room für alle, die Nervenkitzel lieben",
+      "brand": "Lisa entdeckt 🇦🇹",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhQwZL7xyzG/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-22T19:01:25.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-25T19:41:29.692Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -540,6 +559,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18112445306632341",
+      "title": "In jedem wartet ein 2-für-1-Gutschein",
+      "brand": "Culinarius",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhNRJGtDciJ/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-21T10:30:37.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-25T19:41:29.692Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ad-2139782443405556",
       "title": "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
       "brand": "TheFork.at",
@@ -776,8 +814,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-22",
-    "input": 168,
-    "selected": 33,
+    "input": 170,
+    "selected": 35,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -796,28 +834,28 @@
       "alcohol-offer": 1
     },
     "held": {
-      "price-without-offer": 5
+      "price-without-offer": 6
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51155453107",
-    "headSha": "f80a4585f7a997a7f6f1247b94eacedfb99a1dcc",
-    "checkoutSha": "f80a4585f7a997a7f6f1247b94eacedfb99a1dcc",
+    "runId": "51157437983",
+    "headSha": "f2e598c2c556058b92fb8e9f29037b266e2a90bb",
+    "checkoutSha": "f2e598c2c556058b92fb8e9f29037b266e2a90bb",
     "triggeringRun": {
-      "runId": "51155368739",
-      "headSha": "bf6512530cab78dfd89242aa61c9940e49c15d63",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-22T19:57:37.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51155368739"
+      "runId": "51135349024",
+      "headSha": "bb20f24f924922b1c7ffdb5e9205eed792ae042b",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-22T18:24:03.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51135349024"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51155453107"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51157437983"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-22T20:00:06.252Z",
+    "checkedAt": "2026-12-22T20:09:18.900Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -856,7 +894,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-22T20:00:06.252Z",
+    "checkedAt": "2026-12-22T20:09:18.901Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

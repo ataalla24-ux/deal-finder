@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T19:59:07.276Z",
+  "generatedAt": "2026-12-22T20:08:18.994Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-22T18:11:36.925Z",
+      "lastPublicCheck": "2026-12-22T20:05:14.738Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -595,7 +595,7 @@
     },
     "yieldEvidence": {
       "feedbackUpdatedAt": "2026-12-22T19:57:25.594Z",
-      "lastPublicCheck": "2026-12-22T18:11:36.925Z",
+      "lastPublicCheck": "2026-12-22T20:05:14.738Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
         "confirmedApproved": 1,
@@ -604,22 +604,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 334,
-    "uniqueCandidates": 322,
-    "distinctCandidates": 328,
-    "duplicateClusters": 6,
+    "totalCandidates": 341,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 334,
+    "duplicateClusters": 7,
     "topHealthySources": [
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 64,
-        "totalDeals": 7
-      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 61,
+        "totalDeals": 7
       },
       {
         "sourceKey": "gastro2",
@@ -664,35 +664,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 74,
-        "totalDeals": 56,
-        "fresh1dCount": 3
+        "coverageScore": 77,
+        "totalDeals": 63,
+        "fresh1dCount": 7
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 59,
+        "coverageScore": 56,
         "totalDeals": 32,
         "fresh1dCount": 32
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 45,
+        "coverageScore": 41,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 43,
+        "coverageScore": 39,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 41,
+        "coverageScore": 38,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -711,16 +711,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 64,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 63,
+        "totalDeals": 7
       },
       {
         "sourceKey": "vienna-websites",
@@ -734,7 +734,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 57,
-        "totalDeals": 56
+        "totalDeals": 63
       },
       {
         "sourceKey": "tiktok",
@@ -757,7 +757,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 50,
+        "sourceWeightScore": 49,
         "totalDeals": 7
       }
     ],
@@ -845,114 +845,6 @@
   },
   "sources": [
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 7,
-      "uniqueDeals": 5,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "15 % Rabatt erhältlich",
-        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
-        "20 % Rabatt auf ausgewählte Gerichte"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-22T14:31:18.463Z",
-        "finishedAt": "2026-12-22T14:32:44.970Z",
-        "observedAt": "2026-12-22T14:32:44.970Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 51,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 3,
-          "previousDeals": 0,
-          "acceptedDeals": 3,
-          "rejectedDeals": 161,
-          "retained": 4
-        },
-        "durationMs": 86507,
-        "rejectedByReason": {
-          "no-concrete-offer": 121,
-          "alcohol-offer": 12,
-          "non-offer-content": 2,
-          "general-recommendation": 16,
-          "excluded-promotion-type": 4,
-          "missing-text": 1,
-          "weak-food-offer": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-22T14:32:44.970Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 50,
-      "coverageScore": 18,
-      "precisionScore": 64,
-      "sourceWeightScore": 50
-    },
-    {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
@@ -1035,6 +927,115 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "15 % Rabatt erhältlich",
+        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
+        "20 % Rabatt auf ausgewählte Gerichte"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T14:31:18.463Z",
+        "finishedAt": "2026-12-22T14:32:44.970Z",
+        "observedAt": "2026-12-22T14:32:44.970Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 51,
+          "normalizedCandidates": 3,
+          "verifiedCandidates": 3,
+          "previousDeals": 0,
+          "acceptedDeals": 3,
+          "rejectedDeals": 161,
+          "retained": 4
+        },
+        "durationMs": 86507,
+        "rejectedByReason": {
+          "no-concrete-offer": 121,
+          "alcohol-offer": 12,
+          "non-offer-content": 2,
+          "general-recommendation": 16,
+          "excluded-promotion-type": 4,
+          "missing-text": 1,
+          "weak-food-offer": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-22T14:32:44.970Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 4,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 61,
+      "missionFitScore": 50,
+      "coverageScore": 17,
+      "precisionScore": 63,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "gastro2",
@@ -1141,7 +1142,7 @@
       ],
       "healthScore": 57,
       "missionFitScore": 50,
-      "coverageScore": 18,
+      "coverageScore": 17,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1150,41 +1151,41 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 56,
-      "uniqueDeals": 52,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 3,
-      "fresh7dCount": 51,
-      "viennaCount": 47,
-      "foodDrinkCount": 33,
-      "promoCount": 28,
+      "totalDeals": 63,
+      "uniqueDeals": 58,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 7,
+      "fresh7dCount": 57,
+      "viennaCount": 53,
+      "foodDrinkCount": 37,
+      "promoCount": 31,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
-        "📍 Lassallestraße 11, 1020 Wien 🚗 Lieferung in die Bezirke 2, 3, 20, 21 & 22 🥤 Gratis Pepsi bei direkter Bestellung und Selbstabholung 📞",
-        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac"
+        "15 % Rabatt erhältlich",
+        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
+        "10% Rabattcode LISAMARIA10 bei crimerunners Der Escape Room für alle, die Nervenkitzel lieben"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-22T16:42:30.576Z",
-        "finishedAt": "2026-12-22T17:29:52.892Z",
-        "observedAt": "2026-12-22T17:29:52.892Z",
+        "startedAt": "2026-12-22T19:41:29.692Z",
+        "finishedAt": "2026-12-22T20:06:42.145Z",
+        "observedAt": "2026-12-22T20:06:42.145Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 125,
-          "freshlyVerified": 3,
-          "retained": 56,
-          "newCollectorIds": 0
+          "freshPostsFetched": 4356,
+          "freshlyVerified": 16,
+          "retained": 47,
+          "newCollectorIds": 6
         },
         "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 6,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": 0
@@ -1202,19 +1203,19 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 85.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 23
+          "count": 26
         },
         {
           "value": "shopping",
-          "count": 16
+          "count": 18
         },
         {
           "value": "kaffee",
-          "count": 9
+          "count": 10
         },
         {
           "value": "beauty",
@@ -1232,11 +1233,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 35
+          "count": 41
         },
         {
           "value": "gratis",
-          "count": 16
+          "count": 17
         },
         {
           "value": "bogo",
@@ -1257,7 +1258,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 49,
-      "coverageScore": 74,
+      "coverageScore": 77,
       "precisionScore": 62,
       "sourceWeightScore": 57
     },
@@ -1356,7 +1357,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1602,9 +1603,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 41,
       "precisionScore": 35,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gemeinde",
@@ -1670,9 +1671,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 39,
       "precisionScore": 36,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "freikirchen",
@@ -1738,7 +1739,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 38,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1821,9 +1822,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 59,
+      "coverageScore": 56,
       "precisionScore": 26,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gottesdienste",
@@ -1889,9 +1890,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 34,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "member-benefits",
@@ -1991,9 +1992,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 39,
+      "coverageScore": 36,
       "precisionScore": 39,
-      "sourceWeightScore": 34
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "power",
@@ -2106,9 +2107,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 45,
-      "coverageScore": 30,
+      "coverageScore": 27,
       "precisionScore": 53,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "flights",
@@ -2174,7 +2175,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 14,
       "sourceWeightScore": 11
     },
@@ -2253,7 +2254,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 58,
       "sourceWeightScore": 38
     },
@@ -2457,9 +2458,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 56,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 62,
-      "sourceWeightScore": 41
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "church-events",
@@ -2524,7 +2525,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2591,7 +2592,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2658,7 +2659,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
