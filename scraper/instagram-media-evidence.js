@@ -1125,6 +1125,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const reuseText = new Set();
   const prioritize = options.prioritizeOffers === true;
   const all = config.mediaProcessAll === true;
+  const deferReview=all && options.deferReview===true;
   const startedAt = Date.now();
   const deadline = options.deadline ?? startedAt + 8 * 60000;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
@@ -1320,7 +1321,13 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     if (all && cached?.segments) videoProgress.set(id,cached.segments);
     if (all && !sourceChanged && cached?.panels) panelProgress.set(id,cached.panels);
-    const continueMedia=all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
+    // Older runs marked prepared images 'unreadable' when they exhausted
+    // model admission. No classifier result exists. Re-read the original
+    // under the same identity, retry, receipt and provider gates.
+    const pendingVisual=all && cached?.reviewGap==='unreadable' && !cached.ai && !cached.aiFailure
+      && !cached.localDecision && visionConfigured && !circuit && !deferReview
+      && (cached.imageCount>0 || cached.videoFrameCount>0);
+    const continueMedia=pendingVisual || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
       .includes(cached?.reviewGap) || (all && cached?.reviewGap==='audio-unavailable' && config.mediaAudioReady);
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + (all && cached.aiPending ? 0 : 30 * 60 * 1000));
@@ -1358,6 +1365,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (entryMediaPriority(entry, now) <= -1000) { report.skippedResolved += 1; continue; }
     if (!extractInstagramMediaAssets(entry.item).length) continue;
     report.eligible += 1;
+    // Keep renewals of failed signed links on the original quota-bearing
+    // Graph path. All other originals are retained for the independent job.
+    if (deferReview && !entry.mediaRetry) continue;
     uncached.push(entry);
   }
 
@@ -1491,7 +1501,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
 
   const classify = options.classifyOcr || classifyInstagramOcrWithOpenAI;
   // One individual review at most per distinct eligible post.
-  let remainingAiCalls = all ? planned.length : config.mediaLlmMaxCallsPerRun;
+  let remainingAiCalls = deferReview ? 0 : all ? planned.length : config.mediaLlmMaxCallsPerRun;
   const aiTasks = [];
   const admit = async (entry, result, extending = false) => {
     let visionImages = (result.visionImages || []).map(safeInputImage).filter(Boolean)

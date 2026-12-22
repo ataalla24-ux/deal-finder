@@ -1,5 +1,5 @@
 name: "Meta Instagram Deal Discovery"
-run-name: ${{ inputs.health_only && 'Meta Graph health audit' || github.workflow }}
+run-name: ${{ inputs.health_only && 'Meta Graph health audit' || inputs.validation_scan && 'Meta Graph bounded validation' || inputs.stored_text_only && 'Meta Graph text recovery' || github.workflow }}
 
 on:
   schedule:
@@ -22,6 +22,7 @@ on:
 concurrency:
   group: meta-instagram-scan
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -54,7 +55,7 @@ jobs:
           node scripts/test-instagram-media-budget.mjs
           node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
           node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs
-          node --test scripts/test-instagram-checkpoint-revisions.mjs scripts/test-instagram-checkpoint-races.mjs scripts/test-commit-meta-instagram.mjs
+          node --test scripts/test-instagram-media-worker.mjs scripts/test-instagram-checkpoint-performance.mjs scripts/test-instagram-pack-equivalence.mjs scripts/test-instagram-checkpoint-revisions.mjs scripts/test-instagram-checkpoint-races.mjs scripts/test-commit-meta-instagram.mjs
           node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
@@ -148,7 +149,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_ACCESS_TOKEN: ${{ !inputs.stored_text_only && secrets.INSTAGRAM_ACCESS_TOKEN || '' }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          OPENAI_API_KEY: ${{ !inputs.stored_text_only && secrets.OPENAI_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ inputs.validation_scan && !inputs.stored_text_only && secrets.OPENAI_API_KEY || '' }}
           META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
           META_AD_LIBRARY_SEARCH_TERMS: ${{ vars.META_AD_LIBRARY_SEARCH_TERMS }}
           META_INSTAGRAM_HASHTAGS: ${{ vars.META_INSTAGRAM_HASHTAGS }}
@@ -178,7 +179,9 @@ jobs:
           META_INSTAGRAM_REQUIRE_SOURCE: '1'
           META_INSTAGRAM_SOURCE_FAILURE_COOLDOWN_HOURS: '720'
           META_INSTAGRAM_MEDIA_OCR_ENABLED: '1'
-          # Normal runs drain the queue. The manual validation probe remains bounded.
+          # Keep Graph renewal for failed originals. The independent job
+          # owns normal media analysis, including all paid classifications.
+          META_INSTAGRAM_DEFER_REVIEW: ${{ (inputs.stored_text_only || inputs.validation_scan) && '0' || '1' }}
           META_INSTAGRAM_AUDIO_READY: ${{ steps.instagram_media_sandbox.outcome == 'success' && '1' || '0' }}
           META_INSTAGRAM_MEDIA_PROCESS_ALL: ${{ inputs.validation_scan && '0' || '1' }}
           META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: ${{ inputs.validation_scan && '48' || '0' }}
@@ -201,50 +204,6 @@ jobs:
           node scraper/meta-instagram-deals.js
 
 
-      - name: Resume already stored Instagram work when Graph is unavailable
-        id: resume_work
-        # A skipped health step can mean the safety tests failed. An explicit
-        # bounded validation is never an instruction to drain the whole queue.
-        if: ${{ always() && !cancelled() && !inputs.health_only && !inputs.validation_scan && (steps.meta_graph_health.outcome == 'failure' || (steps.meta_graph_health.outcome == 'success' && steps.meta_graph_health.outputs.ready != 'true')) }}
-        env:
-          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
-          DISCOVERY_STATE_REQUIRED: '1'
-          DISCOVERY_STATE_DURABLE: '1'
-          META_INSTAGRAM_REPLAY_STORED: '1'
-          META_AD_LIBRARY_RUNTIME_MINUTES: '50'
-          META_INSTAGRAM_MEDIA_PER_ACCOUNT: '25'
-          META_INSTAGRAM_FOOD_SOURCES_ONLY: '1'
-          META_INSTAGRAM_MAX_POST_AGE_HOURS: '72'
-          META_INSTAGRAM_MAX_POST_AGE_WITH_EXPIRY_DAYS: '7'
-          META_INSTAGRAM_UNKNOWN_EXPIRY_TTL_HOURS: '72'
-          META_INSTAGRAM_OUTPUT_ALL_VERIFIED: '1'
-          META_INSTAGRAM_SEEN_TTL_DAYS: '7'
-          META_INSTAGRAM_ALLOW_WATCHLIST_VIENNA: '0'
-          META_INSTAGRAM_REQUIRE_SOURCE: '1'
-          META_INSTAGRAM_AUDIO_READY: ${{ steps.instagram_media_sandbox.outcome == 'success' && '1' || '0' }}
-          META_INSTAGRAM_MEDIA_PROCESS_ALL: '1'
-          META_INSTAGRAM_MEDIA_OCR_ENABLED: '1'
-          META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: '0'
-          META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST: '4'
-          META_INSTAGRAM_MEDIA_MAX_VIDEO_FRAMES: '4'
-          META_INSTAGRAM_MEDIA_OCR_CONCURRENCY: '2'
-          META_INSTAGRAM_MEDIA_OCR_WORKERS: '4'
-          META_INSTAGRAM_MEDIA_LOCAL_REVIEW: '1'
-          META_INSTAGRAM_MEDIA_TESSERACT_TIMEOUT_MS: '10000'
-          META_INSTAGRAM_MEDIA_LLM_ENABLED: '1'
-          META_INSTAGRAM_MEDIA_VISION_ENABLED: '1'
-          META_INSTAGRAM_MEDIA_VISION_MAX_IMAGES_PER_POST: '2'
-          META_INSTAGRAM_MEDIA_VISION_DETAIL: 'low'
-          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_RUN: '0'
-          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY: ${{ vars.META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY || '48' }}
-          META_INSTAGRAM_MEDIA_LLM_PACING_HOURS: '2'
-          META_INSTAGRAM_MEDIA_LLM_CONCURRENCY: '1'
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node scripts/discovery-work.mjs preflight
-          node scraper/meta-instagram-deals.js
-
       - name: Persist encrypted discovery checkpoints
         id: save_discovery
         if: ${{ always() && !inputs.health_only }}
@@ -259,7 +218,7 @@ jobs:
         run: node scripts/guard-instagram-intake-publication.mjs
       - name: Verify factual collector status
         id: validate_meta_report
-        if: ${{ always() && !cancelled() && !inputs.health_only && (steps.collector.outcome == 'success' || steps.resume_work.outcome == 'success') }}
+        if: ${{ always() && !cancelled() && !inputs.health_only && steps.collector.outcome == 'success' }}
         run: node scripts/verify-meta-instagram-report.mjs
 
       - name: Upload read-only Graph health report

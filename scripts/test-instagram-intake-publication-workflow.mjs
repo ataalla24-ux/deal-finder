@@ -32,7 +32,9 @@ test('saved-text validation skips external health and media setup and receives n
     const expression=collector.match(new RegExp('^ +'+key+': \\$\\{\\{ (.+) \\}\\}','m'))[1];
     const value=Function('inputs','secrets','return ('+expression+')');
     assert.equal(value({stored_text_only:true},{[key]:'TEST'}),'',key);
-    assert.equal(value({stored_text_only:false},{[key]:'TEST'}),'TEST',key);
+    assert.equal(value({stored_text_only:false},{[key]:'TEST'}),key==='OPENAI_API_KEY'?'':'TEST',key);
+    assert.equal(value({validation_scan:true,stored_text_only:false},{[key]:'TEST'}),'TEST',key);
+    assert.equal(value({validation_scan:true,stored_text_only:true},{[key]:'TEST'}),'',key);
   }
   assert.match(collector,/META_INSTAGRAM_BACKLOG_ONLY: \$\{\{ inputs\.stored_text_only && '1' \|\| '0' \}\}/);
 });

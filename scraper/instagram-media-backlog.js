@@ -49,6 +49,9 @@ function mediaUrl(value) {
 
 export function storedItem(item, child = false) {
   const result = {};
+  for (const key of ['is_repost', 'isRepost', 'metaGraphIsRepost']) {
+    if (item?.[key] === true) result[key] = true;
+  }
   for (const key of ['id', 'username', 'caption', 'timestamp', 'media_type']) {
     if (typeof item?.[key] === 'string') result[key] = item[key];
   }

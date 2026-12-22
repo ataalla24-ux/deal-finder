@@ -4,6 +4,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
 import {rejectedInstagramMainUpdate} from './discovery-work-publish.mjs';
+import {mediaState,workerSummary} from '../scraper/instagram-media-worker.js';
 import {buildInstagramGraphEvidencePayload, loadInstagramGraphEvidenceReferences} from '../scraper/instagram-graph-evidence.js';
 
 const registry = 'docs/instagram-merchant-registry.json';
@@ -11,10 +12,13 @@ const evidence = 'docs/instagram-graph-post-evidence.json';
 const pending = 'docs/deals-pending-meta-instagram.json';
 const scan = 'docs/meta-instagram-scan-state.json';
 const report = 'docs/meta-instagram-report.json';
+const workerReport = 'source-state/instagram-media-report.json';
+const stateFile = 'docs/meta-instagram-state.json';
+const worker = process.env.INSTAGRAM_MEDIA_WORKER==='1';
 const metadata = [report, 'docs/meta-instagram-auth-health.json', 'docs/meta-instagram-alert-state.json',
   'docs/meta-instagram-state.json', registry];
 const policies = ['docs/deal-moderation.json', 'docs/instagram-watchlist.json'];
-const exclusive = new Set([...metadata.filter(file => file !== registry), scan, pending, ...policies]);
+const exclusive = new Set([...metadata.filter(file => file !== registry), scan, pending, workerReport, ...policies]);
 const manifest = 'source-state/discovery-work/meta-instagram/manifest.json';
 const root = process.cwd();
 const env = process.env;
@@ -42,7 +46,7 @@ function parse(bytes) {
 function inputs(argv) {
   const saved = env.INTAKE_PERSISTED === 'true';
   const verified = env.CANDIDATES_VERIFIED === 'true';
-  const files = [...metadata, ...(saved ? [scan] : []), ...(verified ? [pending, evidence] : [])];
+  const files = [...(worker ? [report,stateFile] : metadata), ...(saved && !worker ? [scan] : []), ...(verified ? [pending, evidence] : [])];
   if (![env.INTAKE_PERSISTED,env.CANDIDATES_VERIFIED].every(v => ['false','true'].includes(v))
     || (verified && !saved) || argv[0] !== '--message' || argv[2] !== '--files'
     || !/^Meta Instagram deals \d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(argv[1])
@@ -68,6 +72,19 @@ function inputs(argv) {
     data.set(file,bytes);
   }
   const receipt = saved ? parse(read(root,'.discovery-work-local/meta-instagram.json',1024)) : null;
+  if(worker) {
+    const state=parse(data.get(stateFile));
+    const prior=parse(git(root,'show','HEAD:'+stateFile));
+    if(prior.version!==4 || state.version!==4) throw Error('Invalid Instagram media state');
+    // The local report was verified by the ordinary Graph report validator.
+    // Never replace live scan health, schedules, cursor data or source ages.
+    data.delete(report);
+    data.set(stateFile,Buffer.from(JSON.stringify(mediaState(prior,state),null,2)+'\n'));
+    if(verified) {
+      const summary=workerSummary(parse(read(root,report)),state,env.GITHUB_RUN_ID);
+      data.set(workerReport,Buffer.from(JSON.stringify(summary,null,2)+'\n'));
+    }
+  }
   if (saved && (!/^[a-f0-9]{40}$/.test(receipt?.head) || !Number.isSafeInteger(receipt.at)))
     throw Error('Invalid Instagram storage receipt');
   return {data, receipt, base:git(root,'rev-parse','HEAD').trim()};

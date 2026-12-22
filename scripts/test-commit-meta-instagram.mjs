@@ -73,6 +73,8 @@ function fixture(t) {
   write(other,'docs/deal-moderation.json',{blockedIds:[]});
   write(other,feed,{deals:[{id:'before',title:'Prior deal'}]});
   for(const file of [...metadata,scan])write(other,file,{version:1});
+  write(other,state,{version:4,hashtagIds:{wien:'verified'},mediaBacklog:[]});
+  write(other,'source-state/instagram-media-report.json',{version:1,status:'not-run'});
   write(other,pending,{deals:[]});
   write(other,evidence,graph(0,post('removed'),post('updated')));
   advance({[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
@@ -128,6 +130,34 @@ test('recalculates the due integrity audit on current main in a real shallow che
   }
   assert.equal(posts.find(p=>p.postKey==='instagram:updated').blockingReason,'source-owner-mismatch');
   assert.equal(f.read(state).mediaHoldUntil,at(3600000));
+});
+
+test('worker commits only its media fields, counters and verified candidates to a fresh parent',t=>{
+  const f=fixture(t);
+  const args=['--message','Meta Instagram deals 2026-12-22T11:42Z','--files',report,state,pending,evidence];
+  const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411'};
+  write(f.local,state,{version:4,hashtagIds:{fake:'fake'},mediaBacklog:[],mediaEvidence:{a:{privateWork:true}}});
+  write(f.local,report,{status:'degraded',generatedAt:at(0),finishedAt:at(1000),runProvenance:{runId:'4411'},
+    mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',configured:{adLibrary:false},
+    discoveryWork:{},freshPostsFetched:0,newDeals:1,candidateAudit:[{private:'private caption'}],
+    sources:{adLibrary:{fetched:0},instagramGraph:{fetched:0,requestBudget:{requests:0},mediaEvidence:{
+      evaluationProfile:'instagram-evaluation',totalModelCalls:1,visionCalls:1,analyzed:1,withOcrText:1,
+      backlogPending:0,backlogExpired:0,runtimeDeferred:0,unconfirmedRequests:0,totalTokens:42,
+      localReview:{remaining:{awaitingModel:0,mediaRetry:0,unattempted:0,recheck:0,incomplete:0}}}}}});
+  const base=f.main();
+  assert.equal(f.run(args,{...env,GITHUB_RUN_ID:'4412'}).status,1);
+  assert.equal(f.main(),base);
+  const result=f.run(args,env);
+  assert.equal(result.status,0,result.log);
+  assert.deepEqual(f.read(report),{version:1});
+  assert.deepEqual(f.read(state).hashtagIds,{wien:'verified'});
+  assert.ok(f.read(state).mediaEvidence.a.privateWork);
+  const summary=f.read('source-state/instagram-media-report.json');
+  assert.equal(summary.totalTokens,42);
+  assert.equal(summary.modelCalls,1);
+  assert.ok(!JSON.stringify(summary).includes('private caption'));
+  assert.equal(f.read(scan).version,1);
+  assert.equal(f.read(pending).deals[0].id,'candidate');
 });
 
 test('failed persistence publishes only guarded metadata and real provider holds',t=>{

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
-import {loadDiscoveryState,saveDiscoveryState,discoveryStateFiles,canonicalDiscoveryJSON,discoveryReceiptKey,listDiscoverySources} from '../scraper/discovery-work-state.js';
+import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,discoveryStateFiles,canonicalDiscoveryJSON,discoveryReceiptKey,listDiscoverySources} from '../scraper/discovery-work-state.js';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const busy=new Set();
@@ -65,6 +65,12 @@ function addAcks(payload,receipts) {
     result.queue.push(...revisions);
     if(payload.counts) result.counts={...payload.counts,pending:result.queue.length,awaitingDelivery:result.outbox.length};
   }
+  // The filters above only remove rows. With no revisions, no removals and
+  // the exact same receipt objects, the authenticated Meta state is unchanged.
+  if(payload.source==='meta-instagram' && !revisions.length && result.queue?.length===payload.queue?.length
+    && result.outbox.length===payload.outbox?.length && payload.receipts && !Array.isArray(payload.receipts)
+    && Object.keys(payload.receipts).length===Object.keys(merged).length
+    && Object.keys(merged).every(key=>merged[key]===payload.receipts[key])) return payload;
   return result;
 }
 export function mergeDiscoveryPublication(base,remote,local) {
@@ -171,7 +177,10 @@ function publishOnce(source,options,rejected,firstAttempt) {
   };
   let pushParent;
   try {
-    const local=loadDiscoveryState(source,{root,key:options.key});
+    const instagram=source==='meta-instagram';
+    const snapshot=instagram && readInstagramPublicationState({root,key:options.key,mediaSession:options.mediaSession});
+    let latestDigest;
+    const local=instagram?snapshot.state:loadDiscoveryState(source,{root,key:options.key});
     if(!local) return {published:false,reason:'no-state'};
     const changedFiles=['diff','--no-renames','--name-only','-z','HEAD'];
     if(discoverySourceChanged(git([...changedFiles,'--']))
@@ -199,7 +208,10 @@ function publishOnce(source,options,rejected,firstAttempt) {
         offset=end+2+length;
       }
       if(offset!==batch.length) throw Error('invalid-discovery-state-blob');
-      return loadDiscoveryState(source,{root:dir,key:options.key});
+      if(!instagram) return loadDiscoveryState(source,{root:dir,key:options.key});
+      const read=snapshot.remote(dir);
+      latestDigest=read.digest;
+      return read.state;
     }
     const prior=stateAt(base,'base');
     git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
@@ -215,7 +227,9 @@ function publishOnce(source,options,rejected,firstAttempt) {
       && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
     const latest=sameTree?prior:stateAt(remote,'remote');
     const merged=mergeDiscoveryPublication(prior,latest,local);
-    saveDiscoveryState(source,merged,{root,key:options.key,now});
+    let digest;
+    if(instagram && merged===local && snapshot.confirm()) digest=snapshot.digest;
+    else digest=saveDiscoveryState(source,merged,{root,key:options.key,now}).digest;
     const active=discoveryStateFiles(source,{root,key:options.key});
     const remember=head=>{
       const tempReceipt=receiptPath+'.'+process.pid+'.tmp';
@@ -225,7 +239,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     };
     // Same authenticated data can have a different IV on the remote. Do not
     // churn its ciphertext or initiate an unrelated write from Central.
-    if(json(merged)===json(latest)) return remember(remote);
+    if((!instagram||digest===latestDigest) && json(merged)===json(latest)) return remember(remote);
     const index=path.join(tmp,'index');const env={GIT_INDEX_FILE:index};
     git(['read-tree',remote],{env});
     const previousFiles=git(['ls-tree','-r','--name-only',remote,'--','source-state/discovery-work/'+source+'/']).trim().split('\n').filter(Boolean);

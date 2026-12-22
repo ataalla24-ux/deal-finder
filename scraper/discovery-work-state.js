@@ -49,10 +49,27 @@ function configuration(source,options) {
   return {dir,source,secret,maxBytes};
 }
 const fingerprint=(secret,value)=>createHmac('sha256',secret).update(value).digest('hex');
-function readJSON(file) {
+function readBytes(file) {
   const stat=fs.lstatSync(file);
   if(!stat.isFile() || stat.isSymbolicLink() || stat.size>MAX_FILE) fail();
-  try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{fail();}
+  return fs.readFileSync(file);
+}
+function captureFiles() {
+  return {remaining:MAX_STATE,files:new Map(),packs:new Map()};
+}
+function rememberBytes(file,bytes,proof) {
+  if(proof?.files) {
+    // Limit only the optional in-memory copy. Even a whitespace-padded
+    // envelope still follows the original full verification path.
+    proof.remaining-=bytes.length;
+    if(proof.remaining<0) {proof.files=null;proof.packs=null;}
+    else proof.files.set(file,bytes);
+  }
+}
+function readJSON(file,proof) {
+  const bytes=readBytes(file);
+  rememberBytes(file,bytes,proof);
+  try{return JSON.parse(bytes.toString('utf8'));}catch{fail();}
 }
 function atomic(file,value) {
   const temp=file+'.'+process.pid+'.'+randomBytes(8).toString('hex')+'.tmp';
@@ -63,8 +80,8 @@ function atomic(file,value) {
     fs.renameSync(temp,file);
   } finally {if(fd!==undefined) fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT') throw e;}}
 }
-function seal(value,config,id) {
-  const bytes=gzipSync(Buffer.from(canonicalDiscoveryJSON(value)));
+function seal(encoded,config,id) {
+  const bytes=gzipSync(Buffer.from(encoded));
   bounded('compressed-file',bytes.length,MAX_FILE/2);
   const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',config.secret,iv);
   cipher.setAAD(Buffer.from(JSON.stringify(['freefinder-discovery-state',1,config.source,id])));
@@ -83,9 +100,9 @@ function open(envelope,config,id) {
     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(gunzipSync(clear,{maxOutputLength:MAX_STATE})));
   } catch {fail();}
 }
-function manifest(config) {
+function manifest(config,proof) {
   let m;
-  try{m=readJSON(path.join(config.dir,'manifest.json'));}catch(e){
+  try{m=readJSON(path.join(config.dir,'manifest.json'),proof);}catch(e){
     if(e.code!=='ENOENT') throw e;
     // A nonempty store with a lost manifest is not a fresh installation.
     try { if(fs.readdirSync(config.dir).length) fail(); }
@@ -104,8 +121,12 @@ function manifest(config) {
 // every other post. Record contents and ordering are both authenticated.
 function partition(payload,config) {
   const records=new Map(),indexes=new Map();
-  const add=value=>{const json=canonicalDiscoveryJSON(value);if(typeof json!=='string') fail();
-    const id=fingerprint(config.secret,json);records.set(id,value);return id;};
+  // partition() only receives JSON.parse(canonicalDiscoveryJSON(payload)).
+  // Each nested JSON value already has canonical key order. The new ID/value
+  // tuples and packs wrap those values in arrays without creating new keys.
+  const rowJSON=config.source==='meta-instagram'?JSON.stringify:canonicalDiscoveryJSON;
+  const add=value=>{const json=rowJSON(value);if(typeof json!=='string') fail();
+    const id=fingerprint(config.secret,json);records.set(id,json);return id;};
   // The root authenticates block order, including repeated identical blocks.
   // A single model receipt only changes its block and the small root.
   let indexBytes=0;
@@ -123,44 +144,101 @@ function partition(payload,config) {
       const block={kind,rows:rows.slice(i,i+INDEX_ROWS)},json=canonicalDiscoveryJSON(block);
       indexBytes=bounded('index',indexBytes+Buffer.byteLength(json),config.maxBytes);
       const id=fingerprint(config.secret,json);
-      indexes.set(id,block);blocks.push(id);
+      indexes.set(id,json);blocks.push(id);
     }
     return {kind,blocks};
   };
   const index=object(payload)?{version:2,kind:'object',entries:Object.entries(payload).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,encode(v,k)])}
     :{version:2,kind:'value',value:encode(payload)};
   const buckets=Array.from({length:64},()=>[]);
-  for(const [id,value] of records) buckets[parseInt(id.slice(0,2),16)%64].push([id,value]);
+  for(const [id,json] of records) buckets[parseInt(id.slice(0,2),16)%64].push([id,json]);
   const packs=[];
   for(const bucket of buckets) {
     bucket.sort(([a],[b])=>a.localeCompare(b));let pack=[],size=0;
-    for(const entry of bucket) {
-      const length=Buffer.byteLength(canonicalDiscoveryJSON(entry));
+    // Both elements are already encoded: the ID is always lowercase hex
+    // and json is the exact canonical value used for the row fingerprint.
+    // The historical split counts tuples only, the total includes separators.
+    for(const [id,json] of bucket) {
+      const entry='["'+id+'",'+json+']';
+      const length=Buffer.byteLength(entry);
       bounded('records',length,config.maxBytes);
-      if(size+length>256*1024 && pack.length){packs.push(pack);pack=[];size=0;}
+      if(size+length>256*1024 && pack.length){packs.push('['+pack.join(',')+']');pack=[];size=0;}
       pack.push(entry);size+=length;
     }
-    if(pack.length) packs.push(pack);
+    if(pack.length) packs.push('['+pack.join(',')+']');
   }
   return {index,packs,indexes,indexBytes};
 }
 
 export function loadDiscoveryState(source,options={}) {
+  return readState(source,options);
+}
+
+// These values come from JSON.parse, never from a caller's live objects.
+// Skip a second sort only when *every* object is already in canonical order.
+// Ambiguous numeric property order and legacy encodings use the old path.
+function ordered(value) {
+  if(value===null||typeof value!=='object') return true;
+  if(Array.isArray(value)) return value.every(ordered);
+  let previous;
+  for(const key of Object.keys(value)){
+    if((previous!==undefined && key<previous)||!ordered(value[key])) return false;
+    previous=key;
+  }
+  return true;
+}
+
+// Only a successful authenticated read may populate this private per-run
+// cache. A caller supplies an opaque session, never a proof or a digest.
+const verifiedMedia = new WeakMap();
+function previousRead(config,session) {
+  const proof=verifiedMedia.get(session);
+  return proof?.dir===config.dir && proof.maxBytes===config.maxBytes
+    && proof.binding===fingerprint(config.secret,'instagram-checkpoint-session') ? proof : null;
+}
+function matchesRead(proof,dir) {
+  if(!proof?.files || !proof.json) return false;
+  for(const [file,bytes] of proof.files) {
+    if(!bytes.equals(readBytes(path.join(dir,path.basename(file))))) return false;
+  }
+  return true;
+}
+
+function readState(source,options,proof) {
   const config=configuration(source,options);
+  const instagram=source==='meta-instagram';
   try {
-    const m=manifest(config);if(!m) return null;
+    const m=manifest(config,proof);if(!m) return null;
     const records=new Map();let total=0;
     for(const id of m.parts) {
-      const pack=open(readJSON(path.join(config.dir,id+'.json')),config,id);
-      if(!Array.isArray(pack)||fingerprint(config.secret,canonicalDiscoveryJSON(pack))!==id) fail();
-      total=bounded('records',total+Buffer.byteLength(canonicalDiscoveryJSON(pack)),config.maxBytes);
-      for(const row of pack) {
+      const file=path.join(config.dir,id+'.json');
+      const checked=proof?.reuse?.packs?.get(id);
+      let pack,encoded;
+      // The remote reader below is bound to the same source and key. Only
+      // identical authenticated ciphertext for this ID can reuse plaintext.
+      if(checked && checked.bytes.equals(readBytes(file))) {
+        rememberBytes(file,checked.bytes,proof);
+        proof.packs?.set(id,checked);
+        encoded=checked.json;
+      } else {
+        pack=open(readJSON(file,proof),config,id);
+        if(!Array.isArray(pack)) fail();
+        if(instagram && ordered(pack)) encoded=JSON.stringify(pack);
+        else {
+          encoded=canonicalDiscoveryJSON(pack);
+          if(instagram) pack=JSON.parse(encoded);
+        }
+        if(fingerprint(config.secret,encoded)!==id) fail();
+        proof?.packs?.set(id,{bytes:proof.files.get(file),json:encoded});
+      }
+      total=bounded('records',total+Buffer.byteLength(encoded),config.maxBytes);
+      for(const row of pack??JSON.parse(encoded)) {
         if(!Array.isArray(row)||row.length!==2||!HEX.test(row[0])||records.has(row[0])
-          ||fingerprint(config.secret,canonicalDiscoveryJSON(row[1]))!==row[0]) fail();
+          ||(pack && fingerprint(config.secret,instagram?JSON.stringify(row[1]):canonicalDiscoveryJSON(row[1]))!==row[0])) fail();
         records.set(row[0],row[1]);
       }
     }
-    const index=open(readJSON(path.join(config.dir,m.root+'.json')),config,m.root);
+    const index=open(readJSON(path.join(config.dir,m.root+'.json'),proof),config,m.root);
     const rootJSON=canonicalDiscoveryJSON(index);
     if(fingerprint(config.secret,rootJSON)!==m.root || index?.version!==(m.version===2?2:undefined)) fail();
     let indexBytes=bounded('index',Buffer.byteLength(rootJSON),config.maxBytes);
@@ -171,7 +249,7 @@ export function loadDiscoveryState(source,options={}) {
         // Only the authenticated root determines which blocks may be opened.
         if(!blocks.has(id)){
           if(m.indexes[blocks.size]!==id) fail();
-          const block=open(readJSON(path.join(config.dir,id+'.json')),config,id);
+          const block=open(readJSON(path.join(config.dir,id+'.json'),proof),config,id);
           const json=canonicalDiscoveryJSON(block);
           if(fingerprint(config.secret,json)!==id || !Array.isArray(block?.rows) ||
             !block.rows.length || block.rows.length>INDEX_ROWS) fail();
@@ -193,11 +271,57 @@ export function loadDiscoveryState(source,options={}) {
       if(v?.kind==='value') return get(v.ref);fail();};
     const payload=index?.kind==='object'?Object.fromEntries(pairs(index.entries).map(([k,v])=>[k,decode(v)]))
       :index?.kind==='value'?decode(index.value):fail();
-    const json=canonicalDiscoveryJSON(payload);
+    const json=instagram && ordered(payload)?JSON.stringify(payload):canonicalDiscoveryJSON(payload);
     if(blocks.size!==(m.indexes?.length||0)||fingerprint(config.secret,json)!==m.digest) fail();
     bounded('payload',Buffer.byteLength(json),config.maxBytes);
+    if(proof) proof.digest=m.digest;
+    if(instagram && options.mediaSession && proof?.files && proof.packs) {
+      // Keep immutable canonical text only. Consumers get their own parsed
+      // copy and can never change what a later receipt merge sees.
+      proof.dir=config.dir;
+      proof.maxBytes=config.maxBytes;
+      proof.binding=fingerprint(config.secret,'instagram-checkpoint-session');
+      proof.json=json;
+      delete proof.reuse;
+      verifiedMedia.set(options.mediaSession,proof);
+    }
     return payload;
   } finally {config.secret.fill(0);}
+}
+
+// A publisher only needs to save again if the receipt merge changes the
+// local payload. Bind the read to every validated byte, including the root,
+// index blocks, file types and manifest. Never use a filesystem timestamp.
+export function readInstagramPublicationState({root,key=process.env.DISCOVERY_STATE_KEY,mediaSession}) {
+  const proof=captureFiles();
+  const source='meta-instagram';
+  const config=configuration(source,{root,key});
+  let prior;
+  try {prior=previousRead(config,mediaSession);}
+  finally {config.secret.fill(0);}
+  proof.reuse=prior;
+  const state=readState(source,{root,key,mediaSession},proof);
+  const confirm=()=>{
+    if(!state) fail();
+    if(!proof.files) return false;
+    const config=configuration(source,{root,key});
+    try {
+      for(const [file,bytes] of proof.files) if(!bytes.equals(readBytes(file))) fail();
+      return true;
+    } finally {config.secret.fill(0);}
+  };
+  const remote=dir=>{
+    if(prior) {
+      const remoteConfig=configuration(source,{root:dir,key});
+      try {
+        if(matchesRead(prior,remoteConfig.dir)) return {state:JSON.parse(prior.json),digest:prior.digest};
+      } finally {remoteConfig.secret.fill(0);}
+    }
+    const verified={reuse:proof};
+    const value=readState(source,{root:dir,key},verified);
+    return {state:value,digest:verified.digest};
+  };
+  return {state,digest:proof.digest,confirm,remote};
 }
 
 export function saveDiscoveryState(source,payload,options={}) {
@@ -209,25 +333,37 @@ export function saveDiscoveryState(source,payload,options={}) {
     const digest=fingerprint(config.secret,json),previous=manifest(config);
     // Validate the old state even for a no-op. A matching digest alone is not
     // evidence that all its pieces survived an interrupted checkout.
-    if(previous) loadDiscoveryState(source,options);
+    const meta=source==='meta-instagram';
+    const prior=meta && previous && previousRead(config,options.mediaSession);
+    const matched=prior && previous.digest===prior.digest && matchesRead(prior,config.dir);
+    const validated=matched ? prior : meta && previous && previous.digest!==digest ? captureFiles() : null;
+    if(previous && !matched) readState(source,options,validated);
     if(previous?.digest===digest) return {changed:false,source,digest,files:discoveryStateFiles(source,options)};
     const {index,packs,indexes,indexBytes}=partition(JSON.parse(json),config),parts=[];
     // The decoded reader also bounds packed records, including IDs. Check
     // both representations before replacing a usable manifest.
     bounded('pieces',packs.length+indexes.size,10000);
-    bounded('index',indexBytes+Buffer.byteLength(canonicalDiscoveryJSON(index)),config.maxBytes);
-    bounded('records',packs.reduce((size,pack)=>size+Buffer.byteLength(canonicalDiscoveryJSON(pack)),0),config.maxBytes);
+    const rootJSON=canonicalDiscoveryJSON(index);
+    bounded('index',indexBytes+Buffer.byteLength(rootJSON),config.maxBytes);
+    bounded('records',packs.reduce((size,pack)=>size+Buffer.byteLength(pack),0),config.maxBytes);
     const at=new Date(options.now ?? Date.now()).toISOString();
     // Validate the per-file compressed ceiling as well, before touching the
     // workspace. A failed first save must not leave a manifest-less store.
     const prepared=[];
-    const prepare=value=>{const id=fingerprint(config.secret,canonicalDiscoveryJSON(value));
+    const prepare=encoded=>{const id=fingerprint(config.secret,encoded);
       const file=path.join(config.dir,id+'.json');
-      if(fs.existsSync(file)){const stored=open(readJSON(file),config,id);if(canonicalDiscoveryJSON(stored)!==canonicalDiscoveryJSON(value)) fail();}
-      else prepared.push([file,seal(value,config,id)]);return id;};
+      // Identical bytes from this very save were already opened and checked,
+      // including every row and the complete payload. Recheck the file before
+      // reuse and still compare the exact canonical cleartext to the new pack.
+      const checked=validated?.packs?.get(id);
+      if(checked) {
+        if(!checked.bytes.equals(readBytes(file))||checked.json!==encoded) fail();
+      }
+      else if(fs.existsSync(file)){const stored=open(readJSON(file),config,id);if(canonicalDiscoveryJSON(stored)!==encoded) fail();}
+      else prepared.push([file,seal(encoded,config,id)]);return id;};
     for(const pack of packs) parts.push(prepare(pack));
     const refs=Array.from(indexes.values(),prepare);
-    const root=prepare(index);
+    const root=prepare(rootJSON);
     fs.mkdirSync(config.dir,{recursive:true,mode:0o700});
     for(const [file,envelope] of prepared)atomic(file,envelope);
     atomic(path.join(config.dir,'manifest.json'),{version:2,source,savedAt:at,digest,root,parts,indexes:refs});

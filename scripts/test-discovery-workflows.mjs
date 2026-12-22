@@ -10,6 +10,7 @@ const workflows={
   'flights-vienna':{flights:'node scraper/flights-vienna-scraper.js'},
   'churches-wien':{churches:'python3 wien_deals/church_scraper.py'},
   'freikirchen-wien':{freikirchen:'python3 wien_deals/freikirchen_scraper.py'},
+  'instagram-media-worker':{'meta-instagram':'node scraper/meta-instagram-deals.js'},
   'meta-instagram-deals':{'meta-instagram':'node scraper/meta-instagram-deals.js'},
   'wien-deals-combined':{'wien-combined':'node scraper/wien-deals-combined.js'},
   'apify-discovery':{'apify-discovery':'node scraper/apify-food-discovery.js --run'},
@@ -40,7 +41,7 @@ test('active discovery collectors preflight required storage and have a failure-
     const blocks=steps(name);
     for(const [source,run] of Object.entries(collectors)) {
       const inputs=blocks.filter(block=>block.split('\n').some(line=>line.trim()===run));
-      assert.equal(inputs.length,name==='meta-instagram-deals'?2:1,source);
+      assert.equal(inputs.length,1,source);
       for(const block of inputs) {
         assert.match(block,/DISCOVERY_STATE_KEY: .*secrets\.DISCOVERY_STATE_KEY/);
         assert.match(block,/DISCOVERY_STATE_REQUIRED: '1'/);
@@ -59,20 +60,16 @@ test('active discovery collectors preflight required storage and have a failure-
   assert.deepEqual(covered,new Set(Object.keys(discoveryPendingSources).filter(name=>name!=='google')));
 });
 
-test('Graph failure resumes stored originals with identical media guards and no Graph credentials',()=>{
-  const blocks=steps('meta-instagram-deals');
-  const live=blocks.find(b=>b.startsWith('name: Collect official Meta'));
-  const replay=blocks.find(b=>b.startsWith('name: Resume already stored'));
-  const expression=replay.match(/if: \$\{\{ (.+) \}\}/)[1];
-  const runs=(outcome,ready,inputs={},cancelled=false)=>Boolean(Function('inputs','steps','always','cancelled','return ('+expression+')')(
-    inputs,{meta_graph_health:{outcome,outputs:{ready}}},()=>true,()=>cancelled));
-  assert.equal(runs('failure',''),true);
-  assert.equal(runs('success','false'),true);
-  assert.equal(runs('success','true'),false);
-  assert.equal(runs('failure','',{health_only:true}),false);
-  assert.equal(runs('failure','',{validation_scan:true}),false);
-  assert.equal(runs('skipped',''),false);
-  assert.equal(runs('failure','',{},true),false);
+test('only the independent recovery worker resumes stored originals with identical guards',()=>{
+  const live=steps('meta-instagram-deals').find(b=>b.startsWith('name: Collect official Meta'));
+  const replay=steps('instagram-media-worker').find(b=>b.startsWith('name: Evaluate saved media'));
+  assert.doesNotMatch(read('meta-instagram-deals'),/META_INSTAGRAM_REPLAY_STORED|resume_work/);
+  assert.match(live,/META_INSTAGRAM_DEFER_REVIEW: .*inputs.stored_text_only .*inputs.validation_scan.*'0' .*'1'/);
+  const worker=read('instagram-media-worker');
+  assert.match(worker,/workflow_run:[\s\S]*branches: \[main\][\s\S]*types: \[completed\]/);
+  assert.match(worker,/github.event.workflow_run.conclusion == 'failure'/);
+  assert.match(worker,/github.event.workflow_run.display_title == 'Meta Instagram Deal Discovery'/);
+  assert.match(read('meta-instagram-deals'),/run-name: .*inputs.health_only.*inputs.validation_scan.*inputs.stored_text_only.*github.workflow/);
   assert.match(replay,/META_INSTAGRAM_REPLAY_STORED: '1'/);
   assert.doesNotMatch(replay,/INSTAGRAM_ACCESS_TOKEN|META_AD_LIBRARY_ACCESS_TOKEN|INSTAGRAM_USER_ID/);
   const media=block=>Object.fromEntries([...block.matchAll(/^ +(META_INSTAGRAM_(?:MEDIA_\w+|AUDIO_READY|REQUIRE_SOURCE|ALLOW_WATCHLIST_VIENNA)): (.+)$/gm)]
@@ -95,7 +92,7 @@ test('the Community receipt precedes private discovery persistence and its fast 
 });
 
 test('always writers preserve holds but never publish unchecked or uncheckpointed candidates',()=>{
-  for(const name of ['instagram-ai-agent','meta-instagram-deals','apify-instagram-daily','apify-discovery',
+  for(const name of ['instagram-ai-agent','instagram-media-worker','meta-instagram-deals','apify-instagram-daily','apify-discovery',
     'food-provider-discovery','wien-deals-combined','tiktok-deals']) {
     const blocks=steps(name);
     const writer=blocks.find(b=>b.includes('CANDIDATES_VERIFIED:'));
@@ -112,10 +109,11 @@ test('always writers preserve holds but never publish unchecked or uncheckpointe
       assert.ok(ids.includes('validate_instagram_ai'));
       assert.ok(prefix.some(s=>s.includes('id: validate_instagram_ai')&&s.includes('npm run instagram:ai:validate')));
     }
-    if(name==='meta-instagram-deals') {
+    const isInstagram=['meta-instagram-deals','instagram-media-worker'].includes(name);
+    if(isInstagram) {
       assert.ok(ids.includes('validate_meta_report'));
       const verify=prefix.find(s=>s.includes('id: validate_meta_report'));
-      assert.match(verify,/always\(\).*steps\.collector\.outcome == 'success' \|\| steps\.resume_work\.outcome == 'success'/);
+      assert.match(verify,name==='meta-instagram-deals'?/always\(\).*steps\.collector\.outcome == 'success'/:/always\(\).*steps\.media\.outcome == 'success'/);
       assert.match(verify,/node scripts\/verify-meta-instagram-report\.mjs/);
     }
     const ready=Function('steps','return ('+expression.replace(/steps\.([\w-]+)\.outcome/g,"steps['$1'].outcome")+')');
@@ -127,7 +125,7 @@ test('always writers preserve holds but never publish unchecked or uncheckpointe
     // network, GitHub credentials or real writer is used by this test.
     const guard=writer.match(/pending=\(\)\n +if \[ "\$CANDIDATES_VERIFIED" = 'true' \]; then pending=\([a-z0-9/ .-]+\); fi/)[0];
     const scanGuard=name==='meta-instagram-deals'?writer.match(/scan=\(\)\n +if \[ "\$INTAKE_PERSISTED" = 'true' \]; then scan=\([a-z0-9/ .-]+\); fi/)[0]:'';
-    const command=name==='meta-instagram-deals'?'commit-meta-instagram.mjs':'commit-generated.mjs';
+    const command=isInstagram?'commit-meta-instagram.mjs':'commit-generated.mjs';
     const invocation=writer.split('node scripts/'+command);
     assert.equal(invocation.length,2,name);
     const files=invocation[1].match(/^[^\n]* --files ([a-z0-9/ .-]+ (?:"\$\{scan\[@\]\}" )?"\$\{pending\[@\]\}")\s*$/)[1];
@@ -136,7 +134,7 @@ test('always writers preserve holds but never publish unchecked or uncheckpointe
       assert.equal(run.status,0,run.stderr);
       assert.match(run.stdout,/report\.json/);
       assert.equal(run.stdout.includes('docs/deals-pending-'),value==='true',name);
-      if(name==='meta-instagram-deals')assert.equal(run.stdout.includes('docs/instagram-graph-post-evidence.json'),value==='true');
+      if(isInstagram)assert.equal(run.stdout.includes('docs/instagram-graph-post-evidence.json'),value==='true');
       if(name==='meta-instagram-deals')assert.equal(run.stdout.includes('docs/meta-instagram-scan-state.json'),value==='true');
     }
   }

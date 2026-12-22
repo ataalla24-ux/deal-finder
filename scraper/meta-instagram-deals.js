@@ -1,4 +1,5 @@
 import {ticketDrinkTitle} from './meta-ad-review.js';
+import {delegateMedia,mediaState} from './instagram-media-worker.js';
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
@@ -250,6 +251,27 @@ function readJson(filePath, fallback) {
   } catch {
     return fallback;
   }
+}
+
+// A replay cannot reconstruct the outbox or merchant withdrawals from Graph.
+// Check the actual snapshots used below before any durable work or paid call.
+function validateMediaReplayInputs(pending, graph) {
+  const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+  const timestamp = value => nonempty(value) && Number.isFinite(Date.parse(value));
+  if (pending?.source !== 'meta-instagram' || !timestamp(pending.lastUpdated)
+      || !Array.isArray(pending.deals) || pending.totalDeals !== pending.deals.length
+      || pending.deals.some(deal => !nonempty(deal?.id) || !nonempty(deal.url))
+      || new Set(pending.deals.map(deal => deal.id)).size !== pending.deals.length)
+    throw Error('Invalid Instagram media worker pending deals');
+  if (graph?.source !== 'meta-instagram-graph-evidence' || !timestamp(graph.generatedAt)
+      || !Array.isArray(graph.posts) || graph.totalPosts !== graph.posts.length
+      || graph.posts.some(post => !nonempty(post?.postKey) || !nonempty(post.mediaId)
+        || !nonempty(post.url) || canonicalInstagramPostKey(post.url) !== post.postKey
+        || !timestamp(post.verifiedAt) || !timestamp(post.sourcePublishedAt)
+        || typeof post.blockingReason !== 'string' || typeof post.isRepost !== 'boolean')
+      || graph.blockedPosts !== graph.posts.filter(post => post.blockingReason).length
+      || new Set(graph.posts.map(post => post.postKey)).size !== graph.posts.length)
+    throw Error('Invalid Instagram media worker Graph evidence');
 }
 
 function writeJsonAtomic(filePath, value) {
@@ -2627,7 +2649,7 @@ async function mediaCheckpoint(config, options, now, env, current) {
   const { createGraphCheckpoint } = await import('./instagram-media-checkpoint.js');
   const { loadDiscoveryState, saveDiscoveryState } = await import('./discovery-work-state.js');
   const source = 'meta-instagram';
-  const settings = {key:env.DISCOVERY_STATE_KEY,root:ROOT};
+  const settings = {key:env.DISCOVERY_STATE_KEY,root:ROOT,mediaSession:{}};
   const store = options.discoveryStore || {
     load:()=>loadDiscoveryState(source,settings),
     save:payload=>saveDiscoveryState(source,payload,settings),
@@ -2636,7 +2658,7 @@ async function mediaCheckpoint(config, options, now, env, current) {
     ? await import('../scripts/discovery-work-publish.mjs') : null;
   const publish=publisher?.publishDiscoveryCheckpoint;
   const onSaved=options.onCheckpointSaved || (publish ? ({force})=>{
-    try {return publish(source,{root:ROOT,force});}
+    try {return publish(source,{root:ROOT,force,mediaSession:settings.mediaSession});}
     catch(error) {
       console.warn('Instagram checkpoint:',publisher.discoveryFailureCode(error));
       throw error;
@@ -2679,6 +2701,12 @@ export async function runMetaInstagramCollector(options = {}) {
   const reportFinish = () => new Date(+now + Math.max(0, Date.now() - clockStart)).toISOString();
   const env = options.env || process.env;
   const config = { ...(options.config || buildConfig(env, now)) };
+  const worker=env.INSTAGRAM_MEDIA_WORKER==='1';
+  if(worker && (!config.mediaProcessAll || env.META_INSTAGRAM_REPLAY_STORED!=='1'
+      || booleanEnv(env,'META_INSTAGRAM_BACKLOG_ONLY',false)
+      || config.adLibraryToken || config.instagramAccessToken || !config.mediaLocalReview
+      || !config.mediaLlmEnabled || !config.openAiApiKey))
+    throw Error('Invalid Instagram media worker configuration');
   const fetchImpl = sharedInstagramFetch(options.fetchImpl || fetch, env);
   config.scanNow = now;
   config.dailyCoverage = Boolean(config.dailyCoverage && config.coverageMode && config.foodSourcesOnly);
@@ -2701,9 +2729,15 @@ export async function runMetaInstagramCollector(options = {}) {
     hashtagPerformance: {},
     discoveredAccounts: {},
   });
+  const previousPayload = readJson(config.outputPath, null);
+  const previousGraphEvidence = loadInstagramGraphEvidence(config.graphEvidencePath).payload;
+  if (worker) validateMediaReplayInputs(previousPayload, previousGraphEvidence);
   const checkpoint = await mediaCheckpoint(config,options,now,env,state);
+  if(worker && (!checkpoint || state.version!==4 || !Array.isArray(state.mediaBacklog)))
+    throw Error('Missing durable Instagram media state');
   const localOnly = config.mediaProcessAll === true && booleanEnv(env,'META_INSTAGRAM_BACKLOG_ONLY',false);
   const backlogOnly = localOnly || (config.mediaProcessAll === true && booleanEnv(env,'META_INSTAGRAM_REPLAY_STORED',false));
+  const deferReview=delegateMedia(env,config,backlogOnly);
   const resumed = checkpoint?.resume();
   let activeBacklog = state.mediaBacklog;
   if (checkpoint) {
@@ -2728,8 +2762,15 @@ export async function runMetaInstagramCollector(options = {}) {
   const mediaBudget = assessInstagramMediaBudget(state.mediaLlmUsage, config, now);
   const previousLlmUsage = mediaBudget.retainedUsage;
   config.mediaLlmMaxCallsPerRun = mediaBudget.report.allowedThisRun;
-  const previousPayload = readJson(config.outputPath, null);
-  const previousGraphEvidence = loadInstagramGraphEvidence(config.graphEvidencePath).payload;
+  const replayBlocks=new Set();
+  if(worker) for(const post of previousGraphEvidence.posts||[]) {
+    if(post.blockingReason || post.isRepost) {
+      if(post.postKey) replayBlocks.add(post.postKey);
+      if(post.mediaId) replayBlocks.add('meta-ig-'+post.mediaId);
+    }
+  }
+  const blockedReplay=item=>worker && (replayBlocks.has('meta-ig-'+item.id)
+    || replayBlocks.has(canonicalInstagramPostKey(item.permalink)));
   const lastGoodPayload = previousPayload && Array.isArray(previousPayload.deals)
     ? previousPayload
     : null;
@@ -2825,7 +2866,7 @@ export async function runMetaInstagramCollector(options = {}) {
   let graphObservations = new Map();
   let receipts = new Map();
   const discoveredThisRun = new Set();
-  const nextState = {
+  let nextState = {
     version: 4,
     updatedAt: now.toISOString(),
     hashtagIds: { ...(state?.hashtagIds || {}) },
@@ -2930,6 +2971,7 @@ export async function runMetaInstagramCollector(options = {}) {
     } : await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
     if (backlogOnly) {
       report.backlogOnly = true;
+      if(worker) report.mediaWorker=true;
       report.replayMode = localOnly ? 'saved-text-only' : 'stored-originals';
     }
     await options.onGraphIntake?.({entries:result.raw,now});
@@ -2997,11 +3039,12 @@ export async function runMetaInstagramCollector(options = {}) {
     // Organic media refreshes use the same quota as discovery and must finish
     // before lower-priority advertising queries consume the remaining capacity.
     const refresh = mediaRefreshAccess(config, result, fetchImpl.quotaStats);
+    if(deferReview) report.mediaReviewDelegated=true;
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(applyInstagramIntakeSafety(result.raw,intakeSafety,now), config, now, {
       cache: {...Object.fromEntries(Object.entries(state.mediaEvidence || {}).filter(([,e])=>!e?.privateWork)),
         ...resumed?.cache},
       checkpoint, modelCircuit:intakeSafety.modelHold,mediaHoldUntil:intakeSafety.mediaHoldUntil,
-      localOnly,
+      localOnly,deferReview,
       prioritizeOffers: true,
       // Leave the final part of the existing collector window for Ads.
       ...(config.mediaProcessAll && { deadline: adDeadline - Math.min(5, config.adRuntimeMinutes / 4) * 60000, clockStart }),
@@ -3020,6 +3063,7 @@ export async function runMetaInstagramCollector(options = {}) {
       canRefreshMedia: refresh.available,
       classifyOcr: options.classifyOcr,
       shouldAnalyzeEntry: (entry) => {
+        if (blockedReplay(entry.item)) return false;
         if (entry.context?.account?.graphRotationReplacement || isSocialRepost(entry.item)) return false;
         const decision = normalizeGraphMediaItem(entry.item, entry.context, config, now);
         return !decision.deal && ['missing-text', 'no-concrete-offer', 'general-recommendation', 'missing-vienna-evidence', 'media-ai-required-for-ocr-offer', 'media-ai-required-for-combined-offer'].includes(decision.rejection);
@@ -3080,10 +3124,11 @@ export async function runMetaInstagramCollector(options = {}) {
     };
     const previousDrafts = new Map((lastGoodPayload?.deals || []).map(deal=>[deal.id,deal]));
     for (const entry of media.entries) {
-      const normalized = normalizeGraphMediaItem(entry.item, entry.context, config, now);
+      const normalized = blockedReplay(entry.item) ? {deal:null,rejection:'historical-current-proof-required'}
+        : normalizeGraphMediaItem(entry.item, entry.context, config, now);
       // A historical repair alone is neither a fresh Graph observation nor
       // authority to emit a Slack card, replace a pending deal or add public OCR.
-      if (checkpoint?.historical?.(entry) && !graphObservations.get(entry.context?.sourceName)?.has(String(entry.item?.id))) {
+      if ((blockedReplay(entry.item) || checkpoint?.historical?.(entry)) && !graphObservations.get(entry.context?.sourceName)?.has(String(entry.item?.id))) {
         graphEvidenceEntries.push({entry,privateHistory:true,outcome:normalized.deal
           ? {deal:null,rejection:'historical-current-proof-required'} : normalized});
         continue;
@@ -3099,7 +3144,7 @@ export async function runMetaInstagramCollector(options = {}) {
         audit.mediaEvidence.ai=ai ? {isDeal:ai.isDeal,confidence:ai.confidence,exclusion:ai.exclusion} : null;
       }
       candidateAudit.push(audit);
-      learnGraphAccounts(nextState.discoveredAccounts, entry, normalized, now, discoveredThisRun);
+      if(!worker) learnGraphAccounts(nextState.discoveredAccounts, entry, normalized, now, discoveredThisRun);
       if (!normalized.deal) {
         incrementReason(report.rejectionReasons, normalized.rejection);
         continue;
@@ -3129,7 +3174,7 @@ export async function runMetaInstagramCollector(options = {}) {
   // A local replay is not a new Graph read. Preserve the observed time
   // and do not export OCR from private work into the public post history.
   const sourceProof = checkpoint ? graphEvidenceEntries.flatMap(({entry,outcome,privateHistory})=>{
-    if (privateHistory) return [];
+    if (privateHistory || (worker && !outcome.deal)) return [];
     const post=graphPostEvidenceFromEntry(entry,outcome,now);
     if (!post) return [];
     if (!outcome.deal) post.ocrText='';
@@ -3217,6 +3262,14 @@ export async function runMetaInstagramCollector(options = {}) {
   }
   for (const deal of freshVerifiedDeals) nextState.acceptedSeenIds[deal.id] = now.toISOString();
   const rejectedIds = new Set([...rejectedAdIds, ...candidateAudit.filter((row) => row.status === 'rejected').map((row) => `meta-ig-${row.id}`)]);
+  if(worker) {
+    // Missing evidence on replay is not a new merchant withdrawal.
+    for (const row of candidateAudit) if (['missing-text','general-recommendation','no-concrete-offer',
+      'missing-vienna-evidence','media-ai-required-for-ocr-offer','media-ai-required-for-combined-offer'].includes(row.rejectionReason))
+      rejectedIds.delete('meta-ig-'+row.id);
+    for(const deal of lastGoodPayload?.deals||[]) if (replayBlocks.has(deal.id)
+      || replayBlocks.has(canonicalInstagramPostKey(deal.url))) rejectedIds.add(deal.id);
+  }
   const allVerifiedDeals = config.outputAllVerified
     ? retainMetaOutbox(freshVerifiedDeals, lastGoodPayload?.deals, now, rejectedIds, config.maxOrganicAgeHours)
     : freshVerifiedDeals;
@@ -3327,6 +3380,7 @@ export async function runMetaInstagramCollector(options = {}) {
     deals,
   };
   report.finishedAt = reportFinish();
+  if(worker) nextState=mediaState(state,nextState);
   if(checkpoint?.publicationFailed) {
     const failedState=preserveFailedInstagramIntake({previous:state,current:nextState,now});
     report.intakeProgressPreserved=true;

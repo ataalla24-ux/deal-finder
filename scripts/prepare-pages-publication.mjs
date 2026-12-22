@@ -37,6 +37,7 @@ export const PAGES_WRITER_IDENTITIES = [
   {"name": "Instagram AI Agent", "path": ".github/workflows/instagram-ai-agent.yml", "workflowId": 283382393},
   {"name": "Instagram Filter Audit Evidence", "path": ".github/workflows/instagram-filter-audit-evidence.yml", "workflowId": 433544291},
   {"name": "Instagram Filter Original Video", "path": ".github/workflows/instagram-filter-original-video.yml", "workflowId": 433551053},
+  {"name": "Instagram Media Review", "path": ".github/workflows/instagram-media-worker.yml", "workflowId": 464221110},
   {"name": "Instagram Query Improvement", "path": ".github/workflows/instagram-query-improvement.yml", "workflowId": 433562473},
   {"name": "Instagram Tavily Search Investigation", "path": ".github/workflows/instagram-tavily-investigation.yml", "workflowId": 433230181},
   {"name": "Live Deal Edit", "path": ".github/workflows/live-deal-edit.yml", "workflowId": 302913175},

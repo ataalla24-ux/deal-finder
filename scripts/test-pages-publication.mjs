@@ -112,6 +112,23 @@ test('real run-name overrides do not reject exact writer identities, while match
   assert.equal(plan({ name: '✅ Approve Deals from Slack', path: '.github/workflows/other.yml' }).publish, false);
 }));
 
+test('Instagram media completion checks the exact worker and distinguishes checkpoint writes from public updates', () => fixture(({ root, put }) => {
+  const worker = PAGES_WRITER_IDENTITIES.find(row => row.path === '.github/workflows/instagram-media-worker.yml');
+  const graph = PAGES_WRITER_IDENTITIES.find(row => row.path === '.github/workflows/meta-instagram-deals.yml');
+  assert.equal(worker?.name, 'Instagram Media Review');
+  git(root, ['init', '-q']); const deployed = commit(root);
+  const plan = (sha, patch = {}) => publicationPlan({ root, repository: 'owner/repo', eventName: 'workflow_run', sha,
+    baseline: { sha: deployed }, event: { action: 'completed', workflow_run: { path: worker.path, workflow_id: worker.workflowId,
+      head_branch: 'main', head_repository: { full_name: 'owner/repo' }, ...patch } } });
+  put('source-state/instagram-media-report.json', '{}'); put('docs/meta-instagram-state.json', '{}');
+  assert.equal(plan(commit(root)).reason, 'internal-state-only');
+  put('docs/deals.json', '{"deals":[]}');
+  const integrity = commit(root);
+  assert.deepEqual(plan(integrity).publicChanges, ['docs/deals.json']);
+  assert.equal(plan(integrity, { workflow_id: graph.workflowId }).publish, false);
+  assert.equal(plan(integrity, { path: graph.path }).publish, false);
+}));
+
 test('deployment baseline accepts only current successful main/site status, never an old inactive success', async () => {
   const calls = [];
   const rows = [
@@ -265,7 +282,9 @@ test('every existing public generated-state writer has a completion bridge, inde
       assert.ok(isInternalApiWriter(file, text), 'TikTok API writes must stay limited to its internal state file');
       continue;
     }
-    if (!text.includes('node scripts/commit-generated.mjs') || !text.includes('docs/') || file === 'slack-live-deal-list.yml') continue;
+    // Both Instagram workflows delegate to commit-generated, including its due feed audit.
+    const directWriter = text.includes('node scripts/commit-generated.mjs') && text.includes('docs/') && file !== 'slack-live-deal-list.yml';
+    if (!directWriter && !text.includes('node scripts/commit-meta-instagram.mjs')) continue;
     const name = text.match(/^name: ["']?(.+?)["']?$/m)?.[1];
     assert.ok(PAGES_WRITER_IDENTITIES.some(row => row.name === name && row.path === `.github/workflows/${file}`),
       `missing public writer subscription and identity: ${file} (${name})`);
