@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T23:32:06.873Z",
+  "generatedAt": "2026-12-22T23:35:38.115Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 345,
-    "uniqueCandidates": 331,
-    "distinctCandidates": 338,
+    "totalCandidates": 346,
+    "uniqueCandidates": 332,
+    "distinctCandidates": 339,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -614,12 +614,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 61,
-        "totalDeals": 7
       }
     ],
     "topMissionSources": [
@@ -658,14 +652,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 77,
-        "totalDeals": 67,
-        "fresh1dCount": 7
+        "coverageScore": 78,
+        "totalDeals": 68,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 54,
+        "coverageScore": 53,
         "totalDeals": 32,
         "fresh1dCount": 32
       },
@@ -686,7 +680,7 @@
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 36,
+        "coverageScore": 35,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -708,7 +702,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 67
+        "totalDeals": 68
       },
       {
         "sourceKey": "tiktok-browser",
@@ -728,7 +722,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 59,
-        "totalDeals": 67
+        "totalDeals": 68
       },
       {
         "sourceKey": "tiktok",
@@ -749,10 +743,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 49,
-        "totalDeals": 7
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 46,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -923,153 +917,44 @@
       "sourceWeightScore": 52
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "15 % Rabatt erhältlich",
-        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
-        "20 % Rabatt auf ausgewählte Gerichte"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-22T14:31:18.463Z",
-        "finishedAt": "2026-12-22T14:32:44.970Z",
-        "observedAt": "2026-12-22T14:32:44.970Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 51,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 3,
-          "previousDeals": 0,
-          "acceptedDeals": 3,
-          "rejectedDeals": 161,
-          "retained": 4
-        },
-        "durationMs": 86507,
-        "rejectedByReason": {
-          "no-concrete-offer": 121,
-          "alcohol-offer": 12,
-          "non-offer-content": 2,
-          "general-recommendation": 16,
-          "excluded-promotion-type": 4,
-          "missing-text": 1,
-          "weak-food-offer": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-22T14:32:44.970Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 61,
-      "missionFitScore": 50,
-      "coverageScore": 16,
-      "precisionScore": 63,
-      "sourceWeightScore": 49
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 67,
-      "uniqueDeals": 62,
+      "totalDeals": 68,
+      "uniqueDeals": 63,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 7,
-      "fresh7dCount": 59,
-      "viennaCount": 57,
-      "foodDrinkCount": 41,
-      "promoCount": 32,
+      "fresh1dCount": 8,
+      "fresh7dCount": 60,
+      "viennaCount": 58,
+      "foodDrinkCount": 42,
+      "promoCount": 31,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "vorkenntnisse braucht ihr keine, das equipment gibt’s von uns und ein free-flow-getränkepaket ist ebenfalls dabei",
-        "😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €!",
-        "als gutschein zum selber ausdrucken oder per post nach hause"
+        "FRISCH-ANGEBOT bei Serina Frisch-Markt!",
+        "10 % Rabatt sichern – Link in der Bio",
+        "vorkenntnisse braucht ihr keine, das equipment gibt’s von uns und ein free-flow-getränkepaket ist ebenfalls dabei"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-22T22:04:57.309Z",
-        "finishedAt": "2026-12-22T22:19:02.411Z",
-        "observedAt": "2026-12-22T22:19:02.411Z",
+        "startedAt": "2026-12-22T23:11:24.462Z",
+        "finishedAt": "2026-12-22T23:33:20.982Z",
+        "observedAt": "2026-12-22T23:33:20.982Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1887,
-          "freshlyVerified": 4,
-          "retained": 63,
-          "newCollectorIds": 1
+          "freshPostsFetched": 3409,
+          "freshlyVerified": 17,
+          "retained": 51,
+          "newCollectorIds": 2
         },
         "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "newDistinct": 2,
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
@@ -1088,11 +973,11 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.4,
+      "averageQualityScore": 85.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 30
+          "count": 31
         },
         {
           "value": "shopping",
@@ -1118,7 +1003,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 45
+          "count": 46
         },
         {
           "value": "gratis",
@@ -1143,7 +1028,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 51,
-      "coverageScore": 77,
+      "coverageScore": 78,
       "precisionScore": 65,
       "sourceWeightScore": 59
     },
@@ -1624,7 +1509,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1707,7 +1592,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 54,
+      "coverageScore": 53,
       "precisionScore": 26,
       "sourceWeightScore": 30
     },
@@ -1775,7 +1660,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1877,7 +1762,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 39,
       "sourceWeightScore": 33
     },
@@ -2105,6 +1990,105 @@
       "coverageScore": 17,
       "precisionScore": 53,
       "sourceWeightScore": 37
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "15 % Rabatt erhältlich",
+        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
+        "20 % Rabatt auf ausgewählte Gerichte"
+      ],
+      "lastRun": {
+        "status": "deferred",
+        "outcome": "deferred",
+        "startedAt": "2026-12-22T23:32:46.119Z",
+        "finishedAt": "2026-12-22T23:32:58.820Z",
+        "observedAt": "2026-12-22T23:32:58.820Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 0,
+          "retained": 7
+        },
+        "durationMs": 12701,
+        "rejectedByReason": {},
+        "errorCount": 3,
+        "lastSuccessfulAt": "2026-12-22T14:32:44.970Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 4,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 50,
+      "coverageScore": 16,
+      "precisionScore": 63,
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "flights",

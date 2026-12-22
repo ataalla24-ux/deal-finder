@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-22T23:33:04.907Z",
+  "generatedAt": "2026-12-22T23:36:43.679Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 37,
-    "allowed": 0,
+    "total": 39,
+    "allowed": 2,
     "blocked": 37,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "nicht eindeutig in Wien": 13,
       "kein konkretes Angebot erkennbar": 6,
@@ -103,10 +103,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 10,
-        "allowed": 0,
+        "total": 11,
+        "allowed": 1,
         "blocked": 10,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "sonstiges": 6,
           "nicht Wien": 1,
@@ -115,10 +115,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 2,
-        "allowed": 0,
+        "total": 3,
+        "allowed": 1,
         "blocked": 2,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "sonstiges": 1,
           "kein konkreter Deal": 1
@@ -155,7 +155,42 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18186639082439935",
+      "title": "FRISCH-ANGEBOT bei Serina Frisch-Markt!",
+      "brand": "SERINA FRISCHMARKT 1120 WIEN",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhQ14Y0R_xL/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-22T19:49:22.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-24",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-17899452894439840",
+      "title": "10 % Rabatt sichern – Link in der Bio",
+      "brand": "Chill Pizzeria und Burger",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhRHlXtOoiy/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-22T22:24:03.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-25T23:11:24.462Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -654,7 +689,7 @@
       "sourceDate": "2026-12-22T09:07:52.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2026-12-25T15:33:44.982Z",
+      "expiryDate": "2026-12-25T23:11:24.462Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -854,8 +889,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-23",
-    "input": 172,
-    "selected": 37,
+    "input": 174,
+    "selected": 39,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -879,23 +914,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51198382947",
-    "headSha": "dd662d5142c24d3e2f957d9ce4cf4e5cc4247d61",
-    "checkoutSha": "dd662d5142c24d3e2f957d9ce4cf4e5cc4247d61",
+    "runId": "51198879256",
+    "headSha": "571644484097549d7373f32687a0f24258494843",
+    "checkoutSha": "571644484097549d7373f32687a0f24258494843",
     "triggeringRun": {
-      "runId": "51198302744",
-      "headSha": "dd662d5142c24d3e2f957d9ce4cf4e5cc4247d61",
-      "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-22T23:30:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51198302744"
+      "runId": "51194233277",
+      "headSha": "a58c301aa5eee0b824b3a025c2ff171b2c9e36f6",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-22T23:08:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51194233277"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51198382947"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51198879256"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-22T23:33:04.927Z",
+    "checkedAt": "2026-12-22T23:36:45.456Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -934,7 +969,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-22T23:33:04.928Z",
+    "checkedAt": "2026-12-22T23:36:45.457Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
