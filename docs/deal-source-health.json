@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:07:07.853Z",
+  "generatedAt": "2026-12-22T13:16:01.897Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T12:15:39.946Z",
+      "feedbackUpdatedAt": "2026-12-22T13:13:33.665Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -825,7 +825,6 @@
         "healthScore": 25,
         "issues": [
           "letzter Lauf enthält nur übernommene Kandidaten",
-          "letzter Pipeline-Lauf ist fehlgeschlagen",
           "wenige Deals sind frischer als 1 Tag",
           "wenige klare Gratis-/Promo-Signale",
           "Wien-Signal ist zu schwach",
@@ -838,9 +837,7 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [
-        "instagram-apify"
-      ],
+      "failedSources": [],
       "completedWithErrors": [
         "firecrawl2",
         "firecrawl5",
@@ -1286,15 +1283,15 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-22T12:26:55.568Z",
-        "finishedAt": "2026-12-22T13:03:21.089Z",
-        "observedAt": "2026-12-22T13:03:21.089Z",
+        "startedAt": "2026-12-22T13:09:55.562Z",
+        "finishedAt": "2026-12-22T13:10:52.064Z",
+        "observedAt": "2026-12-22T13:10:52.064Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 25,
+          "freshPostsFetched": 0,
           "freshlyVerified": 32,
-          "retained": 36,
+          "retained": 35,
           "newCollectorIds": 16
         },
         "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
@@ -1303,8 +1300,8 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 16,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -2920,27 +2917,27 @@
         "Team Waffel oder Team Churros? 🧇 -15% bei für FH Technikum Wien Studierende bis Ende Dezember. Studierendenau"
       ],
       "lastRun": {
-        "status": "failed",
-        "outcome": "failed",
-        "startedAt": "2026-12-22T06:24:58.446Z",
-        "finishedAt": "2026-12-22T06:27:15.077Z",
-        "observedAt": "2026-12-22T06:27:15.077Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T13:10:21.211Z",
+        "finishedAt": "2026-12-22T13:10:41.717Z",
+        "observedAt": "2026-12-22T13:10:41.717Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 0,
+          "checkedPosts": 1,
           "freshlyVerified": 0,
           "retained": 1
         },
-        "lastSuccessfulAt": "2026-12-21T23:55:27.717Z"
+        "lastSuccessfulAt": "2026-12-22T13:10:41.717Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2970,7 +2967,6 @@
       ],
       "issues": [
         "letzter Lauf enthält nur übernommene Kandidaten",
-        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach",
