@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-22T01:03:29.845Z",
+  "generatedAt": "2026-12-22T01:23:01.571Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-21T19:10:57.281Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-21T23:10:01.110Z",
-        "attempted": 0,
+        "observedAt": "2026-12-22T01:22:01.173Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-23T01:21:39.358Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-21T19:10:57.281Z",
+        "observedAt": "2026-12-22T01:22:01.173Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-21T19:10:57.281Z",
+        "observedAt": "2026-12-22T01:22:01.173Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T00:56:15.713Z",
+      "feedbackUpdatedAt": "2026-12-22T01:04:20.911Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -901,7 +901,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
+        "confirmedSlack": 3,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -1401,12 +1401,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-21T19:10:57.281Z",
-        "observedAt": "2026-12-21T19:10:57.281Z",
+        "finishedAt": "2026-12-22T01:22:01.173Z",
+        "observedAt": "2026-12-22T01:22:01.173Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 22,
+          "discoveredCandidates": 24,
           "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
