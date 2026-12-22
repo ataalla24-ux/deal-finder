@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyWithOpenAi, makeCandidate, parsePubDate } from '../scraper/instagram-ai-agent.js';
-import { modelForTask } from '../scraper/ai-credit-budget.js';
+import { modelForTask, INSTAGRAM_EVALUATION_EXECUTION_PROFILE } from '../scraper/ai-credit-budget.js';
+import { classifyInstagramOcrWithOpenAI } from '../scraper/instagram-media-evidence.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const safeCodes = new Set(['request-timeout', 'request-failed', 'response-invalid', 'free_credit_budget_deferred',
@@ -25,11 +27,12 @@ export function cachedClassificationCandidates(payload, now = new Date()) {
   }).slice(0, 4);
 }
 
-export async function checkInstagramModelResponse({ payload, env = process.env, classify = classifyWithOpenAi,
+export async function checkInstagramModelResponse({ payload, env = process.env, classify = classifyWithOpenAi, mediaRequest,
   now = new Date(), clock = Date.now } = {}) {
   if (env.INSTAGRAM_MODEL_DIAGNOSTIC !== '1' || !env.OPENAI_API_KEY) {
     throw new Error('Explicit model diagnostic and existing API credential required');
   }
+  if (env.INSTAGRAM_MEDIA_DIAGNOSTIC === '1') return checkImage(env,now,clock,mediaRequest);
   const candidates = cachedClassificationCandidates(payload, now);
   if (!candidates.length) throw new Error('No fresh cached source candidates available');
   const started = clock();
@@ -49,11 +52,37 @@ export async function checkInstagramModelResponse({ payload, env = process.env, 
     sourceReads: 0, publishedDeals: 0, collectorRun: false };
 }
 
+// Mutually exclusive with the text batch. No user-supplied paths, URLs,
+// incoming media, publication state or changes to the production queue.
+async function checkImage(env,now,clock,request) {
+  const image = await fs.readFile(path.join(root,'scripts/fixtures/nordsee-coupons-20261113/card-005.jpg'));
+  if (createHash('sha256').update(image).digest('hex') !== '657dafbff35ea024c8c4bd08d9c576f881714ae1b8c8219673e67489b8426ac9')
+    throw new Error('Unexpected image diagnostic fixture');
+  const started=clock();
+  const model=modelForTask('vision');
+  const summary={checkedAt:now.toISOString(),model,requestMode:INSTAGRAM_EVALUATION_EXECUTION_PROFILE,
+    candidates:1,sourceReads:0,publishedDeals:0,collectorRun:false};
+  try {
+    const result=await classifyInstagramOcrWithOpenAI({caption:'',ocrText:'',
+      visionImages:['data:image/jpeg;base64,'+image.toString('base64')]},{
+      openAiApiKey:env.OPENAI_API_KEY,mediaLlmEnabled:true,mediaLlmModel:model,
+      mediaVisionMaxImagesPerPost:2,mediaVisionDetail:'low',
+    },{fetchImpl:request,budgetOptions:{executionProfile:INSTAGRAM_EVALUATION_EXECUTION_PROFILE}});
+    return {...summary,status:'success',usage:result.usage,elapsedMs:Math.max(0,clock()-started)};
+  } catch(error) {
+    return {...summary,status:'unavailable',elapsedMs:Math.max(0,clock()-started),
+      errorCode:safeCodes.has(error?.code)?error.code:'unclassified',
+      budgetReason:safeReasons.has(error?.budgetReason)?error.budgetReason:null,
+      httpStatus:Number.isInteger(error?.status) && error.status>=400 && error.status<600?error.status:null};
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (!process.argv.includes('--run') || process.env.GITHUB_REF !== 'refs/heads/main'
       || process.env.GITHUB_RUN_ATTEMPT !== '1') throw new Error('Fresh explicit main-branch diagnostic invocation required');
-    const payload = JSON.parse(await fs.readFile(path.join(root, 'docs/deals-pending-instagram-ai.json'), 'utf8'));
+    const payload = process.env.INSTAGRAM_MEDIA_DIAGNOSTIC === '1' ? undefined
+      : JSON.parse(await fs.readFile(path.join(root, 'docs/deals-pending-instagram-ai.json'), 'utf8'));
     const report = await checkInstagramModelResponse({ payload });
     const directory = path.join(root, 'output/instagram-model-response');
     await fs.mkdir(directory, { recursive: true });

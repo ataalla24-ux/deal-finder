@@ -1,6 +1,11 @@
 name: Instagram Model Response Check
 on:
   workflow_dispatch:
+    inputs:
+      media_check:
+        description: 'Check one fixed test image instead of the cached text batch (one request, no publication)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -47,12 +52,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Verify one cached classification batch within the existing credit policy
+      - name: Verify one classification within the existing credit policy
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           FREEFINDER_ASTRA_ENRICHMENT: '0'
           INSTAGRAM_MODEL_DIAGNOSTIC: '1'
+          INSTAGRAM_MEDIA_DIAGNOSTIC: ${{ inputs.media_check && '1' || '0' }}
         run: node scripts/check-instagram-model-response.mjs --run
       - uses: actions/upload-artifact@v4
         if: always()
