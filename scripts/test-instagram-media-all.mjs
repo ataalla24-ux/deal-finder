@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AiCreditDeferred, prepareBudgetedRequest } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, createCreditBudget, loadAiCreditPolicy, prepareBudgetedRequest } from '../scraper/ai-credit-budget.js';
 import { buildConfig } from '../scraper/meta-instagram-deals.js';
 import { enrichInstagramGraphMedia } from '../scraper/instagram-media-evidence.js';
 
@@ -107,6 +107,38 @@ test('provider guard hold at individual admission leaves every original availabl
   assert.equal(r.report.totalModelCalls,0);
   assert.equal(r.report.analyzed,41);
   assert.equal(r.backlog.length,41);
+});
+test('credit storage holds distinguish read, write and quota errors without leaking untrusted data or dispatching',async()=>{
+  for (const [action,storage,expected] of [
+    ['read',{operation:'read-state-blob',httpStatus:503},'credit-storage-read-state-blob-http-503'],
+    ['write',{operation:'write-state',httpStatus:403,rateLimited:true},'credit-storage-write-state-rate-limit'],
+    ['write',{operation:'sensitive',httpStatus:'sensitive'},'credit-storage-write'],
+  ]) {
+    let attempts=0, dispatched=0;
+    function fail() { attempts++; throw Object.assign(new Error('sensitive'),{storage}); }
+    const store={read:action==='read'?fail:async()=>({revision:'fixture',state:{version:1,pausedUntil:0,reservations:[]}}),
+      compareAndSwap:fail};
+    const budget=createCreditBudget({store,policy:loadAiCreditPolicy(),request:()=>{dispatched++;throw Error('unexpected');}});
+    const r=await run(posts(3),{openAiFetchImpl:budget});
+    assert.equal(r.report.modelHold,expected);
+    assert.equal(attempts,1);
+    assert.equal(dispatched,0);
+    assert.equal(r.report.totalModelCalls,0);
+    assert.equal(r.backlog.length,3);
+    assert.doesNotMatch(JSON.stringify(r.report),/sensitive/);
+  }
+});
+test('media admission exposes only fixed diagnostics and still stops after one refusal',async()=>{
+  for (const [reason,expected] of [['model-provider-pause','model-provider-pause'],
+    ['shared-storage-unavailable','shared-storage-unavailable'],['sensitive','credit-admission-deferred']]) {
+    const r=await run(posts(3),{openAiFetchImpl:async()=>{
+      throw Object.assign(new AiCreditDeferred(reason),{storageCode:'read-state-blob-http-403 sensitive'});
+    }});
+    assert.equal(r.report.modelHold,expected);
+    assert.equal(r.report.totalModelCalls,0);
+    assert.equal(r.backlog.length,3);
+    assert.doesNotMatch(JSON.stringify(r.report),/sensitive/);
+  }
 });
 test('provider Retry-After stops new model calls but not local work, with no repost',async()=>{
   let attempts=0;

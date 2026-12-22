@@ -1091,8 +1091,16 @@ async function mapWithConcurrency(items, limit, worker) {
 
 const instagramProfile = { executionProfile: INSTAGRAM_EVALUATION_EXECUTION_PROFILE };
 
-function holdReason(reason) {
-  return ['instagram-provider-limit-invalid', 'storage-or-provider-pause'].includes(reason)
+function holdReason({budgetReason: reason, storageCode}) {
+  if (reason === 'shared-storage-unavailable' && typeof storageCode === 'string'
+      && /^(?:read|write|read-branch|read-state|read-state-blob|read-main|read-initial-state|create-branch|write-state|reconcile-write)(?:-rate-limit|-http-[45]\d{2})?$/.test(storageCode)) {
+    return 'credit-storage-' + storageCode;
+  }
+  return ['instagram-provider-limit-invalid', 'storage-or-provider-pause', 'shared-storage-unavailable',
+    'shared-github-storage-unavailable', 'reservation-contention', 'invalid-spend-ledger',
+    'model-provider-pause', 'model-outside-active-profile', 'execution-profile-outside-scope',
+    'input-limit', 'output-limit', 'runner-paused', 'unverified-expired-or-unsafe-credit-policy',
+    'missing-or-invalid-policy', 'shared-spend-limit', 'request-cost-limit'].includes(reason)
     ? reason : 'credit-admission-deferred';
 }
 
@@ -1852,7 +1860,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         }
       } catch (error) {
         if (all && error instanceof AiCreditDeferred && error.phase === 'admission') {
-          report.modelHold = holdReason(error.budgetReason);
+          report.modelHold = holdReason(error);
           report.aiCalls--;
           audit.aiCallIds.pop();
           if (visionImages.length) report.visionCalls--;

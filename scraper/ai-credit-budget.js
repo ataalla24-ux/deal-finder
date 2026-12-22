@@ -61,6 +61,19 @@ export class AiCreditDeferred extends Error {
   }
 }
 const paused = (reason, phase) => new AiCreditDeferred(reason, phase);
+// Preserve the failure boundary without forwarding exception text, URLs,
+// request/response bodies or authentication data to the collector.
+function storageDeferred(error, action) {
+  const deferred = paused('shared-storage-unavailable');
+  const detail = error?.storage;
+  const operation = ['read-branch', 'read-state', 'read-state-blob', 'read-main',
+    'read-initial-state', 'create-branch', 'write-state', 'reconcile-write'].includes(detail?.operation)
+    ? detail.operation : action;
+  const status = detail?.httpStatus;
+  deferred.storageCode = operation + (detail?.rateLimited === true ? '-rate-limit'
+    : Number.isInteger(status) && status >= 400 && status < 600 ? `-http-${status}` : '');
+  return deferred;
+}
 // The lighter setting is scoped to the live background review and the two
 // Instagram evaluation schemas. Admission and token limits stay shared.
 export function executionProfileSettings(executionProfile = 'default') {
@@ -381,7 +394,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
   const update = async (transform, { dispatched = false } = {}) => {
     for (let attempt = 0; attempt < 8; attempt++) {
       let snapshot;
-      try { snapshot = await store.read(); } catch { throw paused('shared-storage-unavailable'); }
+      try { snapshot = await store.read(); } catch (error) { throw storageDeferred(error, 'read'); }
       const { state, revision } = snapshot;
       if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
         || (!dispatched && state.pausedUntil > clock())) throw paused('storage-or-provider-pause');
@@ -404,7 +417,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
       }
       const next = transform({ ...state, reservations, creditPeriod: policy.periodId });
       try { if (await store.compareAndSwap(revision, next)) return; }
-      catch { throw paused('shared-storage-unavailable'); }
+      catch (error) { throw storageDeferred(error, 'write'); }
     }
     throw paused('reservation-contention');
   };
