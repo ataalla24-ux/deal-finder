@@ -140,6 +140,16 @@ test('media admission exposes only fixed diagnostics and still stops after one r
     assert.doesNotMatch(JSON.stringify(r.report),/sensitive/);
   }
 });
+test('a later checkpoint failure preserves the original credit hold independently',async()=>{
+  const checkpoint={unconfirmed:()=>false,beforeModel:()=>true,afterModel:()=>false,packet:()=>{}};
+  const r=await run(posts(2),{checkpoint,openAiFetchImpl:async()=>{
+    throw Object.assign(new AiCreditDeferred('shared-storage-unavailable'),{storageCode:'write-state-rate-limit'});
+  }});
+  assert.equal(r.report.modelHold,'checkpoint-publication-failed');
+  assert.equal(r.report.admissionHold,'credit-storage-write-state-rate-limit');
+  assert.equal(r.report.totalModelCalls,0);
+  assert.equal(r.backlog.length,2);
+});
 test('provider Retry-After stops new model calls but not local work, with no repost',async()=>{
   let attempts=0;
   const r=await run(posts(52),{openAiFetchImpl:async()=>{

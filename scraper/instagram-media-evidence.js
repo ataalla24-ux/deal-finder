@@ -1860,7 +1860,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         }
       } catch (error) {
         if (all && error instanceof AiCreditDeferred && error.phase === 'admission') {
-          report.modelHold = holdReason(error);
+          // A failure saving the post-admission checkpoint must not erase
+          // the independent reason that prevented the model from running.
+          report.admissionHold = report.modelHold = holdReason(error);
           report.aiCalls--;
           audit.aiCallIds.pop();
           if (visionImages.length) report.visionCalls--;

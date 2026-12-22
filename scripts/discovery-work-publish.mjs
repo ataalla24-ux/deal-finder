@@ -84,6 +84,17 @@ export function mergeDiscoveryPublication(base,remote,local) {
 // A rejected non-fast-forward is an unambiguous refusal. A timeout, server
 // error, hook or access failure is not. Never retry a model call here.
 const raced=Symbol('discovery-main-race');
+const pushFailure=Symbol('instagram-checkpoint-push');
+function classifyPushFailure(result) {
+  if(result.error || result.signal || ![1,128].includes(result.status)) return 'failed';
+  const text=String(result.stderr||'');
+  if (/retry-after|rate limit|HTTP 429|error: 429/i.test(text)) return 'rate-limit';
+  if (/authentication failed|permission denied|HTTP 40[13]|error: 40[13]/i.test(text)) return 'access';
+  if (/^!\t/m.test(result.stdout||'') || /remote rejected|hook declined|protected branch/i.test(text)) return 'failed';
+  if (/^error: RPC failed; HTTP (502|504)\b/m.test(text)
+    || /^error: RPC failed; curl (?:52|55|56)\b/m.test(text)) return 'transport';
+  return 'failed';
+}
 // Git can reject while advertising refs or later, after it has accepted
 // the pack but lost the atomic ref update. Only explicit refusals for this
 // branch qualify. Both callers then verify that main really advanced.
@@ -103,6 +114,7 @@ const safeFailures=new Set([
   'invalid-discovery-state','invalid-discovery-state-blob','missing-remote-discovery-checkpoint',
   'invalid-discovery-state-path','missing-discovery-manifest','invalid-discovery-local-receipt',
   'discovery-git-operation-failed','discovery-state-capacity','discovery-state-key-required',
+  'discovery-git-push-rate-limit','discovery-git-push-access','discovery-git-push-transport',
   ...[...gitOperations].map(name=>'discovery-git-'+name+'-failed'),
 ]);
 export function discoveryFailureCode(error) {
@@ -111,14 +123,14 @@ export function discoveryFailureCode(error) {
 export function publishDiscoveryCheckpoint(source,options={}) {
   let rejected;
   for (let attempt=0; ; attempt++) {
-    try {return publishOnce(source,options,rejected);}
+    try {return publishOnce(source,options,rejected,attempt===0);}
     catch(error) {
       if (source!=='meta-instagram' || !error?.[raced] || attempt>=2) throw error;
       rejected=error[raced];
     }
   }
 }
-function publishOnce(source,options,rejected) {
+function publishOnce(source,options,rejected,firstAttempt) {
   if(typeof source!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(source)) throw Error('invalid-discovery-source');
   const root=options.root||ROOT,now=(options.clock||Date.now)();
   if(process.env.DISCOVERY_STATE_DURABLE!=='1' && !options.allowPublish) return {published:false,reason:'local-only'};
@@ -146,6 +158,12 @@ function publishOnce(source,options,rejected) {
       throw error;
     }
     if(r.error || r.status!==0) {
+      if(args[0]==='push' && args[1]==='--porcelain') {
+        const code=classifyPushFailure(r);
+        const error=Error('discovery-git-push-'+code);
+        error[pushFailure]=code;
+        throw error;
+      }
       const operation=args[0]==='-c'?'commit-tree':args[0];
       throw Error('discovery-git-'+(gitOperations.has(operation)?operation:'operation')+'-failed');
     }
@@ -222,7 +240,24 @@ function publishOnce(source,options,rejected) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
       pushParent=remote;
-      git(['push',...(source==='meta-instagram'?['--porcelain']:[]),'origin',head+':refs/heads/main']);
+      const push=['push',...(source==='meta-instagram'?['--porcelain']:[]),'origin',head+':refs/heads/main'];
+      try {git(push);}
+      catch(error) {
+        // A dropped connection can hide a successful atomic update. Confirm
+        // the exact commit before writing the receipt. Only retry a known
+        // transport failure once against the unchanged parent, with the
+        // identical immutable commit. Never repeat a model submission.
+        if(source!=='meta-instagram'||error[pushFailure]!=='transport') throw error;
+        git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
+        const observed=git(['rev-parse','origin/main']).trim();
+        if(observed===head) return remember(head);
+        if(!firstAttempt || observed!==remote) throw error;
+        try {git(push);}
+        catch(retryError) {
+          if(retryError?.[raced]) throw Error('discovery-main-race');
+          throw retryError;
+        }
+      }
     }
     return remember(head);
   }finally{busy.delete(source);fs.rmSync(tmp,{recursive:true,force:true});}

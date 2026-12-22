@@ -35,12 +35,30 @@ function setup(t,advance) {
   saveDiscoveryState(source,stored,{root,key});
   const actual=childProcess.spawnSync;
   let pushes=0;
+  let firstRef;
   t.after(()=>{childProcess.spawnSync=actual;syncBuiltinESMExports();});
   childProcess.spawnSync=(cmd,args,opts)=>{
     if(cmd==='git' && args[0]==='push') {
       assert.deepEqual(args.slice(0,3),['push','--porcelain','origin']);
       assert.match(args[3],/^[a-f0-9]{40}:refs\/heads\/main$/);
       pushes++;
+      if (['lost-ack','reset','repeated-reset','other-parent','rate','denied','wait'].includes(advance)) {
+        const failure={status:128,stderr:'error: RPC failed; HTTP 502 curl 22 sensitive',stdout:''};
+        if(advance==='rate') return {...failure,stderr:'error: RPC failed; HTTP 429 curl 22 sensitive'};
+        if(advance==='denied') return {...failure,stderr:'error: RPC failed; HTTP 403 curl 22 sensitive'};
+        if(advance==='wait') return {...failure,stderr:failure.stderr+'\nRetry-After: 120'};
+        if(pushes===1) {
+          firstRef=args[3];
+          if(advance==='lost-ack') assert.equal(actual(cmd,args,opts).status,0);
+          if(advance==='other-parent') {
+            fs.writeFileSync(path.join(rival,'policy.js'),'export const revision=2;');
+            git(rival,'add','.');git(rival,'commit','-m','Changed policy');git(rival,'push','origin','main');
+          }
+          return failure;
+        }
+        assert.equal(args[3],firstRef);
+        if(advance==='repeated-reset') return failure;
+      }
       if(advance==='timeout')return {status:null,error:new Error('timeout'),stdout:''};
       if(advance==='blocked')return {status:1,stdout:'!\tref:refs/heads/main\t[remote rejected] (access denied)'};
       if(pushes===1 || advance==='busy') {
@@ -66,7 +84,8 @@ function setup(t,advance) {
     pushes:()=>pushes,receipt:()=>fs.existsSync(path.join(root,'.discovery-work-local',source+'.json')),
     read:()=>{
       const dest=path.join(temp,'result');git(temp,'clone',remote,dest);
-      return {data:loadDiscoveryState(source,{root:dest,key}),feed:JSON.parse(fs.readFileSync(path.join(dest,'docs/deals.json')))};
+      const feed=path.join(dest,'docs/deals.json');
+      return {data:loadDiscoveryState(source,{root:dest,key}),feed:fs.existsSync(feed)?JSON.parse(fs.readFileSync(feed)):null};
     }};
 }
 for(const mode of ['unrelated','ack','locked'])test('a proven main race retains new intake and '+mode+' updates',t=>{
@@ -76,7 +95,17 @@ for(const mode of ['unrelated','ack','locked'])test('a proven main race retains 
   assert.equal(f.receipt(),true);
   assert.deepEqual(f.read(),{data:mode==='ack'?{...acked,queue:stored.queue}:stored,feed:{revision:1}});
 });
+for(const [mode,count] of [['lost-ack',1],['reset',2]])test('verified transport recovery: '+mode,t=>{
+  const f=setup(t,mode);
+  assert.equal(f.publish().published,true);
+  assert.equal(f.pushes(),count);
+  assert.equal(f.receipt(),true);
+  assert.deepEqual(f.read(),{data:stored,feed:null});
+});
 for(const [mode,code,attempts] of [['busy','discovery-main-race',3],['policy','changed-discovery-source',1],
+  ['rate','discovery-git-push-rate-limit',1],['denied','discovery-git-push-access',1],
+  ['wait','discovery-git-push-rate-limit',1],['other-parent','discovery-git-push-transport',1],
+  ['repeated-reset','discovery-git-push-transport',2],
   ['producer','concurrent-discovery-producer-change',1],['timeout','discovery-git-push-failed',1],
   ['blocked','discovery-git-push-failed',1]])test('no false receipt on '+mode,t=>{
   const f=setup(t,mode);
