@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-23T22:39:47.719Z",
+  "generatedAt": "2026-12-23T22:57:53.087Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-23T16:25:54.743Z",
+        "observedAt": "2026-12-23T22:56:14.527Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-24T03:10:44.736Z",
@@ -15,19 +15,19 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-23T16:25:54.743Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-23T22:56:14.527Z",
+        "status": "paused",
         "reason": "instagram-http-429",
-        "retryAt": "2026-12-23T22:25:44.380Z",
+        "retryAt": "2026-12-24T10:56:05.902Z",
         "attempted": 2,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-23T16:25:54.743Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-23T22:56:14.527Z",
+        "status": "paused",
         "reason": "web-access-cooldown",
-        "retryAt": "2026-12-23T22:25:44.380Z",
+        "retryAt": "2026-12-24T10:56:05.902Z",
         "attempted": 0,
         "deliveredToSlack": null
       },
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-23T22:26:24.276Z",
+      "feedbackUpdatedAt": "2026-12-23T22:56:30.432Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 13,
@@ -1481,12 +1481,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-23T16:25:54.743Z",
-        "observedAt": "2026-12-23T16:25:54.743Z",
+        "finishedAt": "2026-12-23T22:56:14.527Z",
+        "observedAt": "2026-12-23T22:56:14.527Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 37,
+          "discoveredCandidates": 34,
           "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -3163,17 +3163,17 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-23T15:24:57.416Z",
-        "finishedAt": "2026-12-23T15:25:38.327Z",
-        "observedAt": "2026-12-23T15:25:38.327Z",
+        "startedAt": "2026-12-23T22:55:07.857Z",
+        "finishedAt": "2026-12-23T22:55:26.970Z",
+        "observedAt": "2026-12-23T22:55:26.970Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 2,
+          "checkedPosts": 1,
           "freshlyVerified": 0,
           "retained": 0
         },
-        "lastSuccessfulAt": "2026-12-23T15:25:38.327Z"
+        "lastSuccessfulAt": "2026-12-23T22:55:26.970Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
