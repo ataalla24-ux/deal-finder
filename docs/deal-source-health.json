@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:14:23.867Z",
+  "generatedAt": "2026-12-23T14:17:41.565Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-23T13:57:10.752Z",
+      "feedbackUpdatedAt": "2026-12-23T14:15:26.882Z",
       "lastPublicCheck": "2026-12-22T20:05:14.738Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 383,
-    "uniqueCandidates": 366,
-    "distinctCandidates": 374,
-    "duplicateClusters": 8,
+    "totalCandidates": 384,
+    "uniqueCandidates": 363,
+    "distinctCandidates": 373,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -618,8 +618,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 61,
-        "totalDeals": 8
+        "healthScore": 59,
+        "totalDeals": 9
       },
       {
         "sourceKey": "firecrawl4",
@@ -660,10 +660,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 50,
-        "totalDeals": 88
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 54,
+        "totalDeals": 9
       }
     ],
     "topCoverageSources": [
@@ -711,16 +711,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 64,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 63,
-        "totalDeals": 8
       },
       {
         "sourceKey": "vienna-websites",
@@ -757,8 +757,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 49,
-        "totalDeals": 8
+        "sourceWeightScore": 50,
+        "totalDeals": 9
       },
       {
         "sourceKey": "joe",
@@ -933,52 +933,52 @@
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 8,
-      "uniqueDeals": 5,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
-      "fresh7dCount": 8,
-      "viennaCount": 8,
+      "totalDeals": 9,
+      "uniqueDeals": 4,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 3,
+      "fresh7dCount": 9,
+      "viennaCount": 9,
       "foodDrinkCount": 5,
-      "promoCount": 3,
+      "promoCount": 4,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!",
-        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €",
-        "15 % Rabatt erhältlich"
+        "Shawarma um nur 2,50 € mitten in Wien?",
+        "Getränk +2,00 €",
+        "🚚 Gratis Lieferung in ganz Wien bis an deine Wohnungstür!"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-23T06:27:35.347Z",
-        "finishedAt": "2026-12-23T06:28:56.091Z",
-        "observedAt": "2026-12-23T06:28:56.091Z",
+        "startedAt": "2026-12-23T14:14:35.680Z",
+        "finishedAt": "2026-12-23T14:16:00.875Z",
+        "observedAt": "2026-12-23T14:16:00.875Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 43,
+          "rawCandidates": 45,
           "normalizedCandidates": 2,
           "verifiedCandidates": 2,
           "previousDeals": 0,
           "acceptedDeals": 2,
-          "rejectedDeals": 188,
-          "retained": 6
+          "rejectedDeals": 222,
+          "retained": 7
         },
-        "durationMs": 80744,
+        "durationMs": 85195,
         "rejectedByReason": {
-          "no-concrete-offer": 148,
+          "no-concrete-offer": 174,
+          "alcohol-offer": 15,
+          "general-recommendation": 20,
           "excluded-promotion-type": 3,
           "weak-food-offer": 4,
+          "non-offer-content": 3,
           "missing-text": 1,
-          "alcohol-offer": 12,
-          "non-offer-content": 2,
-          "general-recommendation": 16,
           "missing-vienna-evidence": 1,
           "regular-priced-activity": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T06:28:56.091Z"
+        "lastSuccessfulAt": "2026-12-23T14:16:00.875Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -993,33 +993,29 @@
         "confirmedApproved": 1,
         "observedPublic": 0
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.1,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 83.8,
+      "averageQualityScore": 84.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 5
         },
         {
           "value": "shopping",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 1
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 6
+          "count": 7
         },
         {
           "value": "gratis",
@@ -1027,14 +1023,13 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 61,
-      "missionFitScore": 49,
-      "coverageScore": 16,
-      "precisionScore": 63,
-      "sourceWeightScore": 49
+      "healthScore": 59,
+      "missionFitScore": 54,
+      "coverageScore": 17,
+      "precisionScore": 64,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl4",
@@ -1251,9 +1246,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 88,
-      "uniqueDeals": 83,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 81,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 7,
       "fresh1dCount": 28,
       "fresh7dCount": 80,
       "viennaCount": 69,
@@ -1863,7 +1858,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 23,
+        "confirmedSlack": 24,
         "confirmedApproved": 3,
         "observedPublic": 0
       },
