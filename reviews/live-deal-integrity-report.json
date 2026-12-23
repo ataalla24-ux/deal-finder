@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-22T23:56:03.108Z",
+  "checkedAt": "2026-12-23T00:28:47.041Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
@@ -203,14 +203,6 @@
         "verifiedAt": null
       },
       {
-        "id": "g2-a1l0vd",
-        "level": "original",
-        "kind": "official-voucher",
-        "reason": "source-older-than-24h",
-        "receipt": "b359c74c528e95c77fdffe96783d1aa0d1e2414df505d19897c2f82b0e2de96e",
-        "verifiedAt": "2026-12-01T08:35:06.808Z"
-      },
-      {
         "id": "merchant-web-fdedf59144b1a8e65648",
         "level": "partial",
         "kind": "unbound",
@@ -313,6 +305,14 @@
         "reason": "instagram-merchant-unresolved",
         "receipt": "1c3b0a2fc6a50c8990a9d63ee015d7bb344817a716358b1a53eb929de60b92d3",
         "verifiedAt": null
+      },
+      {
+        "id": "g2-a1l0vd",
+        "level": "original",
+        "kind": "official-voucher",
+        "reason": "source-older-than-24h",
+        "receipt": "b359c74c528e95c77fdffe96783d1aa0d1e2414df505d19897c2f82b0e2de96e",
+        "verifiedAt": "2026-12-01T08:35:06.808Z"
       },
       {
         "id": "meta-ig-18379885654240780",
@@ -716,7 +716,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-508da8cf1e53554c36a7",
+  "inputFeedVersion": "ff1-b83731bbed6151acb9d1",
   "assessedCount": 88,
   "finalCount": 88,
   "assessedIds": [
@@ -744,7 +744,6 @@
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "instagram-ai-63a9e99b112b",
-    "g2-a1l0vd",
     "merchant-web-fdedf59144b1a8e65648",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
@@ -758,6 +757,7 @@
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18135640468834453",
+    "g2-a1l0vd",
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
@@ -834,7 +834,6 @@
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "instagram-ai-63a9e99b112b",
-    "g2-a1l0vd",
     "merchant-web-fdedf59144b1a8e65648",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
@@ -848,6 +847,7 @@
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18135640468834453",
+    "g2-a1l0vd",
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
@@ -899,7 +899,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c0032995b5ebf921dc253090f3b64b6c2525331020fa14416ea70610633dc768",
+  "finalAssessedCoreHash": "2b46d4e7d4b13ac91bf8b4e48eb61c3b80f7c574616cbee1b2c0270ae11df329",
   "source": [
     {
       "id": "flight-nh7ogf",
@@ -1269,21 +1269,6 @@
       "reason": "source-blocked-or-repost"
     },
     {
-      "id": "g2-a1l0vd",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
       "id": "merchant-web-fdedf59144b1a8e65648",
       "status": "review",
       "quarantineEligible": false,
@@ -1505,6 +1490,21 @@
     },
     {
       "id": "meta-ig-18135640468834453",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-a1l0vd",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2434,11 +2434,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "g2-a1l0vd",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "merchant-web-fdedf59144b1a8e65648",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2500,6 +2495,11 @@
       },
       {
         "id": "meta-ig-18135640468834453",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "g2-a1l0vd",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2962,12 +2962,6 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "g2-a1l0vd",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
-        },
-        {
           "id": "merchant-web-fdedf59144b1a8e65648",
           "eligible": false,
           "action": "retained",
@@ -3044,6 +3038,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-a1l0vd",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18379885654240780",
@@ -3500,12 +3500,6 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "g2-a1l0vd",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
-        },
-        {
           "id": "merchant-web-fdedf59144b1a8e65648",
           "eligible": false,
           "action": "retained",
@@ -3582,6 +3576,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-a1l0vd",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18379885654240780",
@@ -3973,7 +3973,6 @@
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "instagram-ai-63a9e99b112b",
-    "g2-a1l0vd",
     "merchant-web-fdedf59144b1a8e65648",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
@@ -3985,6 +3984,7 @@
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18135640468834453",
+    "g2-a1l0vd",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
