@@ -1,14 +1,14 @@
 {
-  "lastUpdated": "2026-12-23T03:12:40.750Z",
+  "lastUpdated": "2026-12-23T16:25:54.743Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51234832244",
-    "headSha": "97f0b405d1fa2f0893db9a3235cbf1f747fc6557",
-    "checkoutSha": "97f0b405d1fa2f0893db9a3235cbf1f747fc6557",
+    "runId": "51380971821",
+    "headSha": "381804fded84757a3f44d0139c6347823ee4441e",
+    "checkoutSha": "381804fded84757a3f44d0139c6347823ee4441e",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51234832244"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51380971821"
   },
   "config": {
     "maxCandidates": 120,
@@ -35,30 +35,30 @@
     "cookieCount": 8,
     "authenticatedSession": true,
     "cookieAccessEnabledAtStart": true,
-    "cookieAccessEnabledAtEnd": true,
+    "cookieAccessEnabledAtEnd": false,
     "healthCircuitOpen": false,
     "healthNextRetryAt": "",
-    "runtimeCircuitReason": "",
-    "rateLimitedDuringRun": false
+    "runtimeCircuitReason": "profile-http-429",
+    "rateLimitedDuringRun": true
   },
   "watchlistAccounts": 91,
-  "discoveredCandidates": 29,
+  "discoveredCandidates": 37,
   "processing": {
-    "opening": 394,
-    "received": 649,
-    "added": 15,
-    "repeated": 634,
-    "closed": 6,
+    "opening": 416,
+    "received": 731,
+    "added": 38,
+    "repeated": 693,
+    "closed": 4,
     "merged": 0,
-    "pending": 403,
+    "pending": 450,
     "awaitingDelivery": 0
   },
-  "modelPending": 3,
+  "modelPending": 11,
   "retainedDeals": 1,
-  "beforeKnownPostFilter": 197,
+  "beforeKnownPostFilter": 219,
   "knownPostsSkipped": {
-    "already-queued-in-slack": 122,
-    "seen-in-slack": 2,
+    "already-queued-in-slack": 137,
+    "seen-in-slack": 3,
     "already-live": 19
   },
   "acceptedDeals": 1,
@@ -69,21 +69,29 @@
     "reasons": {}
   },
   "heuristicAccepted": 0,
-  "heuristicAcceptedBeforeAi": 6,
-  "heuristicVetoedByAi": 6,
+  "heuristicAcceptedBeforeAi": 11,
+  "heuristicVetoedByAi": 11,
   "aiFreshnessVetoesIgnored": 0,
   "aiAccepted": 0,
-  "aiRescueCandidates": 0,
+  "aiRescueCandidates": 1,
   "aiRescued": 0,
   "aiUsage": {
-    "inputTokens": 17281,
-    "outputTokens": 11845,
-    "totalTokens": 29126
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0
   },
   "aiHealth": {
-    "status": "partial",
+    "status": "unavailable",
     "requestMode": "background",
-    "receiptPending": 3
+    "httpStatus": null,
+    "code": "free_credit_budget_deferred",
+    "retryable": false,
+    "billingActionRequired": false,
+    "budgetDeferred": true,
+    "budgetReason": "shared-storage-unavailable",
+    "completedCandidates": 0,
+    "deferredCandidates": 9,
+    "receiptPending": 2
   },
   "moderation": {
     "removed": 0,
@@ -91,8 +99,8 @@
     "removedDeals": []
   },
   "search": {
-    "attemptedQueries": 1,
-    "stoppedReason": "search-unavailable",
+    "attemptedQueries": 0,
+    "stoppedReason": "search-cooldown",
     "nextRetryAt": "2026-12-24T03:10:44.736Z",
     "lastAttemptAt": "2026-12-23T03:10:44.545Z",
     "nextQueryIndex": 39,
@@ -103,40 +111,32 @@
     },
     "enabled": true,
     "queries": [
-      "site:instagram.com/p wien gratis frühstück eröffnung",
-      "site:instagram.com \"elissar.deli\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel wien neueroeffnung gratis",
-      "site:instagram.com \"fenstercafe\" wien angebot",
-      "site:instagram.com/p wien neueroeffnung gratis",
-      "site:instagram.com \"fenstercafe\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel vienna opening free food",
-      "site:instagram.com \"huhu.hotpot_vienna\" wien angebot",
       "site:instagram.com/p wien goodie bag gratis",
-      "site:instagram.com \"huhu.hotpot_vienna\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"dancingnoodlesvienna\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien rabatt gutschein essen",
-      "site:instagram.com \"schnitzelhomechicken\" wien angebot",
+      "site:instagram.com \"food.mit.tim\" wien angebot",
       "site:instagram.com/p vienna food deal",
-      "site:instagram.com \"schnitzelhomechicken\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"food.mit.tim\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien gratis drink",
-      "site:instagram.com \"tastyfood.vienna\" wien angebot",
-      "site:instagram.com/p vienna free drinks",
-      "site:instagram.com \"tastyfood.vienna\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel wien gratis kebab döner",
-      "site:instagram.com \"lisa.maria.b\" wien angebot",
-      "site:instagram.com/p wien kebab angebot",
-      "site:instagram.com \"lisa.maria.b\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel wien 1+1 pizza",
-      "site:instagram.com \"shaysfoodblog\" wien angebot",
-      "site:instagram.com/p wien zweiter kaffee gratis",
-      "site:instagram.com \"shaysfoodblog\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel wien gratis burger neueröffnung",
       "site:instagram.com \"eatinvienna_\" wien angebot",
-      "site:instagram.com/p wien mittagsmenü angebot",
+      "site:instagram.com/p vienna free drinks",
       "site:instagram.com \"eatinvienna_\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien gratis kebab döner",
+      "site:instagram.com \"viennaeats\" wien angebot",
+      "site:instagram.com/p wien kebab angebot",
+      "site:instagram.com \"viennaeats\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien 1+1 pizza",
+      "site:instagram.com \"viennafoodstories\" wien angebot",
+      "site:instagram.com/p wien zweiter kaffee gratis",
+      "site:instagram.com \"viennafoodstories\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien gratis burger neueröffnung",
+      "site:instagram.com \"xo_grill\" wien angebot",
+      "site:instagram.com/p wien mittagsmenü angebot",
+      "site:instagram.com \"xo_grill\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien schüler studenten essen gratis",
-      "site:instagram.com \"assal.burger\" wien angebot",
+      "site:instagram.com \"doenerwerkwien\" wien angebot",
       "site:instagram.com/p vienna brunch deal",
-      "site:instagram.com \"assal.burger\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"doenerwerkwien\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien gratis essen",
       "site:instagram.com \"ciosgrill\" wien angebot",
       "site:instagram.com/p wien gratis essen",
@@ -151,124 +151,81 @@
       "site:instagram.com \"hotline_5\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien 2 fuer 1 essen",
       "site:instagram.com \"meat_point_smashburgerbar\" wien angebot",
+      "site:instagram.com/p wien gratis frühstück eröffnung",
       "site:instagram.com \"meat_point_smashburgerbar\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien neueroeffnung gratis",
       "site:instagram.com \"zushimarket\" wien angebot",
+      "site:instagram.com/p wien neueroeffnung gratis",
       "site:instagram.com \"zushimarket\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com \"galigrue.cafe\" wien angebot",
-      "site:instagram.com \"galigrue.cafe\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com \"huhu_hotpot\" wien angebot"
+      "site:instagram.com/reel vienna opening free food",
+      "site:instagram.com \"onlynoodle_\" wien angebot",
+      "site:instagram.com \"onlynoodle_\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"josua.coffee\" wien angebot",
+      "site:instagram.com \"josua.coffee\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"origami_sushi_house\" wien angebot",
+      "site:instagram.com \"origami_sushi_house\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"dimsumbabe_at\" wien angebot"
     ],
     "discovered": 0,
-    "errors": [
-      {
-        "query": "site:instagram.com/reel wien gratis kaffee",
-        "error": "Search challenge; no bypass attempted",
-        "httpStatus": 403,
-        "retryAt": "",
-        "retryAfterProvided": false
-      }
-    ]
+    "errors": []
   },
-  "existingCandidates": 311,
+  "existingCandidates": 369,
   "tavilyIndexLeads": 20,
-  "awaitingWebAccess": 71,
+  "awaitingWebAccess": 74,
   "deferredWebLinks": [],
   "seedUrls": 0,
   "profileDiscovery": {
-    "accountsVisited": 0,
+    "accountsVisited": 2,
     "timelineLinks": 0,
     "skippedKnown": 0,
     "discovered": 0,
-    "blocked": 0,
-    "noPostLinks": 0,
-    "rateLimited": false,
+    "blocked": 1,
+    "noPostLinks": 1,
+    "rateLimited": true,
     "stoppedEarly": true,
-    "stoppedReason": "web-access-cooldown",
+    "stoppedReason": "instagram-http-429",
     "errors": [],
-    "nextRetryAt": "2026-12-23T15:10:38.169Z"
+    "nextRetryAt": "2026-12-23T22:25:44.380Z"
   },
   "previewErrors": [],
   "previewFetch": {
     "attempted": 0,
     "structuredEvidence": 0,
-    "deferred": 29,
+    "deferred": 37,
     "stoppedReason": "web-access-cooldown",
-    "nextRetryAt": "2026-12-23T15:10:38.169Z"
+    "nextRetryAt": "2026-12-23T22:25:44.380Z"
   },
   "webAccess": {
     "all": {
-      "nextRetryAt": "2026-12-23T15:10:38.169Z",
-      "lastAttemptAt": "2026-12-16T15:10:38.169Z",
-      "reason": "login-wall",
-      "consecutiveFailures": 6
+      "nextRetryAt": "2026-12-23T22:25:44.380Z",
+      "lastAttemptAt": "2026-12-23T16:25:44.380Z",
+      "reason": "http-429",
+      "consecutiveFailures": 1
     }
   },
   "renderErrors": [
     {
       "url": "",
       "error": "Rendered previews deferred by website cooldown",
-      "nextRetryAt": "2026-12-23T15:10:38.169Z"
+      "nextRetryAt": "2026-12-23T22:25:44.380Z"
     }
   ],
-  "aiErrors": [],
+  "aiErrors": [
+    "OpenAI classification unavailable (free_credit_budget_deferred)"
+  ],
   "rejectionReasons": {
-    "Instagram-Post aelter als 7 Tage": 14,
+    "Instagram-Post aelter als 7 Tage": 15,
+    "keine belastbare Marke/Quelle": 2,
+    "kein eindeutiges Wien-Signal im Post oder verifiziertem Account-Kontext": 2,
     "kein echtes Instagram-Postdatum": 2,
     "alcohol-offer": 2,
+    "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt ein kostenloses Newsletter-Abo, aber keine konkrete lokale Aktion.": 1,
+    "LLM hat Kandidat abgelehnt: Nur der Versand ist kostenlos. Ein Preisnachlass auf die Ware oder eine Wien-spezifische Aktion ist nicht belegt.": 1,
     "NeoTaste blockiert": 1,
     "kein starkes Gratis-/Deal-Signal im Instagram-Post": 1,
-    "LLM hat Kandidat abgelehnt: Der Beitrag nennt einen Getränkepreis, weist ihn aber nicht als Aktionspreis aus und nennt keinen anderen Angebotsvorteil.": 1,
-    "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt einen Geschenkgutschein für den Kochkurs, nennt aber keinen Rabatt oder sonstigen Aktionsvorteil.": 1,
-    "kein eindeutiges Wien-Signal im Post oder verifiziertem Account-Kontext": 1,
-    "LLM hat Kandidat abgelehnt: Das Getränkepaket gehört zum Kursumfang; für den Kurs oder den Geschenkgutschein ist kein Aktionsvorteil belegt.": 1,
-    "LLM hat Kandidat abgelehnt: Für den Geschenkgutschein ist kein Rabatt, Bonus oder anderer Aktionsvorteil belegt.": 1,
-    "business-lead-generation": 1,
-    "keine belastbare Marke/Quelle": 1
+    "business-lead-generation": 1
   },
   "terminalRejected": [
-    {
-      "url": "https://www.instagram.com/p/DceIWSeCvn7/",
-      "score": 62,
-      "source": "meta-instagram, all, meta-instagram",
-      "reason": "explizit abgelaufen oder vorbei",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "public-preview",
-        "existing-source-context",
-        "known-source",
-        "age-0d",
-        "expired-language"
-      ],
-      "pubDate": "2026-08-25T17:03:54.000Z",
-      "ageDays": 0,
-      "ageDaysExact": 0.41,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "Yori2 요리2 auf Instagram: \"🍗 K-CHICKEN EATING CHALLENGE AT YORI 2! 🍗 Bist du bereit für die ultimative Chicken-Challenge in Wien? 🏆 Wie viele Teller crunchy Dakgangjeong schaffst",
-      "textSample": "Yori2 요리2 auf Instagram: \"🍗 K-CHICKEN EATING CHALLENGE AT YORI 2! 🍗 Bist du bereit für die ultimative Chicken-Challenge in Wien? 🏆 Wie viele Teller crunchy Dakgangjeong schaffst du in 40 Minuten? Wer am Ende die meisten leeren Teller stapelt, gewinnt den Hauptpreis! 🏆 HAUPTPREIS: 1 Monat lang täglich 1 gratis Portion K-Chicken! (Gültig von Dienstag bis S"
-    },
-    {
-      "url": "https://www.instagram.com/reel/Dcd-vtmtTLM/",
-      "score": 72,
-      "source": "meta-instagram, all, meta-instagram",
-      "reason": "explizit abgelaufen oder vorbei",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "current-language",
-        "public-preview",
-        "existing-source-context",
-        "known-source",
-        "age-0d",
-        "expired-language"
-      ],
-      "pubDate": "2026-08-25T15:41:20.000Z",
-      "ageDays": 0,
-      "ageDaysExact": 0.46,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "Nadja‘s Taste of Vienna auf Instagram: \"Milk Tea um 1€ : Diesen Samstag im @chastudio.vienna solange der Vorrat reicht und ein Opening Angebot gibt’s schon ab jetzt, zu jedem Milk",
-      "textSample": "Nadja‘s Taste of Vienna auf Instagram: \"Milk Tea um 1€ : Diesen Samstag im @chastudio.vienna solange der Vorrat reicht und ein Opening Angebot gibt’s schon ab jetzt, zu jedem Milk Tea ein Onigiri gratis (Werbung/Einladung) Ausserdem gibt es japanische Sando-Sandwiches - salzig und süss aus einer Art Brioche Teig, sehr gut, hab ich noch nie probiert vorher. C"
-    },
     {
       "url": "https://www.instagram.com/reel/DcdzMa2Ocay/",
       "score": 54,
@@ -451,11 +408,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-125d"
+        "age-126d"
       ],
       "pubDate": "2026-08-19T09:02:09.000Z",
-      "ageDays": 125,
-      "ageDaysExact": 125.76,
+      "ageDays": 126,
+      "ageDaysExact": 126.31,
       "postDateSource": "instagram-graph-timestamp",
       "title": "3 Lunch Spots in der @westfieldshoppingcitysued , die du kennen solltest. 🍜🍔🍣 @tha...",
       "textSample": "3 Lunch Spots in der @westfieldshoppingcitysued , die du kennen solltest. 🍜🍔🍣 @tha... Burger-Deal bei Mahnoor in Wien",
@@ -687,11 +644,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-124d"
+        "age-125d"
       ],
       "pubDate": "2026-08-20T09:01:55.000Z",
-      "ageDays": 124,
-      "ageDaysExact": 124.76,
+      "ageDays": 125,
+      "ageDaysExact": 125.31,
       "postDateSource": "instagram-graph-timestamp",
       "title": "BTS vom Online Supermarkt Robot „FOODIE10“ für 10 € Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige",
       "textSample": "BTS vom Online Supermarkt gurkerl_at „FOODIE10“ für 10€ Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige BTS vom Online Supermarkt gurkerl_at „FOODIE10“ für 10€ Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige Bildtext: IN VS AS SAAN ASA * . PE SRW AY SSSss SS IV zZ, ZERRITI NV SE SROBOTERTSUPERMARKTIIE a NWIENS Se is 17 re | --. - 25 een Ta Ta",
@@ -12397,11 +12354,11 @@
         "deal-signal",
         "food-drink",
         "existing-source-context",
-        "age-82d"
+        "age-83d"
       ],
       "pubDate": "2026-10-01T04:34:53.000Z",
-      "ageDays": 82,
-      "ageDaysExact": 82.94,
+      "ageDays": 83,
+      "ageDaysExact": 83.49,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Unbegrenztes Mittagsbuffet um 7 € (Gravy aus der Lunchkarte mit Reis oder Naan); Studentenausweis erforderlich",
       "textSample": "🎓 STUDENTS, THIS ONE’S FOR YOU! 😍 Delicious Indian lunch for just €7 at Reena Rasoi Southern & North Indian Restaurant! 🍛 Choose your favourite gravy from our Lunch Menu and enjoy it with Rice or Naan. 💶 Only €7 🗓️ Tuesday–Friday ⏰ 11:30–14:30 🪪 Student ID required Big taste. Small price. Perfect student lunch! ❤️ 📍 Reena Rasoi, Vienna 🌐 www.reenaras",
@@ -12520,7 +12477,7 @@
       ],
       "pubDate": "2026-10-01T17:10:59.000Z",
       "ageDays": 82,
-      "ageDaysExact": 82.42,
+      "ageDaysExact": 82.97,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Frisch gekochtes Essen auf Spendenbasis (kein fixer Preis)",
       "textSample": "Es geht wieder looos! 🙌♥️ 👉Ab 5. Oktober starten wir ins neue Semester und kochen jeden Montag gemeinsam frisch! In der ersten Woche sind wir gleich drei Mal vor der Uni und verteilen am 5./6. und 7. Oktober geiles, Essen auf Spendenbasis! Danach jeden Montag ab 12:30 🎉 🆕 Außerdem: wir starten mit einem neuen Standort 🙌 ab jetzt sind wir auch jeden Mont",
@@ -26034,11 +25991,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-19d"
+        "age-20d"
       ],
       "pubDate": "2026-12-03T08:03:38.000Z",
-      "ageDays": 19,
-      "ageDaysExact": 19.8,
+      "ageDays": 20,
+      "ageDaysExact": 20.35,
       "postDateSource": "timeDatetime",
       "title": "Gratis bei Mahnoor",
       "textSample": "Gratis bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Gratis bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Gratis bei Mahnoor Gratis bei Mahnoor in Standorte Mahnoor Standorte",
@@ -26666,11 +26623,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-18d"
+        "age-19d"
       ],
       "pubDate": "2026-12-04T08:23:14.000Z",
-      "ageDays": 18,
-      "ageDaysExact": 18.78,
+      "ageDays": 19,
+      "ageDaysExact": 19.34,
       "postDateSource": "timeDatetime",
       "title": "Gratis bei Mahnoor",
       "textSample": "Gratis bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Gratis bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Gratis bei Mahnoor Gratis bei Mahnoor in Standorte Mahnoor Standorte",
@@ -27367,11 +27324,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-16d"
+        "age-17d"
       ],
       "pubDate": "2026-12-06T13:51:38.000Z",
-      "ageDays": 16,
-      "ageDaysExact": 16.56,
+      "ageDays": 17,
+      "ageDaysExact": 17.11,
       "postDateSource": "timeDatetime",
       "title": "Döner-Deal bei Mahnoor",
       "textSample": "Döner-Deal bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Döner-Deal bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Döner-Deal bei Mahnoor Döner-Deal bei Mahnoor in Standorte Mahnoor Standorte",
@@ -27460,11 +27417,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-42d"
+        "age-43d"
       ],
       "pubDate": "2026-11-10T08:02:43.000Z",
-      "ageDays": 42,
-      "ageDaysExact": 42.8,
+      "ageDays": 43,
+      "ageDaysExact": 43.35,
       "postDateSource": "instagram-graph-timestamp",
       "title": "💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten Gerichten unserer aktuellen Karte zusammen und genieße drei Gänge um € 36 p",
       "textSample": "Drei Gänge, ganz nach deinem Geschmack. 💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten Gerichten unserer aktuellen Karte zusammen und genieße drei Gänge um € 36 pro Person. ⏰️ Mo–Fr ab 15:00 Uhr 📍 Landstraßer Hauptstraße 82, 1030 Wien 📅 Bis 23.12.2026 Reservierung empfohlen. 💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten",
@@ -27506,11 +27463,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-127d"
+        "age-128d"
       ],
       "pubDate": "2026-08-17T09:12:49.000Z",
-      "ageDays": 127,
-      "ageDaysExact": 127.75,
+      "ageDays": 128,
+      "ageDaysExact": 128.3,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Vintage Torten Kurs in Wien - @cupcakeswien 📍Albertgasse 17, 1080 Wien Es gibt auch ...",
       "textSample": "Vintage Torten Kurs in Wien - @cupcakeswien 📍Albertgasse 17, 1080 Wien Es gibt auch ... Mahnoor: Rabatt in Wien",
@@ -27553,11 +27510,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-127d"
+        "age-128d"
       ],
       "pubDate": "2026-08-17T10:40:37.000Z",
-      "ageDays": 127,
-      "ageDaysExact": 127.69,
+      "ageDays": 128,
+      "ageDaysExact": 128.24,
       "postDateSource": "instagram-rendered-time-datetime",
       "title": "Lunch Deal",
       "textSample": "Lunch Deal Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienna Instagram Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienna Lunch Deal Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienn",
@@ -27715,11 +27672,11 @@
       "reasons": [
         "deal-signal",
         "existing-source-context",
-        "age-8d"
+        "age-9d"
       ],
       "pubDate": "2026-12-14T08:21:51.000Z",
-      "ageDays": 8,
-      "ageDaysExact": 8.79,
+      "ageDays": 9,
+      "ageDaysExact": 9.34,
       "postDateSource": "instagram-graph-timestamp",
       "title": "15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment; Voraussetzung: dem Instagram-Account folgen und den Follow vor Ort vorzeigen.",
       "textSample": "15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment; Voraussetzung: dem Instagram-Account folgen und den Follow vor Ort vorzeigen. Santa came early this year! 🎅🏼🎁 Unser Weihnachtsgeschenk an euch: 15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment! 😍 Vom 14.12. bis einschließlich 24.12.2026 einfach unserem Instagram-Account folgen, deinen Follow vor Ort v",
@@ -27743,7 +27700,7 @@
       ],
       "pubDate": "2026-12-14T22:38:56.000Z",
       "ageDays": 8,
-      "ageDaysExact": 8.19,
+      "ageDaysExact": 8.74,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Feel free to contact us for reservations and individual enquiries",
       "textSample": "Hereinspaziert! Wir freuen uns auf euren Besuch! 🤍 Unser Heritage Store hat von Dienstag bis Sonntag jeweils von 10:00 bis 17:00 Uhr für euch geöffnet. Entdeckt liebevoll ausgewählte Produkte österreichischer Manufakturen, besondere Geschenkideen und kleine Schätze mit Geschichte. 🏛️ Imperial Exhibition Unsere historischen Erlebnisse sind nach vorheriger T",
@@ -27763,11 +27720,11 @@
         "current-language",
         "existing-source-context",
         "known-source",
-        "age-7d"
+        "age-8d"
       ],
       "pubDate": "2026-12-15T06:30:25.000Z",
-      "ageDays": 7,
-      "ageDaysExact": 7.86,
+      "ageDays": 8,
+      "ageDaysExact": 8.41,
       "postDateSource": "instagram-graph-timestamp",
       "title": "🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitregler bis 02:00 und sieh sofort",
       "textSample": "Alle Konzerte in Wien auf 1 Karte — jeden Tag live nach Genre & Uhrzeit filterbar. 🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitregler bis 02:00 und sieh sofort, was heute in deiner Nähe startet. 👉 Link in Bio #KonzerteWien #LiveMusikWien #WienHeute #AusgehenWien #MoventWien 🎶🗺️ Ob Philharmoni",
@@ -27779,7 +27736,7 @@
     {
       "url": "https://www.instagram.com/reel/DhQgpILxTcD/",
       "score": 16,
-      "source": "meta-instagram",
+      "source": "meta-instagram, wien-combined, meta-instagram",
       "reason": "NeoTaste blockiert",
       "reasons": [
         "vienna-instagram-post",
@@ -27791,7 +27748,7 @@
       ],
       "pubDate": "2026-12-22T16:44:46.000Z",
       "ageDays": 0,
-      "ageDaysExact": 0.44,
+      "ageDaysExact": 0.99,
       "postDateSource": "instagram-graph-timestamp",
       "title": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €",
       "textSample": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20€ Rabatt (Mindestbestellwert 50€) 💚10€ Rabatt (Mindestbestellwert 25€) *Ein Deal pro Tisch und Besuch. Gilt für die ganze Gruppe und nur vor Ort 📍Strozzigasse 36, 1080, Wien #hotpot #allyoucaneat #viennafood #foodspot #hotpotwien /Anzeige All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTast",
@@ -27799,60 +27756,81 @@
       "ownerRole": "unknown",
       "scoutUsername": "",
       "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/reel/DcLJth_IfO4/",
+      "score": 44,
+      "source": "instagram-verified",
+      "reason": "Instagram-Post aelter als 7 Tage",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "existing-source-context",
+        "known-source",
+        "age-127d"
+      ],
+      "pubDate": "2026-08-18T08:11:33.000Z",
+      "ageDays": 127,
+      "ageDaysExact": 127.34,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Bio Zwetschken Nähe Wien - @most_michl 📍Am Kreutzanger, 2620 Mollram #zwetschgen #pf...",
+      "textSample": "Bio Zwetschken Nähe Wien - @most_michl 📍Am Kreutzanger, 2620 Mollram #zwetschgen #pf... Mahnoor: Rabatt in Wien",
+      "ownerUsername": "foodiewien",
+      "ownerRole": "discovery",
+      "scoutUsername": "foodiewien",
+      "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/reel/DhA791UNyBL/",
+      "score": 16,
+      "source": "meta-instagram",
+      "reason": "Instagram-Post aelter als 7 Tage",
+      "reasons": [
+        "vienna-instagram-post",
+        "existing-source-context",
+        "known-source",
+        "age-7d"
+      ],
+      "pubDate": "2026-12-16T15:38:43.000Z",
+      "ageDays": 7,
+      "ageDaysExact": 7.03,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember",
+      "textSample": "Team Waffel oder Team Churros? 🧇 -15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember. Studierendenausweis mitnehmen! 📍Jägerstraße 40, 1200 Wien 📱Bestellen über die App ohne zusätzliche Lieferkosten #htw #technikumwien #foodie 15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember Team Waffel oder Team Churro",
+      "ownerUsername": "htw.wien",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "htw.wien"
     }
   ],
   "freshRejected": [
     {
-      "url": "https://www.instagram.com/p/DhN7g50pUsk/",
-      "score": 85,
+      "url": "https://www.instagram.com/p/DhRRZfBjqzR/",
+      "score": 86,
       "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt einen Geschenkgutschein für den Kochkurs, nennt aber keinen Rabatt oder sonstigen Aktionsvorteil.",
+      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt ein kostenloses Newsletter-Abo, aber keine konkrete lokale Aktion.",
       "reasons": [
         "vienna-instagram-post",
         "deal-signal",
-        "food-drink",
+        "current-language",
         "existing-source-context",
         "known-source",
-        "age-1d"
+        "age-0d"
       ],
-      "pubDate": "2026-12-21T16:40:02.000Z",
-      "ageDays": 1,
-      "ageDaysExact": 1.44,
+      "pubDate": "2026-12-22T23:49:53.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.69,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "als gutschein zum selber ausdrucken oder per post nach hause",
-      "textSample": "für alle, die von ramen einfach nicht genug bekommen können: wie wär’s, wenn ihr sie beim nächsten mal selbst kocht? 🍜 in unserer kobo.bymochi zeigen euch unsere chefs bei der ramen masterclass, was hinter einer guten schüssel ramen steckt. gemeinsam kochen wir brühen, bereiten nudeln und toppings zu und verraten euch die kleinen tricks aus unserer küche. d",
-      "ownerUsername": "mochi_ramen_bar",
-      "ownerRole": "merchant",
+      "title": "Kostenlos abonnieren, Link in der Bio",
+      "textSample": "Floridsdorf wächst um 28.000 Menschen. Aber Kinder werden es nicht mehr. Heute sind Kinder unter 15 und Menschen über 65 im Bezirk noch gleich viele, jeweils rund 31.700. 2046 sind es 46.700 Ältere und nur rund 31.400 Kinder. Das zeigt unsere Auswertung der neuen Bevölkerungsprognose der Stadt (MA 23). Mehr als die Hälfte des Zuwachses sind Menschen über 65.",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
       "scoutUsername": "",
-      "merchantUsername": "mochi_ramen_bar"
-    },
-    {
-      "url": "https://www.instagram.com/p/DhLXO-cHnAt/",
-      "score": 85,
-      "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Für den Geschenkgutschein ist kein Rabatt, Bonus oder anderer Aktionsvorteil belegt.",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "food-drink",
-        "existing-source-context",
-        "known-source",
-        "age-2d"
-      ],
-      "pubDate": "2026-12-20T16:45:02.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.44,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "🎁 auch zum verschenken: unsere sushi masterclass gibt’s als gutschein zum selber ausdrucken oder per post nach hause",
-      "textSample": "unsere sushi rolls schmecken euch? dann wird’s vielleicht zeit, dass ihr selbst mal welche rollt! 🍣 in unserer kobo.bymochi , der kochschule der mochi familie, zeigen euch unsere sushi chefs, wie ihr nigiri, maki und inside-out rolls selbst zubereitet. inklusive allem, was ihr über sushireis, fisch und die richtige technik wissen müsst. das ganze findet in",
-      "ownerUsername": "mochi_vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "mochi_vienna"
+      "merchantUsername": "floridsdorf.news"
     },
     {
       "url": "https://www.instagram.com/p/DhKli_okcat/",
-      "score": 85,
+      "score": 82,
       "source": "instagram-ai, meta-instagram, meta-instagram",
       "reason": "keine belastbare Marke/Quelle",
       "reasons": [
@@ -27861,11 +27839,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-2d"
+        "age-3d"
       ],
       "pubDate": "2026-12-20T09:31:12.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.74,
+      "ageDays": 3,
+      "ageDaysExact": 3.29,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Pişmaniye oder Cezerye gratis ab 30 € Einkaufswert",
       "textSample": "🎄 WEIHNACHTS-SPEZIAL BEI SERINA FRISCH-MARKT! 🎄 📅 Gültig von 21.12. bis 24.12.2026 Die Festtage stehen vor der Tür – und wir haben die stärksten Weihnachts-Angebote in 12. Wien für euch! Ob für den festlichen Tisch, den gemütlichen Kaffee-Abend oder süße Naschereien: Schaut vorbei und spart kräftig! 🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkau",
@@ -27875,10 +27853,10 @@
       "merchantUsername": "serinawien12"
     },
     {
-      "url": "https://www.instagram.com/reel/DhPsd4RoSAP/",
+      "url": "https://www.instagram.com/p/DhSSK8pG8tI/",
       "score": 76,
       "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag nennt einen Getränkepreis, weist ihn aber nicht als Aktionspreis aus und nennt keinen anderen Angebotsvorteil.",
+      "reason": "keine belastbare Marke/Quelle",
       "reasons": [
         "vienna-instagram-post",
         "deal-signal",
@@ -27886,39 +27864,39 @@
         "known-source",
         "age-0d"
       ],
-      "pubDate": "2026-12-22T09:11:05.000Z",
+      "pubDate": "2026-12-23T09:15:57.000Z",
       "ageDays": 0,
-      "ageDaysExact": 0.75,
+      "ageDaysExact": 0.3,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon16.at",
-      "textSample": "Bei uns ist sogar der Sessel bodenständig. 😉 Wiener Küche, frisch gezapftes Schremser und Platz für alle. 📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon16.at #Laudon16 #WienerKüche #Josefstadt #ZumNiederknien #WienMitSchmäh 📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon1",
-      "ownerUsername": "das.laudon16",
-      "ownerRole": "merchant",
+      "title": "Bis 31.12.2026 buchen und die ersten drei Monate für nur 49,50 € nutzen",
+      "textSample": "Bürochaos kostet Zeit und Nerven. Der Work Companion von Nexcraft-Labs bringt Ordnung – eine Kraft nach der anderen. Starte mit einer einzelnen Funktion, wie der Ablage, die Dokumente findet und vorliest, oder dem Sekretariat, das Briefe nach DIN 5008 formatiert. Bis 31.12.2026 buchen und die ersten drei Monate für nur 49,50 € nutzen. Jederzeit anpassbar. We",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
       "scoutUsername": "",
-      "merchantUsername": "das.laudon16"
+      "merchantUsername": ""
     },
     {
-      "url": "https://www.instagram.com/p/DhLbSITkTEn/",
-      "score": 73,
+      "url": "https://www.instagram.com/p/DhRON8EDGOC/",
+      "score": 76,
       "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Das Getränkepaket gehört zum Kursumfang; für den Kurs oder den Geschenkgutschein ist kein Aktionsvorteil belegt.",
+      "reason": "LLM hat Kandidat abgelehnt: Nur der Versand ist kostenlos. Ein Preisnachlass auf die Ware oder eine Wien-spezifische Aktion ist nicht belegt.",
       "reasons": [
         "vienna-instagram-post",
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-2d"
+        "age-0d"
       ],
-      "pubDate": "2026-12-20T17:20:02.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.41,
+      "pubDate": "2026-12-22T23:22:06.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.71,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "vorkenntnisse braucht ihr keine, das equipment gibt’s von uns und ein free-flow-getränkepaket ist ebenfalls dabei",
-      "textSample": "cucina_itameshi_vienna zum selberkochen? gibt’s ab januar bei uns! 💥 gemeinsam mit unseren chefs bereitet ihr in der kobo.bymochi , der kochschule der mochi familie, ein ganzes cucina itameshi menü zu. auf dem programm stehen einige unserer (und eurer!) absoluten favoriten, die wir euch schritt für schritt zeigen. das ganze findet in kleinen gruppen statt,",
-      "ownerUsername": "cucina_itameshi_vienna",
-      "ownerRole": "merchant",
+      "title": "Angebot einfach per DM oder an info@pakkiwrappack.de anfragen",
+      "textSample": "Handstretchfolie als Palette – direkt vom Händler 📦 288 Rollen (48 Kartons à 6 Rollen), 23 µm, 500 mm, 2,5 kg pro Rolle: 🔹 Transparent: 1.840 € netto pro Palette 🔹 Schwarz: 2.157 € netto pro Palette 🚚 Gratis Lieferung in Österreich & Deutschland 🧾 Rechnung mit MwSt. · Lieferung in 1–3 Werktagen Für Logistik, Fulfilment, Umzug & Großhandel. Angebot einfa",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
       "scoutUsername": "",
-      "merchantUsername": "cucina_itameshi_vienna"
+      "merchantUsername": ""
     },
     {
       "url": "https://www.instagram.com/reel/DhNmspXv-ZO/",
@@ -27930,11 +27908,11 @@
         "food-drink",
         "current-language",
         "existing-source-context",
-        "age-1d"
+        "age-2d"
       ],
       "pubDate": "2026-12-21T13:40:17.000Z",
-      "ageDays": 1,
-      "ageDaysExact": 1.56,
+      "ageDays": 2,
+      "ageDaysExact": 2.12,
       "postDateSource": "instagram-graph-timestamp",
       "title": "🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO!",
       "textSample": "🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO! 🚨 GALAKTISCHER PUNSCH-ALARM! 🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO! 🍷 Liebe Erdlinge, genug vom vorweihnachtlichen Shopping-Wahnsinn? Dann ab ins spacebowls Mutterschiff! 🛸 Gönnt euch einen unserer hausgemachten Bio-Burritos und dazu einen heißen Klingonenpunsch aufs",
@@ -27945,7 +27923,7 @@
     },
     {
       "url": "https://www.instagram.com/reel/DhQUBKqRmjM/",
-      "score": 60,
+      "score": 57,
       "source": "meta-instagram",
       "reason": "kein starkes Gratis-/Deal-Signal im Instagram-Post",
       "reasons": [
@@ -27953,11 +27931,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-0d"
+        "age-1d"
       ],
       "pubDate": "2026-12-22T14:57:34.000Z",
-      "ageDays": 0,
-      "ageDaysExact": 0.51,
+      "ageDays": 1,
+      "ageDaysExact": 1.06,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Just espresso for €1.50, al banco, like in Italy: alice_wien (3., Krieglergasse 8, Vienna) The place is a combination of Denmark and Italy",
       "textSample": "No laptops. No iPads. Just espresso for €1.50, al banco, like in Italy: alice_wien (3., Krieglergasse 8, Vienna) The place is a combination of Denmark and Italy, just like the love of Britt & Manuel. ❤️ She’s from a Danish island and used to be a dancer. He’s from Le Marche in Italy and was already a successful restaurateur, best known for co-founding brösl",
@@ -27967,18 +27945,39 @@
       "merchantUsername": ""
     },
     {
-      "url": "https://www.instagram.com/reel/DhLA6CIu9b2/",
+      "url": "https://www.instagram.com/p/DhN9uDKCExy/",
       "score": 47,
+      "source": "gastro2",
+      "reason": "kein eindeutiges Wien-Signal im Post oder verifiziertem Account-Kontext",
+      "reasons": [
+        "deal-signal",
+        "existing-source-context",
+        "age-1d"
+      ],
+      "pubDate": "2026-12-21T17:00:10.000Z",
+      "ageDays": 1,
+      "ageDaysExact": 1.98,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Weihnachtsgeschenk: Weihnachtsgeschenk",
+      "textSample": "Weihnachtsgeschenk: Weihnachtsgeschenk Noch auf der Suche nach einem Last-Minute-Weihnachtsgeschenk? 🎁✨ Verschenken Sie gemeinsame Zeit, besondere Erlebnisse und unvergessliche Momente in Wien. Mit einem Gutschein für The Harmonie Vienna bereiten Sie Ihren Liebsten eine ganz besondere Freude. Denn die schönsten Geschenke sind gemeinsame Erinnerungen. ❤️ Ent",
+      "ownerUsername": "the.harmonie.vienna",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/reel/DhLA6CIu9b2/",
+      "score": 44,
       "source": "gastro2",
       "reason": "business-lead-generation",
       "reasons": [
         "deal-signal",
         "existing-source-context",
-        "age-2d"
+        "age-3d"
       ],
       "pubDate": "2026-12-20T13:31:22.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.57,
+      "ageDays": 3,
+      "ageDaysExact": 3.12,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ...",
       "textSample": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ... Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ Noch auf der Suche nach einem Last-Minute-Geschenk? Verschenk einen Schmink-Workshop, ein Make-up Coaching oder einen Wertgutschein in genau der Höhe, die für dich passt. ✅ In 2 Minuten online bestellt ✅ Kommt sofort als PDF zum Au",
@@ -27990,7 +27989,7 @@
     {
       "url": "https://www.instagram.com/reel/DhQgpILxTcD/",
       "score": 16,
-      "source": "meta-instagram",
+      "source": "meta-instagram, wien-combined, meta-instagram",
       "reason": "NeoTaste blockiert",
       "reasons": [
         "vienna-instagram-post",
@@ -28002,7 +28001,7 @@
       ],
       "pubDate": "2026-12-22T16:44:46.000Z",
       "ageDays": 0,
-      "ageDaysExact": 0.44,
+      "ageDaysExact": 0.99,
       "postDateSource": "instagram-graph-timestamp",
       "title": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €",
       "textSample": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20€ Rabatt (Mindestbestellwert 50€) 💚10€ Rabatt (Mindestbestellwert 25€) *Ein Deal pro Tisch und Besuch. Gilt für die ganze Gruppe und nur vor Ort 📍Strozzigasse 36, 1080, Wien #hotpot #allyoucaneat #viennafood #foodspot #hotpotwien /Anzeige All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTast",
@@ -28014,9 +28013,79 @@
   ],
   "rejected": [
     {
+      "url": "https://www.instagram.com/p/DhSSK8pG8tI/",
+      "score": 76,
+      "source": "meta-instagram",
+      "reason": "keine belastbare Marke/Quelle",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "existing-source-context",
+        "known-source",
+        "age-0d"
+      ],
+      "pubDate": "2026-12-23T09:15:57.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.3,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Bis 31.12.2026 buchen und die ersten drei Monate für nur 49,50 € nutzen",
+      "textSample": "Bürochaos kostet Zeit und Nerven. Der Work Companion von Nexcraft-Labs bringt Ordnung – eine Kraft nach der anderen. Starte mit einer einzelnen Funktion, wie der Ablage, die Dokumente findet und vorliest, oder dem Sekretariat, das Briefe nach DIN 5008 formatiert. Bis 31.12.2026 buchen und die ersten drei Monate für nur 49,50 € nutzen. Jederzeit anpassbar. We",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/p/DhRRZfBjqzR/",
+      "score": 86,
+      "source": "meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt ein kostenloses Newsletter-Abo, aber keine konkrete lokale Aktion.",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "current-language",
+        "existing-source-context",
+        "known-source",
+        "age-0d"
+      ],
+      "pubDate": "2026-12-22T23:49:53.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.69,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Kostenlos abonnieren, Link in der Bio",
+      "textSample": "Floridsdorf wächst um 28.000 Menschen. Aber Kinder werden es nicht mehr. Heute sind Kinder unter 15 und Menschen über 65 im Bezirk noch gleich viele, jeweils rund 31.700. 2046 sind es 46.700 Ältere und nur rund 31.400 Kinder. Das zeigt unsere Auswertung der neuen Bevölkerungsprognose der Stadt (MA 23). Mehr als die Hälfte des Zuwachses sind Menschen über 65.",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "floridsdorf.news"
+    },
+    {
+      "url": "https://www.instagram.com/p/DhRON8EDGOC/",
+      "score": 76,
+      "source": "meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Nur der Versand ist kostenlos. Ein Preisnachlass auf die Ware oder eine Wien-spezifische Aktion ist nicht belegt.",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "existing-source-context",
+        "known-source",
+        "age-0d"
+      ],
+      "pubDate": "2026-12-22T23:22:06.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.71,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Angebot einfach per DM oder an info@pakkiwrappack.de anfragen",
+      "textSample": "Handstretchfolie als Palette – direkt vom Händler 📦 288 Rollen (48 Kartons à 6 Rollen), 23 µm, 500 mm, 2,5 kg pro Rolle: 🔹 Transparent: 1.840 € netto pro Palette 🔹 Schwarz: 2.157 € netto pro Palette 🚚 Gratis Lieferung in Österreich & Deutschland 🧾 Rechnung mit MwSt. · Lieferung in 1–3 Werktagen Für Logistik, Fulfilment, Umzug & Großhandel. Angebot einfa",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": ""
+    },
+    {
       "url": "https://www.instagram.com/reel/DhQgpILxTcD/",
       "score": 16,
-      "source": "meta-instagram",
+      "source": "meta-instagram, wien-combined, meta-instagram",
       "reason": "NeoTaste blockiert",
       "reasons": [
         "vienna-instagram-post",
@@ -28028,7 +28097,7 @@
       ],
       "pubDate": "2026-12-22T16:44:46.000Z",
       "ageDays": 0,
-      "ageDaysExact": 0.44,
+      "ageDaysExact": 0.99,
       "postDateSource": "instagram-graph-timestamp",
       "title": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €",
       "textSample": "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20€ Rabatt (Mindestbestellwert 50€) 💚10€ Rabatt (Mindestbestellwert 25€) *Ein Deal pro Tisch und Besuch. Gilt für die ganze Gruppe und nur vor Ort 📍Strozzigasse 36, 1080, Wien #hotpot #allyoucaneat #viennafood #foodspot #hotpotwien /Anzeige All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTast",
@@ -28039,7 +28108,7 @@
     },
     {
       "url": "https://www.instagram.com/reel/DhQUBKqRmjM/",
-      "score": 60,
+      "score": 57,
       "source": "meta-instagram",
       "reason": "kein starkes Gratis-/Deal-Signal im Instagram-Post",
       "reasons": [
@@ -28047,11 +28116,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-0d"
+        "age-1d"
       ],
       "pubDate": "2026-12-22T14:57:34.000Z",
-      "ageDays": 0,
-      "ageDaysExact": 0.51,
+      "ageDays": 1,
+      "ageDaysExact": 1.06,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Just espresso for €1.50, al banco, like in Italy: alice_wien (3., Krieglergasse 8, Vienna) The place is a combination of Denmark and Italy",
       "textSample": "No laptops. No iPads. Just espresso for €1.50, al banco, like in Italy: alice_wien (3., Krieglergasse 8, Vienna) The place is a combination of Denmark and Italy, just like the love of Britt & Manuel. ❤️ She’s from a Danish island and used to be a dancer. He’s from Le Marche in Italy and was already a successful restaurateur, best known for co-founding brösl",
@@ -28061,51 +28130,25 @@
       "merchantUsername": ""
     },
     {
-      "url": "https://www.instagram.com/reel/DhPsd4RoSAP/",
-      "score": 76,
-      "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag nennt einen Getränkepreis, weist ihn aber nicht als Aktionspreis aus und nennt keinen anderen Angebotsvorteil.",
+      "url": "https://www.instagram.com/p/DhN9uDKCExy/",
+      "score": 47,
+      "source": "gastro2",
+      "reason": "kein eindeutiges Wien-Signal im Post oder verifiziertem Account-Kontext",
       "reasons": [
-        "vienna-instagram-post",
         "deal-signal",
         "existing-source-context",
-        "known-source",
-        "age-0d"
-      ],
-      "pubDate": "2026-12-22T09:11:05.000Z",
-      "ageDays": 0,
-      "ageDaysExact": 0.75,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon16.at",
-      "textSample": "Bei uns ist sogar der Sessel bodenständig. 😉 Wiener Küche, frisch gezapftes Schremser und Platz für alle. 📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon16.at #Laudon16 #WienerKüche #Josefstadt #ZumNiederknien #WienMitSchmäh 📍 Laudongasse 16, 1080 Wien 🍻 Krügerl um 5,40 € Tisch reservieren auf https://www.laudon1",
-      "ownerUsername": "das.laudon16",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "das.laudon16"
-    },
-    {
-      "url": "https://www.instagram.com/p/DhN7g50pUsk/",
-      "score": 85,
-      "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Der Beitrag bewirbt einen Geschenkgutschein für den Kochkurs, nennt aber keinen Rabatt oder sonstigen Aktionsvorteil.",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "food-drink",
-        "existing-source-context",
-        "known-source",
         "age-1d"
       ],
-      "pubDate": "2026-12-21T16:40:02.000Z",
+      "pubDate": "2026-12-21T17:00:10.000Z",
       "ageDays": 1,
-      "ageDaysExact": 1.44,
+      "ageDaysExact": 1.98,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "als gutschein zum selber ausdrucken oder per post nach hause",
-      "textSample": "für alle, die von ramen einfach nicht genug bekommen können: wie wär’s, wenn ihr sie beim nächsten mal selbst kocht? 🍜 in unserer kobo.bymochi zeigen euch unsere chefs bei der ramen masterclass, was hinter einer guten schüssel ramen steckt. gemeinsam kochen wir brühen, bereiten nudeln und toppings zu und verraten euch die kleinen tricks aus unserer küche. d",
-      "ownerUsername": "mochi_ramen_bar",
-      "ownerRole": "merchant",
+      "title": "Weihnachtsgeschenk: Weihnachtsgeschenk",
+      "textSample": "Weihnachtsgeschenk: Weihnachtsgeschenk Noch auf der Suche nach einem Last-Minute-Weihnachtsgeschenk? 🎁✨ Verschenken Sie gemeinsame Zeit, besondere Erlebnisse und unvergessliche Momente in Wien. Mit einem Gutschein für The Harmonie Vienna bereiten Sie Ihren Liebsten eine ganz besondere Freude. Denn die schönsten Geschenke sind gemeinsame Erinnerungen. ❤️ Ent",
+      "ownerUsername": "the.harmonie.vienna",
+      "ownerRole": "unknown",
       "scoutUsername": "",
-      "merchantUsername": "mochi_ramen_bar"
+      "merchantUsername": ""
     },
     {
       "url": "https://www.instagram.com/reel/DhNmspXv-ZO/",
@@ -28117,11 +28160,11 @@
         "food-drink",
         "current-language",
         "existing-source-context",
-        "age-1d"
+        "age-2d"
       ],
       "pubDate": "2026-12-21T13:40:17.000Z",
-      "ageDays": 1,
-      "ageDaysExact": 1.56,
+      "ageDays": 2,
+      "ageDaysExact": 2.12,
       "postDateSource": "instagram-graph-timestamp",
       "title": "🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO!",
       "textSample": "🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO! 🚨 GALAKTISCHER PUNSCH-ALARM! 🚨 🌯 HEUTE AB 17 UHR: GRATIS KLINGONENPUNSCH ZU JEDEM BURRITO! 🍷 Liebe Erdlinge, genug vom vorweihnachtlichen Shopping-Wahnsinn? Dann ab ins spacebowls Mutterschiff! 🛸 Gönnt euch einen unserer hausgemachten Bio-Burritos und dazu einen heißen Klingonenpunsch aufs",
@@ -28131,76 +28174,8 @@
       "merchantUsername": ""
     },
     {
-      "url": "https://www.instagram.com/p/DhLbSITkTEn/",
-      "score": 73,
-      "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Das Getränkepaket gehört zum Kursumfang; für den Kurs oder den Geschenkgutschein ist kein Aktionsvorteil belegt.",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "existing-source-context",
-        "known-source",
-        "age-2d"
-      ],
-      "pubDate": "2026-12-20T17:20:02.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.41,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "vorkenntnisse braucht ihr keine, das equipment gibt’s von uns und ein free-flow-getränkepaket ist ebenfalls dabei",
-      "textSample": "cucina_itameshi_vienna zum selberkochen? gibt’s ab januar bei uns! 💥 gemeinsam mit unseren chefs bereitet ihr in der kobo.bymochi , der kochschule der mochi familie, ein ganzes cucina itameshi menü zu. auf dem programm stehen einige unserer (und eurer!) absoluten favoriten, die wir euch schritt für schritt zeigen. das ganze findet in kleinen gruppen statt,",
-      "ownerUsername": "cucina_itameshi_vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "cucina_itameshi_vienna"
-    },
-    {
-      "url": "https://www.instagram.com/p/DhLXO-cHnAt/",
-      "score": 85,
-      "source": "meta-instagram",
-      "reason": "LLM hat Kandidat abgelehnt: Für den Geschenkgutschein ist kein Rabatt, Bonus oder anderer Aktionsvorteil belegt.",
-      "reasons": [
-        "vienna-instagram-post",
-        "deal-signal",
-        "food-drink",
-        "existing-source-context",
-        "known-source",
-        "age-2d"
-      ],
-      "pubDate": "2026-12-20T16:45:02.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.44,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "🎁 auch zum verschenken: unsere sushi masterclass gibt’s als gutschein zum selber ausdrucken oder per post nach hause",
-      "textSample": "unsere sushi rolls schmecken euch? dann wird’s vielleicht zeit, dass ihr selbst mal welche rollt! 🍣 in unserer kobo.bymochi , der kochschule der mochi familie, zeigen euch unsere sushi chefs, wie ihr nigiri, maki und inside-out rolls selbst zubereitet. inklusive allem, was ihr über sushireis, fisch und die richtige technik wissen müsst. das ganze findet in",
-      "ownerUsername": "mochi_vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "mochi_vienna"
-    },
-    {
-      "url": "https://www.instagram.com/reel/DhLA6CIu9b2/",
-      "score": 47,
-      "source": "gastro2",
-      "reason": "business-lead-generation",
-      "reasons": [
-        "deal-signal",
-        "existing-source-context",
-        "age-2d"
-      ],
-      "pubDate": "2026-12-20T13:31:22.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.57,
-      "postDateSource": "instagram-graph-timestamp",
-      "title": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ...",
-      "textSample": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ... Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ Noch auf der Suche nach einem Last-Minute-Geschenk? Verschenk einen Schmink-Workshop, ein Make-up Coaching oder einen Wertgutschein in genau der Höhe, die für dich passt. ✅ In 2 Minuten online bestellt ✅ Kommt sofort als PDF zum Au",
-      "ownerUsername": "cambio_beautyacademy",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": ""
-    },
-    {
       "url": "https://www.instagram.com/p/DhKli_okcat/",
-      "score": 85,
+      "score": 82,
       "source": "instagram-ai, meta-instagram, meta-instagram",
       "reason": "keine belastbare Marke/Quelle",
       "reasons": [
@@ -28209,11 +28184,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-2d"
+        "age-3d"
       ],
       "pubDate": "2026-12-20T09:31:12.000Z",
-      "ageDays": 2,
-      "ageDaysExact": 2.74,
+      "ageDays": 3,
+      "ageDaysExact": 3.29,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Pişmaniye oder Cezerye gratis ab 30 € Einkaufswert",
       "textSample": "🎄 WEIHNACHTS-SPEZIAL BEI SERINA FRISCH-MARKT! 🎄 📅 Gültig von 21.12. bis 24.12.2026 Die Festtage stehen vor der Tür – und wir haben die stärksten Weihnachts-Angebote in 12. Wien für euch! Ob für den festlichen Tisch, den gemütlichen Kaffee-Abend oder süße Naschereien: Schaut vorbei und spart kräftig! 🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkau",
@@ -28221,6 +28196,27 @@
       "ownerRole": "merchant",
       "scoutUsername": "",
       "merchantUsername": "serinawien12"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DhLA6CIu9b2/",
+      "score": 44,
+      "source": "gastro2",
+      "reason": "business-lead-generation",
+      "reasons": [
+        "deal-signal",
+        "existing-source-context",
+        "age-3d"
+      ],
+      "pubDate": "2026-12-20T13:31:22.000Z",
+      "ageDays": 3,
+      "ageDaysExact": 3.12,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ...",
+      "textSample": "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ... Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ Noch auf der Suche nach einem Last-Minute-Geschenk? Verschenk einen Schmink-Workshop, ein Make-up Coaching oder einen Wertgutschein in genau der Höhe, die für dich passt. ✅ In 2 Minuten online bestellt ✅ Kommt sofort als PDF zum Au",
+      "ownerUsername": "cambio_beautyacademy",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": ""
     },
     {
       "url": "https://www.instagram.com/p/DTkX3jXjoPr/",
@@ -28265,6 +28261,28 @@
       "merchantUsername": ""
     },
     {
+      "url": "https://www.instagram.com/reel/DhA791UNyBL/",
+      "score": 16,
+      "source": "meta-instagram",
+      "reason": "Instagram-Post aelter als 7 Tage",
+      "reasons": [
+        "vienna-instagram-post",
+        "existing-source-context",
+        "known-source",
+        "age-7d"
+      ],
+      "pubDate": "2026-12-16T15:38:43.000Z",
+      "ageDays": 7,
+      "ageDaysExact": 7.03,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember",
+      "textSample": "Team Waffel oder Team Churros? 🧇 -15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember. Studierendenausweis mitnehmen! 📍Jägerstraße 40, 1200 Wien 📱Bestellen über die App ohne zusätzliche Lieferkosten #htw #technikumwien #foodie 15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember Team Waffel oder Team Churro",
+      "ownerUsername": "htw.wien",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "htw.wien"
+    },
+    {
       "url": "https://www.instagram.com/p/Dg9Y25MFef7/",
       "score": 54,
       "source": "meta-instagram",
@@ -28275,11 +28293,11 @@
         "current-language",
         "existing-source-context",
         "known-source",
-        "age-7d"
+        "age-8d"
       ],
       "pubDate": "2026-12-15T06:30:25.000Z",
-      "ageDays": 7,
-      "ageDaysExact": 7.86,
+      "ageDays": 8,
+      "ageDaysExact": 8.41,
       "postDateSource": "instagram-graph-timestamp",
       "title": "🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitregler bis 02:00 und sieh sofort",
       "textSample": "Alle Konzerte in Wien auf 1 Karte — jeden Tag live nach Genre & Uhrzeit filterbar. 🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitregler bis 02:00 und sieh sofort, was heute in deiner Nähe startet. 👉 Link in Bio #KonzerteWien #LiveMusikWien #WienHeute #AusgehenWien #MoventWien 🎶🗺️ Ob Philharmoni",
@@ -28303,7 +28321,7 @@
       ],
       "pubDate": "2026-12-14T22:38:56.000Z",
       "ageDays": 8,
-      "ageDaysExact": 8.19,
+      "ageDaysExact": 8.74,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Feel free to contact us for reservations and individual enquiries",
       "textSample": "Hereinspaziert! Wir freuen uns auf euren Besuch! 🤍 Unser Heritage Store hat von Dienstag bis Sonntag jeweils von 10:00 bis 17:00 Uhr für euch geöffnet. Entdeckt liebevoll ausgewählte Produkte österreichischer Manufakturen, besondere Geschenkideen und kleine Schätze mit Geschichte. 🏛️ Imperial Exhibition Unsere historischen Erlebnisse sind nach vorheriger T",
@@ -28320,11 +28338,11 @@
       "reasons": [
         "deal-signal",
         "existing-source-context",
-        "age-8d"
+        "age-9d"
       ],
       "pubDate": "2026-12-14T10:50:47.000Z",
-      "ageDays": 8,
-      "ageDaysExact": 8.68,
+      "ageDays": 9,
+      "ageDaysExact": 9.23,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Malva: Noch kein Geschenk? Verschenkt einen Abend bei uns. 🍷 ...",
       "textSample": "Malva: Noch kein Geschenk? Verschenkt einen Abend bei uns. 🍷 ... Noch kein Geschenk? Verschenkt einen Abend bei uns. 🍷 Tolle Weine, spannende Gerichte und lange Abende am Tisch mit Freunden. Unsere Gutscheine gibt’s direkt im Malva, auch ganz spontan noch vor Weihnachten. #malva #gutschein #weihnachtsgeschenk #geschenkidee #wien restaurantwien wineanddine",
@@ -28341,11 +28359,11 @@
       "reasons": [
         "deal-signal",
         "existing-source-context",
-        "age-8d"
+        "age-9d"
       ],
       "pubDate": "2026-12-14T08:21:51.000Z",
-      "ageDays": 8,
-      "ageDaysExact": 8.79,
+      "ageDays": 9,
+      "ageDaysExact": 9.34,
       "postDateSource": "instagram-graph-timestamp",
       "title": "15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment; Voraussetzung: dem Instagram-Account folgen und den Follow vor Ort vorzeigen.",
       "textSample": "15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment; Voraussetzung: dem Instagram-Account folgen und den Follow vor Ort vorzeigen. Santa came early this year! 🎅🏼🎁 Unser Weihnachtsgeschenk an euch: 15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment! 😍 Vom 14.12. bis einschließlich 24.12.2026 einfach unserem Instagram-Account folgen, deinen Follow vor Ort v",
@@ -28364,11 +28382,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-16d"
+        "age-17d"
       ],
       "pubDate": "2026-12-06T13:51:38.000Z",
-      "ageDays": 16,
-      "ageDaysExact": 16.56,
+      "ageDays": 17,
+      "ageDaysExact": 17.11,
       "postDateSource": "timeDatetime",
       "title": "Döner-Deal bei Mahnoor",
       "textSample": "Döner-Deal bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Döner-Deal bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Döner-Deal bei Mahnoor Döner-Deal bei Mahnoor in Standorte Mahnoor Standorte",
@@ -28386,11 +28404,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-18d"
+        "age-19d"
       ],
       "pubDate": "2026-12-04T08:23:14.000Z",
-      "ageDays": 18,
-      "ageDaysExact": 18.78,
+      "ageDays": 19,
+      "ageDaysExact": 19.34,
       "postDateSource": "timeDatetime",
       "title": "Gratis bei Mahnoor",
       "textSample": "Gratis bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Gratis bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Gratis bei Mahnoor Gratis bei Mahnoor in Standorte Mahnoor Standorte",
@@ -28408,11 +28426,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-19d"
+        "age-20d"
       ],
       "pubDate": "2026-12-03T08:03:38.000Z",
-      "ageDays": 19,
-      "ageDaysExact": 19.8,
+      "ageDays": 20,
+      "ageDaysExact": 20.35,
       "postDateSource": "timeDatetime",
       "title": "Gratis bei Mahnoor",
       "textSample": "Gratis bei Mahnoor Mahnoor Standorte Daily Sync Instagram Discovery Gratis bei Mahnoor in Standorte Mahnoor Standorte Unbekannt Gratis bei Mahnoor Gratis bei Mahnoor in Standorte Mahnoor Standorte",
@@ -28431,11 +28449,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-42d"
+        "age-43d"
       ],
       "pubDate": "2026-11-10T08:02:43.000Z",
-      "ageDays": 42,
-      "ageDaysExact": 42.8,
+      "ageDays": 43,
+      "ageDaysExact": 43.35,
       "postDateSource": "instagram-graph-timestamp",
       "title": "💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten Gerichten unserer aktuellen Karte zusammen und genieße drei Gänge um € 36 p",
       "textSample": "Drei Gänge, ganz nach deinem Geschmack. 💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten Gerichten unserer aktuellen Karte zusammen und genieße drei Gänge um € 36 pro Person. ⏰️ Mo–Fr ab 15:00 Uhr 📍 Landstraßer Hauptstraße 82, 1030 Wien 📅 Bis 23.12.2026 Reservierung empfohlen. 💛 Stell dir dein persönliches Degustationsmenü aus ausgewählten",
@@ -28457,7 +28475,7 @@
       ],
       "pubDate": "2026-10-01T17:10:59.000Z",
       "ageDays": 82,
-      "ageDaysExact": 82.42,
+      "ageDaysExact": 82.97,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Frisch gekochtes Essen auf Spendenbasis (kein fixer Preis)",
       "textSample": "Es geht wieder looos! 🙌♥️ 👉Ab 5. Oktober starten wir ins neue Semester und kochen jeden Montag gemeinsam frisch! In der ersten Woche sind wir gleich drei Mal vor der Uni und verteilen am 5./6. und 7. Oktober geiles, Essen auf Spendenbasis! Danach jeden Montag ab 12:30 🎉 🆕 Außerdem: wir starten mit einem neuen Standort 🙌 ab jetzt sind wir auch jeden Mont",
@@ -28476,11 +28494,11 @@
         "deal-signal",
         "food-drink",
         "existing-source-context",
-        "age-82d"
+        "age-83d"
       ],
       "pubDate": "2026-10-01T04:34:53.000Z",
-      "ageDays": 82,
-      "ageDaysExact": 82.94,
+      "ageDays": 83,
+      "ageDaysExact": 83.49,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Unbegrenztes Mittagsbuffet um 7 € (Gravy aus der Lunchkarte mit Reis oder Naan); Studentenausweis erforderlich",
       "textSample": "🎓 STUDENTS, THIS ONE’S FOR YOU! 😍 Delicious Indian lunch for just €7 at Reena Rasoi Southern & North Indian Restaurant! 🍛 Choose your favourite gravy from our Lunch Menu and enjoy it with Rice or Naan. 💶 Only €7 🗓️ Tuesday–Friday ⏰ 11:30–14:30 🪪 Student ID required Big taste. Small price. Perfect student lunch! ❤️ 📍 Reena Rasoi, Vienna 🌐 www.reenaras",
@@ -28499,11 +28517,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-124d"
+        "age-125d"
       ],
       "pubDate": "2026-08-20T09:01:55.000Z",
-      "ageDays": 124,
-      "ageDaysExact": 124.76,
+      "ageDays": 125,
+      "ageDaysExact": 125.31,
       "postDateSource": "instagram-graph-timestamp",
       "title": "BTS vom Online Supermarkt Robot „FOODIE10“ für 10 € Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige",
       "textSample": "BTS vom Online Supermarkt gurkerl_at „FOODIE10“ für 10€ Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige BTS vom Online Supermarkt gurkerl_at „FOODIE10“ für 10€ Rabatt🙌🏻 #robot #vienna #supermarket #exotic *Anzeige Bildtext: IN VS AS SAAN ASA * . PE SRW AY SSSss SS IV zZ, ZERRITI NV SE SROBOTERTSUPERMARKTIIE a NWIENS Se is 17 re | --. - 25 een Ta Ta",
@@ -28523,11 +28541,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-125d"
+        "age-126d"
       ],
       "pubDate": "2026-08-19T09:02:09.000Z",
-      "ageDays": 125,
-      "ageDaysExact": 125.76,
+      "ageDays": 126,
+      "ageDaysExact": 126.31,
       "postDateSource": "instagram-graph-timestamp",
       "title": "3 Lunch Spots in der @westfieldshoppingcitysued , die du kennen solltest. 🍜🍔🍣 @tha...",
       "textSample": "3 Lunch Spots in der @westfieldshoppingcitysued , die du kennen solltest. 🍜🍔🍣 @tha... Burger-Deal bei Mahnoor in Wien",
@@ -28546,11 +28564,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-126d"
+        "age-127d"
       ],
       "pubDate": "2026-08-18T08:11:33.000Z",
-      "ageDays": 126,
-      "ageDaysExact": 126.79,
+      "ageDays": 127,
+      "ageDaysExact": 127.34,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Bio Zwetschken Nähe Wien - @most_michl 📍Am Kreutzanger, 2620 Mollram #zwetschgen #pf...",
       "textSample": "Bio Zwetschken Nähe Wien - @most_michl 📍Am Kreutzanger, 2620 Mollram #zwetschgen #pf... Mahnoor: Rabatt in Wien",
@@ -28569,11 +28587,11 @@
         "food-drink",
         "existing-source-context",
         "known-source",
-        "age-127d"
+        "age-128d"
       ],
       "pubDate": "2026-08-17T11:31:53.000Z",
-      "ageDays": 127,
-      "ageDaysExact": 127.65,
+      "ageDays": 128,
+      "ageDaysExact": 128.2,
       "postDateSource": "instagram-rendered-time-datetime",
       "title": "Am 25. August startet unser Freibier Run durch Wien. Im Anschluss geht es gemeinsam zum Filmfestival 🎬 📅 25.",
       "textSample": "Am 25. August startet unser Freibier Run durch Wien. Im Anschluss geht es gemeinsam zum Filmfestival 🎬 📅 25. Am 25. August in Wien: 1 Getränk gratis, Kaiserschmarrn gratis, 20% auf weitere Getränke, 50% auf Essen. „not a run club“ - run club Wien Instagram Am 25. August in Wien: 1 Getränk gratis, Kaiserschmarrn gratis, 20% auf weitere Getränke, 50% auf Ess",
@@ -28592,11 +28610,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-127d"
+        "age-128d"
       ],
       "pubDate": "2026-08-17T10:40:37.000Z",
-      "ageDays": 127,
-      "ageDaysExact": 127.69,
+      "ageDays": 128,
+      "ageDaysExact": 128.24,
       "postDateSource": "instagram-rendered-time-datetime",
       "title": "Lunch Deal",
       "textSample": "Lunch Deal Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienna Instagram Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienna Lunch Deal Lunch Deal: Starter + Gericht des Tages um €19, Monday to Friday, 12:00 - 15:00 in Vienna. Boca Vienna Vienn",
@@ -28615,11 +28633,11 @@
         "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-127d"
+        "age-128d"
       ],
       "pubDate": "2026-08-17T09:12:49.000Z",
-      "ageDays": 127,
-      "ageDaysExact": 127.75,
+      "ageDays": 128,
+      "ageDaysExact": 128.3,
       "postDateSource": "instagram-graph-timestamp",
       "title": "Vintage Torten Kurs in Wien - @cupcakeswien 📍Albertgasse 17, 1080 Wien Es gibt auch ...",
       "textSample": "Vintage Torten Kurs in Wien - @cupcakeswien 📍Albertgasse 17, 1080 Wien Es gibt auch ... Mahnoor: Rabatt in Wien",
