@@ -1,14 +1,30 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-22T20:03:20.301Z",
-  "beforeCount": 87,
-  "afterCount": 87,
+  "checkedAt": "2026-12-23T16:06:23.446Z",
+  "beforeCount": 88,
+  "afterCount": 88,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "power-729bbd101e30",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
     },
     {
       "id": "power-0aa5d59bb565",
@@ -53,12 +69,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 87,
+    "assessedCount": 88,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 87,
+    "keptCount": 88,
     "assessments": [
+      {
+        "id": "power-729bbd101e30",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
       {
         "id": "flight-nh7ogf",
         "eligible": false,
@@ -204,6 +226,12 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
+        "id": "g2-a1l0vd",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
         "id": "merchant-web-fdedf59144b1a8e65648",
         "eligible": false,
         "action": "retained",
@@ -282,16 +310,10 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
-        "id": "g2-a1l0vd",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -307,6 +329,12 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -424,12 +452,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "manual-period-cleared"
-      },
-      {
-        "id": "g2-mpwntm",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
       },
       {
         "id": "meta-ig-18144789436596678",
@@ -589,8 +611,8 @@
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -631,9 +653,19 @@
         "title",
         "description"
       ],
-      "reason": "retry-limit-needs-review",
+      "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-20T16:09:22.309Z"
+    },
+    {
+      "id": "power-729bbd101e30",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "g2-1hlgnly",
@@ -646,11 +678,16 @@
     }
   ],
   "titleAudit": {
-    "checked": 87,
+    "checked": 88,
     "clear": 82,
-    "flagged": 5,
+    "flagged": 6,
     "protected": 1,
     "issues": [
+      {
+        "id": "power-729bbd101e30",
+        "issue": "needs-grounded-title-review",
+        "status": "source-unavailable"
+      },
       {
         "id": "power-0aa5d59bb565",
         "issue": "needs-grounded-title-review",
@@ -659,7 +696,7 @@
       {
         "id": "meta-ig-17971980297233407",
         "issue": "needs-grounded-title-review",
-        "status": "retry-limit-needs-review"
+        "status": "source-unavailable"
       },
       {
         "id": "g2-ofa4nm",
