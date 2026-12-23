@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-23T05:58:15.099Z",
+  "generatedAt": "2026-12-23T06:15:27.429Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 38,
-    "allowed": 0,
-    "blocked": 38,
-    "warnings": 0,
+    "total": 37,
+    "allowed": 1,
+    "blocked": 36,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 13,
       "kein konkretes Angebot erkennbar": 6,
@@ -21,7 +21,6 @@
       "ausgeschlossene Quelle (gastro.news)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
-      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-21)": 1
     },
@@ -33,8 +32,7 @@
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "sonstiges": 8,
-      "ausgeschlossene Quelle": 2,
-      "kein echtes Post-Datum": 2
+      "ausgeschlossene Quelle": 2
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -54,15 +52,6 @@
         "reasonCategoryCounts": {
           "nicht Wien": 4,
           "kein konkreter Deal": 1
-        }
-      },
-      "Google News RSS": {
-        "total": 2,
-        "allowed": 0,
-        "blocked": 2,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein echtes Post-Datum": 2
         }
       },
       "Gutscheine.at": {
@@ -85,6 +74,13 @@
           "Gewinnspiel": 6,
           "älter als 7 Tage": 6
         }
+      },
+      "MediaMarkt": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "member-benefits-scraper": {
         "total": 1,
@@ -157,7 +153,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-729bbd101e30",
+      "title": "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!",
+      "brand": "MediaMarkt",
+      "source": "MediaMarkt",
+      "url": "https://www.mediamarkt.at/de/campaign/peaq",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-23T06:10:52.319Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -801,44 +815,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "vpr-1ns6k10",
-      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-      "brand": "Kurier",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "vpr-1ns6k10",
-      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-      "brand": "Kurier",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -877,11 +853,12 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-23",
-    "input": 171,
-    "selected": 38,
-    "skipped": 133,
+    "input": 172,
+    "selected": 37,
+    "skipped": 135,
     "counts": {
       "directoryOnly": 132,
+      "unchangedHeld": 2,
       "rssOld": 1
     },
     "retry": {
@@ -901,23 +878,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51260711678",
-    "headSha": "4a10656819bb4fc9f9a74061b7efd67edc27f8c4",
-    "checkoutSha": "dcc6c86507118ff091a956a827b108739099e3b3",
+    "runId": "51263584022",
+    "headSha": "3ddd7938d32c3805e20979518e36aba5cabb8cf7",
+    "checkoutSha": "3ddd7938d32c3805e20979518e36aba5cabb8cf7",
     "triggeringRun": {
-      "runId": "51260477775",
-      "headSha": "c4eb1438a12806d405e2b50de7305417f85a1728",
+      "runId": "51262878404",
+      "headSha": "f0bf3ac2eed104b08da855af49aeed95f91e33e8",
       "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-23T05:54:01.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51260477775"
+      "name": "Power Scraper",
+      "startedAt": "2026-12-23T06:08:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51262878404"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51260711678"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51263584022"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-23T05:58:15.125Z",
+    "checkedAt": "2026-12-23T06:15:34.668Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -940,7 +917,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-23T05:58:15.126Z",
+    "checkedAt": "2026-12-23T06:15:34.669Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
