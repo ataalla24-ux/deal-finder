@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T15:31:32.522Z",
+  "generatedAt": "2026-12-23T15:44:23.840Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 391,
-    "uniqueCandidates": 370,
-    "distinctCandidates": 380,
+    "totalCandidates": 396,
+    "uniqueCandidates": 375,
+    "distinctCandidates": 385,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -650,8 +650,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 56,
-        "totalDeals": 5
+        "missionFitScore": 57,
+        "totalDeals": 10
       },
       {
         "sourceKey": "joe",
@@ -723,16 +723,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 62,
-        "totalDeals": 5
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 62,
         "totalDeals": 88
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 60,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -1250,7 +1250,7 @@
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
       "fresh1dCount": 26,
-      "fresh7dCount": 79,
+      "fresh7dCount": 78,
       "viennaCount": 69,
       "foodDrinkCount": 43,
       "promoCount": 48,
@@ -2197,6 +2197,109 @@
       "sourceWeightScore": 32
     },
     {
+      "sourceKey": "vienna-websites",
+      "file": "deals-pending-vienna-websites.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wiener Lokal-Angebotsseiten",
+      "totalDeals": 10,
+      "uniqueDeals": 10,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 2,
+      "foodDrinkCount": 9,
+      "promoCount": 8,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "3+1 gratis auf ausgewählte Süßwaren",
+        "Kostenlose Verkostung täglich",
+        "Wenn du per Scan & Pay mit der IKEA App (Österreich) ein Produkt des Knut Sales kaufst, erhältst du zusätzlich -10% auf den bereits reduzierten Angebotspreis."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-23T15:40:35.549Z",
+        "finishedAt": "2026-12-23T15:42:39.235Z",
+        "observedAt": "2026-12-23T15:42:39.235Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "vienna-merchant-discovery-report.json",
+        "counts": {
+          "attemptedPages": 136,
+          "successfulPages": 118,
+          "homepageCandidates": 0,
+          "offerPageCandidates": 2,
+          "retained": 2
+        },
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.2,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 54,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 6
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "trinken",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "rabatt",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 57,
+      "coverageScore": 17,
+      "precisionScore": 59,
+      "sourceWeightScore": 40
+    },
+    {
       "sourceKey": "flights",
       "file": "deals-pending-flights.json",
       "inventoryAvailable": true,
@@ -2342,106 +2445,6 @@
       "coverageScore": 13,
       "precisionScore": 58,
       "sourceWeightScore": 37
-    },
-    {
-      "sourceKey": "vienna-websites",
-      "file": "deals-pending-vienna-websites.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 5,
-      "uniqueDeals": 5,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 2,
-      "foodDrinkCount": 4,
-      "promoCount": 4,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "3+1 gratis auf ausgewählte Süßwaren",
-        "Kostenlose Verkostung täglich",
-        "Wenn du per Scan & Pay mit der IKEA App (Österreich) ein Produkt des Knut Sales kaufst, erhältst du zusätzlich -10% auf den bereits reduzierten Angebotspreis."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-18T13:10:05.077Z",
-        "finishedAt": "2026-12-18T13:10:45.612Z",
-        "observedAt": "2026-12-18T13:10:45.612Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "vienna-merchant-discovery-report.json",
-        "counts": {
-          "attemptedPages": 39,
-          "successfulPages": 35,
-          "homepageCandidates": 0,
-          "offerPageCandidates": 4,
-          "retained": 8
-        },
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.4,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 60,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 56,
-      "coverageScore": 14,
-      "precisionScore": 62,
-      "sourceWeightScore": 40
     },
     {
       "sourceKey": "church-events",

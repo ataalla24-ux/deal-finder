@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-23T15:33:27.527Z",
+  "checkedAt": "2026-12-23T15:45:59.589Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-22T15:33:27.527Z",
-      "untilExclusive": "2026-12-23T15:33:27.527Z",
+      "from": "2026-12-22T15:45:59.589Z",
+      "untilExclusive": "2026-12-23T15:45:59.589Z",
       "total": {
         "slack": 6,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-09T15:33:27.527Z",
-      "untilExclusive": "2026-12-23T15:33:27.527Z",
+      "from": "2026-12-09T15:45:59.589Z",
+      "untilExclusive": "2026-12-23T15:45:59.589Z",
       "total": {
         "slack": 220,
         "approved": 28,
@@ -228,13 +228,13 @@
       "measured": 17,
       "failed": 1,
       "partial": 7,
-      "stale": 4,
+      "stale": 3,
       "zeroDelivery": 0
     },
     "elapsedEndDates": 0,
     "media": {
       "open": 1110,
-      "over24h": 891,
+      "over24h": 918,
       "fresh": false,
       "postsFetched": 2830,
       "analyzed": 1,
@@ -260,9 +260,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-23T15:31:32.522Z",
-    "inventoryCandidates": 391,
-    "inventoryDistinct": 380,
+    "observedAt": "2026-12-23T15:44:23.840Z",
+    "inventoryCandidates": 396,
+    "inventoryDistinct": 385,
     "sources": [
       {
         "source": "food3",
@@ -597,6 +597,30 @@
         }
       },
       {
+        "source": "vienna-websites",
+        "label": "Wiener Lokal-Angebotsseiten",
+        "observedAt": "2026-12-23T15:42:39.235Z",
+        "startedAt": "2026-12-23T15:40:35.549Z",
+        "finishedAt": "2026-12-23T15:42:39.235Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "attemptedPages": 136,
+          "successfulPages": 118,
+          "homepageCandidates": 0,
+          "offerPageCandidates": 2,
+          "retained": 2
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
         "source": "flights",
         "label": "Flights Vienna",
         "observedAt": null,
@@ -623,30 +647,6 @@
         "outcome": "unknown",
         "freshness": "unknown",
         "collectorCounts": {},
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "vienna-websites",
-        "label": "Wiener Lokal-Angebotsseiten",
-        "observedAt": "2026-12-18T13:10:45.612Z",
-        "startedAt": "2026-12-18T13:10:05.077Z",
-        "finishedAt": "2026-12-18T13:10:45.612Z",
-        "outcome": "partial",
-        "freshness": "stale",
-        "collectorCounts": {
-          "attemptedPages": 39,
-          "successfulPages": 35,
-          "homepageCandidates": 0,
-          "offerPageCandidates": 4,
-          "retained": 8
-        },
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -958,14 +958,14 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-23T15:32:42.009Z",
-    "runId": "51368474522",
-    "checked": 45,
+    "observedAt": "2026-12-23T15:45:20.000Z",
+    "runId": "51372166018",
+    "checked": 46,
     "sourceValid": 0,
-    "blocked": 45,
+    "blocked": 46,
     "reasonOccurrences": {
-      "other": 10,
-      "vienna-unproven": 18,
+      "other": 11,
+      "vienna-unproven": 19,
       "offer-not-proven": 6,
       "source-url-invalid": 9,
       "contest": 6,
@@ -1273,7 +1273,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-23T15:32:36.955Z",
+      "observedAt": "2026-12-23T15:45:14.449Z",
       "knownKeys": 1022
     },
     "repositoryFeed": {
@@ -1284,22 +1284,22 @@
     "basis": "Seen keys prevent repeats; they are not delivery receipts. Repository feed is not a public HTTP readback. Private approval queue is excluded."
   },
   "registry": {
-    "observedAt": "2026-12-18T13:10:46.025Z",
+    "observedAt": "2026-12-23T15:42:43.293Z",
     "totals": {
-      "directoryBranches": 7213,
-      "businesses": 6956,
-      "sources": 5529,
+      "directoryBranches": 7196,
+      "businesses": 6933,
+      "sources": 5694,
       "knownDistrictBranches": 4357,
-      "unknownDistrictBranches": 2856,
+      "unknownDistrictBranches": 2839,
       "postcodeFilled": 17,
       "postcodeConflicts": 0
     },
     "gaps": {
-      "withoutWebsite": 3780,
-      "withoutInstagram": 5752,
-      "withoutFacebook": 6568,
-      "withoutTikTok": 7138,
-      "unknownDistrictBranches": 2856,
+      "withoutWebsite": 3685,
+      "withoutInstagram": 5651,
+      "withoutFacebook": 6542,
+      "withoutTikTok": 7116,
+      "unknownDistrictBranches": 2839,
       "postcodeConflicts": 0
     },
     "basis": "Registered coverage is a source inventory, not evidence that offers were seen."
