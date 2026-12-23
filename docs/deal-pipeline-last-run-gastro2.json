@@ -2,33 +2,32 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50777135694",
-    "headSha": "a94bd30169e0c664a76294cea90a1ca81f51e7c8",
-    "checkoutSha": "a94bd30169e0c664a76294cea90a1ca81f51e7c8",
+    "runId": "51322967444",
+    "headSha": "d2d894a50ee23c746a08d4b8c9b239c71ba67ee8",
+    "checkoutSha": "d2d894a50ee23c746a08d4b8c9b239c71ba67ee8",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50777135694"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51322967444"
   },
-  "runId": "gastro2-2026-12-21T10:21:02.282Z",
+  "runId": "gastro2-2026-12-23T11:48:55.342Z",
   "sourceKey": "gastro2",
   "sourceLabel": "Firecrawl Key 1 - Gastro",
   "status": "completed",
-  "startedAt": "2026-12-21T10:10:13.995Z",
-  "finishedAt": "2026-12-21T10:21:02.282Z",
-  "durationMs": 648287,
+  "startedAt": "2026-12-23T11:40:17.661Z",
+  "finishedAt": "2026-12-23T11:48:55.342Z",
+  "durationMs": 517681,
   "outputFile": "docs/deals-pending-gastro2.json",
   "counts": {
-    "rawCandidates": 39,
-    "normalizedCandidates": 39,
-    "verifiedCandidates": 11,
-    "previousDeals": 81,
-    "acceptedDeals": 11,
+    "rawCandidates": 30,
+    "normalizedCandidates": 83,
+    "verifiedCandidates": 14,
+    "previousDeals": 8,
+    "acceptedDeals": 14,
     "rejectedDeals": 2
   },
   "rejectedByReason": {
-    "non-guaranteed-prize": 1,
-    "wrong-host": 1
+    "non-guaranteed-prize": 2
   },
   "rejectedSamples": [
     {
@@ -45,7 +44,7 @@
       }
     },
     {
-      "reason": "wrong-host",
+      "reason": "non-guaranteed-prize",
       "deal": {
         "id": "",
         "title": "",
@@ -60,24 +59,25 @@
   ],
   "diagnostics": {
     "work": {
-      "opening": 0,
-      "received": 76,
-      "added": 76,
-      "repeated": 0,
+      "opening": 107,
+      "received": 41,
+      "added": 28,
+      "repeated": 13,
       "closed": 2,
       "merged": 0,
-      "pending": 69,
-      "awaitingDelivery": 5,
-      "observed": 73,
+      "pending": 123,
+      "awaitingDelivery": 10,
+      "observed": 39,
       "pendingByReason": {
-        "graph-blocked": 1,
-        "original-evidence-required": 6,
-        "missing-original-offer": 5,
+        "missing-original-offer": 15,
+        "original-evidence-required": 19,
         "missing-original-url": 25,
-        "missing-original-vienna": 2,
+        "outside-post-verification-window": 7,
+        "missing-original-vienna": 5,
         "centre-original-required": 1,
-        "original-page-required": 26,
-        "child-pending": 3
+        "original-page-required": 45,
+        "child-pending": 5,
+        "graph-blocked": 1
       }
     },
     "searchOnly": false,
@@ -89,19 +89,19 @@
     "agentTimeoutSeconds": 420,
     "maxCreditsPerAgent": 500,
     "totalCreditsUsed": 0,
-    "retainedPreviousDeals": 64,
-    "prunedPreviousDeals": 14,
+    "retainedPreviousDeals": 4,
+    "prunedPreviousDeals": 0,
     "excludedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 3,
+    "duplicateCandidatesMerged": 4,
     "sourceStats": [
       {
         "id": "search:1",
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/gratiswien/",
         "status": "completed-search",
-        "rawCandidates": 2,
-        "searchCandidates": 2,
-        "normalizedCandidates": 2,
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "normalizedCandidates": 1,
         "creditsUsed": 0
       },
       {
@@ -109,8 +109,8 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/wienfood/",
         "status": "completed-search",
-        "rawCandidates": 3,
-        "searchCandidates": 3,
+        "rawCandidates": 2,
+        "searchCandidates": 2,
         "normalizedCandidates": 3,
         "creditsUsed": 0
       },
@@ -119,9 +119,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/wienessen/",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
-        "normalizedCandidates": 1,
+        "rawCandidates": 5,
+        "searchCandidates": 5,
+        "normalizedCandidates": 5,
         "creditsUsed": 0
       },
       {
@@ -129,9 +129,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/aktionwien/",
         "status": "completed-search",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "normalizedCandidates": 0,
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "normalizedCandidates": 1,
         "creditsUsed": 0
       },
       {
@@ -149,9 +149,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/gutscheinwien/",
         "status": "completed-search",
-        "rawCandidates": 5,
-        "searchCandidates": 5,
-        "normalizedCandidates": 5,
+        "rawCandidates": 4,
+        "searchCandidates": 4,
+        "normalizedCandidates": 4,
         "creditsUsed": 0
       },
       {
@@ -161,7 +161,7 @@
         "normalizedCandidates": 0,
         "creditsUsed": 0,
         "locations": 3,
-        "leads": 1,
+        "leads": 0,
         "status": "completed-search"
       },
       {
@@ -171,7 +171,7 @@
         "normalizedCandidates": 0,
         "creditsUsed": 0,
         "locations": 3,
-        "leads": 0,
+        "leads": 1,
         "status": "completed-search"
       },
       {
@@ -197,21 +197,20 @@
       {
         "id": "search:11",
         "kind": "fresh-search",
-        "url": "https://www.westfield.com/de/austria/donauzentrum/angebote",
+        "url": "https://www.ikea.com/at/de/offers/",
         "status": "completed-search",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "normalizedCandidates": 0,
-        "creditsUsed": 0,
-        "centreLinks": 1
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "normalizedCandidates": 1,
+        "creditsUsed": 0
       },
       {
         "id": "search:12",
         "kind": "fresh-search",
         "url": "https://www.marktguru.at/c/essensgutscheine",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
+        "rawCandidates": 2,
+        "searchCandidates": 2,
         "normalizedCandidates": 1,
         "creditsUsed": 0
       },
@@ -220,8 +219,8 @@
         "kind": "broad-agent",
         "label": "Breite Suche 1",
         "status": "completed-agent",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
+        "rawCandidates": 3,
+        "normalizedCandidates": 3,
         "creditsUsed": 0
       },
       {
@@ -229,8 +228,8 @@
         "kind": "broad-agent",
         "label": "Breite Suche 2",
         "status": "completed-agent",
-        "rawCandidates": 11,
-        "normalizedCandidates": 11,
+        "rawCandidates": 4,
+        "normalizedCandidates": 4,
         "creditsUsed": 0
       },
       {
@@ -238,8 +237,8 @@
         "kind": "broad-agent",
         "label": "Breite Suche 3",
         "status": "completed-agent",
-        "rawCandidates": 8,
-        "normalizedCandidates": 8,
+        "rawCandidates": 5,
+        "normalizedCandidates": 5,
         "creditsUsed": 0
       },
       {
@@ -247,16 +246,16 @@
         "kind": "broad-agent",
         "label": "Breite Suche 4",
         "status": "completed-agent",
-        "rawCandidates": 6,
-        "normalizedCandidates": 6,
+        "rawCandidates": 2,
+        "normalizedCandidates": 2,
         "creditsUsed": 0
       }
     ],
     "verifier": {
       "statusCounts": {
-        "verified-meta-graph": 4,
+        "verified-meta-graph": 6,
         "verified-original-post": 2,
-        "not-recorded": 5
+        "not-recorded": 6
       },
       "verifiedOriginalPosts": 2,
       "timestampOnlyPosts": 0,
