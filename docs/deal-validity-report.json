@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-23T07:55:54.530Z",
+  "generatedAt": "2026-12-23T08:34:50.126Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 36,
-    "allowed": 0,
-    "blocked": 36,
-    "warnings": 0,
+    "total": 40,
+    "allowed": 2,
+    "blocked": 38,
+    "warnings": 2,
     "reasonCounts": {
-      "nicht eindeutig in Wien": 13,
+      "nicht eindeutig in Wien": 14,
       "kein konkretes Angebot erkennbar": 6,
       "URL ungültig (HTTP 404)": 8,
       "abgelaufen (2026-12-22)": 1,
@@ -15,6 +15,7 @@
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
       "Engagement-Aktion ohne garantierte Gegenleistung": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 2,
@@ -25,10 +26,10 @@
       "relative Kurz-Aktion abgelaufen (2026-12-21)": 1
     },
     "reasonCategoryCounts": {
-      "nicht Wien": 13,
+      "nicht Wien": 14,
       "kein konkreter Deal": 6,
       "ungültige URL": 8,
-      "abgelaufen": 3,
+      "abgelaufen": 4,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "sonstiges": 8,
@@ -94,10 +95,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 10,
-        "allowed": 0,
+        "total": 12,
+        "allowed": 2,
         "blocked": 10,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "sonstiges": 6,
           "nicht Wien": 1,
@@ -106,11 +107,13 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 2,
+        "total": 4,
         "allowed": 0,
-        "blocked": 2,
+        "blocked": 4,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "abgelaufen": 1,
+          "nicht Wien": 1,
           "sonstiges": 1,
           "kein konkreter Deal": 1
         }
@@ -146,7 +149,44 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17919125094560966",
+      "title": "Mit unserer Treuekarte ist jede 10. Pizza gratis",
+      "brand": "Pizzeria Il Mercato",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhPmV0BTa6P/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-22T08:14:20.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18121834049111091",
+      "title": "Jede 10. Pizza ist gratis",
+      "brand": "Pizzeria Il Mercato",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhN-6yZi0Sn/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2026-12-31T00:00:00.000Z"
+      ],
+      "sourceDate": "2026-12-21T17:10:37.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "2026-12-31T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -518,6 +558,45 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18039915191856796",
+      "title": "Kostenlos abonnieren, Link in der Bio",
+      "brand": "Floridsdorf",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhRRZfBjqzR/",
+      "reasons": [
+        "relative Kurz-Aktion abgelaufen (2026-12-22)"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-22T23:49:49.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18080390213754294",
+      "title": "Angebot einfach per DM oder an info@pakkiwrappack.de anfragen",
+      "brand": "Stretchfolie",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhRON8EDGOC/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Einlöseanleitung gehört in die Details; Produkt und Vorteil als Titel verwenden; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-22T23:22:01.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-26T07:12:39.806Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18194483797418200",
       "title": "vorkenntnisse braucht ihr keine, das equipment gibt’s von uns und ein free-flow-getränkepaket ist ebenfalls dabei",
       "brand": "Cucina Itameshi",
@@ -539,7 +618,7 @@
     {
       "id": "meta-ig-18124559122971549",
       "title": "als gutschein zum selber ausdrucken oder per post nach hause",
-      "brand": "MOCHI RAMEN BAR",
+      "brand": "kobo.bymochi",
       "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/p/DhN7g50pUsk/",
       "reasons": [
@@ -549,7 +628,7 @@
       "sourceDate": "2026-12-21T16:40:52.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2026-12-25T21:27:05.033Z",
+      "expiryDate": "2026-12-26T07:12:39.806Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -828,8 +907,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-23",
-    "input": 171,
-    "selected": 36,
+    "input": 175,
+    "selected": 40,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -853,16 +932,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51280591234",
-    "headSha": "95dbc5dd6e59db443abc71257abdecc5ca56d810",
-    "checkoutSha": "e7e23cc0d3fa0fa452f99fef23ba8e6fd8abc724",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "51287413762",
+    "headSha": "0b3555741bd273d4daccbace9d5fcf8fd195e442",
+    "checkoutSha": "0b3555741bd273d4daccbace9d5fcf8fd195e442",
+    "triggeringRun": {
+      "runId": "51287342086",
+      "headSha": "cd1d6bc1f3a181c32e13e4963537dcf51734d0be",
+      "event": "schedule",
+      "name": "Firecrawl Key 2 - Food",
+      "startedAt": "2026-12-23T08:31:28.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51287342086"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51280591234"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51287413762"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-23T07:55:54.551Z",
+    "checkedAt": "2026-12-23T08:35:05.973Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -885,7 +971,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-23T07:55:54.551Z",
+    "checkedAt": "2026-12-23T08:35:05.974Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
