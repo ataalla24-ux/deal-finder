@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-23T08:34:50.126Z",
+  "generatedAt": "2026-12-23T08:59:36.729Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 40,
-    "allowed": 2,
-    "blocked": 38,
-    "warnings": 2,
+    "total": 37,
+    "allowed": 0,
+    "blocked": 37,
+    "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 14,
-      "kein konkretes Angebot erkennbar": 6,
+      "kein konkretes Angebot erkennbar": 5,
       "URL ungültig (HTTP 404)": 8,
       "abgelaufen (2026-12-22)": 1,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -27,7 +27,7 @@
     },
     "reasonCategoryCounts": {
       "nicht Wien": 14,
-      "kein konkreter Deal": 6,
+      "kein konkreter Deal": 5,
       "ungültige URL": 8,
       "abgelaufen": 4,
       "Gewinnspiel": 6,
@@ -36,15 +36,6 @@
       "ausgeschlossene Quelle": 2
     },
     "sourceCounts": {
-      "Apify Instagram Vienna Food Offers": {
-        "total": 1,
-        "allowed": 0,
-        "blocked": 1,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein konkreter Deal": 1
-        }
-      },
       "Firecrawl Gastro #2 Search": {
         "total": 4,
         "allowed": 0,
@@ -95,10 +86,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 12,
-        "allowed": 2,
+        "total": 10,
+        "allowed": 0,
         "blocked": 10,
-        "warnings": 2,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 6,
           "nicht Wien": 1,
@@ -149,44 +140,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-17919125094560966",
-      "title": "Mit unserer Treuekarte ist jede 10. Pizza gratis",
-      "brand": "Pizzeria Il Mercato",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/reel/DhPmV0BTa6P/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "2026-12-22T08:14:20.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "meta-ig-18121834049111091",
-      "title": "Jede 10. Pizza ist gratis",
-      "brand": "Pizzeria Il Mercato",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/reel/DhN-6yZi0Sn/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
-        "startet am 2026-12-31T00:00:00.000Z"
-      ],
-      "sourceDate": "2026-12-21T17:10:37.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 2,
-      "expiryDate": "2026-12-31T23:59:59.999Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -405,23 +359,6 @@
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
-    },
-    {
-      "id": "igap-dask7v",
-      "title": "Team Waffel oder Team Churros? 🧇 -15% bei für FH Technikum Wien Studierende bis Ende Dezember. Studierendenau",
-      "brand": "burgerbrothers20",
-      "source": "Apify Instagram Vienna Food Offers",
-      "url": "https://www.instagram.com/reel/DhA791UNyBL/",
-      "reasons": [
-        "kein konkretes Angebot erkennbar"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-12-16T15:34:41.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 7,
-      "expiryDate": "2026-12-31",
-      "expirySource": "url.contentHints.title",
-      "urlStatus": "HTTP 200"
     },
     {
       "id": "igd-tod9rq",
@@ -907,8 +844,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-23",
-    "input": 175,
-    "selected": 40,
+    "input": 172,
+    "selected": 37,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -932,23 +869,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51287413762",
-    "headSha": "0b3555741bd273d4daccbace9d5fcf8fd195e442",
-    "checkoutSha": "0b3555741bd273d4daccbace9d5fcf8fd195e442",
+    "runId": "51291876828",
+    "headSha": "e57448a5aedda3022ed96f07330b55a43cc8ae45",
+    "checkoutSha": "1c1efaad4f2a7f9db2f0eb55671f4e71d18789ad",
     "triggeringRun": {
-      "runId": "51287342086",
-      "headSha": "cd1d6bc1f3a181c32e13e4963537dcf51734d0be",
-      "event": "schedule",
-      "name": "Firecrawl Key 2 - Food",
-      "startedAt": "2026-12-23T08:31:28.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51287342086"
+      "runId": "51291521847",
+      "headSha": "10a91025fe7188ce945e0d609d4611b3cb00f9e7",
+      "event": "workflow_dispatch",
+      "name": "Apify Instagram Fresh Scan",
+      "startedAt": "2026-12-23T08:54:10.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51291521847"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51287413762"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51291876828"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-23T08:35:05.973Z",
+    "checkedAt": "2026-12-23T08:59:36.753Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -971,7 +908,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-23T08:35:05.974Z",
+    "checkedAt": "2026-12-23T08:59:36.754Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
