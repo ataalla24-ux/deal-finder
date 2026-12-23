@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-23T17:55:08.457Z",
-  "feedHash": "03e0d660b6dbf682cd1512d174b5331966f850a441cc06c22f319ad6682d19e8",
-  "mapContextHash": "7d393fb40f4b581375a00ed722ca16dc974e80a14ba8b2f265f24e4d7d49b3fb",
-  "sourceEvidenceHash": "f643ed927493edf106eee33feb382d9453c1f4bb32d8c3fdc524e7ba778404ab",
+  "checkedAt": "2026-12-23T19:45:10.324Z",
+  "feedHash": "abaf0edc6b3f5cace7febd1c03a6ac43920e2220ccf267a6f04f222e05330cfc",
+  "mapContextHash": "68e9c4daad7acbc01d3602f4dbbd783504a1fb3600393b1511c4aea36a09fb45",
+  "sourceEvidenceHash": "2e8f013c4ee32e24e294ab089c0b7a8e54c25bf6630b1ba7603ec40d24350690",
   "liveCount": 88,
   "checks": {
     "sourceCopyDate": true,
@@ -41,6 +41,7 @@
     "lowResolutionDeals": [],
     "reviewedPrimaryPhotoDeals": [
       "power-729bbd101e30",
+      "flight-nh7ogf",
       "flight-176gkbq",
       "meta-ig-18092703281322808",
       "flight-1w5zsv",
@@ -104,8 +105,8 @@
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 3,
-  "photoDeferred": 1,
+  "modelCalls": 4,
+  "photoDeferred": 0,
   "visionModel": "gpt-6.2-astra",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
@@ -152,7 +153,8 @@
         "reasoningEffort": "max",
         "reasoningMode": "pro",
         "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "automaticReplacement": false,
+        "cached": true
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -167,6 +169,7 @@
           "reasoningEffort": "max",
           "reasoningMode": "pro",
           "checkedAt": "2026-12-23T17:55:08.457Z",
+          "cached": true,
           "url": "https://freefinder.at/assets/approved-deal-photos/a9d9a379c78d1b8e-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -209,13 +212,45 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/99858f508bad36d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-nh7ogf",
-        "status": "not-reviewed"
+        "matchesProduct": true,
+        "emptyTableOrPackaging": false,
+        "uncertain": false,
+        "status": "symbolic-match",
+        "checkedAt": "2026-12-23T19:45:10.324Z",
+        "model": "gpt-6.2-astra",
+        "reasoningEffort": "max",
+        "reasoningMode": "pro",
+        "provesMerchantPhoto": false,
+        "automaticReplacement": false
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "deferred",
-          "automaticReplacement": false
+          "matchesProduct": true,
+          "emptyTableOrPackaging": false,
+          "cropKeepsProduct": true,
+          "visuallyClear": true,
+          "uncertain": false,
+          "status": "visual-match",
+          "model": "gpt-6.2-astra",
+          "reasoningEffort": "max",
+          "reasoningMode": "pro",
+          "checkedAt": "2026-12-23T19:45:10.324Z",
+          "url": "https://freefinder.at/assets/approved-deal-photos/99858f508bad36d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
+          "permissionStatus": "documented",
+          "bindingStatus": "current",
+          "imageKind": "editorial-illustration",
+          "fullSha256": "a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2",
+          "cardSha256": "78c1e3a755a55397d6e8c63ed1bc67d074e05d0f38bcb7960e0f5d47aa026bcd",
+          "crop": {
+            "left": 0,
+            "top": 93,
+            "width": 1200,
+            "height": 444
+          },
+          "provesMerchantPhoto": false,
+          "automaticReplacement": false,
+          "recipientUiTest": false
         }
       }
     },
@@ -243,12 +278,30 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/e12c29beeefd4e67-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-176gkbq",
-        "status": "not-reviewed"
+        "matchesProduct": true,
+        "emptyTableOrPackaging": false,
+        "uncertain": false,
+        "status": "symbolic-match",
+        "checkedAt": "2026-12-23T19:45:10.324Z",
+        "model": "gpt-6.2-astra",
+        "reasoningEffort": "max",
+        "reasoningMode": "pro",
+        "provesMerchantPhoto": false,
+        "automaticReplacement": false
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "not-reviewed",
+          "matchesProduct": true,
+          "emptyTableOrPackaging": false,
+          "cropKeepsProduct": true,
+          "visuallyClear": true,
+          "uncertain": true,
+          "status": "needs-review",
+          "model": "gpt-6.2-astra",
+          "reasoningEffort": "max",
+          "reasoningMode": "pro",
+          "checkedAt": "2026-12-23T19:45:10.324Z",
           "url": "https://freefinder.at/assets/approved-deal-photos/e12c29beeefd4e67-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -4096,12 +4149,16 @@
         {
           "code": "period-unconfirmed",
           "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+        },
+        {
+          "code": "evidence-missing",
+          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
         }
       ],
       "requiresReview": true,
       "publicationMode": "human-approval",
       "automaticPublicationAllowed": false,
-      "fingerprint": "da8428fe726c5b1999397dfbb90fd654172c68eaf7b4e4d3426844757d50eabe",
+      "fingerprint": "57a4b52585b07cb06ed9f5aabc45b5806b3eea4004b939782812a08b2caf8478",
       "map": {
         "status": "mapped",
         "reason": "verified-address-reuse",
@@ -4502,8 +4559,8 @@
     }
   ],
   "pending": {
-    "count": 297,
-    "reviewNeeded": 297,
+    "count": 295,
+    "reviewNeeded": 295,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -9443,27 +9500,6 @@
         "fingerprint": "a587b0cb77594ae7539a34f9486cb4720b355c624c6600233adabc02c49a7059"
       },
       {
-        "id": "meta-ig-18105597386547602",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "6f3ab92adad9dade8561db7abb67defa4962c1e0c65a546405f7db704de458b4"
-      },
-      {
         "id": "gs-638166",
         "issues": [
           {
@@ -9517,27 +9553,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "5a7cb752df0e26e92a6e5febf4e4d074e93dd03a949f7feda686c905633ce5e6"
-      },
-      {
-        "id": "social-food-review-1rvu9gh",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "49f7a0f4f9b121299e3e52b644f33bd54e0bbf06521be01d85e95347e4ddb5f7"
       },
       {
         "id": "meta-ig-18091054673513658",
@@ -9710,6 +9725,35 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "38c5728db6cdd93e3b35b162bdb4ad2d722619157f47f2dee136fe5890fdb7a5"
+      },
+      {
+        "id": "g2-59z905",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "stored-end-past",
+            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "02a64bf54259712880e31cd0f1deee69ccdd304ec8651d2ce77bef998976ca7c"
       },
       {
         "id": "fc4g-tclzyv",
@@ -10026,27 +10070,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "a358d864412ebb5101c420fa496a1a5c1905caabe9ac10e8b2f43ea591631268"
-      },
-      {
-        "id": "social-food-review-1a085g1",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "3c4fe9e6815967a115ec5e93c57e0f009732237a142da16eba87475d14b1984a"
       },
       {
         "id": "g2-1kpnpip",
@@ -10919,23 +10942,6 @@
         "fingerprint": "d55371b25df39b099537c7ca6024d8858f9cb312dd8ff3cdb63b66bc51eb1797"
       },
       {
-        "id": "meta-ig-17897489820653760",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "11c7bf6c5ec2d506609fdc972037d6615f6bad54b56d2f73e8cb5e502335db2e"
-      },
-      {
         "id": "meta-ig-18653685034029796",
         "issues": [
           {
@@ -11154,6 +11160,27 @@
         "fingerprint": "7a35e3b36fe52d80b06d0f3a4d7bb4fcc3d03a42998f47bffbe1b0891e655d42"
       },
       {
+        "id": "social-food-review-1a085g1",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "3c4fe9e6815967a115ec5e93c57e0f009732237a142da16eba87475d14b1984a"
+      },
+      {
         "id": "meta-ig-17921945232561172",
         "issues": [
           {
@@ -11304,35 +11331,6 @@
         "fingerprint": "af04aacd5af7e7e29c05b10867fd36ecf2b1537a9125d4616eda554d202bf17b"
       },
       {
-        "id": "g2-59z905",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "stored-end-past",
-            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "02a64bf54259712880e31cd0f1deee69ccdd304ec8651d2ce77bef998976ca7c"
-      },
-      {
         "id": "power-food-c7b06d8539c4",
         "issues": [
           {
@@ -11381,6 +11379,23 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "6aa747bfbf9d42c898f75ec0c7ce0eed2243c1ad54e6ff398a8a542885ab5f93"
+      },
+      {
+        "id": "meta-ig-17897489820653760",
+        "issues": [
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "11c7bf6c5ec2d506609fdc972037d6615f6bad54b56d2f73e8cb5e502335db2e"
       }
     ]
   },
