@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-23T21:42:00.259Z",
+  "checkedAt": "2026-12-23T21:59:28.446Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-22T21:42:00.259Z",
-      "untilExclusive": "2026-12-23T21:42:00.259Z",
+      "from": "2026-12-22T21:59:28.446Z",
+      "untilExclusive": "2026-12-23T21:59:28.446Z",
       "total": {
         "slack": 5,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-09T21:42:00.259Z",
-      "untilExclusive": "2026-12-23T21:42:00.259Z",
+      "from": "2026-12-09T21:59:28.446Z",
+      "untilExclusive": "2026-12-23T21:59:28.446Z",
       "total": {
         "slack": 217,
         "approved": 28,
@@ -226,8 +226,8 @@
     ],
     "sourceChecks": {
       "measured": 17,
-      "failed": 1,
-      "partial": 6,
+      "failed": 0,
+      "partial": 7,
       "stale": 3,
       "zeroDelivery": 0
     },
@@ -260,7 +260,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-23T21:39:59.495Z",
+    "observedAt": "2026-12-23T21:57:40.633Z",
     "inventoryCandidates": 395,
     "inventoryDistinct": 384,
     "sources": [
@@ -818,8 +818,8 @@
       {
         "source": "food-providers",
         "label": "food-providers",
-        "observedAt": "2026-12-23T17:10:16.705Z",
-        "startedAt": "2026-12-23T17:10:16.705Z",
+        "observedAt": "2026-12-23T21:54:59.928Z",
+        "startedAt": "2026-12-23T21:54:59.928Z",
         "finishedAt": null,
         "outcome": "deferred",
         "freshness": "fresh",
@@ -876,26 +876,26 @@
       {
         "source": "instagram-apify2",
         "label": "Apify 2 Vienna Food Discovery",
-        "observedAt": "2026-12-22T20:26:31.918Z",
-        "startedAt": "2026-12-22T20:25:57.511Z",
-        "finishedAt": "2026-12-22T20:26:31.918Z",
-        "outcome": "failed",
+        "observedAt": "2026-12-23T21:56:15.870Z",
+        "startedAt": "2026-12-23T21:55:05.409Z",
+        "finishedAt": "2026-12-23T21:56:15.870Z",
+        "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
+          "rawCandidates": 22,
+          "normalizedCandidates": 47,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 0
+          "rejectedDeals": 9
         },
         "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -958,8 +958,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-23T21:41:22.071Z",
-    "runId": "51444247967",
+    "observedAt": "2026-12-23T21:58:46.587Z",
+    "runId": "51447358575",
     "checked": 47,
     "sourceValid": 0,
     "blocked": 47,
@@ -984,14 +984,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-23T21:26:46.650Z",
-    "feedbackSnapshotAt": "2026-12-23T21:26:46.650Z",
+    "asOf": "2026-12-23T21:56:37.833Z",
+    "feedbackSnapshotAt": "2026-12-23T21:56:37.833Z",
     "lastPublicCheck": "2026-12-23T19:47:10.304Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-16T21:26:46.650Z",
-        "to": "2026-12-23T21:26:46.650Z",
+        "from": "2026-12-16T21:56:37.833Z",
+        "to": "2026-12-23T21:56:37.833Z",
         "confirmedSlack": 180,
         "confirmedApproved": 20,
         "observedPublic": 8,
@@ -1102,8 +1102,8 @@
       },
       {
         "days": 30,
-        "from": "2026-11-23T21:26:46.650Z",
-        "to": "2026-12-23T21:26:46.650Z",
+        "from": "2026-11-23T21:56:37.833Z",
+        "to": "2026-12-23T21:56:37.833Z",
         "confirmedSlack": 859,
         "confirmedApproved": 114,
         "observedPublic": 79,
@@ -1279,7 +1279,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-23T21:41:16.996Z",
+      "observedAt": "2026-12-23T21:58:42.162Z",
       "knownKeys": 1009
     },
     "repositoryFeed": {
