@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:51:37.650Z",
+  "generatedAt": "2026-12-23T15:31:32.522Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-23T03:12:40.750Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-23T03:12:40.750Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
         "attempted": 0,
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-23T14:29:07.042Z",
+      "feedbackUpdatedAt": "2026-12-23T15:30:25.147Z",
       "lastPublicCheck": "2026-12-22T20:05:14.738Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -670,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 91,
+        "coverageScore": 90,
         "totalDeals": 88,
-        "fresh1dCount": 28
+        "fresh1dCount": 26
       },
       {
         "sourceKey": "gutscheine",
@@ -739,7 +739,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 60,
         "totalDeals": 88
       },
       {
@@ -1249,8 +1249,8 @@
       "uniqueDeals": 81,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
-      "fresh1dCount": 28,
-      "fresh7dCount": 80,
+      "fresh1dCount": 26,
+      "fresh7dCount": 79,
       "viennaCount": 69,
       "foodDrinkCount": 43,
       "promoCount": 48,
@@ -1351,9 +1351,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 50,
-      "coverageScore": 91,
+      "coverageScore": 90,
       "precisionScore": 62,
-      "sourceWeightScore": 61
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "joe",
@@ -3162,9 +3162,9 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-23T08:55:25.914Z",
-        "finishedAt": "2026-12-23T08:55:54.438Z",
-        "observedAt": "2026-12-23T08:55:54.438Z",
+        "startedAt": "2026-12-23T15:24:57.416Z",
+        "finishedAt": "2026-12-23T15:25:38.327Z",
+        "observedAt": "2026-12-23T15:25:38.327Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
@@ -3172,7 +3172,7 @@
           "freshlyVerified": 0,
           "retained": 0
         },
-        "lastSuccessfulAt": "2026-12-23T08:55:54.438Z"
+        "lastSuccessfulAt": "2026-12-23T15:25:38.327Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
