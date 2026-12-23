@@ -1,14 +1,15 @@
 {
-  "generatedAt": "2026-12-23T11:43:15.763Z",
+  "generatedAt": "2026-12-23T11:51:52.265Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 41,
-    "allowed": 0,
-    "blocked": 41,
-    "warnings": 0,
+    "total": 44,
+    "allowed": 1,
+    "blocked": 43,
+    "warnings": 1,
     "reasonCounts": {
+      "Engagement-Aktion ohne garantierte Gegenleistung": 6,
+      "kein konkretes Angebot erkennbar": 7,
       "nicht eindeutig in Wien": 18,
-      "kein konkretes Angebot erkennbar": 6,
       "URL ungültig (HTTP 404)": 8,
       "abgelaufen (2026-12-22)": 1,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -16,7 +17,6 @@
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 1,
       "älter als 7 Tage (2026-11-30)": 1,
@@ -25,24 +25,25 @@
       "relative Kurz-Aktion abgelaufen (2026-12-21)": 1
     },
     "reasonCategoryCounts": {
+      "sonstiges": 8,
+      "kein konkreter Deal": 7,
       "nicht Wien": 18,
-      "kein konkreter Deal": 6,
       "ungültige URL": 8,
       "abgelaufen": 4,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
-      "sonstiges": 7,
       "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
       "Firecrawl Gastro #2 Search": {
-        "total": 4,
-        "allowed": 0,
-        "blocked": 4,
-        "warnings": 0,
+        "total": 7,
+        "allowed": 1,
+        "blocked": 6,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "nicht Wien": 4,
-          "kein konkreter Deal": 1
+          "sonstiges": 1,
+          "kein konkreter Deal": 2,
+          "nicht Wien": 4
         }
       },
       "Gutscheine.at": {
@@ -138,8 +139,67 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "g2-102f58y",
+      "title": "iamstudent_at: 1+1 gratis Hauptspeise❤️ Endlich wieder Wrapliebe für ...",
+      "brand": "iamstudent_at",
+      "source": "Firecrawl Gastro #2 Search",
+      "url": "https://www.instagram.com/p/DhQJ5dUpcct/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-22T13:25:02.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
+    {
+      "id": "g2-1hi8m4j",
+      "title": "the.harmonie.vienna: the.harmonie.vienna",
+      "brand": "the.harmonie.vienna",
+      "source": "Firecrawl Gastro #2 Search",
+      "url": "https://www.instagram.com/p/DhN9uDKCExy/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-21T17:00:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "g2-8xq5uj",
+      "title": "Wien: ᐅ 31x Iglo Angebote & Aktionen bis -50%",
+      "brand": "Wien: ᐅ 31x Iglo Angebote & Aktionen bis -50%",
+      "source": "Firecrawl Gastro #2 Search",
+      "url": "https://www.marktguru.at/bl/iglo/wien",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
     {
       "id": "g2-fal8f2",
       "title": "ᐅ Aktuelle SPAR-Gourmet Angebote & Aktionen",
@@ -917,8 +977,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-23",
-    "input": 176,
-    "selected": 41,
+    "input": 179,
+    "selected": 44,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -942,23 +1002,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51323283387",
-    "headSha": "3ebd3c15c91ddc970a3c024137ee514f6564c856",
-    "checkoutSha": "3ebd3c15c91ddc970a3c024137ee514f6564c856",
+    "runId": "51324863641",
+    "headSha": "b79ac6c9bd89f5f1e3de6db21bc04d134f2721d1",
+    "checkoutSha": "4ed277d0f14d052208aa3341b31468eb54e484be",
     "triggeringRun": {
-      "runId": "51322979878",
+      "runId": "51322967444",
       "headSha": "d2d894a50ee23c746a08d4b8c9b239c71ba67ee8",
       "event": "workflow_dispatch",
-      "name": "Firecrawl Key 2 - Food",
-      "startedAt": "2026-12-23T11:39:02.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51322979878"
+      "name": "Firecrawl Key 1 - Gastro",
+      "startedAt": "2026-12-23T11:38:58.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51322967444"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51323283387"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51324863641"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-23T11:43:15.788Z",
+    "checkedAt": "2026-12-23T11:52:00.162Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -981,7 +1041,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-23T11:43:15.789Z",
+    "checkedAt": "2026-12-23T11:52:00.163Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
