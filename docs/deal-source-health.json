@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:33:33.446Z",
+  "generatedAt": "2026-12-24T16:45:27.104Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 382,
-    "uniqueCandidates": 368,
-    "distinctCandidates": 375,
+    "totalCandidates": 384,
+    "uniqueCandidates": 370,
+    "distinctCandidates": 377,
     "duplicateClusters": 7,
     "topHealthySources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "healthScore": 76,
+        "totalDeals": 2
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -630,6 +636,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "missionFitScore": 61,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
@@ -640,12 +652,6 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
-        "missionFitScore": 50,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -693,6 +699,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "precisionScore": 76,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -709,15 +721,15 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 59,
-        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceWeightScore": 59,
+        "totalDeals": 2
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -741,12 +753,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 47,
         "totalDeals": 7
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 45,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -755,16 +761,6 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 0,
         "issues": [
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "healthScore": 0,
-        "issues": [
-          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -808,6 +804,16 @@
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
+      },
+      {
+        "sourceKey": "instagram-web",
+        "sourceLabel": "Daily Sync Instagram Web",
+        "healthScore": 0,
+        "issues": [
+          "Collector-Bericht älter als 36 Stunden",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
       }
     ],
     "pipelineRuns": {
@@ -830,6 +836,98 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "firecrawl5",
+      "file": "deals-pending-firecrawl5.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "dahabdoener: 1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren ...",
+        "ciosgrill: Noch kein Geschenk? 🎁❌ Keine Panik. Unser Gusto- ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-24T16:39:59.574Z",
+        "finishedAt": "2026-12-24T16:41:48.075Z",
+        "observedAt": "2026-12-24T16:41:48.075Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
+        "counts": {
+          "rawCandidates": 12,
+          "normalizedCandidates": 25,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 0,
+          "retained": 0
+        },
+        "durationMs": 108501,
+        "rejectedByReason": {},
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-24T16:41:48.075Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.5,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 76,
+      "missionFitScore": 61,
+      "coverageScore": 14,
+      "precisionScore": 76,
+      "sourceWeightScore": 59
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -2917,78 +3015,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "firecrawl5",
-      "file": "deals-pending-firecrawl5.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-23T15:55:08.741Z",
-        "finishedAt": "2026-12-23T15:56:03.807Z",
-        "observedAt": "2026-12-23T15:56:03.807Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 16,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0,
-          "retained": 0
-        },
-        "durationMs": 55066,
-        "rejectedByReason": {},
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T15:56:03.807Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,

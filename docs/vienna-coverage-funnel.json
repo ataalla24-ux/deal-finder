@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24T16:35:07.351Z",
+  "checkedAt": "2026-12-24T16:47:32.031Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-23T16:35:07.351Z",
-      "untilExclusive": "2026-12-24T16:35:07.351Z",
+      "from": "2026-12-23T16:47:32.031Z",
+      "untilExclusive": "2026-12-24T16:47:32.031Z",
       "total": {
-        "slack": 2,
+        "slack": 3,
         "approved": 0,
         "recordedPublished": 0,
         "approvedBlocked": 0,
         "rejected": 0,
-        "strongHints": 0,
+        "strongHints": 1,
         "approvedStrongHints": 0,
         "observedStrongInFeed": 0,
         "repeatCards": 0
@@ -39,16 +39,27 @@
           "approvedStrongHints": 0,
           "observedStrongInFeed": 0,
           "repeatCards": 0
-        }
-      },
-      "byDistrict": {
-        "unknown": {
-          "slack": 2,
+        },
+        "instagram": {
+          "slack": 1,
           "approved": 0,
           "recordedPublished": 0,
           "approvedBlocked": 0,
           "rejected": 0,
-          "strongHints": 0,
+          "strongHints": 1,
+          "approvedStrongHints": 0,
+          "observedStrongInFeed": 0,
+          "repeatCards": 0
+        }
+      },
+      "byDistrict": {
+        "unknown": {
+          "slack": 3,
+          "approved": 0,
+          "recordedPublished": 0,
+          "approvedBlocked": 0,
+          "rejected": 0,
+          "strongHints": 1,
           "approvedStrongHints": 0,
           "observedStrongInFeed": 0,
           "repeatCards": 0
@@ -72,15 +83,15 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-10T16:35:07.351Z",
-      "untilExclusive": "2026-12-24T16:35:07.351Z",
+      "from": "2026-12-10T16:47:32.031Z",
+      "untilExclusive": "2026-12-24T16:47:32.031Z",
       "total": {
-        "slack": 209,
+        "slack": 210,
         "approved": 27,
         "recordedPublished": 11,
         "approvedBlocked": 16,
         "rejected": 0,
-        "strongHints": 53,
+        "strongHints": 54,
         "approvedStrongHints": 8,
         "observedStrongInFeed": 3,
         "repeatCards": 0
@@ -109,12 +120,12 @@
           "repeatCards": 0
         },
         "instagram": {
-          "slack": 12,
+          "slack": 13,
           "approved": 1,
           "recordedPublished": 1,
           "approvedBlocked": 0,
           "rejected": 0,
-          "strongHints": 1,
+          "strongHints": 2,
           "approvedStrongHints": 0,
           "observedStrongInFeed": 0,
           "repeatCards": 0
@@ -199,12 +210,12 @@
           "repeatCards": 0
         },
         "unknown": {
-          "slack": 206,
+          "slack": 207,
           "approved": 27,
           "recordedPublished": 11,
           "approvedBlocked": 16,
           "rejected": 0,
-          "strongHints": 52,
+          "strongHints": 53,
           "approvedStrongHints": 8,
           "observedStrongInFeed": 3,
           "repeatCards": 0
@@ -271,10 +282,36 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-24T16:33:33.446Z",
-    "inventoryCandidates": 382,
-    "inventoryDistinct": 375,
+    "observedAt": "2026-12-24T16:45:27.104Z",
+    "inventoryCandidates": 384,
+    "inventoryDistinct": 377,
     "sources": [
+      {
+        "source": "firecrawl5",
+        "label": "Firecrawl Key 5 - Instagram Gastro",
+        "observedAt": "2026-12-24T16:41:48.075Z",
+        "startedAt": "2026-12-24T16:39:59.574Z",
+        "finishedAt": "2026-12-24T16:41:48.075Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 12,
+          "normalizedCandidates": 25,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 0,
+          "retained": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
       {
         "source": "wien-combined",
         "label": "Wien Deals Combined Graph",
@@ -801,32 +838,6 @@
         }
       },
       {
-        "source": "firecrawl5",
-        "label": "Firecrawl Key 5 - Instagram Gastro",
-        "observedAt": "2026-12-23T15:56:03.807Z",
-        "startedAt": "2026-12-23T15:55:08.741Z",
-        "finishedAt": "2026-12-23T15:56:03.807Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 16,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0,
-          "retained": 0
-        },
-        "matched": {
-          "scope": "collector-output",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
-        }
-      },
-      {
         "source": "food-providers",
         "label": "food-providers",
         "observedAt": "2026-12-24T12:09:56.611Z",
@@ -969,10 +980,10 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-24T16:34:26.053Z",
-    "runId": "51625508427",
-    "checked": 47,
-    "sourceValid": 0,
+    "observedAt": "2026-12-24T16:46:31.391Z",
+    "runId": "51627104390",
+    "checked": 49,
+    "sourceValid": 2,
     "blocked": 47,
     "reasonOccurrences": {
       "vienna-unproven": 20,
@@ -995,15 +1006,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-24T15:58:57.848Z",
-    "feedbackSnapshotAt": "2026-12-24T15:58:57.848Z",
+    "asOf": "2026-12-24T16:46:33.495Z",
+    "feedbackSnapshotAt": "2026-12-24T16:46:33.495Z",
     "lastPublicCheck": "2026-12-23T19:47:10.304Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-17T15:58:57.848Z",
-        "to": "2026-12-24T15:58:57.848Z",
-        "confirmedSlack": 168,
+        "from": "2026-12-17T16:46:33.495Z",
+        "to": "2026-12-24T16:46:33.495Z",
+        "confirmedSlack": 170,
         "confirmedApproved": 15,
         "observedPublic": 7,
         "sources": [
@@ -1080,6 +1091,12 @@
             "observedPublic": 0
           },
           {
+            "source": "Firecrawl Instagram Gastro #5",
+            "confirmedSlack": 2,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
             "source": "vienna-merchant-website",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
@@ -1113,9 +1130,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-24T15:58:57.848Z",
-        "to": "2026-12-24T15:58:57.848Z",
-        "confirmedSlack": 847,
+        "from": "2026-11-24T16:46:33.495Z",
+        "to": "2026-12-24T16:46:33.495Z",
+        "confirmedSlack": 848,
         "confirmedApproved": 110,
         "observedPublic": 75,
         "sources": [
@@ -1127,7 +1144,7 @@
           },
           {
             "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 199,
+            "confirmedSlack": 198,
             "confirmedApproved": 16,
             "observedPublic": 13
           },
@@ -1240,6 +1257,12 @@
             "observedPublic": 0
           },
           {
+            "source": "Firecrawl Instagram Gastro #5",
+            "confirmedSlack": 2,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
             "source": "TikTok Deal Scanner",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
@@ -1290,8 +1313,8 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-24T16:29:52.849Z",
-      "knownKeys": 998
+      "observedAt": "2026-12-24T16:46:33.523Z",
+      "knownKeys": 1000
     },
     "repositoryFeed": {
       "observedAt": "2026-12-24T15:59:05.995Z",
