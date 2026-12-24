@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T13:01:15.435Z",
+  "generatedAt": "2026-12-24T13:21:22.346Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 391,
-    "uniqueCandidates": 374,
-    "distinctCandidates": 382,
+    "totalCandidates": 393,
+    "uniqueCandidates": 375,
+    "distinctCandidates": 383,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -614,12 +614,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 60,
         "totalDeals": 7
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 51,
-        "totalDeals": 14
       },
       {
         "sourceKey": "firecrawl2",
@@ -654,10 +648,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 51,
-        "totalDeals": 7
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "missionFitScore": 50,
+        "totalDeals": 17
       }
     ],
     "topCoverageSources": [
@@ -755,10 +749,10 @@
         "totalDeals": 7
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 45,
-        "totalDeals": 9
+        "totalDeals": 17
       }
     ],
     "topSourcesToFix": [
@@ -831,6 +825,7 @@
       "completedWithErrors": [
         "firecrawl4",
         "food3",
+        "gastro2",
         "instagram-apify2",
         "joe",
         "power",
@@ -945,114 +940,6 @@
       "coverageScore": 14,
       "precisionScore": 62,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 14,
-      "uniqueDeals": 9,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 5,
-      "foodDrinkCount": 9,
-      "promoCount": 10,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "foodora: foodora",
-        "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
-        "Weihnachtsgeschenk: Weihnachtsgeschenk"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-23T11:40:17.661Z",
-        "finishedAt": "2026-12-23T11:48:55.342Z",
-        "observedAt": "2026-12-23T11:48:55.342Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 30,
-          "normalizedCandidates": 83,
-          "verifiedCandidates": 14,
-          "previousDeals": 8,
-          "acceptedDeals": 14,
-          "rejectedDeals": 2,
-          "retained": 4
-        },
-        "durationMs": 517681,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 2
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T11:48:55.342Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 21,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.6,
-      "viennaRate": 0.4,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 60.7,
-      "topCategories": [
-        {
-          "value": "supermarkt",
-          "count": 5
-        },
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 51,
-      "missionFitScore": 47,
-      "coverageScore": 17,
-      "precisionScore": 53,
-      "sourceWeightScore": 43
     },
     {
       "sourceKey": "meta-instagram",
@@ -1171,6 +1058,113 @@
       "sourceWeightScore": 54
     },
     {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 17,
+      "uniqueDeals": 11,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 0,
+      "fresh7dCount": 9,
+      "viennaCount": 6,
+      "foodDrinkCount": 12,
+      "promoCount": 12,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "ᐅ 16x Käse im Angebot bei INTERSPAR - Dezember 2026",
+        "HOFER",
+        "20 % Rabatt auf Abholung (ausgenommen Mittagsaktionen und andere Angebote)"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-24T13:10:13.656Z",
+        "finishedAt": "2026-12-24T13:19:57.271Z",
+        "observedAt": "2026-12-24T13:19:57.271Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 33,
+          "normalizedCandidates": 112,
+          "verifiedCandidates": 19,
+          "previousDeals": 14,
+          "acceptedDeals": 19,
+          "rejectedDeals": 0,
+          "retained": 5
+        },
+        "durationMs": 583615,
+        "rejectedByReason": {},
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-23T11:48:55.342Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 21,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.5,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 6
+        },
+        {
+          "value": "supermarkt",
+          "count": 6
+        },
+        {
+          "value": "shopping",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 10
+        },
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 50,
+      "coverageScore": 20,
+      "precisionScore": 56,
+      "sourceWeightScore": 45
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1274,15 +1268,15 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 7,
-      "uniqueDeals": 6,
+      "totalDeals": 6,
+      "uniqueDeals": 5,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 7,
-      "promoCount": 3,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 6,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Wedl Genusskarte 100 - Wien",
@@ -1326,19 +1320,19 @@
         "confirmedApproved": 1,
         "observedPublic": 0
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.3,
-      "viennaRate": 0.3,
+      "fresh7dRate": 0.2,
+      "viennaRate": 0.2,
       "foodDrinkRate": 1,
-      "promoRate": 0.4,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 61.4,
+      "averageQualityScore": 60.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "supermarkt",
@@ -1351,10 +1345,6 @@
           "count": 5
         },
         {
-          "value": "freebie",
-          "count": 1
-        },
-        {
           "value": "gutschein",
           "count": 1
         }
@@ -1362,13 +1352,14 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 13,
-      "precisionScore": 54,
-      "sourceWeightScore": 44
+      "missionFitScore": 46,
+      "coverageScore": 12,
+      "precisionScore": 49,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "food3",
