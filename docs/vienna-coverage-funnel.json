@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24T05:29:45.387Z",
+  "checkedAt": "2026-12-24T05:35:12.468Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-23T05:29:45.387Z",
-      "untilExclusive": "2026-12-24T05:29:45.387Z",
+      "from": "2026-12-23T05:35:12.468Z",
+      "untilExclusive": "2026-12-24T05:35:12.468Z",
       "total": {
         "slack": 4,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-10T05:29:45.387Z",
-      "untilExclusive": "2026-12-24T05:29:45.387Z",
+      "from": "2026-12-10T05:35:12.468Z",
+      "untilExclusive": "2026-12-24T05:35:12.468Z",
       "total": {
         "slack": 211,
         "approved": 28,
@@ -260,8 +260,8 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-24T05:28:07.269Z",
-    "inventoryCandidates": 393,
+    "observedAt": "2026-12-24T05:33:45.706Z",
+    "inventoryCandidates": 394,
     "inventoryDistinct": 384,
     "sources": [
       {
@@ -419,14 +419,14 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-23T22:56:14.527Z",
+        "observedAt": "2026-12-24T05:32:10.224Z",
         "startedAt": null,
-        "finishedAt": "2026-12-23T22:56:14.527Z",
+        "finishedAt": "2026-12-24T05:32:10.224Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
           "discoveredCandidates": 34,
-          "acceptedDeals": 1
+          "acceptedDeals": 2
         },
         "matched": {
           "scope": null,
@@ -958,25 +958,25 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-24T05:29:00.881Z",
-    "runId": "51517649428",
-    "checked": 49,
+    "observedAt": "2026-12-24T05:34:40.370Z",
+    "runId": "51518522328",
+    "checked": 48,
     "sourceValid": 0,
-    "blocked": 49,
+    "blocked": 48,
     "reasonOccurrences": {
       "other": 11,
       "vienna-unproven": 19,
-      "offer-not-proven": 6,
+      "offer-not-proven": 7,
       "source-url-invalid": 9,
       "expired": 11,
       "contest": 6,
       "outside-source-age": 11,
-      "excluded-source": 1,
-      "original-date-unproven": 2
+      "excluded-source": 1
     },
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
+      "validator-blocked": 1,
       "already-seen-post": 1
     },
     "tiktokDispositions": {
@@ -1260,15 +1260,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-24T05:32:10.224Z",
+      "retryAt": "2026-12-25T05:25:22.219Z"
+    },
+    {
       "lane": "instagram-profiles",
-      "reason": "instagram-http-429",
-      "observedAt": "2026-12-23T22:56:14.527Z",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-24T05:32:10.224Z",
       "retryAt": "2026-12-24T10:56:05.902Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-23T22:56:14.527Z",
+      "observedAt": "2026-12-24T05:32:10.224Z",
       "retryAt": "2026-12-24T10:56:05.902Z"
     }
   ],

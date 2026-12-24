@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-24T05:28:07.269Z",
+  "generatedAt": "2026-12-24T05:33:45.706Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-23T22:56:14.527Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-24T03:10:44.736Z",
-        "attempted": 0,
+        "observedAt": "2026-12-24T05:32:10.224Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-25T05:25:22.219Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-23T22:56:14.527Z",
+        "observedAt": "2026-12-24T05:32:10.224Z",
         "status": "paused",
-        "reason": "instagram-http-429",
+        "reason": "web-access-cooldown",
         "retryAt": "2026-12-24T10:56:05.902Z",
-        "attempted": 2,
+        "attempted": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-23T22:56:14.527Z",
+        "observedAt": "2026-12-24T05:32:10.224Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-24T10:56:05.902Z",
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 393,
-    "uniqueCandidates": 376,
+    "totalCandidates": 394,
+    "uniqueCandidates": 375,
     "distinctCandidates": 384,
-    "duplicateClusters": 8,
+    "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "wien-combined",
@@ -654,6 +654,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 61,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
@@ -664,12 +670,6 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 54,
-        "totalDeals": 7
       }
     ],
     "topCoverageSources": [
@@ -723,6 +723,12 @@
         "totalDeals": 7
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 64,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -733,12 +739,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 61,
         "totalDeals": 88
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 60,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -767,10 +767,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 45,
-        "totalDeals": 9
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 49,
+        "totalDeals": 2
       }
     ],
     "topSourcesToFix": [
@@ -1251,9 +1251,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 88,
-      "uniqueDeals": 83,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 82,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 20,
       "fresh7dCount": 77,
       "viennaCount": 69,
@@ -1464,30 +1464,31 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 1,
+      "totalDeals": 2,
       "uniqueDeals": 0,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 1,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Gansl-Saisonangebot im Schönbrunner Stöckl",
         "Grau draußen, heiß am Teller. 🔥🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um 11,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-23T22:56:14.527Z",
-        "observedAt": "2026-12-23T22:56:14.527Z",
+        "finishedAt": "2026-12-24T05:32:10.224Z",
+        "observedAt": "2026-12-24T05:32:10.224Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
           "discoveredCandidates": 34,
-          "acceptedDeals": 1
+          "acceptedDeals": 2
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1506,36 +1507,35 @@
       },
       "uniqueRate": 0,
       "duplicateRate": 1,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.5,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 70,
+      "averageQualityScore": 79,
       "topCategories": [
         {
           "value": "essen",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 48,
-      "missionFitScore": 50,
-      "coverageScore": 10,
-      "precisionScore": 58,
-      "sourceWeightScore": 43
+      "healthScore": 50,
+      "missionFitScore": 61,
+      "coverageScore": 12,
+      "precisionScore": 64,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "firecrawl2",
