@@ -1,33 +1,33 @@
 {
-  "generatedAt": "2026-12-24T12:52:05.662Z",
+  "generatedAt": "2026-12-24T13:01:15.435Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-24T05:32:10.224Z",
+        "observedAt": "2026-12-24T12:56:23.796Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-25T05:25:22.219Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-24T05:32:10.224Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "web-access-cooldown",
-        "retryAt": "2026-12-24T10:56:05.902Z",
-        "attempted": 0,
+        "observedAt": "2026-12-24T12:56:23.796Z",
+        "status": "paused",
+        "reason": "instagram-http-429",
+        "retryAt": "2026-12-25T12:55:27.856Z",
+        "attempted": 2,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-24T05:32:10.224Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-24T12:56:23.796Z",
+        "status": "paused",
         "reason": "web-access-cooldown",
-        "retryAt": "2026-12-24T10:56:05.902Z",
+        "retryAt": "2026-12-25T12:55:27.856Z",
         "attempted": 0,
         "deliveredToSlack": null
       },
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T12:28:56.766Z",
+      "feedbackUpdatedAt": "2026-12-24T12:59:19.148Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 392,
-    "uniqueCandidates": 373,
+    "totalCandidates": 391,
+    "uniqueCandidates": 374,
     "distinctCandidates": 382,
-    "duplicateClusters": 9,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "wien-combined",
@@ -678,7 +678,7 @@
       {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
-        "coverageScore": 33,
+        "coverageScore": 32,
         "totalDeals": 36,
         "fresh1dCount": 0
       },
@@ -1060,9 +1060,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 88,
-      "uniqueDeals": 82,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 83,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
       "fresh7dCount": 74,
       "viennaCount": 69,
@@ -1462,31 +1462,30 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 2,
+      "totalDeals": 1,
       "uniqueDeals": 0,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
       "fresh7dCount": 1,
-      "viennaCount": 2,
-      "foodDrinkCount": 2,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Gansl-Saisonangebot im Schönbrunner Stöckl",
-        "Grau draußen, heiß am Teller. 🔥🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um 11,90 €"
+        "Gansl-Saisonangebot ab 33,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-24T05:32:10.224Z",
-        "observedAt": "2026-12-24T05:32:10.224Z",
+        "finishedAt": "2026-12-24T12:56:23.796Z",
+        "observedAt": "2026-12-24T12:56:23.796Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 34,
-          "acceptedDeals": 2
+          "discoveredCandidates": 25,
+          "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1506,22 +1505,22 @@
       "uniqueRate": 0,
       "duplicateRate": 1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.5,
+      "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 79,
+      "averageQualityScore": 96,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -1532,7 +1531,7 @@
       ],
       "healthScore": 48,
       "missionFitScore": 50,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 58,
       "sourceWeightScore": 43
     },
@@ -1735,7 +1734,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 45,
       "sourceWeightScore": 35
     },
