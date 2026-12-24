@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24T13:57:15.706Z",
+  "checkedAt": "2026-12-24T14:17:57.711Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-23T13:57:15.706Z",
-      "untilExclusive": "2026-12-24T13:57:15.706Z",
+      "from": "2026-12-23T14:17:57.711Z",
+      "untilExclusive": "2026-12-24T14:17:57.711Z",
       "total": {
         "slack": 1,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-10T13:57:15.706Z",
-      "untilExclusive": "2026-12-24T13:57:15.706Z",
+      "from": "2026-12-10T14:17:57.711Z",
+      "untilExclusive": "2026-12-24T14:17:57.711Z",
       "total": {
         "slack": 209,
         "approved": 27,
@@ -219,7 +219,6 @@
     "flags": [
       "source-health",
       "approved-held",
-      "high-filter-rate",
       "unconfirmed-website-reservations",
       "aged-media",
       "check-media-run"
@@ -250,9 +249,9 @@
     },
     "websites": {
       "currentDay": true,
-      "checked": 222,
-      "readable": 173,
-      "successfulReads": 198,
+      "checked": 240,
+      "readable": 184,
+      "successfulReads": 211,
       "uniquePages": null,
       "subpages": null,
       "unconfirmed": 1433
@@ -260,9 +259,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-24T13:55:32.377Z",
-    "inventoryCandidates": 393,
-    "inventoryDistinct": 383,
+    "observedAt": "2026-12-24T14:16:22.503Z",
+    "inventoryCandidates": 391,
+    "inventoryDistinct": 381,
     "sources": [
       {
         "source": "wien-combined",
@@ -427,32 +426,6 @@
         "collectorCounts": {
           "discoveredCandidates": 25,
           "acceptedDeals": 1
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "firecrawl2",
-        "label": "Firecrawl Key 3 - Consumables",
-        "observedAt": "2026-12-23T15:59:22.438Z",
-        "startedAt": "2026-12-23T15:54:59.966Z",
-        "finishedAt": "2026-12-23T15:59:22.438Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 3,
-          "retained": 0
         },
         "matched": {
           "scope": null,
@@ -790,6 +763,32 @@
         }
       },
       {
+        "source": "firecrawl2",
+        "label": "Firecrawl Key 3 - Consumables",
+        "observedAt": "2026-12-23T15:59:22.438Z",
+        "startedAt": "2026-12-23T15:54:59.966Z",
+        "finishedAt": "2026-12-23T15:59:22.438Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 3,
+          "retained": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
         "source": "firecrawl5",
         "label": "Firecrawl Key 5 - Instagram Gastro",
         "observedAt": "2026-12-23T15:56:03.807Z",
@@ -958,19 +957,19 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-24T13:56:26.118Z",
-    "runId": "51598974093",
-    "checked": 49,
-    "sourceValid": 0,
+    "observedAt": "2026-12-24T14:17:17.806Z",
+    "runId": "51602527764",
+    "checked": 56,
+    "sourceValid": 7,
     "blocked": 49,
     "reasonOccurrences": {
       "vienna-unproven": 21,
       "offer-not-proven": 6,
       "other": 11,
       "source-url-invalid": 9,
-      "expired": 11,
       "contest": 6,
       "outside-source-age": 11,
+      "expired": 10,
       "excluded-source": 1
     },
     "imagePreparationDeferred": 0,
@@ -984,22 +983,22 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-24T13:26:25.456Z",
-    "feedbackSnapshotAt": "2026-12-24T13:26:25.456Z",
+    "asOf": "2026-12-24T14:17:22.798Z",
+    "feedbackSnapshotAt": "2026-12-24T14:17:22.798Z",
     "lastPublicCheck": "2026-12-23T19:47:10.304Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-17T13:26:25.456Z",
-        "to": "2026-12-24T13:26:25.456Z",
-        "confirmedSlack": 169,
-        "confirmedApproved": 18,
+        "from": "2026-12-17T14:17:22.798Z",
+        "to": "2026-12-24T14:17:22.798Z",
+        "confirmedSlack": 170,
+        "confirmedApproved": 15,
         "observedPublic": 7,
         "sources": [
           {
             "source": "Meta Instagram Business Discovery",
-            "confirmedSlack": 31,
-            "confirmedApproved": 6,
+            "confirmedSlack": 30,
+            "confirmedApproved": 5,
             "observedPublic": 2
           },
           {
@@ -1022,8 +1021,8 @@
           },
           {
             "source": "Gutscheine.at",
-            "confirmedSlack": 19,
-            "confirmedApproved": 3,
+            "confirmedSlack": 21,
+            "confirmedApproved": 1,
             "observedPublic": 0
           },
           {
@@ -1102,9 +1101,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-24T13:26:25.456Z",
-        "to": "2026-12-24T13:26:25.456Z",
-        "confirmedSlack": 843,
+        "from": "2026-11-24T14:17:22.798Z",
+        "to": "2026-12-24T14:17:22.798Z",
+        "confirmedSlack": 848,
         "confirmedApproved": 110,
         "observedPublic": 75,
         "sources": [
@@ -1116,7 +1115,7 @@
           },
           {
             "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 200,
+            "confirmedSlack": 199,
             "confirmedApproved": 16,
             "observedPublic": 13
           },
@@ -1164,7 +1163,7 @@
           },
           {
             "source": "Gutscheine.at",
-            "confirmedSlack": 109,
+            "confirmedSlack": 115,
             "confirmedApproved": 6,
             "observedPublic": 2
           },
@@ -1279,11 +1278,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-24T13:56:21.047Z",
-      "knownKeys": 993
+      "observedAt": "2026-12-24T14:17:22.817Z",
+      "knownKeys": 1000
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-24T12:49:39.827Z",
+      "observedAt": "2026-12-24T13:59:02.977Z",
       "listedOffers": 88
     },
     "currentlyHeldApproved": null,
