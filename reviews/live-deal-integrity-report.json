@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24T22:13:02.850Z",
+  "checkedAt": "2026-12-24T22:14:32.873Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 13,
-    "original": 41,
+    "current": 14,
+    "original": 40,
     "partial": 35,
     "conflict": 0,
-    "open": 76,
+    "open": 75,
     "missingEvidence": 35,
     "rows": [
       {
@@ -428,11 +428,11 @@
       },
       {
         "id": "g2-1hlgnly",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "c069de0db4ba8da0a6c175f8fb312049927945c4bd5ed38f6c89b8ab6faec6ca",
-        "verifiedAt": "2026-12-14T02:29:19.455Z"
+        "verifiedAt": "2026-12-24T22:14:20.415Z"
       },
       {
         "id": "meta-ig-18101671448672416",
@@ -504,7 +504,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "31b007fff4b691aa24cc0e62c8c4b5abbd93954dac21696fd693bdf27ba5a417",
-        "verifiedAt": "2026-12-24T12:29:46.964Z"
+        "verifiedAt": "2026-12-24T22:14:20.415Z"
       },
       {
         "id": "g2-awsiz4",
@@ -724,7 +724,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-c6d37f9e6a617c5594d8",
+  "inputFeedVersion": "ff1-1b2ad5b6b2191f502e21",
   "assessedCount": 89,
   "finalCount": 89,
   "assessedIds": [
@@ -1747,7 +1747,7 @@
     },
     {
       "id": "g2-1hlgnly",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1758,7 +1758,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850",
+        "sourceHash": "f59e8508b2bd8010f79761b57e488f740b67e969296be2989284cbf151d883fd",
+        "verifiedAt": "2026-12-24T22:14:20.415Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "meta-ig-18101671448672416",
@@ -1907,7 +1914,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-awsiz4",
@@ -4018,7 +4025,6 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "g2-1hlgnly",
     "g2-1gkjf0g",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
