@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T09:40:51.126Z",
+  "generatedAt": "2026-12-24T10:11:41.701Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,10 +594,10 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T09:26:46.402Z",
+      "feedbackUpdatedAt": "2026-12-24T09:56:39.746Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 11,
+        "confirmedSlack": 10,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
@@ -648,12 +648,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 61,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
@@ -664,15 +658,21 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "missionFitScore": 51,
+        "totalDeals": 7
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 77,
+        "coverageScore": 73,
         "totalDeals": 88,
-        "fresh1dCount": 9
+        "fresh1dCount": 3
       },
       {
         "sourceKey": "gutscheine",
@@ -711,12 +711,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 64,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -733,13 +727,19 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 59,
+        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 54,
         "totalDeals": 88
       },
       {
@@ -755,16 +755,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 48,
         "totalDeals": 7
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 45,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -1151,8 +1151,8 @@
       "uniqueDeals": 82,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 9,
-      "fresh7dCount": 75,
+      "fresh1dCount": 3,
+      "fresh7dCount": 74,
       "viennaCount": 69,
       "foodDrinkCount": 43,
       "promoCount": 48,
@@ -1193,8 +1193,8 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.8,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.5,
       "promoRate": 0.5,
@@ -1253,10 +1253,10 @@
         "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 46,
-      "coverageScore": 77,
-      "precisionScore": 60,
-      "sourceWeightScore": 56
+      "missionFitScore": 44,
+      "coverageScore": 73,
+      "precisionScore": 59,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
@@ -1467,8 +1467,8 @@
       "uniqueDeals": 0,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
-      "fresh7dCount": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
       "viennaCount": 2,
       "foodDrinkCount": 2,
       "promoCount": 0,
@@ -1506,8 +1506,8 @@
       },
       "uniqueRate": 0,
       "duplicateRate": 1,
-      "fresh1dRate": 0.5,
-      "fresh7dRate": 1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.5,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 0,
@@ -1527,14 +1527,15 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 50,
-      "missionFitScore": 61,
-      "coverageScore": 12,
-      "precisionScore": 64,
-      "sourceWeightScore": 49
+      "healthScore": 48,
+      "missionFitScore": 50,
+      "coverageScore": 11,
+      "precisionScore": 58,
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "firecrawl2",
