@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:02:24.999Z",
+  "generatedAt": "2026-12-24T06:40:08.651Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -65,9 +65,9 @@
       "windows": [
         {
           "days": 7,
-          "publicCampaigns": 8,
-          "fallbackIds": 8,
-          "observedIds": 8,
+          "publicCampaigns": 7,
+          "fallbackIds": 7,
+          "observedIds": 7,
           "ranking": [
             {
               "sourceKey": "flights",
@@ -88,9 +88,9 @@
             {
               "sourceKey": "unattributed",
               "mapped": false,
-              "publicCampaigns": 2,
-              "observedIds": 2,
-              "fallbackIds": 2,
+              "publicCampaigns": 1,
+              "observedIds": 1,
+              "fallbackIds": 1,
               "secondaryIds": 0
             },
             {
@@ -329,16 +329,16 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 76,
-          "fallbackIds": 62,
-          "observedIds": 78,
+          "publicCampaigns": 75,
+          "fallbackIds": 61,
+          "observedIds": 77,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
-              "publicCampaigns": 30,
-              "observedIds": 32,
-              "fallbackIds": 19,
+              "publicCampaigns": 29,
+              "observedIds": 31,
+              "fallbackIds": 18,
               "secondaryIds": 2
             },
             {
@@ -594,12 +594,12 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T05:57:28.576Z",
+      "feedbackUpdatedAt": "2026-12-24T06:26:06.676Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 13,
-        "confirmedApproved": 2,
-        "observedPublic": 2
+        "confirmedSlack": 12,
+        "confirmedApproved": 1,
+        "observedPublic": 1
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
@@ -872,34 +872,34 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-23T23:26:38.123Z",
-        "finishedAt": "2026-12-23T23:27:52.569Z",
-        "observedAt": "2026-12-23T23:27:52.569Z",
+        "startedAt": "2026-12-24T06:37:45.167Z",
+        "finishedAt": "2026-12-24T06:39:00.946Z",
+        "observedAt": "2026-12-24T06:39:00.946Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 52,
+          "rawCandidates": 53,
           "normalizedCandidates": 1,
           "verifiedCandidates": 1,
           "previousDeals": 0,
           "acceptedDeals": 1,
-          "rejectedDeals": 256,
+          "rejectedDeals": 262,
           "retained": 6
         },
-        "durationMs": 74446,
+        "durationMs": 75779,
         "rejectedByReason": {
-          "no-concrete-offer": 202,
-          "general-recommendation": 25,
+          "missing-text": 2,
+          "general-recommendation": 26,
+          "no-concrete-offer": 206,
           "alcohol-offer": 16,
           "weak-food-offer": 6,
           "excluded-promotion-type": 1,
           "non-offer-content": 3,
-          "missing-text": 1,
           "missing-vienna-evidence": 1,
           "regular-priced-activity": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T23:27:52.569Z"
+        "lastSuccessfulAt": "2026-12-24T06:39:00.946Z"
       },
       "latestRunYield": {
         "scope": null,
