@@ -2,85 +2,100 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51322979878",
-    "headSha": "d2d894a50ee23c746a08d4b8c9b239c71ba67ee8",
-    "checkoutSha": "d2d894a50ee23c746a08d4b8c9b239c71ba67ee8",
+    "runId": "51584331531",
+    "headSha": "dbaecf6a0ed762c487219619a652efe8d31faf89",
+    "checkoutSha": "dbaecf6a0ed762c487219619a652efe8d31faf89",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51322979878"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51584331531"
   },
-  "runId": "food3-2026-12-23T11:40:33.991Z",
+  "runId": "food3-2026-12-24T12:28:28.583Z",
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "status": "completed",
-  "startedAt": "2026-12-23T11:40:06.595Z",
-  "finishedAt": "2026-12-23T11:40:33.991Z",
-  "durationMs": 27396,
+  "status": "completed-with-errors",
+  "startedAt": "2026-12-24T12:25:00.819Z",
+  "finishedAt": "2026-12-24T12:28:28.583Z",
+  "durationMs": 207764,
   "outputFile": "docs/deals-pending-food3.json",
   "counts": {
-    "rawCandidates": 9,
-    "normalizedCandidates": 18,
+    "rawCandidates": 4,
+    "normalizedCandidates": 22,
     "verifiedCandidates": 1,
     "previousDeals": 1,
     "acceptedDeals": 1,
-    "rejectedDeals": 0
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "non-guaranteed-prize": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "work": {
-      "opening": 30,
-      "received": 17,
-      "added": 15,
-      "repeated": 2,
-      "closed": 0,
+      "opening": 45,
+      "received": 7,
+      "added": 6,
+      "repeated": 1,
+      "closed": 1,
       "merged": 0,
-      "pending": 43,
+      "pending": 48,
       "awaitingDelivery": 2,
-      "observed": 17,
+      "observed": 7,
       "pendingByReason": {
-        "missing-original-vienna": 2,
-        "original-evidence-required": 11,
+        "outside-post-verification-window": 6,
+        "original-evidence-required": 12,
         "missing-original-url": 15,
-        "outside-post-verification-window": 2,
-        "missing-original-offer": 11,
+        "missing-original-offer": 12,
         "excluded-giveaway": 1,
+        "missing-original-vienna": 1,
         "graph-blocked": 1
       }
     },
-    "agentStatus": "completed",
+    "agentStatus": "completed-with-errors",
     "creditsUsed": 0,
     "configuredSources": 6,
     "attemptedSources": 3,
-    "completedSources": 3,
+    "completedSources": 2,
     "targetsPerRun": 3,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/wienessen/",
-        "status": "completed-search",
-        "rawCandidates": 5,
-        "searchCandidates": 5,
-        "creditsUsed": 0,
-        "normalizedCandidates": 5
+        "url": "https://www.instagram.com/explore/tags/fruehstuecksdealwien/",
+        "status": "completed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/explore/tags/viennafood/",
-        "status": "completed-search",
-        "rawCandidates": 3,
-        "searchCandidates": 3,
+        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
+        "status": "failed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
         "creditsUsed": 0,
-        "normalizedCandidates": 3
+        "error": "Firecrawl Agent nach 120s abgebrochen"
       },
       {
-        "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+        "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
+        "rawCandidates": 4,
+        "searchCandidates": 4,
         "creditsUsed": 0,
-        "normalizedCandidates": 1
+        "normalizedCandidates": 4
       }
     ],
     "retainedPreviousDeals": 0,
@@ -97,5 +112,7 @@
     }
   },
   "constraints": {},
-  "errors": []
+  "errors": [
+    "https://www.instagram.com/explore/tags/lunchdealwien/: Firecrawl Agent nach 120s abgebrochen"
+  ]
 }
