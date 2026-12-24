@@ -1,10 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-23T19:45:02.759Z",
+  "checkedAt": "2026-12-24T15:52:29.088Z",
   "beforeCount": 88,
   "afterCount": 88,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
@@ -305,7 +313,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -321,12 +329,6 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -444,6 +446,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "manual-period-cleared"
+      },
+      {
+        "id": "g2-mpwntm",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
       },
       {
         "id": "meta-ig-18144789436596678",
@@ -603,8 +611,8 @@
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
