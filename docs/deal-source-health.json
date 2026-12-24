@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T18:40:57.364Z",
+  "generatedAt": "2026-12-24T19:12:47.119Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 74,
+          "publicCampaigns": 73,
           "fallbackIds": 59,
-          "observedIds": 76,
+          "observedIds": 75,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -358,19 +358,19 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "firecrawl4",
-              "mapped": true,
-              "publicCampaigns": 4,
-              "observedIds": 4,
-              "fallbackIds": 3,
-              "secondaryIds": 0
-            },
-            {
               "sourceKey": "instagram-ai",
               "mapped": true,
               "publicCampaigns": 3,
               "observedIds": 3,
               "fallbackIds": 1,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "firecrawl4",
+              "mapped": true,
+              "publicCampaigns": 3,
+              "observedIds": 3,
+              "fallbackIds": 3,
               "secondaryIds": 0
             },
             {
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T18:11:34.624Z",
+      "feedbackUpdatedAt": "2026-12-24T19:11:37.411Z",
       "lastPublicCheck": "2026-12-24T17:50:02.577Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 384,
+    "totalCandidates": 382,
     "uniqueCandidates": 370,
-    "distinctCandidates": 377,
-    "duplicateClusters": 7,
+    "distinctCandidates": 376,
+    "duplicateClusters": 6,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -618,8 +618,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 60,
-        "totalDeals": 7
+        "healthScore": 56,
+        "totalDeals": 5
       }
     ],
     "topMissionSources": [
@@ -711,16 +711,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 62,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 59,
+        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -749,10 +749,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 47,
-        "totalDeals": 7
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 45,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -930,60 +930,61 @@
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "totalDeals": 5,
+      "uniqueDeals": 3,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 4,
-      "promoCount": 3,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
+      "foodDrinkCount": 3,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Shawarma um nur 2,50 € mitten in Wien?",
         "Getränk +2,00 €",
-        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €"
+        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €",
+        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-24T06:37:45.167Z",
-        "finishedAt": "2026-12-24T06:39:00.946Z",
-        "observedAt": "2026-12-24T06:39:00.946Z",
+        "startedAt": "2026-12-24T19:09:33.642Z",
+        "finishedAt": "2026-12-24T19:10:44.888Z",
+        "observedAt": "2026-12-24T19:10:44.888Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 53,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
+          "rawCandidates": 57,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 262,
-          "retained": 6
+          "acceptedDeals": 0,
+          "rejectedDeals": 310,
+          "retained": 5
         },
-        "durationMs": 75779,
+        "durationMs": 71246,
         "rejectedByReason": {
-          "missing-text": 2,
-          "general-recommendation": 26,
-          "no-concrete-offer": 206,
-          "alcohol-offer": 16,
+          "no-concrete-offer": 238,
+          "general-recommendation": 33,
+          "excluded-promotion-type": 6,
+          "alcohol-offer": 17,
+          "missing-text": 4,
           "weak-food-offer": 6,
-          "excluded-promotion-type": 1,
           "non-offer-content": 3,
+          "post-too-old": 1,
           "missing-vienna-evidence": 1,
           "regular-priced-activity": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-24T06:39:00.946Z"
+        "lastSuccessfulAt": "2026-12-24T19:10:44.888Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 3,
@@ -996,38 +997,36 @@
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
+      "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 84.1,
+      "averageQualityScore": 84,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "shopping",
-          "count": 3
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 1
+          "count": 5
         }
       ],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 60,
-      "missionFitScore": 47,
-      "coverageScore": 14,
-      "precisionScore": 62,
-      "sourceWeightScore": 47
+      "healthScore": 56,
+      "missionFitScore": 42,
+      "coverageScore": 12,
+      "precisionScore": 58,
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "meta-instagram",
@@ -1035,9 +1034,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 88,
-      "uniqueDeals": 83,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 84,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
       "fresh7dCount": 71,
       "viennaCount": 69,
@@ -1078,8 +1077,8 @@
         "confirmedApproved": 5,
         "observedPublic": 1
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0.8,
       "viennaRate": 0.8,
