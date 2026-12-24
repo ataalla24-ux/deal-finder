@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T22:39:49.573Z",
+  "generatedAt": "2026-12-24T23:40:02.255Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-24T22:14:29.011Z",
+      "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -329,16 +329,16 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 73,
-          "fallbackIds": 59,
-          "observedIds": 75,
+          "publicCampaigns": 72,
+          "fallbackIds": 58,
+          "observedIds": 74,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
-              "publicCampaigns": 28,
-              "observedIds": 30,
-              "fallbackIds": 17,
+              "publicCampaigns": 27,
+              "observedIds": 29,
+              "fallbackIds": 16,
               "secondaryIds": 2
             },
             {
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T22:26:24.861Z",
-      "lastPublicCheck": "2026-12-24T22:14:29.011Z",
+      "feedbackUpdatedAt": "2026-12-24T23:26:21.365Z",
+      "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
         "confirmedApproved": 1,
@@ -731,12 +731,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 88
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
@@ -747,6 +741,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 48,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 47,
+        "totalDeals": 88
       },
       {
         "sourceKey": "joe",
@@ -1027,122 +1027,6 @@
       "coverageScore": 12,
       "precisionScore": 58,
       "sourceWeightScore": 43
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 84,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 70,
-      "viennaCount": 69,
-      "foodDrinkCount": 43,
-      "promoCount": 48,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Kostenlos abonnieren, Link in der Bio",
-        "Mit unserer Treuekarte ist jede 10. Pizza gratis",
-        "Jede 10. Pizza ist gratis"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-23T10:35:21.250Z",
-        "finishedAt": "2026-12-23T10:57:46.824Z",
-        "observedAt": "2026-12-23T10:57:46.824Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2830,
-          "freshlyVerified": 25,
-          "retained": 63,
-          "newCollectorIds": 24
-        },
-        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 9,
-        "currentVienna": null,
-        "confirmedSlack": 5,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
-        "confirmedApproved": 5,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 33
-        },
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 33
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 44,
-      "coverageScore": 71,
-      "precisionScore": 59,
-      "sourceWeightScore": 54
     },
     {
       "sourceKey": "gastro2",
@@ -1514,6 +1398,123 @@
       "coverageScore": 10,
       "precisionScore": 58,
       "sourceWeightScore": 43
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 84,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 0,
+      "fresh7dCount": 70,
+      "viennaCount": 69,
+      "foodDrinkCount": 43,
+      "promoCount": 48,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Kostenlos abonnieren, Link in der Bio",
+        "Mit unserer Treuekarte ist jede 10. Pizza gratis",
+        "Jede 10. Pizza ist gratis"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-23T10:35:21.250Z",
+        "finishedAt": "2026-12-23T10:57:46.824Z",
+        "observedAt": "2026-12-23T10:57:46.824Z",
+        "evidenceFreshness": "stale",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2830,
+          "freshlyVerified": 25,
+          "retained": 63,
+          "newCollectorIds": 24
+        },
+        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 72,
+        "confirmedApproved": 5,
+        "observedPublic": 1
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 33
+        },
+        {
+          "value": "shopping",
+          "count": 30
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 33
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector-Bericht älter als 36 Stunden",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 44,
+      "coverageScore": 71,
+      "precisionScore": 59,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "events",

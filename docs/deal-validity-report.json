@@ -1,16 +1,17 @@
 {
-  "generatedAt": "2026-12-24T22:40:35.238Z",
+  "generatedAt": "2026-12-24T23:41:25.068Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 46,
+    "total": 48,
     "allowed": 0,
-    "blocked": 46,
+    "blocked": 48,
     "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 20,
       "kein konkretes Angebot erkennbar": 6,
       "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "URL ungültig (HTTP 404)": 9,
+      "abgelaufen (2026-12-24)": 1,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 3,
       "abgelaufen (2026-12-23)": 7,
@@ -22,6 +23,7 @@
       "älter als 7 Tage (2026-11-10)": 1,
       "älter als 7 Tage (2026-12-16)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2,
+      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
@@ -30,10 +32,11 @@
       "kein konkreter Deal": 6,
       "sonstiges": 10,
       "ungültige URL": 9,
+      "abgelaufen": 9,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 10,
-      "abgelaufen": 8,
-      "ausgeschlossene Quelle": 1
+      "ausgeschlossene Quelle": 1,
+      "kein echtes Post-Datum": 2
     },
     "sourceCounts": {
       "Firecrawl Gastro #2 Search": {
@@ -47,13 +50,23 @@
           "sonstiges": 1
         }
       },
+      "Google News RSS": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 2
+        }
+      },
       "Gutscheine.at": {
         "total": 9,
         "allowed": 0,
         "blocked": 9,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "ungültige URL": 9
+          "ungültige URL": 9,
+          "abgelaufen": 1
         }
       },
       "Instagram Daily Sync v2": {
@@ -385,7 +398,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/sharkninja",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-24)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-24T14:15:00.208Z",
@@ -971,6 +985,44 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -1007,17 +1059,16 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-24",
+    "day": "2026-12-25",
     "input": 180,
-    "selected": 46,
-    "skipped": 134,
+    "selected": 48,
+    "skipped": 132,
     "counts": {
-      "directoryOnly": 132,
-      "unchangedHeld": 2
+      "directoryOnly": 132
     },
     "retry": {
-      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798158502818,
-      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798158502818
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798177280246,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798177280246
     }
   },
   "campaigns": [],
@@ -1032,16 +1083,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51679819913",
-    "headSha": "8f3de42ccdd8455caa7da5c2eb77f687af90a8a9",
-    "checkoutSha": "8f3de42ccdd8455caa7da5c2eb77f687af90a8a9",
+    "runId": "51687754100",
+    "headSha": "8ebc761f829ae0821936494f4c1d5e9469d6ca02",
+    "checkoutSha": "8ebc761f829ae0821936494f4c1d5e9469d6ca02",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51679819913"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51687754100"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-24T22:40:35.262Z",
+    "checkedAt": "2026-12-24T23:41:25.091Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -1064,7 +1115,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-24T22:40:35.263Z",
+    "checkedAt": "2026-12-24T23:41:25.096Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
