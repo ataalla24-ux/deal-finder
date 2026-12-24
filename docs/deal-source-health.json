@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T12:10:04.158Z",
+  "generatedAt": "2026-12-24T12:25:18.003Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -783,7 +783,6 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
-          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -803,6 +802,7 @@
         "sourceLabel": "Apify Instagram",
         "healthScore": 0,
         "issues": [
+          "letzter Pipeline-Lauf ist fehlgeschlagen",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -831,7 +831,9 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [],
+      "failedSources": [
+        "instagram-apify"
+      ],
       "completedWithErrors": [
         "firecrawl4",
         "instagram-apify2",
@@ -840,7 +842,6 @@
         "meta-instagram",
         "tiktok",
         "instagram-ai",
-        "food-providers",
         "vienna-websites"
       ]
     }
@@ -2108,7 +2109,7 @@
       "uniqueDeals": 25,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 9,
+      "fresh1dCount": 0,
       "fresh7dCount": 9,
       "viennaCount": 0,
       "foodDrinkCount": 5,
@@ -2135,7 +2136,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.4,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.4,
       "viennaRate": 0,
       "foodDrinkRate": 0.2,
@@ -2192,14 +2193,15 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 35,
-      "coverageScore": 29,
-      "precisionScore": 39,
-      "sourceWeightScore": 32
+      "missionFitScore": 27,
+      "coverageScore": 23,
+      "precisionScore": 34,
+      "sourceWeightScore": 27
     },
     {
       "sourceKey": "vienna-websites",
@@ -3050,26 +3052,23 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": "2026-12-24T08:02:08.614Z",
-        "finishedAt": "2026-12-24T08:02:43.367Z",
-        "observedAt": "2026-12-24T08:02:43.367Z",
+        "status": "skipped",
+        "outcome": "deferred",
+        "startedAt": "2026-12-24T12:09:56.611Z",
+        "finishedAt": null,
+        "observedAt": "2026-12-24T12:09:56.611Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {
-          "verifiedCandidates": 0,
-          "newPendingCandidates": 0
-        },
+        "counts": {},
         "lastSuccessfulAt": "2026-12-21T13:09:56.683Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -3088,7 +3087,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
@@ -3165,27 +3163,27 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-24T05:25:03.739Z",
-        "finishedAt": "2026-12-24T05:26:01.517Z",
-        "observedAt": "2026-12-24T05:26:01.517Z",
+        "status": "failed",
+        "outcome": "failed",
+        "startedAt": "2026-12-24T12:09:59.137Z",
+        "finishedAt": "2026-12-24T12:12:16.429Z",
+        "observedAt": "2026-12-24T12:12:16.429Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 1,
+          "checkedPosts": 0,
           "freshlyVerified": 0,
           "retained": 0
         },
         "lastSuccessfulAt": "2026-12-24T05:26:01.517Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -3204,6 +3202,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,

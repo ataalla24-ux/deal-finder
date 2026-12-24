@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T12:11:10.544Z",
+  "generatedAt": "2026-12-24T12:26:24.585Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 50,
@@ -1035,7 +1035,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -1043,7 +1042,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1ns6k10",
@@ -1055,7 +1054,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -1063,7 +1061,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "merchant-web-3d5815a2569095e6efa1",
@@ -1128,7 +1126,10 @@
     "counts": {
       "directoryOnly": 132
     },
-    "retry": {}
+    "retry": {
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798136779358,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798136779358
+    }
   },
   "campaigns": [],
   "consumerOfferScreen": {
@@ -1142,16 +1143,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51581893613",
-    "headSha": "4fffbc91c6adc6622ffa2db18137a5058560bac0",
-    "checkoutSha": "4fffbc91c6adc6622ffa2db18137a5058560bac0",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "51584399762",
+    "headSha": "dbaecf6a0ed762c487219619a652efe8d31faf89",
+    "checkoutSha": "dbaecf6a0ed762c487219619a652efe8d31faf89",
+    "triggeringRun": {
+      "runId": "51584321316",
+      "headSha": "dbaecf6a0ed762c487219619a652efe8d31faf89",
+      "event": "schedule",
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2026-12-24T12:23:56.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51584321316"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51581893613"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51584399762"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-24T12:11:10.571Z",
+    "checkedAt": "2026-12-24T12:26:24.620Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -1190,7 +1198,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-24T12:11:10.572Z",
+    "checkedAt": "2026-12-24T12:26:24.621Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
