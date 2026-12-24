@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:01:55.116Z",
+  "generatedAt": "2026-12-24T08:07:14.857Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T07:45:55.794Z",
+      "feedbackUpdatedAt": "2026-12-24T08:04:38.793Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 11,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 391,
-    "uniqueCandidates": 372,
-    "distinctCandidates": 381,
+    "totalCandidates": 393,
+    "uniqueCandidates": 374,
+    "distinctCandidates": 383,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -620,12 +620,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 5
       },
       {
         "sourceKey": "gastro2",
@@ -676,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 85,
+        "coverageScore": 84,
         "totalDeals": 88,
-        "fresh1dCount": 19
+        "fresh1dCount": 18
       },
       {
         "sourceKey": "gutscheine",
@@ -745,7 +739,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
+        "sourceWeightScore": 58,
         "totalDeals": 88
       },
       {
@@ -789,6 +783,7 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -838,12 +833,14 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "firecrawl4",
         "instagram-apify2",
         "joe",
         "power",
         "meta-instagram",
         "tiktok",
         "instagram-ai",
+        "food-providers",
         "vienna-websites"
       ]
     }
@@ -1037,107 +1034,6 @@
       "sourceWeightScore": 52
     },
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 5,
-      "uniqueDeals": 4,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 5,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wedl Genusskarte 100 - Wien",
-        "Mode -50% bei Scotch & Soda, 1140 Wien",
-        "BILLA"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-23T07:10:04.510Z",
-        "finishedAt": "2026-12-23T07:17:21.601Z",
-        "observedAt": "2026-12-23T07:17:21.601Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 19,
-          "normalizedCandidates": 46,
-          "verifiedCandidates": 3,
-          "previousDeals": 5,
-          "acceptedDeals": 3,
-          "rejectedDeals": 5,
-          "retained": 2
-        },
-        "durationMs": 437091,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 5
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T07:17:21.601Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.4,
-      "viennaRate": 0.4,
-      "foodDrinkRate": 1,
-      "promoRate": 0.2,
-      "missingUrlRate": 0,
-      "averageQualityScore": 62,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 56,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 52,
-      "sourceWeightScore": 43
-    },
-    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
@@ -1254,7 +1150,7 @@
       "uniqueDeals": 82,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 76,
       "viennaCount": 69,
       "foodDrinkCount": 43,
@@ -1356,9 +1252,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 85,
+      "coverageScore": 84,
       "precisionScore": 61,
-      "sourceWeightScore": 59
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
@@ -1458,6 +1354,107 @@
       "coverageScore": 15,
       "precisionScore": 53,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 7,
+      "uniqueDeals": 6,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 7,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Wedl Genusskarte 100 - Wien",
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "BILLA"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-24T07:55:00.401Z",
+        "finishedAt": "2026-12-24T08:06:03.149Z",
+        "observedAt": "2026-12-24T08:06:03.149Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 27,
+          "normalizedCandidates": 72,
+          "verifiedCandidates": 5,
+          "previousDeals": 5,
+          "acceptedDeals": 5,
+          "rejectedDeals": 4,
+          "retained": 2
+        },
+        "durationMs": 662748,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 4
+        },
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-23T07:17:21.601Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 10,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.3,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 61.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "supermarkt",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 51,
+      "coverageScore": 13,
+      "precisionScore": 54,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "instagram-ai",
@@ -3050,23 +3047,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": "2026-12-23T21:54:59.928Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-23T21:54:59.928Z",
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": "2026-12-24T08:02:08.614Z",
+        "finishedAt": "2026-12-24T08:02:43.367Z",
+        "observedAt": "2026-12-24T08:02:43.367Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
         "lastSuccessfulAt": "2026-12-21T13:09:56.683Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -3085,6 +3085,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-24T08:02:43.692Z",
+  "generatedAt": "2026-12-24T08:08:10.368Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 48,
-    "allowed": 0,
+    "total": 49,
+    "allowed": 1,
     "blocked": 48,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "nicht eindeutig in Wien": 19,
@@ -50,6 +50,13 @@
           "nicht Wien": 4,
           "kein konkreter Deal": 1
         }
+      },
+      "Firecrawl Gastro #4 Search": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "Gutscheine.at": {
         "total": 9,
@@ -159,7 +166,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc4g-77v1f2",
+      "title": "VIP Lounge am Flughafen Wien Schwechat ab 29",
+      "brand": "VIP Lounge am Flughafen Wien Schwechat ab 29",
+      "source": "Firecrawl Gastro #4 Search",
+      "url": "https://www.preisjaeger.at/deals/vip-lounge-am-flughafen-wien-schwechat-ab-29eur-374794",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-22T11:07:04.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-1hi8m4j",
@@ -1071,8 +1097,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-24",
-    "input": 182,
-    "selected": 48,
+    "input": 183,
+    "selected": 49,
     "skipped": 134,
     "counts": {
       "directoryOnly": 132,
@@ -1086,8 +1112,8 @@
   "campaigns": [],
   "consumerOfferScreen": {
     "exclusions": {
-      "business-lead-generation": 1,
-      "alcohol-offer": 1
+      "alcohol-offer": 2,
+      "business-lead-generation": 1
     },
     "held": {
       "price-without-offer": 8
@@ -1095,16 +1121,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51541226504",
-    "headSha": "7444dcbf4952f8f772d77079fe4d9d7002a0a722",
-    "checkoutSha": "7444dcbf4952f8f772d77079fe4d9d7002a0a722",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "51542059114",
+    "headSha": "59e806064e2243db87bfeac00101e91c66e316f6",
+    "checkoutSha": "59e806064e2243db87bfeac00101e91c66e316f6",
+    "triggeringRun": {
+      "runId": "51540137486",
+      "headSha": "b8ad7efd2315825a07b6b5bc2e15a68f30874391",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-24T07:54:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51540137486"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51541226504"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51542059114"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-24T08:02:43.725Z",
+    "checkedAt": "2026-12-24T08:08:16.765Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -1143,7 +1176,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-24T08:02:43.725Z",
+    "checkedAt": "2026-12-24T08:08:16.766Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
