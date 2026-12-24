@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T09:12:35.530Z",
+  "generatedAt": "2026-12-24T09:40:51.126Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T08:56:52.637Z",
+      "feedbackUpdatedAt": "2026-12-24T09:26:46.402Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 11,
@@ -610,16 +610,16 @@
     "duplicateClusters": 9,
     "topHealthySources": [
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 64,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 61,
+        "totalDeals": 7
       },
       {
         "sourceKey": "gastro2",
@@ -670,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 80,
+        "coverageScore": 77,
         "totalDeals": 88,
-        "fresh1dCount": 12
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -711,12 +711,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 66,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 64,
@@ -729,6 +723,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 63,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 60,
@@ -739,7 +739,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
+        "sourceWeightScore": 56,
         "totalDeals": 88
       },
       {
@@ -747,12 +747,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 52,
-        "totalDeals": 7
       },
       {
         "sourceKey": "food3",
@@ -765,6 +759,12 @@
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 49,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 48,
+        "totalDeals": 7
       }
     ],
     "topSourcesToFix": [
@@ -846,109 +846,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 2,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 4,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Shawarma um nur 2,50 € mitten in Wien?",
-        "Getränk +2,00 €",
-        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-24T06:37:45.167Z",
-        "finishedAt": "2026-12-24T06:39:00.946Z",
-        "observedAt": "2026-12-24T06:39:00.946Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 53,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 262,
-          "retained": 6
-        },
-        "durationMs": 75779,
-        "rejectedByReason": {
-          "missing-text": 2,
-          "general-recommendation": 26,
-          "no-concrete-offer": 206,
-          "alcohol-offer": 16,
-          "weak-food-offer": 6,
-          "excluded-promotion-type": 1,
-          "non-offer-content": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-24T06:39:00.946Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 54,
-      "coverageScore": 16,
-      "precisionScore": 66,
-      "sourceWeightScore": 52
-    },
     {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
@@ -1032,6 +929,110 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Shawarma um nur 2,50 € mitten in Wien?",
+        "Getränk +2,00 €",
+        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-24T06:37:45.167Z",
+        "finishedAt": "2026-12-24T06:39:00.946Z",
+        "observedAt": "2026-12-24T06:39:00.946Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 53,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 262,
+          "retained": 6
+        },
+        "durationMs": 75779,
+        "rejectedByReason": {
+          "missing-text": 2,
+          "general-recommendation": 26,
+          "no-concrete-offer": 206,
+          "alcohol-offer": 16,
+          "weak-food-offer": 6,
+          "excluded-promotion-type": 1,
+          "non-offer-content": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-24T06:39:00.946Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 61,
+      "missionFitScore": 49,
+      "coverageScore": 15,
+      "precisionScore": 63,
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "gastro2",
@@ -1150,7 +1151,7 @@
       "uniqueDeals": 82,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 12,
+      "fresh1dCount": 9,
       "fresh7dCount": 75,
       "viennaCount": 69,
       "foodDrinkCount": 43,
@@ -1253,9 +1254,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 46,
-      "coverageScore": 80,
+      "coverageScore": 77,
       "precisionScore": 60,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
