@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T10:11:41.701Z",
+  "generatedAt": "2026-12-24T11:10:02.553Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-24T05:32:10.224Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-24T10:56:05.902Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-24T05:32:10.224Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-24T10:56:05.902Z",
         "attempted": 0,
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 74,
-          "fallbackIds": 60,
-          "observedIds": 76,
+          "publicCampaigns": 73,
+          "fallbackIds": 59,
+          "observedIds": 75,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -366,14 +366,6 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "unattributed",
-              "mapped": false,
-              "publicCampaigns": 4,
-              "observedIds": 4,
-              "fallbackIds": 4,
-              "secondaryIds": 0
-            },
-            {
               "sourceKey": "instagram-ai",
               "mapped": true,
               "publicCampaigns": 3,
@@ -384,6 +376,14 @@
             {
               "sourceKey": "vienna-websites",
               "mapped": true,
+              "publicCampaigns": 3,
+              "observedIds": 3,
+              "fallbackIds": 3,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "unattributed",
+              "mapped": false,
               "publicCampaigns": 3,
               "observedIds": 3,
               "fallbackIds": 3,
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T09:56:39.746Z",
+      "feedbackUpdatedAt": "2026-12-24T10:57:28.310Z",
       "lastPublicCheck": "2026-12-23T19:47:10.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -618,7 +618,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 61,
+        "healthScore": 60,
         "totalDeals": 7
       },
       {
@@ -670,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 73,
+        "coverageScore": 71,
         "totalDeals": 88,
-        "fresh1dCount": 3
+        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
@@ -719,7 +719,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 63,
+        "precisionScore": 62,
         "totalDeals": 7
       },
       {
@@ -757,7 +757,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 48,
+        "sourceWeightScore": 47,
         "totalDeals": 7
       },
       {
@@ -939,7 +939,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 7,
       "viennaCount": 7,
       "foodDrinkCount": 4,
@@ -997,7 +997,7 @@
       },
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
@@ -1028,11 +1028,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 61,
-      "missionFitScore": 49,
-      "coverageScore": 15,
-      "precisionScore": 63,
-      "sourceWeightScore": 48
+      "healthScore": 60,
+      "missionFitScore": 47,
+      "coverageScore": 14,
+      "precisionScore": 62,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "gastro2",
@@ -1151,7 +1151,7 @@
       "uniqueDeals": 82,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 3,
+      "fresh1dCount": 0,
       "fresh7dCount": 74,
       "viennaCount": 69,
       "foodDrinkCount": 43,
@@ -1187,8 +1187,8 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 90,
-        "confirmedApproved": 8,
+        "confirmedSlack": 88,
+        "confirmedApproved": 7,
         "observedPublic": 2
       },
       "uniqueRate": 0.9,
@@ -1254,7 +1254,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 44,
-      "coverageScore": 73,
+      "coverageScore": 71,
       "precisionScore": 59,
       "sourceWeightScore": 54
     },
@@ -3231,26 +3231,25 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-23T21:55:05.409Z",
-        "finishedAt": "2026-12-23T21:56:15.870Z",
-        "observedAt": "2026-12-23T21:56:15.870Z",
+        "startedAt": "2026-12-24T10:25:20.959Z",
+        "finishedAt": "2026-12-24T10:26:50.713Z",
+        "observedAt": "2026-12-24T10:26:50.713Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 22,
-          "normalizedCandidates": 47,
+          "rawCandidates": 26,
+          "normalizedCandidates": 61,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 9
+          "rejectedDeals": 6
         },
-        "durationMs": 70461,
+        "durationMs": 89754,
         "rejectedByReason": {
-          "giveaway": 3,
-          "non-food-ad": 2,
+          "moderation-blocked-post": 1,
           "no-consumer-food-benefit": 1,
-          "non-original-repost": 1,
-          "non-offer-content": 2
+          "giveaway": 3,
+          "negated-offer": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"
