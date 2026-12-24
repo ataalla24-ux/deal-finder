@@ -1,42 +1,18 @@
 {
-  "updatedAt": "2026-12-24T12:12:19.758Z",
-  "actorId": "affectionate_empire~instagram-vienna-food-offers",
-  "runId": "TIDak5nn09OPQUhu4",
-  "status": "SUCCEEDED",
-  "operationalStatus": "source-unusable",
+  "updatedAt": "2026-12-24T18:39:58.937Z",
+  "status": "SKIPPED",
+  "operationalStatus": "no-targeted-posts",
   "usable": false,
-  "startedAt": "2026-12-24T12:09:59.137Z",
-  "finishedAt": "2026-12-24T12:12:16.429Z",
-  "datasetId": "2L8okhh4pctgpgRjG",
-  "keyValueStoreId": "FFeXbEnhK5yAJzTP2",
-  "rawDatasetItems": 0,
-  "inspectedPosts": 0,
-  "acceptedDeals": 0,
-  "processing": {
-    "opening": 0,
-    "received": 0,
-    "added": 0,
-    "repeated": 0,
-    "closed": 0,
-    "merged": 0,
-    "pending": 0,
-    "awaitingDelivery": 0
-  },
-  "outbox": {
-    "freshlyVerified": 0,
-    "retained": 0
-  },
-  "rejectedItems": {},
-  "discoveryMode": "targeted-post-enrichment",
-  "newDiscoveredPosts": 0,
-  "enrichedSeedPosts": 0,
-  "sourceStates": {
-    "ok": 1
-  },
-  "reason": "post-requests-failed",
+  "reason": "No recent food post requires targeted enrichment; no paid Actor run started.",
   "shard": {
     "accounts": [],
     "selected": [
+      {
+        "username": "dahabdoener",
+        "priority": 107,
+        "source": "registry",
+        "verifiedVienna": true
+      },
       {
         "username": "papa.duck.at",
         "priority": 101,
@@ -63,12 +39,6 @@
       },
       {
         "username": "foodiewien",
-        "priority": 96,
-        "source": "watchlist",
-        "verifiedVienna": false
-      },
-      {
-        "username": "tastyfood.vienna",
         "priority": 96,
         "source": "watchlist",
         "verifiedVienna": false
@@ -122,121 +92,87 @@
         "verifiedVienna": true
       },
       {
-        "username": "dahabdoener",
-        "priority": 73.4,
-        "source": "registry",
-        "verifiedVienna": false
-      },
-      {
-        "username": "viennafoodstories",
+        "username": "vienna.coffee",
         "priority": 72,
         "source": "watchlist",
         "verifiedVienna": false
       },
       {
-        "username": "baeckereidermann",
+        "username": "viennarestaurants",
+        "priority": 72,
+        "source": "watchlist",
+        "verifiedVienna": false
+      },
+      {
+        "username": "cafehummel1080",
         "priority": 70,
         "source": "watchlist",
         "verifiedVienna": false
       },
       {
-        "username": "gotacoffeevienna",
+        "username": "honu.tikibowls",
         "priority": 70,
         "source": "watchlist",
         "verifiedVienna": false
       },
       {
-        "username": "stroeckbrot",
+        "username": "vapiano_austria",
         "priority": 70,
         "source": "watchlist",
         "verifiedVienna": false
       },
       {
-        "username": "7stern_braeu",
+        "username": "achtundzwanzig_bar",
         "priority": 68,
         "source": "watchlist",
         "verifiedVienna": false
       },
       {
-        "username": "lercherlvonhernals",
-        "priority": 66.8,
-        "source": "registry",
-        "verifiedVienna": true
-      },
-      {
-        "username": "lisa.maria.b",
-        "priority": 64,
+        "username": "mitalles.at",
+        "priority": 65.2,
         "source": "registry",
         "verifiedVienna": false
       },
       {
-        "username": "vegan.harbour.vienna",
-        "priority": 60.6,
+        "username": "goodnight.at_wien",
+        "priority": 63.8,
         "source": "registry",
         "verifiedVienna": false
       },
       {
-        "username": "kseniainvienna",
-        "priority": 49.4,
+        "username": "tasteofviennaa",
+        "priority": 60.2,
+        "source": "registry",
+        "verifiedVienna": false
+      },
+      {
+        "username": "heldenderfreizeit",
+        "priority": 48.6,
         "source": "registry",
         "verifiedVienna": false
       }
     ],
     "totalAccounts": 193,
     "shardCount": 4,
-    "shardIndex": 0,
+    "shardIndex": 1,
     "hotAccounts": [
+      "dahabdoener",
       "papa.duck.at",
       "ciosgrill",
       "corner_xvi",
       "eatinvienna_",
-      "foodiewien",
-      "tastyfood.vienna"
+      "foodiewien"
     ],
     "verifiedAccounts": [
+      "dahabdoener",
       "papa.duck.at",
       "ciosgrill",
       "corner_xvi",
       "2ndstreetburger",
       "cafe_wirr",
-      "gustolab.vienna",
-      "lercherlvonhernals"
+      "gustolab.vienna"
     ],
     "selectedHashtags": [],
     "mode": "targeted-post-enrichment"
-  },
-  "summary": {
-    "finishedAt": "2026-12-24T12:12:16.314Z",
-    "acceptedDeals": 0,
-    "inspectedPosts": 0,
-    "queuedPosts": 2,
-    "inputCookieDiagnostics": {
-      "providedCookieCount": 8,
-      "providedCookieNames": [
-        "csrftoken",
-        "datr",
-        "ds_user_id",
-        "ig_did",
-        "mid",
-        "rur",
-        "sessionid",
-        "wd"
-      ],
-      "hasProvidedSessionCookie": true,
-      "hasProvidedCsrfCookie": true
-    },
-    "sources": {
-      "direct:recent-instagram-candidates": {
-        "type": "direct-post",
-        "seed": "seedPostUrls",
-        "queued": 2,
-        "visited": 0,
-        "accepted": 0,
-        "state": "ok"
-      }
-    },
-    "rejectReasons": {
-      "requestFailed:POST": 2
-    }
   }
 }
