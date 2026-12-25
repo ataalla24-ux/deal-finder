@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-25T14:30:49.810Z",
+  "checkedAt": "2026-12-25T14:33:30.028Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-24T14:30:49.810Z",
-      "untilExclusive": "2026-12-25T14:30:49.810Z",
+      "from": "2026-12-24T14:33:30.028Z",
+      "untilExclusive": "2026-12-25T14:33:30.028Z",
       "total": {
         "slack": 3,
         "approved": 1,
@@ -72,8 +72,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-11T14:30:49.810Z",
-      "untilExclusive": "2026-12-25T14:30:49.810Z",
+      "from": "2026-12-11T14:33:30.028Z",
+      "untilExclusive": "2026-12-25T14:33:30.028Z",
       "total": {
         "slack": 205,
         "approved": 28,
@@ -261,8 +261,8 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-25T14:29:17.694Z",
-    "inventoryCandidates": 382,
+    "observedAt": "2026-12-25T14:31:57.618Z",
+    "inventoryCandidates": 383,
     "inventoryDistinct": 376,
     "sources": [
       {
@@ -397,14 +397,14 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-25T08:03:37.148Z",
+        "observedAt": "2026-12-25T14:28:52.361Z",
         "startedAt": null,
-        "finishedAt": "2026-12-25T08:03:37.148Z",
+        "finishedAt": "2026-12-25T14:28:52.361Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "discoveredCandidates": 23,
-          "acceptedDeals": 1
+          "discoveredCandidates": 25,
+          "acceptedDeals": 2
         },
         "matched": {
           "scope": null,
@@ -955,15 +955,15 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-25T14:30:11.504Z",
-    "runId": "51799654962",
-    "checked": 44,
+    "observedAt": "2026-12-25T14:32:53.621Z",
+    "runId": "51799801925",
+    "checked": 46,
     "sourceValid": 0,
-    "blocked": 44,
+    "blocked": 46,
     "reasonOccurrences": {
-      "other": 11,
+      "other": 12,
       "vienna-unproven": 19,
-      "offer-not-proven": 6,
+      "offer-not-proven": 7,
       "source-url-invalid": 6,
       "contest": 6,
       "outside-source-age": 11,
@@ -973,7 +973,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "discovery-excluded": 1
+      "validator-blocked": 2
     },
     "tiktokDispositions": {
       "already-seen-post": 3
@@ -1257,9 +1257,21 @@
   "activeAccessPauses": [
     {
       "lane": "instagram-search",
-      "reason": "search-unavailable",
-      "observedAt": "2026-12-25T08:03:37.148Z",
+      "reason": "search-cooldown",
+      "observedAt": "2026-12-25T14:28:52.361Z",
       "retryAt": "2026-12-26T08:02:28.284Z"
+    },
+    {
+      "lane": "instagram-profiles",
+      "reason": "login-wall",
+      "observedAt": "2026-12-25T14:28:52.361Z",
+      "retryAt": "2026-12-27T14:26:02.851Z"
+    },
+    {
+      "lane": "instagram-previews",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-25T14:28:52.361Z",
+      "retryAt": "2026-12-27T14:26:02.851Z"
     }
   ],
   "savedState": {
