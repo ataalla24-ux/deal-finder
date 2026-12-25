@@ -2,47 +2,34 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51540137486",
-    "headSha": "b8ad7efd2315825a07b6b5bc2e15a68f30874391",
-    "checkoutSha": "b8ad7efd2315825a07b6b5bc2e15a68f30874391",
+    "runId": "51754772628",
+    "headSha": "b5f66a0066485619479db0ef05954fb41a6ab405",
+    "checkoutSha": "b5f66a0066485619479db0ef05954fb41a6ab405",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51540137486"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51754772628"
   },
-  "runId": "firecrawl4-2026-12-24T08:06:03.149Z",
+  "runId": "firecrawl4-2026-12-25T08:33:08.488Z",
   "sourceKey": "firecrawl4",
   "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
-  "status": "completed-with-errors",
-  "startedAt": "2026-12-24T07:55:00.401Z",
-  "finishedAt": "2026-12-24T08:06:03.149Z",
-  "durationMs": 662748,
+  "status": "completed",
+  "startedAt": "2026-12-25T08:25:17.339Z",
+  "finishedAt": "2026-12-25T08:33:08.488Z",
+  "durationMs": 471149,
   "outputFile": "docs/deals-pending-firecrawl4.json",
   "counts": {
     "rawCandidates": 27,
-    "normalizedCandidates": 72,
-    "verifiedCandidates": 5,
+    "normalizedCandidates": 94,
+    "verifiedCandidates": 4,
     "previousDeals": 5,
-    "acceptedDeals": 5,
-    "rejectedDeals": 4
+    "acceptedDeals": 4,
+    "rejectedDeals": 3
   },
   "rejectedByReason": {
-    "non-guaranteed-prize": 4
+    "non-guaranteed-prize": 3
   },
   "rejectedSamples": [
-    {
-      "reason": "non-guaranteed-prize",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
     {
       "reason": "non-guaranteed-prize",
       "deal": {
@@ -85,50 +72,51 @@
   ],
   "diagnostics": {
     "work": {
-      "opening": 61,
+      "opening": 93,
       "received": 39,
-      "added": 37,
-      "repeated": 2,
-      "closed": 4,
+      "added": 34,
+      "repeated": 5,
+      "closed": 3,
       "merged": 0,
-      "pending": 91,
+      "pending": 121,
       "awaitingDelivery": 3,
       "observed": 38,
       "pendingByReason": {
-        "original-evidence-required": 10,
+        "original-evidence-required": 16,
         "missing-original-url": 9,
-        "missing-original-offer": 19,
+        "outside-post-verification-window": 16,
         "missing-original-vienna": 5,
-        "original-page-required": 29,
-        "outside-post-verification-window": 9,
-        "child-pending": 3,
+        "original-page-required": 39,
+        "child-pending": 4,
         "graph-blocked": 5,
-        "original-page-unavailable": 2
+        "missing-original-offer": 24,
+        "original-page-unavailable": 2,
+        "missing-concrete-offer-or-giveaway": 1
       }
     },
     "configuredSources": 12,
     "attemptedSources": 12,
-    "completedSources": 9,
+    "completedSources": 6,
     "agentTimeoutSeconds": 360,
     "maxAgentFallbacks": 1,
     "agentFallbacks": 1,
     "broadAgentPasses": 2,
     "maxCreditsPerTarget": 2500,
     "totalCreditsUsed": 0,
-    "retainedPreviousDeals": 2,
+    "retainedPreviousDeals": 1,
     "prunedPreviousDeals": 2,
-    "duplicateCandidatesMerged": 1,
+    "duplicateCandidatesMerged": 2,
     "sourceStats": [
       {
         "id": "hashtag:kostenlosessenwien",
         "kind": "instagram-hashtag",
         "label": "#kostenlosessenwien",
         "url": "https://www.instagram.com/explore/tags/kostenlosessenwien/",
-        "status": "completed-search",
-        "rawCandidates": 1,
+        "status": "completed",
+        "rawCandidates": 2,
         "normalizedCandidates": 1,
         "rejectedCandidates": 0,
-        "searchCandidates": 1,
+        "searchCandidates": 0,
         "creditsUsed": 0
       },
       {
@@ -136,31 +124,6 @@
         "kind": "instagram-hashtag",
         "label": "#fooddealwien",
         "url": "https://www.instagram.com/explore/tags/fooddealwien/",
-        "status": "failed",
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
-        "rejectedCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "error": "Refusal: Die angegebene Instagram-Hashtag-Seite war in diesem Abruf nicht zugänglich: Instagram leitete sowohl die Hashtag-URL als auch die Variante mit API-Parametern auf die Login-/„Page not available“-Seite um. Dadurch waren keine auf #fooddealwien sichtbaren Originalposts, Post-URLs, Handles oder Gültigkeitsdaten verifizierbar. Ich kann deshalb keine belegten Deals gemäß der strikt vorgegebenen Quellen- und Hashtag-Bedingung ausgeben."
-      },
-      {
-        "id": "hashtag:gastroaktionwien",
-        "kind": "instagram-hashtag",
-        "label": "#gastroaktionwien",
-        "url": "https://www.instagram.com/explore/tags/gastroaktionwien/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
-        "rejectedCandidates": 0,
-        "searchCandidates": 2,
-        "creditsUsed": 0
-      },
-      {
-        "id": "hashtag:lunchdealwien",
-        "kind": "instagram-hashtag",
-        "label": "#lunchdealwien",
-        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
         "status": "search-empty",
         "rawCandidates": 0,
         "normalizedCandidates": 0,
@@ -169,15 +132,39 @@
         "creditsUsed": 0
       },
       {
-        "id": "hashtag:neueröffnungwien",
+        "id": "hashtag:gastroaktionwien",
         "kind": "instagram-hashtag",
-        "label": "#neueröffnungwien",
-        "url": "https://www.instagram.com/explore/tags/neuer%C3%B6ffnungwien/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
+        "label": "#gastroaktionwien",
+        "url": "https://www.instagram.com/explore/tags/gastroaktionwien/",
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
         "rejectedCandidates": 0,
-        "searchCandidates": 2,
+        "searchCandidates": 0,
+        "creditsUsed": 0
+      },
+      {
+        "id": "hashtag:eröffnungwien",
+        "kind": "instagram-hashtag",
+        "label": "#eröffnungwien",
+        "url": "https://www.instagram.com/explore/tags/er%C3%B6ffnungwien/",
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "rejectedCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0
+      },
+      {
+        "id": "hashtag:viennafood",
+        "kind": "instagram-hashtag",
+        "label": "#viennafood",
+        "url": "https://www.instagram.com/explore/tags/viennafood/",
+        "status": "completed-search",
+        "rawCandidates": 3,
+        "normalizedCandidates": 3,
+        "rejectedCandidates": 0,
+        "searchCandidates": 3,
         "creditsUsed": 0
       },
       {
@@ -185,35 +172,35 @@
         "kind": "instagram-account",
         "label": "@tastyfood.vienna",
         "url": "https://www.instagram.com/tastyfood.vienna/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
         "rejectedCandidates": 0,
-        "searchCandidates": 2,
+        "searchCandidates": 0,
         "creditsUsed": 0
       },
       {
-        "id": "account:eatinvienna_",
+        "id": "account:viennafoodstories",
         "kind": "instagram-account",
-        "label": "@eatinvienna_",
-        "url": "https://www.instagram.com/eatinvienna_/",
-        "status": "completed-search",
-        "rawCandidates": 1,
-        "normalizedCandidates": 1,
+        "label": "@viennafoodstories",
+        "url": "https://www.instagram.com/viennafoodstories/",
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
         "rejectedCandidates": 0,
-        "searchCandidates": 1,
+        "searchCandidates": 0,
         "creditsUsed": 0
       },
       {
-        "id": "account:viennaeats",
+        "id": "account:viennarestaurants",
         "kind": "instagram-account",
-        "label": "@viennaeats",
-        "url": "https://www.instagram.com/viennaeats/",
+        "label": "@viennarestaurants",
+        "url": "https://www.instagram.com/viennarestaurants/",
         "status": "completed-search",
-        "rawCandidates": 3,
-        "normalizedCandidates": 3,
+        "rawCandidates": 5,
+        "normalizedCandidates": 5,
         "rejectedCandidates": 0,
-        "searchCandidates": 3,
+        "searchCandidates": 5,
         "creditsUsed": 0
       },
       {
@@ -234,10 +221,10 @@
         "label": "Preisjäger Lebensmittel & Gastro",
         "url": "https://www.preisjaeger.at/gruppe/lebensmittel",
         "status": "completed-search",
-        "rawCandidates": 5,
+        "rawCandidates": 6,
         "normalizedCandidates": 5,
         "rejectedCandidates": 0,
-        "searchCandidates": 5,
+        "searchCandidates": 6,
         "creditsUsed": 0
       },
       {
@@ -263,17 +250,15 @@
     ],
     "verifier": {
       "statusCounts": {
-        "not-recorded": 3,
-        "verified-meta-graph": 2
+        "verified-original-post": 1,
+        "not-recorded": 3
       },
-      "verifiedOriginalPosts": 0,
+      "verifiedOriginalPosts": 1,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 0
     }
   },
   "constraints": {},
-  "errors": [
-    "#fooddealwien: Refusal: Die angegebene Instagram-Hashtag-Seite war in diesem Abruf nicht zugänglich: Instagram leitete sowohl die Hashtag-URL als auch die Variante mit API-Parametern auf die Login-/„Page not available“-Seite um. Dadurch waren keine auf #fooddealwien sichtbaren Originalposts, Post-URLs, Handles oder Gültigkeitsdaten verifizierbar. Ich kann deshalb keine belegten Deals gemäß der strikt vorgegebenen Quellen- und Hashtag-Bedingung ausgeben."
-  ]
+  "errors": []
 }
