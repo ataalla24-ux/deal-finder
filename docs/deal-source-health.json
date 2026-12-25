@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:25:00.942Z",
+  "generatedAt": "2026-12-25T17:13:54.413Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-25T15:56:25.873Z",
+      "feedbackUpdatedAt": "2026-12-25T16:57:00.569Z",
       "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 383,
-    "uniqueCandidates": 369,
-    "distinctCandidates": 376,
+    "totalCandidates": 384,
+    "uniqueCandidates": 370,
+    "distinctCandidates": 377,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -651,7 +651,7 @@
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
-        "totalDeals": 9
+        "totalDeals": 10
       },
       {
         "sourceKey": "joe",
@@ -1454,7 +1454,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 64,
+        "confirmedSlack": 60,
         "confirmedApproved": 5,
         "observedPublic": 1
       },
@@ -2103,45 +2103,45 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 9,
-      "uniqueDeals": 9,
+      "totalDeals": 10,
+      "uniqueDeals": 10,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 8,
-      "promoCount": 7,
+      "foodDrinkCount": 9,
+      "promoCount": 8,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "Wenn du per Scan & Pay mit der IKEA App (Österreich) ein Produkt des Knut Sales kaufst, erhältst du zusätzlich -10% auf den bereits reduzierten Angebotspreis."
+        "Inklusive Gratis Nachfüllung für dein Getränk."
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-24T16:25:21.067Z",
-        "finishedAt": "2026-12-24T16:27:00.956Z",
-        "observedAt": "2026-12-24T16:27:00.956Z",
+        "startedAt": "2026-12-25T17:10:25.200Z",
+        "finishedAt": "2026-12-25T17:12:16.952Z",
+        "observedAt": "2026-12-25T17:12:16.952Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
-          "attemptedPages": 65,
-          "successfulPages": 60,
+          "attemptedPages": 140,
+          "successfulPages": 50,
           "homepageCandidates": 0,
-          "offerPageCandidates": 0,
-          "retained": 4
+          "offerPageCandidates": 3,
+          "retained": 2
         },
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2156,11 +2156,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 54.7,
+      "averageQualityScore": 54,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -2178,7 +2178,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 5
+          "count": 6
         },
         {
           "value": "freebie",
@@ -2197,7 +2197,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 57,
-      "coverageScore": 16,
+      "coverageScore": 17,
       "precisionScore": 59,
       "sourceWeightScore": 40
     },
@@ -3049,9 +3049,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-25T12:40:12.927Z",
+        "startedAt": "2026-12-25T16:54:52.940Z",
         "finishedAt": null,
-        "observedAt": "2026-12-25T12:40:12.927Z",
+        "observedAt": "2026-12-25T16:54:52.940Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
