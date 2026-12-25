@@ -2,9 +2,85 @@
   "schemaVersion": 1,
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
-  "updatedAt": "2026-12-24T18:25:35.069Z",
-  "runCount": 52,
+  "updatedAt": "2026-12-25T18:56:30.084Z",
+  "runCount": 53,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "51832381624",
+        "headSha": "6fd0fe70cb4cd9b63f7338a3d54d618792c7acc8",
+        "checkoutSha": "6fd0fe70cb4cd9b63f7338a3d54d618792c7acc8",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51832381624"
+      },
+      "runId": "joe-2026-12-25T18:56:30.084Z",
+      "sourceKey": "joe",
+      "sourceLabel": "jö Bonus Club",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-25T18:56:11.717Z",
+      "finishedAt": "2026-12-25T18:56:30.084Z",
+      "durationMs": 18367,
+      "outputFile": "docs/deals-pending-joe.json",
+      "counts": {
+        "rawCandidates": 9,
+        "normalizedCandidates": 8,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 8,
+        "rejectedDeals": 1
+      },
+      "rejectedByReason": {
+        "offer-expired": 1
+      },
+      "rejectedSamples": [
+        {
+          "reason": "offer-expired",
+          "deal": {
+            "id": "joe-xr17da",
+            "title": "",
+            "brand": "",
+            "url": "",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "authenticatedCoverage": {
+          "status": "provider-rate-limited",
+          "authenticated": false,
+          "readableOffers": 0,
+          "technical": {
+            "documentStatus": 200,
+            "bundleStatus": 200,
+            "bundleMime": "other",
+            "consentScriptStatus": 200,
+            "bundleNetworkError": null,
+            "failedOwnRequests": 0,
+            "firstOwnHttpError": {
+              "kind": "fetch",
+              "status": 429
+            },
+            "firstOwnScriptError": null
+          },
+          "retryAt": "2026-12-26T18:56:24.280Z"
+        },
+        "publicOmvCandidates": 3,
+        "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
+      },
+      "constraints": {},
+      "errors": [
+        "omv-joe: deferred",
+        "bipa-joe: deferred",
+        "jö account coverage: provider-rate-limited; readable offers: 0"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {

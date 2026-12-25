@@ -2,32 +2,48 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51643242486",
-    "headSha": "1de0b675de333ee8196bf77ba3c6e4b7ad070e70",
-    "checkoutSha": "1de0b675de333ee8196bf77ba3c6e4b7ad070e70",
+    "runId": "51832381624",
+    "headSha": "6fd0fe70cb4cd9b63f7338a3d54d618792c7acc8",
+    "checkoutSha": "6fd0fe70cb4cd9b63f7338a3d54d618792c7acc8",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51643242486"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51832381624"
   },
-  "runId": "joe-2026-12-24T18:25:35.069Z",
+  "runId": "joe-2026-12-25T18:56:30.084Z",
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
   "status": "completed-with-errors",
-  "startedAt": "2026-12-24T18:25:16.182Z",
-  "finishedAt": "2026-12-24T18:25:35.069Z",
-  "durationMs": 18887,
+  "startedAt": "2026-12-25T18:56:11.717Z",
+  "finishedAt": "2026-12-25T18:56:30.084Z",
+  "durationMs": 18367,
   "outputFile": "docs/deals-pending-joe.json",
   "counts": {
     "rawCandidates": 9,
-    "normalizedCandidates": 9,
+    "normalizedCandidates": 8,
     "verifiedCandidates": 0,
     "previousDeals": 0,
-    "acceptedDeals": 9,
-    "rejectedDeals": 0
+    "acceptedDeals": 8,
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "offer-expired": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "offer-expired",
+      "deal": {
+        "id": "joe-xr17da",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "authenticatedCoverage": {
       "status": "provider-rate-limited",
@@ -46,7 +62,7 @@
         },
         "firstOwnScriptError": null
       },
-      "retryAt": "2026-12-25T18:25:28.043Z"
+      "retryAt": "2026-12-26T18:56:24.280Z"
     },
     "publicOmvCandidates": 3,
     "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
