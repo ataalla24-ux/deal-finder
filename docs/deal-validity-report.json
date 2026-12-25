@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-25T04:56:09.131Z",
+  "generatedAt": "2026-12-25T05:45:11.620Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 46,
+    "total": 48,
     "allowed": 0,
-    "blocked": 46,
+    "blocked": 48,
     "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 20,
@@ -24,6 +24,7 @@
       "älter als 7 Tage (2026-12-16)": 1,
       "älter als 7 Tage (2026-12-17)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2,
+      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
@@ -35,7 +36,8 @@
       "abgelaufen": 9,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 11,
-      "ausgeschlossene Quelle": 1
+      "ausgeschlossene Quelle": 1,
+      "kein echtes Post-Datum": 2
     },
     "sourceCounts": {
       "Firecrawl Gastro #2 Search": {
@@ -47,6 +49,15 @@
           "nicht Wien": 6,
           "kein konkreter Deal": 1,
           "sonstiges": 1
+        }
+      },
+      "Google News RSS": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 2
         }
       },
       "Gutscheine.at": {
@@ -976,6 +987,44 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -1014,15 +1063,14 @@
   "discoveryScreen": {
     "day": "2026-12-25",
     "input": 180,
-    "selected": 46,
-    "skipped": 134,
+    "selected": 48,
+    "skipped": 132,
     "counts": {
-      "directoryOnly": 132,
-      "unchangedHeld": 2
+      "directoryOnly": 132
     },
     "retry": {
-      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798177280246,
-      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798177280246
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798199107568,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798199107568
     }
   },
   "campaigns": [],
@@ -1037,16 +1085,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51727729555",
-    "headSha": "23ba62792f3ef400f15a7c586a441f8aa7779de4",
-    "checkoutSha": "23ba62792f3ef400f15a7c586a441f8aa7779de4",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "51733604492",
+    "headSha": "d799cbc5dff1e25e0f91e227afbbd6f93323f936",
+    "checkoutSha": "1aeadd6b51f81380f09c8d77eb812fb5cd241ab4",
+    "triggeringRun": {
+      "runId": "51733397104",
+      "headSha": "59d64cbd3cc52769ebcebd76dcb2942c93433c7d",
+      "event": "workflow_dispatch",
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2026-12-25T05:39:02.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51733397104"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51727729555"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51733604492"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-25T04:56:09.159Z",
+    "checkedAt": "2026-12-25T05:45:11.641Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -1069,7 +1124,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-25T04:56:09.160Z",
+    "checkedAt": "2026-12-25T05:45:11.641Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
