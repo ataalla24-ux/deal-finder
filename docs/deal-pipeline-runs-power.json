@@ -2,9 +2,66 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-25T05:56:44.621Z",
+  "updatedAt": "2026-12-25T14:27:33.837Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "51799201160",
+        "headSha": "a57d595898c51a3a7d2d45237d9a2cc464f1772c",
+        "checkoutSha": "a57d595898c51a3a7d2d45237d9a2cc464f1772c",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51799201160"
+      },
+      "runId": "power-2026-12-25T14:27:33.837Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-25T14:25:53.819Z",
+      "finishedAt": "2026-12-25T14:27:33.837Z",
+      "durationMs": 100018,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 25,
+        "normalizedCandidates": 25,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 25,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 41,
+        "failedSources": 16,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: HTTP 429",
+        "Mömax Restaurant: deferred until 2026-12-27T06:25:22.457Z",
+        "Lets be Frank: deferred until 2026-12-26T14:26:06.533Z",
+        "Cafe Hummel: The operation was aborted due to timeout",
+        "Ströck: The operation was aborted due to timeout",
+        "Der Mann: deferred until 2026-12-25T17:55:28.810Z",
+        "NORDSEE: The operation was aborted due to timeout",
+        "Spar: deferred until 2026-12-26T14:10:42.640Z",
+        "Müller: deferred until 2026-12-26T14:10:42.803Z",
+        "Conrad: HTTP 403",
+        "Decathlon: HTTP 403",
+        "XXXLutz: HTTP 403",
+        "Möbelix: HTTP 403",
+        "Lego Store: HTTP 403",
+        "Thalia: HTTP 403",
+        "Libro: deferred until 2026-12-30T14:42:29.168Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4707,48 +4764,6 @@
         "Saturn: deferred until 2026-11-06T11:31:17.379Z",
         "Spar: deferred until 2026-11-06T11:31:18.754Z",
         "Deichmann: HTTP 403",
-        "Conrad: deferred until 2026-11-05T11:39:29.759Z",
-        "Decathlon: deferred until 2026-11-05T11:39:29.902Z",
-        "XXXLutz: deferred until 2026-11-05T11:39:30.924Z",
-        "Möbelix: deferred until 2026-11-05T11:39:30.950Z",
-        "Lego Store: deferred until 2026-11-05T11:39:31.067Z",
-        "Thalia: deferred until 2026-11-05T11:39:31.094Z",
-        "Libro: deferred until 2026-11-02T19:28:01.216Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-11-01T11:57:29.489Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-11-01T11:57:01.120Z",
-      "finishedAt": "2026-11-01T11:57:29.489Z",
-      "durationMs": 28369,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 37,
-        "normalizedCandidates": 37,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 37,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 47,
-        "failedSources": 11,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-11-04T11:28:53.892Z",
-        "MediaMarkt: deferred until 2026-11-05T11:39:26.378Z",
-        "Saturn: deferred until 2026-11-06T11:31:17.379Z",
-        "Spar: deferred until 2026-11-06T11:31:18.754Z",
         "Conrad: deferred until 2026-11-05T11:39:29.759Z",
         "Decathlon: deferred until 2026-11-05T11:39:29.902Z",
         "XXXLutz: deferred until 2026-11-05T11:39:30.924Z",
