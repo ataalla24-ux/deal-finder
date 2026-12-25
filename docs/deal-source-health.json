@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T07:31:04.000Z",
+  "generatedAt": "2026-12-25T07:36:39.731Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 390,
-    "uniqueCandidates": 378,
-    "distinctCandidates": 384,
+    "totalCandidates": 392,
+    "uniqueCandidates": 380,
+    "distinctCandidates": 386,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -644,8 +644,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 58,
-        "totalDeals": 8
+        "missionFitScore": 57,
+        "totalDeals": 10
       },
       {
         "sourceKey": "joe",
@@ -717,10 +717,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 62,
-        "totalDeals": 8
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 60,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -1411,7 +1411,7 @@
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
-      "fresh7dCount": 70,
+      "fresh7dCount": 69,
       "viennaCount": 69,
       "foodDrinkCount": 43,
       "promoCount": 48,
@@ -2095,15 +2095,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 8,
-      "uniqueDeals": 8,
+      "totalDeals": 10,
+      "uniqueDeals": 10,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 7,
-      "promoCount": 6,
+      "foodDrinkCount": 9,
+      "promoCount": 8,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -2144,15 +2144,15 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.3,
+      "viennaRate": 0.2,
       "foodDrinkRate": 0.9,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 55.5,
+      "averageQualityScore": 54,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -2161,20 +2161,24 @@
         {
           "value": "shopping",
           "count": 1
+        },
+        {
+          "value": "trinken",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 5
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 2
         },
         {
           "value": "rabatt",
           "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
         }
       ],
       "issues": [
@@ -2184,10 +2188,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 58,
-      "coverageScore": 16,
-      "precisionScore": 62,
-      "sourceWeightScore": 41
+      "missionFitScore": 57,
+      "coverageScore": 17,
+      "precisionScore": 59,
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "flights",
