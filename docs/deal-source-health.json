@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T23:40:02.255Z",
+  "generatedAt": "2026-12-25T00:54:59.908Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-24T23:26:21.365Z",
+      "feedbackUpdatedAt": "2026-12-25T00:49:04.659Z",
       "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 382,
-    "uniqueCandidates": 370,
-    "distinctCandidates": 376,
+    "totalCandidates": 380,
+    "uniqueCandidates": 368,
+    "distinctCandidates": 374,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -644,8 +644,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 57,
-        "totalDeals": 10
+        "missionFitScore": 58,
+        "totalDeals": 8
       },
       {
         "sourceKey": "joe",
@@ -711,16 +711,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 62,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 59,
-        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -1444,7 +1444,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
+        "confirmedSlack": 70,
         "confirmedApproved": 5,
         "observedPublic": 1
       },
@@ -2093,15 +2093,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 10,
-      "uniqueDeals": 10,
+      "totalDeals": 8,
+      "uniqueDeals": 8,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 9,
-      "promoCount": 8,
+      "foodDrinkCount": 7,
+      "promoCount": 6,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -2142,15 +2142,15 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.2,
+      "viennaRate": 0.3,
       "foodDrinkRate": 0.9,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 54,
+      "averageQualityScore": 55.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 6
+          "count": 5
         },
         {
           "value": "kaffee",
@@ -2159,24 +2159,20 @@
         {
           "value": "shopping",
           "count": 1
-        },
-        {
-          "value": "trinken",
-          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "freebie",
-          "count": 2
+          "count": 5
         },
         {
           "value": "rabatt",
           "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
         }
       ],
       "issues": [
@@ -2186,10 +2182,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 57,
-      "coverageScore": 17,
-      "precisionScore": 59,
-      "sourceWeightScore": 40
+      "missionFitScore": 58,
+      "coverageScore": 16,
+      "precisionScore": 62,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "flights",
