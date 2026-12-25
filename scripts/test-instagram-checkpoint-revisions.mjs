@@ -153,3 +153,106 @@ test('Central may finish the preceding draft while the collector is already prep
   const different={...local,source:'unrelated'};
   assert.throws(()=>mergeDiscoveryPublication(base,remote,different),/conflicting-discovery-candidate/);
 });
+
+test('capturing a stored outbox draft cannot put the same version in both queue and outbox',()=>{
+  const base=graph(null,[[post,original]],first);
+  let state;
+  const cp=createGraphCheckpoint({owner:'synthetic-run',now:later,previous:base,save:p=>state=structuredClone(p)});
+  cp.packet([{...post,item:{...post.item,_mediaEvidence:{aiPending:true}}}]);
+  assert.equal(state.queue.length,1);
+  assert.equal(state.outbox.length,0);
+  assert.deepEqual(state.queue[0].retainedCandidate.deal,original);
+  assert.equal(state.queue[0].retainedCandidate.candidateHash,discoveryCandidateHash(original));
+  assert.equal(discoveryProcessingSummary('meta-instagram',state,later).counts.duplicateOpen,0);
+  const reopened=createGraphCheckpoint({owner:'restart',now:later,previous:state,save:()=>{}});
+  assert.equal(reopened.resume().backlog.length,1);
+});
+
+function overlapping(base) {
+  const prior=base.outbox[0];
+  return {...base,queue:[{
+    key:prior.key,version:prior.version,firstSeenAt:later.toISOString(),lastSeenAt:later.toISOString(),
+    status:'open',reason:'pending',item:post.item,context:post.context,evidence:{aiPending:true},
+  }]};
+}
+
+test('repair the durable overlap before more work, preserve the original draft and reconcile a concurrent exact receipt',()=>{
+  const base=graph(null,[[post,original]],first);
+  const broken=overlapping(base);
+  assert.equal(discoveryProcessingSummary('meta-instagram',broken,later).counts.duplicateOpen,1);
+  let repaired, saves=0;
+  const cp=createGraphCheckpoint({owner:'synthetic-run',now:later,previous:broken,
+    save:p=>{repaired=structuredClone(p);saves++;}});
+  assert.equal(saves,1);
+  assert.equal(cp.publicationFailed,false);
+  assert.equal(repaired.queue.length,1);
+  assert.deepEqual(repaired.outbox,[]);
+  assert.equal(repaired.queue[0].firstSeenAt,base.outbox[0].firstSeenAt);
+  assert.deepEqual(repaired.queue[0].evidence,broken.queue[0].evidence);
+  assert.deepEqual(repaired.queue[0].retainedCandidate.deal,original);
+  assert.equal(repaired.queue[0].retainedCandidate.candidateHash,discoveryCandidateHash(original));
+  assert.equal(discoveryProcessingSummary('meta-instagram',repaired,later).balanceStatus,'balanced');
+  const remote={...broken,outbox:[],receipts:delivered(base).receipts};
+  const merged=mergeDiscoveryPublication(broken,remote,repaired);
+  assert.deepEqual(merged.receipts,remote.receipts);
+  assert.equal(merged.queue.length,1);
+  assert.deepEqual(merged.outbox,[]);
+  const exact=graph(merged,[[post,original]]);
+  assert.deepEqual(exact.receipts,remote.receipts);
+  assert.deepEqual(exact.outbox,[]);
+  assert.deepEqual(exact.queue,[]);
+  assert.deepEqual(graphDiscoveryRecords(exact).map(r=>r.status),['handed-off']);
+  const revised={...original,price:8,branch:'1020 Wien'};
+  const changed=graph(merged,[[post,revised]]);
+  assert.equal(changed.queue.length,1);
+  assert.deepEqual(changed.queue[0].revisedCandidate.deal,revised);
+  assert.deepEqual(changed.outbox,[]);
+  // Re-evaluate the repaired checkpoint in a new runner before Central's
+  // acknowledgment arrives. The earlier exact draft hash survives restart.
+  const local=graph(repaired,[[post,revised]]);
+  assert.equal(local.outbox[0].previousHash,discoveryCandidateHash(original));
+  const settled=mergeDiscoveryPublication(broken,remote,local);
+  assert.deepEqual(settled.receipts,remote.receipts);
+  assert.deepEqual(settled.outbox,[]);
+  assert.equal(settled.queue.length,1);
+  assert.deepEqual(settled.queue[0].revisedCandidate.deal,revised);
+});
+
+test('overlap repair must not drop an interrupted model reservation or reopen an already delivered draft',()=>{
+  const base=graph(null,[[post,original]],first);
+  const broken=overlapping(base);
+  const {key,version}=broken.queue[0];
+  const token=discoveryReceiptKey(key,version);
+  broken.inFlight={key,version,owner:'terminated',at:first.toISOString()};
+  let saved;
+  const cp=createGraphCheckpoint({owner:'recovery',now:later,previous:broken,save:p=>saved=structuredClone(p)});
+  assert.equal(cp.unconfirmed(post),true);
+  assert.equal(saved.inFlight,null);
+  assert.deepEqual(saved.receiptPending,[token]);
+  assert.deepEqual(saved.outbox,[]);
+  assert.equal(saved.queue.length,1);
+  cp.resolve(media,[{entry:post,outcome:{deal:original}}],new Map([[original.id,original]]));
+  assert.deepEqual(saved.outbox,[]);
+  assert.equal(saved.queue.length,1);
+  assert.equal(saved.queue[0].reason,'model-receipt-pending');
+  assert.equal(discoveryProcessingSummary('meta-instagram',saved,later).counts.orphanModelReceipts,0);
+  assert.throws(()=>createGraphCheckpoint({owner:'recovery',now:later,
+    previous:{...base,inFlight:broken.inFlight},save:assert.fail}),/Inconsistent Instagram checkpoint/);
+  const wrong=overlapping(base);
+  wrong.queue[0].deal={...original,price:2};
+  assert.throws(()=>createGraphCheckpoint({owner:'recovery',now:later,previous:wrong,save:assert.fail}),/Inconsistent Instagram checkpoint/);
+});
+
+test('a later non-selected context cannot reopen the exact selected draft of the same post version',()=>{
+  let state;
+  const cp=createGraphCheckpoint({owner:'synthetic-run',now:later,save:p=>state=structuredClone(p)});
+  const otherContext={...post,context:{sourceType:'account',sourceName:'@other'}};
+  const competing={...original,price:8,branch:'1020 Wien'};
+  cp.intake([post,otherContext]);
+  cp.resolve(media,[{entry:post,outcome:{deal:original}},{entry:otherContext,outcome:{deal:competing}}],
+    new Map([[original.id,original]]));
+  assert.deepEqual(state.queue,[]);
+  assert.equal(state.outbox.length,1);
+  assert.deepEqual(state.outbox[0].deal,original);
+  assert.equal(discoveryProcessingSummary('meta-instagram',state,later).counts.duplicateOpen,0);
+});

@@ -108,6 +108,11 @@ export function getMembershipOnlyPromotionReason(value) {
 export function getLeadGenerationOnlyPromotionReason(value) {
   const text = cleanPromotionText(value);
   if (!text || !FREE_LEAD_ACTION_PATTERN.test(text)) return '';
+  // The benefit itself is a tasting, not the administrative booking. Match
+  // a direct free-food/drink noun phrase; "gratis Reservierung zur
+  // Teeverkostung" is deliberately not enough.
+  if (/\b(?:gratis|kostenlos(?:e[rmns]?)?|kostenfrei|free)\s+(?:tee|kaffee|schokoladen)verkostung(?:en)?\b/iu.test(text)
+    && !/\b(?:keine?|nicht|nur)\s+(?:gratis|kostenlos(?:e[rmns]?)?|kostenfrei|free)\s+(?:tee|kaffee|schokoladen)verkostung/iu.test(text)) return '';
   if (INDEPENDENT_PROMOTION_PATTERN.test(text)) return '';
   return 'kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung';
 }

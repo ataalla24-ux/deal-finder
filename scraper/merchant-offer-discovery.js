@@ -33,12 +33,24 @@ function directChainPages(merchant) {
 const perleHome = 'https://pizzeriadieperle.com/';
 const perleAddress = 'Rennbahnweg 40, 1220 Wien';
 const perleName = 'Pizzeria Die Perle';
+const teaHome = 'https://www.teapleaseshop.com/';
+const teaName = 'tea please';
+const teaAddress = 'Hernalser Hauptstraße 54, 1170 Wien';
+const teaTitle = 'Jeden 1. Samstag im Monat gratis Teeverkostung';
+const teaTerms = 'Reservierung unter info@teapleaseshop.com August: geschlossen';
+const sweetsUrl = 'https://viennasweets.com/de/offers';
 export const CURATED_MERCHANT_PAGES = [{
   url: 'https://viennasweets.com/de/offers',
   name: 'Vienna Sweets & Gifts',
 }, { url: perleHome, name: perleName }];
 
 export function curatedMerchantTask(url) {
+  // Tea Please already has a normal directory-homepage slot, so this is a
+  // re-verification binding only; do not add another scheduled crawl task.
+  if (url === teaHome || url === teaHome.slice(0, -1)) return {
+    url: teaHome, curated: true, pageKind: 'homepage',
+    merchant: { name: teaName, website: teaHome, sourceUrl: teaHome },
+  };
   const page = CURATED_MERCHANT_PAGES.find(entry => entry.url === url);
   return page ? { url, curated: true,
     merchant: { name: page.name, website: new URL(url).origin + '/', sourceUrl: url } } : null;
@@ -81,6 +93,16 @@ const tangibleBenefit = /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s
 
 function merchantOfferTitle(deal) {
   const text = deal.evidence?.textSample || '';
+  // Same daily rotating samples, new merchant heading. Keep the actual
+  // current copy as evidence, not the previously observed description.
+  if (deal.url === sweetsUrl && deal.title === 'Tägliche Gratisverkostung'
+    && sweetsDailyTasting(text) && deal.address === 'Neuer Markt 8a, 1010 Wien') {
+    return 'Kostenlose Verkostung täglich';
+  }
+  if (deal.url === sweetsUrl && deal.title === 'Kostenlose Verkostung täglich'
+    && sweetsDailyTasting(text) && deal.address === 'Neuer Markt 8a, 1010 Wien') {
+    return deal.title;
+  }
   if (deal.url === 'https://zushi-market.at/aktion-app/' && text === zushiHeading + ' ' + zushiTerms) {
     return '10 Zushi Coins beim App-Download für einen Gratis-Softdrink (0,3 l)';
   }
@@ -106,6 +128,12 @@ function merchantOfferTitle(deal) {
     && FOOD_PRODUCT.test(text) && !nonProductBenefit.test(text)
     && /\bnur\s+€\s*\d/i.test(text) && /Aktionen:/i.test(text)) return deal.title;
   return '';
+}
+
+// The daily samples must be advertised as an actual current food benefit,
+// not merely as a teaser for the separate 3+1 purchase offer.
+function sweetsDailyTasting(text) {
+  return /^Tägliche Gratisverkostung Erst probieren, dann Lieblingssüßwaren entdecken Welche Süßwaren und Schokoladen Sie heute kostenlos probieren können, erfahren Sie direkt bei uns am Neuen Markt 8a, 1010 Wien, gegenüber der Kaisergruft\. Wir haben täglich von 10:30 bis 21:00 Uhr geöffnet\.$/u.test(text);
 }
 
 const zushiHeading = 'Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!';
@@ -435,19 +463,55 @@ function perlePickup(html) {
   return $('<article>').append($('<p>').text(text)).prop('outerHTML');
 }
 
+// This single-location homepage has its complete offer in the opening-hours
+// block and its venue in a separate footer contact. Reconstruct only the
+// visible exact terms and leave the general homepage parser unchanged.
+function teaTasting(html, now) {
+  // The original explicitly closes for August. Do not invent a next date,
+  // nor offer a currently closed recurring venue as a redeemable deal.
+  if (new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Europe/Vienna' }).format(now) === '8') return null;
+  if (typeof html !== 'string' || Buffer.byteLength(html) > 2500000) return null;
+  const $ = load(html);
+  const hidden = 'template,noscript,[hidden],[inert],[aria-hidden=true i],.hidden,.d-none,.inactive,.expired,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i]';
+  const timing = $('main #zeiten > p');
+  const contact = $('footer #footerbox01 > p');
+  const involved = timing.add(timing.parents()).add(timing.find('*'))
+    .add(contact).add(contact.parents()).add(contact.find('*'));
+  if (timing.length !== 1 || contact.length !== 1 || involved.is(hidden)
+    || involved.filter('[style]').toArray().some(el => /(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\D|$))/i.test($(el).attr('style')))) return null;
+  const sourceText = spacedText(timing);
+  const exactTiming = 'Öffnungszeiten Sonntag: geschlossen Montag: geschlossen Dienstag - Freitag: 11 Uhr – 18 Uhr Samstag: 11 Uhr - 16 Uhr ' + teaTitle + ' ' + teaTerms;
+  if (sourceText !== exactTiming || timing.find('a[href="mailto:info@teapleaseshop.com"]').length !== 1) return null;
+  const addressText = spacedText(contact);
+  if (!/^Adresse & Telefon teapleaseshop Hernalser Hauptstraße 54 1170 Wien - Austria Tel\.: 0676 942 67 12 info@teapleaseshop\.com$/u.test(addressText)) return null;
+  const page = $('body').clone();
+  page.find('script,style,template,noscript,nav').remove();
+  const publicCopy = spacedText(page);
+  if (unavailableOffer.test(publicCopy) || /\b(?!1170)\d{4} (?:Wien|Vienna)\b/i.test(publicCopy)
+    || /\b(?:derzeit|vorübergehend|aktuell) geschlossen|\bkeine Teeverkostung|\bfindet nicht statt|\bausgebucht|\bkostenpflichtig|\bnur (?:bei|nach) (?:einem )?Kauf/i.test(publicCopy)) return null;
+  const footerTiming = $('footer #footerbox02 > p');
+  if (footerTiming.length !== 1 || spacedText(footerTiming) !== exactTiming) return null;
+  // No numerical start/end date is inferred from this recurring schedule.
+  return $('<article>').append($('<h2>').text(teaTitle), $('<p>').text(teaTerms)).prop('outerHTML');
+}
+
 export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   const reject = key => {
     if (diagnostics) diagnostics[key] = Math.min(999, (Number.isSafeInteger(diagnostics[key]) ? Math.max(0, diagnostics[key]) : 0) + 1);
     return [];
   };
   const pickup = task.curated === true && task.url === perleHome;
+  const tea = task.url === teaHome;
+  if (tea && (task.merchant?.name !== teaName || task.merchant.website !== teaHome
+    || task.linkPath || task.recoveredHomepage
+    || (task.curated && task.merchant.sourceUrl !== teaHome))) return reject('source');
   if (pickup && (task.merchant?.name !== perleName || task.merchant.website !== perleHome
     || task.merchant.sourceUrl !== perleHome || task.recoveredHomepage || task.linkPath)) return reject('source');
-  const homepage = task.pageKind === 'homepage' || pickup;
+  const homepage = task.pageKind === 'homepage' || pickup || tea;
   const recovered = task.recoveredHomepage === true;
   if (recovered && (!homepage || task.url !== task.merchant?.website || merchantCoverageWebsite(task.url) !== task.url)) return reject('source');
   if (homepage && !canonicalHomepageUrl(task.url, task.merchant?.website)) return reject('source');
-  if (homepage && !pickup && (!(Date.parse(task.merchant?.observedAt) >= +now - 45 * DAY)
+  if (homepage && !pickup && !(tea && task.curated) && (!(Date.parse(task.merchant?.observedAt) >= +now - 45 * DAY)
     || Date.parse(task.merchant.observedAt) > +now)) return reject('source');
   const linked = Boolean(task.linkPath);
   if (linked && (homepage || !validLinkPath(task.linkPath,task.url,task.merchant?.website))) return reject('source');
@@ -464,7 +528,7 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   if ((task.benefitKind && task.benefitKind !== benefitKind)
     || (task.chainPage && !directChainPages(task.merchant).includes(task.url))) return reject('source');
   // Source-specific parsers below require the exact verified original layout.
-  const bespoke = task.curated || ['https://akakiko.at/angebot', 'https://zushi-market.at/aktion-app/',
+  const bespoke = task.curated || tea || ['https://akakiko.at/angebot', 'https://zushi-market.at/aktion-app/',
     'https://viennasweets.com/de/offers'].includes(task.url) || /^(?:www\.)?schmankerlbraeu\.at$/.test(url.hostname);
   const cards = bespoke ? null : merchantCards(html, source, now, reject, tangibleBenefit, unavailableOffer);
   if (cards) html = cards.html;
@@ -515,7 +579,14 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
     source.address = perleAddress;
     source.locationEvidenceUrl = perleHome;
   }
-  if (task.url === 'https://viennasweets.com/de/offers') {
+  if (tea) {
+    html = teaTasting(html, now);
+    if (!html) return reject('context');
+    source.selector = 'article';
+    source.address = teaAddress;
+    source.locationEvidenceUrl = teaHome;
+  }
+  if (task.url === sweetsUrl) {
     const $ = load(html);
     $('template,noscript,[hidden],[inert],[aria-hidden="true"],.hidden,.d-none,.expired,.inactive,.sold-out,[data-status="expired"]').remove();
     $('[style]').filter((_, el) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(el).attr('style'))).remove();
@@ -591,11 +662,15 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
     const reason = discoveryRejection({ ...deal, title, originSource:'vienna-merchant-website' });
     if (reason) return reject(rejectionClass(reason));
     // Preserve prior IDs even when a vague heading gains a source-backed title.
-    const identity = task.url + '|' + deal.title + (genericTitle.test(deal.title) ? '|' + deal.evidence.contentHash : '');
+    const identityTitle = task.url === sweetsUrl && sweetsDailyTasting(deal.evidence.textSample)
+      ? 'Kostenlose Verkostung täglich' : deal.title;
+    const identity = task.url + '|' + identityTitle + (genericTitle.test(deal.title) ? '|' + deal.evidence.contentHash : '');
     if (seen.has(identity)) return reject('duplicate');
     seen.add(identity);
     return [{ ...deal, title,
-      id: 'merchant-web-' + createHash('sha256').update(identity).digest('hex').slice(0, 20),
+      // Same recurring benefit as the previously captured homepage row.
+      // Scope was verified above and the original terms stay unchanged.
+      id: tea ? 'merchant-web-52c969106a7bb100301a' : 'merchant-web-' + createHash('sha256').update(identity).digest('hex').slice(0, 20),
       source: 'Offizielle Lokal-Website', originSource: 'vienna-merchant-website',
       evidence: { ...deal.evidence, directoryLead: { name: task.merchant.name,
         website: task.merchant.website, address: task.merchant.address, sourceUrl: task.merchant.sourceUrl,
@@ -679,6 +754,11 @@ function currentCardEvidence(deal, now) {
 export function isMerchantWebsiteReview(deal, now = new Date()) {
   const evidence = deal?.evidence;
   const checked = Date.parse(evidence?.checkedAt);
+  if (deal?.url === teaHome && (deal.brand !== teaName || deal.address !== teaAddress
+    || deal.id !== 'merchant-web-52c969106a7bb100301a' || deal.title !== teaTitle
+    || deal.description !== teaTitle + ' ' + teaTerms || !currentCardEvidence(deal, now)
+    || evidence?.locationEvidenceUrl !== teaHome || evidence.discoveryPageKind !== 'homepage'
+    || new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Europe/Vienna' }).format(now) === '8')) return false;
   if (deal?.url === perleHome && (deal.brand !== perleName || deal.address !== perleAddress
     || evidence?.locationEvidenceUrl !== perleHome || evidence.discoveryPageKind !== 'homepage'
     || evidence.directoryLead?.name !== perleName || evidence.directoryLead.sourceUrl !== perleHome

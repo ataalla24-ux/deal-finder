@@ -38,6 +38,9 @@ import {readFileSync} from 'node:fs';
 import {workerSummary,mediaState,delegateMedia} from '../scraper/instagram-media-worker.js';
 import {due} from './instagram-media-admission.mjs';
 import {storedItem} from '../scraper/instagram-media-backlog.js';
+import {createGraphCheckpoint} from '../scraper/instagram-media-checkpoint.js';
+import {discoveryReceiptKey} from '../scraper/discovery-work-state.js';
+import {discoveryProcessingSummary} from './discovery-work.mjs';
 
 const pending={source:'meta-instagram',lastUpdated:at(-1).toISOString(),totalDeals:0,deals:[]};
 const evidence={source:'meta-instagram-graph-evidence',generatedAt:at(-1).toISOString(),totalPosts:0,blockedPosts:0,posts:[]};
@@ -204,5 +207,48 @@ test('a saved image without a verdict resumes but provider, item and pending rec
     const held=await check(blocked);
     assert.equal(held.report.totalModelCalls,0);
     assert.equal(held.backlog.length,1);
+  }
+});
+
+test('stored-text collector and media worker both restart an overlapping encrypted-work representation without resubmitting its interrupted model',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-eval-overlap-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const config={...cfg,statePath:join(root,'state.json'),outputPath:join(root,'pending.json'),
+    graphEvidencePath:join(root,'evidence.json'),outputAllVerified:true,instagramAccessToken:'',
+    instagramUserId:'',adLibraryToken:'',hashtags:[],dailyCoverage:false};
+  const entry=row(8101), other=row(8102);
+  const originalDeal={id:'meta-ig-8101',title:'Kaffee-Aktion',url:entry.item.permalink};
+  let staged;
+  const checkpoint=createGraphCheckpoint({owner:'first-run',now,save:p=>staged=structuredClone(p)});
+  checkpoint.intake([entry,other]);
+  checkpoint.resolve({report:{audit:{}},cache:{},backlog:[]},[{entry,outcome:{deal:originalDeal}}],
+    new Map([[originalDeal.id,originalDeal]]));
+  const {key,version,firstSeenAt}=staged.outbox[0];
+  const token=discoveryReceiptKey(key,version);
+  const broken={...staged,queue:[...staged.queue,{key,version,firstSeenAt,lastSeenAt:now.toISOString(),
+    status:'open',reason:'pending',item:entry.item,context:entry.context,evidence:{aiPending:true}}],
+    inFlight:{key,version,owner:'first-run',at:now.toISOString()}};
+  writeFileSync(config.statePath,JSON.stringify({version:4,mediaBacklog:[],updatedAt:now.toISOString()}));
+  writeFileSync(config.outputPath,JSON.stringify(pending));
+  writeFileSync(config.graphEvidencePath,JSON.stringify(evidence));
+  for (const worker of [false,true]) {
+    const store=memory(structuredClone(broken));
+    let calls=0;
+    const fetchImpl=assert.fail;
+    const result=await runMetaInstagramCollector({env:worker?{INSTAGRAM_MEDIA_WORKER:'1',META_INSTAGRAM_REPLAY_STORED:'1'}
+      :{META_INSTAGRAM_BACKLOG_ONLY:'1'},now:at(.5),write:false,config,discoveryStore:store,
+      mediaTools:{tesseract:true},analyzeMediaItem:worker?async()=>sample():assert.fail,
+      openAiFetchImpl:worker?async()=>{calls++;return reply();}:assert.fail,mediaFetchImpl:assert.fail,fetchImpl});
+    assert.equal(result.report.discoveryWork.reconciledOverlaps,1);
+    assert.deepEqual(store.load().receiptPending,[token]);
+    assert.deepEqual(store.load().outbox,[]);
+    const stillOpen=store.load().queue.find(r=>r.key===key && r.version===version);
+    assert.ok(stillOpen);
+    assert.equal(stillOpen.reason,'model-receipt-pending');
+    assert.deepEqual(stillOpen.retainedCandidate.deal,originalDeal);
+    const summary=discoveryProcessingSummary('meta-instagram',store.load(),at(.5));
+    assert.equal(summary.counts.duplicateOpen,0);
+    assert.equal(summary.counts.orphanModelReceipts,0);
+    assert.equal(calls,worker?1:0);
   }
 });

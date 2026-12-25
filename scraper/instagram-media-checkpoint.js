@@ -86,14 +86,51 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
   };
   const queue = index(previous?.queue), outbox = index(previous?.outbox), decisions = index(Object.values(previous?.decisions || {}));
   // Central can still acknowledge the original outbox while this collector
-  // works. Bind any different replacement to that exact earlier draft.
+  // works. Bind any different replacement to that exact earlier draft, even
+  // across a checkpoint taken halfway through re-evaluation.
   const offered = new Map([...outbox].filter(([,r])=>r.deal)
     .map(([token,r])=>[token,discoveryCandidateHash(r.deal)]));
+  for (const [token,row] of queue) {
+    const draft=row.retainedCandidate;
+    if (!draft) continue;
+    if (!draft.deal || keyOf(draft)!==token || draft.candidateHash!==discoveryCandidateHash(draft.deal))
+      throw new Error('Invalid Instagram retained candidate');
+    if (!offered.has(token)) offered.set(token,draft.candidateHash);
+  }
+  // An older packet could reopen an outbox item without retiring its draft.
+  // The newer raw work must be reviewed, not delivered as the older offer;
+  // keep that draft (including its original hash) private for a late exact
+  // receipt or replacement. Never fabricate a receipt or drop raw evidence.
+  const retainDraft = (token,row) => {
+    const draft=outbox.get(token);
+    if (!draft) return;
+    if (draft.status!=='candidate' || !draft.deal)
+      throw new Error('Inconsistent Instagram checkpoint');
+    const candidateHash=discoveryCandidateHash(draft.deal);
+    if (row.deal && discoveryCandidateHash(row.deal)!==candidateHash)
+      throw new Error('Inconsistent Instagram checkpoint');
+    row.retainedCandidate={...draft,candidateHash};
+    if (Date.parse(draft.firstSeenAt)<Date.parse(row.firstSeenAt)) row.firstSeenAt=draft.firstSeenAt;
+    // The existing version-changed representation is deliberately different:
+    // Central may acknowledge exactly its already parked candidate.
+    if (row.reason!=='version-changed') delete row.deal;
+    offered.set(token,candidateHash);
+    outbox.delete(token);
+  };
   const receipts = previous?.receipts || {};
   let mediaCache = previous?.mediaCache || {};
   const interrupted = previous?.inFlight;
-  if ((interrupted && !queue.has(keyOf(interrupted))) || [...outbox.keys()].some(token=>queue.has(token)))
-    throw new Error('Inconsistent Instagram checkpoint');
+  // A missing reservation is not safe to guess. In particular do not lose an
+  // unconfirmed paid request, clear its identity or resubmit it speculatively.
+  if (interrupted && !queue.has(keyOf(interrupted))) throw new Error('Inconsistent Instagram checkpoint');
+  let reconciledOverlaps=0;
+  for (const [token,row] of queue) {
+    if (!outbox.has(token)) continue;
+    const repaired={...row};
+    retainDraft(token,repaired);
+    queue.set(token,repaired);
+    reconciledOverlaps++;
+  }
   const historicalIds=new Set([...queue.values()].filter(r=>r.historicalMedia).map(id));
   const initial = new Set([...queue.keys(),...outbox.keys()]);
   const added = new Set();
@@ -134,7 +171,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     }
     priorVersions.set(row.key,token);
     if (!initial.has(token)) added.add(token);
-    outbox.delete(token);
+    retainDraft(token,row);
     decisions.delete(token);
     queue.set(token,row);
   };
@@ -150,6 +187,8 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
   let failed = false, publicationFailed = false;
   const commit = (phase='packet') => {
     if (failed) throw new Error('Instagram checkpoint unavailable');
+    if ((inFlight && !queue.has(keyOf(inFlight))) || [...outbox.keys()].some(token=>queue.has(token)))
+      throw new Error('Inconsistent Instagram checkpoint');
     const payload = { ...previous,version:1,source,owner,updatedAt:at,queue:[...queue.values()],
       outbox:[...outbox.values()],decisions:Object.fromEntries(decisions),receipts,hold,mediaHoldUntil,
       inFlight,receiptPending:[...receiptPending],mediaCache,
@@ -184,6 +223,11 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     if (evidence?.aiFailure?.haltBatch && (!hold || Date.parse(hold.retryAt)<Date.parse(evidence.aiFailure.retryAt)))
       hold = evidence.aiFailure;
     if (evidence?.aiFailure?.needsReceipt) receiptPending.add(token);
+    // packet(), beforeModel() and resolve() can see a retained draft without
+    // a matching fresh intake. Reopening must be the same transition as
+    // register(), including when a previously terminal decision is reviewed.
+    retainDraft(token,row);
+    decisions.delete(token);
     queue.set(token,row);
   }
   function finish(row, reason, status, deal) {
@@ -216,6 +260,10 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     }
   }
   for (const row of outbox.values()) if (delivered(row,receipts)) finish(row,'delivered','handed-off');
+  // Save the reconciled state before acquisition / replay begins even when
+  // there are no fresh posts. A failed durable checkpoint still blocks model
+  // admission via publicationFailed.
+  if (reconciledOverlaps) commit('reconcile');
   return {
     get publicationFailed() {return publicationFailed;},
     historical(entry) {return historicalIds.has(id(entry));},
@@ -303,30 +351,33 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       const pending = new Map(media.backlog.map(entry=>[id(entry),entry]));
       const local = new Set(media.report.audit.localReviewIds || []);
       const aged = new Set(media.report.audit.expiredIds || []);
-      const observed = new Set();
+      const observed = new Set(), selected = new Set();
       for (const {entry, outcome} of decisionsForGraph) {
         const row = stage(entry);
         const token = keyOf(row);
-        if (observed.has(token) && !outcome.deal) continue;
+        // A post can normalize through multiple accounts/hashtags. Once the
+        // exact selected draft is recorded, a later non-selected interpretation
+        // of the same version cannot reopen or replace it.
+        if (selected.has(token) || (observed.has(token) && !outcome.deal)) continue;
         observed.add(token);
         const evidence = entry.item._mediaEvidence;
         const next = pending.get(id(entry));
         const match = next && keyOf(identity(next)) === token;
         const reason = outcome.rejection;
-        if (inFlight && keyOf(inFlight)===token) {
+        if ((inFlight && keyOf(inFlight)===token) || receiptPending.has(token)) {
           capture(entry,evidence || media.cache[id(entry)],'model-receipt-pending');
           continue;
         }
         const target = outcome.deal && published.get(outcome.deal.id);
         if (target && discoveryCandidateHash(target) === discoveryCandidateHash(outcome.deal)) {
           finish(row,'verified-candidate','candidate',target);
+          selected.add(token);
           continue;
         }
         let open;
         if (!id(entry) || !(Date.parse(row.item.timestamp)<=+now)) open = 'metadata-missing';
         else if (reason==='post-too-old') open = 'age-window-unreviewed';
         else if (reason==='historical-current-proof-required') open = reason;
-        else if (receiptPending.has(token)) open = 'model-receipt-pending';
         else if (match || evidence?.reviewGap || evidence?.aiError || evidence?.retryableFailure) {
           open = evidence?.reviewGap || (next?.mediaRetry ? 'media-retry' : evidence?.aiError ? 'model-error' : 'pending');
         } else if (outcome.deal) open = 'candidate-handoff-pending';
@@ -356,6 +407,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       mediaCache=Object.fromEntries(Object.entries(media.cache || {}).filter(([key])=>!queued.has(key)));
       commit();
       return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
+        ...(reconciledOverlaps && {reconciledOverlaps}),
         revisedCandidates:[...queue.values()].filter(r=>r.reason==='candidate-handoff-pending' && r.revisedCandidate).length,
         ...(publicationFailed && {publicationFailed:true}),
         ...(previous?.dec17MediaRecovery && {legacyRecovery:{registered:previous.dec17MediaRecovery.added,
