@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-25T22:41:04.439Z",
+  "generatedAt": "2026-12-25T23:45:54.783Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 45,
-    "allowed": 0,
+    "total": 46,
+    "allowed": 1,
     "blocked": 45,
     "warnings": 0,
     "reasonCounts": {
@@ -17,8 +17,11 @@
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
+      "abgelaufen (2026-12-25T22:04:57.309Z)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-07)": 1,
+      "abgelaufen (2026-12-25T16:42:30.576Z)": 2,
+      "abgelaufen (2026-12-25T23:11:24.462Z)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
       "älter als 7 Tage (2026-12-16)": 1,
       "älter als 7 Tage (2026-12-17)": 1,
@@ -31,7 +34,7 @@
       "ungültige URL": 6,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 11,
-      "abgelaufen": 8,
+      "abgelaufen": 12,
       "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
@@ -93,7 +96,8 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1,
-          "älter als 7 Tage": 2
+          "älter als 7 Tage": 2,
+          "abgelaufen": 2
         }
       },
       "Meta Instagram Business Discovery": {
@@ -103,10 +107,10 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 4,
+          "abgelaufen": 3,
           "nicht Wien": 1,
           "kein konkreter Deal": 3,
-          "älter als 7 Tage": 3,
-          "abgelaufen": 1
+          "älter als 7 Tage": 3
         }
       },
       "Meta Instagram Hashtag API": {
@@ -129,10 +133,33 @@
         "reasonCategoryCounts": {
           "sonstiges": 2
         }
+      },
+      "vienna-merchant-website": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 0,
+        "reasonCategoryCounts": {}
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "merchant-web-52c969106a7bb100301a",
+      "title": "Jeden 1. Samstag im Monat gratis Teeverkostung",
+      "brand": "tea please",
+      "source": "vienna-merchant-website",
+      "url": "https://www.teapleaseshop.com/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-25T23:11:19.193Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-te97bx",
@@ -773,7 +800,8 @@
       "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/p/DhLXO-cHnAt/",
       "reasons": [
-        "Engagement-Aktion ohne garantierte Gegenleistung"
+        "Engagement-Aktion ohne garantierte Gegenleistung",
+        "abgelaufen (2026-12-25T22:04:57.309Z)"
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
@@ -812,7 +840,8 @@
       "url": "https://www.facebook.com/ads/library/?id=2139782443405556",
       "reasons": [
         "ausgeschlossene Quelle (TheFork)",
-        "älter als 7 Tage (2026-12-07)"
+        "älter als 7 Tage (2026-12-07)",
+        "abgelaufen (2026-12-25T16:42:30.576Z)"
       ],
       "warnings": [
         "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
@@ -832,7 +861,8 @@
       "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/reel/DhPsd4RoSAP/",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "abgelaufen (2026-12-25T23:11:24.462Z)"
       ],
       "warnings": [
         "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
@@ -872,7 +902,8 @@
       "source": "Meta Ad Library API",
       "url": "https://www.facebook.com/ads/library/?id=4611071592495947",
       "reasons": [
-        "älter als 7 Tage (2026-12-06)"
+        "älter als 7 Tage (2026-12-06)",
+        "abgelaufen (2026-12-25T16:42:30.576Z)"
       ],
       "warnings": [
         "URL nicht eindeutig prüfbar (HTTP 403)"
@@ -1000,18 +1031,15 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-25",
-    "input": 179,
-    "selected": 45,
+    "day": "2026-12-26",
+    "input": 180,
+    "selected": 46,
     "skipped": 134,
     "counts": {
       "directoryOnly": 132,
-      "unchangedHeld": 2
+      "rssOld": 2
     },
-    "retry": {
-      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1798244024164,
-      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1798244024164
-    }
+    "retry": {}
   },
   "campaigns": [],
   "consumerOfferScreen": {
@@ -1025,16 +1053,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51858716769",
-    "headSha": "9dd72ddc2ebeb221b8d4846c85ba48791a630ad2",
-    "checkoutSha": "9dd72ddc2ebeb221b8d4846c85ba48791a630ad2",
+    "runId": "51865468086",
+    "headSha": "c754aa846756c28701d9d2873afa8789422ef68a",
+    "checkoutSha": "c754aa846756c28701d9d2873afa8789422ef68a",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51858716769"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51865468086"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-25T22:41:04.462Z",
+    "checkedAt": "2026-12-25T23:45:55.186Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -1074,7 +1102,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-25T22:41:04.462Z",
+    "checkedAt": "2026-12-25T23:45:55.187Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
