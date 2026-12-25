@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:13:07.648Z",
+  "generatedAt": "2026-12-25T14:29:17.694Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -329,16 +329,16 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 69,
-          "fallbackIds": 55,
-          "observedIds": 71,
+          "publicCampaigns": 68,
+          "fallbackIds": 54,
+          "observedIds": 70,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
-              "publicCampaigns": 27,
-              "observedIds": 29,
-              "fallbackIds": 16,
+              "publicCampaigns": 26,
+              "observedIds": 28,
+              "fallbackIds": 15,
               "secondaryIds": 2
             },
             {
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-25T13:56:37.194Z",
+      "feedbackUpdatedAt": "2026-12-25T14:26:06.232Z",
       "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 397,
-    "uniqueCandidates": 385,
-    "distinctCandidates": 391,
+    "totalCandidates": 382,
+    "uniqueCandidates": 370,
+    "distinctCandidates": 376,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -676,13 +676,6 @@
         "fresh1dCount": 37
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 36,
-        "totalDeals": 40,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
         "coverageScore": 30,
@@ -694,6 +687,13 @@
         "sourceLabel": "Kirchen Verzeichnis",
         "coverageScore": 29,
         "totalDeals": 33,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 28,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -1414,7 +1414,7 @@
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
-      "fresh7dCount": 68,
+      "fresh7dCount": 67,
       "viennaCount": 69,
       "foodDrinkCount": 43,
       "promoCount": 48,
@@ -1522,121 +1522,6 @@
       "sourceWeightScore": 47
     },
     {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 40,
-      "uniqueDeals": 40,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 12,
-      "foodDrinkCount": 29,
-      "promoCount": 18,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
-        "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-25T05:55:18.403Z",
-        "finishedAt": "2026-12-25T05:56:44.621Z",
-        "observedAt": "2026-12-25T05:56:44.621Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 40,
-          "normalizedCandidates": 40,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 40,
-          "rejectedDeals": 0
-        },
-        "durationMs": 86218,
-        "rejectedByReason": {},
-        "errorCount": 14,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 63.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 23
-        },
-        {
-          "value": "technik",
-          "count": 6
-        },
-        {
-          "value": "trinken",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 29
-        },
-        {
-          "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 43,
-      "coverageScore": 36,
-      "precisionScore": 50,
-      "sourceWeightScore": 38
-    },
-    {
       "sourceKey": "gutscheine",
       "file": "deals-pending-gutscheine.json",
       "inventoryAvailable": true,
@@ -1666,7 +1551,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 14,
+        "confirmedSlack": 17,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -1990,6 +1875,121 @@
       "coverageScore": 26,
       "precisionScore": 36,
       "sourceWeightScore": 28
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 25,
+      "uniqueDeals": 25,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 7,
+      "foodDrinkCount": 16,
+      "promoCount": 15,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
+        "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-25T14:25:53.819Z",
+        "finishedAt": "2026-12-25T14:27:33.837Z",
+        "observedAt": "2026-12-25T14:27:33.837Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 25,
+          "normalizedCandidates": 25,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 25,
+          "rejectedDeals": 0
+        },
+        "durationMs": 100018,
+        "rejectedByReason": {},
+        "errorCount": 16,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 59.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 14
+        },
+        {
+          "value": "technik",
+          "count": 6
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 16
+        },
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 42,
+      "coverageScore": 25,
+      "precisionScore": 50,
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "member-benefits",
