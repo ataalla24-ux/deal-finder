@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-25T20:55:03.760Z",
+  "generatedAt": "2026-12-25T21:00:01.196Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-25T14:28:52.361Z",
+        "observedAt": "2026-12-25T20:56:44.922Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-26T08:02:28.284Z",
@@ -15,16 +15,16 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-25T14:28:52.361Z",
+        "observedAt": "2026-12-25T20:56:44.922Z",
         "status": "paused",
-        "reason": "login-wall",
+        "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
-        "attempted": 2,
+        "attempted": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-25T14:28:52.361Z",
+        "observedAt": "2026-12-25T20:56:44.922Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-25T20:32:26.345Z",
+      "feedbackUpdatedAt": "2026-12-25T20:58:49.894Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -1350,18 +1350,18 @@
       "missingUrlCount": 0,
       "sampleTitles": [
         "Viertel Gansl ab 33,90 € im Schönbrunner Stöckl",
-        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs"
+        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-25T14:28:52.361Z",
-        "observedAt": "2026-12-25T14:28:52.361Z",
+        "finishedAt": "2026-12-25T20:56:44.922Z",
+        "observedAt": "2026-12-25T20:56:44.922Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 25,
+          "discoveredCandidates": 26,
           "acceptedDeals": 2
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
