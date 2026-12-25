@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-25T05:45:41.344Z",
+  "checkedAt": "2026-12-25T05:59:47.865Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-24T05:45:41.344Z",
-      "untilExclusive": "2026-12-25T05:45:41.344Z",
+      "from": "2026-12-24T05:59:47.865Z",
+      "untilExclusive": "2026-12-25T05:59:47.865Z",
       "total": {
         "slack": 3,
         "approved": 1,
@@ -83,8 +83,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-11T05:45:41.344Z",
-      "untilExclusive": "2026-12-25T05:45:41.344Z",
+      "from": "2026-12-11T05:59:47.865Z",
+      "untilExclusive": "2026-12-25T05:59:47.865Z",
       "total": {
         "slack": 207,
         "approved": 28,
@@ -283,9 +283,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-25T05:44:04.360Z",
-    "inventoryCandidates": 380,
-    "inventoryDistinct": 374,
+    "observedAt": "2026-12-25T05:58:01.450Z",
+    "inventoryCandidates": 389,
+    "inventoryDistinct": 383,
     "sources": [
       {
         "source": "firecrawl5",
@@ -461,6 +461,31 @@
         }
       },
       {
+        "source": "power",
+        "label": "Power Scraper",
+        "observedAt": "2026-12-25T05:56:44.621Z",
+        "startedAt": "2026-12-25T05:55:18.403Z",
+        "finishedAt": "2026-12-25T05:56:44.621Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 40,
+          "normalizedCandidates": 40,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 40,
+          "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
         "source": "events",
         "label": "Kirchen Events",
         "observedAt": null,
@@ -523,31 +548,6 @@
         "outcome": "unknown",
         "freshness": "unknown",
         "collectorCounts": {},
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "power",
-        "label": "Power Scraper",
-        "observedAt": "2026-12-24T14:28:14.980Z",
-        "startedAt": "2026-12-24T14:26:05.887Z",
-        "finishedAt": "2026-12-24T14:28:14.980Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 31,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 31,
-          "rejectedDeals": 0
-        },
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -977,11 +977,11 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-25T05:45:11.620Z",
-    "runId": "51733604492",
-    "checked": 48,
+    "observedAt": "2026-12-25T05:59:05.018Z",
+    "runId": "51735603260",
+    "checked": 46,
     "sourceValid": 0,
-    "blocked": 48,
+    "blocked": 46,
     "reasonOccurrences": {
       "vienna-unproven": 20,
       "offer-not-proven": 6,
@@ -990,8 +990,7 @@
       "expired": 9,
       "contest": 6,
       "outside-source-age": 11,
-      "excluded-source": 1,
-      "original-date-unproven": 2
+      "excluded-source": 1
     },
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
@@ -1305,7 +1304,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-25T05:45:07.336Z",
+      "observedAt": "2026-12-25T05:59:00.393Z",
       "knownKeys": 985
     },
     "repositoryFeed": {
