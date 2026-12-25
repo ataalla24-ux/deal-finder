@@ -2,49 +2,79 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51626629358",
-    "headSha": "d73a6ede980966b2e8bacd7032caf37514841b05",
-    "checkoutSha": "d73a6ede980966b2e8bacd7032caf37514841b05",
+    "runId": "51821432763",
+    "headSha": "4d138b4796f27690226c2914c8fca07471d33a9d",
+    "checkoutSha": "4d138b4796f27690226c2914c8fca07471d33a9d",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51626629358"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51821432763"
   },
-  "runId": "firecrawl5-2026-12-24T16:41:48.075Z",
+  "runId": "firecrawl5-2026-12-25T17:26:46.460Z",
   "sourceKey": "firecrawl5",
   "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
   "status": "completed",
-  "startedAt": "2026-12-24T16:39:59.574Z",
-  "finishedAt": "2026-12-24T16:41:48.075Z",
-  "durationMs": 108501,
+  "startedAt": "2026-12-25T17:25:00.711Z",
+  "finishedAt": "2026-12-25T17:26:46.460Z",
+  "durationMs": 105749,
   "outputFile": "docs/deals-pending-firecrawl5.json",
   "counts": {
-    "rawCandidates": 12,
-    "normalizedCandidates": 25,
+    "rawCandidates": 4,
+    "normalizedCandidates": 27,
     "verifiedCandidates": 2,
-    "previousDeals": 0,
+    "previousDeals": 2,
     "acceptedDeals": 2,
-    "rejectedDeals": 0
+    "rejectedDeals": 2
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "wrong-owner": 1,
+    "non-guaranteed-prize": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "wrong-owner",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "work": {
-      "opening": 55,
-      "received": 16,
-      "added": 10,
-      "repeated": 6,
-      "closed": 0,
+      "opening": 64,
+      "received": 9,
+      "added": 7,
+      "repeated": 2,
+      "closed": 2,
       "merged": 0,
-      "pending": 63,
-      "awaitingDelivery": 2,
-      "observed": 16,
+      "pending": 68,
+      "awaitingDelivery": 1,
+      "observed": 9,
       "pendingByReason": {
-        "original-evidence-required": 11,
-        "outside-post-verification-window": 8,
+        "original-evidence-required": 13,
+        "outside-post-verification-window": 10,
         "missing-original-url": 29,
-        "missing-original-offer": 13,
         "graph-blocked": 1,
+        "missing-original-offer": 14,
         "missing-original-vienna": 1
       }
     },
@@ -58,36 +88,26 @@
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/ciosgrill/",
-        "status": "completed-search",
-        "searchOnly": false,
-        "rawCandidates": 8,
-        "searchCandidates": 8,
-        "creditsUsed": 0,
-        "searchPosts": 9,
-        "normalizedCandidates": 8
-      },
-      {
-        "url": "https://www.instagram.com/corner_xvi/",
-        "status": "completed",
-        "searchOnly": false,
+        "url": "https://www.instagram.com/mosquito_mexican/",
+        "status": "completed-search-empty",
+        "searchOnly": true,
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0,
-        "searchPosts": 0
+        "searchPosts": 1
       },
       {
-        "url": "https://www.instagram.com/tokki_korean_bbq/",
+        "url": "https://www.instagram.com/zushimarket/",
         "status": "completed-search",
         "searchOnly": false,
-        "rawCandidates": 2,
-        "searchCandidates": 2,
+        "rawCandidates": 1,
+        "searchCandidates": 1,
         "creditsUsed": 0,
-        "searchPosts": 4,
-        "normalizedCandidates": 2
+        "searchPosts": 2,
+        "normalizedCandidates": 1
       },
       {
-        "url": "https://www.instagram.com/sajado.bbq/",
+        "url": "https://www.instagram.com/tastyfood.vienna/",
         "status": "completed-search",
         "searchOnly": false,
         "rawCandidates": 2,
@@ -95,16 +115,27 @@
         "creditsUsed": 0,
         "searchPosts": 3,
         "normalizedCandidates": 2
+      },
+      {
+        "url": "https://www.instagram.com/ciosgrill/",
+        "status": "completed",
+        "searchOnly": false,
+        "rawCandidates": 1,
+        "searchCandidates": 0,
+        "creditsUsed": 0,
+        "searchPosts": 1,
+        "normalizedCandidates": 1
       }
     ],
-    "retainedPreviousDeals": 0,
+    "retainedPreviousDeals": 1,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 0,
+    "duplicateCandidatesMerged": 1,
     "verifier": {
       "statusCounts": {
-        "verified-original-post": 2
+        "verified-meta-graph": 1,
+        "verified-original-post": 1
       },
-      "verifiedOriginalPosts": 2,
+      "verifiedOriginalPosts": 1,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 1
