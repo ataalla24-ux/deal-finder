@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T18:55:01.154Z",
+  "generatedAt": "2026-12-25T18:59:31.931Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-25T18:26:38.632Z",
+      "feedbackUpdatedAt": "2026-12-25T18:58:08.746Z",
       "lastPublicCheck": "2026-12-25T17:46:39.018Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 384,
-    "uniqueCandidates": 370,
-    "distinctCandidates": 377,
+    "totalCandidates": 382,
+    "uniqueCandidates": 368,
+    "distinctCandidates": 375,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -616,16 +616,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 65,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 63,
+        "totalDeals": 5
       }
     ],
     "topMissionSources": [
@@ -654,10 +654,10 @@
         "totalDeals": 10
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "missionFitScore": 55,
-        "totalDeals": 9
+        "totalDeals": 3
       }
     ],
     "topCoverageSources": [
@@ -714,7 +714,7 @@
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "precisionScore": 65,
-        "totalDeals": 6
+        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok-browser",
@@ -751,8 +751,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 51,
-        "totalDeals": 6
+        "sourceWeightScore": 50,
+        "totalDeals": 5
       },
       {
         "sourceKey": "meta-instagram",
@@ -934,110 +934,6 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 6,
-      "uniqueDeals": 4,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 4,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
-        "Getränk +2,00 €",
-        "All you can eat HotPot in Wien 🔥🤩 heyhotpot NeoTaste Deals: 💚20 € Rabatt (Mindestbestellwert 50 €) 💚10 € Rabatt (Mindestbestellwert 25 €"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-25T06:51:48.586Z",
-        "finishedAt": "2026-12-25T06:53:06.095Z",
-        "observedAt": "2026-12-25T06:53:06.095Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 56,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 317,
-          "retained": 5
-        },
-        "durationMs": 77509,
-        "rejectedByReason": {
-          "general-recommendation": 34,
-          "missing-text": 5,
-          "no-concrete-offer": 243,
-          "excluded-promotion-type": 6,
-          "alcohol-offer": 17,
-          "weak-food-offer": 6,
-          "non-offer-content": 3,
-          "post-too-old": 1,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-25T06:53:06.095Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 65,
-      "missionFitScore": 52,
-      "coverageScore": 14,
-      "precisionScore": 65,
-      "sourceWeightScore": 51
-    },
-    {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
@@ -1122,6 +1018,111 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 5,
+      "uniqueDeals": 3,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 1,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
+      "foodDrinkCount": 4,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
+        "Getränk +2,00 €",
+        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-25T18:56:53.409Z",
+        "finishedAt": "2026-12-25T18:58:07.221Z",
+        "observedAt": "2026-12-25T18:58:07.221Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 46,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 351,
+          "retained": 4
+        },
+        "durationMs": 73812,
+        "rejectedByReason": {
+          "general-recommendation": 38,
+          "missing-text": 7,
+          "no-concrete-offer": 270,
+          "alcohol-offer": 19,
+          "excluded-promotion-type": 4,
+          "weak-food-offer": 6,
+          "non-offer-content": 3,
+          "post-too-old": 2,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-25T18:58:07.221Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 4,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.2,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 63,
+      "missionFitScore": 53,
+      "coverageScore": 14,
+      "precisionScore": 65,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "gastro2",
@@ -1235,15 +1236,15 @@
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
       "sourceLabel": "jö Bonus Club",
-      "totalDeals": 9,
-      "uniqueDeals": 9,
+      "totalDeals": 8,
+      "uniqueDeals": 8,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 1,
       "viennaCount": 0,
-      "foodDrinkCount": 9,
-      "promoCount": 6,
+      "foodDrinkCount": 8,
+      "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Gratis Cherry Cream Latte mit jö",
@@ -1253,21 +1254,23 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-24T18:25:16.182Z",
-        "finishedAt": "2026-12-24T18:25:35.069Z",
-        "observedAt": "2026-12-24T18:25:35.069Z",
+        "startedAt": "2026-12-25T18:56:11.717Z",
+        "finishedAt": "2026-12-25T18:56:30.084Z",
+        "observedAt": "2026-12-25T18:56:30.084Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
           "rawCandidates": 9,
-          "normalizedCandidates": 9,
+          "normalizedCandidates": 8,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 9,
-          "rejectedDeals": 0
+          "acceptedDeals": 8,
+          "rejectedDeals": 1
         },
-        "durationMs": 18887,
-        "rejectedByReason": {},
+        "durationMs": 18367,
+        "rejectedByReason": {
+          "offer-expired": 1
+        },
         "errorCount": 3,
         "lastSuccessfulAt": null
       },
@@ -1290,13 +1293,13 @@
       "fresh7dRate": 0.1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
-      "promoRate": 0.7,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 80.3,
+      "averageQualityScore": 81.9,
       "topCategories": [
         {
           "value": "supermarkt",
-          "count": 5
+          "count": 4
         },
         {
           "value": "kaffee",
@@ -1309,11 +1312,11 @@
       ],
       "topTypes": [
         {
-          "value": "rabatt",
-          "count": 5
+          "value": "gratis",
+          "count": 4
         },
         {
-          "value": "gratis",
+          "value": "rabatt",
           "count": 4
         }
       ],
@@ -1324,10 +1327,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 15,
-      "precisionScore": 53,
-      "sourceWeightScore": 45
+      "missionFitScore": 52,
+      "coverageScore": 14,
+      "precisionScore": 51,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "instagram-ai",
