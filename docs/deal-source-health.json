@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-25T07:40:40.368Z",
+  "generatedAt": "2026-12-25T08:04:51.384Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-25T01:56:41.771Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-25T05:25:22.219Z",
-        "attempted": 0,
+        "observedAt": "2026-12-25T08:03:37.148Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-26T08:02:28.284Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-25T01:56:41.771Z",
+        "observedAt": "2026-12-25T08:03:37.148Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-25T12:55:27.856Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-25T01:56:41.771Z",
+        "observedAt": "2026-12-25T08:03:37.148Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-25T12:55:27.856Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-25T07:24:47.978Z",
+      "feedbackUpdatedAt": "2026-12-25T08:03:15.428Z",
       "lastPublicCheck": "2026-12-24T23:04:26.465Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -1081,7 +1081,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 21,
+        "confirmedSlack": 16,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -1345,12 +1345,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-25T01:56:41.771Z",
-        "observedAt": "2026-12-25T01:56:41.771Z",
+        "finishedAt": "2026-12-25T08:03:37.148Z",
+        "observedAt": "2026-12-25T08:03:37.148Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 24,
+          "discoveredCandidates": 23,
           "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1376,7 +1376,7 @@
       "foodDrinkRate": 1,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 93,
+      "averageQualityScore": 96,
       "topCategories": [
         {
           "value": "essen",
@@ -1446,7 +1446,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 69,
+        "confirmedSlack": 67,
         "confirmedApproved": 5,
         "observedPublic": 1
       },
@@ -3042,9 +3042,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-24T21:54:59.214Z",
+        "startedAt": "2026-12-25T08:02:16.391Z",
         "finishedAt": null,
-        "observedAt": "2026-12-24T21:54:59.214Z",
+        "observedAt": "2026-12-25T08:02:16.391Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
