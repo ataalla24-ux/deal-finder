@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T13:40:35.789Z",
+  "generatedAt": "2026-12-25T13:52:10.810Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "degraded",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -84,8 +84,8 @@
       "candidates": 0
     },
     "deals-pending-gastro2.json": {
-      "deals": 14,
-      "candidates": 0
+      "deals": 17,
+      "candidates": 2
     },
     "deals-pending-gemeinde.json": {
       "deals": 33,
@@ -172,34 +172,52 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 1,
-  "candidateAccounts": 1,
+  "candidatePosts": 3,
+  "candidateAccounts": 3,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
     {
+      "username": "unter_den_linden",
+      "candidates": 1
+    },
+    {
       "username": "ciosgrill",
+      "candidates": 1
+    },
+    {
+      "username": "durak10.restaurant",
       "candidates": 1
     }
   ],
-  "fetchedPosts": 25,
-  "exactMatches": 0,
+  "fetchedPosts": 50,
+  "exactMatches": 1,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "unter_den_linden",
+      "message": "Meta API 400: Invalid user id for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28unter_den_linden%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
       "lastAt": "2026-12-11T23:51:12.962Z",
       "cooldownUntil": "2026-12-12T23:51:12.962Z"
+    },
+    "unter_den_linden": {
+      "count": 1,
+      "lastAt": "2026-12-25T13:52:10.810Z",
+      "cooldownUntil": "2026-12-26T13:52:10.810Z"
     }
   },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
+    "requests": 3,
     "reserved": 5,
     "stopped": false,
     "reason": "",
-    "highestUsagePercent": 6,
+    "highestUsagePercent": 7,
     "waitedMs": 0,
     "pacingMs": 0,
     "retryAt": "",
@@ -209,6 +227,6 @@
     "stopKind": ""
   },
   "blockedEvidencePosts": 224,
-  "unmatchedCandidatePosts": 1,
-  "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 2,
+  "message": "1/3 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
