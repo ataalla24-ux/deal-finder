@@ -70,7 +70,8 @@ test('Python and dependency-free Node bridge keep the normal three church files,
   for(const name of [
     'wien_deals/discovery_checkpoint.py','wien_deals/church_scraper.py','wien_deals/freikirchen_scraper.py',
     'scraper/weekly-discovery-work.js','scraper/discovery-collector-state.js','scraper/discovery-work-state.js',
-    'scraper/discovery-work-handoff.js','scripts/discovery-work-publish.mjs','scripts/workflow-preflight-source.mjs']) {
+    'scraper/discovery-work-handoff.js','scripts/discovery-work-publish.mjs','scripts/workflow-preflight-source.mjs',
+    'scripts/instagram-rotation-snapshot.mjs']) {
     fs.mkdirSync(join(root,name.split('/')[0]),{recursive:true});
     fs.copyFileSync(new URL('../'+name,import.meta.url),join(root,name));
   }

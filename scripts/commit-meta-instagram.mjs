@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
-import {rejectedInstagramMainUpdate} from './discovery-work-publish.mjs';
+import {rejectedInstagramMainUpdate,instagramRemoteSourceChanged} from './discovery-work-publish.mjs';
 import {mediaState,workerSummary} from '../scraper/instagram-media-worker.js';
 import {buildInstagramGraphEvidencePayload, loadInstagramGraphEvidenceReferences} from '../scraper/instagram-graph-evidence.js';
 
@@ -96,7 +96,7 @@ function freshParent({base,receipt}, previous) {
   if (head === previous) throw Error('Instagram main did not advance');
   git(root,'merge-base','--is-ancestor',previous || base,head);
   const changes = new Set(git(root,'diff','--no-renames','--name-only','-z',base,head,'--').split('\0').filter(Boolean));
-  if ([...changes].some(file => isWorkflowPreflightSource(file) || exclusive.has(file)))
+  if ([...changes].some(file => exclusive.has(file)) || instagramRemoteSourceChanged(changes,root,base,head))
     throw Error('Instagram publication inputs changed on main');
   if (receipt) {
     git(root,'merge-base','--is-ancestor',base,receipt.head);

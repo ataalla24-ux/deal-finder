@@ -4,6 +4,7 @@ import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
+import {isGeneratedInstagramRotation} from './instagram-rotation-snapshot.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
 import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,discoveryStateFiles,canonicalDiscoveryJSON,discoveryReceiptKey,listDiscoverySources} from '../scraper/discovery-work-state.js';
 
@@ -17,6 +18,15 @@ export function discoverySourceChanged(names,root) {
     if(root&&file==='node_modules'&&fs.lstatSync(path.join(root,file)).isSymbolicLink())return false;
     return true;
   });
+}
+// Only the remote side of an Instagram transaction can carry a newer
+// generated feed rotation. Local edits, policy files and other collectors
+// always use the full, unchanged preflight source check.
+export function instagramRemoteSourceChanged(files,root,base,head) {
+  const inputs=[...files].filter(file=>file && isWorkflowPreflightSource(file));
+  if(!inputs.length) return false;
+  return inputs.length!==1 || inputs[0]!=='reviews/feed-rotation.json'
+    || !isGeneratedInstagramRotation({root,base,head});
 }
 function withoutAcks(p) {
   if(!p) return null;
@@ -220,7 +230,9 @@ function publishOnce(source,options,rejected,firstAttempt) {
       if(remote===rejected) throw Error('discovery-main-race');
       git(['merge-base','--is-ancestor',rejected,remote]);
     }
-    if(discoverySourceChanged(git([...changedFiles,remote,'--']))) throw Error('changed-discovery-source');
+    const changes=git([...changedFiles,remote,'--']);
+    if(discoverySourceChanged(changes) && (!instagram || instagramRemoteSourceChanged(changes.split('\0'),
+        root,git(['rev-parse','HEAD']).trim(),remote))) throw Error('changed-discovery-source');
     // Reuse a fully authenticated read only for an identical Git subtree.
     // A changed receipt or any other file requires the complete merge below.
     const sameTree=base===remote || (source==='meta-instagram'

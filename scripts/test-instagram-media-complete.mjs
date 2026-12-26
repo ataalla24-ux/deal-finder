@@ -7,7 +7,7 @@ import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
 import {buildConfig, runMetaInstagramCollector} from '../scraper/meta-instagram-deals.js';
 import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
 import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
-import {createGraphCheckpoint, graphDiscoveryRecords} from '../scraper/instagram-media-checkpoint.js';
+import {createGraphCheckpoint, graphDiscoveryRecords, originalAdItem} from '../scraper/instagram-media-checkpoint.js';
 import {saveDiscoveryState,loadDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
 
 const now = new Date('2026-12-17T22:00:00Z');
@@ -261,6 +261,57 @@ test('Ad Library checkpoint never retains snapshot credentials and binds decisio
   assert.equal(store.load().queue[1].reason,'ad-received');
   assert.equal(store.start().resume().backlog.length,0);
   assert.doesNotMatch(JSON.stringify(store.load()),/secret-key|access_token|ad_snapshot_url/);
+});
+test('large creatives keep full ad identities and free space for ordinary media after an encrypted restart',()=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-creative-'));
+  const opts={root,key:'03'.repeat(32)},source='meta-instagram';
+  const raw={id:'789',page_name:'Bäckerei',ad_snapshot_url:'https://example.net/?access_token=must-not-store',
+    ad_creative_bodies:Array.from({length:15},(_,i)=>'Gratis ☕ Wien '.repeat(4000)+i)};
+  const store=memory(),cp=store.start();
+  cp.ads([raw]);
+  const original=originalAdItem(store.load().queue[0]);
+  assert.deepEqual(original.ad_creative_bodies,raw.ad_creative_bodies);
+  assert.equal(original.hadSnapshot,true);
+  assert.doesNotMatch(JSON.stringify(original),/must-not-store|access_token|ad_snapshot_url/);
+  const legacy=structuredClone(store.load());
+  legacy.queue[0].item=original;
+  const narrow={...opts,maxStateBytes:32768};
+  const save=p=>saveDiscoveryState(source,p,opts);
+  try {
+    assert.throws(()=>saveDiscoveryState(source,legacy,narrow),{code:'DISCOVERY_STATE_CAPACITY'});
+    save(legacy);
+    const start=()=>createGraphCheckpoint({previous:loadDiscoveryState(source,opts),now,owner:'offline',save});
+    start().intake([row(733)]);
+    const saved=loadDiscoveryState(source,narrow);
+    assert.ok(saved.queue[0].item.creativeArchive);
+    assert.deepEqual(originalAdItem(saved.queue[0]),original);
+    assert.equal(saved.queue[0].version,cp.adVersion(raw));
+    assert.equal(saved.queue[0].firstSeenAt,legacy.queue[0].firstSeenAt);
+    assert.equal(start().resume().backlog.length,1);
+    const newAd={...raw,ad_creative_bodies:[...raw.ad_creative_bodies,'neue Aktion']};
+    start().ads([newAd]);
+    assert.notEqual(cp.adVersion(newAd),cp.adVersion(raw));
+    start().resolve({report:{audit:{}},cache:{},backlog:[]},[],new Map(),new Map([[cp.adVersion(newAd),{rejection:'non-food-ad'}]]));
+    const end=loadDiscoveryState(source,narrow);
+    assert.equal(end.queue.length,2);
+    assert.equal(end.queue[0].reason,'version-changed');
+    assert.deepEqual(originalAdItem(end.queue[0]),original);
+    assert.equal(Object.values(end.decisions)[0].version,cp.adVersion(newAd));
+    assert.equal(end.outbox.length,0);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});
+test('ad archives fail closed on changed evidence, lengths, malformed encoding or wrong revision',()=>{
+  const store=memory();
+  store.start().ads([{id:'9',ad_creative_bodies:['Essen'.repeat(2000)]}]);
+  for(const mutate of [
+    r=>{r.version='0'.repeat(64);},r=>{r.item.id='10';},r=>{r.item.creativeArchive.bytes--;},
+    r=>{r.item.creativeArchive.bytes=9*1024*1024;},r=>{r.item.creativeArchive.data+='!';},
+    r=>{r.item.ad_creative_bodies=[];},r=>{r.item.creativeArchive.codec='unknown';},
+  ]){
+    const ad=structuredClone(store.load().queue[0]);
+    mutate(ad);
+    assert.throws(()=>originalAdItem(ad));
+  }
 });
 test('the public cache size cannot hide an active encrypted task at intake',async()=>{
   const {pruneMediaCache}=await import('../scraper/instagram-media-cache.js');

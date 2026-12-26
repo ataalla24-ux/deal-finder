@@ -228,6 +228,16 @@ test('rejects concurrent code, moderation or exclusive state changes before publ
   }
 });
 
+test('an unproven feed rotation never authorizes a publication',t=>{
+  const f=fixture(t);
+  const parent=f.advance({'reviews/feed-rotation.json':{version:1,day:'2026-12-22',picks:[],recent:[]}});
+  const result=f.run();
+  assert.equal(result.status,1,result.log);
+  assert.match(result.log,/publication inputs changed on main/);
+  assert.equal(result.receipt,'');
+  assert.equal(f.main(),parent);
+});
+
 test('invalid live feed and private session data never reach main or GitHub output',t=>{
   const f=fixture(t);
   const before=JSON.parse(fs.readFileSync(path.join(f.local,feed)));

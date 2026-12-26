@@ -66,6 +66,10 @@ function setup(t,advance) {
         if(advance==='ack')saveDiscoveryState(source,acked,{root:rival,key});
         if(advance==='producer')saveDiscoveryState(source,{...initial,queue:[{key:'other'}]},{root:rival,key});
         if(advance==='policy')fs.writeFileSync(path.join(rival,'policy.js'),'export const revision=2;');
+        if(advance==='unknown-rotation') {
+          fs.mkdirSync(path.join(rival,'reviews'));
+          fs.writeFileSync(path.join(rival,'reviews/feed-rotation.json'),'{"version":1,"picks":[],"recent":[]}');
+        }
         git(rival,'add','.');git(rival,'commit','-m','Central change');
         if(advance==='locked') {
           // Move main inside the remote's update phase, after the push
@@ -103,6 +107,7 @@ for(const [mode,count] of [['lost-ack',1],['reset',2]])test('verified transport 
   assert.deepEqual(f.read(),{data:stored,feed:null});
 });
 for(const [mode,code,attempts] of [['busy','discovery-main-race',3],['policy','changed-discovery-source',1],
+  ['unknown-rotation','changed-discovery-source',1],
   ['rate','discovery-git-push-rate-limit',1],['denied','discovery-git-push-access',1],
   ['wait','discovery-git-push-rate-limit',1],['other-parent','discovery-git-push-transport',1],
   ['repeated-reset','discovery-git-push-transport',2],

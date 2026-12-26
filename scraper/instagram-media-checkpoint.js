@@ -2,6 +2,7 @@
 // A durable observation, an interpretation, and a delivery receipt are three
 // different things. No queue entry is a publication decision.
 import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { discoveryCandidateHash, discoveryDeliveryReceipt } from './discovery-work-handoff.js';
 import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-state.js';
 import {mediaReviewGap} from './instagram-media-evidence.js';
@@ -40,6 +41,40 @@ function adIdentity(raw) {
   item.hadSnapshot = /^https?:\/\//i.test(String(raw?.ad_snapshot_url || ''));
   const version = discoveryContentHash(item);
   return {item,version};
+}
+
+// Meta sometimes sends many near-identical, very large creative variants.
+// Keep the full revision and its existing identity. Never persist raw Graph
+// responses (the snapshot URL can include a credential). Compress only the
+// already allowlisted bodies, inside the ordinary authenticated record.
+const maxAdBodyBytes = 8 * 1024 * 1024;
+function compactAd(row) {
+  if (row.kind !== 'ad' || !Array.isArray(row.item?.ad_creative_bodies)) return row;
+  const {ad_creative_bodies:bodies,...item} = row.item;
+  const json = JSON.stringify(bodies), bytes = Buffer.byteLength(json);
+  if (bytes < 4096 || bytes > maxAdBodyBytes) return row;
+  const data = gzipSync(json,{level:1}).toString('base64');
+  if (data.length + 128 >= bytes) return row;
+  if (item.creativeArchive || discoveryContentHash(row.item) !== row.version)
+    throw new Error('Invalid Instagram ad revision');
+  return {...row,item:{...item,creativeArchive:{codec:'gzip-json-v1',bytes,data}}};
+}
+
+export function originalAdItem(row) {
+  if (!row.item?.creativeArchive) return row.item;
+  const {creativeArchive:{codec,bytes,data},...item} = row.item;
+  if (row.kind !== 'ad' || codec !== 'gzip-json-v1' || !Number.isSafeInteger(bytes)
+      || bytes < 4096 || bytes > maxAdBodyBytes || typeof data !== 'string'
+      || data.length >= bytes || Object.hasOwn(item,'ad_creative_bodies'))
+    throw new Error('Invalid Instagram creative archive');
+  const packed = Buffer.from(data,'base64');
+  if (packed.toString('base64') !== data) throw new Error('Invalid Instagram creative encoding');
+  const raw = gunzipSync(packed,{maxOutputLength:bytes});
+  if (raw.length !== bytes) throw new Error('Invalid Instagram creative size');
+  item.ad_creative_bodies = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+  if (!Array.isArray(item.ad_creative_bodies) || discoveryContentHash(item) !== row.version)
+    throw new Error('Invalid Instagram ad revision');
+  return item;
 }
 function delivered(row, receipts) {
   const receipt = receipts?.[keyOf(row)];
@@ -84,7 +119,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     }
     return rows;
   };
-  const queue = index(previous?.queue), outbox = index(previous?.outbox), decisions = index(Object.values(previous?.decisions || {}));
+  const queue = index(previous?.queue?.map(compactAd)), outbox = index(previous?.outbox), decisions = index(Object.values(previous?.decisions || {}));
   // Central can still acknowledge the original outbox while this collector
   // works. Bind any different replacement to that exact earlier draft, even
   // across a checkpoint taken halfway through re-evaluation.
@@ -308,7 +343,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         const {item,version} = adIdentity(raw);
         const key=digest(['ad',item.id || version]),token=discoveryReceiptKey(key,version);
         const prior=queue.get(token) || outbox.get(token) || decisions.get(token);
-        observe({key,version,item,kind:'ad',status:'open',reason:'ad-received',firstSeenAt:prior?.firstSeenAt || at,lastSeenAt:at});
+        observe(compactAd({key,version,item,kind:'ad',status:'open',reason:'ad-received',firstSeenAt:prior?.firstSeenAt || at,lastSeenAt:at}));
       }
       if (rows.length) commit('intake');
     },
@@ -340,11 +375,12 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         if (row.kind!=='ad' || row.reason==='version-changed') continue;
         const outcome=adDecisions.get(row.version);
         if (!outcome) continue;
+        const creative=originalAdItem(row);
         const target=published.get(outcome.deal?.id);
         if (target && discoveryCandidateHash(target)===discoveryCandidateHash(outcome.deal))
           finish(row,'verified-ad','candidate',target);
         else if (!outcome.deal && outcome.rejection && !/^missing-|^ad-not-started/.test(outcome.rejection)
-            && (row.item.ad_creative_bodies?.length || row.item.ad_creative_link_titles?.length))
+            && (creative.ad_creative_bodies?.length || creative.ad_creative_link_titles?.length))
           finish(row,outcome.rejection,'excluded');
         else row.reason=outcome.rejection || 'ad-evidence-pending';
       }
