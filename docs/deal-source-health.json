@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:16:37.993Z",
+  "generatedAt": "2026-12-26T18:26:35.339Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 327,
-    "uniqueCandidates": 315,
-    "distinctCandidates": 321,
+    "totalCandidates": 331,
+    "uniqueCandidates": 319,
+    "distinctCandidates": 325,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -652,35 +652,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
-        "totalDeals": 39,
-        "fresh1dCount": 6
+        "coverageScore": 94,
+        "totalDeals": 43,
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 66,
+        "coverageScore": 61,
         "totalDeals": 24,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 62,
+        "coverageScore": 58,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 60,
+        "coverageScore": 56,
         "totalDeals": 37,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 59,
+        "coverageScore": 55,
         "totalDeals": 33,
         "fresh1dCount": 0
       }
@@ -705,16 +705,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 63,
-        "totalDeals": 39
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 60,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -722,7 +722,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 60,
-        "totalDeals": 39
+        "totalDeals": 43
       },
       {
         "sourceKey": "firecrawl5",
@@ -924,44 +924,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 39,
-      "uniqueDeals": 34,
+      "totalDeals": 43,
+      "uniqueDeals": 38,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 6,
-      "fresh7dCount": 38,
-      "viennaCount": 31,
-      "foodDrinkCount": 15,
-      "promoCount": 29,
+      "fresh1dCount": 9,
+      "fresh7dCount": 41,
+      "viennaCount": 32,
+      "foodDrinkCount": 17,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Gratis-Eintritt zum Event bei Loop",
-        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
-        "It comes with soup and the salad of the day, all for €12.00. The perfect break between Christmas shopping and the last emails of the year 🥢"
+        "Erzähl's uns in den Kommentaren 👇 Mit Wohnungsalarm bekommst du sofort eine Nachricht aufs Handy, wenn eine passende Genossenschaftswohnung",
+        "🇻🇪🇦🇹 🎤 Nächstes Konzert: Fr 19.02.2027 · ROCKX Wien · Eintritt frei seguidores",
+        "Danke für euren Besuch ❤️❤️❤️ Wenn du den Menschen in unseren Einrichtungen auch noch ein schönes Weihnachtsessen machen magst dann kannst d"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-26T17:08:42.531Z",
-        "finishedAt": "2026-12-26T17:11:09.365Z",
-        "observedAt": "2026-12-26T17:11:09.365Z",
+        "startedAt": "2026-12-26T18:03:57.712Z",
+        "finishedAt": "2026-12-26T18:24:31.823Z",
+        "observedAt": "2026-12-26T18:24:31.823Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 25,
-          "freshlyVerified": 2,
-          "retained": 37,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2748,
+          "freshlyVerified": 7,
+          "retained": 36,
+          "newCollectorIds": 4
         },
         "lastSuccessfulAt": "2026-12-26T17:04:48.311Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 4,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 56,
@@ -972,27 +972,27 @@
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
       "fresh7dRate": 1,
-      "viennaRate": 0.8,
+      "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 87.8,
+      "averageQualityScore": 87.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 13
+          "count": 14
         },
         {
           "value": "shopping",
-          "count": 13
+          "count": 14
         },
         {
           "value": "kultur",
-          "count": 6
+          "count": 7
         },
         {
           "value": "kaffee",
-          "count": 2
+          "count": 3
         },
         {
           "value": "reisen",
@@ -1006,21 +1006,22 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 27
+          "count": 30
         },
         {
           "value": "rabatt",
-          "count": 12
+          "count": 13
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "geringe Food-/Drink-Relevanz"
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 50,
-      "coverageScore": 87,
-      "precisionScore": 63,
+      "missionFitScore": 48,
+      "coverageScore": 94,
+      "precisionScore": 60,
       "sourceWeightScore": 60
     },
     {
@@ -1126,7 +1127,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 30,
+      "coverageScore": 29,
       "precisionScore": 50,
       "sourceWeightScore": 45
     },
@@ -1227,7 +1228,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 52,
-      "coverageScore": 21,
+      "coverageScore": 20,
       "precisionScore": 51,
       "sourceWeightScore": 45
     },
@@ -1470,9 +1471,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 60,
+      "coverageScore": 56,
       "precisionScore": 14,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "events",
@@ -1542,7 +1543,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 62,
+      "coverageScore": 58,
       "precisionScore": 35,
       "sourceWeightScore": 35
     },
@@ -1610,9 +1611,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 59,
+      "coverageScore": 55,
       "precisionScore": 36,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "freikirchen",
@@ -1678,9 +1679,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 57,
+      "coverageScore": 53,
       "precisionScore": 36,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "gottesdienste",
@@ -1746,9 +1747,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 52,
+      "coverageScore": 49,
       "precisionScore": 36,
-      "sourceWeightScore": 34
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "member-benefits",
@@ -1848,9 +1849,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 66,
+      "coverageScore": 61,
       "precisionScore": 38,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "power",
@@ -1955,9 +1956,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 42,
+      "coverageScore": 39,
       "precisionScore": 50,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "vienna-websites",
@@ -2058,7 +2059,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 58,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 62,
       "sourceWeightScore": 43
     },
@@ -2126,7 +2127,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 14,
       "sourceWeightScore": 12
     },
@@ -2205,7 +2206,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 58,
       "sourceWeightScore": 38
     },
@@ -2299,7 +2300,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 46,
-      "coverageScore": 18,
+      "coverageScore": 17,
       "precisionScore": 58,
       "sourceWeightScore": 37
     },
@@ -3009,9 +3010,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-26T13:24:53.237Z",
+        "startedAt": "2026-12-26T18:25:25.481Z",
         "finishedAt": null,
-        "observedAt": "2026-12-26T13:24:53.237Z",
+        "observedAt": "2026-12-26T18:25:25.481Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},

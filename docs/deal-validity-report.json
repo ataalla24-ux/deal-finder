@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-26T18:17:25.848Z",
+  "generatedAt": "2026-12-26T18:27:43.893Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 29,
-    "allowed": 0,
+    "total": 32,
+    "allowed": 3,
     "blocked": 29,
-    "warnings": 0,
+    "warnings": 3,
     "reasonCounts": {
       "Engagement-Aktion ohne garantierte Gegenleistung": 2,
       "nicht eindeutig in Wien": 15,
@@ -81,10 +81,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 6,
-        "allowed": 0,
+        "total": 9,
+        "allowed": 3,
         "blocked": 6,
-        "warnings": 0,
+        "warnings": 3,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "kein konkreter Deal": 2,
@@ -104,7 +104,61 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18026500919728332",
+      "title": "Erzähl's uns in den Kommentaren 👇 Mit Wohnungsalarm bekommst du sofort eine Nachricht aufs Handy, wenn eine passende Genossenschaftswohnung",
+      "brand": "Genossenschaftswohnung",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dha8qzATwES/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-26T18:01:05.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-17940485985423021",
+      "title": "🇻🇪🇦🇹 🎤 Nächstes Konzert: Fr 19.02.2027 · ROCKX Wien · Eintritt frei seguidores",
+      "brand": "Besame Mucho",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dha8_CJipxL/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2027-02-19"
+      ],
+      "sourceDate": "2026-12-26T18:03:50.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-02-19",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18130552787298112",
+      "title": "Kostenlos",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dha8lFhBwAP/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-26T18:00:18.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-29T18:03:57.712Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-te97bx",
@@ -662,8 +716,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-26",
-    "input": 163,
-    "selected": 29,
+    "input": 166,
+    "selected": 32,
     "skipped": 134,
     "counts": {
       "directoryOnly": 132,
@@ -680,31 +734,31 @@
     },
     "held": {
       "sale-without-saving": 4,
-      "price-without-offer": 4,
-      "promotion-without-saving": 6,
+      "price-without-offer": 6,
+      "promotion-without-saving": 5,
       "free-entry-with-minimum-spend": 1,
       "free-viewing-reference": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51988256077",
-    "headSha": "f39f5107e61f89dde376b298cff8cff29de04a39",
-    "checkoutSha": "a32455f2156739e8ae2c76e42434c382321521ba",
+    "runId": "51989510154",
+    "headSha": "0d9b41cd65b0a3887c3e5b146a9e68256a516010",
+    "checkoutSha": "a874d67fd488a6fbeaf0a99438eb0399e23e1d94",
     "triggeringRun": {
-      "runId": "51988161385",
-      "headSha": "af51a558942e6bbadd778b560c6e8ddbd5e68607",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-26T18:14:12.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51988161385"
+      "runId": "51983893537",
+      "headSha": "f3d8ccaa5872dcd643e0ef3857ea11cc218b3e23",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-26T17:38:56.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51983893537"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51988256077"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51989510154"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-26T18:17:25.867Z",
+    "checkedAt": "2026-12-26T18:28:04.379Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -727,7 +781,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-26T18:17:25.868Z",
+    "checkedAt": "2026-12-26T18:28:04.380Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
