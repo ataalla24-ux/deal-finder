@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T06:25:07.375Z",
+  "generatedAt": "2026-12-26T06:35:20.965Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T05:56:29.622Z",
+      "feedbackUpdatedAt": "2026-12-26T06:32:05.196Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 382,
-    "uniqueCandidates": 368,
-    "distinctCandidates": 375,
+    "totalCandidates": 383,
+    "uniqueCandidates": 369,
+    "distinctCandidates": 376,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -624,8 +624,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 60,
-        "totalDeals": 5
+        "healthScore": 63,
+        "totalDeals": 6
       }
     ],
     "topMissionSources": [
@@ -717,16 +717,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 63,
+        "totalDeals": 6
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 10
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 62,
-        "totalDeals": 5
       }
     ],
     "topWeightedSources": [
@@ -751,8 +751,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 47,
-        "totalDeals": 5
+        "sourceWeightScore": 49,
+        "totalDeals": 6
       },
       {
         "sourceKey": "meta-instagram",
@@ -1025,53 +1025,53 @@
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 5,
-      "uniqueDeals": 3,
+      "totalDeals": 6,
+      "uniqueDeals": 4,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
+      "fresh1dCount": 1,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
       "foodDrinkCount": 4,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "20% Rabatt auf deine Online-Bestellung bei FLAMA Jetzt Lieblingsgerichte, frisch gebackenes Bro",
         "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
-        "Getränk +2,00 €",
-        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!"
+        "Getränk +2,00 €"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-25T18:56:53.409Z",
-        "finishedAt": "2026-12-25T18:58:07.221Z",
-        "observedAt": "2026-12-25T18:58:07.221Z",
+        "startedAt": "2026-12-26T06:32:12.036Z",
+        "finishedAt": "2026-12-26T06:33:27.408Z",
+        "observedAt": "2026-12-26T06:33:27.408Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 46,
+          "rawCandidates": 43,
           "normalizedCandidates": 1,
           "verifiedCandidates": 1,
           "previousDeals": 0,
           "acceptedDeals": 1,
-          "rejectedDeals": 351,
-          "retained": 4
+          "rejectedDeals": 356,
+          "retained": 5
         },
-        "durationMs": 73812,
+        "durationMs": 75372,
         "rejectedByReason": {
+          "no-concrete-offer": 274,
+          "weak-food-offer": 7,
           "general-recommendation": 38,
           "missing-text": 7,
-          "no-concrete-offer": 270,
           "alcohol-offer": 19,
           "excluded-promotion-type": 4,
-          "weak-food-offer": 6,
           "non-offer-content": 3,
           "post-too-old": 2,
           "missing-vienna-evidence": 1,
           "regular-priced-activity": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-25T18:58:07.221Z"
+        "lastSuccessfulAt": "2026-12-26T06:33:27.408Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1086,15 +1086,15 @@
         "confirmedApproved": 1,
         "observedPublic": 0
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.8,
+      "foodDrinkRate": 0.7,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
+      "averageQualityScore": 85.2,
       "topCategories": [
         {
           "value": "essen",
@@ -1102,13 +1102,13 @@
         },
         {
           "value": "shopping",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 4
+          "count": 5
         },
         {
           "value": "gratis",
@@ -1116,15 +1116,13 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige klare Gratis-/Promo-Signale"
       ],
-      "healthScore": 60,
-      "missionFitScore": 49,
-      "coverageScore": 13,
-      "precisionScore": 62,
-      "sourceWeightScore": 47
+      "healthScore": 63,
+      "missionFitScore": 50,
+      "coverageScore": 14,
+      "precisionScore": 63,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "gastro2",
