@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T11:49:05.091Z",
+  "generatedAt": "2026-12-26T12:03:10.755Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 380,
-    "uniqueCandidates": 366,
-    "distinctCandidates": 373,
+    "totalCandidates": 317,
+    "uniqueCandidates": 303,
+    "distinctCandidates": 310,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -662,38 +662,38 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 71,
-        "totalDeals": 88,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 50,
+        "coverageScore": 85,
         "totalDeals": 37,
         "fresh1dCount": 37
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 30,
+        "coverageScore": 64,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 29,
+        "coverageScore": 60,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 28,
+        "coverageScore": 59,
         "totalDeals": 32,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "gottesdienste",
+        "sourceLabel": "Kirchen Gottesdienste",
+        "coverageScore": 54,
+        "totalDeals": 29,
         "fresh1dCount": 0
       }
     ],
@@ -751,14 +751,14 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 49,
+        "sourceWeightScore": 50,
         "totalDeals": 6
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 47,
-        "totalDeals": 88
+        "totalDeals": 16
       }
     ],
     "topSourcesToFix": [
@@ -930,7 +930,7 @@
       ],
       "healthScore": 76,
       "missionFitScore": 61,
-      "coverageScore": 14,
+      "coverageScore": 16,
       "precisionScore": 76,
       "sourceWeightScore": 59
     },
@@ -1016,7 +1016,7 @@
       ],
       "healthScore": 64,
       "missionFitScore": 63,
-      "coverageScore": 11,
+      "coverageScore": 12,
       "precisionScore": 60,
       "sourceWeightScore": 52
     },
@@ -1120,9 +1120,9 @@
       ],
       "healthScore": 63,
       "missionFitScore": 50,
-      "coverageScore": 14,
+      "coverageScore": 19,
       "precisionScore": 63,
-      "sourceWeightScore": 49
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "gastro2",
@@ -1227,9 +1227,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 19,
+      "coverageScore": 33,
       "precisionScore": 54,
-      "sourceWeightScore": 44
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "joe",
@@ -1328,9 +1328,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 52,
-      "coverageScore": 14,
+      "coverageScore": 21,
       "precisionScore": 51,
-      "sourceWeightScore": 44
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "instagram-ai",
@@ -1411,126 +1411,9 @@
       ],
       "healthScore": 36,
       "missionFitScore": 29,
-      "coverageScore": 8,
+      "coverageScore": 10,
       "precisionScore": 45,
       "sourceWeightScore": 30
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 84,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 56,
-      "viennaCount": 69,
-      "foodDrinkCount": 43,
-      "promoCount": 48,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Kostenlos abonnieren, Link in der Bio",
-        "Mit unserer Treuekarte ist jede 10. Pizza gratis",
-        "Jede 10. Pizza ist gratis"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-23T10:35:21.250Z",
-        "finishedAt": "2026-12-23T10:57:46.824Z",
-        "observedAt": "2026-12-23T10:57:46.824Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2830,
-          "freshlyVerified": 25,
-          "retained": 63,
-          "newCollectorIds": 24
-        },
-        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 47,
-        "confirmedApproved": 2,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.6,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 33
-        },
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 33
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 44,
-      "coverageScore": 71,
-      "precisionScore": 59,
-      "sourceWeightScore": 47
     },
     {
       "sourceKey": "gutscheine",
@@ -1607,9 +1490,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 50,
+      "coverageScore": 85,
       "precisionScore": 26,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "events",
@@ -1679,9 +1562,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 30,
+      "coverageScore": 64,
       "precisionScore": 35,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "gemeinde",
@@ -1747,9 +1630,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 29,
+      "coverageScore": 60,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "freikirchen",
@@ -1815,9 +1698,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 28,
+      "coverageScore": 59,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "gottesdienste",
@@ -1883,9 +1766,115 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 54,
       "precisionScore": 36,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 34
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 25,
+      "uniqueDeals": 21,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 0,
+      "fresh7dCount": 23,
+      "viennaCount": 19,
+      "foodDrinkCount": 10,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
+        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner😋 ⏰ 25.12 - 27.12 📍 Rußbergstraße 9, 1210 Wien",
+        "POV: Du holst dir Österreichs längsten Dürüm gratis in Wien 1100 🌯🔥 oncudonerwien ⠀ So geht’s bei Öncü Döner: 1️⃣ QR-Code scannen und Rese"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-23T10:35:21.250Z",
+        "finishedAt": "2026-12-23T10:57:46.824Z",
+        "observedAt": "2026-12-23T10:57:46.824Z",
+        "evidenceFreshness": "stale",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2830,
+          "freshlyVerified": 25,
+          "retained": 63,
+          "newCollectorIds": 24
+        },
+        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 47,
+        "confirmedApproved": 2,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 89.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 9
+        },
+        {
+          "value": "shopping",
+          "count": 6
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 18
+        },
+        {
+          "value": "rabatt",
+          "count": 7
+        }
+      ],
+      "issues": [
+        "Collector-Bericht älter als 36 Stunden",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 48,
+      "coverageScore": 49,
+      "precisionScore": 62,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "member-benefits",
@@ -1985,9 +1974,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 27,
+      "coverageScore": 50,
       "precisionScore": 38,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "power",
@@ -2092,9 +2081,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 23,
+      "coverageScore": 43,
       "precisionScore": 50,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "vienna-websites",
@@ -2195,9 +2184,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 58,
-      "coverageScore": 17,
+      "coverageScore": 27,
       "precisionScore": 62,
-      "sourceWeightScore": 41
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "flights",
@@ -2263,9 +2252,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 4,
+      "coverageScore": 10,
       "precisionScore": 14,
-      "sourceWeightScore": 11
+      "sourceWeightScore": 12
     },
     {
       "sourceKey": "instagram-verified",
@@ -2342,9 +2331,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 13,
+      "coverageScore": 19,
       "precisionScore": 58,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "church-events",
@@ -2409,9 +2398,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 8,
+      "coverageScore": 12,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 23
     },
     {
       "sourceKey": "church-gemeinde",
@@ -2476,9 +2465,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 8,
+      "coverageScore": 12,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 23
     },
     {
       "sourceKey": "church-gottesdienste",
@@ -2543,9 +2532,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 8,
+      "coverageScore": 12,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 23
     },
     {
       "sourceKey": "firecrawl4",
@@ -2645,9 +2634,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 9,
+      "coverageScore": 13,
       "precisionScore": 44,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "instagram-discovery",
@@ -2735,7 +2724,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 9,
+      "coverageScore": 12,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
@@ -2805,7 +2794,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 43,
-      "coverageScore": 11,
+      "coverageScore": 13,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
@@ -2883,7 +2872,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 78,
-      "coverageScore": 16,
+      "coverageScore": 17,
       "precisionScore": 88,
       "sourceWeightScore": 53
     },
@@ -2954,7 +2943,7 @@
       ],
       "healthScore": 22,
       "missionFitScore": 28,
-      "coverageScore": 6,
+      "coverageScore": 7,
       "precisionScore": 36,
       "sourceWeightScore": 24
     },
