@@ -30,7 +30,7 @@ const guideDates = {
   'restaurant-gutscheine-wien': '2026-12-16',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
   // The editorial revision is distinct from the original source checks below.
-  ...Object.fromEntries(newDistrictGuides.map(({ slug }) => [slug, '2026-12-20'])),
+  ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
