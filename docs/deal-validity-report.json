@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T22:47:47.714Z",
+  "generatedAt": "2026-12-26T23:26:55.707Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 29,
@@ -11,12 +11,14 @@
       "nicht eindeutig in Wien": 15,
       "kein konkretes Angebot erkennbar": 3,
       "URL ungültig (HTTP 404)": 6,
+      "abgelaufen (2026-12-26)": 3,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
       "älter als 7 Tage (2026-12-18)": 1,
+      "abgelaufen (2026-12-26T23:59:59.999Z)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
@@ -25,9 +27,9 @@
       "nicht Wien": 15,
       "kein konkreter Deal": 3,
       "ungültige URL": 6,
+      "abgelaufen": 11,
       "Gewinnspiel": 6,
-      "älter als 7 Tage": 7,
-      "abgelaufen": 7
+      "älter als 7 Tage": 7
     },
     "sourceCounts": {
       "Firecrawl Gastro #2 Search": {
@@ -47,7 +49,8 @@
         "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "ungültige URL": 6
+          "ungültige URL": 6,
+          "abgelaufen": 3
         }
       },
       "Instagram Daily Sync v2": {
@@ -88,7 +91,7 @@
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "kein konkreter Deal": 2,
-          "abgelaufen": 1,
+          "abgelaufen": 2,
           "nicht Wien": 1,
           "sonstiges": 1
         }
@@ -254,7 +257,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/lounge-by-zalando",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-26)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-25T14:11:46.659Z",
@@ -271,7 +275,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/lounge-by-zalando",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-26)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-25T14:11:46.659Z",
@@ -288,7 +293,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/lounge-by-zalando",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-26)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-25T14:11:46.659Z",
@@ -536,7 +542,8 @@
       "source": "Meta Instagram Hashtag API",
       "url": "https://www.instagram.com/p/DhZrmLklx0Z/",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "abgelaufen (2026-12-26T23:59:59.999Z)"
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
@@ -661,7 +668,7 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-26",
+    "day": "2026-12-27",
     "input": 161,
     "selected": 29,
     "skipped": 132,
@@ -689,23 +696,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52020084425",
-    "headSha": "2359a6247233d1768c9253c7646e7d459714c38b",
-    "checkoutSha": "1a383a639e4d58ecc972e43ad096af5f74217b75",
-    "triggeringRun": {
-      "runId": "52020023207",
-      "headSha": "60a9366f51cffd2afe17b662ee4d1812997415b2",
-      "event": "schedule",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-26T22:44:41.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52020023207"
-    },
-    "event": "workflow_run",
+    "runId": "52024470587",
+    "headSha": "2e93423cca95841fd021d0b172e963422e45c431",
+    "checkoutSha": "2e93423cca95841fd021d0b172e963422e45c431",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52020084425"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52024470587"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-26T22:47:47.739Z",
+    "checkedAt": "2026-12-26T23:26:55.729Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -728,7 +728,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-26T22:47:47.740Z",
+    "checkedAt": "2026-12-26T23:26:55.730Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
