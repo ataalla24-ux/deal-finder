@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T20:25:19.715Z",
+  "generatedAt": "2026-12-26T20:45:59.469Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T19:56:11.313Z",
+      "feedbackUpdatedAt": "2026-12-26T20:29:34.211Z",
       "lastPublicCheck": "2026-12-26T17:16:13.739Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 333,
-    "uniqueCandidates": 323,
-    "distinctCandidates": 328,
+    "totalCandidates": 335,
+    "uniqueCandidates": 325,
+    "distinctCandidates": 330,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 65,
+        "totalDeals": 48
       }
     ],
     "topMissionSources": [
@@ -653,34 +659,34 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 95,
-        "totalDeals": 46,
+        "totalDeals": 48,
         "fresh1dCount": 9
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 59,
+        "coverageScore": 57,
         "totalDeals": 24,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 54,
+        "coverageScore": 52,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 52,
+        "coverageScore": 50,
         "totalDeals": 37,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 52,
+        "coverageScore": 50,
         "totalDeals": 33,
         "fresh1dCount": 0
       }
@@ -708,7 +714,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 63,
-        "totalDeals": 46
+        "totalDeals": 48
       },
       {
         "sourceKey": "vienna-websites",
@@ -721,8 +727,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 46
+        "sourceWeightScore": 66,
+        "totalDeals": 48
       },
       {
         "sourceKey": "firecrawl5",
@@ -819,7 +825,6 @@
         "gastro2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -924,54 +929,54 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 46,
-      "uniqueDeals": 41,
+      "totalDeals": 48,
+      "uniqueDeals": 43,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 9,
       "fresh7dCount": 44,
-      "viennaCount": 35,
-      "foodDrinkCount": 19,
+      "viennaCount": 37,
+      "foodDrinkCount": 21,
       "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Free-Flow-Sprudel-Empfang & Flying Tapas",
-        "Say hola to our Lunch Deal",
-        "Mittagsteller um 10,80 € von Montag bis Freitag"
+        "🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €!",
+        "😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €!"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-26T19:16:13.251Z",
-        "finishedAt": "2026-12-26T19:25:53.475Z",
-        "observedAt": "2026-12-26T19:25:53.475Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-26T20:18:26.679Z",
+        "finishedAt": "2026-12-26T20:43:53.016Z",
+        "observedAt": "2026-12-26T20:43:53.016Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1328,
-          "freshlyVerified": 4,
-          "retained": 41,
-          "newCollectorIds": 2
+          "freshPostsFetched": 3462,
+          "freshlyVerified": 8,
+          "retained": 40,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-26T17:04:48.311Z"
+        "lastSuccessfulAt": "2026-12-26T20:43:53.016Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
+        "newDistinct": 0,
+        "currentVienna": 0,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 59,
+        "confirmedSlack": 60,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.9,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
       "promoRate": 0.7,
@@ -980,7 +985,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 16
+          "count": 18
         },
         {
           "value": "shopping",
@@ -1010,18 +1015,17 @@
         },
         {
           "value": "rabatt",
-          "count": 15
+          "count": 17
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 65,
       "missionFitScore": 50,
       "coverageScore": 95,
       "precisionScore": 63,
-      "sourceWeightScore": 62
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "gastro2",
@@ -1126,7 +1130,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 50,
       "sourceWeightScore": 45
     },
@@ -1225,7 +1229,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 55,
       "sourceWeightScore": 48
     },
@@ -1468,7 +1472,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 52,
+      "coverageScore": 50,
       "precisionScore": 14,
       "sourceWeightScore": 20
     },
@@ -1540,9 +1544,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 54,
+      "coverageScore": 52,
       "precisionScore": 35,
-      "sourceWeightScore": 34
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "gemeinde",
@@ -1608,9 +1612,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 52,
+      "coverageScore": 50,
       "precisionScore": 36,
-      "sourceWeightScore": 34
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "freikirchen",
@@ -1676,7 +1680,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 50,
+      "coverageScore": 48,
       "precisionScore": 36,
       "sourceWeightScore": 33
     },
@@ -1744,7 +1748,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 46,
+      "coverageScore": 44,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1846,7 +1850,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 59,
+      "coverageScore": 57,
       "precisionScore": 38,
       "sourceWeightScore": 37
     },
@@ -1953,7 +1957,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 50,
       "sourceWeightScore": 38
     },
@@ -2056,7 +2060,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 58,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 62,
       "sourceWeightScore": 43
     },
@@ -2364,7 +2368,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2431,7 +2435,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2498,7 +2502,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
