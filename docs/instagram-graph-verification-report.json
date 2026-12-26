@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:03:25.217Z",
+  "generatedAt": "2026-12-26T14:07:56.101Z",
   "source": "instagram-graph-cross-source-verification",
   "status": "failed-preserved",
   "configured": true,
@@ -195,37 +195,41 @@
   "errors": [
     {
       "username": "unter_den_linden",
-      "message": "Instagram shared quota paused: shared cooldown"
+      "message": "Meta API 400: Invalid user id for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28unter_den_linden%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+    },
+    {
+      "username": "ciosgrill",
+      "message": "Instagram shared quota paused: Meta usage headroom"
     }
   ],
   "accountFailures": {
     "unter_den_linden": {
-      "count": 1,
-      "lastAt": "2026-12-25T13:52:10.810Z",
-      "cooldownUntil": "2026-12-26T13:52:10.810Z"
+      "count": 2,
+      "lastAt": "2026-12-26T14:07:56.101Z",
+      "cooldownUntil": "2026-12-27T14:07:56.101Z"
     }
   },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 1,
+    "reserved": 5,
     "stopped": true,
-    "reason": "Instagram shared quota paused: shared cooldown",
-    "highestUsagePercent": 0,
+    "reason": "Instagram shared quota paused: Meta usage headroom",
+    "highestUsagePercent": 96,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-26T14:07:32.613Z",
+    "retryAt": "2026-12-26T14:17:58.055Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "cooldown"
+    "stopKind": "headroom"
   },
   "globalError": {
-    "username": "unter_den_linden",
+    "username": "ciosgrill",
     "status": 0,
     "code": "SCAN_BUDGET",
-    "message": "Instagram shared quota paused: shared cooldown"
+    "message": "Instagram shared quota paused: Meta usage headroom"
   },
   "blockedEvidencePosts": 214,
   "unmatchedCandidatePosts": 3,
