@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-26T16:53:58.072Z",
+  "checkedAt": "2026-12-26T16:57:19.758Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
@@ -353,6 +353,14 @@
         "reason": "merchant-card-unbound-or-changed",
         "receipt": "bf5737b60194e9375c8464d946012f6718881220cd5913363741c09e13258044",
         "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-26T16:51:55.120Z"
       },
       {
         "id": "fc4g-1f2mc3",
@@ -713,19 +721,11 @@
         "reason": "venue-evidence-only",
         "receipt": "318772a2c6cd32a45d3f9d7b64634414e41a99635a5d110dffe715d0b7f90f32",
         "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2026-12-26T16:51:55.120Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-c228a488780b6d3da909",
-  "assessedCount": 88,
+  "inputFeedVersion": "ff1-dda6697f10f26e305988",
+  "assessedCount": 89,
   "finalCount": 89,
   "assessedIds": [
     "power-729bbd101e30",
@@ -771,6 +771,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -861,6 +862,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -905,10 +907,9 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "9a59f0cb51fda39f4b23526bc34de94000a9f1cb5792c2ec2e46a57ea6ebacd8",
+  "finalAssessedCoreHash": "7ee6fb521ecee9b545bcee4b59c909d1685220ace88d6646e39b9f73489592b5",
   "source": [
     {
       "id": "power-729bbd101e30",
@@ -1596,6 +1597,21 @@
     },
     {
       "id": "merchant-web-ffa1ce705e966323ca5d",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2317,21 +2333,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17957451630296459",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -2549,6 +2550,11 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2776,11 +2782,6 @@
         "id": "jesuszentrum-events",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
       }
     ],
     "removals": [],
@@ -2845,11 +2846,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 89,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 89,
       "assessments": [
         {
           "id": "power-729bbd101e30",
@@ -3105,6 +3106,12 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -3648,6 +3655,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -3916,12 +3929,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -3959,21 +3966,7 @@
         }
       }
     ],
-    "restored": [
-      {
-        "id": "meta-ig-17957451630296459",
-        "kind": "lieferando-current-offer-unverified",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "verifiedAt": "2026-12-26T16:51:55.120Z",
-          "checkedAt": "2026-12-26T16:51:55.120Z",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "currentRead": true
-        }
-      }
-    ],
+    "restored": [],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -4016,6 +4009,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -4058,7 +4052,6 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
-    "meta-ig-17957451630296459",
     "power-food-84e29363984e"
   ],
   "providerRequests": 0,
