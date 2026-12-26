@@ -344,6 +344,19 @@ export function automaticSlackOfferAssessment(deal = {}) {
   if (texts.some(t=>admission.test(t)) && texts.some(mandatorySpend))
     return verdict('hold','free-entry-with-minimum-spend');
 
+  // Identify what is free before interpreting a standalone "kostenlos".
+  // A notification or a mock-up for shop owners is not a reward for guests.
+  const clauses = texts.flatMap(t=>t.split(/[!?;]|\.(?=\s|$)/u));
+  const alert = /\b(?:(?:wohnungs|immobilien|mietwohnungs)[ -]?(?:alarm|alert|suche|suchagent|benachrichtigung)|(?:apartment|rental|property) alerts?)\b/;
+  const prototype = /\b(?:entwurf|entwuerfe|designvorschlag|mock[ -]?up|prototyp\w*|demo(?:version)?)\b/;
+  const reward = clauses.some(t=>foodProduct(t) && directAdvantage.test(t) && !alert.test(t)
+    && !prototype.test(t) && !/\b(?:beispiel|beispielsweise|muster|software|vorlage)\b/.test(t));
+  if (!reward && texts.some(t=>alert.test(t) && /\b(?:meldung|nachricht\w*|benachrichtig\w*|notify|notification\w*|suchagent|alarm|alerts?)\b/.test(t)))
+    return verdict('hold','housing-notification-service');
+  if (!reward && texts.some(t=>/\b(?:stempel\w*|treuekarte\w*|kundenbindung\w*|loyalty card\w*|bonuskarte\w*)\b/.test(t)
+      && prototype.test(t) && /\b(?:bau\w*|gestalt\w*|erstell\w*|kommentier\w*|anfordern|design\w*|request|build)\b/.test(t)))
+    return verdict('hold','business-card-prototype');
+
   // Ignore incidental free services when looking for a separate customer
   // benefit. A joke hashtag alone never disqualifies a merchant's promotion.
   const benefits = texts.filter(t=>!/^(?:gratis|kostenlos\w*|kostenfrei\w*|free)$/u.test(t)).map(t=>t
@@ -373,13 +386,13 @@ export function automaticSlackOfferAssessment(deal = {}) {
   if (deal.offerKind==='low-price' || texts.some(t=>/\b(?:(?:neu|wieder)?eroeffnung\w*|(?:grand\s+)?opening|aktionspreis\w*|sonderpreis\w*|spezialpreis\w*|special\s+price|neukunden\w*|nur\s+(?:heute|morgen|am\s+\d+|bis\s+\d+)|erste[nr]?\s+\d+|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?[ -]special)\b/.test(t)))
     return base;
   const price = texts.some(t=>euroPrices(t).length);
-  const menu = texts.some(t=>/\b(?:mittags?(?:menue|teller|karte|gericht)\w*|lunch\s+(?:special|menu)|wochenmenue|tagesmenue)\b/.test(t));
+  const menu = texts.some(t=>/\b(?:mittags?[ -]?(?:menue|teller|karte|gericht|deal|special|angebot)\w*|lunch[ -]?(?:special|menu|deal)s?|wochenmenue|tagesmenue)\b/.test(t));
   // Keep priced combinations and short promotional hours. Ordinary opening
   // hours printed on a lunch menu do not make that menu a promotion.
   if (price && texts.some(t=>foodProduct(t) && /\baktion\b/.test(t) &&
       (/\b(?:obendrauf|dazu|inklusive)\b/u.test(t) || /\+\s*(?:\w+\s+)?(?:getraenk|pepsi|cola|ayran|kaffee|pommes|dessert)\b/u.test(t)
       || !menu && /\b\d{1,2}(?::\d\d)?\s*(?:[-–]|bis)\s*\d{1,2}(?::\d\d)?\s*uhr\b/u.test(t)))) return base;
-  if (price && (menu || texts.some(t=>/\baktion\b/.test(t))))
+  if (menu || (price && texts.some(t=>/\baktion\b/.test(t))))
     return verdict('hold','promotion-without-saving');
   const brand = normalize(deal.brand);
   if (!price && texts.length && texts.every(t=>{

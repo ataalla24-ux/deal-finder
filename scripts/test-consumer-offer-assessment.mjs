@@ -34,6 +34,10 @@ test('automated cards need a customer benefit even if their source marked them a
     ['promotion-without-saving',{title:'Lunch special: 8 dishes, €12.90 each',metaGraphCaption:'Lunch menu Mo–Fr 11:30–16:00 Uhr. Je 12,90 €.',promotionEvidence:'special'}],
     ['sale-without-saving',{title:'Ramen-Masterclass',description:'Ramen Kochkurs auch als Gutschein zum Verschenken. Buchung online.',socialFoodReview:true,expiryKind:'review-ttl'}],
     ['sale-without-saving',{title:'Gutscheine online kaufen',description:'Ein Geschenk für alle. Kostenloser Versand.'}],
+    ['promotion-without-saving',{title:'Our Lunch Deal',socialFoodReview:true,description:'Lunch Deal Monday to Friday 12:00–15:00. Seasonal food in Vienna.'}],
+    ['promotion-without-saving',{title:'Mittagsangebot',description:'Von Montag bis Freitag zum Mittagessen vorbeikommen!'}],
+    ['housing-notification-service',{title:'Kostenlos',category:'wien',description:'Der Wohnungsalarm schickt dir eine Nachricht, wenn eine Genossenschaftswohnung frei wird. Kostenlos.'}],
+    ['business-card-prototype',{title:'Kostenlos',category:'kaffee',description:'9 Stempel weg? Kommentiere KARTE und wir bauen dir deine als Entwurf. Kostenlos! #stempelkarte #café'}],
     ['offer-boilerplate',{title:'☝️ AKTION!',description:'Angebot – Details ansehen'}],
     ['offer-boilerplate',{title:'Pizzeria Uno: Angebot – Details ansehen'}],
   ];
@@ -63,6 +67,10 @@ test('concrete food offers, discounts and genuinely free events retain the origi
     {title:'AKTION Kebap + Pepsi für 5 €'},
     {title:'Kaffee-Aktion: Montag von 08:00 bis 09:00 Uhr für 2,50 €'},
     {title:'Lunch special: 10 € statt 14 €'},
+    {title:'Lunch Deal',metaGraphOcrText:'1+1 Pizza zum Mittagessen'},
+    {title:'Mittagsangebot',description:'Zum Mittagsteller gibt es einen Kaffee gratis.'},
+    {title:'Mit der Stempelkarte den zehnten Kaffee gratis',description:'Neues Design für unsere Stempelkarte. Jeder zehnte Kaffee ist gratis.'},
+    {title:'Konzert am 19. Februar – Eintritt frei',category:'kultur',validUntil:'2027-02-19',description:'Live in Wien beim Jubiläum am 17.12.2026. Nächstes Konzert in Wien am 19.02.2027, Eintritt frei.'},
     {title:'AKTION! 50 % Cashback beim Kauf für 15 €'},
     {title:'AKTION! Bilder für 10 €',metaGraphOcrText:'-30 % auf alle Bilder'},
     {title:'Kochkurs als Geschenk',description:'Als Gutschein zum Verschenken – 30 % Rabatt!'},
@@ -84,6 +92,7 @@ test('concrete food offers, discounts and genuinely free events retain the origi
   }
   const excluded={...card,title:'AKTION! 1+1 Bier um 5 €'};
   assert.equal(forSlack(excluded).status,'exclude');
+  assert.equal(forSlack({...card,category:'kultur',title:'Konzert mit freiem Eintritt',description:'Rückblick auf das letzte Konzert.'}).reason,'original-post-required');
   const website={...card,id:'merchant-web-123',title:'AKTION! Torte für 10 €'};
   assert.equal(forSlack(website).reason,'promotion-without-saving');
   const baseline={...card,title:'Eröffnungsaktion: Kebap für 1 €'};
