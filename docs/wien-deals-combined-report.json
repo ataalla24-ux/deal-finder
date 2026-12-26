@@ -11,44 +11,67 @@
     "observed": 0,
     "restored": 353
   },
-  "generatedAt": "2026-12-26T13:39:04.596Z",
+  "generatedAt": "2026-12-26T22:19:30.970Z",
   "status": "deferred",
-  "message": "No configured hashtag is currently eligible. 5 still-valid prior deal(s) retained.",
-  "hashtags": [],
+  "message": "Graph hashtag collection deferred by quota. 5 still-valid prior deal(s) retained.",
+  "hashtags": [
+    "viennafood",
+    "wienfood",
+    "wienisst"
+  ],
   "pausedHashtags": [
     "viennarestaurants",
     "wienkaffee",
     "wienfoodie",
     "wienergastro",
     "essenwien",
-    "viennaeats",
-    "viennafood",
-    "wienfood",
-    "wienisst"
+    "viennaeats"
   ],
-  "windowDeferred": true,
+  "windowDeferred": false,
   "fetchedPosts": 0,
   "cachedGraphPosts": 0,
   "totalDeals": 0,
   "retainedPreviousDeals": 5,
-  "sources": [],
+  "sources": [
+    {
+      "hashtag": "viennafood",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienfood",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienisst",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
+    }
+  ],
   "rejectionReasons": {},
-  "budgetDeferred": false,
+  "budgetDeferred": true,
   "requestBudget": {
-    "requests": 0,
+    "requests": 1,
     "maxRequests": 30,
-    "highestUsagePercent": 0,
-    "stopped": false,
-    "reason": ""
+    "highestUsagePercent": 92,
+    "stopped": true,
+    "reason": "api-usage"
   },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 1,
+    "reserved": 5,
     "stopped": false,
     "reason": "",
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 92,
     "waitedMs": 0,
     "pacingMs": 0,
     "retryAt": "",
