@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T16:59:49.724Z",
+  "generatedAt": "2026-12-26T17:06:44.014Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 325,
-    "uniqueCandidates": 313,
-    "distinctCandidates": 319,
+    "totalCandidates": 327,
+    "uniqueCandidates": 315,
+    "distinctCandidates": 321,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 65,
+        "totalDeals": 39
       }
     ],
     "topMissionSources": [
@@ -652,35 +658,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 86,
-        "totalDeals": 37,
+        "coverageScore": 87,
+        "totalDeals": 39,
         "fresh1dCount": 6
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 68,
+        "coverageScore": 66,
         "totalDeals": 24,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 64,
+        "coverageScore": 62,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 62,
+        "coverageScore": 60,
         "totalDeals": 37,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 60,
+        "coverageScore": 59,
         "totalDeals": 33,
         "fresh1dCount": 0
       }
@@ -708,7 +714,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 63,
-        "totalDeals": 37
+        "totalDeals": 39
       },
       {
         "sourceKey": "vienna-websites",
@@ -721,8 +727,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 37
+        "sourceWeightScore": 64,
+        "totalDeals": 39
       },
       {
         "sourceKey": "firecrawl5",
@@ -745,7 +751,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 46,
+        "sourceWeightScore": 45,
         "totalDeals": 14
       }
     ],
@@ -819,7 +825,6 @@
         "gastro2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -927,36 +932,36 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 37,
-      "uniqueDeals": 32,
+      "totalDeals": 39,
+      "uniqueDeals": 34,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 6,
-      "fresh7dCount": 37,
-      "viennaCount": 30,
-      "foodDrinkCount": 14,
-      "promoCount": 27,
+      "fresh7dCount": 38,
+      "viennaCount": 31,
+      "foodDrinkCount": 15,
+      "promoCount": 29,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "It comes with soup and the salad of the day, all for €12.00. The perfect break between Christmas shopping and the last emails of the year 🥢",
-        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac",
-        "Lunch special: 8 dishes to choose from, €12.90 each, with a mini spring roll or hot-and-sour soup, dessert, and rice (rice not included with"
+        "Gratis-Eintritt zum Event bei Loop",
+        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
+        "It comes with soup and the salad of the day, all for €12.00. The perfect break between Christmas shopping and the last emails of the year 🥢"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-26T15:30:14.051Z",
-        "finishedAt": "2026-12-26T15:50:58.325Z",
-        "observedAt": "2026-12-26T15:50:58.325Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-26T16:45:10.549Z",
+        "finishedAt": "2026-12-26T17:04:48.311Z",
+        "observedAt": "2026-12-26T17:04:48.311Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3642,
-          "freshlyVerified": 4,
-          "retained": 33,
+          "freshPostsFetched": 3576,
+          "freshlyVerified": 7,
+          "retained": 32,
           "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
+        "lastSuccessfulAt": "2026-12-26T17:04:48.311Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -979,19 +984,19 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 87.7,
+      "averageQualityScore": 87.8,
       "topCategories": [
+        {
+          "value": "essen",
+          "count": 13
+        },
         {
           "value": "shopping",
           "count": 13
         },
         {
-          "value": "essen",
-          "count": 12
-        },
-        {
           "value": "kultur",
-          "count": 5
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -1009,7 +1014,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 25
+          "count": 27
         },
         {
           "value": "rabatt",
@@ -1017,14 +1022,13 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 65,
       "missionFitScore": 50,
-      "coverageScore": 86,
+      "coverageScore": 87,
       "precisionScore": 63,
-      "sourceWeightScore": 60
+      "sourceWeightScore": 64
     },
     {
       "sourceKey": "gastro2",
@@ -1129,9 +1133,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 31,
+      "coverageScore": 30,
       "precisionScore": 50,
-      "sourceWeightScore": 46
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "joe",
@@ -1473,7 +1477,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 62,
+      "coverageScore": 60,
       "precisionScore": 14,
       "sourceWeightScore": 22
     },
@@ -1545,9 +1549,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 64,
+      "coverageScore": 62,
       "precisionScore": 35,
-      "sourceWeightScore": 36
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "gemeinde",
@@ -1613,7 +1617,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 60,
+      "coverageScore": 59,
       "precisionScore": 36,
       "sourceWeightScore": 35
     },
@@ -1681,7 +1685,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 59,
+      "coverageScore": 57,
       "precisionScore": 36,
       "sourceWeightScore": 35
     },
@@ -1749,7 +1753,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 54,
+      "coverageScore": 52,
       "precisionScore": 36,
       "sourceWeightScore": 34
     },
@@ -1851,9 +1855,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 68,
+      "coverageScore": 66,
       "precisionScore": 38,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "power",
@@ -1958,7 +1962,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 43,
+      "coverageScore": 42,
       "precisionScore": 50,
       "sourceWeightScore": 39
     },
@@ -2061,7 +2065,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 58,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 62,
       "sourceWeightScore": 43
     },
@@ -2369,9 +2373,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 42,
-      "sourceWeightScore": 23
+      "sourceWeightScore": 22
     },
     {
       "sourceKey": "church-gemeinde",
@@ -2436,9 +2440,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 42,
-      "sourceWeightScore": 23
+      "sourceWeightScore": 22
     },
     {
       "sourceKey": "church-gottesdienste",
@@ -2503,9 +2507,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 42,
-      "sourceWeightScore": 23
+      "sourceWeightScore": 22
     },
     {
       "sourceKey": "firecrawl4",
@@ -2695,7 +2699,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
