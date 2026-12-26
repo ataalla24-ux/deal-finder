@@ -461,6 +461,10 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (localLimits && prepared.reservedUsd > policy.requestLimitUsd) throw paused('request-cost-limit');
     const id = randomUUID(), at = clock();
     await update(state => {
+      // The PUT may have succeeded before a 5xx and a second writer may
+      // already have moved the revision. Never reserve this request twice
+      // or dispatch on the strength of an ambiguous previous write.
+      if (state.reservations.some(row => row.id === id)) throw paused('reservation-contention');
       if (prepared.modality === 'image' && state.reservations.some(row => row.imageGenerationKey === imageGenerationKey)) {
         throw paused('image-generation-already-dispatched');
       }

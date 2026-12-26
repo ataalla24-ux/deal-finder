@@ -37,8 +37,11 @@ export function workerSummary(report, state, runId) {
     throw Error('Invalid Instagram media worker result');
   // The replay deliberately marks the Graph request budget as stopped.
   // Report only the health of the media work and any unfinished queue.
-  const status=media.status!=='ok' || media.providerPaused || media.modelHold || media.aiCircuit
+  const status=media.status!=='ok' || media.ocrAvailable===false || media.providerPaused || media.modelHold || media.aiCircuit
     || media.unconfirmedRequests ? 'degraded' : media.backlogPending ? 'partial' : 'ok';
+  const gapNames=['uncertain-model','partial-original','carousel-incomplete','missing-original',
+    'video-or-audio-unsampled','carousel-visual-coverage','truncated-text','visual-coverage',
+    'video-next','audio-unavailable','carousel-next','unreadable'];
   // Never publish the candidate audit, signed URLs, responses or user text.
   return {version:1,runId,generatedAt:report.generatedAt,finishedAt:report.finishedAt,
     status,graphReads:0,adReads:0,newCandidates:report.newDeals,
@@ -48,5 +51,8 @@ export function workerSummary(report, state, runId) {
     admissionHold:media.admissionHold || null,providerPaused:media.providerPaused,
     circuit:media.aiCircuit?.code || null,retryAt:media.aiCircuit?.retryAt || null,
     expired:media.backlogExpired,runtimeDeferred:media.runtimeDeferred,backlogPending:media.backlogPending,
-    remaining:Object.fromEntries(keys.map(k=>[k,remaining[k]]))};
+    remaining:Object.fromEntries(keys.map(k=>[k,remaining[k]])),
+    tools:Object.fromEntries(['tesseract','ffmpeg','ffprobe'].map(k=>[k,media.tools?.[k]===true])),
+    coverageGaps:Object.fromEntries(gapNames.filter(k=>count(media.coverageGaps?.[k]))
+      .map(k=>[k,media.coverageGaps[k]]))};
 }

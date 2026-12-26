@@ -510,3 +510,20 @@ test('aged protected fields, missing adapters and inaccessible sources carry dis
   }
   assert.equal(rows.locked.lastAttemptAt, null);
 });
+
+test('operations reads legacy and compressed credit snapshots with one bounded read and no writer',async()=>{
+  const {readCreditLedger}=await import('./server-operations-report.mjs');
+  const {encodeCreditLedger}=await import('../scraper/instagram-shared-quota.js');
+  const ledger={version:1,creditPeriod:'test',pausedUntil:1,reservations:[{status:'reserved',usd:.3,at:1}]};
+  const env={GITHUB_REPOSITORY:'owner/repo',GH_TOKEN:'fixture-token'};
+  for(const [input,expected] of [[JSON.stringify(ledger),ledger],[encodeCreditLedger(ledger),ledger],['x'.repeat(3000001),null],['{"version":2}',null]]){
+    let reads=0;
+    assert.deepEqual(await readCreditLedger(async (url,init)=>{
+      reads++;assert.equal(new URL(url).hostname,'api.github.com');
+      assert.equal(init.headers.accept,'application/vnd.github.raw+json');
+      assert.equal(init.method,undefined);
+      return new Response(input);
+    },env),expected);
+    assert.equal(reads,1);
+  }
+});

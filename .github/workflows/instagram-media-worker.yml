@@ -68,15 +68,6 @@ jobs:
           npm run test:meta-ad-coverage
           npm run test:meta-recall
 
-      - name: Prepare and calibrate isolated local media analysis
-        if: steps.intake.outputs.ready == 'true'
-        id: instagram_media_sandbox
-        timeout-minutes: 5
-        continue-on-error: true
-        run: |
-          bash scripts/tiktok-official-media-setup.sh
-          TIKTOK_MEDIA_CALIBRATION=1 node --test scripts/test-tiktok-official-media.mjs
-
       - name: Inspect Instagram media OCR tools
         if: steps.intake.outputs.ready == 'true'
         id: media_tools
@@ -90,7 +81,20 @@ jobs:
           MISSING_PACKAGES: ${{ steps.media_tools.outputs.packages }}
         run: |
           sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update
-          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends $MISSING_PACKAGES
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 install -y --no-install-recommends $MISSING_PACKAGES
+
+      - name: Prepare and calibrate isolated local media analysis
+        if: steps.intake.outputs.ready == 'true'
+        id: instagram_media_sandbox
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          bash scripts/tiktok-official-media-setup.sh
+          TIKTOK_MEDIA_CALIBRATION=1 node --test scripts/test-tiktok-official-media.mjs
+
+      - name: Confirm Instagram media tools before opening the saved queue
+        if: ${{ steps.intake.outputs.ready == 'true' }}
+        run: node scripts/coupon-tools-preflight.mjs --instagram --require
 
       - name: Evaluate saved media and OCR with the existing credit guard
         if: steps.intake.outputs.ready == 'true'

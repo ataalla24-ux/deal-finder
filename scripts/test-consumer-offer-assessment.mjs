@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {randomBytes} from 'node:crypto';
-import {consumerOfferAssessment as assess, filterDiscoveryDeals} from '../scraper/deal-discovery-policy.js';
+import {consumerOfferAssessment as assess, automaticSlackOfferAssessment as forSlack, filterDiscoveryDeals} from '../scraper/deal-discovery-policy.js';
 import {getNonGuaranteedPromotionReason} from '../scraper/promotion-quality-utils.js';
 import {validateDealsForSlack} from '../scraper/deal-validity-agent.js';
 import {postSlackMessage, buildSlackMessage, prepareKey4ReviewDeals, prepareSocialFoodReviewDeals,
@@ -21,6 +21,74 @@ const validate = (d, approval=true) => validateDealsForSlack([d], {now,community
 const wheel = 'Glücksrad drehen und eine Pizza gratis bekommen!';
 const clock = 'Stopp die Stoppuhr exakt bei 10,00 Sekunden und dein Burger ist gratis!';
 const ad = 'Mit der digitalen Stempelkarte stempeln sich deine Gäste selbst am Aufsteller. Jetzt 14 Tage kostenlos testen.';
+
+test('automated cards need a customer benefit even if their source marked them as an offer',async t=>{
+  let requests=0;
+  t.mock.method(globalThis,'fetch',async()=>{requests++;throw Error('offline');});
+  const inputs=[
+    ['non-customer-free-claim',{title:'Tauben fahren gratis',category:'wien',metaGraphCaption:'Tauben fahren gratis. #humor',promotionEvidence:'gratis'}],
+    ['free-viewing-reference',{title:'Clip verpasst? Folge kostenlos auf Joyn nachholen.',category:'wien',promotionEvidence:'kostenlos'}],
+    ['free-entry-with-minimum-spend',{title:'Eintritt frei',category:'kultur',metaGraphCaption:'Eintritt frei, aber 15€ Mindestkonsumation pro Person. Keine Mindestkonsumation für U30.'}],
+    ['free-entry-with-minimum-spend',{title:'Free entry',category:'kultur',terms:'Minimum spend: €15 per guest'}],
+    ['promotion-without-saving',{title:'☝️ AKTION!',description:'Essbare Bilder für eine Torte: Preis 10 €.',promotionEvidence:'AKTION'}],
+    ['promotion-without-saving',{title:'Lunch special: 8 dishes, €12.90 each',metaGraphCaption:'Lunch menu Mo–Fr 11:30–16:00 Uhr. Je 12,90 €.',promotionEvidence:'special'}],
+    ['sale-without-saving',{title:'Ramen-Masterclass',description:'Ramen Kochkurs auch als Gutschein zum Verschenken. Buchung online.',socialFoodReview:true,expiryKind:'review-ttl'}],
+    ['sale-without-saving',{title:'Gutscheine online kaufen',description:'Ein Geschenk für alle. Kostenloser Versand.'}],
+    ['offer-boilerplate',{title:'☝️ AKTION!',description:'Angebot – Details ansehen'}],
+    ['offer-boilerplate',{title:'Pizzeria Uno: Angebot – Details ansehen'}],
+  ];
+  for (const [reason,fields] of inputs) {
+    const deal={...card,...fields,originSource:'Meta Instagram Hashtag API'};
+    assert.ok(['pass','review'].includes(assess(deal).status),reason);
+    assert.equal(forSlack(deal).reason,reason);
+    assert.deepEqual(filterDiscoveryDeals([deal]).deals,[deal]);
+    const result=filterDiscoveryDeals([deal],{automatic:true});
+    assert.deepEqual(result.deals,[]);
+    assert.equal(result.heldCounts[reason]||result.reasonCounts[reason],1);
+    assert.equal(await postSlackMessage('offline',null,0,deal),null);
+    const tt={...deal,collectionMode:'official-api',distance:'1070 Wien',expires:card.validUntil,
+      url:'https://www.tiktok.com/@pizza/video/7710010123312200001'};
+    const delivery=await deliverTikTokSlack({deals:[tt],token:'fixture',channel:'C123456789',now});
+    assert.equal(delivery.counts.suppressed,1);
+  }
+  assert.equal(requests,0);
+});
+
+test('concrete food offers, discounts and genuinely free events retain the original safeguards',()=>{
+  const positives=[
+    {title:'Mit 165 Punkten Dürüm gratis',expiryKind:'review-ttl'},
+    {title:'Gratis Kaffee für alle',caption:'Tauben fahren gratis. Eröffnung in Wien: Gratis Kaffee für alle! #humor'},
+    {title:'AKTION! 1+1 Döner für 5 €'},
+    {title:'Zur Eröffnung: Kebap für 1 €'},
+    {title:'AKTION Kebap + Pepsi für 5 €'},
+    {title:'Kaffee-Aktion: Montag von 08:00 bis 09:00 Uhr für 2,50 €'},
+    {title:'Lunch special: 10 € statt 14 €'},
+    {title:'AKTION! 50 % Cashback beim Kauf für 15 €'},
+    {title:'AKTION! Bilder für 10 €',metaGraphOcrText:'-30 % auf alle Bilder'},
+    {title:'Kochkurs als Geschenk',description:'Als Gutschein zum Verschenken – 30 % Rabatt!'},
+    {title:'Gutschein-Aktion',description:'Gutscheine online kaufen. 50 € statt 65 €.'},
+    {title:'Geschenkgutschein',description:'Zum Verschenken: 50 € Gutschein für nur 40 €.'},
+    {title:'Kostenloser Kochkurs',description:'Jetzt anmelden.'},
+    {title:'15 € für die VIP-Loge. Eintritt frei, keine Mindestkonsumation.',category:'kultur'},
+    {title:'Eintritt frei, Mindestkonsumation entfällt. Optionale Führung 15 €.',category:'kultur'},
+    {title:'Kostenloser Museumseintritt',category:'kultur'},
+  ];
+  for (const fields of positives) {
+    const deal={...card,...fields};
+    assert.deepEqual(forSlack(deal),assess(deal),fields.title);
+    assert.deepEqual(filterDiscoveryDeals([deal],{automatic:true}).deals,[deal],fields.title);
+  }
+  for (const submission of [{originSource:'community-submission'},{businessSubmissionId:'one'},{id:'merchant:two'}]) {
+    const deal={...card,title:'AKTION! Torte für 10 €',...submission};
+    assert.deepEqual(forSlack(deal),assess(deal));
+  }
+  const excluded={...card,title:'AKTION! 1+1 Bier um 5 €'};
+  assert.equal(forSlack(excluded).status,'exclude');
+  const website={...card,id:'merchant-web-123',title:'AKTION! Torte für 10 €'};
+  assert.equal(forSlack(website).reason,'promotion-without-saving');
+  const baseline={...card,title:'Eröffnungsaktion: Kebap für 1 €'};
+  assert.deepEqual(forSlack(baseline),assess(baseline));
+});
 
 test('business trial requires product, operator audience and sales CTA in one source',()=>{
   for (const caption of [ad,

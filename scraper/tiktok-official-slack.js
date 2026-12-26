@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { canonicalSocialPostKey, semanticCrossPlatformOfferKey } from './deal-evidence-utils.js';
 import { validCatalogue } from './tiktok-official-clips.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
-import { consumerOfferAssessment } from './deal-discovery-policy.js';
+import { automaticSlackOfferAssessment } from './deal-discovery-policy.js';
 
 const day = 86400000;
 const viennaDay = new Intl.DateTimeFormat('sv-SE', {
@@ -34,7 +34,7 @@ function validNow(deal, now) {
 }
 
 function cardFor(deal, now, moderation) {
-  const assessment = consumerOfferAssessment(deal);
+  const assessment = automaticSlackOfferAssessment(deal);
   if (assessment.status === 'exclude' || assessment.status === 'hold') return;
   const {url, id, collectionMode, title, mediaEvidence} = deal;
   const catalogue=validCatalogue(deal);

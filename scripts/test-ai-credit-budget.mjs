@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createCreditBudget, creditPeriodExposure, dailyCreditExposureUsd, isAstraEnrichmentActive, loadAiCreditPolicy, meteredUsageUsd, modelForTask, prepareBudgetedRequest, prepareFreeCreditCall, validateCreditPolicy, DEAL_IMAGE_GENERATION_MODEL, DEAL_IMAGE_GENERATION_URL, meteredImageUsageUsd } from '../scraper/ai-credit-budget.js';
 import { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS,
   executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, INSTAGRAM_EVALUATION_EXECUTION_PROFILE } from '../scraper/ai-credit-budget.js';
@@ -1354,7 +1355,7 @@ test('all production OpenAI entry points use the common gate; no raw unbudgeted 
 });
 
 test('the production shared store uses a separate funding branch and can initialize and reserve safely', async () => {
-  let saved = null, revision = 0;
+  let saved = null, revision = null;
   const routes = [];
   const fetchImpl = async (url, init = {}) => {
     const route = String(url).replace('https://api.github.com/repos/fixture/repo', '');
@@ -1368,12 +1369,14 @@ test('the production shared store uses a separate funding branch and can initial
     if (init.method === 'PUT') {
       const body = JSON.parse(init.body);
       assert.equal(body.branch, 'automation/openai-free-credit-budget');
-      if ((body.sha || null) !== (revision ? `revision-${revision}` : null)) return Response.json({}, { status: 409 });
-      saved = JSON.parse(Buffer.from(body.content, 'base64').toString('utf8')); revision++;
+      if ((body.sha || null) !== revision) return Response.json({}, { status: 409 });
+      saved = JSON.parse(Buffer.from(body.content, 'base64').toString('utf8'));
+      const bytes = Buffer.from(JSON.stringify(saved));
+      revision = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
       return Response.json({}, { status: 201 });
     }
     if (!saved) return Response.json({}, { status: 404 });
-    return Response.json({ sha: `revision-${revision}`, content: Buffer.from(JSON.stringify(saved)).toString('base64') });
+    return Response.json({ sha: revision, content: Buffer.from(JSON.stringify(saved)).toString('base64') });
   };
   const store = githubQuotaStore({ GITHUB_REPOSITORY: 'fixture/repo', GH_TOKEN: 'offline-fixture' }, fetchImpl,
     { branch: 'automation/openai-free-credit-budget', file: 'openai-free-credit-budget.json', initialPauseMs: 0, clock: () => now });
@@ -1779,4 +1782,21 @@ test('Instagram never releases dollars on an empty, inconsistent or zero usage r
     assert.equal(store.state.reservations.at(-1).usd, igCost);
     assert.equal(calls, 1);
   }
+});
+
+test('ambiguous reservation followed by an unrelated commit must never append the same UUID twice', async () => {
+  const store=memory();
+  let puts=0,provider=0;
+  const budget=createCreditBudget({store:{read:store.read,compareAndSwap:async(revision,next)=>{
+    puts++;
+    // Another writer committed after our PUT, while the error response was in flight.
+    await store.compareAndSwap(revision,{...next, concurrent:true});
+    return false;
+  }},policy,clock:()=>now,request:async()=>{ provider++;return successful(); }});
+  await assert.rejects(budget(url,init()),/reservation-contention/);
+  assert.equal(puts,1);
+  assert.equal(provider,0);
+  assert.equal(store.state.reservations.length,1);
+  assert.equal(store.state.reservations[0].status,'reserved');
+  assert.equal(store.state.concurrent,true);
 });

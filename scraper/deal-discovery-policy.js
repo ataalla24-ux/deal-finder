@@ -317,6 +317,79 @@ export function consumerOfferAssessment(deal = {}) {
   return verdict('pass');
 }
 
+// A promotional word or a product for sale is not, on its own, a saving.
+// This additional screen applies only to new automated Slack suggestions.
+// Keep existing validity checks and human submissions on their own paths.
+const admission = /\b(?:(?:eintritt|einlass)\s+(?:ist\s+)?(?:frei|gratis|kostenlos)|(?:freier|kostenloser|gratis)\s+eintritt|free\s+(?:entry|admission))\b/u;
+function mandatorySpend(text) {
+  const minimum = /\b(?:mindest[ -]?(?:konsum(?:ation)?|verzehr|umsatz)|minimum\s+(?:spend|consumption))\b/g;
+  for (const match of text.matchAll(minimum)) {
+    const before = text.slice(Math.max(0,match.index-48),match.index);
+    const after = text.slice(match.index+match[0].length,match.index+match[0].length+48);
+    if (/\b(?:kein\w*|ohne|no|without)\s+(?:\d+(?:[.,]\d+)?\s*(?:€|eur|euro)\s*)?$/.test(before)
+        || /^\s*(?:entfaellt|nicht erforderlich|waived)\b/.test(after)) continue;
+    if (euroPrices(before).some(n=>n>0) || euroPrices(after).some(n=>n>0)) return true;
+  }
+  return false;
+}
+
+export function automaticSlackOfferAssessment(deal = {}) {
+  const base = consumerOfferAssessment(deal);
+  if (base.status==='exclude'||base.status==='hold'
+      || deal.submissionId || deal.businessSubmissionId || deal.submittedContent
+      || /^(?:(?:community|business)[_:-]|merchant:|merchant[-_]submission[_:-])/i.test(deal.id||'')
+      || /^(?:community|business|merchant)-submission$/i.test(deal.originSource||'')) return base;
+  const texts = [...new Set([deal.title,...originalBlocks(deal),deal.postCaption,deal.evidence?.originalOcrText]
+    .filter(s=>typeof s==='string'&&s.trim()).map(normalize))];
+  if (texts.some(t=>admission.test(t)) && texts.some(mandatorySpend))
+    return verdict('hold','free-entry-with-minimum-spend');
+
+  // Ignore incidental free services when looking for a separate customer
+  // benefit. A joke hashtag alone never disqualifies a merchant's promotion.
+  const benefits = texts.filter(t=>!/^(?:gratis|kostenlos\w*|kostenfrei\w*|free)$/u.test(t)).map(t=>t
+    .replace(/\b(?:tauben?|spatzen?|moewen?)\s+(?:fahren|fliegen|reisen)\s+(?:gratis|kostenlos|kostenfrei)\b/g,' ')
+    .replace(/\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\s+(?:auf\s+\w+\s+)?(?:nachholen|nachschauen|ansehen|streamen|anschauen|versand|lieferung|shipping|delivery|download|ausdrucken)\b/g,' ')
+    .replace(/\b(?:versand|lieferung|download|shipping|delivery)\s+(?:ist\s+)?(?:gratis|kostenlos|kostenfrei|free)\b/g,' ')
+    .replace(/\b(?:gluten|sugar|alcohol|dairy|lactose|nut)[- ]free\b/g,' '));
+  const saving = benefits.some(t=>directAdvantage.test(t)
+    || /\b(?:ohne\s+aufpreis|zum\s+gleichen\s+preis|halber\s+preis|halbpreis|half\s+price|[1-9]\s*\+\s*[1-9]|[1-9]\s*=\s*[1-9])\b|[-−]\s*[1-9]\d?\s*%/u.test(t)
+    || /\b(?:statt|ersparnis|spar\w*|rabatt|discount|save|bonus)\s+(?:von\s+)?€?\s*[1-9]\d*|\b[1-9]\d*(?:[.,]\d+)?\s*(?:€|eur(?:o)?\b|%)\s*(?:rabatt|cashback|bonus|sparen|guenstiger|weniger|off|discount)\b/u.test(t));
+  if (saving) return base;
+  if (texts.some(t=>/\b(?:tauben?|spatzen?|moewen?)\s+(?:fahren|fliegen|reisen)\s+(?:gratis|kostenlos|kostenfrei)\b/.test(t)))
+    return verdict('exclude','non-customer-free-claim');
+  if (texts.some(t=>/\b(?:gratis|kostenlos\w*|kostenfrei\w*)\s+auf\s+\w+\s+(?:nachholen|nachschauen|ansehen|streamen|anschauen)\b/.test(t))
+      && texts.some(t=>/\b(?:folge\w*|clips?|sendung\w*|streamen|tv|serie\w*)\b/.test(t)))
+    return verdict('hold','free-viewing-reference');
+  const course = texts.some(t=>/\b(?:(?:koch|back|barista|ramen)?kurse?|masterclass\w*|cooking\s+class(?:es)?)\b/.test(t));
+  const gift = texts.some(t=>/\b(?:\w*gutscheine?|gift\s+(?:cards?|vouchers?)|wertkarten?)\b/.test(t))
+    && texts.some(t=>/\b(?:verschenk\w*|schenk\w*|geschenk\w*|weihnachtsgeschenk\w*|selber\s+ausdrucken|unterm\s+baum|zum\s+ausdrucken|\w*gutscheine?\s+(?:jetzt\s+)?(?:online\s+)?(?:kaufen|bestellen|erhaeltlich))\b/.test(t));
+  if (gift && texts.some(t=>{
+    const [value,cost]=euroPrices(t);
+    return value>cost && cost>0 && /\b\w*gutschein\w*\b.{0,45}\b(?:fuer|um)\b/.test(t);
+  })) return base;
+  if (gift || (course && texts.some(t=>/\b(?:buchung|buchen|bucht|anmelden|reservieren|gutscheine?)\b/.test(t))))
+    return verdict('hold','sale-without-saving');
+
+  if (deal.offerKind==='low-price' || texts.some(t=>/\b(?:(?:neu|wieder)?eroeffnung\w*|(?:grand\s+)?opening|aktionspreis\w*|sonderpreis\w*|spezialpreis\w*|special\s+price|neukunden\w*|nur\s+(?:heute|morgen|am\s+\d+|bis\s+\d+)|erste[nr]?\s+\d+|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?[ -]special)\b/.test(t)))
+    return base;
+  const price = texts.some(t=>euroPrices(t).length);
+  const menu = texts.some(t=>/\b(?:mittags?(?:menue|teller|karte|gericht)\w*|lunch\s+(?:special|menu)|wochenmenue|tagesmenue)\b/.test(t));
+  // Keep priced combinations and short promotional hours. Ordinary opening
+  // hours printed on a lunch menu do not make that menu a promotion.
+  if (price && texts.some(t=>foodProduct(t) && /\baktion\b/.test(t) &&
+      (/\b(?:obendrauf|dazu|inklusive)\b/u.test(t) || /\+\s*(?:\w+\s+)?(?:getraenk|pepsi|cola|ayran|kaffee|pommes|dessert)\b/u.test(t)
+      || !menu && /\b\d{1,2}(?::\d\d)?\s*(?:[-–]|bis)\s*\d{1,2}(?::\d\d)?\s*uhr\b/u.test(t)))) return base;
+  if (price && (menu || texts.some(t=>/\baktion\b/.test(t))))
+    return verdict('hold','promotion-without-saving');
+  const brand = normalize(deal.brand);
+  if (!price && texts.length && texts.every(t=>{
+    const label=brand&&t.startsWith(brand+':')?t.slice(brand.length+1):t;
+    return /^(?:(?:angebot|aktion|special|deal|details|ansehen|mehr|erfahren|jetzt|hier|klicken)\b|[\s\p{P}\p{S}\p{M}])+$/u.test(label);
+  }))
+    return verdict('hold','offer-boilerplate');
+  return base;
+}
+
 export function foodDiscoveryPriority(value) {
   if (discoveryRejection(value)) return 0;
   if (isKitchenApplianceOffer(typeof value === 'object' ? [value.title, value.description].join(' ') : value)) return 0;
@@ -334,7 +407,7 @@ export function filterDiscoveryDeals(deals, { automatic = false } = {}) {
   const reasonCounts = {};
   const heldCounts = {};
   for (const deal of deals) {
-    const assessment = automatic ? consumerOfferAssessment(deal) : null;
+    const assessment = automatic ? automaticSlackOfferAssessment(deal) : null;
     if (assessment?.status === 'hold') {
       heldCounts[assessment.reason] = (heldCounts[assessment.reason] || 0) + 1;
       continue;

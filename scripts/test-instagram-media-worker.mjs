@@ -119,6 +119,13 @@ test('media replay works without Graph and preserves acquisition state, summary 
   held.sources.instagramGraph.mediaEvidence.providerPaused=true;
   assert.equal(workerSummary(held,state,'12').status,'degraded');
   assert.equal(data.modelCalls,3);
+  const missing=structuredClone(report);
+  Object.assign(missing.sources.instagramGraph.mediaEvidence,{ocrAvailable:false,tools:{ffmpeg:true,ffprobe:false,private:'secret'},
+    coverageGaps:{'missing-original':2,private:8,'uncertain-model':'secret'}});
+  const summary=workerSummary(missing,state,'12');
+  assert.equal(summary.status,'degraded');
+  assert.deepEqual(summary.tools,{ffmpeg:true,ffprobe:false,tesseract:false});
+  assert.deepEqual(summary.coverageGaps,{'missing-original':2});
   assert.doesNotMatch(JSON.stringify(data),/private|instagram\.com|Kaffee|cdninstagram/);
   assert.throws(()=>workerSummary(report,state,'13'));
   assert.throws(()=>workerSummary({...report,freshPostsFetched:1},state,'12'));
@@ -250,5 +257,50 @@ test('stored-text collector and media worker both restart an overlapping encrypt
     assert.equal(summary.counts.duplicateOpen,0);
     assert.equal(summary.counts.orphanModelReceipts,0);
     assert.equal(calls,worker?1:0);
+  }
+});
+
+test('the saved queue requires working OCR and video decoding independently of optional speech calibration',async t=>{
+  const {spawnSync}=await import('node:child_process');
+  const w=readFileSync('.github/workflows/instagram-media-worker.yml','utf8');
+  const install=w.indexOf('name: Install missing Instagram');
+  const speech=w.indexOf('name: Prepare and calibrate');
+  const required=w.indexOf('name: Confirm Instagram media tools');
+  const paid=w.indexOf('name: Evaluate saved media');
+  assert.ok(install>0 && install<speech && speech<required && required<paid);
+  assert.match(w.slice(install,speech),/DPkg::Lock::Timeout=90/);
+  assert.match(w.slice(required,paid),/coupon-tools-preflight.mjs --instagram --require/);
+  assert.doesNotMatch(w.slice(required,paid),/continue-on-error|secrets\./);
+  assert.doesNotMatch(w.slice(install,paid),/OPENAI_API_KEY|DISCOVERY_STATE_KEY/);
+  const script=readFileSync('scripts/tiktok-official-media-setup.sh','utf8').split('# A local empty filesystem')[0];
+  assert.ok(script.includes('DPkg::Lock::Timeout=90'));
+  for(const name of ['instagram-media-worker','meta-instagram-deals']){
+    for(const mode of ['held','ready','recover']) {
+      const root=mkdtempSync(join(tmpdir(),'ig-apt-'));
+      t.after(()=>rmSync(root,{recursive:true,force:true}));
+      const result=spawnSync('/bin/bash',['-c',`
+        node(){ echo "probe $*"; [[ "$mode" == ready || -e tools ]]; }
+        sudo(){
+          echo "mock $*"
+          if [[ "$*" == *"install "* ]]; then
+            if [[ "$*" == *" ffmpeg "* ]]; then
+              [[ "$mode" != held ]] || return 100
+              touch tools
+            else
+              return 42
+            fi
+          fi
+        }
+        ${script}
+      `],{env:{PATH:'/bin:/usr/bin',RUNNER_TEMP:root,GITHUB_WORKFLOW_REF:'fixture/repo/.github/workflows/'+name+'.yml@refs/heads/main',mode},
+        encoding:'utf8',timeout:3000});
+      assert.equal(result.status,mode==='held'?100:42,result.stderr);
+      const lines=result.stdout.trim().split('\n');
+      assert.ok(lines[0].includes('--instagram --require'));
+      assert.ok(lines.filter(l=>l.startsWith('mock ')).every(l=>l.includes('DPkg::Lock::Timeout=90')));
+      assert.equal(lines.some(l=>l.includes(' ffmpeg ')),mode!=='ready');
+      assert.equal(lines.some(l=>l.includes(' espeak-ng ')),mode!=='held');
+      assert.equal(lines.filter(l=>l.startsWith('probe ')).length,mode==='recover'?2:1);
+    }
   }
 });

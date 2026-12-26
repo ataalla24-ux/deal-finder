@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { decodeCreditLedger } from '../scraper/instagram-shared-quota.js';
 import { duplicateDealKey } from '../scraper/deal-evidence-utils.js';
 import { productPhotoRecovery } from '../scraper/approval-restored-source-retry.js';
 import { creditPeriodExposure, dailyCreditExposureUsd, DEAL_IMAGE_GENERATION_MODEL, executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
@@ -309,17 +310,25 @@ export function formatCreditSummary(credits) {
   return `Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. ${usage} Anbieter-Kontostand unbekannt.${pause}${modelPauses}`;
 }
 
-async function readCreditLedger(request) {
-  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  const repo = process.env.GITHUB_REPOSITORY;
+export async function readCreditLedger(request, env = process.env) {
+  const token = env.GH_TOKEN || env.GITHUB_TOKEN;
+  const repo = env.GITHUB_REPOSITORY;
   if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo || '')) return null;
   try {
     const response = await request(`https://api.github.com/repos/${repo}/contents/openai-free-credit-budget.json?ref=automation%2Fopenai-free-credit-budget`, {
-      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(10000) });
+      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) return null;
-    const data = await response.json();
-    if (data.encoding !== 'base64' || data.size > 3000000) return null;
-    return JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+    // One bounded, read-only request even when Contents omits inline base64.
+    const limit = 3000000;
+    if (Number(response.headers.get('content-length')) > limit || !response.body) return null;
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of response.body) {
+      length += chunk.length;
+      if (length > limit) return null;
+      chunks.push(chunk);
+    }
+    return decodeCreditLedger(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
   } catch { return null; }
 }
 

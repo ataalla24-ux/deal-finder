@@ -1508,6 +1508,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   // One individual review at most per distinct eligible post.
   let remainingAiCalls = deferReview ? 0 : all ? planned.length : config.mediaLlmMaxCallsPerRun;
   const aiTasks = [];
+  // Preparing a saved text hint for a later vision call performs no new
+  // read. Keep its original evidence and attempt time until we actually
+  // retrieve the image. A model hold can leave many such hints unsent.
+  const awaitingOriginal = new Set();
+  const recordAnalysis = (id, evidence) => {
+    report.analyzed++;
+    audit.analyzedIds.push(digest(id));
+    if (evidence.ocrText) report.withOcrText++;
+  };
   const admit = async (entry, result, extending = false) => {
     let visionImages = (result.visionImages || []).map(safeInputImage).filter(Boolean)
       .slice(0, config.mediaVisionMaxImagesPerPost || 3);
@@ -1540,16 +1549,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       report.audioWindows+=Number(result.newWindows || 0);
       report.videoFrames+=Number(result.newFrames || 0);
     }
-    report.analyzed += 1;
     const id = mediaId(entry.item);
-    audit.analyzedIds.push(digest(id));
+    const savedHint = all && result.visionDeferred && reusableOcr.get(id);
+    if (!savedHint) recordAnalysis(id,evidence);
     if (result.ocrReused) reuseText.add(id);
     if (result.mediaRetryAt) report.providerPaused = true;
     report.downloadAttempts += evidence.downloadAttempts;
     report.downloadRetries += evidence.downloadRetries;
     evidence.retryableFailure = retryableMediaEvidence(evidence);
     if (evidence.retryableFailure) report.retryableFailures += 1;
-    if (evidence.ocrText) report.withOcrText += 1;
     if (visionImages.length) report.withVisionImages += 1;
     if (evidence.errors.length) report.errors.push(...evidence.errors);
     if (evidence.warnings.length) report.warnings.push(...evidence.warnings);
@@ -1670,6 +1678,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     if (all && !evidence.ai && !evidence.aiPending && !evidence.localDecision && !evidence.reviewGap
         && !evidence.retryableFailure) evidence.reviewGap = 'unreadable';
+    if (savedHint) {
+      if (evidence.aiPending) {
+        awaitingOriginal.add(entry);
+        reuseText.delete(id);
+        entry.item._mediaEvidence = savedHint;
+        return;
+      }
+      recordAnalysis(id,evidence);
+    }
     entry.item._mediaEvidence = evidence;
   }
 
@@ -1755,6 +1772,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           report.downloadRetries += Number(prepared.downloadRetries || 0);
           evidence.aiPending = true;
           return;
+        }
+        if (awaitingOriginal.delete(entry)) {
+          const id=mediaId(entry.item);
+          entry.item._mediaEvidence=evidence;
+          recordAnalysis(id,evidence);
+          reuseText.add(id);
         }
         visionImages = (prepared.visionImages || []).map(safeInputImage).filter(Boolean)
           .slice(0, config.mediaVisionMaxImagesPerPost || 3);
@@ -1920,7 +1943,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       }
     });
     report.aiWallTimeMs += Date.now() - aiStartedAt;
-    if (all) options.checkpoint?.packet(group.map(task=>task.entry));
+    if (all && options.checkpoint) {
+      const observed = group.map(task=>task.entry).filter(entry=>!awaitingOriginal.has(entry));
+      if (observed.length) options.checkpoint.packet(observed);
+    }
     group.length = 0;
     if (all) {
       if (report.modelHold || circuit) remainingAiCalls = 0;
@@ -1970,7 +1996,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         } else if (results[j]) await admit(batch[j], results[j]);
       }
       if (all && options.checkpoint) {
-        localBatch.push(...batch);
+        localBatch.push(...batch.filter(entry=>!awaitingOriginal.has(entry)));
         if (localBatch.length >= 16) checkpointLocal();
       }
     } finally {

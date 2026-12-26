@@ -10,7 +10,7 @@ import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } from './centre-offers.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
 import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
-import { consumerOfferAssessment, filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { automaticSlackOfferAssessment, consumerOfferAssessment, filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
 import { communityHasHumanDecision, enrichCommunityCard, refreshQueuedCommunityCards, untouchedCommunityThread } from './community-card-enrichment.js';
@@ -611,7 +611,7 @@ function loadPendingDeals(files, graphEvidence = new Map()) {
 const KEY4_REVIEW_REASON_PATTERN = /^(?:missing-original-offer-evidence|not-verified-vienna|missing-real-post-date|older-than-\d+-days)$/i;
 
 function automaticOfferBlocked(deal) {
-  const {status} = consumerOfferAssessment(deal);
+  const {status} = automaticSlackOfferAssessment(deal);
   return status === 'exclude' || status === 'hold';
 }
 
@@ -772,7 +772,7 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
       deal?.validUntil || deal?.expires,
     )) reason = 'expired-offer';
     else if (audit.hardRejection === true || isHardSocialRejection(deal?.socialFoodReviewReason)) reason = 'hard-rejection';
-    else if (automaticOfferBlocked(deal)) reason = consumerOfferAssessment(deal).reason;
+    else if (automaticOfferBlocked(deal)) reason = automaticSlackOfferAssessment(deal).reason;
     if (reason) {
       reject(reason);
       continue;
@@ -1389,7 +1389,7 @@ async function untouchedCommunityCard(deal, replacement) {
 }
 
 async function updateEditorialMessage(deal) {
-  if (!isCommunitySubmission(deal) && automaticOfferBlocked(deal)) return false;
+  if (!isCommunitySubmission(deal) && ['exclude','hold'].includes(consumerOfferAssessment(deal).status)) return false;
   const build = deal.socialFoodReview ? buildSocialFoodReviewMessage
     : deal.firecrawlReview ? buildFirecrawlReviewMessage : buildSlackMessage;
   const text = isCommunitySubmission(deal) ? buildPendingDealMessage(deal, deal.order || 1) : build(deal, deal.order || 1);

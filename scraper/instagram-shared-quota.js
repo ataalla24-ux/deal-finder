@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const HOUR = 3600000;
@@ -9,6 +10,8 @@ const WIEN_COMBINED_RESERVED_SLOTS = 8;
 const BRANCH = 'automation/instagram-quota';
 const FILE = 'instagram-quota.json';
 const MAX_QUOTA_BLOB_BYTES = 8 * 1024 * 1024;
+const CREDIT_BRANCH = 'automation/openai-free-credit-budget';
+const CREDIT_FILE = 'openai-free-credit-budget.json';
 const DEFERRED_GRAPH_TIMEOUT = Symbol('deferredGraphRequestTimeout');
 const HASHTAG_ADMISSION = Symbol('hashtagAdmission');
 export const supportsHashtagAdmission = fetchImpl => fetchImpl?.[HASHTAG_ADMISSION] === true;
@@ -60,6 +63,91 @@ function abortable(promise, signal) {
 
 const pause = (reason, quotaReason = 'unavailable') => Object.assign(new Error(`Instagram shared quota paused: ${String(reason).replace(/^(?:Instagram shared quota paused: )+/, '')}`), { code: 'SCAN_BUDGET', quotaReason });
 
+// Keep one atomic CAS object. A v1 reader must fail closed instead of seeing
+// a partial ledger. The model, provider limits and reservation rows stay v1
+// in memory. Never put this envelope on the shared Instagram quota branch.
+const creditDigest = bytes => createHash('sha256').update(bytes).digest('hex');
+export function encodeCreditLedger(state) {
+  const raw = Buffer.from(JSON.stringify(state) + '\n');
+  if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
+      || raw.length > MAX_QUOTA_BLOB_BYTES) throw pause('invalid credit ledger');
+  const serialized = JSON.stringify({ version: 2, codec: 'gzip', bytes: raw.length,
+    sha256: creditDigest(raw), payload: gzipSync(raw).toString('base64') }) + '\n';
+  if (Buffer.byteLength(serialized) > MAX_QUOTA_BLOB_BYTES) throw pause('credit ledger too large');
+  return serialized;
+}
+
+function readLedgerRecord(serialized) {
+  try {
+    if (Buffer.byteLength(serialized) > MAX_QUOTA_BLOB_BYTES) throw Error();
+    const stored = JSON.parse(serialized);
+    if (stored?.version === 1 && !Object.hasOwn(stored, 'payload')) return {state:stored, compact:false};
+    if (stored?.version !== 2 || stored.codec !== 'gzip' || Object.keys(stored).length !== 5
+        || !Number.isSafeInteger(stored.bytes) || stored.bytes <= 0 || stored.bytes > MAX_QUOTA_BLOB_BYTES
+        || typeof stored.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(stored.sha256)
+        || typeof stored.payload !== 'string') throw Error();
+    const packed = Buffer.from(stored.payload, 'base64');
+    if (packed.toString('base64') !== stored.payload) throw Error();
+    const raw = gunzipSync(packed, { maxOutputLength: stored.bytes });
+    if (raw.length !== stored.bytes || creditDigest(raw) !== stored.sha256) throw Error();
+    const text = raw.toString('utf8');
+    const state = JSON.parse(text);
+    if (!raw.equals(Buffer.from(text)) || state?.version !== 1 || !Array.isArray(state.reservations)
+        || Object.hasOwn(state, 'payload') || !Number.isFinite(state.pausedUntil)) throw Error();
+    return {state, compact:true};
+  } catch { throw pause('invalid credit ledger encoding'); }
+}
+export function decodeCreditLedger(serialized) {
+  return readLedgerRecord(serialized).state;
+}
+
+// Keep the hot ledger bounded as the volume of media reviews grows. A rollup
+// is part of an ordinary successful CAS, never a separate archival request.
+// The original rows are in that write's immutable parent blob (on the same
+// branch). Their indices, digest and total allow independent reconstruction.
+// Only exact, previously settled standard Instagram rows can leave the hot
+// set. Never fold a new settlement, any open charge, photo key or extra field.
+const reviewKeys = 'at,count,creditPeriod,estimatedUsd,executionProfile,expiresAt,id,inputTokens,model,outputTokens,reasoningEffort,reasoningMode,status,usd';
+function archiveOldReviews(state, original, revision, now) {
+  if (!original || original.revision !== revision || !/^[a-f0-9]{40}$/.test(revision)
+      || !Number.isSafeInteger(now) || !state.creditPeriod || state.creditPeriod !== original.state.creditPeriod
+      || Buffer.byteLength(JSON.stringify(state)) < 6 * 1024 * 1024) return state;
+  const prior = original.state.reservations;
+  const rows = [], indices = [], kept = [];
+  let at = 0, expiresAt = 0, micros = 0;
+  const cutoff = now - 72 * HOUR;
+  for (const [index, row] of state.reservations.entries()) {
+    const amount = Math.round(row.usd * 1e6);
+    if (row.status !== 'settled' || row.executionProfile !== 'instagram-evaluation'
+        || row.creditPeriod !== state.creditPeriod || row.model !== 'gpt-6.2-sol'
+        || row.count !== 1 || !Number.isSafeInteger(row.at) || row.at <= 0 || row.at >= cutoff
+        || !Number.isSafeInteger(row.expiresAt) || row.expiresAt <= 0
+        || !Number.isSafeInteger(amount) || amount <= 0 || amount / 1e6 !== row.usd
+        || !Number.isFinite(row.estimatedUsd) || row.usd > row.estimatedUsd
+        || !Number.isSafeInteger(row.inputTokens) || !Number.isSafeInteger(row.outputTokens)
+        || row.inputTokens < 0 || row.outputTokens < 0 || typeof row.id !== 'string'
+        || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(row.id)
+        || Object.keys(row).sort().join(',') !== reviewKeys
+        || JSON.stringify(row) !== JSON.stringify(prior[index])) {
+      kept.push(row);
+      continue;
+    }
+    rows.push(row);
+    indices.push(index);
+    micros += amount;
+    at = Math.max(at, row.at);
+    expiresAt = Math.max(expiresAt, row.expiresAt);
+  }
+  if (rows.length < 1000 || !Number.isSafeInteger(micros) || Math.round(micros / 1e6 * 1e6) !== micros) return state;
+  const sha256 = creditDigest(JSON.stringify(rows));
+  // All rolling windows for these rows are closed. Carry exactly the same
+  // period exposure in integer microdollars and both maxima for rollover.
+  kept.push({ id: 'archived-' + sha256, at, expiresAt, count: rows.length, usd: micros / 1e6,
+    creditPeriod: state.creditPeriod, status: 'settled', model: 'gpt-6.2-sol',
+    executionProfile: 'instagram-evaluation', archive: {blob: revision, indices, sha256, micros} });
+  return {...state, reservations: kept};
+}
+
 function storageFailure(result, operation) {
   const rateLimited = [403, 429].includes(result.status)
     && (result.remaining === '0' || result.status === 429 || result.retryAfter || /rate limit/i.test(result.data?.message || ''));
@@ -78,7 +166,17 @@ function storageFailure(result, operation) {
 export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   branch = BRANCH, file = FILE, initialPauseMs = HOUR + 45 * 60000, clock = Date.now,
+  compactCreditLedger = false,
 } = {}) {
+  const credit = branch === CREDIT_BRANCH && file === CREDIT_FILE;
+  if (compactCreditLedger && !credit) throw pause('invalid compact ledger destination');
+  let compact = compactCreditLedger;
+  const parseState = text => {
+    if (!credit) return JSON.parse(text);
+    const record = readLedgerRecord(text);
+    if (record.compact) compact = true;
+    return record.state;
+  };
   const repo = env.GITHUB_REPOSITORY;
   const token = env.GH_TOKEN || env.GITHUB_TOKEN;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '') || !token) throw pause('missing GitHub quota credentials');
@@ -121,7 +219,14 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
     }
     if ((data?.encoding !== undefined && data.encoding !== 'base64')
       || typeof data?.content !== 'string' || !data.content) throw pause('invalid quota content');
-    return Buffer.from(data.content, 'base64').toString('utf8');
+    const bytes = Buffer.from(data.content, 'base64');
+    if (credit) {
+      const digest = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+      if (bytes.length > MAX_QUOTA_BLOB_BYTES || digest !== data.sha
+          || (data.size !== undefined && bytes.length !== data.size)
+          || !bytes.equals(Buffer.from(bytes.toString('utf8')))) throw pause('credit blob integrity mismatch');
+    }
+    return bytes.toString('utf8');
   };
   const initialize = async () => {
     if (initialized) return;
@@ -147,19 +252,20 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         await this.compareAndSwap(null, { version: 1, reservations: [], pausedUntil: clock() + initialPauseMs });
         const initialized = await request(`/contents/${file}?ref=${encodeURIComponent(branch)}`);
         if (initialized.status !== 200) throw storageFailure(initialized, 'read-initial-state');
-        const state = JSON.parse(await contentText(initialized.data));
+        const state = parseState(await contentText(initialized.data));
         if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)) throw pause('invalid initialized quota');
         return { state, revision: initialized.data.sha };
       }
       if (result.status !== 200) throw storageFailure(result, 'read-state');
-      const state = JSON.parse(await contentText(result.data));
+      const state = parseState(await contentText(result.data));
       if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
         || state.reservations.some((r) => !Number.isFinite(r.expiresAt) || !Number.isInteger(r.count) || r.count < 1)) throw pause('invalid quota state');
       cached = { etag: result.etag, entry: { state, revision: result.data.sha } };
       return structuredClone(cached.entry);
     },
     async compareAndSwap(revision, state) {
-      const serialized = `${JSON.stringify(state)}\n`;
+      const serialized = compact ? encodeCreditLedger(archiveOldReviews(state, cached?.entry, revision, clock()))
+        : `${JSON.stringify(state)}\n`;
       const body = {
         branch, message: 'Update shared automation reservations [skip ci]',
         content: Buffer.from(serialized).toString('base64'), ...(revision ? { sha: revision } : {}),
@@ -177,7 +283,8 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         if (![500, 502, 503, 504].includes(result.status)) throw storageFailure(result, 'write-state');
         const seconds = Number(result.retryAfter);
         const retryMs = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(result.retryAfter) - Date.now();
-        const delay = Math.max(2000, Number.isFinite(retryMs) ? retryMs : 0);
+        const delay = Math.max(compact ? 3000 + Math.floor(Math.random() * 2001) : 2000,
+          Number.isFinite(retryMs) ? retryMs : 0);
         if (delay > 30000) throw storageFailure(result, 'write-state');
         await sleep(delay);
         // A 5xx does not prove the write failed. Resolve that ambiguity with a

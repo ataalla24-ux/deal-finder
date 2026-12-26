@@ -63,6 +63,58 @@ test('reserve the full model timeout while still reading images at the end of a 
   assert.equal(retry.backlog.length,0);
 });
 
+test('queuing saved OCR is not a new image read or a reason to rewrite its evidence',async t=>{
+  t.mock.method(Date,'now',()=>+now);
+  const deadline=+now+cfg.mediaLlmTimeoutMs-1;
+  const initial=await run(rows(48),{deadline,openAiFetchImpl:assert.fail});
+  assert.equal(initial.backlog.length,48);
+  const original=structuredClone(initial.cache);
+  const packets=[];
+  const checkpoint={unconfirmed:()=>false,beforeModel:assert.fail,afterModel:assert.fail,
+    packet:batch=>packets.push(batch.length)};
+  const waiting=await run([],{deadline,backlog:initial.backlog,cache:initial.cache,checkpoint,
+    analyzeItem:assert.fail,openAiFetchImpl:assert.fail},at(1));
+  assert.equal(waiting.report.localReview.priorScreened,48);
+  assert.equal(waiting.report.analyzed,0);
+  assert.equal(waiting.report.withOcrText,0);
+  assert.equal(waiting.report.ocrReused,0);
+  assert.deepEqual(waiting.report.audit.analyzedIds,[]);
+  assert.equal(waiting.report.totalModelCalls,0);
+  assert.deepEqual(packets,[]);
+  assert.deepEqual(waiting.cache,original);
+  assert.deepEqual(waiting.backlog,initial.backlog);
+
+  const reads=[],before=[],after=[];
+  const paused=await run([],{backlog:waiting.backlog,cache:waiting.cache,
+    checkpoint:{...checkpoint,beforeModel:e=>before.push(e.item.id),afterModel:e=>after.push(e.item.id)},
+    analyzeItem:async item=>{reads.push(item.id);return sample();},
+    openAiFetchImpl:async()=>{
+      await new Promise(resolve=>setImmediate(resolve));
+      return Response.json({error:{code:'rate_limit_exceeded'}},{status:429,headers:{'retry-after':'5400'}});
+    }},at(2));
+  assert.equal(reads.length,1);
+  assert.deepEqual(before,reads);
+  assert.deepEqual(after,reads);
+  assert.equal(paused.report.totalModelCalls,1);
+  assert.equal(paused.report.analyzed,1);
+  assert.equal(paused.report.ocrReused,1);
+  assert.equal(paused.report.withOcrText,1);
+  assert.equal(paused.report.audit.analyzedIds.length,1);
+  assert.deepEqual(packets,[1]);
+  assert.equal(paused.backlog.length,48);
+  assert.ok(Date.parse(paused.report.aiCircuit.retryAt)>=+at(2)+5400000);
+  for (const entry of paused.backlog) {
+    const id=entry.item.id;
+    if (reads.includes(id)) continue;
+    assert.deepEqual(paused.cache[id],original[id]);
+    assert.equal(entry.mediaLastAttemptAt,now.toISOString());
+  }
+  const resumed=await run([],{backlog:paused.backlog,cache:paused.cache},at(4));
+  assert.equal(resumed.report.totalModelCalls,48);
+  assert.equal(new Set(resumed.report.audit.aiCallIds).size,48);
+  assert.equal(resumed.backlog.length,0);
+});
+
 test('a slow pre-send save leaves no ambiguous receipt and the next run can resume',async t=>{
   let clock=+now,calls=0,before=0,after=0;
   t.mock.method(Date,'now',()=>clock);
