@@ -57,6 +57,30 @@ try {
   const { buildSlackMessage, buildPendingDealMessage, pendingSlackPayload } = await import(pathToFileURL(path.join(temp, 'scraper/slack-notify.js')));
   write('deals.json', { deals: [], totalDeals: 0 });
   write('deals-pending-all.json', { deals: [source] });
+  const normalSlack=globalThis.fetch;
+  let reactionFailure;
+  globalThis.fetch=async (url,init)=>{
+    if(new URL(url).pathname.endsWith('/reactions.get')) {
+      assert.ok(init.signal instanceof AbortSignal);
+      return reactionFailure();
+    }
+    return normalSlack(url,init);
+  };
+  process.env.APPROVE_SLACK_REACTION='white_check_mark';
+  process.env.APPROVE_SLACK_REACTION_USER='U_REVIEWER';
+  const {main:targetedEvent}=await import(`${pathToFileURL(path.join(temp,'scraper/slack-approve.js'))}?targetedEvent`);
+  delete process.env.APPROVE_SLACK_REACTION;
+  delete process.env.APPROVE_SLACK_REACTION_USER;
+  reactionFailure=()=>new Response('<!DOCTYPE html>private gateway details',{status:502});
+  await assert.rejects(targetedEvent(),{message:'Unreadable Slack GET response'});
+  reactionFailure=()=>new Response('<!DOCTYPE html>',{status:429,headers:{'retry-after':'90'}});
+  await assert.rejects(targetedEvent(),/Slack requested a pause/);
+  globalThis.fetch=async ()=>Response.json({ok:false,error:'invalid_auth'});
+  await assert.rejects(targetedEvent(),/Slack bot identity unavailable/);
+  assert.deepEqual(read('deals-pending-all.json').deals,[source]);
+  assert.equal(notices.length,0);
+  assert.equal(read('deals.json').deals.length,0);
+  globalThis.fetch=normalSlack;
   await main();
   assert.equal(read('deals.json').deals.length, 0);
   assert.equal(read('deals-pending-all.json').deals.length, 1, 'blocked deal stays editable');
@@ -142,6 +166,25 @@ try {
   process.env.APPROVE_FULL_SCAN_MAX_DEALS = '1';
   const { main: scheduled } = await import(`${pathToFileURL(path.join(temp, 'scraper/slack-approve.js'))}?scheduled`);
   assert.match(edited.approvalBlock.reasons.join(' '), /Community-Aktionszeitraum unklar/);
+  const pendingBeforeFailure=read('deals-pending-all.json');
+  for(const failure of [
+    ()=>new Response('<!DOCTYPE html>unreadable'),
+    ()=>new Response('<!DOCTYPE html>unreadable',{status:502}),
+    ()=>{throw new DOMException('timeout','TimeoutError');},
+  ]){
+    let attempts=0;
+    globalThis.fetch=async (url,init)=>{
+      if(!new URL(url).pathname.endsWith('/reactions.get'))return normalSlack(url,init);
+      attempts++;
+      return failure();
+    };
+    await scheduled();
+    assert.equal(attempts,1);
+    assert.equal(read('deals.json').deals.length,0);
+    assert.deepEqual(read('deals-pending-all.json').deals.map(d=>d.id).sort(),[source.id,'newer'].sort());
+    write('deals-pending-all.json',pendingBeforeFailure);
+  }
+  globalThis.fetch=normalSlack;
   reactions = [];
   await scheduled();
   assert.equal(read('deals.json').deals.length, 0, 'withdrawn reaction cannot publish despite the stale thread snapshot');

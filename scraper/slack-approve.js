@@ -1523,19 +1523,43 @@ async function sleep(ms) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+class UnreadableSlackResponse extends Error {
+  constructor() {super('Unreadable Slack GET response');}
+}
+
 async function slackApi(url, attempt = 0) {
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${SLACK_BOT_TOKEN}`,
-    },
-  });
+  // Keep the timeout active while consuming the body. An HTML gateway page
+  // must never appear in logs or be interpreted as a human decision.
+  let response, data;
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
+      headers: { Authorization: `Bearer ${SLACK_BOT_TOKEN}` },
+    });
+    data = await response.json();
+  } catch (error) {
+    if (response?.status === 429 || response?.headers.get('retry-after'))
+      throw Error('Slack requested a pause during approval reads');
+    if (response?.status >= 400 && response.status < 500)
+      throw Error('Slack refused approval reads');
+    if (error instanceof SyntaxError || error?.name === 'TimeoutError')
+      throw new UnreadableSlackResponse();
+    throw error;
+  }
 
   const retryAfterHeader = response.headers.get('retry-after');
-  const data = await response.json();
+  if (response.status !== 429 && data?.error !== 'ratelimited'
+      && (!data || typeof data.ok !== 'boolean' || response.ok === false)) {
+    if (retryAfterHeader) throw Error('Slack requested a pause during approval reads');
+    if (response.status >= 400 && response.status < 500) throw Error('Slack refused approval reads');
+    throw new UnreadableSlackResponse();
+  }
 
   if (response.status === 429 || data.error === 'ratelimited') {
-    if (attempt >= 6) return { ok: false, error: 'ratelimited' };
-    const retrySeconds = Number(retryAfterHeader || data.retry_after || 2);
+    if (attempt >= 6) throw Error('Slack rate limit during approval reads');
+    const retrySeconds = Number(retryAfterHeader || data?.retry_after || 2);
+    if (!Number.isFinite(retrySeconds) || retrySeconds < 0 || retrySeconds > 2147483)
+      throw Error('Invalid Slack retry interval');
     const waitMs = Math.max(1000, retrySeconds * 1000);
     console.log(`  ⏳ Rate limited, waiting ${waitMs}ms...`);
     await sleep(waitMs);
@@ -1547,8 +1571,9 @@ async function slackApi(url, attempt = 0) {
 
 async function getBotUserId() {
   const data = await slackApi('https://slack.com/api/auth.test');
-  if (!data.ok) return '';
-  return data.user_id || '';
+  if (!data.ok || typeof data.user_id !== 'string' || !data.user_id.trim())
+    throw Error('Slack bot identity unavailable');
+  return data.user_id;
 }
 
 async function findRecentDigestThreadTs() {
@@ -2134,7 +2159,17 @@ async function main() {
       && recovery.recoverableTextCard(deal,{messages:[...messageByTs.values()],botUserId,
         incomplete:incompleteThreads.has(deal.slackThreadTs),events:reviewFeedback.events});
     if ((isRetry || reactions.length === 0) && deal.slackTs) {
-      reactions = await getReactions(proof?.ts || deal.slackTs);
+      try {
+        reactions = await getReactions(proof?.ts || deal.slackTs);
+      } catch (error) {
+        // Only a single failed fallback read is deferrable. Never use the
+        // thread snapshot, an older photo grant or a targeted event for it.
+        if (!(error instanceof UnreadableSlackResponse)) throw error;
+        console.warn('Slack reaction unavailable, retaining this card for the next scan');
+        unapproved.push(deal);
+        await sleep(200);
+        continue;
+      }
     }
     const restored = proof ? recovery.confirmTextRecovery(deal,proof,reactions,botUserId) : null;
     if (proof && !restored) reactions=[];
