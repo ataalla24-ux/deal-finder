@@ -17,7 +17,7 @@ const guideDates = {
   'guenstig-essen-wien': '2026-12-16',
   'geburtstag-gratis-wien': '2026-12-26',
   'kinodonnerstag-wien-drei': '2026-12-26',
-  'gratis-museen-wien-erster-sonntag': '2026-12-02',
+  'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
   'weihnachtsmaerkte-wien': '2026-12-20',
   'guenstig-doener-wien': '2026-12-02',
@@ -28,6 +28,9 @@ const guideDates = {
   'gratis-adventkonzerte-wien': '2026-12-26',
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
   'restaurant-gutscheine-wien': '2026-12-26',
+  'gutscheine-wien': '2026-12-26',
+  'dancing-noodles-20-euro-gutschein-wien': '2026-12-26',
+  'stroeck-bio-wiederweckerl-112-wien': '2026-12-26',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
@@ -180,6 +183,19 @@ assert.match(museumHours.text(), /10:00–18:00 Uhr.*Karlsplatz 8.*10:00–17:00
 assert.match(museums('#geschlossen').next('ul').text(), /Pratermuseum.*Winterpause.*Hermesvilla.*Winterpause.*Virgilkapelle.*geschlossen/s);
 assert.doesNotMatch(museumHours.text(), /Pratermuseum|Hermesvilla|Virgilkapelle/);
 assert.equal(index('h2 a[href="gratis-museen-wien-erster-sonntag.html"]').length, 1);
+assert.equal(museums('main').attr('data-deal-expires'), '');
+assert.match(museumHours.filter('[data-valid-through]').text(), /3\. Jänner/);
+assert.match(museumHours.text(), /Treppenlift wird.*derzeit nicht mit Rollstuhl zugänglich.*Wendeltreppe/s);
+const voucherGuide = load(fs.readFileSync(path.join(docs, 'blog/gutscheine-wien.html'), 'utf8'));
+assert.equal(voucherGuide('#arten').next('dl').find('dt').length, 4);
+assert.equal(voucherGuide('#arten').next('dl').find('a[href="restaurant-gutscheine-wien.html#essensgutscheine"]').length, 1);
+assert.match(voucherGuide('#wert + p').text(), /Rabattcoupon.*Rechnung auf 19 €.*Geschenkguthaben bleibt die Rechnung 24 €/);
+for (const slug of ['dancing-noodles-20-euro-gutschein-wien', 'stroeck-bio-wiederweckerl-112-wien']) {
+  const page = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
+  assert.equal(page('body.deal-is-expired').length, 1, slug);
+  assert.match(page('.hero-copy').text(), /beendet/, slug);
+  assert.equal(index(`h2 a[href="${slug}.html"]`).closest('article').attr('data-archive'), 'true', slug);
+}
 const newYear = load(fs.readFileSync(path.join(docs, 'blog', 'silvester-wien-gratis.html'), 'utf8'));
 assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner/);
 assert.match(newYear('#prater').nextUntil('h2').text(), /12:00 Uhr.*18:00 bis 02:00 Uhr.*Fahrräder und Kinderwagen/s);
