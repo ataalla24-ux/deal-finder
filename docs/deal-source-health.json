@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T12:25:13.212Z",
+  "generatedAt": "2026-12-26T12:54:22.618Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T12:14:30.264Z",
+      "feedbackUpdatedAt": "2026-12-26T12:28:25.572Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 317,
-    "uniqueCandidates": 303,
-    "distinctCandidates": 310,
-    "duplicateClusters": 7,
+    "totalCandidates": 323,
+    "uniqueCandidates": 307,
+    "distinctCandidates": 315,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -624,7 +624,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 63,
+        "healthScore": 59,
         "totalDeals": 6
       }
     ],
@@ -676,6 +676,13 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 62,
+        "totalDeals": 31,
+        "fresh1dCount": 6
+      },
+      {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
         "coverageScore": 60,
@@ -687,13 +694,6 @@
         "sourceLabel": "Freikirchen Wien",
         "coverageScore": 59,
         "totalDeals": 32,
-        "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "gottesdienste",
-        "sourceLabel": "Kirchen Gottesdienste",
-        "coverageScore": 54,
-        "totalDeals": 29,
         "fresh1dCount": 0
       }
     ],
@@ -717,16 +717,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 63,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 62,
+        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
@@ -735,6 +735,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 59,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 55,
+        "totalDeals": 31
       },
       {
         "sourceKey": "tiktok",
@@ -751,14 +757,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 50,
+        "sourceWeightScore": 49,
         "totalDeals": 6
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 47,
-        "totalDeals": 16
       }
     ],
     "topSourcesToFix": [
@@ -1026,9 +1026,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
       "totalDeals": 6,
-      "uniqueDeals": 4,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 3,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 1,
       "fresh7dCount": 6,
       "viennaCount": 6,
@@ -1086,8 +1086,8 @@
         "confirmedApproved": 1,
         "observedPublic": 0
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
       "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
@@ -1116,13 +1116,118 @@
         }
       ],
       "issues": [
-        "wenige klare Gratis-/Promo-Signale"
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 63,
+      "healthScore": 59,
       "missionFitScore": 50,
-      "coverageScore": 19,
-      "precisionScore": 63,
-      "sourceWeightScore": 50
+      "coverageScore": 18,
+      "precisionScore": 62,
+      "sourceWeightScore": 49
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 31,
+      "uniqueDeals": 26,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 6,
+      "fresh7dCount": 31,
+      "viennaCount": 25,
+      "foodDrinkCount": 12,
+      "promoCount": 23,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
+        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner😋 ⏰ 25.12 - 27.12 📍 Rußbergstraße 9, 1210 Wien",
+        "POV: Du holst dir Österreichs längsten Dürüm gratis in Wien 1100 🌯🔥 oncudonerwien ⠀ So geht’s bei Öncü Döner: 1️⃣ QR-Code scannen und Rese"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-26T12:27:20.132Z",
+        "finishedAt": "2026-12-26T12:52:10.999Z",
+        "observedAt": "2026-12-26T12:52:10.999Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3727,
+          "freshlyVerified": 11,
+          "retained": 20,
+          "newCollectorIds": 11
+        },
+        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 8,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 47,
+        "confirmedApproved": 2,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 88.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 10
+        },
+        {
+          "value": "shopping",
+          "count": 10
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 22
+        },
+        {
+          "value": "rabatt",
+          "count": 9
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 50,
+      "coverageScore": 62,
+      "precisionScore": 62,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "gastro2",
@@ -1445,7 +1550,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 17,
+        "confirmedSlack": 16,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -1769,112 +1874,6 @@
       "coverageScore": 54,
       "precisionScore": 36,
       "sourceWeightScore": 34
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 25,
-      "uniqueDeals": 21,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 23,
-      "viennaCount": 19,
-      "foodDrinkCount": 10,
-      "promoCount": 19,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
-        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner😋 ⏰ 25.12 - 27.12 📍 Rußbergstraße 9, 1210 Wien",
-        "POV: Du holst dir Österreichs längsten Dürüm gratis in Wien 1100 🌯🔥 oncudonerwien ⠀ So geht’s bei Öncü Döner: 1️⃣ QR-Code scannen und Rese"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-23T10:35:21.250Z",
-        "finishedAt": "2026-12-23T10:57:46.824Z",
-        "observedAt": "2026-12-23T10:57:46.824Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2830,
-          "freshlyVerified": 25,
-          "retained": 63,
-          "newCollectorIds": 24
-        },
-        "lastSuccessfulAt": "2026-12-22T16:24:16.087Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 47,
-        "confirmedApproved": 2,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 89.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 9
-        },
-        {
-          "value": "shopping",
-          "count": 6
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 18
-        },
-        {
-          "value": "rabatt",
-          "count": 7
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 48,
-      "coverageScore": 49,
-      "precisionScore": 62,
-      "sourceWeightScore": 45
     },
     {
       "sourceKey": "member-benefits",
