@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-26T23:25:49.315Z",
+  "generatedAt": "2026-12-26T23:29:44.899Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-26T16:57:10.222Z",
+        "observedAt": "2026-12-26T23:27:49.179Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-27T10:25:53.758Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-26T16:57:10.222Z",
+        "observedAt": "2026-12-26T23:27:49.179Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-26T16:57:10.222Z",
+        "observedAt": "2026-12-26T23:27:49.179Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -597,16 +597,16 @@
       "feedbackUpdatedAt": "2026-12-26T23:11:29.839Z",
       "lastPublicCheck": "2026-12-26T22:51:54.691Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 7,
+        "confirmedSlack": 6,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 339,
-    "uniqueCandidates": 329,
-    "distinctCandidates": 334,
+    "totalCandidates": 341,
+    "uniqueCandidates": 331,
+    "distinctCandidates": 336,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -699,6 +699,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 67,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 64,
@@ -709,12 +715,6 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 62,
-        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -737,16 +737,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 49,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 48,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 47,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -964,8 +964,8 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 62,
-        "confirmedApproved": 2,
+        "confirmedSlack": 60,
+        "confirmedApproved": 1,
         "observedPublic": 1
       },
       "uniqueRate": 0.9,
@@ -1230,6 +1230,84 @@
       "sourceWeightScore": 47
     },
     {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 3,
+      "uniqueDeals": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 1,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mittagsteller um 10,80 €",
+        "Viertel Gansl ab 33,90 €",
+        "5-Gänge-Silvestermenü um 119 € plus Gedeck"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-26T23:27:49.179Z",
+        "observedAt": "2026-12-26T23:27:49.179Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 28,
+          "acceptedDeals": 3
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 57,
+      "coverageScore": 15,
+      "precisionScore": 67,
+      "sourceWeightScore": 49
+    },
+    {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
@@ -1313,84 +1391,6 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 48
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 1,
-      "uniqueDeals": 0,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Viertel Gansl ab 33,90 € bis 31. Dezember"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-26T16:57:10.222Z",
-        "observedAt": "2026-12-26T16:57:10.222Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 30,
-          "acceptedDeals": 1
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 97,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 48,
-      "missionFitScore": 50,
-      "coverageScore": 11,
-      "precisionScore": 58,
-      "sourceWeightScore": 43
     },
     {
       "sourceKey": "gutscheine",
