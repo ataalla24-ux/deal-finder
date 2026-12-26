@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-26T18:45:34.612Z",
+  "generatedAt": "2026-12-26T19:24:55.007Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "degraded",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -85,7 +85,7 @@
     },
     "deals-pending-gastro2.json": {
       "deals": 14,
-      "candidates": 3
+      "candidates": 2
     },
     "deals-pending-gemeinde.json": {
       "deals": 33,
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 43,
+      "deals": 44,
       "candidates": 0
     },
     "deals-pending-power.json": {
@@ -172,8 +172,8 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 4,
-  "candidateAccounts": 4,
+  "candidatePosts": 3,
+  "candidateAccounts": 3,
   "skippedAccountCooldowns": 1,
   "selectedAccounts": [
     {
@@ -181,18 +181,19 @@
       "candidates": 1
     },
     {
-      "username": "cucina_itameshi_vienna",
-      "candidates": 1
-    },
-    {
       "username": "cambio_beautyacademy",
       "candidates": 1
     }
   ],
-  "fetchedPosts": 75,
-  "exactMatches": 2,
+  "fetchedPosts": 25,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "cambio_beautyacademy",
+      "message": "Instagram shared quota paused: Meta usage headroom"
+    }
+  ],
   "accountFailures": {
     "unter_den_linden": {
       "count": 2,
@@ -203,20 +204,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 3,
+    "requests": 1,
     "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 85,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: Meta usage headroom",
+    "highestUsagePercent": 95,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-26T19:34:57.588Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "headroom"
+  },
+  "globalError": {
+    "username": "cambio_beautyacademy",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: Meta usage headroom"
   },
   "blockedEvidencePosts": 186,
-  "unmatchedCandidatePosts": 2,
-  "message": "2/4 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 3,
+  "message": "0/3 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
