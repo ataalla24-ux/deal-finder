@@ -15,7 +15,7 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-16',
-  'geburtstag-gratis-wien': '2026-12-20',
+  'geburtstag-gratis-wien': '2026-12-26',
   'kinodonnerstag-wien-drei': '2026-12-16',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-20',
@@ -23,9 +23,9 @@ const guideDates = {
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
-  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-20',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-26',
   'xxxlutz-schnitzel-happy-hour-wien': '2026-12-20',
-  'gratis-adventkonzerte-wien': '2026-12-20',
+  'gratis-adventkonzerte-wien': '2026-12-26',
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
   'restaurant-gutscheine-wien': '2026-12-16',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
@@ -46,7 +46,8 @@ for (const slug of slugs) {
   const entry = sitemap('url').filter((_, element) => sitemap(element).find('loc').text() === canonical);
   assert.equal(entry.length, 1, `${slug}: one sitemap entry`);
   const modified = guideDates[slug];
-  assert.equal(entry.find('lastmod').text(), modified, `${slug}: sitemap lastmod`);
+  const archiveDay = slug === 'mdw-pop-up-adventkalender-wien-gratis' ? '2026-12-26' : modified;
+  assert.equal(entry.find('lastmod').text(), archiveDay, `${slug}: sitemap lastmod`);
   const graph = JSON.parse($('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(item => item['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, canonical);

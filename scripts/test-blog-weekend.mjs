@@ -196,10 +196,33 @@ const freeEvents = [
   ['mdw-pop-up-adventkalender-wien-gratis', '2026-12-22T23:59:59+01:00', 'kutschkermarkt', /freien Eintritt und keine Anmeldung/, 'https://www.mdw.ac.at/advent/'],
   ['modellbahn-mexikoplatz-wien-gratis', '2026-12-27T18:00:00+01:00', 'modellbahn-blauer-blitz', /Eintritt frei.*20\. Dezember.*24\. Dezember.*27\. Dezember/s, 'https://www.mbv-mexikoplatz.com/fahrtage'],
 ];
+for (const slug of [
+  'adventmarkt-remise-wien-gratis',
+  'dermann-coca-cola-weihnachtstruck-wien-liesing',
+  'flixbus-drei-10-prozent-rabatt-wien',
+  'gratis-wien-wochenende',
+  'mdw-pop-up-adventkalender-wien-gratis',
+  'nuje-mittagsmenue-espresso-1-euro-wien',
+  'topf-deckel-fleischmarkt-gratis-suppe-wien',
+  'weihnachtspostamt-wien-stadthalle',
+  'x-mak-wintermarkt-wien-gratis',
+]) {
+  const page = load(read(`blog/${slug}.html`));
+  assert.equal(page('body.deal-is-expired').length, 1, slug);
+  assert.equal(page('[data-deal-status-banner]:not([hidden])').length, 1, slug);
+  assert.match(page('meta[name="description"]').attr('content'), /Aktion beendet/, slug);
+  assert.equal(index(`h2 a[href="${slug}.html"]`).closest('article').attr('data-archive'), 'true', slug);
+  assert.equal(sitemap('loc').filter((_, node) => sitemap(node).text() === `https://freefinder.at/blog/${slug}.html`).next('lastmod').text(), '2026-12-26', slug);
+}
 const concertGuide = load(read('blog/gratis-adventkonzerte-wien.html'));
-assert.equal(concertGuide('main').attr('data-deal-expires'), '2026-12-22T23:59:59+01:00');
-assert.equal(concertGuide('#termine + div tr[data-valid-through]').length, 2);
-assert.match(concertGuide('#zaehlkarten').text(), /vorbei/);
+assert.equal(concertGuide('main').attr('data-deal-expires'), '2027-01-06T20:30:00+01:00');
+const concertDates = concertGuide('#termine').nextUntil('h2').find('tr[data-valid-through]');
+assert.deepEqual(concertDates.map((_, row) => concertGuide(row).find('time').attr('datetime')).get(), [
+  '2026-12-27', '2026-12-30', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-06',
+]);
+assert.equal(concertGuide('body.deal-is-expired').length, 0);
+assert.match(concertGuide('#zaehlkarten + p').text(), /sind vorbei.*abgesagt/);
+assert.equal(index('h2 a[href="gratis-adventkonzerte-wien.html"]').closest('article').attr('data-archive'), 'false');
 assert.equal(home('.discovery-seasonal a[href="/blog/gratis-adventkonzerte-wien.html"]').length, 0, 'Ended Advent concerts are no longer promoted on the home page');
 for (const slug of ['silvester-wien-gratis','foodora-60-prozent-rabatt-genuss-wien']) {
   assert.equal(home('.discovery-seasonal a[href="/blog/' + slug + '.html"]').length, 1);
@@ -219,17 +242,15 @@ for (const [slug, expires, photo, terms, source] of freeEvents) {
   assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
   const listing = sitemap('url').filter((_, row) => sitemap(row).find('loc').text() === `https://freefinder.at/${file}`);
   assert.equal(listing.length, 1);
-  assert.equal(listing.find('lastmod').text(), slug.startsWith('mdw-') ? '2026-12-20' : '2026-12-14');
+  assert.equal(listing.find('lastmod').text(), slug.startsWith('modellbahn-') ? '2026-12-14' : '2026-12-26');
   assert.match(load(polishHtml(html, file, Date.parse(expires) + 1000))('title').text(), /Archiv/);
 }
 const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));
 assert.match(mak('.article-body').text(), /Werkstätten nicht\. Für die regulären Ausstellungen ist ein Ticket erforderlich.*27\. Dezember.*10:00–18:00/s);
 const mdw = load(read('blog/mdw-pop-up-adventkalender-wien-gratis.html'));
-for (const page of [concertGuide, mdw]) {
-  assert.match(page('.hero-copy').text(), /Handelskai.*abgesagt/);
-  assert.match(page('a[href*="119214"]').closest('tr').text(), /Abgesagt: 20\.12\./);
-  assert.deepEqual(page('tr[data-valid-through]').map((_, row) => page(row).attr('data-valid-through').slice(0, 10)).get(), ['2026-12-21', '2026-12-22']);
-}
+assert.match(mdw('.hero-copy').text(), /Handelskai.*abgesagt/);
+assert.match(mdw('a[href*="119214"]').closest('tr').text(), /Abgesagt: 20\.12\./);
+assert.deepEqual(mdw('tr[data-valid-through]').map((_, row) => mdw(row).attr('data-valid-through').slice(0, 10)).get(), ['2026-12-21', '2026-12-22']);
 assert.equal(mdw('#termine').nextUntil('h2').find('tbody a').length, 5);
 assert.match(mdw('.article-body').text(), /23\. Dezember.*geschlossene Veranstaltung.*24\. Dezember.*Liveübertragung/s);
 console.log('Weekend, Advent, birthday and event guides: verified copy, source links, expiry, sitemap and date planner.');
