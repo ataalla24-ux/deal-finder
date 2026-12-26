@@ -168,7 +168,7 @@ const discoveryGuides = {
 
 function photoTopics(relative = false) {
   const topics = relative ? discoveryTopics : [
-    ['gratis-wien-wochenende', 'Gratis am Wochenende', 'wiener-riesenrad-1plus1-gutschein'], ...discoveryTopics.slice(0, -1),
+    ['kostenlose-freizeitangebote-wien', 'Gratis-Freizeit', 'wiener-riesenrad-1plus1-gutschein'], ...discoveryTopics.slice(0, -1),
   ];
   return `<nav class="topic-nav visual-topics" aria-label="Wiener Ratgeber">${topics.map(([slug, label, image]) => `<a href="${slug ? `${relative ? '' : '/blog/'}${slug}.html` : '/angebote-wien-heute.html'}">${visualPicture(blogVisual(image), { sizes: '(max-width: 620px) 120px, 180px' })}<span>${escape(label)}</span></a>`).join('')}</nav>`;
 }
@@ -188,7 +188,8 @@ export function polishVisualDiscovery(html, filename) {
     html = html.replace(/<a\b[^>]*class="deal-card has-photo"[\s\S]*?<\/a>/g, fragment => {
       const $ = load(fragment);
       const href = $('a').attr('href') || '';
-      const slug = href.includes('ganesha') ? 'ganesha-10-euro-gutschein-50-euro-wien'
+      const slug = href.includes('restaurant-gutscheine-wien') ? 'restaurant-gutscheine-wien'
+        : href.includes('ganesha') ? 'ganesha-10-euro-gutschein-50-euro-wien'
         : href.includes('#1080') ? 'cafe-hummel-kaffee-250-wien'
         : href.includes('geburtstag') ? 'haikky-eroeffnung-gratis-essen-wien-1-november' : '';
       const picture = $('picture.deal-thumb');

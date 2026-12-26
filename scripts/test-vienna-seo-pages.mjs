@@ -16,7 +16,7 @@ const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { 
 const guideDates = {
   'guenstig-essen-wien': '2026-12-16',
   'geburtstag-gratis-wien': '2026-12-26',
-  'kinodonnerstag-wien-drei': '2026-12-16',
+  'kinodonnerstag-wien-drei': '2026-12-26',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-20',
   'weihnachtsmaerkte-wien': '2026-12-20',
@@ -27,7 +27,7 @@ const guideDates = {
   'xxxlutz-schnitzel-happy-hour-wien': '2026-12-20',
   'gratis-adventkonzerte-wien': '2026-12-26',
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
-  'restaurant-gutscheine-wien': '2026-12-16',
+  'restaurant-gutscheine-wien': '2026-12-26',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
@@ -116,13 +116,30 @@ for (const [slug, dealFacts, freeTips] of newDistrictChecks) {
 
 const kino = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[2]}.html`), 'utf8'));
 assert.equal(kino('#wien').nextUntil('h2').find('li').length, 9);
-assert.match(kino('title').text(), /Drei KinoDonnerstag Wien: 2 Tickets zum Preis von 1/);
+assert.match(kino('title').text(), /Drei KinoDonnerstag Wien: SMS-Code, Zuschlag & 9 Kinos/);
+assert.match(kino('#kassencheck').nextUntil('h2').text(), /23,60 €.*11,80 € plus der tatsächliche Zuschlag.*18,80 €.*7 € sind eine Rechengrenze/s);
+assert.equal(kino('#kassencheck + p a[href$="/Apollo-Das-Kino"]').length, 1);
 assert.match(kino('.hero-copy').text(), /Zuschlag.*SMS an 2121.*Mittwoch.*Kinokassa/);
 assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
+const restaurants = load(fs.readFileSync(path.join(docs, 'blog/restaurant-gutscheine-wien.html'), 'utf8'));
+const mealVoucherRows = restaurants('#essensgutscheine').nextUntil('h2').find('tbody tr');
+assert.equal(mealVoucherRows.length, 2);
+assert.match(mealVoucherRows.eq(0).text(), /Biberstraße 11.*Sodexo Restaurant Pass.*Edenred Ticket Restaurant.*vor Ort/s);
+assert.match(mealVoucherRows.eq(1).text(), /Sonnenallee 31.*Edenred und Pluxee.*Betriebsurlaub bis einschließlich 8\. Jänner 2027/s);
+assert.equal(mealVoucherRows.find('a[href^="https://"]').length, 2);
+assert.equal(restaurants('main').attr('data-deal-expires'), '');
+assert.equal(restaurants('script[src^="deal-status.js"]').length, 1);
+const coupons = restaurants('#beispiele').nextUntil('h2');
+assert.equal(coupons.find('li[data-valid-through="2026-12-31T23:59:59+01:00"]').length, 2);
+assert.match(coupons.text(), /Kein bestätigter Liefergutschein/);
+assert.match(restaurants('#kosten + p').text(), /50 €.*10 €.*40 €/s);
+for (const [slug, page] of [['kinodonnerstag-wien-drei', kino], ['restaurant-gutscheine-wien', restaurants]]) {
+  assert.equal(index(`h2 a[href="${slug}.html"]`).text(), page('title').text().replace(' | FreeFinder', ''));
+}
 const neighborhoods = [...districtGuides, ...newDistrictGuides.map(d => d.slug)];
 assert.equal(new Set(neighborhoods).size, 22);
 const topics = new Set();
