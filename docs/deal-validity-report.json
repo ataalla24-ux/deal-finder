@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-26T09:50:01.758Z",
+  "generatedAt": "2026-12-26T10:30:38.884Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 44,
+    "total": 45,
     "allowed": 0,
-    "blocked": 44,
+    "blocked": 45,
     "warnings": 0,
     "reasonCounts": {
       "Engagement-Aktion ohne garantierte Gegenleistung": 9,
       "nicht eindeutig in Wien": 19,
-      "kein konkretes Angebot erkennbar": 6,
+      "kein konkretes Angebot erkennbar": 7,
       "URL ungültig (HTTP 404)": 6,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 3,
@@ -31,7 +31,7 @@
     "reasonCategoryCounts": {
       "sonstiges": 11,
       "nicht Wien": 19,
-      "kein konkreter Deal": 6,
+      "kein konkreter Deal": 7,
       "ungültige URL": 6,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 12,
@@ -72,11 +72,12 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 1,
+        "total": 2,
         "allowed": 0,
-        "blocked": 1,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "kein konkreter Deal": 1,
           "sonstiges": 1
         }
       },
@@ -423,8 +424,27 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
+      "id": "instagram-ai-0a097abaffe3",
+      "title": "Viertel Gansl ab 33,90 € bis 31. Dezember",
+      "brand": "Schönbrunner Stöckl",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhSXrC1DwW1/",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-23T10:03:53.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 3,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "instagram-ai-adc952af9df9",
-      "title": "Geschenkgutschein für den Cucina-Itameshi-Kochkurs",
+      "title": "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar",
       "brand": "kobo.bymochi",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DhLbSITkTEn/",
@@ -992,8 +1012,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-26",
-    "input": 178,
-    "selected": 44,
+    "input": 179,
+    "selected": 45,
     "skipped": 134,
     "counts": {
       "directoryOnly": 132,
@@ -1008,33 +1028,32 @@
       "business-lead-generation": 1
     },
     "held": {
-      "price-without-offer": 9
+      "price-without-offer": 8
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51930330272",
-    "headSha": "28df9dc7beb3cde9ca4bcd9c4648aeb61afbd2a9",
-    "checkoutSha": "28df9dc7beb3cde9ca4bcd9c4648aeb61afbd2a9",
+    "runId": "51934628075",
+    "headSha": "15cfc4f60e7bbeaa0f0f12db99c9e1a35c846cf7",
+    "checkoutSha": "e90d36f6434276f792731402a4e3ebf3daac79d0",
     "triggeringRun": {
-      "runId": "51930277436",
-      "headSha": "28df9dc7beb3cde9ca4bcd9c4648aeb61afbd2a9",
-      "event": "schedule",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-26T09:47:16.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51930277436"
+      "runId": "51934257033",
+      "headSha": "5da244d64f16eff03fb847dfd06e7bf937743f8b",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-26T10:24:02.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51934257033"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51930330272"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51934628075"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-26T09:50:01.783Z",
+    "checkedAt": "2026-12-26T10:30:38.914Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
-      "discovery-excluded": 1,
-      "validator-blocked": 1
+      "validator-blocked": 2
     },
     "rows": [
       {
@@ -1042,10 +1061,12 @@
         "url": "https://www.instagram.com/p/DhSXrC1DwW1/",
         "title": "Viertel Gansl ab 33,90 € bis 31. Dezember",
         "brand": "Schönbrunner Stöckl",
-        "status": "discovery-excluded",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
+        "status": "validator-blocked",
+        "reasons": [
+          "kein konkretes Angebot erkennbar"
+        ],
+        "sourceDate": "2026-12-23T10:03:53.000Z",
+        "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-12-23T10:03:57.000Z",
         "slackTs": "",
         "slackThreadTs": ""
@@ -1053,7 +1074,7 @@
       {
         "id": "instagram-ai-adc952af9df9",
         "url": "https://www.instagram.com/p/DhLbSITkTEn/",
-        "title": "Geschenkgutschein für den Cucina-Itameshi-Kochkurs",
+        "title": "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar",
         "brand": "kobo.bymochi",
         "status": "validator-blocked",
         "reasons": [
@@ -1068,7 +1089,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-26T09:50:01.784Z",
+    "checkedAt": "2026-12-26T10:30:38.915Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

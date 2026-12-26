@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-26T09:48:59.737Z",
+  "generatedAt": "2026-12-26T10:29:48.941Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-26T03:28:02.324Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-26T08:02:28.284Z",
-        "attempted": 0,
+        "observedAt": "2026-12-26T10:27:17.011Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-27T10:25:53.758Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-26T03:28:02.324Z",
+        "observedAt": "2026-12-26T10:27:17.011Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-26T03:28:02.324Z",
+        "observedAt": "2026-12-26T10:27:17.011Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T09:26:23.638Z",
+      "feedbackUpdatedAt": "2026-12-26T10:27:52.905Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
@@ -1344,19 +1344,19 @@
       "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 2,
-      "foodDrinkCount": 1,
+      "foodDrinkCount": 0,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Viertel Gansl ab 33,90 € bis 31. Dezember",
-        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs"
+        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-26T03:28:02.324Z",
-        "observedAt": "2026-12-26T03:28:02.324Z",
+        "finishedAt": "2026-12-26T10:27:17.011Z",
+        "observedAt": "2026-12-26T10:27:17.011Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
@@ -1383,13 +1383,13 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.5,
+      "foodDrinkRate": 0,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 93,
+      "averageQualityScore": 95,
       "topCategories": [
         {
-          "value": "essen",
+          "value": "gastronomie",
           "count": 1
         },
         {
@@ -1406,13 +1406,14 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 46,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 57,
-      "sourceWeightScore": 42
+      "healthScore": 36,
+      "missionFitScore": 29,
+      "coverageScore": 8,
+      "precisionScore": 45,
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "meta-instagram",
