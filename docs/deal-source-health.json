@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-26T02:41:41.803Z",
+  "generatedAt": "2026-12-26T03:29:40.399Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-25T20:56:44.922Z",
+        "observedAt": "2026-12-26T03:28:02.324Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-26T08:02:28.284Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-25T20:56:44.922Z",
+        "observedAt": "2026-12-26T03:28:02.324Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-25T20:56:44.922Z",
+        "observedAt": "2026-12-26T03:28:02.324Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T02:26:33.129Z",
+      "feedbackUpdatedAt": "2026-12-26T03:26:43.683Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -1177,7 +1177,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 15,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -1346,19 +1346,19 @@
       "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 2,
-      "foodDrinkCount": 0,
+      "foodDrinkCount": 1,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Viertel Gansl ab 33,90 € im Schönbrunner Stöckl",
-        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar"
+        "Viertel Gansl ab 33,90 € bis 31. Dezember",
+        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-25T20:56:44.922Z",
-        "observedAt": "2026-12-25T20:56:44.922Z",
+        "finishedAt": "2026-12-26T03:28:02.324Z",
+        "observedAt": "2026-12-26T03:28:02.324Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
@@ -1385,13 +1385,13 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0,
+      "foodDrinkRate": 0.5,
       "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 93,
       "topCategories": [
         {
-          "value": "gastronomie",
+          "value": "essen",
           "count": 1
         },
         {
@@ -1408,14 +1408,13 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 36,
-      "missionFitScore": 29,
-      "coverageScore": 8,
-      "precisionScore": 45,
-      "sourceWeightScore": 30
+      "healthScore": 46,
+      "missionFitScore": 47,
+      "coverageScore": 11,
+      "precisionScore": 57,
+      "sourceWeightScore": 42
     },
     {
       "sourceKey": "meta-instagram",
@@ -2610,7 +2609,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 9,
+        "confirmedSlack": 6,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
