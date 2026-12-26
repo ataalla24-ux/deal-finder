@@ -15,15 +15,15 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-16',
-  'geburtstag-gratis-wien': '2026-12-26',
-  'kinodonnerstag-wien-drei': '2026-12-26',
+  'geburtstag-gratis-wien': '2026-12-27',
+  'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
   'weihnachtsmaerkte-wien': '2026-12-20',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
-  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-26',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-27',
   'xxxlutz-schnitzel-happy-hour-wien': '2026-12-20',
   'gratis-adventkonzerte-wien': '2026-12-26',
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
@@ -122,10 +122,16 @@ assert.equal(kino('#wien').nextUntil('h2').find('li').length, 9);
 assert.match(kino('title').text(), /Drei KinoDonnerstag Wien: SMS-Code, Zuschlag & 9 Kinos/);
 assert.match(kino('#kassencheck').nextUntil('h2').text(), /23,60 €.*11,80 € plus der tatsächliche Zuschlag.*18,80 €.*7 € sind eine Rechengrenze/s);
 assert.equal(kino('#kassencheck + p a[href$="/Apollo-Das-Kino"]').length, 1);
+const xxtra = kino('#xxtra-vergleich').nextUntil('h2');
+assert.equal(xxtra.find('a[href="https://cineplexx.at/club/bonus-card/"]').length, 1);
+assert.match(xxtra.text(), /10 €.*60 €.*20 €.*11,80 €.*8,20 € sind kein tatsächlicher Zuschlag/s);
 assert.match(kino('.hero-copy').text(), /Zuschlag.*SMS an 2121.*Mittwoch.*Kinokassa/);
 assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
-assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
+assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
+const golfrausch = birthday('#golfrausch').nextUntil('h2');
+assert.equal(golfrausch.find('a[href="https://www.golfrausch.at/events/geburtstag-feiern/"]').length, 1);
+assert.match(golfrausch.text(), /Sechs zahlende Personen.*mindestens zu siebt.*60 €.*ab 90 €.*1140 Wien/s);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
 const restaurants = load(fs.readFileSync(path.join(docs, 'blog/restaurant-gutscheine-wien.html'), 'utf8'));

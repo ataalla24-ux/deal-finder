@@ -76,7 +76,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-12-20', '2026-11-05', '2026-11-30', '2026-12-26'];
+const modified = ['2026-12-20', '2026-11-05', '2026-11-30', '2026-12-27'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -99,10 +99,14 @@ assert.match(foodora('h1').text(), /^foodora Gutschein Österreich: Was gilt fü
 assert.equal(foodora('.article-body > h2').first().attr('id'), 'gutscheine');
 assert.match(foodora('#gutscheine').nextUntil('h2').text(), /5 € statt 13 €.*2 € Liefergebühr/s);
 const offers = foodora('#gutscheine + .table-scroll tbody tr');
-assert.equal(offers.length, 3);
+assert.equal(offers.length, 4);
 assert.match(offers.eq(0).text(), /10 € ab 15 €.*Neukunden.*31 Tage/);
 assert.doesNotMatch(offers.text(), /7 € ab 20 €/);
-assert.match(offers.last().text(), /GENUSS.*nicht bestätigt/);
+assert.match(offers.eq(2).text(), /GENUSS.*nicht bestätigt/);
+assert.match(offers.last().text(), /foodora PRO.*Abo-Vorteil, kein Code/);
+const proDelivery = foodora('#pro-liefergebuehr').nextUntil('h2');
+assert.match(proDelivery.text(), /3 € Abzug.*ab 15 €.*ab 25 €.*1,50 € Lieferkosten.*GENUSS/s);
+assert.equal(proDelivery.find('a[href^="https://"]').length, 3);
 assert.match(foodora('.hero-copy').text(), /60 % Rabatt sind nicht bestätigt/);
 assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), '2026-12-26');
 assert.match(foodora('#rabatt + .article-note').text(), /Einlösung nicht bestätigt.*Rabatt, Obergrenze, Mindestbestellwert und Ablaufdatum.*öffentlich nicht angegeben.*weder die Einlösung für Neu- oder Bestandskunden noch eine österreichweite Gültigkeit/s);
