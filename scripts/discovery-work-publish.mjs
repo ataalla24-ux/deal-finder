@@ -198,26 +198,39 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const base=receipt?.head||git(['rev-parse','HEAD']).trim();
     function stateAt(ref,label) {
       const prefix='source-state/discovery-work/'+source+'/';
-      const entries=git(['ls-tree','-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
+      const vienna=source==='vienna-websites';
+      const entries=git(['ls-tree',vienna?'-rl':'-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
       if(!entries.length)return null;
       const files=entries.map(line=>{
-        const parts=/^100644 blob ([a-f0-9]{40})\t(.*)$/.exec(line);
+        const parts=vienna?/^100644 blob ([a-f0-9]{40}) +([0-9]+)\t(.*)$/.exec(line)
+          :/^100644 blob ([a-f0-9]{40})\t(.*)$/.exec(line);
+        const size=vienna&&parts?Number(parts.splice(2,1)[0]):0;
+        if(vienna&&(!Number.isSafeInteger(size)||size<1||size>8*1024*1024))throw Error('invalid-discovery-state-blob');
         if(!parts||!new RegExp('^'+prefix+'(?:manifest|[a-f0-9]{64})\\.json$').test(parts[2]))throw Error('invalid-discovery-state-path');
-        return {hash:parts[1],file:parts[2]};
+        return {hash:parts[1],file:parts[2],size};
       });
       if(!files.some(r=>r.file===prefix+'manifest.json')) throw Error('missing-discovery-manifest');
       const dir=path.join(tmp,label);fs.mkdirSync(path.join(dir,prefix),{recursive:true});
-      const batch=git(['cat-file','--batch'],{input:files.map(r=>r.hash+'\n').join(''),encoding:null});
-      let offset=0;
-      for(const {hash,file} of files) {
-        const end=batch.indexOf(10,offset),header=batch.toString('ascii',offset,end).split(' ');
-        const length=Number(header[2]);
-        if(end<offset||header[0]!==hash||header[1]!=='blob'||!Number.isSafeInteger(length)||length<1||length>8*1024*1024
-          || batch[end+1+length]!==10) throw Error('invalid-discovery-state-blob');
-        fs.writeFileSync(path.join(dir,file),batch.subarray(end+1,end+1+length),{mode:0o600});
-        offset=end+2+length;
+      // Detached Vienna originals may exceed a single Git command's buffer.
+      // Use the immutable tree's sizes, then check every returned object.
+      for(let start=0;start<files.length;) {
+        let stop=start,bytes=0;
+        while(stop<files.length&&(!vienna||bytes+files[stop].size+64<=24*1024*1024))
+          bytes+=files[stop++].size+64;
+        const group=files.slice(start,stop);
+        const batch=git(['cat-file','--batch'],{input:group.map(r=>r.hash+'\n').join(''),encoding:null});
+        let offset=0;
+        for(const {hash,file,size} of group) {
+          const end=batch.indexOf(10,offset),header=batch.toString('ascii',offset,end).split(' ');
+          const length=Number(header[2]);
+          if(end<offset||header[0]!==hash||header[1]!=='blob'||!Number.isSafeInteger(length)||length<1||length>8*1024*1024
+            || (vienna&&length!==size)||batch[end+1+length]!==10) throw Error('invalid-discovery-state-blob');
+          fs.writeFileSync(path.join(dir,file),batch.subarray(end+1,end+1+length),{mode:0o600});
+          offset=end+2+length;
+        }
+        if(offset!==batch.length) throw Error('invalid-discovery-state-blob');
+        start=stop;
       }
-      if(offset!==batch.length) throw Error('invalid-discovery-state-blob');
       if(!instagram) return loadDiscoveryState(source,{root:dir,key:options.key});
       const read=snapshot.remote(dir);
       latestDigest=read.digest;
@@ -235,7 +248,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
         root,git(['rev-parse','HEAD']).trim(),remote))) throw Error('changed-discovery-source');
     // Reuse a fully authenticated read only for an identical Git subtree.
     // A changed receipt or any other file requires the complete merge below.
-    const sameTree=base===remote || (source==='meta-instagram'
+    const sameTree=base===remote || ((source==='meta-instagram'||source==='vienna-websites')
       && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
     const latest=sameTree?prior:stateAt(remote,'remote');
     const merged=mergeDiscoveryPublication(prior,latest,local);

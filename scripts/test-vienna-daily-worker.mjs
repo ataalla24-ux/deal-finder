@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
 import {dailyPageIntake,registerDailyPage} from './vienna-daily.mjs';
 import {collectorState,openCollectorState} from '../scraper/discovery-collector-state.js';
-import {loadDiscoveryState} from '../scraper/discovery-work-state.js';
+import {discoveryStateFiles,loadDiscoveryState,saveDiscoveryState,readViennaPageContent,discoveryContentHash} from '../scraper/discovery-work-state.js';
+import {publishDiscoveryCheckpoint} from './discovery-work-publish.mjs';
+import childProcess from 'node:child_process';
+import {syncBuiltinESMExports} from 'node:module';
 import {gunzipSync} from 'node:zlib';
-import {randomBytes} from 'node:crypto';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {randomBytes,createHash} from 'node:crypto';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync,unlinkSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -86,6 +89,162 @@ test('daily worker encrypts the original before interpretation, leaves mixed evi
   assert.ok(after.queue.some(r=>r.reason==='media-or-evidence-missing'));
   assert.ok(after.queue.some(r=>r.children?.length===2));
   assert.doesNotMatch(JSON.stringify(result),/aktion-2\.png|_discoveryWork/);
+});
+
+function archiveFixture(t) {
+  const root=mkdtempSync(join(tmpdir(),'vienna-archive-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const source='vienna-websites',options={root,key:randomBytes(32).toString('hex'),now:day(0)};
+  const work=collectorState(source,null,options),intake=dailyPageIntake(work);
+  const shared=html('<main>Wien</main>'+randomBytes(48000).toString('base64'));
+  for(const [index,response] of [shared,shared,{...html(),rawBody:Buffer.from([255,0,254,1])},html()].entries()){
+    const url=home+index;
+    const {parent}=intake.capture({url},{...response,url},day(0));
+    if(index===3)work.close(parent,'no-verified-offer');
+    else work.defer(parent,'media-or-evidence-missing');
+  }
+  work.checkpoint();
+  saveDiscoveryState(source,work.store,options);
+  const before=loadDiscoveryState(source,options);
+  const producer=openCollectorState(source,options);
+  const daily=dailyPageIntake(producer);
+  return {source,options,before,producer,daily,bodyFile:row=>join(root,'source-state/discovery-work',source,row.item.content.page+'.json')};
+}
+
+test('Vienna archive migrates only pending bodies losslessly and preserves each version, age, decision and retry',t=>{
+  const {source,options,before,producer,daily,bodyFile}=archiveFixture(t);
+  assert.deepEqual(loadDiscoveryState(source,options),before);
+  assert.ok(daily.canStart());
+  producer.checkpoint();
+  const after=loadDiscoveryState(source,options);
+  assert.ok(JSON.stringify(after).length<JSON.stringify(before).length/5);
+  assert.deepEqual(after.decisions,before.decisions);
+  assert.equal(after.queue[0].item.content.page,after.queue[1].item.content.page);
+  assert.notEqual(after.queue[0].item.content.page,after.queue[2].item.content.page);
+  const files=discoveryStateFiles(source,options);
+  assert.equal(new Set(files).size,files.length);
+  for(const [index,row] of after.queue.entries()) {
+    const content=readViennaPageContent(row,options);
+    assert.deepEqual({...row,item:{...row.item,content}},before.queue[index]);
+    assert.ok(files.some(f=>join(options.root,f)===bodyFile(row)));
+    assert.doesNotMatch(readFileSync(bodyFile(row),'utf8'),/content|vienna-page|elfenhaus/);
+    assert.equal(daily.hasOriginal(row.item.url,row.item.html),true);
+  }
+  assert.equal(daily.hasOriginal(home+'0',after.queue[2].item.html),false);
+  const closed=producer.pending()[0],firstHash=discoveryContentHash(before.queue[0].item);
+  producer.close(closed,'no-verified-offer');
+  producer.checkpoint();
+  const terminal=loadDiscoveryState(source,options);
+  const proof=Object.values(terminal.decisions).find(d=>d.key===closed.key);
+  assert.equal(proof.originalHash,firstHash);
+  assert.deepEqual(proof.item,before.queue[0].item);
+  assert.ok(discoveryStateFiles(source,options).some(f=>join(options.root,f)===bodyFile(closed)));
+  producer.close(producer.pending()[0],'no-verified-offer');
+  producer.checkpoint();
+  assert.ok(!discoveryStateFiles(source,options).some(f=>join(options.root,f)===bodyFile(closed)));
+  assert.equal(readViennaPageContent(terminal.queue[0],options),before.queue[1].item.content);
+});
+
+test('Vienna only admits a verified body, including a second check when accepting a 304',t=>{
+  const {source,options,producer,daily,bodyFile}=archiveFixture(t);
+  producer.checkpoint();
+  const after=loadDiscoveryState(source,options);
+  const [first,,other]=after.queue,task={url:first.item.url};
+  for(const bad of [{...first,key:other.key},{...first,version:other.version},
+      {...first,item:{...first.item,content:other.item.content}},
+      {...first,item:{...first.item,content:{page:'../../oops'}}}]) {
+    assert.throws(()=>readViennaPageContent(bad,options),/invalid-discovery-state/);
+    assert.throws(()=>saveDiscoveryState(source,{...after,queue:[bad]},options),/invalid-discovery-state/);
+  }
+  assert.deepEqual(loadDiscoveryState(source,options),after);
+  const file=bodyFile(first),valid=readFileSync(file);
+  assert.ok(daily.hasOriginal(task.url,first.item.html));
+  const observation=daily.capture(task,notModified,day(1));
+  writeFileSync(file,readFileSync(bodyFile(other)));
+  assert.throws(()=>daily.hasOriginal(task.url,first.item.html));
+  assert.throws(()=>registerDailyPage(producer,task,{status:'ok',dailyCache:{html:first.item.html}},observation));
+  assert.throws(()=>loadDiscoveryState(source,options));
+  assert.throws(()=>discoveryStateFiles(source,options));
+  unlinkSync(file);
+  assert.throws(()=>daily.hasOriginal(task.url,first.item.html));
+  symlinkSync(bodyFile(other),file);
+  assert.throws(()=>readViennaPageContent(first,options));
+  unlinkSync(file);writeFileSync(file,valid);
+  assert.deepEqual(loadDiscoveryState(source,options),after);
+});
+
+test('Vienna migration fails before replacing the original checkpoint on invalid body or exhausted metadata space',t=>{
+  const {source,options,producer,before}=archiveFixture(t);
+  const damaged=openCollectorState(source,options);
+  damaged.pending()[0].item.content='not valid gzip';
+  assert.throws(()=>dailyPageIntake(damaged));
+  producer.store.extra='x'.repeat(32768);
+  assert.throws(()=>saveDiscoveryState(source,producer.store,{...options,maxStateBytes:1024}),/discovery-state-capacity/);
+  assert.throws(()=>saveDiscoveryState(source,before,{...options,maxStateBytes:128*1024*1024+1}),/invalid-discovery-state/);
+  assert.deepEqual(loadDiscoveryState(source,options),before);
+});
+
+test('Vienna admission includes later journal growth and stays held at the original 96 MiB threshold',()=>{
+  const work=collectorState('vienna-websites',null,{now:day(0)});
+  const intake=dailyPageIntake(work);
+  assert.ok(intake.canStart());
+  work.store.completion={journal:'x'.repeat(96*1024*1024)};
+  assert.equal(intake.canStart(),false);
+  delete work.store.completion;
+  assert.equal(intake.canStart(),false);
+  assert.equal(intake.capacityHeld,true);
+});
+
+test('Vienna publisher reads bounded Git batches, stages exact sealed files and retires only stale parts',t=>{
+  const {source,options,producer}=archiveFixture(t);
+  producer.checkpoint();
+  const active=discoveryStateFiles(source,options),contents=new Map(),entries=[];
+  function add(file,data) {
+    const hash=createHash('sha1').update(data).digest('hex');
+    contents.set(hash,data);entries.push('100644 blob '+hash+' '+String(data.length).padStart(7)+'\t'+file);
+  }
+  for(const file of active)add(file,readFileSync(join(options.root,file)));
+  for(let n=0;n<4;n++)add('source-state/discovery-work/'+source+'/'+String(n).repeat(64)+'.json',Buffer.alloc(7*1024*1024,n));
+  producer.store.probe='next';
+  producer.checkpoint();
+  const next=discoveryStateFiles(source,options);
+  const head='1'.repeat(40),published='2'.repeat(40);
+  let batches=0,staged=[],removed=[];
+  const actual=childProcess.spawnSync;
+  t.after(()=>{childProcess.spawnSync=actual;syncBuiltinESMExports();});
+  childProcess.spawnSync=(binary,args,opts)=>{
+    assert.equal(binary,'git');
+    const ok=stdout=>({status:0,stdout});
+    switch(args[0]){
+      case 'diff':case 'ls-files':case 'fetch':case 'read-tree':return ok('');
+      case 'rev-parse':return ok(head);
+      case 'ls-tree':return ok(entries.map(e=>args.includes('--name-only')?e.split('\t')[1]:e).join('\n'));
+      case 'cat-file':{
+        batches++;
+        const batch=Buffer.concat(opts.input.trim().split('\n').flatMap(hash=>{
+          const bytes=contents.get(hash);
+          return [Buffer.from(hash+' blob '+bytes.length+'\n'),bytes,Buffer.from('\n')];
+        }));
+        assert.ok(batch.length<=24*1024*1024);
+        return ok(batch);
+      }
+      case 'update-index':
+        if(args.includes('--force-remove'))removed=opts.input.trim().split('\n');
+        return ok('');
+      case 'hash-object':
+        staged=opts.input.trim().split('\n');
+        return ok(staged.map(()=>head).join('\n'));
+      case 'write-tree':return ok('5'.repeat(40));
+      case '-c':return ok(published);
+      case 'push':return ok('');
+      default:assert.fail('unexpected Git operation');
+    }
+  };
+  syncBuiltinESMExports();
+  assert.equal(publishDiscoveryCheckpoint(source,{...options,allowPublish:true}).head,published);
+  assert.equal(batches,2);
+  assert.deepEqual(staged,next);
+  assert.deepEqual(removed,entries.map(e=>e.split('\t')[1]).filter(file=>!next.includes(file)));
 });
 
 test('304 never renews the stored body, a byte-identical 200 reuses the negative, and a changed page is evaluated',async()=>{

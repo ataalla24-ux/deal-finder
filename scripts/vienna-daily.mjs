@@ -71,10 +71,20 @@ export function stageIntake(read,now,work) {
 // expansion, record IDs, and the final completion journal. Never evict
 // unresolved observations to make room for a new request.
 export function dailyPageIntake(work) {
+  // Compact only authenticated private originals, before calculating the
+  // unchanged admission ceiling. No decisions or retry clocks are reset.
+  work.archiveOriginals?.();
   const intake=openPageIntake('vienna-websites',{work});
   const observed=new Map(work.pending().filter(r=>r.item.content).map(r=>[r.version,r.item.observedAt??r.firstSeenAt]));
-  const bodies=new Set([...work.pending(),...Object.values(work.store.decisions)].filter(r=>r.item?.content&&r.item?.html)
-    .map(r=>r.key+'#'+r.item.html));
+  const originals=new Map([...work.pending(),...Object.values(work.store.decisions)].filter(r=>r.item?.content&&r.item?.html)
+    .map(r=>[r.key+'#'+r.item.html,r]));
+  const bodies={has(key){
+    const row=originals.get(key);
+    if(!row?.item?.content||row.key+'#'+row.item.html!==key)return false;
+    // Even an authenticated reference is not proof of available bytes.
+    // Check before sending validators and again when accepting a 304.
+    return work.verifyOriginal?work.verifyOriginal(row):typeof row.item.content==='string';
+  }};
   let bytes=Buffer.byteLength(JSON.stringify(work.store)),capacityHeld=false;
   const check=()=>intake.check();
   return {
@@ -83,7 +93,11 @@ export function dailyPageIntake(work) {
     get capacityHeld(){return capacityHeld;},
     canStart(){
       check();
-      if(bytes>=96*1024*1024)capacityHeld=true;
+      // A completed parent can move from a small archive reference into
+      // the inline terminal sample. Include that growth and the live journal
+      // as well as the conservative reservation for uncheckpointed rows.
+      if(!capacityHeld&&Math.max(bytes,Buffer.byteLength(JSON.stringify(work.store)))>=96*1024*1024)
+        capacityHeld=true;
       return !capacityHeld;
     },
     capture(task,page,clock) {
@@ -100,7 +114,7 @@ export function dailyPageIntake(work) {
       if(parent){
         parent.item.observedAt=observed.get(parent.version)??(parent.firstSeenAt===work.store.updatedAt?clock.toISOString():parent.firstSeenAt);
         // The serialized opening state already counts every pending body.
-        if(!observed.has(parent.version))bytes+=parent.item.content.length+2048;
+        if(!observed.has(parent.version))bytes+=Buffer.byteLength(JSON.stringify(parent.item))+2048;
         observed.set(parent.version,parent.item.observedAt);
       }
       return {parent,intake,body:page.body,metadata};

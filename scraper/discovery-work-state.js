@@ -88,7 +88,7 @@ function seal(encoded,config,id) {
   const body=Buffer.concat([cipher.update(bytes),cipher.final()]);
   return {v:1,iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),body:body.toString('base64')};
 }
-function open(envelope,config,id) {
+function open(envelope,config,id,maxOutputLength=MAX_STATE) {
   try {
     if(!object(envelope) || Object.keys(envelope).sort().join(',')!=='body,iv,tag,v' || envelope.v!==1) fail();
     const decode=(s,n)=>{if(typeof s!=='string' || s.length>MAX_FILE) fail();const b=Buffer.from(s,'base64');
@@ -97,8 +97,113 @@ function open(envelope,config,id) {
     decipher.setAAD(Buffer.from(JSON.stringify(['freefinder-discovery-state',1,config.source,id])));
     decipher.setAuthTag(decode(envelope.tag,16));
     const clear=Buffer.concat([decipher.update(decode(envelope.body)),decipher.final()]);
-    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(gunzipSync(clear,{maxOutputLength:MAX_STATE})));
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(gunzipSync(clear,{maxOutputLength})));
   } catch {fail();}
+}
+
+// Vienna HTTP bodies have their own bounded, authenticated storage. Only
+// the original gzip value moves. A receipt, row version or URL is never
+// inferred from the file name. Keep the revision used to capture these rows
+// even if a future collector introduces another interpretation.
+const VIENNA='vienna-websites';
+const PAGE_REVISION='discovery-20261218-1';
+const PAGE_LIMIT=2_500_000;
+const PAGE_ENCODED_LIMIT=4*1024*1024;
+function pageIdentity(row) {
+  const {url,finalUrl,html,kind,type,owner,bodyHash}=row.item;
+  const material={url,finalUrl,html,kind,type,owner,bodyHash};
+  if(typeof url!=='string'||row.key!=='page:'+url||!HEX.test(html)||!HEX.test(bodyHash)
+    ||row.version!==discoveryContentHash([PAGE_REVISION,material]))fail();
+  return material;
+}
+function checkPageContent(content,item) {
+  if(typeof content!=='string'||content.length>PAGE_ENCODED_LIMIT)fail();
+  const compressed=Buffer.from(content,'base64');
+  if(compressed.toString('base64')!==content)fail();
+  let bytes;
+  try {bytes=gunzipSync(compressed,{maxOutputLength:item.kind==='sitemap'?1_048_576:PAGE_LIMIT});}
+  catch {fail();}
+  if(createHash('sha256').update(bytes).digest('hex')!==item.html)fail();
+  // Capture uses a Buffer for PDF / lossy UTF-8. Never substitute decoded
+  // text for those original bytes, including for a conditional response.
+  const text=bytes.toString('utf8');
+  if(!(Buffer.from(text).equals(bytes)&&discoveryContentHash(text)===item.bodyHash)
+      &&discoveryContentHash(bytes)!==item.bodyHash)fail();
+}
+function pageFile(config,id) {
+  if(config.source!==VIENNA||typeof id!=='string'||!HEX.test(id))fail();
+  return path.join(config.dir,id+'.json');
+}
+function pageValue(content) {
+  return {kind:'vienna-page-gzip-v1',content};
+}
+function readPage(config,row) {
+  const material=pageIdentity(row),ref=row.item.content;
+  if(typeof ref==='string'){checkPageContent(ref,material);return ref;}
+  if(!object(ref)||Object.keys(ref).join()!=='page')fail();
+  const value=open(readJSON(pageFile(config,ref.page)),config,ref.page,PAGE_ENCODED_LIMIT);
+  if(!object(value)||value.kind!=='vienna-page-gzip-v1'
+      ||fingerprint(config.secret,canonicalDiscoveryJSON(value))!==ref.page)fail();
+  checkPageContent(value.content,material);
+  return value.content;
+}
+export function readViennaPageContent(row,options={}) {
+  const config=configuration(VIENNA,options);
+  try {return readPage(config,row);}
+  finally {config.secret.fill(0);}
+}
+
+// The worker may write hundreds of checkpoints in a single slot. Only
+// reuse a verified binding inside this private producer session. Reads for
+// a 304, closing a row or publishing a Git snapshot always reopen the file.
+const archiveProofs=new WeakMap();
+function pageReferences(config,payload,session) {
+  if(config.source!==VIENNA)return [];
+  const ids=new Set(),proof=archiveProofs.get(session);
+  for(const row of payload?.queue||[]) {
+    const ref=row?.item?.content;
+    if(ref==null||typeof ref==='string')continue;
+    const file=pageFile(config,ref.page);
+    if(!object(ref)||Object.keys(ref).join()!=='page')fail();
+    if(proof?.dir===config.dir && proof.keys.get(row.version)===ref.page) {
+      pageIdentity(row);
+      const st=fs.lstatSync(file);
+      if(!st.isFile()||st.size>MAX_FILE)fail();
+    } else readPage(config,row);
+    ids.add(ref.page);
+  }
+  return [...ids].sort();
+}
+
+export function archiveViennaPages(rows,options,session) {
+  const config=configuration(VIENNA,options);
+  try {
+    // Archive only after a normal first atomic save. A failed migration
+    // leaves that old manifest and its complete inline payload readable.
+    if(!manifest(config))return;
+    const proof=archiveProofs.get(session)??{dir:config.dir,keys:new Map()};
+    if(proof.dir!==config.dir)fail();
+    for(const row of rows) {
+      const content=row.item?.content;
+      if(!content)continue;
+      if(typeof content!=='string') {
+        if(proof.keys.get(row.version)!==content.page)readPage(config,row);
+        proof.keys.set(row.version,content.page);
+        continue;
+      }
+      const material=pageIdentity(row);
+      checkPageContent(content,material);
+      const encoded=canonicalDiscoveryJSON(pageValue(content));
+      bounded('page',Buffer.byteLength(encoded),PAGE_ENCODED_LIMIT);
+      const id=fingerprint(config.secret,encoded),file=pageFile(config,id);
+      const replacement={...row.item,content:{page:id}};
+      if(!fs.existsSync(file))atomic(file,seal(encoded,config,id));
+      if(readPage(config,{...row,item:replacement})!==content)fail();
+      row.item=replacement;
+      proof.keys.set(row.version,id);
+    }
+    archiveProofs.set(session,proof);
+  } finally {config.secret.fill(0);}
 }
 function manifest(config,proof) {
   let m;
@@ -274,6 +379,7 @@ function readState(source,options,proof) {
     const json=instagram && ordered(payload)?JSON.stringify(payload):canonicalDiscoveryJSON(payload);
     if(blocks.size!==(m.indexes?.length||0)||fingerprint(config.secret,json)!==m.digest) fail();
     bounded('payload',Buffer.byteLength(json),config.maxBytes);
+    if(source===VIENNA)pageReferences(config,payload,options.viennaSession);
     if(proof) proof.digest=m.digest;
     if(instagram && options.mediaSession && proof?.files && proof.packs) {
       // Keep immutable canonical text only. Consumers get their own parsed
@@ -338,7 +444,8 @@ export function saveDiscoveryState(source,payload,options={}) {
     const matched=prior && previous.digest===prior.digest && matchesRead(prior,config.dir);
     const validated=matched ? prior : meta && previous && previous.digest!==digest ? captureFiles() : null;
     if(previous && !matched) readState(source,options,validated);
-    if(previous?.digest===digest) return {changed:false,source,digest,files:discoveryStateFiles(source,options)};
+    const pages=pageReferences(config,payload,options.viennaSession);
+    if(previous?.digest===digest) return {changed:false,source,digest,files:stateFiles(config,previous,pages,options)};
     const {index,packs,indexes,indexBytes}=partition(JSON.parse(json),config),parts=[];
     // The decoded reader also bounds packed records, including IDs. Check
     // both representations before replacing a usable manifest.
@@ -366,15 +473,25 @@ export function saveDiscoveryState(source,payload,options={}) {
     const root=prepare(rootJSON);
     fs.mkdirSync(config.dir,{recursive:true,mode:0o700});
     for(const [file,envelope] of prepared)atomic(file,envelope);
-    atomic(path.join(config.dir,'manifest.json'),{version:2,source,savedAt:at,digest,root,parts,indexes:refs});
-    return {changed:true,source,digest,files:discoveryStateFiles(source,options)};
+    const next={version:2,source,savedAt:at,digest,root,parts,indexes:refs};
+    atomic(path.join(config.dir,'manifest.json'),next);
+    return {changed:true,source,digest,files:stateFiles(config,next,pages,options)};
   } finally {config.secret.fill(0);}
 }
 
+function stateFiles(config,m,pages,options) {
+  return ['manifest',m.root,...(m.indexes||[]),...m.parts,...pages]
+    .map(id=>path.relative(path.resolve(options.root||ROOT),path.join(config.dir,id+'.json')));
+}
 export function discoveryStateFiles(source,options={}) {
   const config=configuration(source,options);
   try {const m=manifest(config);if(!m) return [];
-    return ['manifest',m.root,...(m.indexes||[]),...m.parts].map(id=>path.relative(path.resolve(options.root||ROOT),path.join(config.dir,id+'.json')));
+    // Enumerate only references in the authenticated current root. The
+    // publisher drops superseded parts from its Git index, never a live body.
+    const pages=source===VIENNA
+      ? [...new Set((readState(source,{...options,viennaSession:undefined}).queue||[])
+          .map(row=>row.item?.content?.page).filter(Boolean))].sort() : [];
+    return stateFiles(config,m,pages,options);
   }finally{config.secret.fill(0);}
 }
 export function listDiscoverySources(options={}) {

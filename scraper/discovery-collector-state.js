@@ -1,5 +1,5 @@
 import { discoveryContentHash as discoveryVersion, discoveryReceiptKey as receiptId,
-  loadDiscoveryState, saveDiscoveryState } from './discovery-work-state.js';
+  loadDiscoveryState, saveDiscoveryState, archiveViennaPages, readViennaPageContent } from './discovery-work-state.js';
 import {publishDiscoveryCheckpoint} from '../scripts/discovery-work-publish.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt} from './discovery-work-handoff.js';
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -20,9 +20,14 @@ export function openCollectorState(source, options = {}) {
     return collectorState(source, null, options);
   }
   const payload = loadDiscoveryState(source, options);
-  return collectorState(source, payload, {
-    ...options, save: (next,commit={}) => {
-      saveDiscoveryState(source, next, options);
+  const vienna=source==='vienna-websites',viennaSession={};
+  let archive=false;
+  const originalItem=row=>vienna&&row.item?.content?.page
+    ? {...row.item,content:readViennaPageContent(row,options)} : row.item;
+  const work=collectorState(source, payload, {
+    ...options, originalItem, save: (next,commit={}) => {
+      if(archive)archiveViennaPages(next.queue,options,viennaSession);
+      saveDiscoveryState(source, next, archive?{...options,viennaSession}:options);
       if(process.env.DISCOVERY_STATE_DURABLE==='1') {
         // The input timestamp stays fixed for reproducibility. The durable
         // checkpoint interval must advance during a long-running collection.
@@ -30,11 +35,19 @@ export function openCollectorState(source, options = {}) {
       }
     },
   });
+  if(vienna) {
+    work.archiveOriginals=()=>{
+      archiveViennaPages(work.pending(),options,viennaSession);
+      archive=true;
+    };
+    work.verifyOriginal=row=>Boolean(readViennaPageContent(row,options));
+  }
+  return work;
 }
 
 // The state module authenticates and persists these arrays privately. No
 // provider response, retry link or unapproved deal belongs in a public log.
-export function collectorState(source, payload, {now = new Date(), save = () => {}} = {}) {
+export function collectorState(source, payload, {now = new Date(), save = () => {}, originalItem=row=>row.item} = {}) {
   const at = stamp(now);
   const store = payload ?? {version:1, source, queue:[], outbox:[], receipts:{}, decisions:{}};
   if (store.version !== 1 || store.source !== source || !Array.isArray(store.queue)
@@ -115,10 +128,14 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     row.updatedAt=at;
   }
   function close(row, reason, merged = false) {
-    if (!row || !reason || !queue.delete(id(row))) return;
+    if (!row || !reason || !queue.has(id(row))) return;
+    // A terminal receipt retains the exact original hash and the same
+    // byte/age-bounded sample policy as an inline capture.
+    const item=originalItem(row);
+    queue.delete(id(row));
     counters[merged ? 'merged' : 'closed']++;
     store.decisions[id(row)]={key:row.key,version:row.version,status:merged?'merged':'excluded',
-      reason, at, firstSeenAt:row.firstSeenAt, merged,item:row.item,originalHash:discoveryVersion(row.item),
+      reason, at, firstSeenAt:row.firstSeenAt, merged,item,originalHash:discoveryVersion(item),
       ...(row.parent&&{parent:row.parent})};
     sampleDecision(id(row),store.decisions[id(row)]);
   }
