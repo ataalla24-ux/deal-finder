@@ -17,10 +17,12 @@ jobs:
       contents: write
     
     steps:
+      # Use current files. commit-generated checks the fresh parent again.
       - uses: actions/checkout@v4
+        timeout-minutes: 5
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
       
       - uses: actions/setup-node@v4
         with:

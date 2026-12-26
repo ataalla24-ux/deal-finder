@@ -134,6 +134,10 @@ for (const file of sharedStateWriters) {
   );
 }
 
+const summaryCheckout = workflowJob('smart-summary.yml', 'smart-summary').split('uses: actions/setup-node')[0];
+assert.match(summaryCheckout, /fetch-depth:\s*1\s*$/m, 'Do not download historical media checkpoints while blocking Slack');
+assert.match(summaryCheckout, /timeout-minutes:\s*5\s*$/m, 'Limit the checkout step under the shared writer lock');
+
 for (const file of ['approve-deals.yml', 'community-submissions.yml']) {
   assert.doesNotMatch(workflows.get(file), /^concurrency:/m, `${file} must not lock read-only follow-up jobs`);
 }
