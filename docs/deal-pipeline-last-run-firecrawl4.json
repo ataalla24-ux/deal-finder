@@ -2,36 +2,37 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51754772628",
-    "headSha": "b5f66a0066485619479db0ef05954fb41a6ab405",
-    "checkoutSha": "b5f66a0066485619479db0ef05954fb41a6ab405",
+    "runId": "51924556070",
+    "headSha": "532a985d09d5d085f2343dff23261dc550e6aba0",
+    "checkoutSha": "532a985d09d5d085f2343dff23261dc550e6aba0",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51754772628"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51924556070"
   },
-  "runId": "firecrawl4-2026-12-25T08:33:08.488Z",
+  "runId": "firecrawl4-2026-12-26T09:02:17.207Z",
   "sourceKey": "firecrawl4",
   "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
   "status": "completed",
-  "startedAt": "2026-12-25T08:25:17.339Z",
-  "finishedAt": "2026-12-25T08:33:08.488Z",
-  "durationMs": 471149,
+  "startedAt": "2026-12-26T08:55:00.638Z",
+  "finishedAt": "2026-12-26T09:02:17.207Z",
+  "durationMs": 436569,
   "outputFile": "docs/deals-pending-firecrawl4.json",
   "counts": {
-    "rawCandidates": 27,
-    "normalizedCandidates": 94,
+    "rawCandidates": 29,
+    "normalizedCandidates": 122,
     "verifiedCandidates": 4,
-    "previousDeals": 5,
+    "previousDeals": 3,
     "acceptedDeals": 4,
     "rejectedDeals": 3
   },
   "rejectedByReason": {
-    "non-guaranteed-prize": 3
+    "excluded-downstream-source:NeoTaste": 1,
+    "non-guaranteed-prize": 2
   },
   "rejectedSamples": [
     {
-      "reason": "non-guaranteed-prize",
+      "reason": "excluded-downstream-source:NeoTaste",
       "deal": {
         "id": "",
         "title": "",
@@ -72,31 +73,31 @@
   ],
   "diagnostics": {
     "work": {
-      "opening": 93,
-      "received": 39,
-      "added": 34,
-      "repeated": 5,
+      "opening": 124,
+      "received": 47,
+      "added": 45,
+      "repeated": 2,
       "closed": 3,
       "merged": 0,
-      "pending": 121,
-      "awaitingDelivery": 3,
-      "observed": 38,
+      "pending": 162,
+      "awaitingDelivery": 4,
+      "observed": 46,
       "pendingByReason": {
-        "original-evidence-required": 16,
+        "original-evidence-required": 29,
         "missing-original-url": 9,
-        "outside-post-verification-window": 16,
-        "missing-original-vienna": 5,
-        "original-page-required": 39,
-        "child-pending": 4,
-        "graph-blocked": 5,
-        "missing-original-offer": 24,
+        "outside-post-verification-window": 24,
+        "missing-original-vienna": 7,
+        "original-page-required": 47,
+        "child-pending": 5,
+        "graph-blocked": 6,
+        "missing-original-offer": 32,
         "original-page-unavailable": 2,
         "missing-concrete-offer-or-giveaway": 1
       }
     },
     "configuredSources": 12,
     "attemptedSources": 12,
-    "completedSources": 6,
+    "completedSources": 9,
     "agentTimeoutSeconds": 360,
     "maxAgentFallbacks": 1,
     "agentFallbacks": 1,
@@ -104,7 +105,7 @@
     "maxCreditsPerTarget": 2500,
     "totalCreditsUsed": 0,
     "retainedPreviousDeals": 1,
-    "prunedPreviousDeals": 2,
+    "prunedPreviousDeals": 0,
     "duplicateCandidatesMerged": 2,
     "sourceStats": [
       {
@@ -113,8 +114,8 @@
         "label": "#kostenlosessenwien",
         "url": "https://www.instagram.com/explore/tags/kostenlosessenwien/",
         "status": "completed",
-        "rawCandidates": 2,
-        "normalizedCandidates": 1,
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
         "rejectedCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
@@ -144,22 +145,22 @@
         "creditsUsed": 0
       },
       {
-        "id": "hashtag:eröffnungwien",
+        "id": "hashtag:viennafoodie",
         "kind": "instagram-hashtag",
-        "label": "#eröffnungwien",
-        "url": "https://www.instagram.com/explore/tags/er%C3%B6ffnungwien/",
-        "status": "search-empty",
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
+        "label": "#viennafoodie",
+        "url": "https://www.instagram.com/explore/tags/viennafoodie/",
+        "status": "completed-search",
+        "rawCandidates": 4,
+        "normalizedCandidates": 4,
         "rejectedCandidates": 0,
-        "searchCandidates": 0,
+        "searchCandidates": 4,
         "creditsUsed": 0
       },
       {
-        "id": "hashtag:viennafood",
+        "id": "hashtag:viennarestaurant",
         "kind": "instagram-hashtag",
-        "label": "#viennafood",
-        "url": "https://www.instagram.com/explore/tags/viennafood/",
+        "label": "#viennarestaurant",
+        "url": "https://www.instagram.com/explore/tags/viennarestaurant/",
         "status": "completed-search",
         "rawCandidates": 3,
         "normalizedCandidates": 3,
@@ -172,35 +173,35 @@
         "kind": "instagram-account",
         "label": "@tastyfood.vienna",
         "url": "https://www.instagram.com/tastyfood.vienna/",
-        "status": "search-empty",
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
-        "rejectedCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "id": "account:viennafoodstories",
-        "kind": "instagram-account",
-        "label": "@viennafoodstories",
-        "url": "https://www.instagram.com/viennafoodstories/",
-        "status": "search-empty",
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
-        "rejectedCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "id": "account:viennarestaurants",
-        "kind": "instagram-account",
-        "label": "@viennarestaurants",
-        "url": "https://www.instagram.com/viennarestaurants/",
         "status": "completed-search",
-        "rawCandidates": 5,
-        "normalizedCandidates": 5,
+        "rawCandidates": 2,
+        "normalizedCandidates": 2,
         "rejectedCandidates": 0,
-        "searchCandidates": 5,
+        "searchCandidates": 2,
+        "creditsUsed": 0
+      },
+      {
+        "id": "account:zushimarket",
+        "kind": "instagram-account",
+        "label": "@zushimarket",
+        "url": "https://www.instagram.com/zushimarket/",
+        "status": "completed-search",
+        "rawCandidates": 2,
+        "normalizedCandidates": 2,
+        "rejectedCandidates": 0,
+        "searchCandidates": 2,
+        "creditsUsed": 0
+      },
+      {
+        "id": "account:ciosgrill",
+        "kind": "instagram-account",
+        "label": "@ciosgrill",
+        "url": "https://www.instagram.com/ciosgrill/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "normalizedCandidates": 1,
+        "rejectedCandidates": 0,
+        "searchCandidates": 1,
         "creditsUsed": 0
       },
       {
@@ -221,10 +222,10 @@
         "label": "Preisjäger Lebensmittel & Gastro",
         "url": "https://www.preisjaeger.at/gruppe/lebensmittel",
         "status": "completed-search",
-        "rawCandidates": 6,
-        "normalizedCandidates": 5,
+        "rawCandidates": 4,
+        "normalizedCandidates": 4,
         "rejectedCandidates": 0,
-        "searchCandidates": 6,
+        "searchCandidates": 4,
         "creditsUsed": 0
       },
       {
@@ -232,8 +233,8 @@
         "kind": "broad-agent",
         "label": "Breite Ergänzung 1",
         "status": "completed-agent",
-        "rawCandidates": 4,
-        "normalizedCandidates": 4,
+        "rawCandidates": 3,
+        "normalizedCandidates": 3,
         "rejectedCandidates": 0,
         "creditsUsed": 0
       },
@@ -242,18 +243,17 @@
         "kind": "broad-agent",
         "label": "Breite Ergänzung 2",
         "status": "completed-agent",
-        "rawCandidates": 7,
-        "normalizedCandidates": 7,
+        "rawCandidates": 10,
+        "normalizedCandidates": 10,
         "rejectedCandidates": 0,
         "creditsUsed": 0
       }
     ],
     "verifier": {
       "statusCounts": {
-        "verified-original-post": 1,
-        "not-recorded": 3
+        "not-recorded": 4
       },
-      "verifiedOriginalPosts": 1,
+      "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 0
