@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-26T16:39:59.771Z",
+  "generatedAt": "2026-12-26T16:59:49.724Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-26T10:27:17.011Z",
+        "observedAt": "2026-12-26T16:57:10.222Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-27T10:25:53.758Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-26T10:27:17.011Z",
+        "observedAt": "2026-12-26T16:57:10.222Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-26T10:27:17.011Z",
+        "observedAt": "2026-12-26T16:57:10.222Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-27T14:26:02.851Z",
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-25T19:33:59.218Z",
+      "lastPublicCheck": "2026-12-26T16:53:53.964Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T16:26:13.484Z",
-      "lastPublicCheck": "2026-12-25T19:33:59.218Z",
+      "feedbackUpdatedAt": "2026-12-26T16:57:07.467Z",
+      "lastPublicCheck": "2026-12-26T16:53:53.964Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
         "confirmedApproved": 1,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 326,
-    "uniqueCandidates": 312,
+    "totalCandidates": 325,
+    "uniqueCandidates": 313,
     "distinctCandidates": 319,
-    "duplicateClusters": 7,
+    "duplicateClusters": 6,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -745,7 +745,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 45,
+        "sourceWeightScore": 46,
         "totalDeals": 14
       }
     ],
@@ -964,7 +964,7 @@
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 55,
@@ -1032,9 +1032,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 14,
-      "uniqueDeals": 12,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 13,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 2,
@@ -1129,9 +1129,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 48,
-      "coverageScore": 30,
+      "coverageScore": 31,
       "precisionScore": 50,
-      "sourceWeightScore": 45
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "joe",
@@ -1324,31 +1324,30 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 2,
+      "totalDeals": 1,
       "uniqueDeals": 0,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 0,
-      "promoCount": 1,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Viertel Gansl ab 33,90 € bis 31. Dezember",
-        "Geschenkgutschein für den Cucina-Itameshi-Kochkurs ab Januar"
+        "Viertel Gansl ab 33,90 € bis 31. Dezember"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-26T10:27:17.011Z",
-        "observedAt": "2026-12-26T10:27:17.011Z",
+        "finishedAt": "2026-12-26T16:57:10.222Z",
+        "observedAt": "2026-12-26T16:57:10.222Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 26,
-          "acceptedDeals": 2
+          "discoveredCandidates": 30,
+          "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1370,37 +1369,33 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0,
-      "promoRate": 0.5,
+      "foodDrinkRate": 1,
+      "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 95,
+      "averageQualityScore": 97,
       "topCategories": [
         {
-          "value": "gastronomie",
-          "count": 1
-        },
-        {
-          "value": "kochkurs",
+          "value": "essen",
           "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 36,
-      "missionFitScore": 29,
-      "coverageScore": 10,
-      "precisionScore": 45,
-      "sourceWeightScore": 30
+      "healthScore": 48,
+      "missionFitScore": 50,
+      "coverageScore": 11,
+      "precisionScore": 58,
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "gutscheine",
