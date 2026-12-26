@@ -29,6 +29,7 @@ const guideDates = {
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
   'restaurant-gutscheine-wien': '2026-12-26',
   'gutscheine-wien': '2026-12-26',
+  'studentenrabatte-wien': '2026-12-27',
   'app-gutscheine-wien': '2026-12-27',
   'moemax-restaurant-burger-donut-wien': '2026-12-27',
   'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
@@ -214,6 +215,13 @@ for (const slug of ['dancing-noodles-20-euro-gutschein-wien', 'stroeck-bio-wiede
   assert.match(page('.hero-copy').text(), /beendet/, slug);
   assert.equal(index(`h2 a[href="${slug}.html"]`).closest('article').attr('data-archive'), 'true', slug);
 }
+const students = load(fs.readFileSync(path.join(docs, 'blog', 'studentenrabatte-wien.html'), 'utf8'));
+assert.doesNotMatch(students('title').text(), /heute/i);
+assert.match(students('#kategorien').nextUntil('h2').text(), /unter 26 Jahren.*Ab 1\. Jänner 2027.*310,40 € bei Einmalzahlung/s);
+assert.equal(students('#kategorien').nextUntil('h2').find('a[href="https://www.wienerlinien.at/tarifanpassung-2027"]').length, 1);
+assert.match(students('#nachweis').nextUntil('h2').text(), /19 bis 25 Jahren 15,50 € statt 18 €.*Studierendennachweis/s);
+assert.match(students('#rechnung').nextUntil('h2').text(), /21,70 € für zwölf Monate.*Verkehrsverbund/s);
+assert.equal(students('#aktuell').next('p').find('time').attr('datetime'), '2026-12-27');
 const newYear = load(fs.readFileSync(path.join(docs, 'blog', 'silvester-wien-gratis.html'), 'utf8'));
 assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner/);
 assert.match(newYear('#prater').nextUntil('h2').text(), /12:00 Uhr.*18:00 bis 02:00 Uhr.*Fahrräder und Kinderwagen/s);

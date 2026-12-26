@@ -22,8 +22,9 @@ const weekendDate = offset => new Date(sunday.getTime() + offset * 86_400_000);
 const dateLabel = new Intl.DateTimeFormat('de-AT', { timeZone: 'UTC', day: 'numeric', month: 'long' });
 const checked = $('#quelle').next('p').find('time').attr('datetime');
 assert.match(checked, /^\d{4}-\d{2}-\d{2}$/);
-assert.ok(checked >= weekendDate(-4).toISOString().slice(0, 10) && checked <= expiryValue.slice(0, 10),
-  'Verify sources between Wednesday and Sunday of the featured weekend');
+const isNewYearPreview = expiryValue.startsWith('2027-01-03') && $('h1').text().includes('1. bis 3. Jänner 2027');
+assert.ok(checked >= weekendDate(isNewYearPreview ? -7 : -4).toISOString().slice(0, 10) && checked <= expiryValue.slice(0, 10),
+  'Verify the dated New Year preview within a week and regular editions between Wednesday and Sunday');
 const article = JSON.parse($('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
 assert.equal(article.datePublished, '2026-11-13');
 const holidayNotice = $('#feiertag-8-dezember').next('p');
@@ -60,6 +61,20 @@ if (expiryValue.startsWith('2026-12-20')) {
   }
   assert.equal(card.find('img').attr('src'), '/assets/blog/photos/mak-stubenring.jpg');
   assert.ok($('a[rel="license"][href="https://creativecommons.org/licenses/by-sa/4.0/"]').length);
+}
+if (isNewYearPreview) {
+  for (const [day, guide, source, details] of [
+    ['freitag', 'silvester-wien-gratis.html#neujahr', 'https://www.wintermarkt.at/silvester/neujahr/', /11:00 Uhr.*Riesenradplatz.*Leinwand/s],
+    ['samstag', 'weihnachtsmaerkte-wien.html', 'https://www.weihnachtsmarkt-schoenbrunn.at/wissenswertes', /10:00 bis 19:00 Uhr.*Ehrenhof.*kein Ticket.*weder eine Schlossbesichtigung noch den Lichtergarten/s],
+    ['sonntag', 'gratis-museen-wien-erster-sonntag.html#oeffnungszeiten', 'https://www.wienmuseum.at/roemermuseum', /10:00 bis 17:00 Uhr.*Hoher Markt 3.*Treppenlift.*stufenlosen Zugang/s],
+  ]) {
+    const tip = $(`#${day}`).nextUntil('h2');
+    assert.match(tip.text(), details);
+    assert.equal(tip.find(`a[href="${source}"]`).length, 1, day);
+    assert.equal(tip.find(`a[href="${guide}"]`).length, 1, day);
+  }
+  assert.equal(card.find('img').attr('src'), '/assets/blog/photos/riesenrad.jpg');
+  assert.equal($('.article-image').attr('src'), '/assets/blog/photos/riesenrad.jpg');
 }
 const expiry = lastDay.getTime() + 1000;
 const archived = load(polishHtml(html, file, expiry));
@@ -200,7 +215,6 @@ for (const slug of [
   'adventmarkt-remise-wien-gratis',
   'dermann-coca-cola-weihnachtstruck-wien-liesing',
   'flixbus-drei-10-prozent-rabatt-wien',
-  'gratis-wien-wochenende',
   'mdw-pop-up-adventkalender-wien-gratis',
   'nuje-mittagsmenue-espresso-1-euro-wien',
   'topf-deckel-fleischmarkt-gratis-suppe-wien',
