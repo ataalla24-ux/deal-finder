@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T08:55:11.390Z",
+  "generatedAt": "2026-12-26T09:03:41.532Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T08:28:05.965Z",
+      "feedbackUpdatedAt": "2026-12-26T08:59:02.369Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 379,
-    "uniqueCandidates": 365,
-    "distinctCandidates": 372,
+    "totalCandidates": 380,
+    "uniqueCandidates": 366,
+    "distinctCandidates": 373,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -654,10 +654,10 @@
         "totalDeals": 10
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 55,
-        "totalDeals": 3
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "missionFitScore": 52,
+        "totalDeals": 8
       }
     ],
     "topCoverageSources": [
@@ -2551,8 +2551,8 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
+      "totalDeals": 4,
+      "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
@@ -2569,26 +2569,27 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-25T08:25:17.339Z",
-        "finishedAt": "2026-12-25T08:33:08.488Z",
-        "observedAt": "2026-12-25T08:33:08.488Z",
+        "startedAt": "2026-12-26T08:55:00.638Z",
+        "finishedAt": "2026-12-26T09:02:17.207Z",
+        "observedAt": "2026-12-26T09:02:17.207Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 27,
-          "normalizedCandidates": 94,
+          "rawCandidates": 29,
+          "normalizedCandidates": 122,
           "verifiedCandidates": 4,
-          "previousDeals": 5,
+          "previousDeals": 3,
           "acceptedDeals": 4,
           "rejectedDeals": 3,
           "retained": 1
         },
-        "durationMs": 471149,
+        "durationMs": 436569,
         "rejectedByReason": {
-          "non-guaranteed-prize": 3
+          "excluded-downstream-source:NeoTaste": 1,
+          "non-guaranteed-prize": 2
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-25T08:33:08.488Z"
+        "lastSuccessfulAt": "2026-12-26T09:02:17.207Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -2608,8 +2609,8 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.7,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 60,
       "topCategories": [
@@ -2620,12 +2621,16 @@
         {
           "value": "essen",
           "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 2
+          "count": 3
         },
         {
           "value": "gutschein",
@@ -2638,10 +2643,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 55,
-      "coverageScore": 11,
-      "precisionScore": 53,
-      "sourceWeightScore": 37
+      "missionFitScore": 42,
+      "coverageScore": 9,
+      "precisionScore": 44,
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "instagram-discovery",
