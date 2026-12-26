@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T13:24:48.960Z",
+  "generatedAt": "2026-12-26T13:45:29.771Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T12:58:43.021Z",
+      "feedbackUpdatedAt": "2026-12-26T13:40:08.616Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
@@ -614,18 +614,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 64,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 59,
-        "totalDeals": 6
       }
     ],
     "topMissionSources": [
@@ -678,9 +666,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 61,
-        "totalDeals": 31,
-        "fresh1dCount": 5
+        "coverageScore": 62,
+        "totalDeals": 32,
+        "fresh1dCount": 4
       },
       {
         "sourceKey": "gemeinde",
@@ -723,10 +711,10 @@
         "totalDeals": 10
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 62,
-        "totalDeals": 6
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 61,
+        "totalDeals": 32
       }
     ],
     "topWeightedSources": [
@@ -739,8 +727,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 31
+        "sourceWeightScore": 54,
+        "totalDeals": 32
       },
       {
         "sourceKey": "tiktok",
@@ -751,14 +739,14 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 52,
+        "sourceWeightScore": 49,
         "totalDeals": 1
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 49,
-        "totalDeals": 6
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 47,
+        "totalDeals": 16
       }
     ],
     "topSourcesToFix": [
@@ -805,9 +793,7 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
-          "Collector-Bericht älter als 36 Stunden",
-          "Collector meldet teilweise Abdeckung",
-          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+          "letzter Pipeline-Lauf ist fehlgeschlagen",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -825,10 +811,12 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [],
+      "failedSources": [
+        "instagram-apify2"
+      ],
       "completedWithErrors": [
+        "food3",
         "gastro2",
-        "instagram-apify2",
         "joe",
         "power",
         "meta-instagram",
@@ -935,215 +923,24 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Döner: (unbezahlte Werbung) 1+1 Döner für 6,50 € bei ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-25T13:10:11.150Z",
-        "finishedAt": "2026-12-25T13:10:34.528Z",
-        "observedAt": "2026-12-25T13:10:34.528Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 13,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 1,
-          "retained": 0
-        },
-        "durationMs": 23378,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-25T13:10:34.528Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 70,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 63,
-      "coverageScore": 12,
-      "precisionScore": 60,
-      "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 6,
-      "uniqueDeals": 3,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 4,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "20% Rabatt auf deine Online-Bestellung bei FLAMA Jetzt Lieblingsgerichte, frisch gebackenes Bro",
-        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
-        "Getränk +2,00 €"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-26T06:32:12.036Z",
-        "finishedAt": "2026-12-26T06:33:27.408Z",
-        "observedAt": "2026-12-26T06:33:27.408Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 43,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 356,
-          "retained": 5
-        },
-        "durationMs": 75372,
-        "rejectedByReason": {
-          "no-concrete-offer": 274,
-          "weak-food-offer": 7,
-          "general-recommendation": 38,
-          "missing-text": 7,
-          "alcohol-offer": 19,
-          "excluded-promotion-type": 4,
-          "non-offer-content": 3,
-          "post-too-old": 2,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-26T06:33:27.408Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 5,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.2,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 59,
-      "missionFitScore": 50,
-      "coverageScore": 18,
-      "precisionScore": 62,
-      "sourceWeightScore": 49
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 31,
-      "uniqueDeals": 26,
+      "totalDeals": 32,
+      "uniqueDeals": 27,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 5,
-      "fresh7dCount": 31,
-      "viennaCount": 25,
-      "foodDrinkCount": 12,
+      "fresh1dCount": 4,
+      "fresh7dCount": 32,
+      "viennaCount": 26,
+      "foodDrinkCount": 13,
       "promoCount": 23,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Lunch special: 8 dishes to choose from, €12.90 each, with a mini spring roll or hot-and-sour soup, dessert, and rice (rice not included with",
         "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
-        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner😋 ⏰ 25.12 - 27.12 📍 Rußbergstraße 9, 1210 Wien",
-        "POV: Du holst dir Österreichs längsten Dürüm gratis in Wien 1100 🌯🔥 oncudonerwien ⠀ So geht’s bei Öncü Döner: 1️⃣ QR-Code scannen und Rese"
+        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner😋 ⏰ 25.12 - 27.12 📍 Rußbergstraße 9, 1210 Wien"
       ],
       "lastRun": {
         "status": "degraded",
@@ -1176,7 +973,7 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
@@ -1186,7 +983,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 10
+          "count": 11
         },
         {
           "value": "shopping",
@@ -1216,18 +1013,19 @@
         },
         {
           "value": "rabatt",
-          "count": 9
+          "count": 10
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 50,
-      "coverageScore": 61,
-      "precisionScore": 62,
-      "sourceWeightScore": 55
+      "missionFitScore": 48,
+      "coverageScore": 62,
+      "precisionScore": 61,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "gastro2",
@@ -1436,6 +1234,91 @@
       "coverageScore": 21,
       "precisionScore": 51,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Döner: (unbezahlte Werbung) 1+1 Döner für 6,50 € bei ..."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-26T13:40:14.960Z",
+        "finishedAt": "2026-12-26T13:43:58.047Z",
+        "observedAt": "2026-12-26T13:43:58.047Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 1,
+          "normalizedCandidates": 32,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 0,
+          "retained": 0
+        },
+        "durationMs": 223087,
+        "rejectedByReason": {},
+        "errorCount": 2,
+        "lastSuccessfulAt": "2026-12-25T13:10:34.528Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 70,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 63,
+      "coverageScore": 12,
+      "precisionScore": 60,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "instagram-ai",
@@ -2335,6 +2218,100 @@
       "sourceWeightScore": 38
     },
     {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 5,
+      "uniqueDeals": 2,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
+      "foodDrinkCount": 3,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "20% Rabatt auf deine Online-Bestellung bei FLAMA Jetzt Lieblingsgerichte, frisch gebackenes Bro",
+        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!",
+        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!"
+      ],
+      "lastRun": {
+        "status": "deferred",
+        "outcome": "deferred",
+        "startedAt": "2026-12-26T13:39:04.595Z",
+        "finishedAt": "2026-12-26T13:39:09.328Z",
+        "observedAt": "2026-12-26T13:39:09.328Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 0,
+          "retained": 5
+        },
+        "durationMs": 4733,
+        "rejectedByReason": {},
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-26T06:33:27.408Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 5,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.2,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 46,
+      "coverageScore": 16,
+      "precisionScore": 58,
+      "sourceWeightScore": 37
+    },
+    {
       "sourceKey": "church-events",
       "file": "deals-pending-church-events.json",
       "inventoryAvailable": true,
@@ -3040,9 +3017,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-26T08:40:02.388Z",
+        "startedAt": "2026-12-26T13:24:53.237Z",
         "finishedAt": null,
-        "observedAt": "2026-12-26T08:40:02.388Z",
+        "observedAt": "2026-12-26T13:24:53.237Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
@@ -3213,29 +3190,24 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-24T10:25:20.959Z",
-        "finishedAt": "2026-12-24T10:26:50.713Z",
-        "observedAt": "2026-12-24T10:26:50.713Z",
-        "evidenceFreshness": "stale",
+        "status": "failed",
+        "outcome": "failed",
+        "startedAt": "2026-12-26T13:25:38.150Z",
+        "finishedAt": "2026-12-26T13:26:58.523Z",
+        "observedAt": "2026-12-26T13:26:58.523Z",
+        "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 26,
-          "normalizedCandidates": 61,
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 6
+          "rejectedDeals": 0
         },
-        "durationMs": 89754,
-        "rejectedByReason": {
-          "moderation-blocked-post": 1,
-          "no-consumer-food-benefit": 1,
-          "giveaway": 3,
-          "negated-offer": 1
-        },
-        "errorCount": 0,
+        "durationMs": 80373,
+        "rejectedByReason": {},
+        "errorCount": 1,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"
       },
       "latestRunYield": {
@@ -3263,9 +3235,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
