@@ -200,6 +200,16 @@ export function registerDailyPage(work,task,row,observation) {
   for(const child of parts) if(child && !child.parked) work.stage(child,child.item.deal);
 }
 
+// The initial archive can be much larger than an ordinary hourly delta.
+// Confirm its publication before reserving any host. If main is busy or
+// the migration fails, a later runner can still claim the same hour.
+export function prepareDailyIntake(work) {
+  const inline=work.archiveOriginals&&work.pending().some(r=>typeof r.item.content==='string');
+  const intake=dailyPageIntake(work);
+  if(inline) work.checkpoint({},{force:true});
+  return intake;
+}
+
 async function main(mode) {
   if(process.argv.length!==3 || !['--stage','--run','--plan'].includes(mode)) throw Error('Choose a Vienna website operation');
   const now=new Date();
@@ -220,7 +230,7 @@ async function main(mode) {
   const original=read(dailyPath);
   const ledger=work ? recoverDailyCompletion(original,work.store.completion,now) : original;
   let claimed=false;
-  const intake=work&&dailyPageIntake(work);
+  const intake=work&&prepareDailyIntake(work);
   const result=await runDiscovery({read,centreSources:centreSources(),
     daily:{ledger,city:true,preview:mode==='--plan',intake,checkpoint:data=>{
       publish(data,true);

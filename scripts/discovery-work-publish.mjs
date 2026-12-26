@@ -141,7 +141,7 @@ export function publishDiscoveryCheckpoint(source,options={}) {
   for (let attempt=0; ; attempt++) {
     try {return publishOnce(source,options,rejected,attempt===0);}
     catch(error) {
-      if (source!=='meta-instagram' || !error?.[raced] || attempt>=2) throw error;
+      if (!['meta-instagram','vienna-websites'].includes(source) || !error?.[raced] || attempt>=2) throw error;
       rejected=error[raced];
     }
   }
@@ -168,7 +168,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
   const git=(args,extra={})=>{
     const r=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:45000,maxBuffer:160*1024*1024,
       ...extra,env:{...process.env,GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'gc.auto',GIT_CONFIG_VALUE_0:'0',GIT_CONFIG_KEY_1:'maintenance.auto',GIT_CONFIG_VALUE_1:'false',...extra.env}});
-    if(args[0]==='push' && args[1]==='--porcelain' && rejectedInstagramMainUpdate(r)) {
+    if(args[0]==='push' && args[1]==='--porcelain' && rejectedInstagramMainUpdate(r)
+        && !/retry-after|rate limit|HTTP 429|error: 429/i.test(String(r.stderr||''))) {
       const error=Error('discovery-main-race');
       error[raced]=pushParent;
       throw error;
@@ -187,7 +188,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
   };
   let pushParent;
   try {
-    const instagram=source==='meta-instagram';
+    const instagram=source==='meta-instagram',vienna=source==='vienna-websites';
     const snapshot=instagram && readInstagramPublicationState({root,key:options.key,mediaSession:options.mediaSession});
     let latestDigest;
     const local=instagram?snapshot.state:loadDiscoveryState(source,{root,key:options.key});
@@ -198,7 +199,6 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const base=receipt?.head||git(['rev-parse','HEAD']).trim();
     function stateAt(ref,label) {
       const prefix='source-state/discovery-work/'+source+'/';
-      const vienna=source==='vienna-websites';
       const entries=git(['ls-tree',vienna?'-rl':'-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
       if(!entries.length)return null;
       const files=entries.map(line=>{
@@ -237,6 +237,19 @@ function publishOnce(source,options,rejected,firstAttempt) {
       return read.state;
     }
     const prior=stateAt(base,'base');
+    // Authenticating all page originals can take longer than the interval
+    // between other writers' commits. Stage immutable objects first so the
+    // main-branch snapshot is still fresh when the index is assembled.
+    function hashFiles(active) {
+      const hashes=git(['hash-object','--no-filters','-w','--stdin-paths'],{input:active.join('\n')+'\n'}).trim().split('\n');
+      if(hashes.length!==active.length||hashes.some(h=>!/^[a-f0-9]{40}$/.test(h))) throw Error('invalid-discovery-state-blob');
+      return hashes;
+    }
+    let prepared;
+    if(vienna) {
+      const active=discoveryStateFiles(source,{root,key:options.key});
+      prepared={active,hashes:hashFiles(active)};
+    }
     git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
     const remote=git(['rev-parse','origin/main']).trim();
     if(rejected) {
@@ -252,10 +265,13 @@ function publishOnce(source,options,rejected,firstAttempt) {
       && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
     const latest=sameTree?prior:stateAt(remote,'remote');
     const merged=mergeDiscoveryPublication(prior,latest,local);
+    // A concurrent receipt changes the canonical payload. In that case
+    // discard the staged list, seal the actual merge and verify it again.
+    if(prepared && json(merged)!==json(local)) prepared=null;
     let digest;
     if(instagram && merged===local && snapshot.confirm()) digest=snapshot.digest;
-    else digest=saveDiscoveryState(source,merged,{root,key:options.key,now}).digest;
-    const active=discoveryStateFiles(source,{root,key:options.key});
+    else if(!prepared) digest=saveDiscoveryState(source,merged,{root,key:options.key,now}).digest;
+    const active=prepared?.active??discoveryStateFiles(source,{root,key:options.key});
     const remember=head=>{
       const tempReceipt=receiptPath+'.'+process.pid+'.tmp';
       fs.writeFileSync(tempReceipt,JSON.stringify({head,at:now}),{mode:0o600,flag:'wx'});
@@ -270,8 +286,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const previousFiles=git(['ls-tree','-r','--name-only',remote,'--','source-state/discovery-work/'+source+'/']).trim().split('\n').filter(Boolean);
     const stale=previousFiles.filter(f=>!active.includes(f));
     if(stale.length)git(['update-index','--force-remove','--stdin'],{env,input:stale.join('\n')+'\n'});
-    const hashes=git(['hash-object','--no-filters','-w','--stdin-paths'],{input:active.join('\n')+'\n'}).trim().split('\n');
-    if(hashes.length!==active.length||hashes.some(h=>!/^[a-f0-9]{40}$/.test(h))) throw Error('invalid-discovery-state-blob');
+    const hashes=prepared?.hashes??hashFiles(active);
     git(['update-index','--index-info'],{env,input:active.map((file,i)=>'100644 '+hashes[i]+'\t'+file+'\n').join('')});
     const tree=git(['write-tree'],{env}).trim();
     let head=remote;
@@ -279,7 +294,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
       pushParent=remote;
-      const push=['push',...(source==='meta-instagram'?['--porcelain']:[]),'origin',head+':refs/heads/main'];
+      const push=['push',...(instagram||vienna?['--porcelain']:[]),'origin',head+':refs/heads/main'];
       try {git(push);}
       catch(error) {
         // A dropped connection can hide a successful atomic update. Confirm

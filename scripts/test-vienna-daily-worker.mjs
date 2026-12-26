@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
-import {dailyPageIntake,registerDailyPage} from './vienna-daily.mjs';
+import {dailyPageIntake,registerDailyPage,prepareDailyIntake} from './vienna-daily.mjs';
 import {collectorState,openCollectorState} from '../scraper/discovery-collector-state.js';
 import {discoveryStateFiles,loadDiscoveryState,saveDiscoveryState,readViennaPageContent,discoveryContentHash} from '../scraper/discovery-work-state.js';
 import {publishDiscoveryCheckpoint} from './discovery-work-publish.mjs';
@@ -9,7 +9,7 @@ import childProcess from 'node:child_process';
 import {syncBuiltinESMExports} from 'node:module';
 import {gunzipSync} from 'node:zlib';
 import {randomBytes,createHash} from 'node:crypto';
-import {mkdtempSync,rmSync,readFileSync,writeFileSync,unlinkSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync,unlinkSync,symlinkSync,existsSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -110,6 +110,20 @@ function archiveFixture(t) {
   const daily=dailyPageIntake(producer);
   return {source,options,before,producer,daily,bodyFile:row=>join(root,'source-state/discovery-work',source,row.item.content.page+'.json')};
 }
+
+test('Vienna migration must be durable before host admission and never reclaims a failed slot',t=>{
+  const {source,options,before}=archiveFixture(t);
+  const busy=openCollectorState(source,options);
+  busy.checkpoint=(_,commit)=>{assert.equal(commit.force,true);throw Error('discovery-main-race');};
+  assert.throws(()=>prepareDailyIntake(busy),/discovery-main-race/);
+  assert.deepEqual(loadDiscoveryState(source,options),before);
+  const retry=openCollectorState(source,options);
+  assert.ok(prepareDailyIntake(retry).canStart());
+  assert.ok(loadDiscoveryState(source,options).queue.every(r=>r.item.content.page));
+  const ready=openCollectorState(source,options);
+  ready.checkpoint=()=>assert.fail('repeated migration');
+  assert.ok(prepareDailyIntake(ready).canStart());
+});
 
 test('Vienna archive migrates only pending bodies losslessly and preserves each version, age, decision and retry',t=>{
   const {source,options,before,producer,daily,bodyFile}=archiveFixture(t);
@@ -245,6 +259,129 @@ test('Vienna publisher reads bounded Git batches, stages exact sealed files and 
   assert.equal(batches,2);
   assert.deepEqual(staged,next);
   assert.deepEqual(removed,entries.map(e=>e.split('\t')[1]).filter(file=>!next.includes(file)));
+});
+
+// All remotes, indexes and commits are confined to disposable local repos.
+// Inject the other writer immediately before send, after all initial checks.
+function viennaRace(t,scenario) {
+  const actual=childProcess.spawnSync,previous=process.env.DISCOVERY_STATE_DURABLE;
+  process.env.DISCOVERY_STATE_DURABLE='0';
+  t.after(()=>{
+    childProcess.spawnSync=actual;
+    syncBuiltinESMExports();
+    if(previous===undefined)delete process.env.DISCOVERY_STATE_DURABLE;
+    else process.env.DISCOVERY_STATE_DURABLE=previous;
+  });
+  const {source,options,producer,before}=archiveFixture(t);
+  const sandbox=mkdtempSync(join(tmpdir(),'vienna-git-race-'));
+  t.after(()=>rmSync(sandbox,{recursive:true,force:true}));
+  const {root}=options,remote=join(sandbox,'origin.git'),other=join(sandbox,'other');
+  const isolated={GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_ALLOW_PROTOCOL:'file',
+    GIT_TERMINAL_PROMPT:'0',GIT_AUTHOR_NAME:'Vienna Test',GIT_COMMITTER_NAME:'Vienna Test',
+    GIT_AUTHOR_EMAIL:'local@example.invalid',GIT_COMMITTER_EMAIL:'local@example.invalid'};
+  const git=(cwd,...args)=>{
+    const r=actual('git',args,{cwd,encoding:'utf8',timeout:15000,env:{PATH:process.env.PATH,...isolated}});
+    assert.equal(r.error,undefined);
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout.trim();
+  };
+  git(sandbox,'init','--bare','--initial-branch=main',remote);
+  git(root,'init','--initial-branch=main');
+  writeFileSync(join(root,'.gitignore'),'.discovery-work-local/\n');
+  git(root,'add','--','.gitignore',...discoveryStateFiles(source,options));
+  git(root,'commit','-m','Initial Vienna originals');
+  git(root,'remote','add','origin',remote);
+  git(root,'push','origin','HEAD:refs/heads/main');
+  git(sandbox,'clone','--no-hardlinks','--branch','main',remote,other);
+  const base=git(root,'rev-parse','HEAD'),index=git(root,'write-tree');
+  producer.checkpoint();
+  const local=loadDiscoveryState(source,options);
+  assert.ok(local.queue[0].item.content.page);
+  const attempts=[],races=[];
+  function advance() {
+    if(scenario==='producer'){
+      const peerOptions={...options,root:other};
+      const state=loadDiscoveryState(source,peerOptions);
+      state.queue[0].reason='original-needed';
+      saveDiscoveryState(source,state,peerOptions);
+      git(other,'add','--',...discoveryStateFiles(source,peerOptions));
+    }else{
+      const file=scenario==='source'?'scripts/vienna-daily.mjs'
+        :scenario==='rules'?'docs/offer-policy.json':'source-state/other-writer.json';
+      mkdirSync(join(other,file.split('/')[0]),{recursive:true});
+      writeFileSync(join(other,file),JSON.stringify({turn:attempts.length})+'\n');
+      git(other,'add','--',file);
+    }
+    git(other,'commit','-m','Concurrent writer '+attempts.length);
+    git(other,'push','origin','HEAD:refs/heads/main');
+    races.push(git(other,'rev-parse','HEAD'));
+  }
+  childProcess.spawnSync=(binary,args,opts)=>{
+    assert.equal(binary,'git');
+    assert.equal(opts.cwd,root);
+    const env={PATH:process.env.PATH,...isolated};
+    for(const k of ['GIT_INDEX_FILE','GIT_CONFIG_COUNT','GIT_CONFIG_KEY_0','GIT_CONFIG_VALUE_0','GIT_CONFIG_KEY_1','GIT_CONFIG_VALUE_1'])
+      if(Object.hasOwn(opts.env,k))env[k]=opts.env[k];
+    if(args[0]==='push'){
+      assert.deepEqual(args.slice(1,3),['--porcelain','origin']);
+      assert.match(args[3],/^[a-f0-9]{40}:refs\/heads\/main$/);
+      attempts.push(args[3].slice(0,40));
+      if(scenario==='429'||scenario==='transport')return {status:128,stdout:'',
+        stderr:scenario==='429'?'HTTP 429 Too Many Requests':'error: RPC failed; curl 56 recv failure'};
+      if(attempts.length===1||scenario==='continuous')advance();
+    }
+    return actual(binary,args,{...opts,env});
+  };
+  syncBuiltinESMExports();
+  const publish=()=>publishDiscoveryCheckpoint(source,{...options,allowPublish:true,force:true});
+  const readHead=()=>git(remote,'rev-parse','refs/heads/main');
+  const unchanged=()=>{
+    assert.equal(git(root,'rev-parse','HEAD'),base);
+    assert.equal(git(root,'write-tree'),index);
+    assert.deepEqual(loadDiscoveryState(source,options),local);
+    assert.equal(readHead(),races.at(-1)??base);
+    assert.ok(!existsSync(join(root,'.discovery-work-local',source+'.json')));
+  };
+  const confirmed=receipt=>{
+    assert.equal(receipt.head,readHead());
+    assert.equal(git(remote,'rev-parse',receipt.head+'^'),races[0]);
+    assert.equal(git(remote,'show','main:source-state/other-writer.json'),'{"turn":1}');
+    const check=join(sandbox,'check');
+    git(sandbox,'clone','--no-hardlinks','--branch','main',remote,check);
+    const readback=loadDiscoveryState(source,{...options,root:check});
+    assert.deepEqual(readback,local);
+    for(const [i,row] of readback.queue.entries())
+      assert.equal(readViennaPageContent(row,{...options,root:check}),before.queue[i].item.content);
+    assert.equal(git(root,'rev-parse','HEAD'),base);
+    assert.equal(git(root,'write-tree'),index);
+  };
+  return {publish,attempts,races,unchanged,confirmed};
+}
+
+test('Vienna Git race rebases one rejected checkpoint on the new main without losing another writer or any original',t=>{
+  const f=viennaRace(t,'independent');
+  f.confirmed(f.publish());
+  assert.equal(f.attempts.length,2);
+  assert.equal(f.races.length,1);
+});
+for(const scenario of ['source','rules','producer'])test('Vienna Git race stops on a concurrent change to '+scenario,t=>{
+  const f=viennaRace(t,scenario);
+  assert.throws(f.publish,scenario==='producer'?/concurrent-discovery-producer-change/:/changed-discovery-source/);
+  assert.equal(f.attempts.length,1);
+  f.unchanged();
+});
+for(const scenario of ['429','transport'])test('Vienna Git race never retries a '+scenario+' error as a branch rejection',t=>{
+  const f=viennaRace(t,scenario);
+  assert.throws(f.publish,scenario==='429'?/discovery-git-push-rate-limit/:/discovery-git-push-transport/);
+  assert.equal(f.attempts.length,1);
+  f.unchanged();
+});
+test('Vienna Git race stops at three explicit non-fast-forward refusals',t=>{
+  const f=viennaRace(t,'continuous');
+  assert.throws(f.publish,/discovery-main-race/);
+  assert.equal(f.races.length,3);
+  assert.equal(new Set(f.attempts).size,3);
+  f.unchanged();
 });
 
 test('304 never renews the stored body, a byte-identical 200 reuses the negative, and a changed page is evaluated',async()=>{
