@@ -58,6 +58,30 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   }
 }
 assert.match(read('blog/blog.css'), /\.deal-is-expired \.deal-facts\s*\{\s*display:\s*none/);
+// A code seen in an old campaign must not reappear as today's guaranteed saving.
+const blogCards = load(read('blog/index.html'));
+for (const [slug, source, check] of [
+  ['anker-winterheissgetraenk-20-prozent-wien', 'https://www.ankerbrot.at/aktionen', /20 %.*ANKER-Boxen/],
+  ['starbucks-5-euro-rabatt-kaffee5-wien', 'https://www.lieferando.at/speisekarte/starbucks-wien-rotenturmstrasse', /KAFFEE5.*nicht mehr bestätigen/],
+  ['autodoc-30-euro-gutschein', 'https://www.auto-doc.at/bonus-system', /30 €.*nicht bestätigen/],
+  ['moebelix-20-prozent-teppiche-wien', 'https://www.moebelix.at/c/aktionen', /11\. Jänner 2027.*25 %.*TEPPICH25/],
+]) {
+  const page = load(read(`blog/${slug}.html`));
+  const card = blogCards(`h2 a[href="${slug}.html"]`).closest('article');
+  assert.equal(card.length, 1, slug);
+  assert.equal(page(`.article-body a[href="${source}"]`).length, 1, slug);
+  assert.match(page('.hero-copy').text(), check, slug);
+  assert.equal(card.find('p').first().text(), page('meta[name="description"]').attr('content'), slug);
+  assert.equal(card.attr('data-deal-expires'), page('main').attr('data-deal-expires') || '', slug);
+}
+const carpet = 'blog/moebelix-20-prozent-teppiche-wien.html';
+const endsAt = '2027-01-11T23:59:59+01:00';
+assert.equal(load(read(carpet))('main').attr('data-deal-expires'), endsAt);
+const afterOffer = load(polishHtml(read(carpet), carpet, Date.parse(endsAt) + 1000));
+assert.ok(afterOffer('body.deal-is-expired [data-deal-status-banner]:not([hidden])').length);
+assert.match(afterOffer('title').text(), /Archiv/);
+
+
 const nordsee = load(read('blog/nordsee-coupons-wien.html'));
 const outsideCoupons = nordsee('#ohne-pdf').nextUntil('h2');
 assert.equal(outsideCoupons.find('a[href="https://www.nordsee.com/at/umgang-mit-unserer-umwelt"]').length, 1);

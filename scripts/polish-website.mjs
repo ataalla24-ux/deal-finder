@@ -66,6 +66,38 @@ export function polishSharingMetadata(source) {
   return additions.length ? source.replace(/<\/head>/i, additions.join('\n') + '\n</head>') : source;
 }
 
+// A closed offer should lead to a useful alternative, not to another dated campaign.
+// Only reviewed groups are mapped. Unknown offers retain their original fallback.
+const archiveGuides = [
+  [/^haikky-/, 'floridsdorf-1210-wien-angebote', 'Essen und Ausflüge in Floridsdorf'],
+  [/^(?:dahab-|duru-|flamm-|gratis-gemuese-kebab-|kebab-|pizza-rando-|tadima-|rhulo-)/, 'guenstig-doener-wien', 'Dönerpreise in Wien vergleichen'],
+  [/^(?:aida-|nuje-|der-mann-|stroeck-|tuchlauben-|xxxl-grill-)/, 'guenstig-fruehstuecken-wien', 'Frühstückspreise in Wien vergleichen'],
+  [/^(?:villa-vida-|mokka-)/, 'gratis-kaffee-wien', 'Wo es in Wien Gratiskaffee gibt'],
+  [/^(?:lieferando-|seeteufel-|loving-hut-)/, 'app-gutscheine-wien', 'Lieferdienste und App-Gutscheine vergleichen'],
+  [/^(?:x-mak-|filmsommer-|open-house-)/, 'gratis-museen-wien-erster-sonntag', 'Museen mit freiem Eintritt am ersten Sonntag'],
+  [/^(?:adventmarkt-|dermann-|mdw-|weihnachtspostamt-|wiener-feuerwehrfest-|worship-)/, 'kostenlose-freizeitangebote-wien', 'Kostenlose Ausflüge und Kultur in Wien'],
+  [/^(?:topf-deckel-|ikea-kindermenue-)/, 'gratis-essen-wien', 'Gratis essen in Wien und Voraussetzungen prüfen'],
+  [/^(?:aura-|dancing-|hong-kong-|interpolburger-|only-noodle-|trattoria-|xxxlutz-|zushi-|mcdonalds-)/, 'guenstig-essen-wien', 'Günstige Mahlzeiten in Wien vergleichen'],
+  [/^(?:about-you-|bipa-|bombshell-|brille24-|calvin-klein-|guess-|lugner-|magenta-|marc-o-polo-|paramount-|snipes-)/, 'gutscheine-wien', 'Gutscheine in Wien finden und einlösen'],
+  [/^(?:flixbus-|ryanair-)/, 'rabatte-wien', 'Rabatte und Einlösebedingungen vergleichen'],
+];
+
+function archiveBanner(html, filename, date) {
+  const slug = path.basename(filename, '.html');
+  const match = archiveGuides.find(([pattern]) => pattern.test(slug));
+  if (!match) return html;
+  const [, guide, label] = match;
+  const target = `<a href="${guide}.html">${escape(label)}</a>`;
+  return html.replace(/(<div\b[^>]*\bdata-deal-status-banner[^>]*>)([\s\S]*?)<\/div>/, (_, start, body) => {
+    // The code request deadline can differ from the deadline for redeeming it.
+    if (slug === 'lieferando-plus-drei-wien') {
+      return start + body.replace(/<a [^>]+>[^<]+<\/a>/, target) + '</div>';
+    }
+    return `${start}<strong>Aktion beendet am ${date}</strong>${target}</div>`;
+  });
+}
+
+
 // Keep hand-written HTML formatting; only replace the audited elements.
 export function polishHtml(source, filename, now = Date.now()) {
   let html = polishSiteIcons(source);
@@ -152,6 +184,7 @@ export function polishHtml(source, filename, now = Date.now()) {
     });
     html = html.replace(/(<[^>]*data-deal-status-banner)\s+hidden/g, '$1');
     html = html.replace(/<p class="eyebrow">[\s\S]*?<\/p>/, '<p class="eyebrow">Aktion beendet · Archiv</p>');
+    html = archiveBanner(html, filename, date);
   }
   $ = load(html);
   const visibleFaqs = [];

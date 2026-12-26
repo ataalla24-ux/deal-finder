@@ -56,12 +56,34 @@ async function prepare(f, review = independentReview) {
   } finally { if (old === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = old; }
 }
 
+test('a verified private draft alone cannot change or publish an article', async () => {
+  const f = fixture();
+  try {
+    const report = await prepare(f);
+    assert.deepEqual(f.json('output/server-blog-draft.json'), report);
+    assert.equal(f.json('reviews/server-blog-report.json').draft, undefined);
+    for (const reviewedSlug of [undefined, 'different-guide']) {
+      assert.throws(() => publishServerBlog({ root: f.root, now, report, reviewedSlug }), /editorial-approval-required/);
+    }
+    const script = fileURLToPath(new URL('./server-blog-publish.mjs', import.meta.url));
+    for (const args of [[], ['--reviewed', slug]]) {
+      const run = spawnSync(process.execPath, [script, ...args], { cwd: f.root, encoding: 'utf8',
+        env: { ...process.env, CI: '', GITHUB_ACTIONS: args.length ? 'true' : '', OPENAI_API_KEY: '' } });
+      assert.notEqual(run.status, 0);
+      assert.match(run.stderr, /Automatic blog publication is paused/);
+    }
+    assert.equal(f.read(`docs/blog/${slug}.html`), original);
+    assert.equal(fs.existsSync(path.join(f.root, 'reviews/server-blog-publications.json')), false);
+  } finally { f.close(); }
+});
+
 test('complete reviewed update preserves existing offer, image, FAQ, canonical, published date and index', async () => {
   const f = fixture();
   try {
     const report = await prepare(f);
-    const result = publishServerBlog({ root: f.root, now, report });
+    const result = publishServerBlog({ root: f.root, reviewedSlug: slug, now, report });
     assert.equal(result.status, 'prepared-for-publication');
+    assert.equal(result.automaticPublicationEnabled, false);
     assert.equal(result.published, false);
     const html = f.read(`docs/blog/${slug}.html`), $ = load(html);
     assert.equal(articleBaseFingerprint(html), articleBaseFingerprint(original));
@@ -83,7 +105,7 @@ test('complete reviewed update preserves existing offer, image, FAQ, canonical, 
     assert.equal(expanded('[data-server-blog-update] h3').length, 6, 'later additions do not erase previous useful sections');
     assert.match(expanded('[data-server-blog-update]').text(), /Einloesung sinnvoll vorbereiten/);
     assert.throws(() => applyBlogPublication(original.replace('Nur fuer neue', 'Auch bestehende'), publication, slug), /base-changed/);
-    assert.throws(() => publishServerBlog({ root: f.root, now, report }), /daily-result-already/);
+    assert.throws(() => publishServerBlog({ root: f.root, reviewedSlug: slug, now, report }), /daily-result-already/);
     const read = async url => ({ ok: true, status: 200, arrayBuffer: async () => Buffer.from(f.read('docs/' + new URL(url).pathname.slice(1))) });
     assert.equal((await verifyPublicBlog({ root: f.root, request: read, attempts: 1 })).published, true);
     const pending = unfinishedBlogVerification(f.root);
@@ -107,7 +129,7 @@ test('rejects unconfirmed old-article conditions and long verbatim source copyin
   try {
     const report = await prepare(f, { ...independentReview, baseConsistent: false });
     assert.equal(report.status, 'independent-review-rejected');
-    publishServerBlog({ root: f.root, now, report });
+    publishServerBlog({ root: f.root, reviewedSlug: slug, now, report });
     assert.equal(f.read(`docs/blog/${slug}.html`), original);
     assert.equal(validateBlogDraft(draft, { source: { officialText: text + ' ' + draft.sections[0].text } }), false);
   } finally { f.close(); }
@@ -136,7 +158,7 @@ for (const change of ['article', 'source', 'feed', 'review', 'day']) test(`publi
     if (change === 'feed') f.write('docs/deals.json', { deals: [{ ...deal, title: 'Changed terms' }] });
     if (change === 'review') delete report.draft.independentReview;
     const before = f.read(`docs/blog/${slug}.html`);
-    assert.throws(() => publishServerBlog({ root: f.root, now: change === 'day' ? new Date(+now + 86400000) : now, report }));
+    assert.throws(() => publishServerBlog({ root: f.root, reviewedSlug: slug, now: change === 'day' ? new Date(+now + 86400000) : now, report }));
     assert.equal(f.read(`docs/blog/${slug}.html`), before);
     assert.equal(fs.existsSync(path.join(f.root, 'reviews/server-blog-publications.json')), false);
   } finally { f.close(); }
@@ -242,7 +264,7 @@ for (const mode of ['full', 'partial', 'remote-source', 'remote-day']) test(`rea
     git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main');
     const before = git(remote, 'rev-parse', 'main');
     const report = await prepare(f);
-    publishServerBlog({ root: f.root, now, report });
+    publishServerBlog({ root: f.root, reviewedSlug: slug, now, report });
     if (mode.startsWith('remote-')) {
       git(other, 'clone', remote, '.');
       const file = mode === 'remote-source' ? 'docs/deals.json' : 'reviews/2026-11-07-daily-blog.json';

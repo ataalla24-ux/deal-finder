@@ -13,6 +13,22 @@ preserve existing billing, trial eligibility and renewal text. Responsive checks
 include 320x568, the horizontal keyboard-accessible gallery and the next-section
 hint in the first viewport. Original source image hashes are in `sources.json`.
 
+## Editorial review
+
+Unattended blog publication is paused. The scheduled job checks candidates
+without changing the public website. Daily deal synchronization stays active.
+For an existing article, review the private draft in
+`output/server-blog-draft.json` before applying it locally with
+`node scripts/server-blog-publish.mjs --reviewed <slug>`. A matching slug
+does not replace fact checking. Keep drafts and private evidence out of Git.
+
+For discounts, distinguish what the provider advertises from an actual
+redemption. If a code cannot be confirmed, say so in the article and preview.
+Record the provider link, limits, date and known expiry. Reuse an existing URL
+when the same offer returns. Preserve useful history on expired pages with a
+relevant alternative in the archive banner. A navigation change alone should
+not advance the article's source review date.
+
 After adding or updating an article:
 
 1. Verify the original provider source, address, dates and redemption conditions.

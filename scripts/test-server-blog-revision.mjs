@@ -94,7 +94,7 @@ test('complete revision replaces stale copy and FAQ, retains identity/media/expi
   const f = fixture();
   try {
     const report = await prepare(f);
-    const result = publishServerBlog({ root: f.root, now, report });
+    const result = publishServerBlog({ root: f.root, reviewedSlug: slug, now, report });
     assert.equal(result.status, 'prepared-for-publication');
     const html = f.read(`docs/blog/${slug}.html`), $ = load(html), before = load(f.html);
     assert.equal($('.article-hero h1').text(), draft.title);
@@ -118,7 +118,7 @@ test('complete revision replaces stale copy and FAQ, retains identity/media/expi
     assert.equal(blogIndexCardFingerprint(f.read('docs/blog/index.html'), slug), result.indexCardHash);
     assert.throws(() => applyBlogPublication(html.replace(draft.intro, 'Manuell korrigiert'), publication, slug), /base-changed/);
     assert.throws(() => applyBlogIndexPublication(f.read('docs/blog/index.html').replace(draft.meta, 'Manuell korrigiert'), publication, slug), /index-base-changed/);
-    assert.throws(() => publishServerBlog({ root: f.root, now, report }), /daily-result/);
+    assert.throws(() => publishServerBlog({ root: f.root, reviewedSlug: slug, now, report }), /daily-result/);
     assert.equal(f.json('reviews/server-blog-publication-batch.json').outputs.includes('docs/blog/index.html'), true);
     f.write('docs/blog/index.html', f.read('docs/blog/index.html').replace(draft.meta, 'Manuelle Indexkorrektur'));
     const run = spawnSync(process.execPath, ['scripts/generate-topic-guides.mjs', slug], { cwd: f.root, encoding: 'utf8', env: { ...process.env, SEO_NOW: now.toISOString() } });
@@ -132,7 +132,7 @@ test('complete revision replaces stale copy and FAQ, retains identity/media/expi
 test('verified revision archives on its existing expiry and remains stable on repeated future rebuilds', async () => {
   const f = fixture();
   try {
-    publishServerBlog({ root: f.root, now, report: await prepare(f) });
+    publishServerBlog({ root: f.root, reviewedSlug: slug, now, report: await prepare(f) });
     const after = new Date('2027-01-05T12:00:00Z');
     f.generate(after);
     const archived = f.read(`docs/blog/${slug}.html`), $ = load(archived);
@@ -150,7 +150,7 @@ test('an index edit during independent review rejects the whole local batch', as
   try {
     const report = await prepare(f);
     f.write('docs/blog/index.html', f.index + '<!-- concurrent manual edit -->');
-    assert.throws(() => publishServerBlog({ root: f.root, now, report }), /index-changed-after-review/);
+    assert.throws(() => publishServerBlog({ root: f.root, reviewedSlug: slug, now, report }), /index-changed-after-review/);
     assert.equal(f.read(`docs/blog/${slug}.html`), f.html);
     assert.equal(fs.existsSync(path.join(f.root, 'reviews/server-blog-publications.json')), false);
   } finally { f.close(); }
@@ -159,7 +159,7 @@ test('an index edit during independent review rejects the whole local batch', as
 test('independent veto rejects stale retained expiry without any article, index or publication writes', async () => {
   const f = fixture();
   try {
-    const result = publishServerBlog({ root: f.root, now, report: await prepare(f, { ...review, baseConsistent: false }) });
+    const result = publishServerBlog({ root: f.root, reviewedSlug: slug, now, report: await prepare(f, { ...review, baseConsistent: false }) });
     assert.equal(result.status, 'independent-review-rejected');
     assert.equal(f.read(`docs/blog/${slug}.html`), f.html);
     assert.equal(f.read('docs/blog/index.html'), f.index);
@@ -198,7 +198,7 @@ test('all reader-facing fields reject unsupported numbers, links, markup, duplic
 test('public proof requires article, its sitemap entry AND the new index card; unrelated cards may change', async () => {
   const f = fixture();
   try {
-    const result = publishServerBlog({ root: f.root, now, report: await prepare(f) });
+    const result = publishServerBlog({ root: f.root, reviewedSlug: slug, now, report: await prepare(f) });
     const request = async url => ({ ok: true, status: 200, arrayBuffer: async () => Buffer.from(f.read('docs' + new URL(url).pathname)) });
     const good = await verifyPublicBlog({ root: f.root, request, attempts: 1 });
     assert.equal(good.published, true);
@@ -229,6 +229,14 @@ test('scheduled and manual server blog checks cannot publish or expose editorial
   assert.doesNotMatch(workflow, /node scripts\/verify-server-blog-public\.mjs/);
 });
 
+test('workflows never run the article generator or publisher as a shortcut around editorial review', () => {
+  const workflows = path.join(repo, '.github/workflows');
+  for (const name of fs.readdirSync(workflows).filter(file => /\.ya?ml$/.test(file))) {
+    const yaml = fs.readFileSync(path.join(workflows, name), 'utf8');
+    assert.doesNotMatch(yaml, /\bnode\s+(?:\.\/)?scripts\/(?:server-blog-publish|generate-topic-guides)\.mjs\b|\bnpm\s+run\s+seo:guides\b/, name);
+  }
+});
+
 test('publication proof runs only after successful trusted Pages', () => {
   const proof = fs.readFileSync(path.join(repo, '.github/workflows/server-blog-publication.yml'), 'utf8');
   assert.match(proof, /workflow_run:\s+workflows: \['pages-build-deployment'\]\s+branches: \[main\]\s+types: \[completed\]/);
@@ -255,7 +263,7 @@ for (const partial of [false, true]) test(`real atomic revision committer ${part
     git(f.root, 'init', '--initial-branch=main'); git(f.root, 'add', 'docs', 'reviews', 'scripts'); git(f.root, 'commit', '-m', 'baseline');
     git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main');
     const before = git(remote, 'rev-parse', 'main');
-    publishServerBlog({ root: f.root, now, report: await prepare(f) });
+    publishServerBlog({ root: f.root, reviewedSlug: slug, now, report: await prepare(f) });
     let files = f.json('reviews/server-blog-publication-batch.json').outputs;
     if (partial) files = files.filter(file => file !== 'docs/blog/index.html');
     const result = spawnSync(process.execPath, [path.join(repo, 'scripts/commit-generated.mjs'), '--message', 'fixture revision', '--branch', 'main', '--skip-conflicts', '--replace-conflicts', '--files', ...files], { cwd: f.root, encoding: 'utf8' });

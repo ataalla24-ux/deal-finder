@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prepareServerBlog, blogCandidates } from './server-blog-draft.mjs';
+import { blogCandidates } from './server-blog-draft.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
 import { polishHtml } from './polish-website.mjs';
 import { applyBlogPublication, applyBlogIndexPublication, blogIndexCardFingerprint, articleBaseFingerprint, updateBlogSitemap, validateBlogDraft, blogDigest, blogDay } from './server-blog-content.mjs';
@@ -22,9 +22,10 @@ export function unfinishedBlogVerification(root) {
     resumingPublicVerification: true, note: 'Resume the existing publication receipt before generating another update. No additional model calls.' };
 }
 
-export function publishServerBlog({ root = process.cwd(), now = new Date(), report } = {}) {
+export function publishServerBlog({ root = process.cwd(), now = new Date(), report, reviewedSlug } = {}) {
   if (report?.status !== 'verified-draft-awaiting-publication-pipeline') return report;
   const draft = report.draft, day = blogDay(now);
+  if (!reviewedSlug || reviewedSlug !== draft?.slug) throw Error('blog-editorial-approval-required');
   const review = draft?.independentReview;
   if (report.day !== day || !review || !['supported', 'substantive', 'restrictionsComplete', 'baseConsistent'].every(key => review[key] === true)) throw Error('blog-independent-review-required');
   const dailyFile = `reviews/${day}-daily-blog.json`;
@@ -89,7 +90,7 @@ export function publishServerBlog({ root = process.cwd(), now = new Date(), repo
   const attempt = state.attempts.find(row => row.day === day && row.fingerprint === candidate.fingerprint);
   if (!attempt || (attempt.mode || 'addition') !== (draft.mode || 'addition') || attempt.outcome !== 'verified-draft-awaiting-publication-pipeline') throw Error('blog-matching-attempt-required');
   attempt.outcome = 'prepared-for-publication';
-  const next = { ...report, status: 'prepared-for-publication', automaticPublicationEnabled: true,
+  const next = { ...report, status: 'prepared-for-publication', automaticPublicationEnabled: false,
     localBlogReplacementReady: false, publicVerified: false, published: false,
     articlePath: articleFile, articleHash: blogDigest(html), sitemapHash: blogDigest(sitemap),
     ...(revision ? { indexHash: blogDigest(index), indexCardHash: publication.indexResultFingerprint } : {}),
@@ -109,11 +110,13 @@ export function publishServerBlog({ root = process.cwd(), now = new Date(), repo
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = process.cwd(), now = new Date();
-  const report = unfinishedBlogVerification(root) || await prepareServerBlog({ root, now, mode: 'revision', allowAi: !process.argv.includes('--offline') });
-  report.publicationPipelineEnabled = true;
-  report.note = 'Existing-guide publication pipeline enabled. No duplicate article or public-success claim without a verified update and HTTP receipt. Local editorial fallback remains active during migration.';
-  const result = publishServerBlog({ root, now, report });
-  write(root, 'reviews/server-blog-report.json', result);
-  console.log(JSON.stringify({ status: result.status, calls: result.modelCalls, publicVerified: false }));
+  // Never generate and apply a draft in the same unattended invocation.
+  const [flag, reviewedSlug, ...extra] = process.argv.slice(2);
+  if (process.env.GITHUB_ACTIONS || process.env.CI || flag !== '--reviewed' || !reviewedSlug || extra.length) {
+    throw Error('Automatic blog publication is paused. Review output/server-blog-draft.json locally, then use --reviewed <slug>.');
+  }
+  const report = read(process.cwd(), 'output/server-blog-draft.json', null);
+  if (report?.status !== 'verified-draft-awaiting-publication-pipeline') throw Error('blog-local-draft-required');
+  const result = publishServerBlog({ report, reviewedSlug });
+  console.log(JSON.stringify({ status: result.status, calls: 0, publicVerified: false }));
 }

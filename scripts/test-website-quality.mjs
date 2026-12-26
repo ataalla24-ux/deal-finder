@@ -41,6 +41,17 @@ for (const file of fs.readdirSync(path.join(root, 'docs'), { recursive: true }).
   }
   assert.equal($('.skip-link').length, 1, `${file}: keyboard skip link`);
   assert.equal($('main').attr('tabindex'), '-1');
+  if ($('body.deal-is-expired').length) {
+    const banner = $('[data-deal-status-banner]:not([hidden])');
+    assert.equal(banner.length, 1, file);
+    const href = banner.find('a').first().attr('href');
+    assert.ok(href, `${file}: archive needs a way to find alternatives`);
+    const url = new URL(href, $('link[rel="canonical"]').attr('href'));
+    assert.equal(url.origin, 'https://freefinder.at');
+    const destination = load(read(`docs${url.pathname}`));
+    assert.equal(destination('body.deal-is-expired').length, 0, `${file}: archive links to another expired deal`);
+    assert.doesNotMatch(destination('meta[name="robots"]').attr('content') || '', /noindex/i, file);
+  }
   const expiry = $('main').attr('data-deal-expires');
   if (expiry && Date.parse(expiry) < archiveReview) {
     archivedPaths.add('/' + file.split(path.sep).join('/'));

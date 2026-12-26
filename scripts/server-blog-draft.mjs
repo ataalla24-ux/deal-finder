@@ -100,7 +100,7 @@ export async function prepareServerBlog({root=process.cwd(),now=new Date(),allow
   const report={checkedAt:now.toISOString(),day,status:'no-fresh-substantive-candidate',eligible:candidates.map(c=>({id:c.id,slug:c.slug})),
     heldGuides,heldSources,
     mode,modelCalls:0,automaticPublicationEnabled:false,localBlogReplacementReady:false,
-    note:'Draft preparation only. Existing daily editorial publication stays active until equivalent server publication is verified.'};
+    note:'Automatic publication is paused. Review any local draft before applying it to an existing guide.'};
   // A dated existing editorial result prevents competing work, even if its live
   // proof needs separate inspection; this is not a claim that it was published.
   if(fs.existsSync(path.join(root,`reviews/${day}-daily-blog.json`)))report.status='existing-editorial-result-needs-no-second-draft';
@@ -173,11 +173,22 @@ export async function prepareServerBlog({root=process.cwd(),now=new Date(),allow
     }
   }else if(candidates.length)report.status='offline-or-key-unavailable';
   state.attempts=state.attempts.slice(-2000);
-  if(apply)for(const[file,value]of[['server-blog-state.json',state],['server-blog-report.json',report]])fs.writeFileSync(path.join(root,'reviews',file),JSON.stringify(value,null,2)+'\n');
+  if (apply) {
+    // The operation report is tracked and uploaded by other jobs. Keep draft copy out of it.
+    const { draft, ...summary } = report;
+    if (draft) {
+      fs.mkdirSync(path.join(root, 'output'), { recursive: true });
+      fs.writeFileSync(path.join(root, 'output/server-blog-draft.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
+    }
+    for (const [file, value] of [['server-blog-state.json', state], ['server-blog-report.json', summary]]) {
+      fs.writeFileSync(path.join(root, 'reviews', file), JSON.stringify(value, null, 2) + '\n');
+    }
+  }
   return report;
 }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const report=await prepareServerBlog({allowAi:!process.argv.includes('--offline'),apply:!process.argv.includes('--read-only')});
+  const report=await prepareServerBlog({allowAi:!process.argv.includes('--offline'),apply:!process.argv.includes('--read-only'),
+    mode:process.argv.includes('--revision')?'revision':'addition'});
   console.log(JSON.stringify({status:report.status,candidates:report.eligible.length,modelCalls:report.modelCalls,published:false}));
 }

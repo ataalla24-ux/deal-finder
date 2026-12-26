@@ -36,7 +36,7 @@ const guideDates = {
   'nordsee-coupons-wien': '2026-12-27',
   'dancing-noodles-20-euro-gutschein-wien': '2026-12-26',
   'stroeck-bio-wiederweckerl-112-wien': '2026-12-26',
-  ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
+  ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-27'])),
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
 };
@@ -167,6 +167,7 @@ assert.equal(new Set(neighborhoods).size, 22);
 const topics = new Set();
 for (const slug of neighborhoods) {
   const page = load(fs.readFileSync(path.join(docs, 'blog', slug + '.html'), 'utf8'));
+  assert.equal(page('#gratis').nextUntil('h2').find('time').attr('datetime'), '2026-12-27', slug + ': verified local visit information');
   const plan = page('#route, #runde, #planen');
   assert.equal(plan.length, 1, slug);
   assert.ok(!topics.has(plan.text()), slug + ': distinct local planning question');
