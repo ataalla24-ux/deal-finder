@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-26T16:26:15.580Z",
+  "checkedAt": "2026-12-26T16:53:58.072Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 11,
-    "original": 41,
+    "current": 13,
+    "original": 40,
     "partial": 36,
     "conflict": 0,
-    "open": 77,
+    "open": 76,
     "missingEvidence": 36,
     "rows": [
       {
@@ -516,11 +516,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2026-12-26T16:51:51.716Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -713,12 +713,20 @@
         "reason": "venue-evidence-only",
         "receipt": "318772a2c6cd32a45d3f9d7b64634414e41a99635a5d110dffe715d0b7f90f32",
         "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-26T16:51:55.120Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-5d7ffe61e2783ea5263f",
+  "inputFeedVersion": "ff1-c228a488780b6d3da909",
   "assessedCount": 88,
-  "finalCount": 88,
+  "finalCount": 89,
   "assessedIds": [
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -897,9 +905,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459"
   ],
-  "finalAssessedCoreHash": "59ca1d89be7632786b2efd88ce48eb9d1f539b8d018fe88bc2d8dca9094e2550",
+  "finalAssessedCoreHash": "9a59f0cb51fda39f4b23526bc34de94000a9f1cb5792c2ec2e46a57ea6ebacd8",
   "source": [
     {
       "id": "power-729bbd101e30",
@@ -1916,7 +1925,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1927,7 +1936,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-26T16:51:51.716Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -2289,6 +2305,21 @@
     },
     {
       "id": "jesuszentrum-events",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2743,6 +2774,11 @@
       },
       {
         "id": "jesuszentrum-events",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -3347,11 +3383,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 89,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 89,
       "assessments": [
         {
           "id": "power-729bbd101e30",
@@ -3880,6 +3916,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -3888,8 +3930,50 @@
   "corrections": [],
   "quarantined": [],
   "lieferando": {
-    "assessments": [],
-    "restored": [],
+    "assessments": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-26T16:51:55.120Z",
+          "checkedAt": "2026-12-26T16:51:55.120Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        },
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "meta-ig-17957451630296459",
+          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+          "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "approvedAt": "2026-11-19T14:49:43.789Z",
+          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+          "checkedAt": "2026-12-26T16:51:55.120Z"
+        }
+      }
+    ],
+    "restored": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-26T16:51:55.120Z",
+          "checkedAt": "2026-12-26T16:51:55.120Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -3950,7 +4034,6 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
@@ -3975,6 +4058,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "meta-ig-17957451630296459",
     "power-food-84e29363984e"
   ],
   "providerRequests": 0,

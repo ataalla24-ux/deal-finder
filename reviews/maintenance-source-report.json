@@ -1,14 +1,28 @@
 {
   "lieferando": [
     {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review"
+    },
+    {
+      "id": "g2-mpwntm",
+      "status": "unverified",
+      "reason": "current-offer-proof-stale-or-unbound",
+      "deferred": {
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      }
+    },
+    {
       "id": "meta-ig-17957451630296459",
       "status": "confirmed",
       "reason": "current-super-deals-confirmed",
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-24T19:40:54.790Z",
-        "checkedAt": "2026-12-24T19:40:54.790Z",
+        "verifiedAt": "2026-12-26T16:51:55.120Z",
+        "checkedAt": "2026-12-26T16:51:55.120Z",
         "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
@@ -24,71 +38,43 @@
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
         "approvedAt": "2026-11-19T14:49:43.789Z",
         "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-        "checkedAt": "2026-12-24T19:40:54.790Z"
-      },
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T19:40:54.790Z"
-      }
-    },
-    {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T19:40:53.328Z"
-      }
-    },
-    {
-      "id": "g2-mpwntm",
-      "status": "unverified",
-      "reason": "discovery-delivery-availability-unconfirmed",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T23:04:19.093Z"
+        "checkedAt": "2026-12-26T16:51:55.120Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 0,
-  "checkedAt": "2026-12-25T19:31:52.701Z",
+  "lieferandoPriorityRequests": 3,
+  "checkedAt": "2026-12-26T16:51:51.716Z",
   "missingDescriptions": 6,
-  "offerPageAttempts": 3,
+  "offerPageAttempts": 4,
   "pendingLieferando": [
     {
       "id": "fc4g-is85ar",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T23:04:17.447Z"
-      }
+      "observation": "verified"
     },
     {
       "id": "g2-cfa7vh",
       "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T23:04:18.340Z"
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
       }
     },
     {
       "id": "fc4g-smgjv2",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-25T23:04:17.447Z"
-      }
+      "observation": "unverified"
     }
   ],
   "sourceRequests": 5,
   "sourceRotation": {
     "due": [
-      "benefit-drei-plus-1ivo36q",
       "benefit-drei-plus-1fwwa4y",
       "benefit-drei-plus-1m300u0",
       "benefit-drei-plus-aekytk",
+      "g2-1hlgnly",
+      "benefit-drei-plus-1c1f9cab861670a1",
+      "benefit-drei-plus-b23e1ae26ce0bac1",
       "benefit-drei-plus-1g2bha9"
     ],
-    "refreshed": [
-      "benefit-drei-plus-1ivo36q"
-    ],
+    "refreshed": [],
     "waiting": [
       {
         "id": "benefit-drei-plus-1fwwa4y",
@@ -102,6 +88,21 @@
       },
       {
         "id": "benefit-drei-plus-aekytk",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "g2-1hlgnly",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "benefit-drei-plus-1c1f9cab861670a1",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "benefit-drei-plus-b23e1ae26ce0bac1",
         "reason": "run-request-budget",
         "nextAttemptAt": null
       },
@@ -152,8 +153,8 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-cooldown",
-      "nextAttemptAt": "2026-12-25T19:40:53.328Z",
+      "reason": "source-http-403",
+      "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],
