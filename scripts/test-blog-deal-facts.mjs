@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url)
 const cases = [
   ['dahab-doener-1plus1-wien', '2026-09-23', '2026-11-05', /drei Döner zum Preis von zwei/i,
     ['Rußbergstraße 9, 1210 Wien', 'Wagramer Straße 126, 1220 Wien'], /alle Dönersorten.*30\. November 2026/],
-  ['nordsee-coupons-wien', '2026-10-18', '2026-12-16', /7,49 €.*10,49 €/,
+  ['nordsee-coupons-wien', '2026-10-18', '2026-12-27', /7,49 €.*10,49 €/,
     ['Wagramer Straße 94, 1220 Wien'], /teilnehmenden Restaurants.*nicht an Autobahnraststätten/],
   ['hitomi-francis-10-euro-gutschein-wien', '2026-10-18', '2026-11-10', /10 € Rabatt ab 40 €/,
     ['Julius-Tandler-Platz 3, 1090 Wien'], /Smartphone authentifizieren.*Code vom Personal/],
@@ -58,6 +58,10 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   }
 }
 assert.match(read('blog/blog.css'), /\.deal-is-expired \.deal-facts\s*\{\s*display:\s*none/);
+const nordsee = load(read('blog/nordsee-coupons-wien.html'));
+const outsideCoupons = nordsee('#ohne-pdf').nextUntil('h2');
+assert.equal(outsideCoupons.find('a[href="https://www.nordsee.com/at/umgang-mit-unserer-umwelt"]').length, 1);
+assert.match(outsideCoupons.text(), /0,10 € Rabatt.*mitgebrachten Becher.*Too Good To Go.*Preis und Vorrat direkt in der App/s);
 
 const zushi = load(read('blog/zushi-market-babenbergerstrasse-eroeffnung-wien.html'));
 const offers = [
@@ -103,4 +107,34 @@ function hiddenAppLinks(day) {
 assert.deepEqual(hiddenAppLinks('2026-12-07T14:00:00+01:00'), [false, false]);
 assert.deepEqual(hiddenAppLinks('2026-12-08T14:00:00+01:00'), [true, false]);
 assert.deepEqual(hiddenAppLinks('2026-12-08T22:00:01+01:00'), [true, true]);
-console.log('Deal summaries and Zushi links: verified content, distinct native targets, web details and independent expiries.');
+function couponLabelsAfter(slug, day) {
+  class FixedDate extends Date { static now() { return Date.parse(day); } }
+  const $ = load(read(`blog/${slug}.html`));
+  let wholePageExpired = false;
+  const labels = [];
+  const coupons = $('[data-valid-through]').toArray().map(node => {
+    const prepend = label => labels.push(label.textContent.trim());
+    return { getAttribute: name => $(node).attr(name), matches: selector => $(node).is(selector), prepend,
+      cells: [{ prepend }], parentElement: { appendChild() {} } };
+  });
+  const page = { getAttribute: name => $('main').attr(name), matches: selector => $('main').is(selector), querySelector: () => null };
+  vm.runInNewContext(read('blog/deal-status.js'), {
+    Date: FixedDate,
+    document: {
+      title: $('title').text(), readyState: 'complete',
+      body: { classList: { add() { wholePageExpired = true; } } },
+      createElement: () => ({}), getElementById: () => null,
+      querySelectorAll: selector => selector === '[data-valid-through]' ? coupons : selector === '[data-deal-expires]' ? [page] : [],
+    },
+  });
+  return { wholePageExpired, labels };
+}
+for (const [slug, before, after] of [
+  ['lieferando-neu12-12-euro-gutschein-wien', '2026-12-30T12:00:00+01:00', '2027-01-01T12:00:00+01:00'],
+  ['app-gutscheine-wien', '2026-12-30T12:00:00+01:00', '2027-01-01T12:00:00+01:00'],
+  ['moemax-restaurant-burger-donut-wien', '2027-01-09T12:00:00+01:00', '2027-01-10T12:00:00+01:00'],
+]) {
+  assert.deepEqual(couponLabelsAfter(slug, before), { wholePageExpired: false, labels: [] });
+  assert.deepEqual(couponLabelsAfter(slug, after), { wholePageExpired: false, labels: ['Beendet'] });
+}
+console.log('Deal summaries, Zushi links and dated coupons: verified details and independent expiries.');

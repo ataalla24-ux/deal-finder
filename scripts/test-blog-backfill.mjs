@@ -53,7 +53,12 @@ for (const guide of backfillGuides) {
   }
 }
 const lieferando = load(read('docs/blog/lieferando-neu12-12-euro-gutschein-wien.html'));
-assert.equal(lieferando('main').attr('data-deal-expires'), '2026-12-31T00:00:00+01:00');
+assert.equal(lieferando('main').attr('data-deal-expires'), '');
+assert.equal(lieferando('#angebot + [data-valid-through]').attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
+assert.equal(lieferando('script[src^="deal-status.js?"]').length, 1);
+const stamps = lieferando('#stempelkarte').nextAll('p');
+assert.match(stamps.text(), /fünf Stempel beim selben Restaurant.*10 %.*10 € für später.*zwölf Monaten.*90 Tage/s);
+assert.equal(stamps.find('a[href="https://www.lieferando.at/deals/stempelkarten/"]').length, 1);
 assert.match(lieferando('title').text(), /Lieferando Gutschein Österreich.*NEU12/);
 assert.match(lieferando('.article-body').text(), /12 € Rabatt ab 20 € Bestellwert.*erste Bestellung/s);
 assert.match(lieferando('.article-body').text(), /keine verlässliche Uhrzeit/);

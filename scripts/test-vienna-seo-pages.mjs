@@ -29,6 +29,10 @@ const guideDates = {
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
   'restaurant-gutscheine-wien': '2026-12-26',
   'gutscheine-wien': '2026-12-26',
+  'app-gutscheine-wien': '2026-12-27',
+  'moemax-restaurant-burger-donut-wien': '2026-12-27',
+  'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
+  'nordsee-coupons-wien': '2026-12-27',
   'dancing-noodles-20-euro-gutschein-wien': '2026-12-26',
   'stroeck-bio-wiederweckerl-112-wien': '2026-12-26',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
@@ -133,7 +137,15 @@ const golfrausch = birthday('#golfrausch').nextUntil('h2');
 assert.equal(golfrausch.find('a[href="https://www.golfrausch.at/events/geburtstag-feiern/"]').length, 1);
 assert.match(golfrausch.text(), /Sechs zahlende Personen.*mindestens zu siebt.*60 €.*ab 90 €.*1140 Wien/s);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
+assert.match(birthday('#moemax-geburtstag').nextUntil('h2').text(), /Newsletter.*Bonusheft.*nicht bestätigt/s);
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
+const moemax = load(fs.readFileSync(path.join(docs, 'blog/moemax-restaurant-burger-donut-wien.html'), 'utf8'));
+assert.equal(moemax('main').attr('data-deal-expires'), '');
+assert.equal(moemax('#wintercoupons + [data-valid-through]').attr('data-valid-through'), '2027-01-09T23:59:59+01:00');
+assert.match(moemax('#wintercoupons + div').text(), /21\. Dezember 2026 bis 9\. Jänner 2027.*6 €.*7,50 €.*8,50 €.*9,50 €/s);
+assert.equal(moemax('#filialen').next('ul').find('li a[href^="https://www.moemax.at/restaurant/"]').length, 4);
+assert.match(moemax('#gutschein + p').text(), /endete am 30\. November 2026/);
+assert.equal(index('h2 a[href="moemax-restaurant-burger-donut-wien.html"]').closest('article').attr('data-archive'), 'false');
 const restaurants = load(fs.readFileSync(path.join(docs, 'blog/restaurant-gutscheine-wien.html'), 'utf8'));
 const mealVoucherRows = restaurants('#essensgutscheine').nextUntil('h2').find('tbody tr');
 assert.equal(mealVoucherRows.length, 2);
@@ -263,6 +275,8 @@ assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora'
 assert.match(rows[0].text(), /GENUSS.*Kein allgemein bestätigter Rabatt.*60 % sind keine heutige Zusage/s);
 assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
 assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
+assert.equal(rows[2].attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
+assert.equal(comparison.find('a[href="lieferando-neu12-12-euro-gutschein-wien.html#stempelkarte"]').length, 1);
 assert.match(comparison.text(), /11 €.*20 − 12 \+ 3.*16 €.*20 − 7 \+ 3.*23 € minus/s);
 assert.match(comparison.text(), /Rechenbeispiele, keine Lieferpreise/);
 assert.match(comparison.text(), /Bestandskunden/);
