@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T01:00:54.314Z",
+  "generatedAt": "2026-12-26T02:10:08.605Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -329,16 +329,16 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 62,
-          "fallbackIds": 48,
-          "observedIds": 63,
+          "publicCampaigns": 61,
+          "fallbackIds": 47,
+          "observedIds": 62,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
-              "publicCampaigns": 24,
-              "observedIds": 25,
-              "fallbackIds": 13,
+              "publicCampaigns": 23,
+              "observedIds": 24,
+              "fallbackIds": 12,
               "secondaryIds": 1
             },
             {
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-26T00:58:06.315Z",
+      "feedbackUpdatedAt": "2026-12-26T01:56:30.021Z",
       "lastPublicCheck": "2026-12-25T19:33:59.218Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 380,
-    "uniqueCandidates": 366,
-    "distinctCandidates": 373,
+    "totalCandidates": 382,
+    "uniqueCandidates": 368,
+    "distinctCandidates": 375,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -650,8 +650,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 60,
-        "totalDeals": 8
+        "missionFitScore": 58,
+        "totalDeals": 10
       },
       {
         "sourceKey": "firecrawl4",
@@ -711,16 +711,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 64,
-        "totalDeals": 8
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 62,
+        "totalDeals": 10
       },
       {
         "sourceKey": "wien-combined",
@@ -1462,7 +1462,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 56,
+        "confirmedSlack": 52,
         "confirmedApproved": 5,
         "observedPublic": 1
       },
@@ -2111,15 +2111,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 8,
-      "uniqueDeals": 8,
+      "totalDeals": 10,
+      "uniqueDeals": 10,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 7,
-      "promoCount": 6,
+      "foodDrinkCount": 9,
+      "promoCount": 8,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -2153,22 +2153,22 @@
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 3,
-        "confirmedApproved": 0,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.4,
+      "viennaRate": 0.3,
       "foodDrinkRate": 0.9,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 59.3,
+      "averageQualityScore": 57,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -2177,20 +2177,24 @@
         {
           "value": "shopping",
           "count": 1
+        },
+        {
+          "value": "trinken",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 5
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 2
         },
         {
           "value": "rabatt",
           "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
         }
       ],
       "issues": [
@@ -2200,10 +2204,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 60,
-      "coverageScore": 16,
-      "precisionScore": 64,
-      "sourceWeightScore": 42
+      "missionFitScore": 58,
+      "coverageScore": 17,
+      "precisionScore": 62,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "flights",
