@@ -220,10 +220,17 @@ test('public proof requires article, its sitemap entry AND the new index card; u
   } finally { f.close(); }
 });
 
-test('publication proof runs only after successful trusted Pages, never in the editorial writer', () => {
-  const writer = fs.readFileSync(path.join(repo, '.github/workflows/server-blog.yml'), 'utf8');
+test('scheduled and manual server blog checks cannot publish or expose editorial drafts', () => {
+  const workflow = fs.readFileSync(path.join(repo, '.github/workflows/server-blog.yml'), 'utf8');
+  assert.match(workflow, /^permissions:\s*\n  contents: read\s*$/m);
+  assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /node scripts\/server-blog-draft\.mjs --offline --read-only\s*\n\s*git diff --exit-code/);
+  assert.doesNotMatch(workflow, /contents: write|secrets\.|github\.token|upload-artifact|git push|commit-generated\.mjs|server-blog-publish\.mjs|refresh-maintenance-evidence\.mjs/);
+  assert.doesNotMatch(workflow, /node scripts\/verify-server-blog-public\.mjs/);
+});
+
+test('publication proof runs only after successful trusted Pages', () => {
   const proof = fs.readFileSync(path.join(repo, '.github/workflows/server-blog-publication.yml'), 'utf8');
-  assert.ok(!writer.includes('run: node scripts/verify-server-blog-public.mjs'));
   assert.match(proof, /workflow_run:\s+workflows: \['pages-build-deployment'\]\s+branches: \[main\]\s+types: \[completed\]/);
   assert.match(proof, /conclusion == 'success'/);
   assert.match(proof, /head_repository.full_name == github.repository/);
