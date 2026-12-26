@@ -32,7 +32,13 @@ function setup(t,advance) {
   git(rival,'add','.');git(rival,'commit','-m','Initial state');
   git(rival,'remote','add','origin',remote);git(rival,'push','origin','main');
   git(temp,'clone','--depth=1','file://'+remote,root);
-  saveDiscoveryState(source,stored,{root,key});
+  const central=advance.startsWith('receipt-race');
+  saveDiscoveryState(source,central?acked:stored,{root,key});
+  if(central) {
+    // The collector already advanced once before Central first fetches.
+    saveDiscoveryState(source,stored,{root:rival,key});
+    git(rival,'add','.');git(rival,'commit','-m','First collector batch');git(rival,'push','origin','main');
+  }
   const actual=childProcess.spawnSync;
   let pushes=0;
   let firstRef;
@@ -61,8 +67,14 @@ function setup(t,advance) {
       }
       if(advance==='timeout')return {status:null,error:new Error('timeout'),stdout:''};
       if(advance==='blocked')return {status:1,stdout:'!\tref:refs/heads/main\t[remote rejected] (access denied)'};
-      if(pushes===1 || advance==='busy') {
+      if(pushes===1 || advance==='busy' || (central && pushes===2)) {
         fs.writeFileSync(path.join(rival,'docs/deals.json'),JSON.stringify({revision:pushes}));
+        if(central) {
+          saveDiscoveryState(source,{...stored,queue:[...stored.queue,...Array.from({length:pushes},(_,i)=>({key:'next-'+(i+1)}))]},{root:rival,key});
+          if(advance==='receipt-race-edited') saveDiscoveryState(source,acked,{root,key});
+          if(advance==='receipt-race-terms') saveDiscoveryState(source,{...stored,
+            outbox:[{...candidate,deal:{...candidate.deal,price:'5'}}]},{root:rival,key});
+        }
         if(advance==='ack')saveDiscoveryState(source,acked,{root:rival,key});
         if(advance==='producer')saveDiscoveryState(source,{...initial,queue:[{key:'other'}]},{root:rival,key});
         if(advance==='policy')fs.writeFileSync(path.join(rival,'policy.js'),'export const revision=2;');
@@ -92,6 +104,20 @@ function setup(t,advance) {
       return {data:loadDiscoveryState(source,{root:dest,key}),feed:fs.existsSync(feed)?JSON.parse(fs.readFileSync(feed)):null};
     }};
 }
+test('consecutive collector updates during receipt publication preserve the latest intake and the single Slack receipt',t=>{
+  const f=setup(t,'receipt-race');
+  assert.equal(f.publish().published,true);
+  assert.equal(f.pushes(),3);
+  assert.equal(f.receipt(),true);
+  assert.deepEqual(f.read(),{data:{...acked,queue:[...stored.queue,{key:'next-1'},{key:'next-2'}]},feed:{revision:2}});
+});
+for(const [mode,code] of [['receipt-race-edited','concurrent-discovery-producer-change'],
+    ['receipt-race-terms','conflicting-discovery-candidate']])test('receipt publication rejects '+mode,t=>{
+  const f=setup(t,mode);
+  assert.throws(f.publish,err=>discoveryFailureCode(err)===code);
+  assert.equal(f.pushes(),1);
+  assert.equal(f.receipt(),false);
+});
 for(const mode of ['unrelated','ack','locked'])test('a proven main race retains new intake and '+mode+' updates',t=>{
   const f=setup(t,mode);
   assert.equal(f.publish().published,true);

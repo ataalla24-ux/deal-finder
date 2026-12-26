@@ -1128,6 +1128,11 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const deferReview=all && options.deferReview===true;
   const startedAt = Date.now();
   const deadline = options.deadline ?? startedAt + 8 * 60000;
+  // Don't turn the last seconds of a run into an ambiguous paid request.
+  // Local OCR can still use that time. A synchronous checkpoint may itself
+  // consume the window, so canStart checks again after it has been saved.
+  const modelTimeoutMs = config.mediaLlmTimeoutMs ?? OPENAI_MODEL_TIMEOUT_MS;
+  const modelWindowClosed = () => all ? deadline - Date.now() < modelTimeoutMs : Date.now() >= deadline;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
   const cache = pruneMediaCache(options.cache, now, config.mediaCacheTtlDays, pendingIds, all && !!options.checkpoint);
   const llmConfigured = Boolean(config.mediaLlmEnabled && config.openAiApiKey);
@@ -1725,7 +1730,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (prioritize && !all) group.sort((a, b) => b.rank - a.rank);
     await mapWithConcurrency(group, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource },index) => {
       const canStart = () => {
-        if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
+        if (modelWindowClosed()) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
         if (report.modelHold) { evidence.aiPending = true; return false; }
         if (!circuit) return true;
         report.aiSkippedCircuitOpen += 1;
@@ -1812,12 +1817,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       if (visionImages.length) report.visionCalls += 1;
       const requestStartedAt = Date.now();
       try {
-        const runConfig = all ? { ...config, mediaLlmTimeoutMs: Math.max(1,
-          Math.min(config.mediaLlmTimeoutMs || OPENAI_MODEL_TIMEOUT_MS, deadline - Date.now())) } : config;
         const caption=all && entry.item.caption?.length>3000
           ? selectEvidenceWindows([{text:entry.item.caption}],3000).text : entry.item.caption;
         const response = classify({ caption, ocrText: evidence.ocrText,
-          ...(evidence.speech && {speech:evidence.speech}), visionImages }, runConfig, {
+          ...(evidence.speech && {speech:evidence.speech}), visionImages }, config, {
           fetchImpl: options.openAiFetchImpl,
           ...(all && {budgetOptions: instagramProfile}),
         });
@@ -1994,9 +1997,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     while (readable() || aiTasks.length) {
       while (readable() && aiTasks.length < 16) await readTimed(report.analysisConcurrency);
       if (!aiTasks.length) break;
-      if (report.modelHold || circuit || Date.now() >= deadline) {
+      const noModelTime = modelWindowClosed();
+      if (report.modelHold || circuit || noModelTime) {
         for (const { evidence } of aiTasks) evidence.aiPending = true;
-        if (Date.now() >= deadline) report.runtimeDeferred += aiTasks.length;
+        if (noModelTime) report.runtimeDeferred += aiTasks.length;
         aiTasks.length = 0;
         remainingAiCalls = 0;
         continue;

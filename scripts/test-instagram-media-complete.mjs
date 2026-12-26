@@ -41,6 +41,56 @@ const memory = (previous=null)=>{
 };
 const outcomes = r => r.entries.map(entry=>({entry,outcome:{deal:null,rejection:'no-concrete-offer'}}));
 
+test('reserve the full model timeout while still reading images at the end of a run',async t=>{
+  t.mock.method(Date,'now',()=>+now);
+  const deadline=+now+cfg.mediaLlmTimeoutMs;
+  const store=memory(),cp=store.start(),entries=rows(1);
+  cp.intake(entries);
+  let calls=0;
+  const request=async()=>{calls++;return reply();};
+  const first=await run(entries,{deadline:deadline-1,checkpoint:cp,openAiFetchImpl:request});
+  assert.equal(first.report.analyzed,1);
+  assert.equal(first.report.aiCalls,0);
+  assert.equal(first.report.runtimeDeferred,1);
+  assert.equal(first.report.aiCircuit,null);
+  assert.equal(calls,0);
+  assert.equal(first.backlog.length,1);
+  assert.ok(first.entries[0].item._mediaEvidence.aiPending);
+  assert.ok(!store.load().inFlight);
+  const retry=await run([],{deadline,backlog:first.backlog,cache:first.cache,openAiFetchImpl:request});
+  assert.equal(calls,1);
+  assert.equal(retry.report.aiCalls,1);
+  assert.equal(retry.backlog.length,0);
+});
+
+test('a slow pre-send save leaves no ambiguous receipt and the next run can resume',async t=>{
+  let clock=+now,calls=0,before=0,after=0;
+  t.mock.method(Date,'now',()=>clock);
+  const store=memory(),cp=store.start(),entries=rows(1);
+  cp.intake(entries);
+  const r=await run(entries,{deadline:clock+cfg.mediaLlmTimeoutMs+5000,checkpoint:{
+    ...cp,beforeModel(...args){before++;const result=cp.beforeModel(...args);clock+=5001;return result;},
+    afterModel(...args){after++;return cp.afterModel(...args);},
+  },openAiFetchImpl:async()=>{calls++;return reply();}});
+  assert.deepEqual([before,after,calls],[1,1,0]);
+  assert.equal(r.report.runtimeDeferred,1);
+  assert.equal(r.report.aiCalls,0);
+  assert.equal(r.report.aiCircuit,null);
+  assert.equal(store.load().inFlight,null);
+  const next=store.start();
+  assert.equal(next.unconfirmed(entries[0]),false);
+  const retry=await run([],{...next.resume(),checkpoint:next});
+  assert.equal(retry.report.aiCalls,1);
+  assert.equal(retry.backlog.length,0);
+});
+
+test('an actual transport timeout after admission still requires a provider receipt',async()=>{
+  const r=await run(rows(2),{openAiFetchImpl:async()=>{throw new DOMException('timeout','TimeoutError');}});
+  assert.equal(r.report.aiCalls,1);
+  assert.ok(r.report.aiCircuit?.needsReceipt);
+  assert.equal(r.backlog.length,2);
+});
+
 test('every packet reserves positions for old, urgent, first-read and diverse sources',()=>{
   const data=rows(130);
   data.forEach((e,i)=>{

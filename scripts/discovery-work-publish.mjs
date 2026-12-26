@@ -196,7 +196,12 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const changedFiles=['diff','--no-renames','--name-only','-z','HEAD'];
     if(discoverySourceChanged(git([...changedFiles,'--']))
       ||discoverySourceChanged(git(['ls-files','--others','--exclude-standard','-z']),root)) throw Error('uncommitted-discovery-source');
-    const base=receipt?.head||git(['rev-parse','HEAD']).trim();
+    // Saving a merged Instagram snapshot before a rejected push puts the
+    // previous remote intake on disk. It is not a second local producer.
+    // Only rebase the exact authenticated merge staged by this invocation.
+    if(instagram && rejected && (!snapshot.digest || snapshot.digest!==rejected.digest))
+      throw Error('concurrent-discovery-producer-change');
+    const base=instagram && rejected ? rejected.head : receipt?.head||git(['rev-parse','HEAD']).trim();
     function stateAt(ref,label) {
       const prefix='source-state/discovery-work/'+source+'/';
       const entries=git(['ls-tree',vienna?'-rl':'-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
@@ -253,8 +258,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
     git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
     const remote=git(['rev-parse','origin/main']).trim();
     if(rejected) {
-      if(remote===rejected) throw Error('discovery-main-race');
-      git(['merge-base','--is-ancestor',rejected,remote]);
+      if(remote===rejected.head) throw Error('discovery-main-race');
+      git(['merge-base','--is-ancestor',rejected.head,remote]);
     }
     const changes=git([...changedFiles,remote,'--']);
     if(discoverySourceChanged(changes) && (!instagram || instagramRemoteSourceChanged(changes.split('\0'),
@@ -293,7 +298,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     if(tree!==git(['rev-parse',remote+'^{tree}']).trim()) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
-      pushParent=remote;
+      pushParent={head:remote,digest};
       const push=['push',...(instagram||vienna?['--porcelain']:[]),'origin',head+':refs/heads/main'];
       try {git(push);}
       catch(error) {
