@@ -14,6 +14,10 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const now = Date.parse('2026-10-07T12:00:00+02:00');
 const imprint = load(read('docs/impressum.html'));
 const operator = imprint('address strong').text();
+const founderReferences = {
+  'about.html': '.about-hero .hero-copy, .founder-team, meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]',
+  'presse.html': 'a[href="/about.html#team"]',
+};
 let pages = 0;
 // Check the last editorial review without making future expirations break unrelated builds.
 const archiveReview = Date.parse('2026-12-16T00:00:00+01:00');
@@ -23,7 +27,10 @@ for (const file of fs.readdirSync(path.join(root, 'docs'), { recursive: true }).
   const html = read(`docs/${file}`);
   assert.equal(polishHtml(html, file, now), html, `${file}: normalization must be idempotent`);
   const $ = load(html);
-  assert.doesNotMatch(html, /Stefan\s+Ataalla/i, `${file}: obsolete operator name`);
+  const founderReference = founderReferences[file];
+  const operatorCopy = founderReference ? load(html) : null;
+  if (operatorCopy) operatorCopy(founderReference).remove();
+  assert.doesNotMatch(operatorCopy ? operatorCopy.html() : html, /Stefan\s+Ataalla/i, `${file}: Stefan must not be presented as the operator`);
   if ($('.article-byline').length) {
     const responsible = $('.article-byline a[href="/impressum.html"]');
     assert.equal(responsible.length, 1, `${file}: one link to the responsible operator`);
@@ -97,6 +104,26 @@ for (const file of ['index.html', 'about.html', 'presse.html', 'support.html', '
     return href && new URL(href, `https://freefinder.at/${file}`).href === 'https://freefinder.at/impressum.html';
   }), `${file}: link to the public legal notice`);
 }
+
+const about = load(read('docs/about.html'));
+const press = load(read('docs/presse.html'));
+assert.equal(about('link[rel="canonical"]').attr('href'), 'https://freefinder.at/about.html');
+assert.match(about('.about-hero .hero-copy').text(), /Lili Dóra Ataalla und Stefan Ataalla haben FreeFinder gemeinsam ins Leben gerufen/);
+assert.deepEqual(about('.founder-roles dt').map((_, node) => about(node).text()).get(), [operator, 'Stefan Ataalla']);
+assert.deepEqual(about('.founder-roles dd').map((_, node) => about(node).text()).get(), [
+  'Mitgründerin, Betreiberin und Medieninhaberin', 'Mitgründer und App-Entwickler',
+]);
+assert.equal(about('.founder-team a[href="/impressum.html"]').length, 1);
+const portrait = about('.founder-portrait img');
+assert.equal(portrait.attr('src'), '/assets/freefinder-gruenderteam.jpg');
+assert.equal(portrait.attr('width'), '1200');
+assert.equal(portrait.attr('height'), '1000');
+assert.ok(fs.statSync(path.join(root, 'docs', portrait.attr('src'))).size > 0);
+assert.match(portrait.attr('alt'), /Lili Dóra Ataalla und Stefan Ataalla/);
+assert.equal(press('main a[href="/about.html#team"]').text(), 'Lili Dóra Ataalla und Stefan Ataalla');
+const aboutSitemapEntry = load(read('docs/sitemap.xml'), { xml: true })('loc').filter((_, node) => node.children[0]?.data === 'https://freefinder.at/about.html');
+const aboutSchema = JSON.parse(about('script[type="application/ld+json"]').text())['@graph'].find(node => node['@type'] === 'AboutPage');
+assert.equal(aboutSitemapEntry.next('lastmod').text(), aboutSchema.dateModified);
 
 const index = load(read('docs/blog/index.html'));
 const flights = load(read('docs/blog/ryanair-fluege-ab-wien-jaenner-februar-2027.html'));
