@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T15:56:35.958Z",
+  "checkedAt": "2026-12-27T16:29:34.584Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
     "original": 40,
-    "partial": 37,
+    "partial": 36,
     "conflict": 0,
-    "open": 77,
-    "missingEvidence": 37,
+    "open": 76,
+    "missingEvidence": 36,
     "rows": [
       {
         "id": "power-729bbd101e30",
@@ -272,14 +272,6 @@
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
         "receipt": "6442ed471237d55cb9877aaf11c1eb54b0e67883b1b09dc093526c139365e24f",
-        "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17985483531004896",
-        "level": "partial",
-        "kind": "instagram-graph",
-        "reason": "instagram-merchant-unresolved",
-        "receipt": "2b7bdfdbde7037ca5ec166f500f5348022343c6720407429d23481755e4bc03e",
         "verifiedAt": null
       },
       {
@@ -726,7 +718,7 @@
   },
   "inputFeedVersion": "ff1-099c4034d209be609d3f",
   "assessedCount": 89,
-  "finalCount": 89,
+  "finalCount": 88,
   "assessedIds": [
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -852,7 +844,6 @@
     "g2-105k1g7",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
-    "meta-ig-17985483531004896",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
     "instagram-ai-d0f02774b0df",
@@ -909,7 +900,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "7ee6fb521ecee9b545bcee4b59c909d1685220ace88d6646e39b9f73489592b5",
+  "finalAssessedCoreHash": "3c53c276a26b20d72b73d1a241e46c5e7488cb2ef3b07c35132123ebdb302b07",
   "source": [
     {
       "id": "power-729bbd101e30",
@@ -1425,28 +1416,6 @@
         "currentRead": false
       },
       "reason": "claims-or-conditions-need-review"
-    },
-    {
-      "id": "meta-ig-17985483531004896",
-      "status": "consistent",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "approved-original-receipt",
-        "sourceUrl": "https://www.instagram.com/p/DgfikGWMXMf/",
-        "sourceHash": "439b89b5d55e46732f76eb3779f23f5fa2bbf3194dd19d3acb1206310b2e7f72",
-        "verifiedAt": "2026-12-08T20:55:57.852Z",
-        "currentRead": false
-      },
-      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
@@ -2511,11 +2480,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17985483531004896",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2854,10 +2818,10 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 89,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 89,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "power-729bbd101e30",
@@ -3059,9 +3023,12 @@
         },
         {
           "id": "meta-ig-17985483531004896",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "confirmed-original-weekly-schedule",
+          "validUntil": "2026-12-27",
+          "expires": "2026-12-27T16:00:00.000Z",
+          "evidenceHash": "6a68b92a6e2719c06b9dc7c9a8e5e8f4222f093062ad796e36967fadcdfe1181"
         },
         {
           "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
@@ -3397,11 +3364,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 89,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 89,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "power-729bbd101e30",
@@ -3600,12 +3567,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
-        },
-        {
-          "id": "meta-ig-17985483531004896",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
@@ -3940,7 +3901,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-17985483531004896",
+      "validUntil": "2026-12-27",
+      "reason": "confirmed-original-weekly-schedule",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "lieferando": {
