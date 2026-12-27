@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T18:43:35.859Z",
+  "generatedAt": "2026-12-27T18:48:19.103Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 331,
-    "uniqueCandidates": 323,
-    "distinctCandidates": 327,
+    "totalCandidates": 332,
+    "uniqueCandidates": 324,
+    "distinctCandidates": 328,
     "duplicateClusters": 4,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 66,
+        "totalDeals": 1
       },
       {
         "sourceKey": "meta-instagram",
@@ -729,10 +735,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
         "precisionScore": 64,
-        "totalDeals": 2
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -755,29 +761,19 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 47,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 47,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 45,
-        "totalDeals": 3
       }
     ],
     "topSourcesToFix": [
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 0,
-        "issues": [
-          "Collector-Bericht älter als 36 Stunden",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -822,6 +818,16 @@
         "issues": [
           "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "instagram-web",
+        "sourceLabel": "Daily Sync Instagram Web",
+        "healthScore": 0,
+        "issues": [
+          "Collector-Bericht älter als 36 Stunden",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -935,6 +941,93 @@
       "coverageScore": 15,
       "precisionScore": 76,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Technischesmuseumwien: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-27T18:39:59.491Z",
+        "finishedAt": "2026-12-27T18:44:39.351Z",
+        "observedAt": "2026-12-27T18:44:39.351Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 31,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 2,
+          "retained": 0
+        },
+        "durationMs": 279860,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 1,
+          "wrong-owner": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-27T18:44:39.351Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 66,
+      "missionFitScore": 43,
+      "coverageScore": 11,
+      "precisionScore": 64,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "meta-instagram",
@@ -2775,81 +2868,6 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 53
-    },
-    {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-23T15:54:59.966Z",
-        "finishedAt": "2026-12-23T15:59:22.438Z",
-        "observedAt": "2026-12-23T15:59:22.438Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 3,
-          "retained": 0
-        },
-        "durationMs": 262472,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 2,
-          "wrong-owner": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-23T15:59:22.438Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
     },
     {
       "sourceKey": "firecrawl4",

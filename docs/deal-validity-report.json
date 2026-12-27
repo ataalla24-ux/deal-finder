@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T18:44:53.083Z",
+  "generatedAt": "2026-12-27T18:49:33.171Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 26,
-    "allowed": 0,
+    "total": 27,
+    "allowed": 1,
     "blocked": 26,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 16,
       "kein konkretes Angebot erkennbar": 2,
@@ -40,6 +40,13 @@
           "nicht Wien": 6,
           "kein konkreter Deal": 1
         }
+      },
+      "Firecrawl Key 3 - Consumables": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "Gutscheine.at": {
         "total": 6,
@@ -105,7 +112,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc3-1x0urrx",
+      "title": "mamafocus.at: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann",
+      "brand": "mamafocus.at",
+      "source": "Firecrawl Key 3 - Consumables",
+      "url": "https://www.instagram.com/reel/DhQ-BPOhUmz/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-22T21:00:29.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 5,
+      "expiryDate": "2026-12-30",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -614,8 +639,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-27",
-    "input": 158,
-    "selected": 26,
+    "input": 159,
+    "selected": 27,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -642,23 +667,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52154203387",
-    "headSha": "c36911b20ed0492bf7feaf2fea02e33d3d0c5004",
-    "checkoutSha": "c36911b20ed0492bf7feaf2fea02e33d3d0c5004",
+    "runId": "52154483821",
+    "headSha": "05e736633f8074aee01706c24e70a28d0a101403",
+    "checkoutSha": "0714b4bcbdaea8749b22b3b98a21d5eee1542ba1",
     "triggeringRun": {
-      "runId": "52153802089",
+      "runId": "52153793933",
       "headSha": "cacc14b03abdc0c4c8c04e036cd244825b4f3f50",
       "event": "workflow_dispatch",
-      "name": "Firecrawl Key 5 - Instagram Gastro",
-      "startedAt": "2026-12-27T18:39:04.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52153802089"
+      "name": "Firecrawl Key 3 - Consumables",
+      "startedAt": "2026-12-27T18:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52153793933"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52154203387"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52154483821"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T18:44:53.110Z",
+    "checkedAt": "2026-12-27T18:49:34.366Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -707,7 +732,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T18:44:53.111Z",
+    "checkedAt": "2026-12-27T18:49:34.367Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
