@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T08:24:59.796Z",
+  "generatedAt": "2026-12-27T08:29:12.133Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 342,
-    "uniqueCandidates": 332,
-    "distinctCandidates": 337,
+    "totalCandidates": 341,
+    "uniqueCandidates": 331,
+    "distinctCandidates": 336,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 65,
+        "totalDeals": 52
       }
     ],
     "topMissionSources": [
@@ -653,13 +659,13 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 95,
-        "totalDeals": 53,
-        "fresh1dCount": 11
+        "totalDeals": 52,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 50,
+        "coverageScore": 53,
         "totalDeals": 24,
         "fresh1dCount": 8
       },
@@ -673,14 +679,14 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
+        "coverageScore": 46,
         "totalDeals": 37,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 45,
+        "coverageScore": 46,
         "totalDeals": 33,
         "fresh1dCount": 0
       }
@@ -714,15 +720,15 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 63,
-        "totalDeals": 53
+        "totalDeals": 52
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 53
+        "sourceWeightScore": 66,
+        "totalDeals": 52
       },
       {
         "sourceKey": "firecrawl5",
@@ -765,6 +771,7 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -819,9 +826,9 @@
         "gastro2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
+        "food-providers",
         "vienna-websites"
       ]
     }
@@ -924,14 +931,14 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 53,
-      "uniqueDeals": 48,
+      "totalDeals": 52,
+      "uniqueDeals": 47,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 11,
-      "fresh7dCount": 48,
-      "viennaCount": 40,
-      "foodDrinkCount": 23,
+      "fresh1dCount": 10,
+      "fresh7dCount": 47,
+      "viennaCount": 39,
+      "foodDrinkCount": 22,
       "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -940,20 +947,20 @@
         "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-27T06:56:35.570Z",
-        "finishedAt": "2026-12-27T07:09:58.766Z",
-        "observedAt": "2026-12-27T07:09:58.766Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-27T08:03:12.815Z",
+        "finishedAt": "2026-12-27T08:24:37.796Z",
+        "observedAt": "2026-12-27T08:24:37.796Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 2804,
-          "freshlyVerified": 4,
-          "retained": 48,
-          "newCollectorIds": 1
+          "freshPostsFetched": 3474,
+          "freshlyVerified": 6,
+          "retained": 46,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-27T04:58:21.790Z"
+        "lastSuccessfulAt": "2026-12-27T08:24:37.796Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -980,7 +987,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 21
+          "count": 20
         },
         {
           "value": "shopping",
@@ -1010,18 +1017,17 @@
         },
         {
           "value": "rabatt",
-          "count": 20
+          "count": 19
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 65,
       "missionFitScore": 50,
       "coverageScore": 95,
       "precisionScore": 63,
-      "sourceWeightScore": 62
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "joe",
@@ -1196,7 +1202,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 15,
+      "coverageScore": 16,
       "precisionScore": 67,
       "sourceWeightScore": 49
     },
@@ -1361,7 +1367,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 45,
+      "coverageScore": 46,
       "precisionScore": 14,
       "sourceWeightScore": 19
     },
@@ -1501,7 +1507,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 46,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1569,7 +1575,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 44,
+      "coverageScore": 45,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1637,7 +1643,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 41,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1739,9 +1745,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 50,
+      "coverageScore": 53,
       "precisionScore": 38,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "power",
@@ -1846,7 +1852,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -2937,23 +2943,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": "2026-12-26T23:07:19.206Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-26T23:07:19.206Z",
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": "2026-12-27T08:25:08.926Z",
+        "finishedAt": "2026-12-27T08:25:42.296Z",
+        "observedAt": "2026-12-27T08:25:42.296Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
         "lastSuccessfulAt": "2026-12-21T13:09:56.683Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -2972,6 +2981,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
