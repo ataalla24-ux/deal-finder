@@ -55,6 +55,7 @@ import {
   loadInstagramGraphEvidenceReferences,
   writeInstagramGraphEvidence,
 } from './instagram-graph-evidence.js';
+import {priorityReelAccounts} from './instagram-reel-prefilter.js';
 import { enrichInstagramGraphMedia } from './instagram-media-evidence.js';
 import { storedItem } from './instagram-media-backlog.js';
 import { assessInstagramMediaBudget } from './instagram-media-budget.js';
@@ -366,6 +367,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     mediaAudioReady: env.META_INSTAGRAM_AUDIO_READY==='1',
     mediaMaxPostsPerRun: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN', 18, 0, 60),
     mediaAdaptiveOcr: booleanEnv(env, 'META_INSTAGRAM_MEDIA_ADAPTIVE_OCR', false),
+    mediaReelPrefilter: booleanEnv(env, 'META_INSTAGRAM_REEL_PREFILTER', false),
     mediaLocalReview: booleanEnv(env, 'META_INSTAGRAM_MEDIA_LOCAL_REVIEW', false),
     mediaFlexPosts: numberEnv(env, 'META_INSTAGRAM_MEDIA_FLEX_POSTS', 0, 0, 12),
     mediaLlmMaxCallsPerDay: numberEnv(env, 'META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY', 48, 0, 1000),
@@ -2884,6 +2886,13 @@ export async function runMetaInstagramCollector(options = {}) {
     ? loadWebsiteAlternatives(file => readJson(path.join(ROOT, file), null), now) : null;
   if (localAlternatives) config.websiteAlternatives = localAlternatives.usernames;
   config.accountRoleIndex = buildInstagramRoleIndex(accountCatalog);
+  if (config.mediaReelPrefilter) {
+    // The worker has no Graph credentials. Include the same moderated local
+    // creator registry for prioritization only, without modifying source trust.
+    const extra=worker ? loadAccountCatalog({...config,foodSourcesOnly:true,dailyCoverage:true,
+      coverageMode:true},options.paths || {},state) : [];
+    config.priorityReelAccounts=priorityReelAccounts([...loadedAccounts,...extra],state.accountPerformance,now);
+  }
   const configured = {
     adLibrary: !backlogOnly && Boolean(config.adLibraryToken),
     instagramGraph: backlogOnly || Boolean(config.instagramAccessToken),
@@ -3200,7 +3209,7 @@ export async function runMetaInstagramCollector(options = {}) {
         const {analyzedAt,imageCount,videoFrameCount,visionImageCount,aiPending,reviewGap}=evidence;
         return {privateWork:true,analyzedAt,imageCount,videoFrameCount,visionImageCount,aiPending,reviewGap};
       }
-      const {panels,segments,speech,evidenceWindows,awaitingVerification,...visible}=evidence;
+      const {panels,segments,speech,evidenceWindows,awaitingVerification,previewText,...visible}=evidence;
       if (awaitingVerification) visible.awaitingVerification=publicEvidence(id,awaitingVerification);
       return visible;
     }

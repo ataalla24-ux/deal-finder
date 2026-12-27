@@ -55,6 +55,7 @@ export function storedItem(item, child = false) {
   for (const key of ['id', 'username', 'caption', 'timestamp', 'media_type']) {
     if (typeof item?.[key] === 'string') result[key] = item[key];
   }
+  if (['REELS','FEED','STORY'].includes(item?.media_product_type)) result.media_product_type=item.media_product_type;
   for (const key of ['permalink', 'media_url', 'thumbnail_url']) {
     const url = mediaUrl(item?.[key]);
     if (url) result[key] = url;
@@ -74,6 +75,7 @@ export function storedContext(context) {
   }
   if (context?.account) {
     result.account = {};
+    if (context.account.graphRotationReplacement===true) result.account.graphRotationReplacement=true;
     for (const key of ['username', 'name', 'displayName', 'category', 'accountType', 'verifiedVienna', 'foodFocused']) {
       const value = context.account[key];
       if (typeof value === 'string' || typeof value === 'boolean') result.account[key] = value;

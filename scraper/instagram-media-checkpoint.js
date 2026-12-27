@@ -347,6 +347,12 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       }
       if (rows.length) commit('intake');
     },
+    protectsCandidate(entry) {
+      const token=keyOf(identity(entry)), row=queue.get(token);
+      return Boolean(receipts[token] || outbox.has(token) || offered.has(token)
+        || row?.deal || row?.retainedCandidate || row?.revisedCandidate || row?.historicalMedia
+        || row?.reason==='version-changed' || row?.reason==='candidate-handoff-pending');
+    },
     unconfirmed(entry) { return receiptPending.has(keyOf(identity(entry))); },
     beforeModel(entry,evidence) {
       if (publicationFailed) return false;
@@ -417,6 +423,12 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         else if (match || evidence?.reviewGap || evidence?.aiError || evidence?.retryableFailure) {
           open = evidence?.reviewGap || (next?.mediaRetry ? 'media-retry' : evidence?.aiError ? 'model-error' : 'pending');
         } else if (outcome.deal) open = 'candidate-handoff-pending';
+        else if (evidence?.reelFiltered===true && evidence.reelScreenVersion===1
+            && !this.protectsCandidate(entry) && media.report.audit.reelFilteredIds?.includes(
+              createHash('sha256').update(id(entry)).digest('hex'))) {
+          finish(row,'reel-prefilter','excluded');
+          continue;
+        }
         else if (evidence?.localDecision || local.has(createHash('sha256').update(id(entry)).digest('hex'))) {
           finish(row,'local-evidence','excluded');
           continue;

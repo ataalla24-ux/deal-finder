@@ -119,6 +119,7 @@ test('media replay works without Graph and preserves acquisition state, summary 
   const c=data.dailyCoverage;
   assert.equal(c.available,1);
   assert.equal(data.contentReused,0);
+  assert.ok(!Object.hasOwn(data,'reelPrefilter') && !Object.hasOwn(c,'prefilterExits'));
   assert.deepEqual([c.opening,c.retained,c.added,c.open,c.exited],[3,0,0,0,3]);
   assert.deepEqual([c.freshDecisions,c.reviewedExits,c.reusedExits,c.agedOut,c.unverifiedExits],[3,3,0,0,0]);
   assert.ok(Object.values(c).every(Number.isSafeInteger));
@@ -156,6 +157,119 @@ const coverage=(previous,media,time=now,activeBacklog=previous.mediaBacklog)=>in
   previous,media,report:{generatedAt:time.toISOString()},activeBacklog,config:cfg,
 });
 const digest=id=>createHash('sha256').update(String(id)).digest('hex');
+test('real Reel screening counts a fresh and a saved preview separately from full reviews',async()=>{
+  // ID 1001 is outside the deterministic sample.
+  const entry=row(1001,'Lustiger Nachmittag mit unseren Kollegen in Wien.');
+  Object.assign(entry.item,{media_type:'VIDEO',media_product_type:'REELS',
+    permalink:'https://www.instagram.com/reel/Wien1001/',thumbnail_url:'https://cdninstagram.com/media/foo.jpg'});
+  const previous={mediaBacklog:[entry]};
+  let cache={},reads=0;
+  for(const i of [0,1]) {
+    const r=await enrichInstagramGraphMedia([],{...cfg,mediaReelPrefilter:true},at(i),{
+      cache,backlog:previous.mediaBacklog,tools:{tesseract:true},prioritizeOffers:true,
+      evidenceReason:()=> 'no-concrete-offer',openAiFetchImpl:assert.fail,
+      mediaFetchImpl:async url=>{
+        reads++;
+        assert.equal(url,entry.item.thumbnail_url);
+        return new Response(Uint8Array.of(255,216,1,255,217),{headers:{'content-type':'image/jpeg'}});
+      },execFileImpl:async()=>({stdout:'Blick hinter die Kulissen'})});
+    const c=coverage(previous,r,at(i));
+    assert.deepEqual([c.available,c.prefilterExits,c.reviewedExits,c.freshDecisions,c.unverifiedExits],[1,1,0,0,0]);
+    assert.deepEqual([r.report.reelPrefilter.savedFiltered,r.report.analyzed,r.report.totalModelCalls],[i,1-i,0]);
+    cache=r.cache;
+  }
+  assert.equal(reads,1);
+});
+
+async function reelFixture() {
+  const media=await run([row(1003)]);
+  const stats=media.report;
+  const previews=rows(3);
+  previews.forEach(({item},i)=>{
+    item.media_type=i===1?'REELS':'VIDEO';
+    item._mediaEvidence={reelFiltered:true,imageCount:1,videoFrameCount:0,ocrText:i?'private text':'',
+      analyzedAt:i===1?at(-1).toISOString():now.toISOString(),errors:[],warnings:[]};
+  });
+  media.entries.push(...previews);
+  stats.reelPrefilter={previewed:3,filtered:3,savedFiltered:1,sampled:0,sampleWithFrames:0,
+    sampleCandidates:0,priority:0,signals:0,missingPreview:0,previewFailed:0,selected:0};
+  stats.audit.reelFilteredIds=previews.map(e=>digest(e.item.id));
+  stats.analyzed+=2;
+  stats.audit.analyzedIds.push(digest(1000),digest(1002));
+  // Two of the three previews were in the opening queue. A fourth exit
+  // lacks a receipt, so it must remain distinct from all checked outcomes.
+  const previous={mediaBacklog:[...previews.slice(0,2).map(({item})=>({item:storedItem(item)})),row(1003),row(1004)]};
+  const report={generatedAt:now.toISOString(),finishedAt:at(.5).toISOString(),runProvenance:{runId:'12'},
+    mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',discoveryWork:{},
+    configured:{adLibrary:false},freshPostsFetched:0,newDeals:0,
+    sources:{adLibrary:{fetched:0},instagramGraph:{fetched:0,requestBudget:{requests:0},mediaEvidence:stats}}};
+  stats.dailyCoverage=coverage(previous,media);
+  return {media,previous,report};
+}
+
+test('fresh and saved Reel previews have separate verified exits and only safe aggregate fields reach the worker report',async()=>{
+  const {media,report}=await reelFixture();
+  const stats=media.report,c=stats.dailyCoverage;
+  assert.equal(c.available,1);
+  assert.deepEqual([c.opening,c.exited,c.open,c.prefilterExits,c.reviewedExits,c.unverifiedExits],[4,4,0,2,1,1]);
+  assert.deepEqual([c.freshDecisions,c.reusedDecisions,c.reusedExits,c.savedLocalExits],[1,0,0,0]);
+  const expected={...stats.reelPrefilter};
+  stats.reelPrefilter.privateUrl='https://private.invalid/secret';
+  stats.reelPrefilter.numericId=987654321;
+  stats.dailyCoverage.internalIds=stats.audit.reelFilteredIds;
+  const summary=workerSummary(report,{mediaBacklog:[]},'12');
+  assert.deepEqual(summary.reelPrefilter,expected);
+  assert.equal(summary.dailyCoverage.prefilterExits,2);
+  assert.equal(summary.dailyCoverage.available,1);
+  assert.equal(summary.modelCalls,1);
+  assert.doesNotMatch(JSON.stringify(summary),/private|987654321|[a-f0-9]{64}|internalIds|cdninstagram/);
+});
+
+test('Reel exit numbers require an exact unique non-overlapping digest and a clean thumbnail receipt outside the backlog',async()=>{
+  const {previous,media}=await reelFixture();
+  const check=modify=>{
+    const m=structuredClone(media);
+    modify(m,m.entries[1].item,m.report.audit);
+    assert.deepEqual(coverage(previous,m),{version:1,available:0});
+  };
+  for(const delta of [{reelFiltered:false},{imageCount:2},{videoFrameCount:1},{localDecision:'notice'},
+    {reviewGap:'missing-original'},{ai:negative},{aiPending:true},{warnings:['incomplete']}])
+    check((_,item)=>Object.assign(item._mediaEvidence,delta));
+  check((_,item)=>{item.media_type='IMAGE';});
+  check((m,item)=>{m.backlog.push({item:storedItem(item)});m.report.backlogPending++;});
+  check((_,item,a)=>{delete a.reelFilteredIds;});
+  check((_,item,a)=>{a.reelFilteredIds[0]='not-a-digest';});
+  check((_,item,a)=>{a.reelFilteredIds[0]=digest(1100);});
+  check((_,item,a)=>{a.reelFilteredIds[0]=a.reelFilteredIds[1];});
+  check((m,item,a)=>{a.localReviewIds.push(digest(item.id));m.report.localReview.closed++;});
+  check((m,item,a)=>{a.aiCallIds[0]=digest(item.id);});
+});
+
+test('the public summary rechecks the optional Reel balance and counters after serialization',async()=>{
+  const {report}=await reelFixture();
+  const invalid=modify=>{
+    const copy=JSON.parse(JSON.stringify(report));
+    const stats=copy.sources.instagramGraph.mediaEvidence;
+    modify(stats.dailyCoverage,stats.reelPrefilter,stats.audit);
+    const summary=workerSummary(copy,{mediaBacklog:[]},'12');
+    assert.deepEqual(summary.dailyCoverage,{version:1,available:0});
+    assert.ok(!Object.hasOwn(summary,'reelPrefilter'));
+  };
+  invalid(c=>{delete c.prefilterExits;});
+  invalid(c=>{c.prefilterExits++;});
+  invalid(c=>{c.prefilterExits=4;c.reviewedExits=c.unverifiedExits=0;});
+  invalid(c=>{c.freshDecisions=2;});
+  invalid((c,r)=>{r.filtered++;});
+  invalid((c,r)=>{r.previewed='private';});
+  invalid((c,r)=>{r.selected=1;});
+  invalid((c,r)=>{r.previewed=2;});
+  invalid((c,r)=>{r.savedFiltered=2;});
+  invalid((c,r)=>{r.savedFiltered=4;});
+  invalid((c,r)=>{r.sampleWithFrames=1;});
+  invalid((c,r)=>{r.sampleCandidates=1;});
+  invalid((c,r,a)=>{a.reelFilteredIds.pop();});
+});
+
 test('daily snapshot reconciles exact IDs, separates old expirations and refuses to infer decisions from queue shrinkage',async()=>{
   const initial=rows(4);
   initial[0].item.timestamp=at(-170).toISOString();

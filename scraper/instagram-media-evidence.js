@@ -10,6 +10,7 @@ import {
   mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
+import {standaloneReel,cleanPreview,reelRoute,savedReelRoute,previewDecision} from './instagram-reel-prefilter.js';
 import { screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
 import { pruneMediaCache } from './instagram-media-cache.js';
 import { planMediaSelection, orderExtraOcr, fairMediaPackets, takeReadyReviews } from './instagram-media-selection.js';
@@ -474,10 +475,59 @@ export async function analyzeInstagramMediaItem(item, config, options = {}) {
     });
   };
   try {
-    return await analyzeOriginals(item, config, { ...options, execFileImpl }, budget);
+    const opts={...options,execFileImpl};
+    if (options.screenReel) return await screenOriginal(item,config,opts,budget);
+    return await analyzeOriginals(item, config, opts, budget);
   } finally {
     clearTimeout(timer);
   }
+}
+
+// The preview and the original share a deadline, concurrency slot and asset
+// allowance. A failed preview cannot exclude a reel. For video-less records
+// the same image is retained for the normal vision path if it is needed.
+async function screenOriginal(item,config,options,budget) {
+  const hasVideo=Boolean(item.media_url);
+  if (!item.thumbnail_url || (hasVideo && config.mediaMaxAssetsPerPost<2)) {
+    options.screenReel('missingPreview');
+    return analyzeOriginals(item,config,options,budget);
+  }
+  const preview=await analyzeOriginals({...item,media_url:undefined},config,{
+    ...options,previousEvidence:undefined,priorSegments:undefined,priorPanels:undefined,
+    deferVision:true,
+  },budget);
+  const ok=cleanPreview(preview) && preview.ocrText.length<config.mediaOcrMaxTextChars;
+  const route=ok ? reelRoute({item,context:options.identityContext},preview.ocrText,
+    config.priorityReelAccounts,options.now) : 'previewFailed';
+  options.screenReel(route);
+  if (route==='filtered' || !hasVideo || preview.runtimeDeferred || preview.mediaRetryAt) {
+    return {...preview,reelFiltered:route==='filtered'};
+  }
+  // When the cover itself advertises an offer, include it alongside
+  // a sampled frame within the existing vision budget. Do not copy its
+  // OCR into verified text. Bind any reusable verdict to the cover bytes.
+  let cover;
+  try {
+    if (preview.prepareVision && config.mediaVisionMaxImagesPerPost>=2 && ok
+        && reelRoute({item:{...item,caption:''}},preview.ocrText,null,options.now)==='signals'
+        && !budget.expired()) {
+      cover=(await preview.prepareVision()).visionImages[0];
+    }
+  } finally { await preview.dispose?.(); }
+  const result=await analyzeOriginals(item,config,{...options,cover},budget);
+  if (cover && result.prepareVision) {
+    const prepare=result.prepareVision;
+    result.prepareVision=async()=>{
+      const prepared=await prepare();
+      if (prepared.visionImages.length) {
+        prepared.visionImages=[prepared.visionImages[0],cover];
+      }
+      return prepared;
+    };
+  }
+  result.downloadAttempts=(result.downloadAttempts||0)+(preview.downloadAttempts||0);
+  result.downloadRetries=(result.downloadRetries||0)+(preview.downloadRetries||0);
+  return result;
 }
 
 async function analyzeOriginals(item, config, options, budget) {
@@ -659,7 +709,8 @@ async function analyzeOriginals(item, config, options, budget) {
       fileDigest = mediaFileDigest({
         item:Object.keys(segments).length ? {...item,thumbnail_url:null,thumbnailUrl:null} : item,
         context: options.identityContext, config: identityConfig, tools,
-        files:files.map((f,i)=>segments[i] ? [...f,'segmented-v1',segments[i].positions,voiceDigestInput(segments[i])] : f),
+        files:files.map((f,i)=>segments[i] ? [...f,'segmented-v1',segments[i].positions,voiceDigestInput(segments[i]),
+          ...(options.cover ? ['cover-v1',createHash('sha256').update(options.cover).digest('hex')] : [])] : f),
         instructions: classificationInstructions('Instagram'), schema: AI_SCHEMA,
       });
       previous = previousMediaAnalysis(fileDigest, options.previousEvidence, identityConfig, now);
@@ -1275,6 +1326,13 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     },
     reason:options.evidenceReason,
   }) : null;
+  const filterReels=all && screen && config.mediaReelPrefilter===true && config.mediaOcrEnabled;
+  const routes=new Map(),filtered=new Set(),savedFiltered=new Set(),protectedReels=new Set();
+  const eligibleReel=entry=>filterReels && !entry.context?.account?.graphRotationReplacement
+    && standaloneReel(entry.item)
+    && !screen.conflicts.has(mediaId(entry.item)) && !protectedReels.has(mediaId(entry.item))
+    && !entry.mediaRetry && !options.checkpoint?.protectsCandidate?.(entry)
+    && !options.checkpoint?.unconfirmed(entry) && !options.checkpoint?.historical?.(entry);
   const finishedHere = entry => screen?.closed.has(mediaId(entry.item));
   const finish = () => {
     if (all) {
@@ -1317,6 +1375,21 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       audit.localReviewIds = [...screen.closed.keys()].map(digest);
     }
     audit.ocrReusedIds = [...reuseText].map(digest);
+    if (filterReels) {
+      const summary={previewed:0,filtered:filtered.size,savedFiltered:savedFiltered.size,
+        sampled:0,sampleWithFrames:0,sampleCandidates:0,priority:0,signals:0,
+        missingPreview:0,previewFailed:0,selected:0};
+      for (const [id,route] of routes) {
+        if (route!=='filtered') { summary[route]++; summary.selected++; }
+        if (!['missingPreview','previewFailed'].includes(route)) summary.previewed++;
+        if (route==='sampled' && cache[id]?.videoFrameCount>0) {
+          summary.sampleWithFrames++;
+          if (cache[id].ai?.isDeal===true) summary.sampleCandidates++;
+        }
+      }
+      audit.reelFilteredIds=[...filtered].map(digest);
+      report.reelPrefilter=summary;
+    }
     report.ocrReused = reuseText.size;
     report.contentReused = audit.contentReusedIds.length;
     report.backlogPending = pending.length;
@@ -1375,7 +1448,32 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         && !(all && prior.ai?.isDeal===false && mediaReviewGap(entry.item,prior,config))) previousEvidence.set(id, prior);
     const invalidDecision = all && cached?.ai && !cached.reviewGap
       && !previousMediaAnalysis(cached.mediaIdentity?.digest,cached,config,now)?.reusedAi;
-    const invalidLocal = all && cached?.localDecision && !reusableOcrEvidence(cached,entry.item,now);
+    // Re-check the exact post and current source priority even for a
+    // previously screened reel. A changed caption or signed asset is new work.
+    if (cached?.ai?.isDeal || cached?.segments || cached?.videoFrameCount || cached?.aiFailure
+        || cached?.aiPending || cached?.awaitingVerification || cached?.aiError
+        || cached?.retryableFailure || cached?.mediaRetryAt || cached?.truncatedText
+        || (cached?.reviewGap && cached.reviewGap!=='missing-original')) protectedReels.add(id);
+    let renewPreview=false;
+    if ((cached?.reelFiltered || cached?.reviewGap==='missing-original') && eligibleReel(entry)
+        && !cached.aiFailure && !cached.aiPending && !cached.aiError && !cached.retryableFailure
+        && options.shouldAnalyzeEntry?.(entry)!==false && entryMediaPriority(entry,now)>-1000) {
+      const route=savedReelRoute(entry,cached,{now,accounts:config.priorityReelAccounts,
+        config,contentKey:mediaContentKey(entry.item),contextKey:contextKey(entry)});
+      if (route && (cached.reelFiltered || !deferReview)) {
+        if (route==='filtered') {
+          routes.set(id,route);
+          savedFiltered.add(id);
+          filtered.add(id);
+          cache[id]=entry.item._mediaEvidence=previewDecision(cached);
+          report.cached++;
+          continue;
+        }
+        if (route==='renew') renewPreview=report.ocrAvailable;
+        else if (!cached.reelFiltered) routes.set(id,route);
+      }
+    }
+    const invalidLocal = Boolean(cached?.reelFiltered) || all && cached?.localDecision && !reusableOcrEvidence(cached,entry.item,now);
     const sourceChanged = invalidDecision || invalidLocal || Boolean(cached?.contentKey && (cached.contentKey !== mediaContentKey(entry.item)
       || (cached.contextKey && cached.contextKey !== contextKey(entry))
       || (prioritize && cached.ai && !cached.contextKey)));
@@ -1405,7 +1503,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const pendingVisual=all && cached?.reviewGap==='unreadable' && !cached.ai && !cached.aiFailure
       && !cached.localDecision && visionConfigured && !circuit && !deferReview
       && (cached.imageCount>0 || cached.videoFrameCount>0);
-    const continueMedia=pendingVisual || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
+    const continueMedia=renewPreview || pendingVisual || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
       .includes(cached?.reviewGap) || (all && cached?.reviewGap==='audio-unavailable' && config.mediaAudioReady);
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + (all && cached.aiPending ? 0 : 30 * 60 * 1000));
@@ -1504,6 +1602,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             ? false : config.mediaOcrEnabled,
         }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision, localOcr,
           previousEvidence: savedOcr || previousEvidence.get(mediaId(entry.item)), now,
+          screenReel:!deferReview && report.ocrAvailable && eligibleReel(entry)
+            ? route=>routes.set(mediaId(entry.item),route) : undefined,
           priorPanels:panelProgress.get(mediaId(entry.item)),
           priorSegments:videoProgress.get(mediaId(entry.item)),audioWindow:options.audioWindow,
           onVideoProgress:(segments,panels)=>{
@@ -1646,6 +1746,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (evidence.errors.length) report.errors.push(...evidence.errors);
     if (evidence.warnings.length) report.warnings.push(...evidence.warnings);
 
+    if (result.reelFiltered && routes.get(id)==='filtered' && cleanPreview(evidence)
+        && eligibleReel(entry) && !evidence.truncatedText) {
+      filtered.add(id);
+      entry.item._mediaEvidence=previewDecision(evidence);
+      return;
+    }
     const caption = cleanText(entry.item.caption, 3000);
     const visibleViennaText = /\b(?:wien|vienna|1010|1020|1030|1040|1050|1060|1070|1080|1090|1100|1110|1120|1130|1140|1150|1160|1170|1180|1190|1200|1210|1220|1230)\b/i
       .test(`${caption} ${evidence.ocrText}`);

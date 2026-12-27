@@ -53,7 +53,7 @@ jobs:
           SENTRY_DISABLED=1 node scripts/test-instagram-max-coverage.mjs
           SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
-          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
+          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-reel-prefilter.mjs scripts/test-instagram-media-legacy.mjs
           node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs
           node --test scripts/test-instagram-media-worker.mjs scripts/test-instagram-checkpoint-performance.mjs scripts/test-instagram-pack-equivalence.mjs scripts/test-instagram-checkpoint-revisions.mjs scripts/test-instagram-checkpoint-races.mjs scripts/test-commit-meta-instagram.mjs
           node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
@@ -190,6 +190,7 @@ jobs:
           META_INSTAGRAM_MEDIA_OCR_CONCURRENCY: '2'
           META_INSTAGRAM_MEDIA_OCR_WORKERS: '4'
           META_INSTAGRAM_MEDIA_LOCAL_REVIEW: '1'
+          META_INSTAGRAM_REEL_PREFILTER: '1'
           META_INSTAGRAM_MEDIA_TESSERACT_TIMEOUT_MS: '10000'
           META_INSTAGRAM_MEDIA_LLM_ENABLED: '1'
           META_INSTAGRAM_MEDIA_VISION_ENABLED: '1'

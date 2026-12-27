@@ -29,6 +29,10 @@ const coverageFields = [
   'attemptedWithin24Hours','unknownAttempt','overdue','missingOriginal','missingEvidence',
   'awaitingModel','mediaRetry','otherOpen','freshDecisions','reusedDecisions','unconfirmedRequests',
 ];
+const reelFields = [
+  'previewed','filtered','savedFiltered','sampled','sampleWithFrames','sampleCandidates',
+  'priority','signals','missingPreview','previewFailed','selected',
+];
 const unavailable = () => ({version:1,available:0});
 const hour = 3600000;
 const time = (value, at) => {
@@ -62,16 +66,36 @@ function attempt(entry, evidence, at) {
 function auditSets(stats) {
   const audit=stats?.audit;
   if(!audit) return null;
+  const reels=stats.reelPrefilter;
+  if(reels!==undefined) {
+    if(!reels || !reelFields.every(k=>Number.isSafeInteger(reels[k]) && reels[k]>=0)
+      || reels.savedFiltered>reels.filtered || reels.sampleWithFrames>reels.sampled
+      || reels.sampleCandidates>reels.sampleWithFrames
+      || reels.selected!==reels.sampled+reels.priority+reels.signals+reels.missingPreview+reels.previewFailed
+      || reels.previewed<reels.filtered+reels.sampled+reels.priority+reels.signals) return null;
+  } else if(audit.reelFilteredIds!==undefined
+    && (!Array.isArray(audit.reelFilteredIds) || audit.reelFilteredIds.length)) return null;
   const sets={};
   for (const [key,expected] of [
     ['expiredIds',stats.backlogExpired],['analyzedIds',stats.analyzed],
     ['aiCallIds',stats.aiCalls],['localReviewIds',stats.localReview?.closed],
     ['contentReusedIds',stats.contentReused],
+    ...(reels ? [['reelFilteredIds',reels.filtered]] : []),
   ]) {
     const ids=audit[key];
     if(!Array.isArray(ids) || ids.length!==expected
       || ids.some(id=>typeof id!=='string' || !/^[a-f0-9]{64}$/.test(id))) return null;
     sets[key]=new Set(ids);
+  }
+  if(reels) {
+    if(sets.reelFilteredIds.size!==reels.filtered) return null;
+    let saved=0;
+    for(const key of sets.reelFilteredIds) {
+      if(sets.localReviewIds.has(key) || sets.aiCallIds.has(key)
+        || sets.contentReusedIds.has(key) || sets.expiredIds.has(key)) return null;
+      if(!sets.analyzedIds.has(key)) saved++;
+    }
+    if(saved!==reels.savedFiltered) return null;
   }
   return sets;
 }
@@ -92,13 +116,20 @@ export function instagramMediaCoverage({ previous, media, report, activeBacklog,
   c.unconfirmedRequests=stats.unconfirmedRequests;
   c.reusedDecisions=sets.contentReusedIds.size;
   const cutoff=at-24*hour, replay=new Map(activeBacklog.map(row=>[mediaId(row),row]));
-  const fresh=new Set(), reused=new Set();
+  const fresh=new Set(), reused=new Set(), filtered=new Set();
   for(const entry of media.entries){
     const id=mediaId(entry), e=entry?.item?._mediaEvidence;
     if(!id || after.has(id) || !e
       || e.aiPending || e.aiError || e.aiFailure || e.reviewGap || e.awaitingVerification
       || e.retryableFailure || e.mediaRetryAt || e.partialOriginal || e.errors?.length || e.warnings?.length) continue;
     const key=digest(id);
+    // A thumbnail can be freshly read or retained from a previous run.
+    // Neither counts as a model verdict or as complete video coverage.
+    if(sets.reelFilteredIds?.has(key)) {
+      if(e.reelFiltered===true && ['VIDEO','REELS'].includes(entry.item.media_type)
+        && !e.ai && !e.localDecision && !e.truncatedText && e.imageCount===1 && e.videoFrameCount===0) filtered.add(key);
+      continue;
+    }
     if(!sets.analyzedIds.has(key) || sets.expiredIds.has(key)) continue;
     // Replayed decisions retain their original time. Only this run's
     // verified reuse receipt may account for the older decision.
@@ -113,6 +144,10 @@ export function instagramMediaCoverage({ previous, media, report, activeBacklog,
       else if(sets.aiCallIds.has(key)) fresh.add(id);
     }
   }
+  if(sets.reelFilteredIds) {
+    if(filtered.size!==sets.reelFilteredIds.size) return unavailable();
+    c.prefilterExits=0;
+  }
   c.freshDecisions=fresh.size;
   // A verified, pre-existing OCR result can settle a complete photo before
   // the download loop. It has a local decision but no new media attempt.
@@ -125,7 +160,8 @@ export function instagramMediaCoverage({ previous, media, report, activeBacklog,
       const old=previous.mediaEvidence?.[id];
       if(attempt(entry,old,at)===0 && attempt(replay.get(id)||entry,old,at)===0)
         c.agedOutNeverAttempted++;
-    } else if(reused.has(id)) c.reusedExits++;
+    } else if(filtered.has(digest(id))) c.prefilterExits++;
+    else if(reused.has(id)) c.reusedExits++;
     else if(fresh.has(id)) c.reviewedExits++;
     else if(savedLocal.has(digest(id))) c.savedLocalExits++;
     else c.unverifiedExits++;
@@ -158,19 +194,23 @@ export function instagramMediaCoverage({ previous, media, report, activeBacklog,
 }
 
 function publicCoverage(c, media, sets) {
-  if(!sets || c?.version!==1 || c.available!==1 || !coverageFields.every(k=>Number.isSafeInteger(c[k]) && c[k]>=0)
+  const fields=sets?.reelFilteredIds ? [...coverageFields,'prefilterExits'] : coverageFields;
+  const previewReads=sets?.reelFilteredIds ? media.reelPrefilter.filtered-media.reelPrefilter.savedFiltered : 0;
+  if(!sets || c?.version!==1 || c.available!==1 || !fields.every(k=>Number.isSafeInteger(c[k]) && c[k]>=0)
     || c.open!==media.backlogPending || c.unconfirmedRequests!==media.unconfirmedRequests
     || c.opening!==c.retained+c.exited || c.open!==c.retained+c.added
     || c.exited!==c.agedOut+c.reviewedExits+c.savedLocalExits+c.reusedExits+c.unverifiedExits
+      +(sets.reelFilteredIds ? c.prefilterExits : 0)
+    || (sets.reelFilteredIds && c.prefilterExits>sets.reelFilteredIds.size)
     || c.savedLocalExits>media.localReview.closedBeforeOcr
     || c.agedOutNeverAttempted>c.agedOut || c.agedOut+c.expiredOutsideOpening!==sets.expiredIds.size
-    || c.reviewedExits>c.freshDecisions || c.freshDecisions>sets.analyzedIds.size
+    || c.reviewedExits>c.freshDecisions || c.freshDecisions>sets.analyzedIds.size-previewReads
     || c.reusedExits>c.reusedDecisions || c.reusedDecisions!==sets.contentReusedIds.size
     || c.overdue>c.over24Hours || c.over24Hours+c.unknownAge>c.open
     || c.open!==c.neverAttempted+c.lastAttemptOver24Hours+c.attemptedWithin24Hours+c.unknownAttempt
     || c.open!==c.missingOriginal+c.missingEvidence+c.awaitingModel+c.mediaRetry+c.otherOpen)
     return unavailable();
-  return {version:1,available:1,...Object.fromEntries(coverageFields.map(k=>[k,c[k]]))};
+  return {version:1,available:1,...Object.fromEntries(fields.map(k=>[k,c[k]]))};
 }
 
 export function workerSummary(report, state, runId) {
@@ -200,6 +240,7 @@ export function workerSummary(report, state, runId) {
     'video-or-audio-unsampled','carousel-visual-coverage','truncated-text','visual-coverage',
     'video-next','audio-unavailable','carousel-next','unreadable'];
   const sets=auditSets(media);
+  const dailyCoverage=publicCoverage(media.dailyCoverage,media,sets);
   // Never publish the candidate audit, signed URLs, responses or user text.
   return {version:1,runId,generatedAt:report.generatedAt,finishedAt:report.finishedAt,
     status,graphReads:0,adReads:0,newCandidates:report.newDeals,
@@ -211,7 +252,10 @@ export function workerSummary(report, state, runId) {
     expired:media.backlogExpired,runtimeDeferred:media.runtimeDeferred,backlogPending:media.backlogPending,
     remaining:Object.fromEntries(keys.map(k=>[k,remaining[k]])),
     ...(sets && {contentReused:media.contentReused}),
-    dailyCoverage:publicCoverage(media.dailyCoverage,media,sets),
+    dailyCoverage,
+    ...(dailyCoverage.available && sets?.reelFilteredIds && {
+      reelPrefilter:Object.fromEntries(reelFields.map(k=>[k,media.reelPrefilter[k]])),
+    }),
     tools:Object.fromEntries(['tesseract','ffmpeg','ffprobe'].map(k=>[k,media.tools?.[k]===true])),
     coverageGaps:Object.fromEntries(gapNames.filter(k=>count(media.coverageGaps?.[k]))
       .map(k=>[k,media.coverageGaps[k]]))};
