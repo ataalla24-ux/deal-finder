@@ -320,9 +320,10 @@ assert.deepEqual(cartRows.map(row => row.find('th small').text()), ['Rennweg', '
 assert.match(cartRows[0].find('th a').attr('href'), /\/oja8\/burger-king-rennweg-oja8$/);
 assert.deepEqual(cartRows[0].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € statt 3,99 €', '0,79 €', '16,59 €']);
 assert.deepEqual(cartRows[1].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '1,99 €', '0,71 €', '18,50 €']);
-assert.deepEqual(cartRows[2].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € beworben', 'Nicht angezeigt', 'Nicht ermittelbar']);
-assert.match(comparison.text(), /Arsenalstraße 1, 1030 Wien.*foodora leitete auf Burger King Rennweg um.*keine Bestellung.*Warenwert, kein Endpreis.*2,10 € Kleinbestellgebühr.*12,34 €/s);
-assert.match(comparison.text(), /vor dem Feld „Ermäßigungen“ die Anmeldung.*GENUSS wurden deshalb.*nicht nachgemessen.*NEU12 nötigen 20 €/s);
+assert.deepEqual(cartRows[2].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € statt 3,09 €', '0,95 €', '16,75 €']);
+assert.equal(comparison.find('time[datetime="2026-12-28T09:45:00+01:00"]').text(), '28. Dezember, 09:45 Uhr');
+assert.match(comparison.text(), /Arsenalstraße 1, 1030 Wien.*foodora leitete auf Burger King Rennweg um.*keine Bestellung.*16,75 € ohne Wolt\+.*rechnerisch 19,84 €.*Termin wurde nicht gebucht.*2,10 € Kleinbestellgebühr.*12,34 €/s);
+assert.match(comparison.text(), /vor dem Feld „Ermäßigungen“ die Anmeldung.*GENUSS wurden deshalb.*nicht nachgemessen.*NEU12 nötigen 20 €.*Lieferaktion automatisch angewendet, ohne Code/s);
 assert.match(comparison.text(), /Bestandskunden/);
 assert.equal(comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="lieferservice-vergleich"]').length, 1);
 for (const row of rows) {
