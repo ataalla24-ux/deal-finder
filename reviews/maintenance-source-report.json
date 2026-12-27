@@ -1,14 +1,28 @@
 {
   "lieferando": [
     {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review"
+    },
+    {
+      "id": "g2-mpwntm",
+      "status": "unverified",
+      "reason": "discovery-delivery-availability-unconfirmed",
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-27T22:49:59.726Z"
+      }
+    },
+    {
       "id": "meta-ig-17957451630296459",
       "status": "confirmed",
       "reason": "current-super-deals-confirmed",
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-26T16:51:55.120Z",
-        "checkedAt": "2026-12-26T16:51:55.120Z",
+        "verifiedAt": "2026-12-27T17:23:22.648Z",
+        "checkedAt": "2026-12-27T17:23:22.648Z",
         "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
@@ -24,43 +38,18 @@
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
         "approvedAt": "2026-11-19T14:49:43.789Z",
         "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-        "checkedAt": "2026-12-26T16:51:55.120Z"
-      },
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-27T16:51:55.120Z"
-      }
-    },
-    {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-27T16:51:53.013Z"
-      }
-    },
-    {
-      "id": "g2-mpwntm",
-      "status": "unverified",
-      "reason": "discovery-delivery-availability-unconfirmed",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-27T22:49:59.726Z"
+        "checkedAt": "2026-12-27T17:23:22.648Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 0,
-  "checkedAt": "2026-12-27T06:08:41.770Z",
+  "lieferandoPriorityRequests": 3,
+  "checkedAt": "2026-12-27T17:23:19.423Z",
   "missingDescriptions": 6,
   "offerPageAttempts": 4,
   "pendingLieferando": [
     {
       "id": "fc4g-is85ar",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-27T16:51:56.262Z"
-      }
+      "observation": "verified"
     },
     {
       "id": "g2-cfa7vh",
@@ -71,22 +60,22 @@
     },
     {
       "id": "fc4g-smgjv2",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-27T16:51:56.262Z"
-      }
+      "observation": "unverified"
     }
   ],
-  "sourceRequests": 5,
+  "sourceRequests": 4,
   "sourceRotation": {
     "due": [
-      "benefit-drei-plus-1ivo36q",
+      "benefit-drei-plus-1fwwa4y",
       "benefit-drei-plus-1g2bha9"
     ],
-    "refreshed": [
-      "benefit-drei-plus-1ivo36q"
-    ],
+    "refreshed": [],
     "waiting": [
+      {
+        "id": "benefit-drei-plus-1fwwa4y",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
       {
         "id": "benefit-drei-plus-1g2bha9",
         "reason": "source-cooldown",
@@ -134,8 +123,8 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-cooldown",
-      "nextAttemptAt": "2026-12-27T16:51:53.013Z",
+      "reason": "source-http-403",
+      "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],
