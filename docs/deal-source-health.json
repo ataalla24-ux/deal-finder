@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T18:33:12.806Z",
+  "generatedAt": "2026-12-27T18:43:35.859Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-27T18:29:35.753Z",
+      "feedbackUpdatedAt": "2026-12-27T18:41:11.932Z",
       "lastPublicCheck": "2026-12-27T17:25:53.546Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
@@ -864,24 +864,26 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-26T17:55:08.851Z",
-        "finishedAt": "2026-12-26T17:58:12.021Z",
-        "observedAt": "2026-12-26T17:58:12.021Z",
+        "startedAt": "2026-12-27T18:40:09.569Z",
+        "finishedAt": "2026-12-27T18:42:14.997Z",
+        "observedAt": "2026-12-27T18:42:14.997Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 2,
-          "normalizedCandidates": 27,
+          "rawCandidates": 7,
+          "normalizedCandidates": 31,
           "verifiedCandidates": 2,
           "previousDeals": 2,
           "acceptedDeals": 2,
-          "rejectedDeals": 0,
+          "rejectedDeals": 2,
           "retained": 1
         },
-        "durationMs": 183170,
-        "rejectedByReason": {},
+        "durationMs": 125428,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 2
+        },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-26T17:58:12.021Z"
+        "lastSuccessfulAt": "2026-12-27T18:42:14.997Z"
       },
       "latestRunYield": {
         "scope": null,
