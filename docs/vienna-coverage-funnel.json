@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T14:18:42.527Z",
+  "checkedAt": "2026-12-27T14:34:52.388Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-26T14:18:42.527Z",
-      "untilExclusive": "2026-12-27T14:18:42.527Z",
+      "from": "2026-12-26T14:34:52.388Z",
+      "untilExclusive": "2026-12-27T14:34:52.388Z",
       "total": {
         "slack": 3,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-13T14:18:42.527Z",
-      "untilExclusive": "2026-12-27T14:18:42.527Z",
+      "from": "2026-12-13T14:34:52.388Z",
+      "untilExclusive": "2026-12-27T14:34:52.388Z",
       "total": {
         "slack": 182,
         "approved": 25,
@@ -204,7 +204,7 @@
     "sourceChecks": {
       "measured": 17,
       "failed": 1,
-      "partial": 7,
+      "partial": 6,
       "stale": 6,
       "zeroDelivery": 0
     },
@@ -237,8 +237,8 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-27T14:16:54.329Z",
-    "inventoryCandidates": 337,
+    "observedAt": "2026-12-27T14:32:00.889Z",
+    "inventoryCandidates": 338,
     "inventoryDistinct": 332,
     "sources": [
       {
@@ -352,6 +352,32 @@
         "collectorCounts": {
           "discoveredCandidates": 28,
           "acceptedDeals": 3
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "food3",
+        "label": "Firecrawl Key 2 - Food",
+        "observedAt": "2026-12-27T14:25:32.618Z",
+        "startedAt": "2026-12-27T14:25:09.157Z",
+        "finishedAt": "2026-12-27T14:25:32.618Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 36,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 0,
+          "retained": 0
         },
         "matched": {
           "scope": null,
@@ -767,32 +793,6 @@
         }
       },
       {
-        "source": "food3",
-        "label": "Firecrawl Key 2 - Food",
-        "observedAt": "2026-12-26T13:43:58.047Z",
-        "startedAt": "2026-12-26T13:40:14.960Z",
-        "finishedAt": "2026-12-26T13:43:58.047Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 1,
-          "normalizedCandidates": 32,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 0,
-          "retained": 0
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "google",
         "label": "Google Deals",
         "observedAt": null,
@@ -931,8 +931,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-27T14:17:43.800Z",
-    "runId": "52121280390",
+    "observedAt": "2026-12-27T14:33:15.763Z",
+    "runId": "52122512610",
     "checked": 28,
     "sourceValid": 0,
     "blocked": 28,
@@ -1212,23 +1212,10 @@
     ],
     "basis": "First confirmed Slack receipt per deal ID, through the saved feedback snapshot. Approval and public observation require the matching card. Unobserved transitions cannot be counted as lost deals."
   },
-  "activeAccessPauses": [
-    {
-      "lane": "instagram-profiles",
-      "reason": "web-access-cooldown",
-      "observedAt": "2026-12-27T05:56:36.233Z",
-      "retryAt": "2026-12-27T14:26:02.851Z"
-    },
-    {
-      "lane": "instagram-previews",
-      "reason": "web-access-cooldown",
-      "observedAt": "2026-12-27T05:56:36.233Z",
-      "retryAt": "2026-12-27T14:26:02.851Z"
-    }
-  ],
+  "activeAccessPauses": [],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-27T14:17:39.720Z",
+      "observedAt": "2026-12-27T14:33:11.437Z",
       "knownKeys": 956
     },
     "repositoryFeed": {
