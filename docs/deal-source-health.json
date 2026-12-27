@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:40:27.253Z",
+  "generatedAt": "2026-12-27T21:04:41.505Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-27T20:11:15.850Z",
+      "feedbackUpdatedAt": "2026-12-27T20:45:09.529Z",
       "lastPublicCheck": "2026-12-27T17:25:53.546Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 332,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 329,
+    "totalCandidates": 333,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 330,
     "duplicateClusters": 3,
     "topHealthySources": [
       {
@@ -624,8 +624,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 62,
-        "totalDeals": 54
+        "healthScore": 64,
+        "totalDeals": 55
       },
       {
         "sourceKey": "wien-combined",
@@ -676,21 +676,21 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 75,
-        "totalDeals": 54,
-        "fresh1dCount": 8
+        "coverageScore": 76,
+        "totalDeals": 55,
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 68,
+        "coverageScore": 67,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 46,
+        "coverageScore": 45,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
@@ -743,16 +743,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 60,
+        "totalDeals": 55
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 59,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 54
       },
       {
         "sourceKey": "tiktok",
@@ -779,6 +779,7 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 0,
         "issues": [
+          "Collector-Bericht älter als 36 Stunden",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -1034,59 +1035,59 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 54,
-      "uniqueDeals": 52,
+      "totalDeals": 55,
+      "uniqueDeals": 53,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 8,
-      "fresh7dCount": 49,
-      "viennaCount": 40,
+      "fresh1dCount": 9,
+      "fresh7dCount": 50,
+      "viennaCount": 41,
       "foodDrinkCount": 24,
-      "promoCount": 32,
+      "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Für mich geht es dabei um viel mehr als ein kostenloses Abendessen",
         "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac",
-        "WPC-Paneele ab nur 5 €!",
         "WPC-Paneele ab nur 5 €!"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-27T20:29:29.241Z",
-        "finishedAt": "2026-12-27T20:32:51.863Z",
-        "observedAt": "2026-12-27T20:32:51.863Z",
+        "startedAt": "2026-12-27T21:00:11.125Z",
+        "finishedAt": "2026-12-27T21:03:04.098Z",
+        "observedAt": "2026-12-27T21:03:04.098Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3,
+          "freshPostsFetched": 12,
           "freshlyVerified": 2,
-          "retained": 52,
-          "newCollectorIds": 0
+          "retained": 53,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-27T20:32:51.863Z"
+        "lastSuccessfulAt": "2026-12-27T21:03:04.098Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 56,
+        "confirmedSlack": 54,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.7,
+      "averageQualityScore": 86.8,
       "topCategories": [
         {
           "value": "essen",
@@ -1094,7 +1095,7 @@
         },
         {
           "value": "shopping",
-          "count": 21
+          "count": 22
         },
         {
           "value": "kultur",
@@ -1116,7 +1117,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 28
+          "count": 29
         },
         {
           "value": "rabatt",
@@ -1124,15 +1125,14 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 62,
-      "missionFitScore": 44,
-      "coverageScore": 75,
-      "precisionScore": 58,
-      "sourceWeightScore": 58
+      "healthScore": 64,
+      "missionFitScore": 46,
+      "coverageScore": 76,
+      "precisionScore": 59,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "wien-combined",
@@ -1508,9 +1508,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 68,
+      "coverageScore": 67,
       "precisionScore": 28,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "events",
@@ -1580,7 +1580,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 46,
+      "coverageScore": 45,
       "precisionScore": 35,
       "sourceWeightScore": 32
     },
@@ -1784,7 +1784,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 39,
+      "coverageScore": 38,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1998,7 +1998,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 28,
+      "coverageScore": 27,
       "precisionScore": 53,
       "sourceWeightScore": 37
     },
@@ -2813,7 +2813,7 @@
         "startedAt": "2026-12-26T08:55:00.638Z",
         "finishedAt": "2026-12-26T09:02:17.207Z",
         "observedAt": "2026-12-26T09:02:17.207Z",
-        "evidenceFreshness": "fresh",
+        "evidenceFreshness": "stale",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
           "rawCandidates": 29,
@@ -2857,6 +2857,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector-Bericht älter als 36 Stunden",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,

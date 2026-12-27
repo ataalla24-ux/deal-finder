@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T20:41:26.367Z",
+  "generatedAt": "2026-12-27T21:05:43.151Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 26,
-    "allowed": 0,
+    "total": 27,
+    "allowed": 1,
     "blocked": 26,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 16,
       "kein konkretes Angebot erkennbar": 2,
@@ -92,10 +92,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -105,7 +105,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18037836722883294",
+      "title": "Für mich geht es dabei um viel mehr als ein kostenloses Abendessen",
+      "brand": "Floridsdorfer Küche",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhctRR0ptGh/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-27T10:25:00.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-29T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -614,8 +632,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-27",
-    "input": 158,
-    "selected": 26,
+    "input": 159,
+    "selected": 27,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -642,30 +660,30 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52167559595",
-    "headSha": "27e1a2e0d8ec6748972802bbc0e4874a663d8947",
-    "checkoutSha": "c7408b56cc46acf0aedc0537b7102bfa950b0183",
+    "runId": "52171148371",
+    "headSha": "5cba26fe94729678dc76cc3bb0b5ebcfc69b25d3",
+    "checkoutSha": "5cba26fe94729678dc76cc3bb0b5ebcfc69b25d3",
     "triggeringRun": {
-      "runId": "52161947191",
-      "headSha": "818a9e7da1d6a09b0a66411ff86e9c36acd0fc13",
-      "event": "schedule",
+      "runId": "52170002743",
+      "headSha": "827bc5cd78f4c8890c56f3b288ad6d372fb983ba",
+      "event": "workflow_dispatch",
       "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-27T19:46:26.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52161947191"
+      "startedAt": "2026-12-27T20:53:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52170002743"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52167559595"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52171148371"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T20:41:26.388Z",
+    "checkedAt": "2026-12-27T21:05:43.577Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 0,
     "counts": {},
     "rows": []
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T20:41:26.389Z",
+    "checkedAt": "2026-12-27T21:05:43.577Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
