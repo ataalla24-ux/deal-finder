@@ -1014,6 +1014,29 @@ export function mediaReviewGap(item,evidence,config) {
   return '';
 }
 
+// A refreshed carousel URL is not proof of unchanged content. Only a
+// complete, single-pass reread of the ordered originals and their OCR can
+// reuse a sealed, fully covered negative. Never renew the review clock.
+function verifiedImageAlbum(item, fresh, prior, config, now) {
+  const panels = fresh.panels;
+  const children = item.children?.data;
+  const receipt = prior?.coverageReceipt;
+  if (!panels || item.media_type !== 'CAROUSEL_ALBUM' || !Array.isArray(children) || !children.length
+      || fresh.partialOriginal || fresh.truncatedText || fresh.segments || fresh.mediaRetryAt
+      || panels.at !== now.toISOString() || panels.reviewed.length || panels.indexes.length !== children.length
+      || panels.parts.length !== children.length || fresh.imageCount !== children.length
+      || fresh.availableAssetCount !== children.length || fresh.assetCount !== children.length
+      || !children.every((child,i)=>child?.media_type === 'IMAGE' && child.id && panels.indexes[i] === i)
+      || prior?.ai?.isDeal !== false || prior.reviewGap || prior.truncatedText
+      || receipt?.version !== 1 || receipt.originals !== children.length || receipt.videos !== 0
+      || !sameMediaIdentity(prior, fresh) || mediaReviewGap(item,prior,config)) return null;
+  const decision = previousMediaAnalysis(fresh.mediaIdentity.digest, prior, config, now)?.reusedAi;
+  if (!decision) return null;
+  const checked = { ...fresh, ...decision, ocrAnalyzedAt:prior.ocrAnalyzedAt,
+    mediaIdentity:{...prior.mediaIdentity}, panels:{...panels,reviewed:[...panels.indexes]} };
+  return mediaReviewGap(item, checked, config) ? null : checked;
+}
+
 function retryableMediaEvidence(evidence = {}) {
   const errors = Array.isArray(evidence.errors) ? evidence.errors.join(' ') : '';
   return /(?:media HTTP (?:401|403|408|409|425|429|5\d\d)|fetch failed|network|socket|timed? out|aborted|empty media response)/i.test(errors);
@@ -1594,6 +1617,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         if (aiTasks[i].rank < (replace < 0 ? rank : aiTasks[replace].rank)) replace = i;
       }
     }
+    const album = all && report.llmConfigured && passesCollectorGate && !panelProgress.has(id)
+      && verifiedImageAlbum(entry.item,evidence,previousEvidence.get(id),config,now);
     if (all && result.videoDeferred) {
       evidence.reviewGap='video-next';
       report.runtimeDeferred++;
@@ -1619,6 +1644,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       evidence.retryableFailure = true;
     } else if (all && evidence.panels && evidence.panels.parts.length < evidence.availableAssetCount) {
       evidence.reviewGap = 'carousel-next';
+    } else if (album) {
+      Object.assign(evidence, album);
+      audit.contentReusedIds.push(digest(id));
     } else if (screen && needsEvidenceClassification && !result.reusedAi
       && settleAfterOcr(screen,entry,evidence,now,options.evidenceReason)) {
       // No synthetic model verdict. Unchanged evidence gates still run on

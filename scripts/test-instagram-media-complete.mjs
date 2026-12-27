@@ -345,6 +345,61 @@ test('same-byte cached decisions survive a checkpoint, changed media require cur
   assert.equal(after.report.aiCalls,1);
   assert.equal(after.report.downloadAttempts,1);
 });
+test('only an exact fresh album reread may reuse a complete sealed negative within the original day',async()=>{
+  const album=(sig='old')=>{
+    const entry=row(732);
+    entry.item.media_type='CAROUSEL_ALBUM';
+    entry.item.children={data:rows(2).map(({item})=>({...item,media_url:item.media_url+'?sig='+sig}))};
+    return entry;
+  };
+  const image=n=>new Response(Uint8Array.of(255,216,n,255,217),{headers:{'content-type':'image/jpeg'}});
+  const opts={analyzeItem:undefined,tools:{tesseract:true},
+    mediaFetchImpl:async url=>image(url.includes('1000')?1:2),
+    execFileImpl:async()=>({stdout:'Gratis-Kaffee für Privatkunden'})};
+  const first=await run([album()],opts);
+  assert.equal(first.report.aiCalls,1);
+  const original=first.cache['732'];
+  assert.deepEqual(original.coverageReceipt,{version:1,originals:2,videos:0});
+  const repeat=async(change=()=>{},hour=2)=>{
+    const prior=structuredClone(original);
+    delete prior.panels; // compact, previously sealed work record
+    const entry=album('new'), options={...opts,cache:{732:prior}};
+    change(entry,options,prior);
+    return run([entry],options,at(hour));
+  };
+  const same=await repeat();
+  assert.equal(same.report.downloadAttempts,2);
+  assert.equal(same.report.aiCalls,0);
+  assert.equal(same.report.contentReused,1);
+  assert.equal(same.report.ocrReused,0);
+  assert.equal(same.backlog.length,0);
+  assert.deepEqual(same.cache['732'].panels.reviewed,[0,1]);
+  assert.equal(same.cache['732'].analyzedAt,original.analyzedAt);
+  assert.equal(same.cache['732'].ocrAnalyzedAt,original.ocrAnalyzedAt);
+  assert.deepEqual(same.cache['732'].mediaIdentity,original.mediaIdentity);
+  for (const change of [
+    e=>e.item.children.data.reverse(), e=>{e.item.caption+=' Neu';},
+    e=>{e.context.account.category='bakery';},
+    (_,o)=>{o.mediaFetchImpl=async()=>image(7);},
+    (_,o)=>{o.execFileImpl=async()=>({stdout:'Heute 1+1 gratis Wien'});},
+    (_,o,p)=>{p.coverageReceipt.originals=1;}, (_,o,p)=>{p.ai.confidence=.98;},
+    (_,o,p)=>{p.mediaIdentity.decision='0'.repeat(64);},
+  ]) {
+    const changed=await repeat(change);
+    assert.equal(changed.report.contentReused,0,String(change));
+    assert.equal(changed.report.aiCalls,1,String(change));
+  }
+  const expired=await repeat(undefined,25);
+  assert.equal(expired.report.contentReused,0);
+  assert.equal(expired.report.aiCalls,1);
+  for (const change of [e=>{e.item.children.paging={next:'more'};},
+    (_,o)=>{o.shouldClassifyEvidence=()=>false;},
+    (_,o)=>{o.mediaFetchImpl=async url=>url.includes('1000')?image(1):new Response('',{status:404});}]) {
+    const incomplete=await repeat(change);
+    assert.equal(incomplete.report.contentReused,0);
+    assert.equal(incomplete.backlog.length,1);
+  }
+});
 test('scene changes can displace an evenly spaced sample without increasing the frame count',async()=>{
   const {framePositions}=await import('../scraper/instagram-media-evidence.js');
   const sampled=await framePositions(40,4,'video.mp4',cfg,async binary=>{
