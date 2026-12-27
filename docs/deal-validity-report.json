@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T02:26:33.817Z",
+  "generatedAt": "2026-12-27T02:31:16.955Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 27,
-    "allowed": 0,
-    "blocked": 27,
-    "warnings": 0,
+    "total": 29,
+    "allowed": 1,
+    "blocked": 28,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 15,
       "kein konkretes Angebot erkennbar": 2,
@@ -16,6 +16,7 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
       "Engagement-Aktion ohne garantierte Gegenleistung": 1,
@@ -28,6 +29,7 @@
       "abgelaufen": 10,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
+      "ausgeschlossene Quelle": 1,
       "sonstiges": 3
     },
     "sourceCounts": {
@@ -72,6 +74,15 @@
           "nicht Wien": 1
         }
       },
+      "Meta Ad Library API": {
+        "total": 1,
+        "allowed": 0,
+        "blocked": 1,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "ausgeschlossene Quelle": 1
+        }
+      },
       "Meta Instagram Business Discovery": {
         "total": 1,
         "allowed": 0,
@@ -82,10 +93,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -105,7 +116,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18020611770005042",
+      "title": "WIENER WAHNSINN & N!DDL LIVE 📍 Wiener Silvesterpfad • Freyung 📅 31.12.2026 • 19 Uhr 🎟️ Eintritt frei Das Jahr geht",
+      "brand": "Wiener Silvesterpfad",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhbxzfNCciD/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-27T01:45:23.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -474,6 +503,28 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ad-2139782443405556",
+      "title": "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
+      "brand": "TheFork.at",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=2139782443405556",
+      "reasons": [
+        "ausgeschlossene Quelle (TheFork)"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)",
+        "Post ist 20 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
+      ],
+      "sourceDate": "2026-12-07T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 20,
+      "expiryDate": "2026-12-30T02:00:41.881Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "unklar: HTTP 403"
+    },
+    {
       "id": "meta-ig-18022173707744957",
       "title": "Kostenloser Versand in Österreich und in der EU",
       "brand": "Handgemacht",
@@ -627,8 +678,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-27",
-    "input": 159,
-    "selected": 27,
+    "input": 161,
+    "selected": 29,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -657,16 +708,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52043998864",
-    "headSha": "9e9547196cc29b87496d0cf4ce0a79064def0f53",
-    "checkoutSha": "9e9547196cc29b87496d0cf4ce0a79064def0f53",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52044110400",
+    "headSha": "468a0285bc785018eb46e2d910273d78a72e2c53",
+    "checkoutSha": "1c97c69e78e38df64c2ba5e196d43c61288ef974",
+    "triggeringRun": {
+      "runId": "52040800827",
+      "headSha": "b7aed9a6dee6ffd607001a91c28ad33f221023bd",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-27T01:53:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52040800827"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52043998864"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52044110400"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T02:26:33.840Z",
+    "checkedAt": "2026-12-27T02:31:17.861Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -715,7 +773,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T02:26:33.840Z",
+    "checkedAt": "2026-12-27T02:31:17.862Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
