@@ -30,6 +30,16 @@ test('strict Vienna cutoffs, including short 11:00 slot, Sunday, winter and DST 
   }
 });
 
+test('pagination advances each quarter hour without shortening offer validity', () => {
+  const first = timedWindow(at('08:38'));
+  const next = timedWindow(at('08:53'));
+  assert.equal(first.bucket, timedWindow(at('08:44')).bucket);
+  assert.equal(next.bucket, first.bucket + 1);
+  assert.equal(first.expires, at('09:00'));
+  assert.equal(next.expires, first.expires);
+  assert.equal(timedWindow(at('11:23')).expires, at('11:30'));
+});
+
 test('daily timing requires an explicit compatible client and current daily consent', () => {
   const now = at('08:23');
   const raw = { bundleId: PUSH_APP_ID, appDeviceId: 'offline-1234567890', token: 'f'.repeat(64),

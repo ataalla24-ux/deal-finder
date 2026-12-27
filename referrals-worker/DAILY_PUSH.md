@@ -70,8 +70,12 @@ matches still require the separate opt-in and publication freshness checks.
 The recap replaces a regular public tip on Sunday and never adds another.
 Saved reminders and legacy digests remain separate.
 
-Existing periodic checks process pages of up to 20 installations. Actual
-delivery is not scheduled to the minute. The provider expiry is no later
+The existing quarter-hour checks wake the dispatcher for timed registrations
+even without personal profiles or a regular send. Each check processes pages
+of up to 20 installations. The next check can reconsider a missing or stale
+offer while its window remains open. A previous delivery attempt, including
+an uncertain response, stays blocked. Actual delivery is not scheduled to
+the minute. The provider expiry is no later
 than the current hour boundary, the window end or an applicable trial limit.
 A window with no eligible deal may pass without a notification.
 

@@ -198,7 +198,10 @@ export class DailyPushService {
     return slot === 'digest' && this.env.DIGEST_PUSH_ENABLED === '1' && this.env.MARKETING_PUSH_ENABLED === '1';
   }
   activeWindow() {
-    return this.ordinaryWindow() || this.personalPage(this.now(), 1).length > 0 || this.timedPage(this.now(), 1).length > 0;
+    // Both /tick and alarm() must wake for timed-only installations, even
+    // after the last page of personal profiles has already been processed.
+    const now = this.now();
+    return this.ordinaryWindow() || this.personalPage(now, 1).length > 0 || this.timedPage(now, 1).length > 0;
   }
   async alarm() {
     if (!this.activeWindow()) return;
@@ -324,7 +327,7 @@ export class DailyPushService {
           deal: picks[0], deals: picks, expires: timing.expires }, day);
         return;
       }
-      choices = timedChoices(choices, timing, allowed, trial);
+      choices = timedChoices(choices, timing, allowed, trial, recent);
     } else if (personal && device.adaptiveTiming) {
       choices = personalChoices(choices, prefs, now, Boolean(first));
     }
@@ -503,6 +506,12 @@ export class DailyPushService {
         choices = null;
       }
       if (device.policyVersion === 5 && type === 'daily_tip') {
+        // A re-registration can inherit today's attempts without a delivery
+        // row. Close this slot so it cannot keep occupying the first page.
+        if (priorOffers.some(h => h.slot.slice(0, 10) === day)) {
+          this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'repeat_suppressed', 0);
+          continue;
+        }
         choices ??= alertChoices(raw, when);
         await this.deliverChoice(latest, device, choices, raw, when, false);
         continue;

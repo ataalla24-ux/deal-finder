@@ -20,8 +20,11 @@ export function timedWindow(now) {
   else if (minute >= DINNER && minute < RECAP) start = DINNER;
   else if (sunday && hour === 18) start = RECAP;
   else return null;
-  const bucket = Math.floor(now / HOUR);
-  const expires = (bucket + 1) * HOUR - (hour === 11 ? 1800000 : 0);
+  // Only pagination resets on the next quarter-hour tick. This lets a
+  // corrected feed or new registration qualify within the same window.
+  // Keep the provider expiry and durable per-device claims independent.
+  const bucket = Math.floor(now / 900000);
+  const expires = (Math.floor(now / HOUR) + 1) * HOUR - (hour === 11 ? 1800000 : 0);
   return { start, day, sunday, bucket, expires };
 }
 
@@ -79,13 +82,15 @@ export function suitableForRecap(row, day) {
   return row.category === 'food' && !until;
 }
 
-export function timedChoices(choices, window, device, trial) {
+export function timedChoices(choices, window, device, trial, recentIds = []) {
   if (!choices || !window) return null;
   const { start, sunday, day } = window;
   if (start === RECAP) return null;
   // An explicitly enabled Pro pick keeps its 09:00 appointment. Do not
   // consume its slot early or send that protected deal later in the day.
-  const daily = device.dailyEnabled && choices.rows.some(r => r.deal.id === choices.dailyId);
+  // A repeat cannot be sent at 09:00, so it must not block a fresh breakfast.
+  const daily = device.dailyEnabled && !recentIds.includes(choices.dailyId)
+    && choices.rows.some(r => r.deal.id === choices.dailyId);
   if (start === BREAKFAST && daily) return null;
   if (sunday && !trial && start !== PRO_MORNING) return null;
   const rows = choices.rows.filter(row => {

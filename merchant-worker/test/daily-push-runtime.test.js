@@ -18,6 +18,17 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     import { DailyPushService } from './referrals-worker/src/daily-push.js';
     import router from './referrals-worker/src/index.js';
     export class TestDailyPush extends DailyPushService {
+      constructor(ctx, env) {
+        super(ctx, env);
+        if (env.TEST_CLOCK === '1') {
+          // Use the fixture clock for alarms too. Keep real SQLite transactions
+          // but never let Miniflare interpret fixture dates as wall-clock time.
+          this.ctx = { storage: {
+            sql: ctx.storage.sql, transactionSync: fn => ctx.storage.transactionSync(fn),
+            setAlarm: async at => { this.scheduledAt = at; },
+          } };
+        }
+      }
       async alarm() {} // Batches are explicitly driven by tests, never by wall-clock alarms.
       now() { return this.fixture?.now || ${now}; }
       ready() { return this.fixture?.transportReady !== false; }
@@ -34,6 +45,13 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
       async fetch(request) {
         const path = new URL(request.url).pathname;
         if (path === '/fixture') { this.fixture = await request.json(); return Response.json({ok:true}); }
+        if (path === '/scheduledAt') return Response.json(this.scheduledAt ?? null);
+        if (path === '/fireAlarm') {
+          if (!this.scheduledAt || this.scheduledAt > this.now()) throw Error('No alarm due');
+          this.scheduledAt = null;
+          await super.alarm();
+          return Response.json({ok:true});
+        }
         if (path === '/batch') { await this.deliverBatch(); return Response.json({ok:true}); }
         if (path === '/sent') return Response.json(this.rows('SELECT * FROM sent'));
         if (path === '/sentCampaigns') return Response.json(this.rows('SELECT * FROM sent_campaigns').map(x => JSON.parse(x.record)));
@@ -907,6 +925,103 @@ async function timedPair(call, at, opts = {}) {
   }
 }
 
+test('timed-only APNs and FCM registrations wake the dispatcher through tick and alarm', async t => {
+  const call = await runtime(t, { ...digestFlags, TEST_CLOCK: '1' });
+  const at = hhmm => winter('2026-12-18', hhmm); // Friday lunch, no legacy slot or personal profiles.
+  const setTime = time => call('/fixture', { now: time, source: adaptiveSource(time, ['Mittagsmenü 1+1 Pizza']) });
+  const tick = async (time, expectedAlarm) => {
+    await setTime(time);
+    await call('/tick', {});
+    assert.equal(await call('/scheduledAt'), expectedAlarm);
+  };
+  await setTime(at('10:29'));
+  await timedPair(call, at('10:29'));
+  await tick(at('10:30') - 1, null);
+  await tick(at('10:30'), at('10:30') + 1);
+  assert.deepEqual((await call('/status')).deliveries, []);
+  await setTime(at('10:30') + 1);
+  await call('/fireAlarm');
+  await tick(at('10:45'), null);
+  await tick(at('11:00'), null);
+  const sends = await call('/campaignLog');
+  assert.deepEqual(sends.map(c => c.installation).sort(), [600, 601].map(n => device(n).body.appDeviceId));
+  assert.ok(sends.every(c => c.type === 'daily_tip' && c.deal.id === 'adaptive-0' && c.expires === at('11:00')));
+
+  // A fresh pair is eligible at the last millisecond, but a delayed alarm
+  // must recheck the window rather than send after the cutoff.
+  const end = at('11:30');
+  await setTime(end - 1);
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, 602 + i, provider, 'free', false, {
+      policyVersion: 5, revision: end - 1, marketingConsentAt: end - 1000, adaptiveTiming: true,
+    });
+  }
+  await tick(end - 1, end);
+  await setTime(end);
+  await call('/fireAlarm');
+  await tick(end, null);
+  assert.equal((await call('/campaignLog')).length, 2);
+});
+
+test('a stale breakfast selection can recover on the next tick in the same Vienna hour', async t => {
+  const call = await runtime(t, { ...digestFlags, TEST_CLOCK: '1' });
+  const at = hhmm => winter('2026-12-18', hhmm);
+  const wake = async (hhmm, stale) => {
+    const time = at(hhmm);
+    const raw = adaptiveSource(time, ['Gratis Cappuccino']);
+    if (stale) raw.featured = { date: '2026-12-17', dealId: null };
+    await call('/fixture', { now: time, source: raw });
+    await call('/tick', {});
+    assert.equal(await call('/scheduledAt'), time + 1, hhmm);
+    await call('/fixture', { now: time + 1, source: raw });
+    await call('/fireAlarm');
+  };
+  await call('/fixture', { now: at('08:38') });
+  await timedPair(call, at('08:38'));
+  await wake('08:38', true);
+  assert.deepEqual((await call('/status')).deliveries, [], 'cannot infer an unlocked offer from yesterday');
+  assert.equal(await call('/scheduledAt'), null, 'no rapid retries on a stale source');
+  await wake('08:53', false);
+  for (const hhmm of ['08:54', '10:38']) {
+    const time = at(hhmm);
+    await call('/fixture', { now: time, source: adaptiveSource(time, ['Gratis Cappuccino']) });
+    await call('/tick', {});
+    assert.equal(await call('/scheduledAt'), null, 'accepted breakfast uses the daily slot');
+  }
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation).sort(), [600, 601].map(n => device(n).body.appDeviceId));
+  assert.ok(log.every(c => c.type === 'daily_tip' && c.deal.title === 'Gratis Cappuccino' &&
+    c.expires === at('09:00')));
+});
+
+test('timed-only dinner alarms continue beyond the first 20 recipients and stop at the final page', async t => {
+  const call = await runtime(t, { ...digestFlags, TEST_CLOCK: '1' });
+  const start = winter('2026-12-18', '16:38');
+  const raw = adaptiveSource(start, ['Dinner 1+1 Pizza']);
+  await call('/fixture', { now: start, source: raw });
+  const installations = [];
+  for (let i = 0; i < 23; i++) {
+    installations.push(await registerEditorial(call, 900 + i, i % 2 ? 'fcm' : 'apns', 'free', false, {
+      policyVersion: 5, revision: start, marketingConsentAt: start - 1000, adaptiveTiming: true,
+    }));
+  }
+  await call('/tick', {});
+  assert.equal(await call('/scheduledAt'), start + 1);
+  await call('/fixture', { now: start + 1, source: raw });
+  await call('/fireAlarm');
+  assert.equal((await call('/campaignLog')).length, 20);
+  const next = await call('/scheduledAt');
+  assert.ok(next > start + 1 && next < start + 900000, 'page two runs without another cron tick');
+  await call('/fixture', { now: next, source: raw });
+  await call('/fireAlarm');
+  assert.equal(await call('/scheduledAt'), null);
+  await call('/tick', {});
+  assert.equal(await call('/scheduledAt'), null);
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation).sort(), installations.sort());
+  assert.ok(log.every(c => c.deal.title === 'Dinner 1+1 Pizza' && c.expires === winter('2026-12-18', '17:00')));
+});
+
 test('adaptive APNs/FCM use one timely daily claim and wait for the full valid food window', async t => {
   for (const [title, time, expiry] of [
     ['Gratis Cappuccino', '08:38', '09:00'],
@@ -978,6 +1093,28 @@ test('adaptive timing keeps separate Pro switch at nine and never shares the pri
   assert.equal(log[0].installation, device(602).body.appDeviceId);
   assert.equal(log[0].expires, winter('2026-12-18', '10:00'));
   assert.ok(log.slice(1).every(c => c.type === 'daily_tip' && c.deal.id === 'adaptive-1'));
+});
+
+test('a blocked Pro repeat at nine leaves the breakfast slot open for a fresh public offer', async t => {
+  const call = await runtime(t, digestFlags);
+  for (const [date, time] of [['2026-12-17','09:08'], ['2026-12-18','08:38'], ['2026-12-18','09:08']]) {
+    const at = winter(date, time);
+    await call('/fixture', { now: at, source: adaptiveSource(at, ['1+1 Pizza', 'Gratis Cappuccino'], 'adaptive-0') });
+    if (date === '2026-12-17') {
+      for (const [i, provider] of ['apns', 'fcm'].entries()) {
+        await registerEditorial(call, 600 + i, provider, 'pro', true, {
+          policyVersion: 5, revision: at, marketingConsentAt: at - 1000, adaptiveTiming: true,
+        });
+      }
+    }
+    await call('/batch');
+  }
+  const sent = await call('/campaignLog');
+  for (const n of [600,601]) {
+    assert.deepEqual(sent.filter(c => c.installation === device(n).body.appDeviceId).map(c => [c.day,c.type,c.deal.id]), [
+      ['2026-12-17','daily_deal','adaptive-0'], ['2026-12-18','daily_tip','adaptive-1'],
+    ]);
+  }
 });
 
 test('Sunday adaptive recap uses current public offers at 18, never a protected or duplicate deal', async t => {
@@ -1144,6 +1281,30 @@ test('a repost after a different day and a profile change yields a fresh coupon 
       ['2026-12-16', sushi.id], ['2026-12-22', repost.id],
     ]);
   }
+});
+
+test('same-day re-registrations close ordinary slots so the first page cannot stall later timed tips', async t => {
+  const call = await runtime(t, { ...digestFlags, TEST_CLOCK: '1' });
+  const raw = couponSource(monday, [pizza, pasta]);
+  const install = async (n, initial) => {
+    const provider = n % 2 ? 'fcm' : 'apns';
+    const token = provider === 'apns' ? device(n).body.token : ('fcm-same-day-' + n + '-').repeat(4);
+    await registerEditorial(call, initial ? n : n + 100, provider, 'free', false, {
+      ...dailyChoice(monday + (initial ? 0 : 1000)), token,
+    });
+  };
+  await call('/fixture', { now: monday, source: raw });
+  for (let n = 1; n <= 20; n++) await install(n, true);
+  await call('/batch');
+  assert.equal((await call('/campaignLog')).length, 20);
+  await call('/fixture', { now: monday + 1000, source: raw });
+  for (let n = 1; n <= 20; n++) await install(n, false);
+  await call('/fireAlarm');
+  await call('/fixture', { now: monday + 2000, source: raw });
+  await call('/fireAlarm');
+  assert.equal(await call('/scheduledAt'), null);
+  assert.equal((await call('/status')).deliveries.find(d => d.state === 'repeat_suppressed')?.count, 20);
+  assert.equal((await call('/campaignLog')).length, 20);
 });
 
 test('same token changing installation then rotating holds an uncertain send without blocking other devices', async t => {
