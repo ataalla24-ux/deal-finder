@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:03:13.256Z",
+  "generatedAt": "2026-12-27T14:11:19.099Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 328,
-    "distinctCandidates": 333,
+    "totalCandidates": 337,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 332,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -618,8 +618,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 62,
-        "totalDeals": 54
+        "healthScore": 64,
+        "totalDeals": 53
       },
       {
         "sourceKey": "wien-combined",
@@ -664,35 +664,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 75,
-        "totalDeals": 54,
+        "coverageScore": 76,
+        "totalDeals": 53,
         "fresh1dCount": 7
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 69,
+        "coverageScore": 70,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 47,
+        "coverageScore": 48,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 44,
+        "coverageScore": 45,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 43,
+        "coverageScore": 44,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -731,16 +731,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 53
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 59,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 54
       },
       {
         "sourceKey": "tiktok",
@@ -934,15 +934,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 54,
-      "uniqueDeals": 49,
+      "totalDeals": 53,
+      "uniqueDeals": 48,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 7,
       "fresh7dCount": 48,
-      "viennaCount": 41,
+      "viennaCount": 40,
       "foodDrinkCount": 24,
-      "promoCount": 34,
+      "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Weihnachts-Special: 4-Gänge-Weihnachtsmenü für € 55 pro Person.",
@@ -952,26 +952,26 @@
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-27T12:27:50.616Z",
-        "finishedAt": "2026-12-27T12:33:24.461Z",
-        "observedAt": "2026-12-27T12:33:24.461Z",
+        "startedAt": "2026-12-27T14:05:45.536Z",
+        "finishedAt": "2026-12-27T14:09:33.867Z",
+        "observedAt": "2026-12-27T14:09:33.867Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 130,
-          "freshlyVerified": 5,
-          "retained": 47,
+          "freshPostsFetched": 25,
+          "freshlyVerified": 2,
+          "retained": 51,
           "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-27T12:33:24.461Z"
+        "lastSuccessfulAt": "2026-12-27T14:09:33.867Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
+        "newDistinct": 0,
+        "currentVienna": 0,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 58,
@@ -983,7 +983,7 @@
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
-      "foodDrinkRate": 0.4,
+      "foodDrinkRate": 0.5,
       "promoRate": 0.6,
       "missingUrlRate": 0,
       "averageQualityScore": 87.4,
@@ -998,7 +998,7 @@
         },
         {
           "value": "kultur",
-          "count": 6
+          "count": 5
         },
         {
           "value": "reisen",
@@ -1016,7 +1016,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 31
+          "count": 30
         },
         {
           "value": "rabatt",
@@ -1024,14 +1024,13 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
+        "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 62,
-      "missionFitScore": 45,
-      "coverageScore": 75,
-      "precisionScore": 60,
-      "sourceWeightScore": 59
+      "healthScore": 64,
+      "missionFitScore": 49,
+      "coverageScore": 76,
+      "precisionScore": 62,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "wien-combined",
@@ -1136,7 +1135,7 @@
       ],
       "healthScore": 52,
       "missionFitScore": 42,
-      "coverageScore": 13,
+      "coverageScore": 14,
       "precisionScore": 56,
       "sourceWeightScore": 42
     },
@@ -1401,7 +1400,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 69,
+      "coverageScore": 70,
       "precisionScore": 28,
       "sourceWeightScore": 35
     },
@@ -1473,9 +1472,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 47,
+      "coverageScore": 48,
       "precisionScore": 35,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "gemeinde",
@@ -1541,7 +1540,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 44,
+      "coverageScore": 45,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1609,7 +1608,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 44,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1780,7 +1779,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 34,
       "sourceWeightScore": 29
     },
