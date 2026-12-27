@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T22:24:17.983Z",
+  "checkedAt": "2026-12-27T22:27:37.594Z",
   "sourceAssessment": {
     "version": 1,
     "current": 10,
@@ -716,8 +716,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-bf070f7b0d4127cafea8",
-  "assessedCount": 89,
+  "inputFeedVersion": "ff1-47b377832c885c06affa",
+  "assessedCount": 88,
   "finalCount": 88,
   "assessedIds": [
     "meta-ig-18248203090316503",
@@ -727,7 +727,6 @@
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
-    "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "power-food-84e29363984e",
@@ -1001,21 +1000,6 @@
     },
     {
       "id": "flight-1yqshk1",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "power-0aa5d59bb565",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2827,11 +2811,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 89,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 89,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "meta-ig-18248203090316503",
@@ -2874,12 +2858,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "power-0aa5d59bb565",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "power-food-fea2efd7d1c2",
@@ -3371,11 +3349,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 89,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 89,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "meta-ig-18248203090316503",
@@ -3418,12 +3396,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "power-0aa5d59bb565",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "power-food-fea2efd7d1c2",
@@ -3916,26 +3888,7 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [
-    {
-      "id": "power-0aa5d59bb565",
-      "kind": "confirmed-source-conflict",
-      "decision": {
-        "reason": "elapsed-merchant-campaign",
-        "publicPeriodEnd": "2026-12-24",
-        "merchantPeriod": {
-          "start": "2026-12-18",
-          "end": "2026-12-22",
-          "percent": 15
-        },
-        "sourceUrl": "https://www.mediamarkt.at/de/campaign/mymm-prozentaktion",
-        "checkedAt": "2026-12-27T15:36:10.149Z",
-        "approvedAt": "2026-12-17T10:35:39.749Z",
-        "literalHash": "2555481c39ab507c460d2dd94ce43839b4aa27481cd0bafeb34db453b4ae9803",
-        "sourceHash": "5c1b707d0a3f29db2e18b437d7bbfdace07e49ba9d62f6668c7e5ada3a75ab51"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
     "assessments": [
       {
