@@ -360,6 +360,8 @@ export function automaticSlackOfferAssessment(deal = {}) {
   // Ignore incidental free services when looking for a separate customer
   // benefit. A joke hashtag alone never disqualifies a merchant's promotion.
   const benefits = texts.filter(t=>!/^(?:gratis|kostenlos\w*|kostenfrei\w*|free)$/u.test(t)).map(t=>t
+    .replace(/\bfree[\s\p{Pd}]+flow(?:ing)?\b/gu,' ')
+    .replace(/\b(?:gratis|kostenlos|kostenfrei|free)\s*[,!.–-]?\s*(?:link (?:in (?:der )?bio|im profil)|download (?:now|the app))\b/g,' ')
     .replace(/\b(?:tauben?|spatzen?|moewen?)\s+(?:fahren|fliegen|reisen)\s+(?:gratis|kostenlos|kostenfrei)\b/g,' ')
     .replace(/\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\s+(?:auf\s+\w+\s+)?(?:nachholen|nachschauen|ansehen|streamen|anschauen|versand|lieferung|shipping|delivery|download|ausdrucken)\b/g,' ')
     .replace(/\b(?:versand|lieferung|download|shipping|delivery)\s+(?:ist\s+)?(?:gratis|kostenlos|kostenfrei|free)\b/g,' ')
@@ -368,6 +370,11 @@ export function automaticSlackOfferAssessment(deal = {}) {
     || /\b(?:ohne\s+aufpreis|zum\s+gleichen\s+preis|halber\s+preis|halbpreis|half\s+price|[1-9]\s*\+\s*[1-9]|[1-9]\s*=\s*[1-9])\b|[-−]\s*[1-9]\d?\s*%/u.test(t)
     || /\b(?:statt|ersparnis|spar\w*|rabatt|discount|save|bonus)\s+(?:von\s+)?€?\s*[1-9]\d*|\b[1-9]\d*(?:[.,]\d+)?\s*(?:€|eur(?:o)?\b|%)\s*(?:rabatt|cashback|bonus|sparen|guenstiger|weniger|off|discount)\b/u.test(t));
   if (saving) return base;
+  if (texts.some(t=>/\bfree[\s\p{Pd}]+flow(?:ing)?\b/u.test(t)))
+    return verdict('hold','free-flow-without-saving');
+  if (!reward && texts.some(t=>/\b(?:mitspieler\w*|spielpartner\w*|trainingspartner\w*|matchmaking|find (?:a |your )?partner)\b/.test(t))
+      && texts.some(t=>/\b(?:link im profil|link in (?:der )?bio|download (?:now|the app))\b/.test(t)))
+    return verdict('hold','matching-service-without-offer');
   if (texts.some(t=>/\b(?:tauben?|spatzen?|moewen?)\s+(?:fahren|fliegen|reisen)\s+(?:gratis|kostenlos|kostenfrei)\b/.test(t)))
     return verdict('exclude','non-customer-free-claim');
   if (texts.some(t=>/\b(?:gratis|kostenlos\w*|kostenfrei\w*)\s+auf\s+\w+\s+(?:nachholen|nachschauen|ansehen|streamen|anschauen)\b/.test(t))
@@ -386,6 +393,9 @@ export function automaticSlackOfferAssessment(deal = {}) {
   if (deal.offerKind==='low-price' || texts.some(t=>/\b(?:(?:neu|wieder)?eroeffnung\w*|(?:grand\s+)?opening|aktionspreis\w*|sonderpreis\w*|spezialpreis\w*|special\s+price|neukunden\w*|nur\s+(?:heute|morgen|am\s+\d+|bis\s+\d+)|erste[nr]?\s+\d+|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?[ -]special)\b/.test(t)))
     return base;
   const price = texts.some(t=>euroPrices(t).length);
+  if (price && texts.some(t=>/\b(?:\w*tickets?|eintritts(?:karte|preis)\w*|kartenpreis\w*|family pass)\b/.test(t))
+      && !texts.some(t=>/\b(?:early[ -]?bird|fruehbucher\w*|ermaessigt\w*|guenstiger|preisvorteil|sparpreis|eintritt frei)\b/.test(t)))
+    return verdict('hold','ticket-price-without-saving');
   const menu = texts.some(t=>/\b(?:mittags?[ -]?(?:menue|teller|karte|gericht|deal|special|angebot)\w*|lunch[ -]?(?:special|menu|deal)s?|wochenmenue|tagesmenue)\b/.test(t));
   // Keep priced combinations and short promotional hours. Ordinary opening
   // hours printed on a lunch menu do not make that menu a promotion.

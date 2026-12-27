@@ -125,7 +125,14 @@ test('a failed private publisher cannot erase an actual CDN hold on the next col
   const options={env,config,now,write:false,discoveryStore:{load:()=>undefined,save:()=>{}},
     onCheckpointSaved:()=>({published:false,reason:'changed-discovery-source'}),fetchImpl:assert.fail,
     mediaTools:{tesseract:true},mediaFetchImpl:async()=>{downloads++;return new Response(null,{status:429,headers:{'retry-after':'36000'}});}};
-  const first=await runMetaInstagramCollector(options);
+  // Rejecting intake before the download must not touch the CDN at all.
+  const stopped=await runMetaInstagramCollector(options);
+  assert.equal(stopped.shouldFail,true);
+  assert.equal(downloads,0);
+  assert.equal(stopped.report.sources.instagramGraph.mediaEvidence.aiCalls,0);
+  // In a separate run, allow intake and fail only after an actual 429.
+  const first=await runMetaInstagramCollector({...options,onCheckpointSaved:()=>downloads
+    ? {published:false,reason:'changed-discovery-source'} : {published:true}});
   assert.equal(first.shouldFail,true);assert.equal(downloads,1);
   const hold=first.state.intakePublicationSafety;
   assert.ok(Date.parse(hold.mediaHoldUntil)>=+now+36000000);

@@ -801,3 +801,31 @@ test('a failed source guard or skipped force write stops model admission but ret
     }
   }
 });
+
+test('failed remote source check stops further media downloads, with a complete restartable queue', async()=>{
+  const input=rows(80),local=memory(),replica=memory();
+  let reads=0;
+  const cp=createGraphCheckpoint({owner:'old-code',now,save:local.save,onSaved:({phase})=>{
+    if (phase==='packet') return {published:false,reason:'changed-discovery-source'};
+    replica.save(local.load());
+    return {published:true};
+  }});
+  cp.intake(input);
+  const result=await run(input,{checkpoint:cp,analyzeItem:async()=>{
+    assert.equal(cp.publicationFailed,false);
+    reads++;
+    return sample();
+  },openAiFetchImpl:assert.fail});
+  assert.equal(cp.publicationFailed,true);
+  assert.equal(reads,16);
+  assert.equal(result.report.modelHold,'checkpoint-publication-failed');
+  assert.equal(result.report.aiCalls,0);
+  assert.equal(result.backlog.length,input.length);
+  assert.ok(result.report.runtimeDeferred>=input.length-reads);
+  assert.equal(replica.load().inFlight,null);
+  assert.equal(replica.load().queue.length,input.length);
+  const fresh=replica.start();
+  const resumed=await run([],{...fresh.resume(),checkpoint:fresh});
+  assert.equal(resumed.report.aiCalls,input.length);
+  assert.equal(resumed.backlog.length,0);
+});

@@ -1747,6 +1747,11 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (prioritize && !all) group.sort((a, b) => b.rank - a.rank);
     await mapWithConcurrency(group, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource },index) => {
       const canStart = () => {
+        if (all && options.checkpoint?.publicationFailed) {
+          report.modelHold='checkpoint-publication-failed';
+          evidence.aiPending=true;
+          return false;
+        }
         if (modelWindowClosed()) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
         if (report.modelHold) { evidence.aiPending = true; return false; }
         if (!circuit) return true;
@@ -2013,7 +2018,11 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     // model latency one worker can read ahead. The other network slot
     // remains reserved for an individual review's original-media refresh.
     // Backpressure is on buffered image bytes, never on posts per run.
-    const readable = () => slot < planned.length && !report.providerPaused && Date.now() < deadline;
+    // A failed durable checkpoint latches for this owner. Finish in-flight
+    // work but free the shared lane for a fresh checkout. A normal model
+    // pause still permits local OCR, since those results can be persisted.
+    const readable = () => slot < planned.length && !report.providerPaused
+      && !options.checkpoint?.publicationFailed && Date.now() < deadline;
     const readTimed = async workers => {
       const start = Date.now();
       await readNext(workers);
