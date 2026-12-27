@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T00:41:49.008Z",
+  "checkedAt": "2026-12-27T00:43:55.812Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
-    "original": 40,
-    "partial": 36,
+    "original": 39,
+    "partial": 37,
     "conflict": 0,
     "open": 76,
-    "missingEvidence": 36,
+    "missingEvidence": 37,
     "rows": [
       {
         "id": "power-729bbd101e30",
@@ -420,11 +420,11 @@
       },
       {
         "id": "g2-1hlgnly",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "c069de0db4ba8da0a6c175f8fb312049927945c4bd5ed38f6c89b8ab6faec6ca",
-        "verifiedAt": "2026-12-14T02:29:19.455Z"
+        "verifiedAt": "2026-12-27T00:43:42.619Z"
       },
       {
         "id": "meta-ig-18101671448672416",
@@ -488,7 +488,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "34d5dfc70701bd37c82aa8f4bf94a89332b7108cbf870b9c5f2ea3dc6a862c12",
-        "verifiedAt": "2026-12-26T11:42:47.121Z"
+        "verifiedAt": "2026-12-27T00:43:42.619Z"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -496,7 +496,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "31b007fff4b691aa24cc0e62c8c4b5abbd93954dac21696fd693bdf27ba5a417",
-        "verifiedAt": "2026-12-26T11:42:47.121Z"
+        "verifiedAt": "2026-12-27T00:43:42.619Z"
       },
       {
         "id": "g2-awsiz4",
@@ -628,11 +628,11 @@
       },
       {
         "id": "benefit-drei-plus-1g2bha9",
-        "level": "current",
+        "level": "partial",
         "kind": "official-carrier-benefit",
-        "reason": "reviewed-source-block-unchanged",
-        "receipt": "c35f9181dd49b1432ac48f3cd611f0fdeb48a95b680828aeaf2495d70da2825c",
-        "verifiedAt": "2026-12-26T11:42:47.121Z"
+        "reason": "carrier-terms-changed-or-unavailable",
+        "receipt": "f6d742fbf30c178fa8372fc6c038ccec4fb6262e92a675b1d211b45f351810ab",
+        "verifiedAt": null
       },
       {
         "id": "benefit-drei-plus-aekytk",
@@ -1732,7 +1732,7 @@
     },
     {
       "id": "g2-1hlgnly",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1743,7 +1743,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850",
+        "sourceHash": "f59e8508b2bd8010f79761b57e488f740b67e969296be2989284cbf151d883fd",
+        "verifiedAt": "2026-12-27T00:43:42.619Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "meta-ig-18101671448672416",
@@ -1877,7 +1884,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -1892,7 +1899,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-awsiz4",
@@ -4017,7 +4024,6 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "g2-1hlgnly",
     "g2-1gkjf0g",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
