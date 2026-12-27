@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T22:27:37.594Z",
+  "checkedAt": "2026-12-27T22:28:52.653Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 10,
-    "original": 42,
+    "current": 12,
+    "original": 40,
     "partial": 36,
     "conflict": 0,
-    "open": 78,
+    "open": 76,
     "missingEvidence": 36,
     "rows": [
       {
@@ -516,11 +516,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2026-12-27T22:28:39.986Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -600,7 +600,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "77b0ac4bb5a85c3878ed23c83f62ac1b16a4cdc6eb7b7d024ccacd9e62df9c61",
-        "verifiedAt": "2026-12-26T23:57:16.208Z"
+        "verifiedAt": "2026-12-27T22:28:39.986Z"
       },
       {
         "id": "g2-1gbztrr",
@@ -652,11 +652,11 @@
       },
       {
         "id": "benefit-drei-plus-1fwwa4y",
-        "level": "original",
+        "level": "current",
         "kind": "official-carrier-benefit",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "448bfe8b73a324423b8e8104b4df0e09e1ea812a646a54180899fe37bcf28b43",
-        "verifiedAt": "2026-12-26T17:16:02.450Z"
+        "verifiedAt": "2026-12-27T22:28:39.986Z"
       },
       {
         "id": "b1-s5vhj5",
@@ -664,7 +664,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
-        "verifiedAt": "2026-12-27T06:08:41.770Z"
+        "verifiedAt": "2026-12-27T22:28:39.986Z"
       },
       {
         "id": "top-6",
@@ -716,7 +716,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-47b377832c885c06affa",
+  "inputFeedVersion": "ff1-98bf589f8fa422617e77",
   "assessedCount": 88,
   "finalCount": 88,
   "assessedIds": [
@@ -1923,7 +1923,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1934,7 +1934,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-27T22:28:39.986Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -2202,7 +2209,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "b1-s5vhj5",
@@ -3979,7 +3986,6 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
