@@ -143,6 +143,17 @@ assert.doesNotMatch(foodoraGuide('main').text(), /Einlösung nicht bestätigt|ke
 assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*Laut aktueller Rückmeldung.*GENUSS.*60 % abgezogen.*Wiener Aktionsseite.*Warenkorb/s);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
+assert.equal(birthday('.birthday-finder a[href="#adressen"]').text(), 'Adressen und Bedingungen');
+assert.equal(birthday('[data-birthday-planner] tbody tr').length, 6);
+assert.equal(birthday('#dienstag').nextUntil('h2').find('table').length, 0);
+assert.equal(birthday('#dienstag').next('p').find('a[href="#terminplaner"]').length, 1);
+for (const id of ['vor-ort', 'vergleich', 'formen', 'kostencheck', 'vorlauf', 'nachweis', 'plan']) {
+  assert.equal(birthday(`#${id}`).length, 1, `birthday: keep #${id} deep link`);
+}
+assert.match(birthday('#kostencheck').text(), /48,50 oder 51,50 €.*50,40 oder 53,40 €/);
+const birthdayFaq = JSON.parse(birthday('script[type="application/ld+json"]').first().text())['@graph']
+  .find(item => item['@type'] === 'FAQPage');
+assert.equal(birthdayFaq.mainEntity.length, 4);
 assert.equal(birthday('#oeffis + p a[href="https://www.wienerlinien.at/erm%C3%A4%C3%9Figungen-und-freifahrt"]').length, 1);
 assert.match(birthday('#zu-zweit').nextUntil('h2').find('tbody').text(), /18 Euro online oder 19,90 Euro an der Kassa.*24 Euro für eine Begleitung/s);
 assert.match(birthday('#picart + p').text(), /Ausweis an der Kassa/);
