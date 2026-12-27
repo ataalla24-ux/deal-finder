@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T12:36:29.460Z",
+  "generatedAt": "2026-12-27T13:25:46.945Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 27,
-    "allowed": 0,
-    "blocked": 27,
-    "warnings": 0,
+    "total": 29,
+    "allowed": 1,
+    "blocked": 28,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 15,
       "kein konkretes Angebot erkennbar": 2,
@@ -16,6 +16,7 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
@@ -28,8 +29,8 @@
       "abgelaufen": 10,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
-      "ausgeschlossene Quelle": 1,
-      "sonstiges": 2
+      "sonstiges": 3,
+      "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
       "Firecrawl Gastro #2 Search": {
@@ -83,11 +84,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 1,
-        "allowed": 0,
-        "blocked": 1,
-        "warnings": 0,
+        "total": 3,
+        "allowed": 1,
+        "blocked": 2,
+        "warnings": 1,
         "reasonCategoryCounts": {
+          "sonstiges": 1,
           "nicht Wien": 1
         }
       },
@@ -114,7 +116,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18022599992743274",
+      "title": "Weihnachts-Special: 4-Gänge-Weihnachtsmenü für € 55 pro Person.",
+      "brand": "Weihnachtsmenü",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhQy13BCL2v/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-22T19:22:48.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 5,
+      "expiryDate": "2026-12-27",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -483,6 +503,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18408254605165414",
+      "title": "10 % auf DDSG-Gutscheine sparen",
+      "brand": "Winter",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhU2INHI3-J/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-24T09:08:29.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 3,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ad-2139782443405556",
       "title": "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
       "brand": "TheFork.at",
@@ -639,8 +679,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-27",
-    "input": 159,
-    "selected": 27,
+    "input": 161,
+    "selected": 29,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -668,23 +708,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52109207937",
-    "headSha": "83f76009d633cd06624b91d7a69d919e13b9502f",
-    "checkoutSha": "83f76009d633cd06624b91d7a69d919e13b9502f",
-    "triggeringRun": {
-      "runId": "52108027373",
-      "headSha": "8106e6cf7486665fd04f5cb75f686480d020fdee",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-27T12:23:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52108027373"
-    },
-    "event": "workflow_run",
+    "runId": "52115107325",
+    "headSha": "2a2945625cc9022693a703352eb878d9475a832d",
+    "checkoutSha": "2a2945625cc9022693a703352eb878d9475a832d",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52109207937"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52115107325"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T12:36:29.478Z",
+    "checkedAt": "2026-12-27T13:25:47.712Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -733,7 +766,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T12:36:29.479Z",
+    "checkedAt": "2026-12-27T13:25:47.713Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

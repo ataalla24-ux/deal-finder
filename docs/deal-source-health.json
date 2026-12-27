@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T12:35:27.729Z",
+  "generatedAt": "2026-12-27T13:24:56.435Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -65,16 +65,16 @@
       "windows": [
         {
           "days": 7,
-          "publicCampaigns": 7,
-          "fallbackIds": 6,
-          "observedIds": 7,
+          "publicCampaigns": 5,
+          "fallbackIds": 4,
+          "observedIds": 5,
           "ranking": [
             {
               "sourceKey": "flights",
               "mapped": true,
-              "publicCampaigns": 4,
-              "observedIds": 4,
-              "fallbackIds": 4,
+              "publicCampaigns": 2,
+              "observedIds": 2,
+              "fallbackIds": 2,
               "secondaryIds": 0
             },
             {
@@ -331,15 +331,15 @@
           "days": 30,
           "publicCampaigns": 55,
           "fallbackIds": 42,
-          "observedIds": 56,
+          "observedIds": 55,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
               "publicCampaigns": 21,
-              "observedIds": 22,
+              "observedIds": 21,
               "fallbackIds": 11,
-              "secondaryIds": 1
+              "secondaryIds": 0
             },
             {
               "sourceKey": "flights",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-27T12:12:16.136Z",
+      "feedbackUpdatedAt": "2026-12-27T13:11:01.310Z",
       "lastPublicCheck": "2026-12-27T06:08:49.659Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 336,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 331,
+    "totalCandidates": 338,
+    "uniqueCandidates": 328,
+    "distinctCandidates": 333,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -618,8 +618,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 52
+        "healthScore": 62,
+        "totalDeals": 54
       }
     ],
     "topMissionSources": [
@@ -648,45 +648,45 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 53,
-        "totalDeals": 52
+        "sourceKey": "instagram-verified",
+        "sourceLabel": "Instagram",
+        "missionFitScore": 50,
+        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 95,
-        "totalDeals": 52,
+        "coverageScore": 94,
+        "totalDeals": 54,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 48,
+        "coverageScore": 47,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 46,
+        "coverageScore": 44,
         "totalDeals": 37,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 46,
+        "coverageScore": 44,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 45,
+        "coverageScore": 43,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -705,12 +705,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
-        "totalDeals": 52
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 64,
@@ -721,14 +715,20 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 62,
+        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 68,
-        "totalDeals": 52
+        "sourceWeightScore": 63,
+        "totalDeals": 54
       },
       {
         "sourceKey": "firecrawl5",
@@ -930,20 +930,20 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 52,
-      "uniqueDeals": 47,
+      "totalDeals": 54,
+      "uniqueDeals": 49,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 8,
-      "fresh7dCount": 47,
-      "viennaCount": 39,
+      "fresh7dCount": 49,
+      "viennaCount": 41,
       "foodDrinkCount": 24,
       "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Budget Bites = only €1–10 eats",
-        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac",
-        "2-Gänge-Mittagsmenü (Suppe + Hauptspeise) für 12,90 €, auch zum Mitnehmen."
+        "Weihnachts-Special: 4-Gänge-Weihnachtsmenü für € 55 pro Person.",
+        "10 % auf DDSG-Gutscheine sparen",
+        "Budget Bites = only €1–10 eats"
       ],
       "lastRun": {
         "status": "ok",
@@ -965,8 +965,8 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -976,11 +976,11 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.7,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
       "averageQualityScore": 87.4,
       "topCategories": [
@@ -990,7 +990,7 @@
         },
         {
           "value": "shopping",
-          "count": 17
+          "count": 19
         },
         {
           "value": "kultur",
@@ -1016,15 +1016,18 @@
         },
         {
           "value": "rabatt",
-          "count": 21
+          "count": 23
         }
       ],
-      "issues": [],
-      "healthScore": 67,
-      "missionFitScore": 53,
-      "coverageScore": 95,
-      "precisionScore": 65,
-      "sourceWeightScore": 68
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 62,
+      "missionFitScore": 45,
+      "coverageScore": 94,
+      "precisionScore": 60,
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "joe",
@@ -1121,7 +1124,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 23,
+      "coverageScore": 22,
       "precisionScore": 55,
       "sourceWeightScore": 48
     },
@@ -1280,7 +1283,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 46,
+      "coverageScore": 44,
       "precisionScore": 14,
       "sourceWeightScore": 19
     },
@@ -1352,9 +1355,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 48,
+      "coverageScore": 47,
       "precisionScore": 35,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gemeinde",
@@ -1420,7 +1423,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 46,
+      "coverageScore": 44,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1488,7 +1491,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 43,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1556,7 +1559,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 40,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1659,7 +1662,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 34,
       "sourceWeightScore": 29
     },
@@ -1766,7 +1769,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -1874,7 +1877,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 48,
-      "coverageScore": 25,
+      "coverageScore": 24,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -2012,9 +2015,9 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 5,
-        "confirmedApproved": 4,
-        "observedPublic": 4
+        "confirmedSlack": 3,
+        "confirmedApproved": 2,
+        "observedPublic": 2
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
@@ -2220,7 +2223,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 14,
+      "coverageScore": 13,
       "precisionScore": 56,
       "sourceWeightScore": 34
     },
