@@ -1,20 +1,22 @@
 {
+  "generatedAt": "2026-12-27T13:52:02.324Z",
   "processing": {
     "opening": 368,
-    "received": 0,
-    "added": 0,
+    "received": 6,
+    "added": 6,
     "repeated": 0,
     "closed": 0,
     "merged": 0,
-    "pending": 361,
+    "pending": 367,
     "awaitingDelivery": 7,
-    "observed": 0,
+    "observed": 6,
     "restored": 353
   },
-  "generatedAt": "2026-12-27T06:23:03.926Z",
-  "status": "deferred",
-  "message": "No configured hashtag is currently eligible. 5 still-valid prior deal(s) retained.",
-  "hashtags": [],
+  "status": "healthy",
+  "message": "0 evidence-checked Graph deal(s) from this scan, 5 retained from earlier runs, 0 recovered from media.",
+  "hashtags": [
+    "wienisst"
+  ],
   "pausedHashtags": [
     "viennarestaurants",
     "wienkaffee",
@@ -23,38 +25,255 @@
     "essenwien",
     "viennaeats",
     "viennafood",
-    "wienfood",
-    "wienisst"
+    "wienfood"
   ],
-  "windowDeferred": true,
-  "fetchedPosts": 0,
+  "windowDeferred": false,
+  "fetchedPosts": 6,
   "cachedGraphPosts": 0,
-  "totalDeals": 0,
+  "uniquePosts": 366,
+  "totalDeals": 5,
   "retainedPreviousDeals": 5,
-  "sources": [],
-  "rejectionReasons": {},
-  "budgetDeferred": false,
+  "rescueEligible": 0,
+  "rescuedDeals": 0,
+  "mediaEvidence": {
+    "status": "not-needed",
+    "eligible": 0,
+    "selected": 0,
+    "cached": 0,
+    "analyzed": 0,
+    "withOcrText": 0,
+    "withVisionImages": 0,
+    "aiCalls": 0,
+    "visionCalls": 0,
+    "aiAccepted": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0,
+    "errors": [],
+    "warnings": []
+  },
   "requestBudget": {
-    "requests": 0,
+    "requests": 7,
     "maxRequests": 30,
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 3,
     "stopped": false,
     "reason": ""
   },
+  "budgetDeferred": false,
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 7,
+    "reserved": 10,
     "stopped": false,
     "reason": "",
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 3,
     "waitedMs": 0,
-    "pacingMs": 0,
+    "pacingMs": 5148,
     "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
     "stopKind": ""
-  }
+  },
+  "sources": [
+    {
+      "hashtag": "wienisst",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 6,
+        "newPosts": 3,
+        "stopReason": "page-limit",
+        "incomplete": true,
+        "resumed": false
+      },
+      "fetched": 6,
+      "accepted": 0,
+      "mediaFieldMode": "full-media-with-owner",
+      "mediaLimit": 25
+    }
+  ],
+  "rejectionReasons": {
+    "no-concrete-offer": 279,
+    "alcohol-offer": 20,
+    "weak-food-offer": 7,
+    "general-recommendation": 38,
+    "missing-text": 7,
+    "excluded-promotion-type": 3,
+    "non-offer-content": 3,
+    "post-too-old": 3,
+    "missing-vienna-evidence": 1,
+    "regular-priced-activity": 1
+  },
+  "candidateAudit": [
+    {
+      "id": "18024820292957546",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhc3QofCG1v/",
+      "title": "Heute schon was vor? Wie wär’s mit einem Beyond Burger und einer Portion Pommes bei uns? 🍔🌱 Kommt vorbei, wir freuen uns auf euch! 📍 Michaelerstraße 2 · 1180 Wien #LUYVienna #Be",
+      "text": "Heute schon was vor? Wie wär’s mit einem Beyond Burger und einer Portion Pommes bei uns? 🍔🌱 Kommt vorbei, wir freuen uns auf euch! 📍 Michaelerstraße 2 · 1180 Wien #LUYVienna #BeyondBurger #Währing #WienIsst #vegan",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T11:52:18+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "17978963550195480",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhcj8LMu9Zf/",
+      "title": "Spar dir die Therapie, komm lieber auf ein Butter Chicken! 🍛 #butterchicken #indianfood #viennafood #wienisst",
+      "text": "Spar dir die Therapie, komm lieber auf ein Butter Chicken! 🍛 #butterchicken #indianfood #viennafood #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T09:04:18+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18018734591763445",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhcc-BkpY3G/",
+      "title": "Keine Sorge, das gehört so. 🔥 Wenn in unserer Küche die Flammen hochgehen, ist gleich was Gutes fertig. Ein Schuss in die heiße Pfanne, einmal schwenken, und der Geschmack ist da,",
+      "text": "Keine Sorge, das gehört so. 🔥 Wenn in unserer Küche die Flammen hochgehen, ist gleich was Gutes fertig. Ein Schuss in die heiße Pfanne, einmal schwenken, und der Geschmack ist da, wo er hingehört. Genug von Keksen und Resten? Komm vorbei, wir heizen dir wieder ein. 🍝 #laruffa #laruffawien #fuoco #italienischeküche #pastawien #italienerwien #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T08:02:54+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "17984045907140378",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhbSgeNI76U/",
+      "title": "Pasta per uno oder per due?🇮🇹🍝 Unsere Linguine Gamberetto mit saftigen Garnelen in einer aromatischen Tomaten-Weißweinsauce, verfeinert mit frischem Rucola. Alleine genießen ode",
+      "text": "Pasta per uno oder per due?🇮🇹🍝 Unsere Linguine Gamberetto mit saftigen Garnelen in einer aromatischen Tomaten-Weißweinsauce, verfeinert mit frischem Rucola. Alleine genießen oder gemeinsam teilen – ihr entscheidet! Ci vediamo da Moritz❤️ 📍Schellinggasse 6, 1010 Wien #damoritz #wien1010 #wienessen #wienisst #wiengenuss",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-26T21:13:55+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "17971644165232313",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dha2zUmoMYU/",
+      "title": "Mayo oder Ketchup? Bier oder Cola? Gurkerl oder ohne? 🤔 Roli hat sich entschieden – jetzt seid ihr dran! Schreibt uns eure Antworten in die Kommentare 👇 Wer tickt wie Roli? #rind",
+      "text": "Mayo oder Ketchup? Bier oder Cola? Gurkerl oder ohne? 🤔 Roli hat sich entschieden – jetzt seid ihr dran! Schreibt uns eure Antworten in die Kommentare 👇 Wer tickt wie Roli? #rinderwahn #burgerwien #wienisst #thisorthat #viennafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-26T17:10:19+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18145480318625337",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhamAs5IoZd/",
+      "title": "🎬 MAKING OF: PARMAGEDDON Knuspriges Schnitzel, herzhaftes Ragù, geschmolzener Käse und zum großen Finale ein Schuss Chiliöl. One sandwich. Maximum impact. 🔥 Still playing at Full",
+      "text": "🎬 MAKING OF: PARMAGEDDON Knuspriges Schnitzel, herzhaftes Ragù, geschmolzener Käse und zum großen Finale ein Schuss Chiliöl. One sandwich. Maximum impact. 🔥 Still playing at Full Metal Bistro. Come hungry. Leave happy. 📍 Nähe Schwedenplatz, Wien #fullmetalbistro #parmageddon #makingof #nowplaying #sandwiches #viennafood #streetfoodvienna #schwedenplatz #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-26T14:43:35+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    }
+  ]
 }
