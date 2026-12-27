@@ -20,7 +20,7 @@ const guideDates = {
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
-  'weihnachtsmaerkte-wien': '2026-12-20',
+  'weihnachtsmaerkte-wien': '2026-12-27',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
@@ -137,8 +137,16 @@ assert.equal(xxtra.find('a[href="https://cineplexx.at/club/bonus-card/"]').lengt
 assert.match(xxtra.text(), /10 €.*60 €.*20 €.*11,80 €.*8,20 € sind kein tatsächlicher Zuschlag/s);
 assert.match(kino('.hero-copy').text(), /Zuschlag.*SMS an 2121.*Mittwoch.*Kinokassa/);
 assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
+assert.match(kino('#kassencheck + p').text(), /9,40 € gelten nicht an Feiertagen.*am 24\. Dezember gelten laut Apollo Wochenendpreise/s);
+const foodoraGuide = load(fs.readFileSync(path.join(docs, 'blog/foodora-60-prozent-rabatt-genuss-wien.html'), 'utf8'));
+assert.doesNotMatch(foodoraGuide('main').text(), /Einlösung nicht bestätigt|keinen angemeldeten Warenkorb getestet/);
+assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*weder einen Prozentsatz.*28\. September 2026 wurden 60 % dokumentiert.*Warenkorb/s);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
+assert.equal(birthday('#oeffis + p a[href="https://www.wienerlinien.at/erm%C3%A4%C3%9Figungen-und-freifahrt"]').length, 1);
+assert.match(birthday('#zu-zweit').nextUntil('h2').find('tbody').text(), /18 Euro online oder 19,90 Euro an der Kassa.*24 Euro für eine Begleitung/s);
+assert.match(birthday('#picart + p').text(), /Ausweis an der Kassa/);
+assert.match(birthday('#vietsoup').nextUntil('h2').text(), /20 Euro Rabatt ab einer Rechnung von 50 Euro.*31\. Dezember und 1\. Jänner eine Schließung/s);
 const golfrausch = birthday('#golfrausch').nextUntil('h2');
 assert.equal(golfrausch.find('a[href="https://www.golfrausch.at/events/geburtstag-feiern/"]').length, 1);
 assert.match(golfrausch.text(), /Sechs zahlende Personen.*mindestens zu siebt.*60 €.*ab 90 €.*1140 Wien/s);
@@ -256,12 +264,12 @@ for (const [i, item] of days.entries()) {
 assert.equal(christmas(days[7]).attr('data-valid-through'), '2026-12-31T17:00:00+01:00');
 assert.match(vacation.filter('[data-valid-through="2027-01-01T02:00:00+01:00"]').text(), /Silvesterpfad/);
 assert.match(christmas(days[5]).text(), /Begleitperson.*ohne Anmeldung.*Kinderwagen.*Foyer/);
-assert.match(christmas(days[6]).text(), /Nur für Kinder.*Voranmeldung bis 23\. Dezember, 14 Uhr/);
+assert.match(christmas(days[6]).text(), /Nur für Kinder.*Nur für bereits angemeldete Kinder.*Anmeldefrist ist abgelaufen/);
 assert.match(christmas(days[12]).text(), /16:10.*Gebärdensprache/);
 assert.match(christmas('#museumssonntag').next('p').text(), /Treppenlift.*Rollstuhl.*Erdgeschoss.*Papierstadtcollage/s);
 assert.equal(vacation.find('a[href="tel:+43140004005"]').length, 1);
-assert.match(vacation.text(), /Telefonische Anmeldung bis 23\. Dezember.*14:00 Uhr als Anmeldeschluss/s);
-assert.equal(vacation.find('a[href="tel:+431404209222"]').length, 1);
+assert.match(vacation.text(), /Die Anmeldung ist abgelaufen.*endete die Anmeldefrist am 23\. Dezember.*bereits angemeldete Kinder/s);
+assert.equal(vacation.find('a[href="tel:+431404209222"]').length, 0, 'Do not direct readers to expired registration');
 const planner = '/assets/FreeFinder-Weihnachtsferien-Wien-2026-27.pdf';
 assert.equal(vacation.find(`a[href="${planner}"]`).length, 1);
 assert.equal(newYear(`a[href="${planner}"]`).length, 1);

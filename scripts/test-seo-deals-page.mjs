@@ -273,6 +273,16 @@ try {
     'Browser ending-first sorting places unknown ends last without treating the next review as an expiry');
   assert.deepEqual(filterPage(staged.html, '2026-10-08T12:00:00Z').visible.sort(),
     ['deal-published-enriched', 'deal-published-unknown'], 'Browser filtering still removes real ended offers');
+  const klanglicht = published('meta-ig-18092703281322808', { url: 'https://www.instagram.com/reel/DhLBjK8orqd/' });
+  const peaq = published('power-729bbd101e30', { url: 'https://www.mediamarkt.at/de/campaign/peaq' });
+  const reviewedDates = generate([klanglicht, peaq], '2026-12-27T11:00:00Z').$;
+  assert.equal(reviewedDates('#deal-meta-ig-18092703281322808 time').attr('datetime'), '2027-01-10');
+  assert.equal(reviewedDates('#deal-meta-ig-18092703281322808 .live-deal-source').attr('href'), 'https://klanglichtimpark.at/faq');
+  assert.equal(reviewedDates('#deal-power-729bbd101e30 time').attr('datetime'), '2026-12-31');
+  assert.match(reviewedDates('#deal-power-729bbd101e30 .deal-conditions p').text(), /Kauf einer teilnehmenden PEAQ-Partybox/);
+  assert.deepEqual(generate([klanglicht, peaq], '2027-01-11T00:00:00+01:00').ids, []);
+  assert.equal(generate([{ ...peaq, url: 'https://example.com/other' }], '2026-12-27T11:00:00Z').$('article.live-deal-card').attr('data-expiry-unknown'), 'true');
+  assert.deepEqual(generate([{ ...peaq, validity: { status: 'blocked' } }], '2026-12-27T11:00:00Z').ids, []);
   const districtTime = '2026-10-05T10:00:00Z';
   const point = (address, dealIds, confidence = 1) => ({ address, dealIds, confidence, source: 'verified-fixture' });
   const districtPage = generate([
@@ -345,6 +355,14 @@ try {
     assert.ok(descriptions.$(source).attr('aria-label').startsWith(descriptions.$(source).text().trim()),
       'Accessible source-link name must include its visible label at the start');
   }
+  const winterOffer = {
+    brand: 'Alleewirt', title: '1+1 Schnitzel mit Gutschein', location: 'Weingartenallee 22, 1220 Wien',
+    url: 'https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis', validUntil: '2026-12-31',
+    expires: '2026-12-31T23:59:59.999Z', description: 'Im Restaurant bis 31.12.2026; warme Küche bis 19:30 Uhr.',
+  };
+  const winter = generate([deal('g2-sfff19', winterOffer), deal('other-coupon', winterOffer)], '2026-12-27T11:00:00Z').$;
+  assert.match(winter('#deal-g2-sfff19 .deal-conditions p').text(), /18:30 Uhr.*Silvesterparty vorab klären/);
+  assert.match(winter('#deal-other-coupon .deal-conditions p').text(), /19:30 Uhr/);
   const photos = generate([
     deal('pizza-photo', { title: '1+1 Pizza gratis mit Gutschein' }),
     deal('fish-photo', { title: 'Fish & Chips um 7 Euro in Wien' }),

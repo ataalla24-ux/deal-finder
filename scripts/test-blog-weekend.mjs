@@ -115,8 +115,10 @@ const holiday = advent('[id="8-dezember"]').nextUntil('h2');
 assert.equal(holiday.filter('h3').length, 5);
 assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*gratis Punsch und Gebäck.*Eintritt frei/s);
 const adventArticle = JSON.parse(advent('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
-assert.equal(adventArticle.dateModified, '2026-12-20');
-assert.match(advent('.article-meta').text(), /20\. Dezember 2026/);
+assert.equal(adventArticle.dateModified, '2026-12-27');
+assert.match(advent('.article-meta').text(), /27\. Dezember 2026/);
+assert.match(advent('#ferienspiel + p').text(), /Anmeldung ist abgelaufen.*bereits angemeldete Kinder/s);
+assert.match(advent('#zwischen-den-jahren + ul').text(), /Antike Münzgeschichten.*Nur für bereits angemeldete Kinder/s);
 assert.match(advent('[id="8-dezember"]').text(), /^Archiv:/);
 for (const [hours, place] of [['18:00–22:00', '1160 Wien'], ['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
   assert.ok(holiday.filter('p').toArray().some(element => {
@@ -171,7 +173,7 @@ assert.equal(solo.find('a[href="#donauturm-ticketkauf"],a[href="#madame-tussauds
 assert.doesNotMatch(solo.text(), /Watertuin|Starbucks/);
 assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab einer Rechnung von 50 €.*Gold-Reward.*13\. November 2026.*Viet Soup wurde am 14\. Dezember 2026 aktualisiert/s);
 assert.equal(birthday('[data-birthday-window]').length, 6);
-assert.match(birthday('#zu-zweit').next('p').text(), /20\. Dezember 2026/);
+assert.match(birthday('#zu-zweit').next('p').text(), /27\. Dezember 2026/);
 assert.match(birthday('#watertuin-kosten').nextUntil('h2').find('tbody tr').last().text(), /24\. und 31\.12\..*33,50 Euro.*100,50 Euro/);
 assert.match(birthday('#kostencheck + p').text(), /48,50 €.*51,50 €/);
 const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');

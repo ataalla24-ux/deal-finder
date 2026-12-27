@@ -238,18 +238,45 @@ const cardCopy = new Map([
   }],
 ]);
 
+// Fill missing website dates only for these exact, already published offers.
+const reviewedWebsiteOffers = new Map([
+  ['meta-ig-18092703281322808', {
+    originalUrl: 'https://www.instagram.com/reel/DhLBjK8orqd/',
+    sourceUrl: 'https://klanglichtimpark.at/faq',
+    // The organizer's homepage lists the last day; the FAQ explains ticketing.
+    validUntil: '2027-01-10',
+    description: 'Beim Klanglicht im Park im Schwarzenberggarten beim Belvedere in Wien haben Kinder bis einschließlich 5 Jahren freien Eintritt. Andere Tickets kosten je nach Termin und Altersgruppe unterschiedlich viel. Preise und Zeitfenster im offiziellen Ticketshop prüfen; an Silvester gelten Sonderzeiten.',
+  }],
+  ['power-729bbd101e30', {
+    originalUrl: 'https://www.mediamarkt.at/de/campaign/peaq',
+    validUntil: '2026-12-31',
+    description: 'Beim Kauf einer teilnehmenden PEAQ-Partybox gibt es bis 31. Dezember 2026 einen PEAQ Rolling-Kopfhörer dazu. Das ist eine Gratiszugabe, kein kostenloser Kopfhörer ohne Kauf. Teilnehmende Modelle und Verfügbarkeit auf der Aktionsseite prüfen.',
+  }],
+]);
+
 function selectDeals(feed, now, mappedAddresses) {
   return (Array.isArray(feed.deals) ? feed.deals : [])
     .filter((deal) => !isFlightDeal(deal))
     .flatMap((deal) => {
-      const validity = currentValidity(deal, now);
-      return validity ? [{
+      let validity = currentValidity(deal, now);
+      if (!validity) return [];
+      const sourceUrl = safeUrl(deal.url);
+      const review = reviewedWebsiteOffers.get(deal.id);
+      const appliedReview = validity.expiryUnknown && review?.originalUrl === sourceUrl ? review : null;
+      if (appliedReview) validity = currentValidity({ ...deal, validUntil: appliedReview.validUntil }, now);
+      if (!validity) return [];
+      return [{
         ...deal,
         ...validity,
+        ...(appliedReview ? {
+          description: appliedReview.description,
+          enrichmentFields: Array.isArray(deal.enrichmentFields)
+            ? deal.enrichmentFields.filter(field => field !== 'description') : deal.enrichmentFields,
+        } : {}),
         publishedTwoStage: Boolean(isPublishedTwoStage(deal, now)),
-        sourceUrl: safeUrl(deal.url),
+        sourceUrl: appliedReview?.sourceUrl || sourceUrl,
         displayTitle: cleanTitle(deal.title, deal.brand),
-      }] : [];
+      }];
     })
     .filter((deal) => deal.sourceUrl)
     .filter((deal) => !EXCLUDED_CATEGORIES.has(String(deal.category || '').toLowerCase()))
@@ -321,6 +348,11 @@ function localLogo(deal) {
 
 function displayDescription(deal) {
   const description = String(deal.description || '').trim();
+  // The restaurant's winter schedule overrides the coupon site's regular hours.
+  if (deal.id === 'g2-sfff19' && deal.expiryDay === '2026-12-31'
+      && deal.sourceUrl === 'https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis') {
+    return description.replace('warme Küche bis 19:30 Uhr.', 'laut Lokal im Winter warme Küche bis 18:30 Uhr. Gutscheineinlösung bei der Silvesterparty vorab klären.');
+  }
   const caption = String(deal.metaGraphCaption || '').trim();
   const mojibake = /Ã[\u0080-\u00bf]|â[\u0080-\u00bf]|ð[\u0080-\u00bf]/;
   const verification = deal.postVerification;
