@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T22:58:14.542Z",
+  "generatedAt": "2026-12-27T23:27:39.664Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-27T22:56:57.888Z",
+      "lastPublicCheck": "2026-12-27T23:24:02.796Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-27T22:46:02.560Z",
-      "lastPublicCheck": "2026-12-27T22:56:57.888Z",
+      "feedbackUpdatedAt": "2026-12-27T23:19:39.710Z",
+      "lastPublicCheck": "2026-12-27T23:24:02.796Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 5,
         "confirmedApproved": 1,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 334,
-    "uniqueCandidates": 324,
-    "distinctCandidates": 329,
+    "totalCandidates": 333,
+    "uniqueCandidates": 323,
+    "distinctCandidates": 328,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -642,16 +642,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "missionFitScore": 65,
+        "totalDeals": 10
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 62,
-        "totalDeals": 11
       },
       {
         "sourceKey": "firecrawl5",
@@ -719,8 +719,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 64,
-        "totalDeals": 11
+        "precisionScore": 66,
+        "totalDeals": 10
       },
       {
         "sourceKey": "firecrawl2",
@@ -2106,14 +2106,14 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 11,
-      "uniqueDeals": 11,
+      "totalDeals": 10,
+      "uniqueDeals": 10,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 11,
+      "foodDrinkCount": 10,
       "promoCount": 9,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -2157,9 +2157,9 @@
       "fresh7dRate": 0,
       "viennaRate": 0.3,
       "foodDrinkRate": 1,
-      "promoRate": 0.8,
+      "promoRate": 0.9,
       "missingUrlRate": 0,
-      "averageQualityScore": 58.9,
+      "averageQualityScore": 60,
       "topCategories": [
         {
           "value": "essen",
@@ -2167,7 +2167,7 @@
         },
         {
           "value": "kaffee",
-          "count": 2
+          "count": 1
         },
         {
           "value": "trinken",
@@ -2185,7 +2185,7 @@
         },
         {
           "value": "rabatt",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -2195,10 +2195,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 62,
+      "missionFitScore": 65,
       "coverageScore": 23,
-      "precisionScore": 64,
-      "sourceWeightScore": 44
+      "precisionScore": 66,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "flights",
@@ -2878,23 +2878,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "unknown",
-        "outcome": "unknown",
-        "startedAt": "2026-12-27T18:10:37.931Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-27T18:10:37.931Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-27T23:10:03.474Z",
+        "finishedAt": "2026-12-27T23:10:21.315Z",
+        "observedAt": "2026-12-27T23:10:21.315Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
-        "lastSuccessfulAt": "2026-12-21T13:09:56.683Z"
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
+        "lastSuccessfulAt": "2026-12-27T23:10:21.315Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
