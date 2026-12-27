@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T20:29:29.241Z",
+  "generatedAt": "2026-12-27T21:00:11.125Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52161947191",
-    "headSha": "818a9e7da1d6a09b0a66411ff86e9c36acd0fc13",
-    "checkoutSha": "31d6c9ad4489f0b5a36a17946889e5fc67175789",
+    "runId": "52170002743",
+    "headSha": "827bc5cd78f4c8890c56f3b288ad6d372fb983ba",
+    "checkoutSha": "1d18f36ae3c1a108a792789173f4eed26f460985",
     "triggeringRun": null,
-    "event": "schedule",
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52161947191"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52170002743"
   },
   "source": "meta-instagram",
   "status": "ok",
@@ -23,12 +23,12 @@
     "adMaxPagesPerTerm": 3,
     "adHeadRescanHours": 6,
     "adEmptyHeadRescanHours": 12,
-    "sharedRequestsBeforeAds": 6
+    "sharedRequestsBeforeAds": 5
   },
   "accountCatalogSize": 1133,
   "accountSourceSelection": {
     "foodOnly": true,
-    "catalogBeforeFilter": 1716,
+    "catalogBeforeFilter": 1717,
     "retained": 1133,
     "excluded": [
       {
@@ -693,6 +693,10 @@
       },
       {
         "username": "buechereien.wien",
+        "reason": "no-food-source-evidence"
+      },
+      {
+        "username": "burgerbrothers20.at",
         "reason": "no-food-source-evidence"
       },
       {
@@ -2367,8 +2371,7 @@
   },
   "selectedAccounts": [],
   "selectedHashtags": [
-    "neueröffnungenwien",
-    "1200wien"
+    "floridsdorf"
   ],
   "discoveryBudget": {
     "maxAccountsPerRun": 300,
@@ -2384,34 +2387,35 @@
   "sources": {
     "adLibrary": {
       "status": "ok",
-      "fetched": 686,
-      "accepted": 1,
+      "fetched": 284,
+      "accepted": 0,
       "newAccepted": 0,
       "errors": [],
       "selectedTerms": [
-        "Vienna coffee offer",
-        "Wien Pizza Abholaktion",
+        "gratis Essen",
         "Wien Burger 1+1",
-        "Wien Café Neueröffnung",
-        "Vienna kebab offer",
-        "Kebab 1 Euro",
+        "Wien gratis Kaffee",
+        "Wien gratis Essen",
+        "Wien gratis Getränke",
         "gratis Kaffee",
+        "Wien Burger Aktion",
+        "Wien Pizza Angebot",
+        "Wien gratis Döner",
+        "Wien aufs Haus",
+        "Wien Pizza 1+1",
+        "Wien Coffee gratis",
+        "Wien Frühstück Aktion",
+        "Wien Brunch Angebot",
+        "Döner 1 Euro",
+        "Pizza 1+1",
+        "Kaffee aufs Haus",
         "Wien Kebab",
         "Wien Döner",
         "Wien Kaffee 1+1",
         "Vienna free coffee",
         "Wien gratis Pizza",
         "Wien gratis Burger",
-        "Wien Buffet Angebot",
-        "Wien Restaurant Rabatt",
-        "Wien Essen Gutschein",
-        "Wien Restaurant Neueröffnung",
-        "Wien Essen Eröffnung",
-        "Vienna opening food",
-        "gratis Döner",
-        "gratis Kebab",
-        "gratis Kebap",
-        "Wien Verkostung gratis"
+        "Wien Buffet Angebot"
       ],
       "cooldown": false,
       "budgetDeferred": false,
@@ -2421,36 +2425,35 @@
         "queries": 63,
         "pageSize": 1000,
         "requests": 24,
-        "pendingPages": 29,
+        "pendingPages": 8,
         "dueQueries": 0,
         "stopReason": "request-budget",
         "sharedRequestsUsed": 24,
-        "headRequests": 18,
-        "backfillRequests": 6
+        "headRequests": 0,
+        "backfillRequests": 24
       },
       "sharedQuota": {
         "limitPerHour": 190,
         "usageThreshold": 95,
-        "requests": 30,
+        "requests": 29,
         "reserved": 30,
         "stopped": false,
         "reason": "",
-        "highestUsagePercent": 11,
+        "highestUsagePercent": 8,
         "waitedMs": 0,
-        "pacingMs": 26495,
+        "pacingMs": 43684,
         "retryAt": "",
         "adaptiveSafetyCeiling": 1000,
         "adaptiveIncreases": 0,
         "storageFailure": null,
         "stopKind": ""
-      },
-      "newUniqueAccepted": 0
+      }
     },
     "instagramGraph": {
       "status": "ok",
-      "fetched": 3,
-      "accepted": 1,
-      "newAccepted": 0,
+      "fetched": 12,
+      "accepted": 2,
+      "newAccepted": 1,
       "errors": [],
       "viennaHashtags": {
         "catalogSize": 54,
@@ -2472,7 +2475,7 @@
         "slotDeferred": [],
         "progress": {
           "day": "2026-12-27",
-          "asOf": "2026-12-27T20:30:06.305Z",
+          "asOf": "2026-12-27T21:00:56.490Z",
           "complete": [
             "wiengastro",
             "wienfood",
@@ -2516,7 +2519,8 @@
           "partial": [
             "wien",
             "viennafood",
-            "essenwien"
+            "essenwien",
+            "floridsdorf"
           ],
           "missing": [
             "meidling",
@@ -2524,8 +2528,7 @@
             "wienangebote",
             "1140wien",
             "1150wien",
-            "gratisessenwien",
-            "floridsdorf"
+            "gratisessenwien"
           ],
           "notDue": [
             "donaustadt",
@@ -2558,60 +2561,52 @@
             ],
             "partial": [
               "wien",
-              "viennafood"
+              "viennafood",
+              "floridsdorf"
             ]
           }
         },
         "freshReads": [
-          "neueröffnungenwien",
-          "1200wien"
+          "floridsdorf"
         ],
         "captions": {
-          "posts": 3,
-          "matched": 3,
+          "posts": 12,
+          "matched": 12,
           "districts": {
-            "20": 3
+            "19": 1,
+            "21": 12
           },
           "topics": {}
         }
       },
       "coverage": [
         {
-          "source": "#neueröffnungenwien",
-          "pages": 1,
-          "uniquePosts": 0,
-          "newPosts": 0,
-          "stopReason": "exhausted",
-          "incomplete": false,
-          "resumed": false
-        },
-        {
-          "source": "#1200wien",
-          "pages": 1,
-          "uniquePosts": 3,
-          "newPosts": 3,
-          "stopReason": "exhausted",
-          "incomplete": false,
+          "source": "#floridsdorf",
+          "pages": 3,
+          "uniquePosts": 12,
+          "newPosts": 12,
+          "stopReason": "page-limit",
+          "incomplete": true,
           "resumed": false
         }
       ],
       "requestBudget": {
-        "requests": 6,
+        "requests": 5,
         "maxRequests": 300,
-        "highestUsagePercent": 11,
+        "highestUsagePercent": 8,
         "stopped": false,
         "reason": ""
       },
       "sharedQuota": {
         "limitPerHour": 190,
         "usageThreshold": 95,
-        "requests": 30,
+        "requests": 29,
         "reserved": 30,
         "stopped": false,
         "reason": "",
-        "highestUsagePercent": 11,
+        "highestUsagePercent": 8,
         "waitedMs": 0,
-        "pacingMs": 26495,
+        "pacingMs": 43684,
         "retryAt": "",
         "adaptiveSafetyCeiling": 1000,
         "adaptiveIncreases": 0,
@@ -3801,7 +3796,7 @@
         }
       ],
       "videoRecovery": {
-        "waiting": 275,
+        "waiting": 290,
         "observed": 0,
         "withOriginal": 0,
         "retained": 0
@@ -3812,20 +3807,19 @@
       "globalError": null,
       "budgetDeferred": false,
       "plannedHashtags": [
-        "neueröffnungenwien",
-        "1200wien"
+        "floridsdorf"
       ],
-      "hashtagRequestReserve": 8,
+      "hashtagRequestReserve": 4,
       "mediaEvidence": {
         "status": "ok",
-        "eligible": 44,
-        "selected": 2,
-        "cached": 357,
-        "analyzed": 2,
+        "eligible": 27,
+        "selected": 0,
+        "cached": 361,
+        "analyzed": 0,
         "audioReady": true,
         "audioWindows": 0,
         "videoFrames": 0,
-        "withOcrText": 2,
+        "withOcrText": 0,
         "withVisionImages": 0,
         "aiCalls": 0,
         "analysisConcurrency": 2,
@@ -3837,9 +3831,9 @@
         "aiAccepted": 0,
         "aiSkippedLowIntent": 0,
         "aiSkippedUnrecoverable": 0,
-        "analysisWallTimeMs": 7397,
-        "analysisTotalItemTimeMs": 12729,
-        "analysisMaxItemTimeMs": 7395,
+        "analysisWallTimeMs": 0,
+        "analysisTotalItemTimeMs": 0,
+        "analysisMaxItemTimeMs": 0,
         "aiWallTimeMs": 0,
         "aiTotalRequestTimeMs": 0,
         "aiMaxRequestTimeMs": 0,
@@ -3848,38 +3842,32 @@
         "totalTokens": 0,
         "errors": [],
         "warnings": [],
-        "downloadAttempts": 20,
-        "downloadRetries": 10,
+        "downloadAttempts": 0,
+        "downloadRetries": 0,
         "retryableFailures": 0,
-        "retriedCacheEntries": 48,
-        "aiRetryBudgetDeferred": 17,
+        "retriedCacheEntries": 31,
+        "aiRetryBudgetDeferred": 4,
         "ocrSlotsRecovered": 0,
         "duplicateEntries": 0,
-        "skippedResolved": 206,
+        "skippedResolved": 211,
         "aiSkippedCircuitOpen": 0,
         "aiCircuit": null,
         "errorCounts": {},
         "warningCounts": {},
         "llmConfigured": false,
         "visionConfigured": false,
-        "backlogResumed": 1485,
-        "backlogExpired": 4,
+        "backlogResumed": 1474,
+        "backlogExpired": 1,
         "backlogInvalid": 0,
         "audit": {
-          "analyzedIds": [
-            "579ec0ae4411d71c086a5d60eea94831a6a45bd20a259abf4aab3e0b7e86694f",
-            "ecd9cde9d9aeea69031044e6c9b3640a8cadb3375cfc830d6d64710ce58bdfe5"
-          ],
+          "analyzedIds": [],
           "aiCallIds": [],
           "contentReusedIds": [],
           "ocrReusedIds": [],
           "expiredIds": [
-            "7bb05bf64580d23b89efaebe2d87b8a8bf2073e95ce55a29d22c0f3d192b0a34",
-            "8a511221526783f440a5d29acb9d7de8f30e70af08a8f99b3ba2e28e8376d00e",
-            "c4a7adeeb626a162c9dff563354627f5313a32d0bcea0ff6388e375505a946eb",
-            "adba73557a1cf01b8c5db384bd9419fd09d856879276f809a25fc70d4189aa28"
+            "f4c77dd960f0c64ae531343af727e988bff3a3a41159ecd7eb7b3321dcf61c44"
           ],
-          "expiredUnattempted": 3,
+          "expiredUnattempted": 1,
           "retryDeferred": 19,
           "textScreenIds": [],
           "localReviewIds": []
@@ -3889,8 +3877,8 @@
         "offerPromotions": 0,
         "providerPaused": false,
         "runtimeDeferred": 0,
-        "mediaRefreshAttempts": 2,
-        "mediaRefreshRecovered": 2,
+        "mediaRefreshAttempts": 0,
+        "mediaRefreshRecovered": 0,
         "mediaRefreshItemFailures": 0,
         "mediaRefreshBlocked": false,
         "extraOcrSkippedForSize": 0,
@@ -3910,14 +3898,13 @@
         "itemErrors": 0,
         "unconfirmedRequests": 7,
         "coverageGaps": {
-          "missing-original": 275,
+          "missing-original": 290,
           "partial-original": 3,
-          "truncated-text": 15,
+          "truncated-text": 16,
           "uncertain-model": 12,
-          "carousel-visual-coverage": 36,
-          "carousel-next": 3
+          "carousel-visual-coverage": 23
         },
-        "savedOcrScreened": 12,
+        "savedOcrScreened": 0,
         "tools": {
           "tesseract": true,
           "ffmpeg": true,
@@ -3926,20 +3913,20 @@
         "ocrAvailable": true,
         "ocrReused": 0,
         "ocrWorkers": 4,
-        "ocrWorkerPeak": 4,
+        "ocrWorkerPeak": 0,
         "extraDuringAi": 0,
         "totalModelCalls": 0,
         "evaluationProfile": "instagram-evaluation",
         "localReview": {
-          "screened": 1492,
-          "prior": 1489,
-          "priorScreened": 1489,
+          "screened": 1487,
+          "prior": 1475,
+          "priorScreened": 1475,
           "bySignal": {
+            "possible-offer": 473,
+            "offer-hint": 51,
             "media-needed": 740,
-            "possible-offer": 479,
-            "uncertain": 212,
+            "uncertain": 210,
             "other-topic": 10,
-            "offer-hint": 48,
             "notice": 3
           },
           "closedBeforeOcr": 0,
@@ -3947,41 +3934,41 @@
           "closedAfterOcr": 0,
           "closed": 0,
           "remaining": {
-            "awaitingModel": 21,
+            "awaitingModel": 7,
             "mediaRetry": 20,
             "unattempted": 0,
             "recheck": 4,
             "incomplete": 344
           }
         },
-        "backlogPending": 389,
+        "backlogPending": 375,
         "backlogOldestAt": "2026-12-20T23:26:54.096Z",
         "dailyCoverage": {
           "version": 1,
           "available": 1,
-          "opening": 386,
-          "retained": 385,
+          "opening": 371,
+          "retained": 371,
           "added": 4,
-          "open": 389,
-          "exited": 1,
-          "agedOut": 1,
+          "open": 375,
+          "exited": 0,
+          "agedOut": 0,
           "agedOutNeverAttempted": 0,
           "reviewedExits": 0,
           "savedLocalExits": 0,
           "reusedExits": 0,
           "unverifiedExits": 0,
-          "expiredOutsideOpening": 3,
-          "over24Hours": 343,
+          "expiredOutsideOpening": 1,
+          "over24Hours": 331,
           "oldestOpenHours": 165,
           "unknownAge": 0,
           "neverAttempted": 0,
           "lastAttemptOver24Hours": 13,
-          "attemptedWithin24Hours": 376,
+          "attemptedWithin24Hours": 362,
           "unknownAttempt": 0,
           "overdue": 13,
-          "missingOriginal": 278,
-          "missingEvidence": 68,
-          "awaitingModel": 19,
+          "missingOriginal": 293,
+          "missingEvidence": 53,
+          "awaitingModel": 5,
           "mediaRetry": 20,
           "otherOpen": 4,
           "freshDecisions": 0,
@@ -3989,59 +3976,55 @@
           "unconfirmedRequests": 7
         }
       },
-      "newUniqueAccepted": 0,
-      "newUniqueDealIds": [],
+      "newUniqueAccepted": 1,
+      "newUniqueDealIds": [
+        "meta-ig-18037836722883294"
+      ],
       "accountYield": {},
       "hashtagYield": {
-        "neueröffnungenwien": {
-          "recentFetched": 0,
-          "recentAccepted": 0,
-          "recentNewAccepted": 0
-        },
-        "1200wien": {
-          "recentFetched": 3,
-          "recentAccepted": 0,
-          "recentNewAccepted": 0
+        "floridsdorf": {
+          "recentFetched": 12,
+          "recentAccepted": 1,
+          "recentNewAccepted": 1
         }
       }
     }
   },
   "rejectionReasons": {
-    "no-concrete-offer": 1094,
+    "no-concrete-offer": 1087,
+    "business-lead-generation": 10,
+    "excluded-promotion-type": 30,
+    "general-recommendation": 103,
     "non-offer-content": 17,
     "missing-text": 72,
-    "excluded-promotion-type": 31,
-    "alcohol-offer": 256,
-    "general-recommendation": 103,
-    "business-lead-generation": 11,
-    "missing-vienna-evidence": 62,
+    "alcohol-offer": 391,
+    "missing-vienna-evidence": 26,
     "weak-food-offer": 12,
     "media-ai-rejected-offer": 4,
     "ambiguous-merchant": 1,
     "regular-priced-activity": 2,
     "negated-offer": 1,
     "offer-expired": 2,
-    "non-food-ad": 164,
-    "no-consumer-food-benefit": 299,
-    "missing-vienna-redemption-evidence": 41
+    "non-food-ad": 7,
+    "no-consumer-food-benefit": 3
   },
   "graphEvidence": {
     "status": "ok",
-    "observed": 1488,
+    "observed": 1486,
     "retained": 2000,
     "blocked": 157
   },
   "accountDiscovery": {
-    "stored": 616,
-    "observedThisRun": 58,
+    "stored": 617,
+    "observedThisRun": 59,
     "newThisRun": 1
   },
   "discardedWebsiteLeads": [],
-  "totalDeals": 54,
+  "totalDeals": 55,
   "mediaReviewDelegated": true,
   "mediaClassificationBudget": {
     "mode": "all-eligible",
-    "usedBeforeRun": 1584,
+    "usedBeforeRun": 1648,
     "allowedThisRun": null,
     "maxPer24Hours": null,
     "dailyRemaining": null,
@@ -4521,6 +4504,35 @@
       "sourceName": "#viennafood"
     },
     {
+      "id": "18109322135463280",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhdnLQyPmE7/",
+      "title": "Endlich Zeit. Nutz sie für dich. 🤍 Das ganze Jahr war der Kalender voll, jetzt ist er es ausnahmsweise nicht. Die ruhigen Tage zwischen den Jahren sind der ideale Moment für das, ",
+      "text": "Endlich Zeit. Nutz sie für dich. 🤍 Das ganze Jahr war der Kalender voll, jetzt ist er es ausnahmsweise nicht. Die ruhigen Tage zwischen den Jahren sind der ideale Moment für das, was sonst immer verschoben wird: 🦷 Die jährliche Kontrolle ✨ Die professionelle Mundhygiene 💬 Die Beratung zu Zahnspange, Implantat oder Zahnersatz Wir sind zwischen den Feiertagen wie gewohnt für dich da. Starte mit einem guten Gefühl ins neue Jahr. 🔗 www.h4o.dental/termin ☎️ +43 1 96 10 900 📍 Pius-Parsch-Platz 6a, 1210 Wien, direkt bei U6 & S-Bahn Floridsdorf #H4O #H4ODental #DentalLifeCenter #zwischendenjahren #mundhygiene #vorsorge #zahnarztwien #floridsdorf #wien1210 #neuesjahr",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T18:51:06.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
       "id": "18144133000754826",
       "status": "rejected",
       "url": "https://www.instagram.com/p/Dhdmf4xAi2x/",
@@ -4577,6 +4589,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
+    },
+    {
+      "id": "18114737575919727",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhdkXyIgJ5d/",
+      "title": "Willkommen in Floridsdorf, dem 21. Bezirk. 🌿 Der zweitgrößte Bezirk Wiens ist zu 43 % Grünland und Wasser und wächst wie kaum ein anderer: +23,5 % in 10 Jahren. ☕ Unsere Tipps: Jo",
+      "text": "Willkommen in Floridsdorf, dem 21. Bezirk. 🌿 Der zweitgrößte Bezirk Wiens ist zu 43 % Grünland und Wasser und wächst wie kaum ein anderer: +23,5 % in 10 Jahren. ☕ Unsere Tipps: Joey’s, Café Jonas, Florya, Café Petras, Eis Café Steiner 🍝 Essen gehen: Zum Schwaigerwirt, Tartufo, Lievito 48, Gasthaus Birner, La Crêperie 🌊 Sommer an der Alten Donau und auf der Donauinsel 🍷 Heurige in Stammersdorf und Strebersdorf, Weinberge am Bisamberg 🏙️ Stadtleben rund um Am Spitz und den Floridsdorfer Markt 🚆 Fun Fact: 1837 fuhr hier der erste Zug Österreichs Und mittendrin: unser Gründerzeithaus von 1897 in der Schwaigergasse. 7 Wohnungen mit 27 bis 42 m², komplett saniert. Lust auf eine Besichtigung? Schreibt uns eine DM oder an office@egbon-group.at. Was ist euer Lieblingsplatz in Floridsdorf? 👇 #floridsdorf #1210wien #wien #wienliebe #wohnenwien immobilienwien eigentumswohnungwien altbauwien gründerzeit",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T18:26:30.000Z",
+      "rejectionReason": "business-lead-generation",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "17881001079636465",
@@ -4840,20 +4881,20 @@
       "sourceName": "#viennafood"
     },
     {
-      "id": "17899046061437981",
+      "id": "18122151659002547",
       "status": "rejected",
-      "url": "https://www.instagram.com/p/DhdcX2CDOsB/",
-      "title": "Ein Highlight dieses Jahr: die Gruft wurde im Advent 2026 40 Jahre alt ❤️ Danke an alle, die die Gruft seit Jahrzehnten begleiten, danke an alle Mitarbeiter*innen und Freiwilligen,",
-      "text": "Ein Highlight dieses Jahr: die Gruft wurde im Advent 2026 40 Jahre alt ❤️ Danke an alle, die die Gruft seit Jahrzehnten begleiten, danke an alle Mitarbeiter*innen und Freiwilligen, die jeden Tag für obdachlose Menschen da sind. Danke an alle, die den Mut gefasst haben, in die Gruft zu kommen und Hilfe anzunehmen. Danke, dass wir füreinander da sind ❤️ Für ein Geburtstagsgeschenk ist es nie zu spät 😉 Die Gruft wünscht sich zum Geburtstag viele warme Mahlzeiten für obdachlose Menschen. Im Link in der Bio kannst du spenden!",
-      "ownerUsername": "caritaswirhelfen",
-      "ownerRole": "merchant",
+      "url": "https://www.instagram.com/p/DhdcMeEhdU7/",
+      "title": "Pssst! Das ist jetzt ein sehr geheimes Geheimnis. 🤫 Violetta und Susl haben in der Pflege Floridsdorf den echten Weihnachtsmann entdeckt. In Zivil. Also im Nachthemd. 🎅 Die beide",
+      "text": "Pssst! Das ist jetzt ein sehr geheimes Geheimnis. 🤫 Violetta und Susl haben in der Pflege Floridsdorf den echten Weihnachtsmann entdeckt. In Zivil. Also im Nachthemd. 🎅 Die beiden haben hoch und heilig versprochen, es niemandem zu erzählen. Drum zeigen wir euch auch nur das Foto. 😉 #CliniClownsAustria #Clownvisite #Floridsdorf #Weihnachtsmann #Wien",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
       "scoutUsername": "",
-      "merchantUsername": "caritaswirhelfen",
-      "pubDate": "2026-12-27T17:17:35.000Z",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T17:15:05.000Z",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
         "analyzedAt": "",
@@ -4865,8 +4906,8 @@
         "errors": [],
         "ai": null
       },
-      "sourceType": "account",
-      "sourceName": "@caritaswirhelfen"
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "17991331259914256",
@@ -4925,6 +4966,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#1200wien"
+    },
+    {
+      "id": "18119669306127581",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhdahjZFR09/",
+      "title": "Vielleicht war dein größter Erfolg dieses Jahr etwas, das niemand gesehen hat. 🌿 Heute habe ich diese blühenden Blumen entdeckt. Mitten im Dezember, zwischen kahlen Ästen, altem H",
+      "text": "Vielleicht war dein größter Erfolg dieses Jahr etwas, das niemand gesehen hat. 🌿 Heute habe ich diese blühenden Blumen entdeckt. Mitten im Dezember, zwischen kahlen Ästen, altem Holz und vertrockneten Blättern. Sie haben mich daran erinnert, dass Entwicklung auch dort stattfinden kann, wo wir sie nicht unbedingt erwarten. Am Ende eines Jahres schauen wir oft darauf, was wir erreicht haben. Doch vielleicht waren deine wichtigsten Schritte ganz leise. ✨ Du hast gelernt, Nein zu sagen. ✨ Du hast dir Hilfe geholt. ✨ Du hast begonnen, deine Bedürfnisse ernst zu nehmen. ✨ Du hast etwas losgelassen, das dir nicht mehr gutgetan hat. ✨ Du hast weitergemacht, obwohl es schwer war. Auch das sind Erfolge. Und sie verdienen Anerkennung. Was möchtest du an dir selbst in diesem Jahr würdigen? Ich wünsche dir einen wohlwollenden Blick auf dein vergangenes Jahr. 🤍 Yasemin Phillipeck Psychotherapie | 1190 & 1210 Wien Raum für Veränderung. Mut zum eigenen Weg. #Psychotherapie #Jahresrückblick #Selbstwert #Selbstmitgefühl #Selbstfürsorge #MentaleGesundheit #PsychotherapieWien #Floridsdorf #Döbling #yaseminphillipeck",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T17:00:28.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "18427680310156174",
@@ -5971,6 +6041,35 @@
       "sourceName": "#wien"
     },
     {
+      "id": "18231517003353199",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhdPFmlx6KK/",
+      "title": "🤖 Heute hat uns ein Roboter das Essen serviert! Ein besonderes Mittagessen im asiatischen Restaurant HIRO in Wien-Floridsdorf. Bestellung per Handy, leckere Speisen und ein tolles",
+      "text": "🤖 Heute hat uns ein Roboter das Essen serviert! Ein besonderes Mittagessen im asiatischen Restaurant HIRO in Wien-Floridsdorf. Bestellung per Handy, leckere Speisen und ein tolles Erlebnis für die ganze Familie. Warst du schon einmal dort? Wie hat es dir gefallen? Schreib deine Erfahrungen in die Kommentare und teile das Video mit Freunden, die dieses besondere Restaurant noch nicht kennen! Karl Wallentin – Künstler aus Gänserndorf www.xbon.at #HIRO #Wien #Floridsdorf #Roboter #Restaurant #Kulinarik",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "www.xbon.at",
+      "pubDate": "2026-12-27T15:20:59.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
       "id": "18027031016974677",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhdPAyhRSBS/",
@@ -6259,6 +6358,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
+    },
+    {
+      "id": "18243682609317439",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhdA-6aIRO_/",
+      "title": "Neue Vorsätze. Diesmal mit System. 💪 Jedes Jahr starten viele Menschen hochmotiviert ins Fitnessstudio. Doch ohne einen klaren Plan, die richtige Übungsausführung und eine sinnvol",
+      "text": "Neue Vorsätze. Diesmal mit System. 💪 Jedes Jahr starten viele Menschen hochmotiviert ins Fitnessstudio. Doch ohne einen klaren Plan, die richtige Übungsausführung und eine sinnvolle Trainingssteuerung bleiben die erhofften Fortschritte häufig aus. Das möchte ich gemeinsam mit dir ändern! Mit dem exklusiven Muskel.Raum Startpaket 2027 bekommst du: ✅ 5 × 60 Minuten Personal Training ✅ Individuellen Trainingsplan im Wert von 125 € gratis ✅ 3 Monate Premium-App-Zugang gratis – inklusive Übungsvideos, Trainings- und Ernährungstracking 450 € statt 638 € – du sparst 188 €! 📍 Personal Training in Wien ⏳ Exklusiv im Jänner und auf 5 Startpakete limitiert. Sichere dir bereits jetzt dein kostenloses Erstgespräch und verwandle deine Vorsätze in langfristige Erfolge! 👉 muskelraum.at – Link in der Bio. Dein Raum für Stärke und Gesundheit. 🧡 #muskelraum #personaltrainingwien #neujahrsvorsätze #krafttraining #floridsdorf",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T13:17:57.000Z",
+      "rejectionReason": "business-lead-generation",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "18421334380090270",
@@ -6928,6 +7056,35 @@
       "sourceName": "#viennafood"
     },
     {
+      "id": "18214591828374334",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhcxY1OnHMk/",
+      "title": "Erstbezug in Ruhelage nahe der Alten Donau ✨🏡 Diese 3-Zimmer-Wohnung mit 77m² bietet 1 Badezimmer, einen großen Balkon mit Grünblick und Zugang von allen Räumen. Highlights sind d",
+      "text": "Erstbezug in Ruhelage nahe der Alten Donau ✨🏡 Diese 3-Zimmer-Wohnung mit 77m² bietet 1 Badezimmer, einen großen Balkon mit Grünblick und Zugang von allen Räumen. Highlights sind die hochwertige Ausstattung, die neue Einbauküche und die energieeffiziente Gebäudetechnik. 💶 Preis: EUR 1690 📍 Lage: AUT, Wien, Wien, Wien 21., Floridsdorf, 1210 Sag uns, was du denkst, und entdecke diese Immobilie im ersten Kommentar. #WohnungWien #Floridsdorf #Erstbezug",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T11:01:04.000Z",
+      "rejectionReason": "excluded-promotion-type",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
       "id": "18129859432936583",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhcwwHHKSmr/",
@@ -7044,6 +7201,35 @@
       "sourceName": "#viennafood"
     },
     {
+      "id": "18037836722883294",
+      "status": "collector-accepted",
+      "url": "https://www.instagram.com/reel/DhctRR0ptGh/",
+      "title": "Für mich geht es dabei um viel mehr als ein kostenloses Abendessen",
+      "text": "Mit diesem Ergebnis hätte auch ich nicht gerechnet! ❤️ Vor einigen Wochen haben wir euch um eure Unterstützung gebeten. Unser Ziel: 2.000 Euro, um die Floridsdorfer Küche 2027 in noch mehr Grätzl zu bringen. Für mich geht es dabei um viel mehr als ein kostenloses Abendessen. Für mich ist das gelebter demokratischer Sozialismus. Nicht nur darüber reden, in welcher Gesellschaft wir leben wollen, sondern gemeinsam damit anfangen, sie zu gestalten. Und was wir gemeinsam schaffen können, habt ihr in den letzten Wochen eindrucksvoll bewiesen: Bis Weihnachten haben wir unglaubliche 3.020 Euro gesammelt! 🥹 Egal, ob du gespendet, unsere Videos weitergeschickt oder mitgekocht hast: Von ganzem Herzen ein fettes DANKE! Die Floridsdorfer Küche wird 2027 ausgeweitet. Und das haben wir gemeinsam ermöglicht. Du willst selbst mitanpacken? Am 29. Jänner kochen wir wieder im Schlingerhof. Ich freu mich auf dich! Ganz Floridsdorf an einem Tisch. 🍽️❤️ #FloridsdorferKüche #Floridsdorf #PaulStich #DemokratischerSozialismus #spö",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T10:26:01.000Z",
+      "rejectionReason": "",
+      "qualityScore": 91,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
       "id": "18447224494179646",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhcqeeJHQ9I/",
@@ -7100,6 +7286,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienessen"
+    },
+    {
+      "id": "17942751552410088",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhcnxqPlFGN/",
+      "title": "Dachgeschoss in Floridsdorf: 1210 Wien, mit 134,7 m² Wohnfläche und 160,9 m² Nutzfläche auf vier Zimmern. Zwei Balkone und eine offene Wohnküche mit Dachflächenfenstern prägen die ",
+      "text": "Dachgeschoss in Floridsdorf: 1210 Wien, mit 134,7 m² Wohnfläche und 160,9 m² Nutzfläche auf vier Zimmern. Zwei Balkone und eine offene Wohnküche mit Dachflächenfenstern prägen die Räume, und ein Lift erleichtert den Alltag. Die Wohnung bietet drei Schlafzimmer, zwei Bäder und einen separaten WC. Der Kaufpreis beträgt 699.000 €. Gerade im Dachgeschoss lohnt ein Besichtigungstermin, um Möbel und Raumwirkung gemeinsam zu prüfen. Fermoso Immobilientreuhand GmbH Erdbergstrasse 52-60/Stiege 3/Top 10, 1030 Wien #Floridsdorf #Wien #Dachgeschoss #Eigentumswohnung #Immobilien #WienImmobilien",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T09:37:04.000Z",
+      "rejectionReason": "excluded-promotion-type",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "17920198743472763",
@@ -7653,6 +7868,97 @@
       "sourceName": "#wien"
     },
     {
+      "id": "18114250850357742",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhcjkNvDeSC/",
+      "title": "🏡🔑 WIEN-FLORIDSDORF – TOP SANIERTE 3-ZIMMER-WOHNUNG ZU KAUFEN! Einziehen statt renovieren! 😍 Diese rund 81 m² große Eigentumswohnung wurde umfangreich saniert und wartet auf ihr",
+      "text": "🏡🔑 WIEN-FLORIDSDORF – TOP SANIERTE 3-ZIMMER-WOHNUNG ZU KAUFEN! Einziehen statt renovieren! 😍 Diese rund 81 m² große Eigentumswohnung wurde umfangreich saniert und wartet auf ihre neuen Eigentümer. Besonders der offene Wohn- und Küchenbereich mit seinem schönen Rundbogen und dem gemütlichen Schwedenofen verleiht der Wohnung ihren ganz eigenen Charme. ✨ Die Highlights im Überblick: 🔹 Ca. 81 m² Wohnfläche 🔹 3 zentral begehbare Zimmer 🔹 Erstbezug nach umfangreicher Sanierung 🔹 Neue Böden, Elektrik und erneuerte Leitungen 🔹 Neu gestaltetes Badezimmer mit Badewanne 🔹 Gemütlicher Schwedenofen 🔹 Neue Infrarotheizung 🔹 Ruhige Innenhofausrichtung 🔹 1. Stock mit Lift 🔹 Eigenes Kellerabteil 🔹 Sofort verfügbar 🚇 Der Bahnhof Floridsdorf mit U6- und S-Bahn-Anschluss ist in rund 10 Gehminuten erreichbar! 💰 Kaufpreis: € 289.000,- Provision: 3 % zzgl. 20 % USt. 📋 HWB: 123 kWh/m²a Klasse D | fGEE: 2,5 Klasse E Interesse geweckt? Gerne zeige ich euch diese Wohnung bei einer persönlichen Besichtigung! 👨‍💼 Norbert Bauer 📞 0664 / 60771177 SMK Immo Treuhand GmbH 📲 Du möchtest wissen, was deine eigene Immobilie wert ist? Jetzt kostenlos mit der App Immowert4you bewerten lassen – erhältlich im Google Play Store und Apple App Store! #Floridsdorf #Eigentumswohnung #ImmobilienWien #SMKImmo #Immowert4you",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T09:00:13.000Z",
+      "rejectionReason": "business-lead-generation",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
+      "id": "18123259996801510",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhcjj2HDytt/",
+      "title": "Erkennst du diese Straße? Tipp: 21. Bezirk Straße 54 von 6.685: Ich zeige jede Straße in Wien – mit ihrer Geschichte. Swipe für die Auflösung → Manche Straßen vergisst man nie. Hän",
+      "text": "Erkennst du diese Straße? Tipp: 21. Bezirk Straße 54 von 6.685: Ich zeige jede Straße in Wien – mit ihrer Geschichte. Swipe für die Auflösung → Manche Straßen vergisst man nie. Häng deine an die Wand. Jede Straße in Wien als Poster – Link in Bio. Welche Straße als Nächstes? Kommentier! #floridsdorf #wien #vienna #wienliebe #wienergeschichte #stadtplan #mapposter #mystreetposter",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T09:00:10.000Z",
+      "rejectionReason": "general-recommendation",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
+    },
+    {
+      "id": "18355900840282236",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhcjj5MvA1b/",
+      "title": "Hast du schon eine Handstandroutine? 🤔 Folge mir für mehr Handstand content 🤝",
+      "text": "Hast du schon eine Handstandroutine? 🤔 Folge mir für mehr Handstand content 🤝",
+      "ownerUsername": "dario.lovoi",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "dario.lovoi",
+      "pubDate": "2026-12-27T09:00:06.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
+        "ocrText": "",
+        "assetCount": 1,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
+      },
+      "sourceType": "account",
+      "sourceName": "@dario.lovoi"
+    },
+    {
       "id": "18115640642260830",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhcgHMLJqbR/",
@@ -7738,35 +8044,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
-    },
-    {
-      "id": "18139861364482898",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhceO6hCkxf/",
-      "title": "Wie schön sind bitte all eure Umgekehrten Adventkalender? 😍🎄 Ein riesengroßes DANKE an alle, die heuer den Advent umgedreht haben und armutsbetroffenen Menschen eine Freude gemac",
-      "text": "Wie schön sind bitte all eure Umgekehrten Adventkalender? 😍🎄 Ein riesengroßes DANKE an alle, die heuer den Advent umgedreht haben und armutsbetroffenen Menschen eine Freude gemacht haben! 🎁 👉 Noch nicht abgegeben? Euren fertigen Umgekehrten Adventkalender könnt ihr auch noch bis Ende des Jahres bei unseren Abgabestellen im Link in der Bio vorbeibringen. 📦🤍 #UmgekehrterAdventkalender #Weihnachten #WirHelfen",
-      "ownerUsername": "caritaswirhelfen",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "caritaswirhelfen",
-      "pubDate": "2026-12-27T08:14:42.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@caritaswirhelfen"
     },
     {
       "id": "18106815641186216",
@@ -8235,6 +8512,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wien"
+    },
+    {
+      "id": "18663833308006191",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhcGeSzAHeR/",
+      "title": "21. Werndlgasse bei Nacht #vienna_austria #wienliebe #nachtfotografie #farbbild #streetphotography #blackandwhite_photos #colorphotography #colorphoto #floridsdorf",
+      "text": "21. Werndlgasse bei Nacht #vienna_austria #wienliebe #nachtfotografie #farbbild #streetphotography #blackandwhite_photos #colorphotography #colorphoto #floridsdorf",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-27T04:46:00.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#floridsdorf"
     },
     {
       "id": "18515564887102291",
@@ -12141,35 +12447,6 @@
       "sourceName": "#ottakring"
     },
     {
-      "id": "18129744355939263",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dhakz17nZv0/",
-      "title": "there’s something poetic about empty cups at the end of a get-together #visualdiary",
-      "text": "there’s something poetic about empty cups at the end of a get-together #visualdiary",
-      "ownerUsername": "celinanvkk",
-      "ownerRole": "creator",
-      "scoutUsername": "celinanvkk",
-      "merchantUsername": "",
-      "pubDate": "2026-12-26T14:32:36.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@celinanvkk"
-    },
-    {
       "id": "18112402430326808",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/Dhai5rJxNo0/",
@@ -14374,6 +14651,39 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienessen"
+    },
+    {
+      "id": "18135981827507170",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhZ-yT-vEGb/",
+      "title": "Nächster Teil auf meiner Seite. Folge um nichts mehr zu verpassen 🤝",
+      "text": "Nächster Teil auf meiner Seite. Folge um nichts mehr zu verpassen 🤝",
+      "ownerUsername": "dario.lovoi",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "dario.lovoi",
+      "pubDate": "2026-12-26T09:00:06.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
+        "ocrText": "",
+        "assetCount": 1,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
+      },
+      "sourceType": "account",
+      "sourceName": "@dario.lovoi"
     },
     {
       "id": "18083093930574781",
@@ -16800,14 +17110,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
+        "assetCount": 1,
+        "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@travelescape_vienna"
@@ -17096,35 +17410,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wien"
-    },
-    {
-      "id": "17997308886078111",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhX8v7iCsTg/",
-      "title": "Das beste Schnitzel des Jahres! 🎄✨ So sah Heiligabend in der Gruft aus! ❤ #Weihnachten #Gruft #WirHelfen",
-      "text": "Das beste Schnitzel des Jahres! 🎄✨ So sah Heiligabend in der Gruft aus! ❤ #Weihnachten #Gruft #WirHelfen",
-      "ownerUsername": "caritaswirhelfen",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "caritaswirhelfen",
-      "pubDate": "2026-12-25T14:05:09.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@caritaswirhelfen"
     },
     {
       "id": "18139302991741253",
@@ -17503,14 +17788,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -18045,6 +18334,39 @@
       "sourceName": "@rollingpin.co"
     },
     {
+      "id": "18116937827611766",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhXaDqOvhkG/",
+      "title": "Kommentiere \"Kurs\" und ich sende dir alle Infos zum Online Kurs per DM! Buchung über meine Webseite. Link dazu in der Bio :)",
+      "text": "Kommentiere \"Kurs\" und ich sende dir alle Infos zum Online Kurs per DM! Buchung über meine Webseite. Link dazu in der Bio :)",
+      "ownerUsername": "dario.lovoi",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "dario.lovoi",
+      "pubDate": "2026-12-25T09:00:07.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
+        "ocrText": "",
+        "assetCount": 1,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
+      },
+      "sourceType": "account",
+      "sourceName": "@dario.lovoi"
+    },
+    {
       "id": "18108847691639857",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhXZ9TVlB9Q/",
@@ -18246,35 +18568,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienfood"
-    },
-    {
-      "id": "18159314938533605",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhXRo3CFBzX/",
-      "title": "Wie schön ist bitte diese Geste? 🥹❤️ Eine Kindergartengruppe und ihre Eltern haben unseren Gästen und den Freiwilligen Helfer*innen in der Gruft einen ganz besonderen Weihnachtsbr",
-      "text": "Wie schön ist bitte diese Geste? 🥹❤️ Eine Kindergartengruppe und ihre Eltern haben unseren Gästen und den Freiwilligen Helfer*innen in der Gruft einen ganz besonderen Weihnachtsbrief geschrieben. Mit lieben Worten, ganz viel Wertschätzung und einer wichtigen Botschaft: Du bist ein wertvoller Mensch und wirst nicht übersehen. Wir wünschen euch allen ein Weihnachtsfest voller Menschlichkeit, Wärme und Zusammenhalt. ✨ #WirHelfen",
-      "ownerUsername": "caritaswirhelfen",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "caritaswirhelfen",
-      "pubDate": "2026-12-25T07:48:25.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@caritaswirhelfen"
     },
     {
       "id": "18102618584142101",
@@ -18876,14 +19169,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -19029,14 +19326,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -19251,35 +19552,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienfood"
-    },
-    {
-      "id": "18465200398122601",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhVsMJqFRJ0/",
-      "title": "Falstaff Rotweingala 2027 in Zürich – jetzt Early-Bird-Tickets sichern!⁠ ⁠ Kommentiere «Early» für alle Infos⁠ ⁠ Am 1. Februar 2027 versammeln sich internationale Spitzenweingüter ",
-      "text": "Falstaff Rotweingala 2027 in Zürich – jetzt Early-Bird-Tickets sichern!⁠ ⁠ Kommentiere «Early» für alle Infos⁠ ⁠ Am 1. Februar 2027 versammeln sich internationale Spitzenweingüter im Restaurant «terrasse» in Zürich, um ihre besten Rotweine persönlich zu präsentieren.⁠ ⁠ Sichert euch noch bis zum 31. Dezember eure Early-Bird-Tickets für nur und freut euch auf einen Abend voller Genuss!⁠ ⁠ #falstaff #falstaffmagazin #rotweingala #zürich⁠",
-      "ownerUsername": "falstaff.magazin",
-      "ownerRole": "discovery",
-      "scoutUsername": "falstaff.magazin",
-      "merchantUsername": "",
-      "pubDate": "2026-12-24T17:00:57.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
-        "ocrText": "",
-        "assetCount": 1,
-        "imageCount": 1,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@falstaff.magazin"
     },
     {
       "id": "18124853171060236",
@@ -19604,14 +19876,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -19768,35 +20044,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienessen"
-    },
-    {
-      "id": "17932727298442883",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhVfPU9NZD3/",
-      "title": "Falstaff wünscht euch frohe Weihnachten! ✨ Wir wünschen euch besinnliche Feiertage, genussvolle Momente und eine wunderschöne Zeit mit euren Liebsten. ❤️🎅🎁 #Falstaff #FroheWeihna",
-      "text": "Falstaff wünscht euch frohe Weihnachten! ✨ Wir wünschen euch besinnliche Feiertage, genussvolle Momente und eine wunderschöne Zeit mit euren Liebsten. ❤️🎅🎁 #Falstaff #FroheWeihnachten #ChristmasSpirit #falstaffmagazine",
-      "ownerUsername": "falstaff.magazin",
-      "ownerRole": "discovery",
-      "scoutUsername": "falstaff.magazin",
-      "merchantUsername": "",
-      "pubDate": "2026-12-24T15:10:32.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
-        "ocrText": "",
-        "assetCount": 1,
-        "imageCount": 0,
-        "videoFrameCount": 5,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@falstaff.magazin"
     },
     {
       "id": "17918118141588846",
@@ -20926,14 +21173,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 1,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -21381,35 +21632,6 @@
       "sourceName": "@viennawurstelstand"
     },
     {
-      "id": "18128398400317633",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhU1Jk1iLK5/",
-      "title": "Frohe Weihnachten! 🎄 Die gesamte MANNschaft wünscht euch friedliche Stunden mit euren Liebsten. Danke, dass ihr uns durchs Jahr begleitet habt und wir euch mit unseren Köstlichkei",
-      "text": "Frohe Weihnachten! 🎄 Die gesamte MANNschaft wünscht euch friedliche Stunden mit euren Liebsten. Danke, dass ihr uns durchs Jahr begleitet habt und wir euch mit unseren Köstlichkeiten verwöhnen durften. ❤️",
-      "ownerUsername": "baeckereidermann",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "baeckereidermann",
-      "pubDate": "2026-12-24T08:59:56.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@baeckereidermann"
-    },
-    {
       "id": "18130955086924693",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhU0ILtMK4D/",
@@ -21426,14 +21648,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -21571,35 +21797,6 @@
       "sourceName": "@compassionate_snob"
     },
     {
-      "id": "18362410018168597",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhUxwxXCE0K/",
-      "title": "🎄Das SOULA-Team wünscht frohe Weihnachten! ✨ Wir wünschen euch allen und euren Lieben von Herzen ein besinnliches, schönes und erholsames Weihnachtsfest. 🩶 Auch wir werden uns am",
-      "text": "🎄Das SOULA-Team wünscht frohe Weihnachten! ✨ Wir wünschen euch allen und euren Lieben von Herzen ein besinnliches, schönes und erholsames Weihnachtsfest. 🩶 Auch wir werden uns am 25. & 26. eine Auszeit nehmen, um mit unseren Familien und Freund*innen beisammen zu sein. ✨ Von 27. bis zum 31.12. sind wir für euch da und freuen uns darauf, euch verwöhnen zu dürfen, zum Beispiel mit unserem 🍄‍🟫 Igelstachelbartsteak mit Pfeffersauce und getrüffeltem Erdäpfelgratin, unserem 🍅 Sellerie Tonnato mit hausgemachten Kichererbsen“Tuna“, unserer 🌱 Sojaroulade oder unseren Klassikern wie „Schwein gehabt“, Zwiebelrostbraten, Saftgulasch, usw. 🥰💫 Merry Christmas 🎄🩶✨ #veganinwien #veganeweihnachten #veganchristmas #weihnachteninwien #christmasinvienna",
-      "ownerUsername": "soula.vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "soula.vienna",
-      "pubDate": "2026-12-24T08:30:01.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@soula.vienna"
-    },
-    {
       "id": "18423139216083952",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhUv7-VHT8k/",
@@ -21627,35 +21824,6 @@
       },
       "sourceType": "account",
       "sourceName": "@falstaff.magazin"
-    },
-    {
-      "id": "18361724911269834",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhUu7RtFRcR/",
-      "title": "Falls auf eurem Weihnachtstisch noch etwas Süßes fehlt – wir haben HEUTE noch bis 14 Uhr für euch geöffnet! ✨Ob feine Weihnachtskekse, klassischer Weihnachtsstollen oder unsere kös",
-      "text": "Falls auf eurem Weihnachtstisch noch etwas Süßes fehlt – wir haben HEUTE noch bis 14 Uhr für euch geöffnet! ✨Ob feine Weihnachtskekse, klassischer Weihnachtsstollen oder unsere köstliche rote Weihnachtskugel – versüßt euch die Feiertage mit MOTTO Brot. ❤️⁠ ⁠ Wir wünschen euch FROHE WEIHNACHTEN und genussvolle Feiertage! 🎄⁠ Euer MOTTO Brot Team⁠",
-      "ownerUsername": "mottobrot",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "mottobrot",
-      "pubDate": "2026-12-24T08:05:59.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@mottobrot"
     },
     {
       "id": "18125152960757169",
@@ -21835,14 +22003,18 @@
       "viennaEvidenceSource": "content",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 2,
         "imageCount": 2,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": true,
+          "confidence": 0.99,
+          "exclusion": "none"
+        }
       },
       "sourceType": "account",
       "sourceName": "@goodnight.at_wien"
@@ -22252,14 +22424,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -22719,35 +22895,6 @@
       "sourceName": "@bestinvienna.at"
     },
     {
-      "id": "18137419600687164",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhTJFQPpNM4/",
-      "title": "Wir wünschen euch ganz schöne und erholsame Feiertage! Danke dass wir auch an Weihnachten „bei euch sein dürfen“. Ihr habt so viel bestellt und uns so zahlreich besucht, darüber fr",
-      "text": "Wir wünschen euch ganz schöne und erholsame Feiertage! Danke dass wir auch an Weihnachten „bei euch sein dürfen“. Ihr habt so viel bestellt und uns so zahlreich besucht, darüber freuen wir uns wirklich riesig. Dass das alles so reibungslos in dieser Größenordnung überhaupt möglich ist, verdanke ich dem Weltbesten Cremie Team. Vor und hinter den Kulissen, ihr seid der absolute Wahnsinn, jede:r von euch! Leider sind nicht alle auf den Fotos zu sehen, aber you know who you are! Never forget: You are only as good as your Team - I‘d be nothing without mine. Thank You for having my back every single day. (c.) tmrw.tours",
-      "ownerUsername": "cremedelacremevienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "cremedelacremevienna",
-      "pubDate": "2026-12-23T17:15:38.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@cremedelacremevienna"
-    },
-    {
       "id": "18163327774518294",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhTIwkSzgGD/",
@@ -23064,6 +23211,39 @@
       },
       "sourceType": "account",
       "sourceName": "@marketvienna"
+    },
+    {
+      "id": "18137782924878971",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhTHUAav7L3/",
+      "title": "Nächster Teil auf meiner Page! Folge um keinen weiteren Teil zu verpassen 🤝",
+      "text": "Nächster Teil auf meiner Page! Folge um keinen weiteren Teil zu verpassen 🤝",
+      "ownerUsername": "dario.lovoi",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": "dario.lovoi",
+      "pubDate": "2026-12-23T17:00:05.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
+        "ocrText": "",
+        "assetCount": 1,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 1,
+          "exclusion": "generic-content"
+        }
+      },
+      "sourceType": "account",
+      "sourceName": "@dario.lovoi"
     },
     {
       "id": "18104110838530912",
@@ -24037,35 +24217,6 @@
       "sourceName": "@gastro.news_"
     },
     {
-      "id": "17960889156322966",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhSxG6CiMBh/",
-      "title": "Weihnachtsferien und keine Lust, nur daheim herumzusitzen? ❄️🎄 Wir haben 8 geniale Erlebnistipps für Wien und Niederösterreich gesammelt - von Indoor-Action bis Sport, Spiel und W",
-      "text": "Weihnachtsferien und keine Lust, nur daheim herumzusitzen? ❄️🎄 Wir haben 8 geniale Erlebnistipps für Wien und Niederösterreich gesammelt - von Indoor-Action bis Sport, Spiel und Winterspaß im Freien! 1️⃣ Golfrausch Minigolf-Erlebniswelten 📍 Auhof Center, 1140 Wien 🎟 Ab 15 € pro Themenwelt (online), Kinder von 5 bis 12 Jahren 10 € 2️⃣ PlayVR 📍 Auhof Center, 1140 Wien 🎟 VR-Erlebnisse ab 3,70 € pro Spiel 3️⃣ Jumpin Prater 📍 Am Riesenradplatz 6/1, 1020 Wien 🎟 Ab 16 € für 30 Minuten, 21 € für 60 Minuten Foto: Eleni Mandala 4️⃣ Slick City Action Park 📍 Siegfried-Theiss Gasse 1, 1220 Wien 🎟 Ab 24,99 € für 90 Minuten, Socken zusätzlich 3,50 € Foto: (c) Slick City/ Korenjak 5️⃣ 4 Indoor-Erlebnisse bei der SCS 📍 Zero Latency (SCS), Jumpin Warrior (SCS), Playworld (Triester Straße 34, 2334 Vösendorf), Topgolf (Wienerstraße 196, Brunn am Gebirge) 🎟 Je nach Attraktion, z. B. Zero Latency ab 34,90 € oder Playworld ab 20,90 € für Kinder von 3 bis 17 Jahren in den Ferien 6️⃣ 3 Top Escape Rooms 📍 Open the Door (Columbusgasse 102, 1100 Wien), Crime Runners (Hernalser Gürtel 24, 1090 Wien), First Escape (Himmelpfortgasse 17, 1010 Wien) 🎟 Preise nach Anbieter, Raum und Teamgröße 7️⃣ Rodeln 📍 Semmering, Bürgeralpe Mariazell & Annaberg 🎟 Je nach Rodelstrecke Foto: (c) Jolly Schwarz 8️⃣ Eislaufen 📍 Wien & Niederösterreich 🎟 Je nach Eislaufplatz, z. B. Happyland Klosterneuburg ab 8,30 € für Erwachsene Alle Details und noch mehr Tipps für die Weihnachtsferien findet ihr auf heldenderfreizeit.com 📱",
-      "ownerUsername": "heldenderfreizeit",
-      "ownerRole": "discovery",
-      "scoutUsername": "heldenderfreizeit",
-      "merchantUsername": "",
-      "pubDate": "2026-12-23T13:46:09.000Z",
-      "rejectionReason": "general-recommendation",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@heldenderfreizeit"
-    },
-    {
       "id": "18043271093855188",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhSr2bygmEY/",
@@ -24524,14 +24675,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@falstaff.magazin"
@@ -29738,35 +29893,6 @@
       "sourceName": "@baeckereidermann"
     },
     {
-      "id": "18115574456300532",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhSD0X-jdvl/",
-      "title": "A little Christmas luxury. ✨🎄⁠ ⁠ The art of gifting, the beauty of timeless style. Ob feinster Cashmere für kuschelige Wintermomente oder Highlights von Ferragamo diese Pieces bri",
-      "text": "A little Christmas luxury. ✨🎄⁠ ⁠ The art of gifting, the beauty of timeless style. Ob feinster Cashmere für kuschelige Wintermomente oder Highlights von Ferragamo diese Pieces bringen unter jedem Weihnachtsbaum Augen zum Leuchten.⁠ ⁠ 🎄🎄🎄Für besondere Menschen.⁠ ⁠ Give something beautiful. Give something timeless.⁠ ⁠ #ChristmasGiftInspiration #Ferragamo #CashmereLove #STEFFL",
-      "ownerUsername": "stefflthedepartmentstore",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "stefflthedepartmentstore",
-      "pubDate": "2026-12-23T07:10:26.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@stefflthedepartmentstore"
-    },
-    {
       "id": "18109993157343555",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhSDS6AoErW/",
@@ -29893,35 +30019,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
-    },
-    {
-      "id": "17911809480599453",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhR9hKLlN9w/",
-      "title": "Unsere Einrichtungen für wohnungslose und obdachlose Menschen freuen sich sehr über Spenden für das Weihnachtsessen 2026 😍 Den Link findest du in unserer Profilbeschreibung! 🎄💫",
-      "text": "Unsere Einrichtungen für wohnungslose und obdachlose Menschen freuen sich sehr über Spenden für das Weihnachtsessen 2026 😍 Den Link findest du in unserer Profilbeschreibung! 🎄💫",
-      "ownerUsername": "caritaswirhelfen",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "caritaswirhelfen",
-      "pubDate": "2026-12-23T06:16:23.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@caritaswirhelfen"
     },
     {
       "id": "18143755117730019",
@@ -30346,14 +30443,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -32181,14 +32282,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T19:42:10.070Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@storyofzhu"
@@ -36231,35 +36336,6 @@
       "sourceName": "@jhornigcoffee"
     },
     {
-      "id": "18115250194914749",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhPxnqEiLgW/",
-      "title": "Our Christmas menu. Il Melograno, Vienna – Menù di Natale 2026",
-      "text": "Our Christmas menu. Il Melograno, Vienna – Menù di Natale 2026",
-      "ownerUsername": "ilmelograno_vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "ilmelograno_vienna",
-      "pubDate": "2026-12-22T09:52:54.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@ilmelograno_vienna"
-    },
-    {
       "id": "18656616241013625",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhPxdbqCGB2/",
@@ -36447,35 +36523,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienisst"
-    },
-    {
-      "id": "18142427623644656",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhPuejFoR1V/",
-      "title": "Danke euch für dieses wunderschöne Jahr! 💙 Kommt heute noch einmal vorbei oder besucht uns morgen zu unserem traditionellen Restlessen, bevor wir uns vom 24.12. bis 4.1. in die We",
-      "text": "Danke euch für dieses wunderschöne Jahr! 💙 Kommt heute noch einmal vorbei oder besucht uns morgen zu unserem traditionellen Restlessen, bevor wir uns vom 24.12. bis 4.1. in die Weihnachtspause verabschieden. Wir blicken mit großer Freude auf das vergangene Jahr zurück und freuen uns schon darauf, auch das neue Jahr wieder mit euch zu verbringen! Bis bald im Azzurro! 💙",
-      "ownerUsername": "azzurrowien",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "azzurrowien",
-      "pubDate": "2026-12-22T09:25:26.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@azzurrowien"
     },
     {
       "id": "17918458281570711",
@@ -37069,12 +37116,12 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T20:29:29.241Z",
+        "analyzedAt": "",
         "ocrText": "",
-        "assetCount": 4,
-        "imageCount": 4,
+        "assetCount": 0,
+        "imageCount": 0,
         "videoFrameCount": 0,
-        "downloadRetries": 8,
+        "downloadRetries": 0,
         "errors": [],
         "ai": null
       },
@@ -40708,35 +40755,6 @@
       "sourceName": "@wienerfoodkaiser"
     },
     {
-      "id": "18065799089802269",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhN-mpdjupk/",
-      "title": "Fünf Dinge, die Elena wichtig sind: biologisch, nachhaltig, selbst zubereitet, ohne Geschmacksverstärker, regional. Nicht, weil es sich gut verkauft – sondern weil sie nicht anders",
-      "text": "Fünf Dinge, die Elena wichtig sind: biologisch, nachhaltig, selbst zubereitet, ohne Geschmacksverstärker, regional. Nicht, weil es sich gut verkauft – sondern weil sie nicht anders arbeiten möchte. #buddhabowls #wien #bowls #balanceineverybowl",
-      "ownerUsername": "buddhabowls.vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "buddhabowls.vienna",
-      "pubDate": "2026-12-21T17:08:29.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#wien",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@buddhabowls.vienna"
-    },
-    {
       "id": "18354104191277234",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhN-ViHKOrh/",
@@ -40989,14 +41007,18 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2026-12-27T20:29:29.241Z",
+        "analyzedAt": "2026-12-27T20:35:50.938Z",
         "ocrText": "",
         "assetCount": 1,
         "imageCount": 1,
         "videoFrameCount": 0,
-        "downloadRetries": 2,
+        "downloadRetries": 0,
         "errors": [],
-        "ai": null
+        "ai": {
+          "isDeal": false,
+          "confidence": 1,
+          "exclusion": "generic-content"
+        }
       },
       "sourceType": "account",
       "sourceName": "@dario.lovoi"
@@ -48559,49 +48581,20 @@
       },
       "sourceType": "account",
       "sourceName": "@tante.liesl"
-    },
-    {
-      "id": "18125465600279972",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhLytAIT6Ks/",
-      "title": "🍵 TAG 20 | SHODAI ADVENTSKALENDER Zum 4. Advent verlosen wir 1× Matcha Box 💚 Alles, was das Matcha-Herz begehrt, verpackt in einer Box, perfekt als Geschenk oder für dich selbst.",
-      "text": "🍵 TAG 20 | SHODAI ADVENTSKALENDER Zum 4. Advent verlosen wir 1× Matcha Box 💚 Alles, was das Matcha-Herz begehrt, verpackt in einer Box, perfekt als Geschenk oder für dich selbst. 📲 Das Gewinnspiel findet auf Instagram statt: 1️⃣ Folge shodaimatcha_vienna 2️⃣ Markiere im Kommentar die Person, die du damit überraschen würdest Du kannst bis 24.12. mitmachen, danach wird ausgelost 🎁 Bei Tag 1 sind außerdem noch die 3 goldenen Karten im Topf ✨ 📋 Das Gewinnspiel findet ausschließlich auf Instagram statt. Teilnahme kostenlos bis 24.12.2026, 23:59 Uhr, ab 14 J., Wohnsitz AT. Eine Gewinnerin oder ein Gewinner wird nach dem 24.12. per Zufall aus den Kommentaren dieses Instagram-Videos gezogen und in unserer Story verkündet. Gewinn: 1× Matcha Box, abzuholen bis 31.01.2027 in den Wiener Filialen, keine Barablöse. Veranstalter: Shodai. Keine Verbindung zu Instagram/Meta. #shodaimatcha #wien",
-      "ownerUsername": "shodaimatcha_vienna",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "shodaimatcha_vienna",
-      "pubDate": "2026-12-20T20:46:04.000Z",
-      "rejectionReason": "excluded-promotion-type",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#wien",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@shodaimatcha_vienna"
     }
   ],
   "entityResolution": {
-    "scoutPosts": 266,
-    "resolvedMerchants": 427,
-    "unresolvedScoutPosts": 222
+    "scoutPosts": 262,
+    "resolvedMerchants": 418,
+    "unresolvedScoutPosts": 218
   },
   "outbox": {
     "freshlyVerified": 2,
-    "retained": 52
+    "retained": 53
   },
   "discoveryWork": {
-    "open": 28553,
-    "candidates": 97,
+    "open": 28543,
+    "candidates": 98,
     "receiptPending": 12,
     "revisedCandidates": 1,
     "legacyRecovery": {
@@ -48610,7 +48603,7 @@
       "additional": 104,
       "registeredAt": "2026-12-20T12:44:47.979Z"
     },
-    "agedOpen": 25669,
+    "agedOpen": 25670,
     "savedScanRecovery": {
       "sourceRun": "50631024839",
       "added": 52,
@@ -48618,10 +48611,10 @@
       "registeredAt": "2026-12-20T13:55:38.085Z"
     }
   },
-  "newDeals": 0,
+  "newDeals": 1,
   "repeatedDeals": 54,
-  "newVerifiedBeforeLimit": 0,
-  "verifiedBeforeLimit": 54,
+  "newVerifiedBeforeLimit": 1,
+  "verifiedBeforeLimit": 55,
   "outputLimit": null,
   "foodDiscovery": {
     "selectedFoodAccounts": 0,
@@ -48631,7 +48624,7 @@
     "lowPriceDeals": 0,
     "note": "Collector candidates, not Slack deliveries or manual approvals."
   },
-  "freshPostsFetched": 3,
+  "freshPostsFetched": 12,
   "accountCoverage": {
     "totalAccounts": 1133,
     "checkedAccounts": 1109,
@@ -48805,7 +48798,7 @@
     "firstChecksThisRun": 0,
     "selectionLanes": {}
   },
-  "verifiedDeals": 54,
-  "message": "2 freshly verified Meta candidates; 52 retained for Slack delivery (0 newly observed).",
-  "finishedAt": "2026-12-27T20:32:51.863Z"
+  "verifiedDeals": 55,
+  "message": "2 freshly verified Meta candidates; 53 retained for Slack delivery (1 newly observed).",
+  "finishedAt": "2026-12-27T21:03:04.098Z"
 }
