@@ -12,7 +12,7 @@ import {
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
 import { screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
 import { pruneMediaCache } from './instagram-media-cache.js';
-import { planMediaSelection, orderExtraOcr, fairMediaPackets } from './instagram-media-selection.js';
+import { planMediaSelection, orderExtraOcr, fairMediaPackets, takeReadyReviews } from './instagram-media-selection.js';
 import { canExtendMediaRun, offerRank } from './instagram-media-order.js';
 import { mergeMediaBacklog, saveMediaBacklog, mediaRetryDeferred, noteMediaAttempt } from './instagram-media-backlog.js';
 import { extractActiveOfferWindow } from './instagram-ai-validity-utils.js';
@@ -1014,26 +1014,57 @@ export function mediaReviewGap(item,evidence,config) {
   return '';
 }
 
-// A refreshed carousel URL is not proof of unchanged content. Only a
-// complete, single-pass reread of the ordered originals and their OCR can
-// reuse a sealed, fully covered negative. Never renew the review clock.
+function distinctPanels(children) {
+  const ids=new Set(), urls=new Set();
+  for (const child of children) {
+    const url=safeHttpsUrl(child?.media_url);
+    if (!child?.id || !url || ids.has(child.id) || urls.has(url)) return false;
+    ids.add(child.id);
+    urls.add(url);
+  }
+  return true;
+}
+
+// Retain the previous proof privately across a bounded album reread.
+// Its decision cannot participate in interpretation until every original
+// has been read again under one source key and matched below.
+function earlierAlbumProof(item, prior, config, now) {
+  const children=item.children?.data;
+  const receipt=prior?.coverageReceipt;
+  if (!children?.length || item.media_type!=='CAROUSEL_ALBUM' || prior?.ai?.isDeal!==false
+      || prior.reviewGap || prior.partialOriginal || prior.truncatedText || receipt?.version!==1
+      || receipt.originals!==children.length || receipt.videos!==0
+      || !distinctPanels(children) || !children.every(child=>child.media_type==='IMAGE')
+      || mediaReviewGap(item,prior,config)) return null;
+  const verified=previousMediaAnalysis(prior.mediaIdentity?.digest,prior,config,now);
+  if (!verified?.reusedAi) return null;
+  return {...verified.reusedAi,ocrAnalyzedAt:verified.ocrAnalyzedAt,ocrText:verified.ocrText,
+    mediaIdentity:prior.mediaIdentity,errors:[],warnings:[],availableAssetCount:children.length};
+}
+
+// A refreshed URL cannot prove equality. Verify the digest over the ordered
+// original bytes, OCR per panel, model, context and caption. Neither a sample
+// nor a change of URL extends the original review clock.
 function verifiedImageAlbum(item, fresh, prior, config, now) {
   const panels = fresh.panels;
   const children = item.children?.data;
   const receipt = prior?.coverageReceipt;
   if (!panels || item.media_type !== 'CAROUSEL_ALBUM' || !Array.isArray(children) || !children.length
       || fresh.partialOriginal || fresh.truncatedText || fresh.segments || fresh.mediaRetryAt
-      || panels.at !== now.toISOString() || panels.reviewed.length || panels.indexes.length !== children.length
-      || panels.parts.length !== children.length || fresh.imageCount !== children.length
-      || fresh.availableAssetCount !== children.length || fresh.assetCount !== children.length
-      || !children.every((child,i)=>child?.media_type === 'IMAGE' && child.id && panels.indexes[i] === i)
+      || !(Date.parse(panels.at)>=+now-DAY_MS && Date.parse(panels.at)<=+now)
+      || panels.source!==fresh.contentKey || panels.reviewed.length || !panels.indexes.length
+      || panels.parts.length !== children.length || fresh.imageCount !== panels.indexes.length
+      || fresh.availableAssetCount !== children.length || fresh.assetCount !== panels.indexes.length
+      || !panels.indexes.every((i,n)=>i===children.length-panels.indexes.length+n)
+      || !distinctPanels(children) || !children.every((child,i)=>child.media_type === 'IMAGE'
+        && panels.identities[i]?.[0]==='image' && /^[a-f0-9]{64}$/.test(panels.identities[i][3]))
       || prior?.ai?.isDeal !== false || prior.reviewGap || prior.truncatedText
       || receipt?.version !== 1 || receipt.originals !== children.length || receipt.videos !== 0
       || !sameMediaIdentity(prior, fresh) || mediaReviewGap(item,prior,config)) return null;
   const decision = previousMediaAnalysis(fresh.mediaIdentity.digest, prior, config, now)?.reusedAi;
   if (!decision) return null;
   const checked = { ...fresh, ...decision, ocrAnalyzedAt:prior.ocrAnalyzedAt,
-    mediaIdentity:{...prior.mediaIdentity}, panels:{...panels,reviewed:[...panels.indexes]} };
+    mediaIdentity:{...prior.mediaIdentity}, panels:{...panels,reviewed:children.map((_,i)=>i)} };
   return mediaReviewGap(item, checked, config) ? null : checked;
 }
 
@@ -1082,6 +1113,12 @@ export function entryMediaPriority(entry, now) {
 
 export function mediaContentKey(item) {
   const assets = extractInstagramMediaAssets(item).map(asset => asset.url);
+  const children=item.children?.data;
+  // The download list deduplicates URLs. A resumed prefix must still
+  // distinguish [A,B,A] from [A,A,B] when an album repeats a panel.
+  if (Array.isArray(children) && !distinctPanels(children)) {
+    assets.push(children.map(child=>[child?.id,child?.media_type,child?.media_url,child?.thumbnail_url]));
+  }
   return createHash('sha256').update(JSON.stringify([item.id, item.timestamp, item.caption, assets])).digest('hex');
 }
 
@@ -1157,6 +1194,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const modelTimeoutMs = config.mediaLlmTimeoutMs ?? OPENAI_MODEL_TIMEOUT_MS;
   const modelWindowClosed = () => all ? deadline - Date.now() < modelTimeoutMs : Date.now() >= deadline;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
+  const unsettled = new Set();
   const cache = pruneMediaCache(options.cache, now, config.mediaCacheTtlDays, pendingIds, all && !!options.checkpoint);
   const llmConfigured = Boolean(config.mediaLlmEnabled && config.openAiApiKey);
   const visionConfigured = Boolean(config.mediaVisionEnabled && llmConfigured);
@@ -1230,6 +1268,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     entries:safeEntries, previous:Array.isArray(options.backlog) ? options.backlog : [],
     now, maxAgeDays:config.maxOrganicAgeWithExpiryDays,cache,enabled:true,requireComplete:all,
     usable:(entry,cached) => {
+      if (all && options.checkpoint?.unconfirmed(entry)) return false;
       const match = cached.contextKey === contextKey(entry) && reusableOcrEvidence(cached,entry.item,now);
       if (all && match) report.savedOcrScreened++;
       return match;
@@ -1253,6 +1292,16 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     const pending = saveMediaBacklog(safeEntries, cache, now, config, options.shouldAnalyzeEntry,
       entry => !finishedHere(entry) && entryMediaPriority(entry, now) > -1000);
+    if (all) {
+      // Include deferred active versions even when a provider pause stopped
+      // analysis before the first item. Archived requests are not this queue.
+      for (const entry of safeEntries) {
+        const id=mediaId(entry.item);
+        if (id && (options.checkpoint?.unconfirmed(entry)
+            || (!options.checkpoint && cache[id]?.aiFailure?.needsReceipt))) unsettled.add(id);
+      }
+      report.unconfirmedRequests=unsettled.size;
+    }
     if (screen) {
       const reasons = {awaitingModel:0,mediaRetry:0,unattempted:0,recheck:0,...(all && {incomplete:0})};
       for (const entry of pending) {
@@ -1297,6 +1346,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const maxAgeMs = config.maxOrganicAgeWithExpiryDays * DAY_MS;
   const uncached = [];
   const reusableOcr = new Map();
+  const verificationReads = new Set();
   const panelProgress = new Map();
   const videoProgress = new Map();
   let lastVideoCheckpoint = startedAt;
@@ -1339,7 +1389,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     // request failed. Its receipt must be reconciled before resubmission.
     if (all && (options.checkpoint?.unconfirmed(entry)
         || (cached?.aiFailure?.needsReceipt && (!sourceChanged || !options.checkpoint)))) {
-      report.unconfirmedRequests++;
+      unsettled.add(id);
       continue;
     }
     if (all && !sourceChanged && cached?.aiFailure?.itemOnly) {
@@ -1396,6 +1446,17 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     // Keep renewals of failed signed links on the original quota-bearing
     // Graph path. All other originals are retained for the independent job.
     if (deferReview && !entry.mediaRetry) continue;
+    if (all && !deferReview && !entry.mediaRetry && previousEvidence.has(id)
+        && (sourceChanged || cached?.awaitingVerification) && prior.contextKey===contextKey(entry)
+        && !prior.reviewGap && !prior.partialOriginal && !prior.truncatedText
+        && (entry.item.media_type==='CAROUSEL_ALBUM' ? earlierAlbumProof(entry.item,prior,config,now)
+          : previousMediaAnalysis(prior.mediaIdentity.digest,prior,config,now)?.reusedAi)) {
+      verificationReads.add(entry);
+      // The quarantine wrapper deliberately has no segments of its own.
+      // inspectVideo checks the freshly downloaded SHA, video metadata,
+      // cursor age, all frame slots and audio before reusing local work.
+      if (prior.segments && !entry.item.children?.data?.length) videoProgress.set(id,prior.segments);
+    }
     uncached.push(entry);
   }
 
@@ -1423,7 +1484,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   }));
   const ranked = uncached.sort((left, right) => scores.get(right) - scores.get(left));
   const { planned, standbyOrder, prioritySlots, oldest } = all ? {
-    planned: fairMediaPackets(ranked, now, config.maxOrganicAgeWithExpiryDays),
+    planned: fairMediaPackets(ranked, now, config.maxOrganicAgeWithExpiryDays, verificationReads),
     standbyOrder: [], prioritySlots: ranked.length, oldest: [],
   } : planMediaSelection({
     ranked, now, maxPosts: config.mediaMaxPostsPerRun, reusableOcr,
@@ -1617,8 +1678,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         if (aiTasks[i].rank < (replace < 0 ? rank : aiTasks[replace].rank)) replace = i;
       }
     }
-    const album = all && report.llmConfigured && passesCollectorGate && !panelProgress.has(id)
-      && verifiedImageAlbum(entry.item,evidence,previousEvidence.get(id),config,now);
+    const earlier = panelProgress.has(id) ? panelProgress.get(id).earlierProof : previousEvidence.get(id);
+    const album = all && report.llmConfigured && passesCollectorGate
+      && verifiedImageAlbum(entry.item,evidence,earlier,config,now);
     if (all && result.videoDeferred) {
       evidence.reviewGap='video-next';
       report.runtimeDeferred++;
@@ -1644,6 +1706,11 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       evidence.retryableFailure = true;
     } else if (all && evidence.panels && evidence.panels.parts.length < evidence.availableAssetCount) {
       evidence.reviewGap = 'carousel-next';
+      if (options.checkpoint && !evidence.errors.length && !evidence.warnings.length && !evidence.truncatedText
+          && !evidence.partialOriginal && !evidence.panels.reviewed.length && passesCollectorGate) {
+        const proof=earlierAlbumProof(entry.item,earlier,config,now);
+        if (proof) evidence.panels.earlierProof=proof;
+      }
     } else if (album) {
       Object.assign(evidence, album);
       audit.contentReusedIds.push(digest(id));
@@ -1964,7 +2031,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             : new Date(+now + Math.max(0, Date.now() - startedAt)
               + (Number(error?.retryAfterMs) || 30 * 60 * 1000)).toISOString(),
         };
-        if (needsReceipt) report.unconfirmedRequests++;
+        if (needsReceipt) unsettled.add(mediaId(entry.item));
         if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
         report.errors.push(evidence.aiError);
       } finally {
@@ -2058,8 +2125,14 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     };
     const size = t => t.visionImages.reduce((n, image) => n + Buffer.byteLength(image), 0);
     while (readable() || aiTasks.length) {
-      while (readable() && aiTasks.length < 16) await readTimed(report.analysisConcurrency);
+      // Start once eight tasks are ready. The second local worker can
+      // continue OCR during serial admission instead of waiting for 16.
+      const target = report.aiCalls===0 && report.analysisConcurrency===2 ? 8 : 16;
+      while (readable() && aiTasks.length < target) await readTimed(report.analysisConcurrency);
       if (!aiTasks.length) break;
+      // Flush the short first packet before any paid admission. A writer
+      // conflict must block both the read-ahead and the first model call.
+      if (target===8 && !options.checkpoint?.publicationFailed) checkpointLocal();
       const noModelTime = modelWindowClosed();
       if (report.modelHold || circuit || noModelTime) {
         for (const { evidence } of aiTasks) evidence.aiPending = true;
@@ -2068,7 +2141,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         remainingAiCalls = 0;
         continue;
       }
-      const group = aiTasks.splice(0, 16);
+      const group = takeReadyReviews(aiTasks, prioritize, report);
       let inFlight = true;
       const classifyReady = classifyGroup(group).finally(() => { inFlight = false; });
       const readAhead = async () => {

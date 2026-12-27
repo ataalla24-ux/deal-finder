@@ -94,6 +94,7 @@ try {
   const cached = await scanGraphSource({ key: 'hashtag:wien', store: peer, now, fetchPage: async () => { throw new Error('must use cache'); } });
   assert.equal(cached.report.cacheHit, true);
   assert.equal(cached.rows[0].id, 'shared');
+  assert.deepEqual(cached.rows[0].children,{data:[{id:'child'}],incomplete:true});
   const isolated = createGraphScanStore({ ownPath: b, peerPath: a, scope: 'v26.0:other-user', now });
   assert.deepEqual(isolated.get('hashtag:wien'), {});
   const oldStore = createGraphScanStore({ ownPath: b, peerPath: a, scope: 'v26.0:test', now: new Date('2026-09-15T00:00:00Z') });

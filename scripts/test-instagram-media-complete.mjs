@@ -872,7 +872,7 @@ test('failed remote source check stops further media downloads, with a complete 
     return sample();
   },openAiFetchImpl:assert.fail});
   assert.equal(cp.publicationFailed,true);
-  assert.equal(reads,16);
+  assert.equal(reads,8); // The first complete fair rotation is checkpointed immediately.
   assert.equal(result.report.modelHold,'checkpoint-publication-failed');
   assert.equal(result.report.aiCalls,0);
   assert.equal(result.backlog.length,input.length);
@@ -883,4 +883,116 @@ test('failed remote source check stops further media downloads, with a complete 
   const resumed=await run([],{...fresh.resume(),checkpoint:fresh});
   assert.equal(resumed.report.aiCalls,input.length);
   assert.equal(resumed.backlog.length,0);
+});
+
+test('fresh original comparison resumes across private album pages without paying again or trusting a sample',async()=>{
+  const make=(sig)=>{
+    const entry=row(765);
+    entry.item.media_type='CAROUSEL_ALBUM';
+    entry.item.children={data:rows(6).map(({item})=>({...item,media_url:item.media_url+'?sig='+sig}))};
+    return entry;
+  };
+  const opts={analyzeItem:undefined,tools:{tesseract:true},mediaFetchImpl:async url=>
+    new Response(Uint8Array.of(255,216,Number(new URL(url).pathname.at(-1)),255,217),{headers:{'content-type':'image/jpeg'}}),
+    execFileImpl:async()=>({stdout:'Gratis-Kaffee für Privatkunden'})};
+  let r=await run([make('first')],opts);
+  for(let i=1;i<=3;i++) r=await run([],{...opts,cache:r.cache,backlog:r.backlog},at(i));
+  assert.equal(r.cache['765'].coverageReceipt.originals,6);
+  assert.equal(r.backlog.length,0);
+  const old=structuredClone(r.cache);
+  for(const mode of ['same','changed','expired','damaged','mixed','reordered']){
+    const cp=memory().start(),entry=make('next');
+    if(mode==='reordered') entry.item.children.data.reverse();
+    const p=await run([entry],{...opts,checkpoint:cp,cache:structuredClone(old)},at(4));
+    assert.equal(p.report.downloadAttempts,4);
+    assert.equal(p.report.aiCalls,0);
+    assert.equal(p.report.contentReused,0);
+    assert.equal(p.backlog.length,1);
+    assert.ok(p.cache[765].panels.earlierProof);
+    const resumed=structuredClone(cp.resume());
+    if(mode==='damaged') resumed.cache[765].panels.earlierProof.ai.confidence=.98;
+    if(mode==='mixed') resumed.cache[765].panels.parts[1]='Heute Aktionspreis';
+    const result=await run([],{...opts,...resumed,checkpoint:cp,
+      ...(mode==='changed'&&{mediaFetchImpl:async()=>new Response(Uint8Array.of(255,216,89,255,217),
+        {headers:{'content-type':'image/jpeg'}})})},at(mode==='expired'?25:5));
+    assert.equal(result.report.downloadAttempts,2,mode);
+    assert.equal(result.report.contentReused,Number(mode==='same'),mode);
+    assert.equal(result.report.aiCalls,Number(mode!=='same'),mode);
+    assert.equal(result.backlog.length,Number(mode!=='same'),mode);
+    if(mode==='same'){
+      assert.equal(result.cache[765].analyzedAt,old[765].analyzedAt);
+      assert.equal(result.cache[765].ocrAnalyzedAt,old[765].ocrAnalyzedAt);
+      assert.deepEqual(result.cache[765].panels.reviewed,[0,1,2,3,4,5]);
+    }
+  }
+});
+
+test('a quarantined video rechecks original bytes before reusing its exact local frames and voice',async()=>{
+  const initial=videoFixture({duration:12});
+  const first=await videoRun([initial.entry],initial.opts);
+  const prior=first.cache[779];
+  assert.ok(prior.mediaIdentity.decision);
+  for (const changed of [false,true]) {
+    const current=videoFixture({duration:12,stamp:changed?7:0});
+    current.entry.item.media_url='https://cdninstagram.com/media/new-path/779';
+    const result=await videoRun([current.entry],{...current.opts,cache:{779:{
+      analyzedAt:prior.analyzedAt,aiPending:true,awaitingVerification:structuredClone(prior)}}},at(1));
+    assert.equal(current.counters.downloads,1);
+    assert.equal(current.counters.ocr>0,changed);
+    assert.equal(current.counters.windows.length,Number(changed));
+    assert.equal(result.report.aiCalls,Number(changed));
+    assert.equal(result.report.contentReused,Number(!changed));
+    assert.equal(result.backlog.length,0);
+    if(!changed)assert.equal(result.cache[779].analyzedAt,prior.analyzedAt);
+  }
+});
+
+test('post-OCR priority advances a newly detected free coffee while keeping FIFO progress and serial admission',async()=>{
+  const entries=rows(60);
+  const reads=[],sent=[];
+  let active=0,peak=0,resolve,firstReadCount;
+  const buffered=new Promise(done=>{resolve=done;});
+  const r=await run(entries,{analyzeItem:async item=>{
+    reads.push(item.id);
+    if(reads.length===52)resolve();
+    return sample((reads.length===7||reads.length===48?'Nur heute 1+1 gratis Kaffee in Wien ':'Café in Wien ')+item.id);
+  },classifyOcr:async input=>{
+    peak=Math.max(peak,++active);
+    sent.push(input.ocrText.slice(-4));
+    if(sent.length===1){firstReadCount=reads.length;await buffered;}
+    active--;
+    return negative;
+  }});
+  assert.equal(firstReadCount,8);
+  assert.equal(sent[0],reads[6]);
+  assert.equal(sent[1],reads[0]);
+  assert.equal(sent[8],reads[47]);
+  assert.ok(r.report.offerPromotions>=2);
+  assert.equal(r.report.aiCalls,60);
+  assert.equal(new Set(sent).size,60);
+  assert.equal(peak,1);
+  assert.equal(r.backlog.length,0);
+});
+
+test('verification slots use ordinary positions without displacing oldest, expiring and first reads',()=>{
+  const input=rows(60);
+  for(const e of input)e.mediaLastAttemptAt=at(-1).toISOString();
+  input[40].mediaQueuedAt=at(-80).toISOString();
+  input[41].item.timestamp=at(-165).toISOString();
+  input[41].mediaQueuedAt=at(-3).toISOString();
+  delete input[42].mediaLastAttemptAt;
+  const order=fairMediaPackets(input,now,7,new Set(input.slice(50)));
+  assert.equal(new Set(order).size,60);
+  assert.deepEqual(order.slice(0,8).map(e=>input.indexOf(e)),[0,40,50,41,1,2,51,42]);
+});
+
+test('repeated album links at different positions invalidate the earlier prefix',async()=>{
+  const {mediaContentKey}=await import('../scraper/instagram-media-evidence.js');
+  const album=rows(6).map(e=>e.item);
+  const a={...row(55).item,media_type:'CAROUSEL_ALBUM',children:{data:album}};
+  album[2].media_url=album[0].media_url;
+  const b=structuredClone(a);
+  b.children.data[2].media_url=album[1].media_url;
+  b.children.data[1].media_url=album[0].media_url;
+  assert.notEqual(mediaContentKey(a),mediaContentKey(b));
 });

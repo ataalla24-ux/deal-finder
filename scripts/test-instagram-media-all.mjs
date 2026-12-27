@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { githubQuotaStore, encodeCreditLedger, decodeCreditLedger } from '../scraper/instagram-shared-quota.js';
 import { AiCreditDeferred, createCreditBudget, loadAiCreditPolicy, prepareBudgetedRequest } from '../scraper/ai-credit-budget.js';
-import { buildConfig } from '../scraper/meta-instagram-deals.js';
+import { buildConfig, normalizeGraphMediaItem } from '../scraper/meta-instagram-deals.js';
 import { enrichInstagramGraphMedia } from '../scraper/instagram-media-evidence.js';
+import { instagramMediaCoverage } from '../scraper/instagram-media-worker.js';
 
 const now = new Date('2026-12-17T19:00:00Z');
 const config = buildConfig({OPENAI_API_KEY:'fake-offline',META_INSTAGRAM_MEDIA_PROCESS_ALL:'1',
@@ -29,6 +30,114 @@ const run = (entries, options={}) => enrichInstagramGraphMedia(entries,config,no
 const noDeal = {isDeal:false,confidence:1,offerText:'',locationText:'',validityText:'',exclusion:'generic-content'};
 const response = output => Response.json({output_text:JSON.stringify(output),
   usage:{input_tokens:7,output_tokens:2,total_tokens:9}});
+
+const closedCaption='Unser Café in Wien macht ab Montag Betriebsferien.';
+const closedPhoto='Unser Café macht Betriebsferien ab Montag';
+const ordinaryReason=(entry,proof)=>normalizeGraphMediaItem({...entry.item,_mediaEvidence:proof},entry.context,config,now).rejection;
+
+test('a complete matching announcement or table booking needs no model, an offer printed only on a photo still does',async()=>{
+  const pairs=[
+    [closedCaption,closedPhoto],
+    ['Unser Lokal in Wien ist bis Freitag auf Urlaub.','Auf Urlaub bis Freitag im Lokal Wien'],
+    ['Wir wünschen euch allen besinnliche Feiertage mit euren Familien.','Besinnliche Feiertage wünschen wir euch allen'],
+    ['Wir wünschen euch allen ein frohes neues Jahr.','Frohes neues Jahr wünschen wir euch allen'],
+    ['Wir brauchen Unterstützung im Service in Wien. Jetzt bewerben!','Service in Wien jetzt bewerben'],
+    ['Werde Teil unseres Teams in Wien als Barista.','Werde Teil unseres Teams als Barista'],
+    ['Wir stellen in unserer Küche ein. Verstärkung gesucht!','Verstärkung gesucht in unserer Küche'],
+    ['Für unser Café könnt ihr telefonisch einen Tisch reservieren.','Tisch reservieren im Café telefonisch'],
+    ['Book your table at our café in Vienna.','Book your table at our café'],
+    [closedCaption,closedPhoto+' Vorher Kaffee aufs Haus!'],
+  ];
+  const rows=posts(pairs.length),calls=[];
+  rows.forEach((row,i)=>{row.item.caption=pairs[i][0];});
+  const r=await run(rows,{evidenceReason:ordinaryReason,
+    analyzeItem:async item=>sample(pairs[+item.id-1000][1]),
+    classifyOcr:async input=>{calls.push(input.ocrText);return noDeal;}});
+  assert.equal(r.report.analyzed,pairs.length);
+  assert.equal(r.report.localReview.closedBeforeOcr,0);
+  assert.equal(r.report.localReview.closedAfterOcr,pairs.length-1);
+  assert.deepEqual(r.report.localReview.byDecision,{notice:7,editorial:2});
+  assert.deepEqual(calls,[pairs.at(-1)[1]]);
+  assert.equal(r.report.totalModelCalls,1);
+  assert.equal(r.report.audit.localReviewIds.length,pairs.length-1);
+  assert.doesNotMatch(JSON.stringify(r.report.localReview),/Betriebsferien|Barista|offline/);
+  for(const row of rows.slice(0,-1)) {
+    const proof=r.cache[row.item.id];
+    assert.ok(proof.localDecision && !proof.ai && !proof.aiPending);
+  }
+});
+
+test('ambiguous and benefit cues in either source keep a matching notice eligible',async()=>{
+  const hints=['gratis Kaffee','1+1','🎁','#Rabatt','Döner umsonst','Kaffee 3','Kaffee 3,-','Kaffee statt Latte',
+    'G R A T I S','Gratls','kostenl0s','R A B A T T','Codewort Winter','Kaffee geht auf uns','halber Preis','50 Prozent',
+    'Free coffee','indirim','مجانا','nur bis Montag','Link in Bio','Details im zweiten Bild','Upgrade'];
+  const rows=posts(hints.length*2,closedCaption);
+  const pictures=rows.map((entry,i)=>{
+    if(i<hints.length) entry.item.caption+=' '+hints[i];
+    return i<hints.length ? closedPhoto : closedPhoto+' '+hints[i-hints.length];
+  });
+  const r=await run(rows,{analyzeItem:async item=>sample(pictures[+item.id-1000]),classifyOcr:async()=>noDeal});
+  assert.equal(r.report.localReview.closed,0);
+  assert.equal(r.report.totalModelCalls,rows.length);
+});
+
+test('single-photo screening abstains on incomplete evidence, mismatched text, conflicting posts and nonstandard collector decisions',async()=>{
+  const variants=[
+    {warnings:['tesseract timeout']},{errors:['incomplete-original']},{partialOriginal:true},
+    {truncatedText:true},{availableAssetCount:2},{ocrText:'Betriebsferien'},
+    {ocrText:'Unser Café in Wien zeigt das heutige Tagesgericht'},
+    {ocrText:''},
+  ];
+  const rows=posts(variants.length+5,closedCaption);
+  rows.at(-5).item.media_type='VIDEO';
+  rows.at(-4).item.media_type='CAROUSEL_ALBUM';
+  rows.at(-3).item.children={incomplete:true};
+  rows.at(-2).item.caption='Unser Café macht Betriebsferien';
+  const duplicate=structuredClone(rows.at(-1));
+  duplicate.item.caption+=' 1+1 Kaffee';
+  const r=await run([...rows,duplicate],{classifyOcr:async()=>noDeal,
+    analyzeItem:async item=>({...sample(closedPhoto),...variants[+item.id-1000]})});
+  assert.equal(r.report.localReview.closed,0);
+  assert.equal(r.report.duplicateEntries,1);
+  const unsafe=await run(posts(1,closedCaption),{evidenceReason:()=> 'missing-vienna-evidence',
+    analyzeItem:async()=>sample(closedPhoto),classifyOcr:async()=>noDeal});
+  assert.equal(unsafe.report.localReview.closed,0);
+  assert.equal(unsafe.report.totalModelCalls,1);
+});
+
+test('only current complete saved OCR may close locally and an unconfirmed submission always stays pending',async()=>{
+  const seed=await run(posts(1,closedCaption),{evidenceReason:ordinaryReason,analyzeItem:async()=>sample(closedPhoto)});
+  const proof={...seed.cache['1000'],aiPending:true};
+  delete proof.localDecision;
+  const replay=(changes={},opts={})=>run(posts(1,closedCaption),{localOnly:true,
+    analyzeItem:assert.fail,openAiFetchImpl:assert.fail,evidenceReason:ordinaryReason,cache:{1000:{...proof,...changes}},...opts});
+  const matched=await replay();
+  assert.equal(matched.report.localReview.closedBeforeOcr,1);
+  const original=posts(1,closedCaption);
+  const summary=instagramMediaCoverage({previous:{mediaBacklog:original},activeBacklog:original,
+    media:matched,report:{generatedAt:now.toISOString()},config});
+  assert.deepEqual([summary.savedLocalExits,summary.reviewedExits,summary.unverifiedExits],[1,0,0]);
+  assert.equal(matched.report.totalModelCalls+matched.report.downloadAttempts,0);
+  for(const invalid of [{contextKey:'changed'},{contentKey:'changed'},{ocrAnalyzedAt:'2026-12-15T12:00:00Z'},
+      {awaitingVerification:proof},{aiFailure:{needsReceipt:true}},{reviewGap:'missing-original'}]) {
+    const result=await replay(invalid);
+    assert.equal(result.report.localReview.closed,0);
+    assert.equal(result.backlog.length,1);
+  }
+  const held=await replay({},{localOnly:false,checkpoint:{unconfirmed:()=>true}});
+  assert.equal(held.report.localReview.closed,0);
+  assert.equal(held.report.unconfirmedRequests,1);
+  assert.equal(held.report.totalModelCalls+held.report.downloadAttempts,0);
+  assert.equal(held.backlog.length,1);
+  const paused=await replay({},{localOnly:false,mediaHoldUntil:new Date(+now+60000).toISOString(),
+    checkpoint:{unconfirmed:()=>true}});
+  assert.equal(paused.report.unconfirmedRequests,1);
+  assert.equal(paused.report.totalModelCalls+paused.report.downloadAttempts,0);
+  const deferred=posts(1,closedCaption);
+  deferred[0].mediaRetry={attempts:1,until:new Date(+now+60000).toISOString()};
+  const retry=await run(deferred,{checkpoint:{unconfirmed:()=>true},analyzeItem:assert.fail});
+  assert.equal(retry.report.unconfirmedRequests,1);
+});
 
 test('all 1366 posts are read and retained after a single declined reservation, zero AI sent',async()=>{
   let reservations=0;

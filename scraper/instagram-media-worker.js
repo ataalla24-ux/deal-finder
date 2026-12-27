@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { mediaReviewGap } from './instagram-media-evidence.js';
+
 // Queued workflows can still carry the previous YAML when they check out
 // fresh main. A normal production collector always delegates classification.
 export function delegateMedia(env,config,backlogOnly) {
@@ -14,6 +17,160 @@ export function mediaState(previous, next) {
   for(const name of ['mediaBacklog','mediaEvidence','mediaLlmUsage','intakePublicationSafety'])
     if(Object.hasOwn(next,name)) state[name]=next[name];
   return state;
+}
+
+// This is a rolling 24-hour snapshot of the *active* media backlog at the
+// run's generatedAt. It is not a sum of past runs or of archived versions.
+// The encrypted replay may still contain thousands of age-window records.
+const coverageFields = [
+  'opening','retained','added','open','exited','agedOut','agedOutNeverAttempted',
+  'reviewedExits','savedLocalExits','reusedExits','unverifiedExits','expiredOutsideOpening',
+  'over24Hours','oldestOpenHours','unknownAge','neverAttempted','lastAttemptOver24Hours',
+  'attemptedWithin24Hours','unknownAttempt','overdue','missingOriginal','missingEvidence',
+  'awaitingModel','mediaRetry','otherOpen','freshDecisions','reusedDecisions','unconfirmedRequests',
+];
+const unavailable = () => ({version:1,available:0});
+const hour = 3600000;
+const time = (value, at) => {
+  const parsed = typeof value==='string' && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(value) ? Date.parse(value) : NaN;
+  return parsed > 0 && parsed <= at ? parsed : NaN;
+};
+const mediaId = entry => String(entry?.item?.id ?? '').trim();
+const digest = id => createHash('sha256').update(id).digest('hex');
+function indexQueue(entries) {
+  const indexed = new Map();
+  for(const entry of entries){
+    const id=mediaId(entry);
+    if(!/^\d+$/.test(id) || indexed.has(id)) return null;
+    indexed.set(id,entry);
+  }
+  return indexed;
+}
+
+// Empty compatibility timestamps can coexist with a saved image review.
+// A deferred OCR hint alone or an invalid clock cannot prove an attempt.
+function attempt(entry, evidence, at) {
+  const stamp=entry.mediaLastAttemptAt;
+  const recorded=time(stamp,at);
+  if(Number.isFinite(recorded)) return recorded;
+  if(stamp || evidence?.awaitingVerification) return NaN;
+  if(evidence?.imageCount>0 || evidence?.videoFrameCount>0 || evidence?.visionImageCount>0)
+    return time(evidence.analyzedAt,at);
+  return stamp==='' && !entry.mediaRetry && !evidence ? 0 : NaN;
+}
+
+function auditSets(stats) {
+  const audit=stats?.audit;
+  if(!audit) return null;
+  const sets={};
+  for (const [key,expected] of [
+    ['expiredIds',stats.backlogExpired],['analyzedIds',stats.analyzed],
+    ['aiCallIds',stats.aiCalls],['localReviewIds',stats.localReview?.closed],
+    ['contentReusedIds',stats.contentReused],
+  ]) {
+    const ids=audit[key];
+    if(!Array.isArray(ids) || ids.length!==expected
+      || ids.some(id=>typeof id!=='string' || !/^[a-f0-9]{64}$/.test(id))) return null;
+    sets[key]=new Set(ids);
+  }
+  return sets;
+}
+
+// Use the very same proof gate as the classifier. A successful fetch, a
+// text hint, a charge or the disappearance of a row is never a verdict.
+export function instagramMediaCoverage({ previous, media, report, activeBacklog, config }) {
+  const at=Date.parse(report?.generatedAt), stats=media?.report, sets=auditSets(stats);
+  if(!Number.isFinite(at) || !Array.isArray(previous?.mediaBacklog) || !Array.isArray(media?.backlog)
+    || !Array.isArray(media?.entries) || !Array.isArray(activeBacklog) || !sets
+    || !Number.isFinite(config?.mediaLlmMinConfidence) || report.discoveryWork?.publicationFailed)
+    return unavailable();
+  const before=indexQueue(previous.mediaBacklog), after=indexQueue(media.backlog);
+  if(!before || !after || after.size!==stats.backlogPending) return unavailable();
+  const c=Object.fromEntries(coverageFields.map(k=>[k,0]));
+  c.opening=before.size;
+  c.open=after.size;
+  c.unconfirmedRequests=stats.unconfirmedRequests;
+  c.reusedDecisions=sets.contentReusedIds.size;
+  const cutoff=at-24*hour, replay=new Map(activeBacklog.map(row=>[mediaId(row),row]));
+  const fresh=new Set(), reused=new Set();
+  for(const entry of media.entries){
+    const id=mediaId(entry), e=entry?.item?._mediaEvidence;
+    if(!id || after.has(id) || !e
+      || e.aiPending || e.aiError || e.aiFailure || e.reviewGap || e.awaitingVerification
+      || e.retryableFailure || e.mediaRetryAt || e.partialOriginal || e.errors?.length || e.warnings?.length) continue;
+    const key=digest(id);
+    if(!sets.analyzedIds.has(key) || sets.expiredIds.has(key)) continue;
+    // Replayed decisions retain their original time. Only this run's
+    // verified reuse receipt may account for the older decision.
+    const isReuse=sets.contentReusedIds.has(key);
+    if(isReuse ? !(time(e.analyzedAt,at)>=cutoff) : e.analyzedAt!==report.generatedAt) continue;
+    if(!isReuse && e.localDecision && sets.localReviewIds.has(key)) fresh.add(id);
+    else if(typeof e.ai?.isDeal==='boolean') {
+      try {
+        if(mediaReviewGap(entry.item,e,config)) continue;
+      } catch { continue; } // Malformed legacy evidence is not a review.
+      if(isReuse) reused.add(id);
+      else if(sets.aiCallIds.has(key)) fresh.add(id);
+    }
+  }
+  c.freshDecisions=fresh.size;
+  // A verified, pre-existing OCR result can settle a complete photo before
+  // the download loop. It has a local decision but no new media attempt.
+  const savedLocal=new Set([...sets.localReviewIds].filter(key=>!sets.analyzedIds.has(key)));
+  if(savedLocal.size!==stats.localReview?.closedBeforeOcr) return unavailable();
+  for(const [id,entry] of before){
+    if(after.has(id)){c.retained++;continue;}
+    if(sets.expiredIds.has(digest(id))){
+      c.agedOut++;
+      const old=previous.mediaEvidence?.[id];
+      if(attempt(entry,old,at)===0 && attempt(replay.get(id)||entry,old,at)===0)
+        c.agedOutNeverAttempted++;
+    } else if(reused.has(id)) c.reusedExits++;
+    else if(fresh.has(id)) c.reviewedExits++;
+    else if(savedLocal.has(digest(id))) c.savedLocalExits++;
+    else c.unverifiedExits++;
+  }
+  c.exited=c.opening-c.retained;
+  c.added=c.open-c.retained;
+  c.expiredOutsideOpening=sets.expiredIds.size-c.agedOut;
+  for(const [id,entry] of after){
+    const saved=media.cache?.[id];
+    const queued=time(entry.mediaQueuedAt,at), last=attempt(entry,saved,at);
+    if(!Number.isFinite(queued)) c.unknownAge++;
+    else {
+      c.oldestOpenHours=Math.max(c.oldestOpenHours,Math.floor((at-queued)/hour));
+      if(queued<=cutoff) {
+        c.over24Hours++;
+        if(!(last>cutoff)) c.overdue++;
+      }
+    }
+    if(!Number.isFinite(last)) c.unknownAttempt++;
+    else if(!last) c.neverAttempted++;
+    else if(last<=cutoff) c.lastAttemptOver24Hours++;
+    else c.attemptedWithin24Hours++;
+    if(['missing-original','partial-original','carousel-incomplete'].includes(saved?.reviewGap)) c.missingOriginal++;
+    else if(saved?.reviewGap || saved?.awaitingVerification || saved?.aiFailure?.needsReceipt) c.missingEvidence++;
+    else if(entry.mediaRetry || saved?.retryableFailure) c.mediaRetry++;
+    else if(saved?.aiPending || saved?.aiError) c.awaitingModel++;
+    else c.otherOpen++;
+  }
+  return publicCoverage({version:1,available:1,...c},stats,sets);
+}
+
+function publicCoverage(c, media, sets) {
+  if(!sets || c?.version!==1 || c.available!==1 || !coverageFields.every(k=>Number.isSafeInteger(c[k]) && c[k]>=0)
+    || c.open!==media.backlogPending || c.unconfirmedRequests!==media.unconfirmedRequests
+    || c.opening!==c.retained+c.exited || c.open!==c.retained+c.added
+    || c.exited!==c.agedOut+c.reviewedExits+c.savedLocalExits+c.reusedExits+c.unverifiedExits
+    || c.savedLocalExits>media.localReview.closedBeforeOcr
+    || c.agedOutNeverAttempted>c.agedOut || c.agedOut+c.expiredOutsideOpening!==sets.expiredIds.size
+    || c.reviewedExits>c.freshDecisions || c.freshDecisions>sets.analyzedIds.size
+    || c.reusedExits>c.reusedDecisions || c.reusedDecisions!==sets.contentReusedIds.size
+    || c.overdue>c.over24Hours || c.over24Hours+c.unknownAge>c.open
+    || c.open!==c.neverAttempted+c.lastAttemptOver24Hours+c.attemptedWithin24Hours+c.unknownAttempt
+    || c.open!==c.missingOriginal+c.missingEvidence+c.awaitingModel+c.mediaRetry+c.otherOpen)
+    return unavailable();
+  return {version:1,available:1,...Object.fromEntries(coverageFields.map(k=>[k,c[k]]))};
 }
 
 export function workerSummary(report, state, runId) {
@@ -42,6 +199,7 @@ export function workerSummary(report, state, runId) {
   const gapNames=['uncertain-model','partial-original','carousel-incomplete','missing-original',
     'video-or-audio-unsampled','carousel-visual-coverage','truncated-text','visual-coverage',
     'video-next','audio-unavailable','carousel-next','unreadable'];
+  const sets=auditSets(media);
   // Never publish the candidate audit, signed URLs, responses or user text.
   return {version:1,runId,generatedAt:report.generatedAt,finishedAt:report.finishedAt,
     status,graphReads:0,adReads:0,newCandidates:report.newDeals,
@@ -52,6 +210,8 @@ export function workerSummary(report, state, runId) {
     circuit:media.aiCircuit?.code || null,retryAt:media.aiCircuit?.retryAt || null,
     expired:media.backlogExpired,runtimeDeferred:media.runtimeDeferred,backlogPending:media.backlogPending,
     remaining:Object.fromEntries(keys.map(k=>[k,remaining[k]])),
+    ...(sets && {contentReused:media.contentReused}),
+    dailyCoverage:publicCoverage(media.dailyCoverage,media,sets),
     tools:Object.fromEntries(['tesseract','ffmpeg','ffprobe'].map(k=>[k,media.tools?.[k]===true])),
     coverageGaps:Object.fromEntries(gapNames.filter(k=>count(media.coverageGaps?.[k]))
       .map(k=>[k,media.coverageGaps[k]]))};

@@ -168,7 +168,8 @@ export async function scanGraphSource({ key, store, now, cacheMinutes = 30, ...o
   const cleanMedia = (row) => {
     const clean = Object.fromEntries(['id', 'caption', 'timestamp', 'username', 'name', 'media_type', 'media_product_type', 'permalink', 'media_url', 'thumbnail_url', 'like_count', 'comments_count']
       .filter((field) => row[field] !== undefined).map((field) => [field, row[field]]));
-    if (Array.isArray(row.children?.data)) clean.children = { data: row.children.data.map(cleanMedia) };
+    if (Array.isArray(row.children?.data)) clean.children = { data: row.children.data.map(cleanMedia),
+      ...((row.children.incomplete || row.children.paging?.next) && {incomplete:true}) };
     return clean;
   };
   store.put(key, { rows: result.rows.map(cleanMedia), checkpoint: result.checkpoint, report: result.report, metadata: { fieldMode: result.lastResponse.fieldMode, appliedLimit: result.lastResponse.appliedLimit } },

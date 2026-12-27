@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -35,7 +36,7 @@ const memory = (previous=null)=>{
   return {load:()=>state, save:p=>{state=structuredClone(p);}};
 };
 import {readFileSync} from 'node:fs';
-import {workerSummary,mediaState,delegateMedia} from '../scraper/instagram-media-worker.js';
+import {workerSummary,mediaState,delegateMedia,instagramMediaCoverage} from '../scraper/instagram-media-worker.js';
 import {due} from './instagram-media-admission.mjs';
 import {storedItem} from '../scraper/instagram-media-backlog.js';
 import {createGraphCheckpoint} from '../scraper/instagram-media-checkpoint.js';
@@ -115,6 +116,25 @@ test('media replay works without Graph and preserves acquisition state, summary 
   const data=workerSummary(report,state,'12');
   assert.equal(data.backlogPending,0);
   assert.equal(data.status,'ok');
+  const c=data.dailyCoverage;
+  assert.equal(c.available,1);
+  assert.equal(data.contentReused,0);
+  assert.deepEqual([c.opening,c.retained,c.added,c.open,c.exited],[3,0,0,0,3]);
+  assert.deepEqual([c.freshDecisions,c.reviewedExits,c.reusedExits,c.agedOut,c.unverifiedExits],[3,3,0,0,0]);
+  assert.ok(Object.values(c).every(Number.isSafeInteger));
+  const extra=structuredClone(report);
+  extra.sources.instagramGraph.mediaEvidence.dailyCoverage.raw='https://private.invalid/secret';
+  extra.sources.instagramGraph.mediaEvidence.dailyCoverage.sensitive=444;
+  assert.deepEqual(workerSummary(extra,state,'12').dailyCoverage,c);
+  for (const bad of [undefined,{...c,unknownAge:'secret'},{...c,added:1},{...c,reusedDecisions:-2}]) {
+    extra.sources.instagramGraph.mediaEvidence.dailyCoverage=bad;
+    assert.deepEqual(workerSummary(extra,state,'12').dailyCoverage,{version:1,available:0});
+  }
+  extra.sources.instagramGraph.mediaEvidence.dailyCoverage=c;
+  delete extra.sources.instagramGraph.mediaEvidence.audit;
+  const legacy=workerSummary(extra,state,'12');
+  assert.deepEqual(legacy.dailyCoverage,{version:1,available:0});
+  assert.equal(legacy.contentReused,undefined);
   const held=structuredClone(report);
   held.sources.instagramGraph.mediaEvidence.providerPaused=true;
   assert.equal(workerSummary(held,state,'12').status,'degraded');
@@ -130,6 +150,85 @@ test('media replay works without Graph and preserves acquisition state, summary 
   assert.throws(()=>workerSummary(report,state,'13'));
   assert.throws(()=>workerSummary({...report,freshPostsFetched:1},state,'12'));
   assert.throws(()=>workerSummary(report,previous,'12'));
+});
+
+const coverage=(previous,media,time=now,activeBacklog=previous.mediaBacklog)=>instagramMediaCoverage({
+  previous,media,report:{generatedAt:time.toISOString()},activeBacklog,config:cfg,
+});
+const digest=id=>createHash('sha256').update(String(id)).digest('hex');
+test('daily snapshot reconciles exact IDs, separates old expirations and refuses to infer decisions from queue shrinkage',async()=>{
+  const initial=rows(4);
+  initial[0].item.timestamp=at(-170).toISOString();
+  initial[0].mediaLastAttemptAt='';
+  initial[1].item.timestamp=at(-171).toISOString();
+  initial[1].mediaLastAttemptAt=at(-30).toISOString();
+  const extra=row(2222);
+  extra.item.timestamp=at(-174).toISOString();
+  const replay=[...structuredClone(initial.slice(0,3)),extra];
+  const result=await run([row(8888)],{backlog:replay,deferReview:true});
+  const before=JSON.stringify(result);
+  const c=coverage({mediaBacklog:initial},result,now,replay);
+  assert.equal(c.available,1);
+  assert.deepEqual([c.opening,c.retained,c.added,c.open,c.exited],[4,1,1,2,3]);
+  assert.deepEqual([c.agedOut,c.agedOutNeverAttempted,c.expiredOutsideOpening],[2,1,1]);
+  assert.deepEqual([c.reviewedExits,c.reusedExits,c.unverifiedExits],[0,0,1]);
+  assert.equal(JSON.stringify(result),before);
+  const repeat=coverage({mediaBacklog:result.backlog},result,now,replay);
+  assert.deepEqual([repeat.agedOut,repeat.expiredOutsideOpening,repeat.exited],[0,3,0]);
+  for(const broken of [undefined,{}, {...result.report.audit,expiredIds:['secret']}]){
+    const invalid={...result,report:{...result.report,audit:broken}};
+    assert.deepEqual(coverage({mediaBacklog:initial},invalid),{version:1,available:0});
+  }
+  assert.deepEqual(coverage({mediaBacklog:[initial[0],initial[0]]},result),{version:1,available:0});
+});
+test('24 hours is inclusive, an empty attempt marker is distinct from a saved attempt and from an unknown clock',async()=>{
+  const pending=rows(7).map((e,i)=>({...e,mediaQueuedAt:at([-24,-36,-29,-3,-3,-1,1][i]).toISOString(),
+    mediaLastAttemptAt:['',at(-24).toISOString(),'',at(-1).toISOString(),at(2).toISOString(),'','invalid'][i]}));
+  const result=await run(pending,{deferReview:true});
+  result.backlog=pending;
+  pending[3].mediaRetry={attempts:1,until:at(2).toISOString()};
+  result.cache={
+    1001:{reviewGap:'missing-original'},
+    1002:{analyzedAt:at(-25).toISOString(),imageCount:1,aiPending:true},
+    1004:{reviewGap:'truncated-text'},
+    1005:{analyzedAt:at(-.5).toISOString(),videoFrameCount:1,aiFailure:{needsReceipt:true}},
+  };
+  result.report.unconfirmedRequests=1;
+  const c=coverage({mediaBacklog:pending},result);
+  assert.deepEqual([c.over24Hours,c.oldestOpenHours,c.unknownAge,c.overdue],[3,36,1,3]);
+  assert.deepEqual([c.neverAttempted,c.lastAttemptOver24Hours,c.attemptedWithin24Hours,c.unknownAttempt],[1,2,2,2]);
+  assert.deepEqual([c.missingOriginal,c.missingEvidence,c.awaitingModel,c.mediaRetry,c.otherOpen],[1,2,1,1,2]);
+  assert.equal(c.unconfirmedRequests,1);
+  assert.doesNotMatch(JSON.stringify(c),/1002|secret|cdninstagram|Kaffee|truncated-text/);
+});
+test('a sealed album decision remains reuse after a signed URL refresh, never a new model verdict',async()=>{
+  const album=sign=>{
+    const e=row(8899);
+    e.item.media_type='CAROUSEL_ALBUM';
+    e.item.children={data:rows(2).map(({item})=>({...item,media_url:item.media_url+'?sig='+sign}))};
+    return e;
+  };
+  const opts={analyzeItem:undefined,tools:{tesseract:true},
+    mediaFetchImpl:async url=>new Response(Uint8Array.of(255,216,url.includes('1000')?1:2,255,217),
+      {headers:{'content-type':'image/jpeg'}}),
+    execFileImpl:async()=>({stdout:'Gratis-Kaffee für Privatkunden'})};
+  const first=await run([album('old')],opts);
+  assert.equal(first.report.aiCalls,1);
+  const previous={mediaBacklog:[album('old')],mediaEvidence:structuredClone(first.cache)};
+  delete previous.mediaEvidence['8899'].panels;
+  const next=await run([album('fresh')],{...opts,cache:previous.mediaEvidence,backlog:previous.mediaBacklog,
+    openAiFetchImpl:assert.fail},at(2));
+  assert.equal(next.report.downloadAttempts,2);
+  assert.equal(next.report.contentReused,1);
+  assert.equal(next.cache['8899'].analyzedAt,now.toISOString());
+  const c=coverage(previous,next,at(2));
+  assert.deepEqual([c.open,c.freshDecisions,c.reviewedExits,c.reusedDecisions,c.reusedExits],[0,0,0,1,1]);
+  // Neither an old result nor an unrelated model call proves this ID was checked again.
+  next.report.audit.contentReusedIds=[];
+  next.report.contentReused=0;
+  next.report.aiCalls=1;
+  next.report.audit.aiCallIds=[digest(8899)];
+  assert.equal(coverage(previous,next,at(2)).unverifiedExits,1);
 });
 test('worker validates the actual outbox and Graph blocks before checkpoint, media or model access',async t=>{
   const root=mkdtempSync(join(tmpdir(),'ig-eval-inputs-'));

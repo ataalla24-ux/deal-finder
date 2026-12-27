@@ -19,6 +19,26 @@ const gastronomy = /(?:essen|trinken|frühstück|fruehstueck|mittag|speise|küch
 const multilingual = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 const information = /(?:reservier|reservat|book (?:your|a) table|tisch buchen|unsere[mnr]? team|unser(?:e|er|en|em)? (?:küche|restaurant|team|lokal|geschichte|mitarbeiter)|hinter den kulissen|behind the scenes|hergestellt|zubereit|handgemacht|zutaten|rezept|hausgemacht|ingredients|recipe|homemade|tradition|weihnachtsfeier|atmosphäre|atmosphere|handcrafted|made with|meet (?:our|the)|einblick|rückblick|impressionen)/iu;
 
+// A short announcement can be conclusive when the merchant and the complete
+// original photo independently name the same subject. A generic invitation,
+// product description or "#jobs" alone never supplies this corroboration.
+const corroboratedNotices = [
+  /\b(?:betriebsferien|sommerpause|sommerurlaub|urlaubspause|umbaupause|renovierungspause|feiertagsruhe|weihnachtsurlaub|auf urlaub|im urlaub|closed for renovations)\b/iu,
+  /\b(?:(?:frohe|schöne|besinnliche|erholsame|friedliche|fröhliche) (?:feiertage|ostern|weihnachten)|frohes neues jahr|prosi?t neujahr|happy easter|season['’]s greetings)\b/iu,
+  /\b(?:jetzt bewerben|bewirb dich|bewerbungen an|stellenausschreibung|verstärkung gesucht|mitarbeiter(?:innen)? gesucht|werde teil unseres teams|join our team)\b/iu,
+];
+const tableBooking = /\b(?:tischreservierung(?:en)?|tisch (?:reservieren|buchen)|reserviert euren tisch|reserviere deinen tisch|table reservations?|book your table)\b/iu;
+
+// These are reasons to abstain, never proof of a deal. Preserve weak cues
+// which OCR can split or obscure, including figures with no currency sign.
+function ambiguousCopy(text) {
+  const compact = text.toLowerCase().replace(/[\s._\-\u200b-\u200d]/gu,'');
+  return offer.test(compact)
+    || /(?:gratls|umsonst|aufshaus|gehtaufuns|reduziert|nachlass|prozent|freigetränk|freikaffee|einlösen|codewort|mitdemcode|gewinnspiel|verlosung|schenken|wirladeneuchein|wirladendichein|onthehouse|halfprice|buyone|payone|twofor|cashback|flashsale)/u.test(compact)
+    || /(?:\b(?:code|sale|off|inklusive|inkl|statt|solange der vorrat|nur am|nur bis|nur für|bei bestellung|bei abholung|beim kauf|ab einem|happy hour|zweite[nrs]?|dazu|doppelt|plus|weniger|upgrade)\b|[+×🎟💸]|(?:swipe|mehr dazu|details im|nächsten bild|zweiten bild|link in (?:der )?bio))/iu.test(text)
+    || /\p{N}/u.test(text.replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/gu,''));
+}
+
 // A video sample cannot establish silence throughout a reel. A merged OCR
 // transcript does not prove that every panel in a gallery was legible.
 export function completeEditorialPhoto(item, evidence) {
@@ -26,7 +46,10 @@ export function completeEditorialPhoto(item, evidence) {
   const original = new Set(words(prose(item?.caption).toLowerCase()));
   const overlap = new Set(words(text.toLowerCase()).filter(word=>word.length>=4 && original.has(word)));
   return Boolean(overlap.size >= 2 && item?.media_type === 'IMAGE' && item.media_url && !item.children?.data?.length
+    && !item.children?.incomplete && !item.children?.paging?.next && !item.children?.length
     && fullyRead(item,evidence) && !evidence.errors?.length && !evidence.warnings?.length
+    && !evidence.aiFailure && !evidence.aiError && !evidence.awaitingVerification && !evidence.reviewGap
+    && !evidence.panels && !evidence.segments && !evidence.videoFrameCount
     && !evidence.mediaRetryAt && !evidence.retryableFailure && !evidence.partialOriginal
     && words(text).length >= 4 && (text.match(/\p{L}/gu)?.length || 0) >= Math.max(18, text.length * .4)
     && text.length < 3900 && !evidence.truncatedText);
@@ -58,6 +81,7 @@ export function assessMediaText(entry, validEvidence, now) {
   if (caption.length >= 3900 || ocr.length >= 3900 || multilingual.test(prose(text))) return 'uncertain';
   const original = prose(caption);
   if (words(original).length < 6) return 'uncertain';
+  if (validEvidence && (ambiguousCopy(text) || multilingual.test(text))) return 'uncertain';
   // A specific off-topic or closure notice may be clear from the original
   // alone. Ambiguous business and general food posts still need the asset.
   if (!gastronomy.test(text) && unrelated.test(original)
@@ -77,6 +101,11 @@ export function assessMediaText(entry, validEvidence, now) {
     && words(ocr).length >= 7 && item.media_type==='IMAGE') return 'editorial';
   if (overlap.size >= 2 && announcement.test(original)) return 'notice';
   if (overlap.size >= 2 && words(original).length >= 11 && information.test(original)) return 'editorial';
+  if (completeEditorialPhoto(item,validEvidence)) {
+    const printed = prose(ocr);
+    if (corroboratedNotices.some(topic=>topic.test(original) && topic.test(printed))) return 'notice';
+    if (tableBooking.test(original) && tableBooking.test(printed)) return 'editorial';
+  }
   return 'uncertain';
 }
 

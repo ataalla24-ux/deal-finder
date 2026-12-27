@@ -1,5 +1,5 @@
 import {ticketDrinkTitle} from './meta-ad-review.js';
-import {delegateMedia,mediaState} from './instagram-media-worker.js';
+import {delegateMedia,mediaState,instagramMediaCoverage} from './instagram-media-worker.js';
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
@@ -56,6 +56,7 @@ import {
   writeInstagramGraphEvidence,
 } from './instagram-graph-evidence.js';
 import { enrichInstagramGraphMedia } from './instagram-media-evidence.js';
+import { storedItem } from './instagram-media-backlog.js';
 import { assessInstagramMediaBudget } from './instagram-media-budget.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import {
@@ -1812,11 +1813,100 @@ function instagramTaggedMediaUrl(config, includeMedia = true) {
   return url.toString();
 }
 
+// Compare only public Business Discovery observations of the same original.
+// A preview cannot stand in for a video, and identical IDs alone do not
+// authorize transferring URLs between owners, edits or reposts.
+function videoVersion(item, username, now, maxDays) {
+  if (!item || !['VIDEO','REELS'].includes(item.media_type) || item.children
+      || typeof item.id !== 'string' || !/^\d+$/.test(item.id) || !username
+      || normalizedUsername(item.username) !== username || isSocialRepost(item)
+      || !canonicalInstagramPostKey(item.permalink)
+      || !(Date.parse(item.timestamp) <= +now && Date.parse(item.timestamp) >= +now-maxDays*DAY_MS)) return null;
+  const safe = storedItem(item);
+  if (!safe.permalink || (!safe.thumbnail_url && !safe.media_url)
+      || (item.media_url && !safe.media_url) || (item.thumbnail_url && !safe.thumbnail_url)
+      || (safe.media_url && safe.thumbnail_url && new URL(safe.media_url).pathname === new URL(safe.thumbnail_url).pathname)) return null;
+  return JSON.stringify([item.id,item.username,item.timestamp,item.caption,item.permalink,item.media_type]);
+}
+
+// No new requests. Prefer originals returned by another page of the regular
+// account scan. Keep private backlog URLs out of the public scan cache.
+function graphVideoRecovery(config, now, backlog, cache, checkpoint, safety) {
+  const versions = new WeakMap(), prior = new Map(), waiting = new Map();
+  const held = new Set(), restored = new WeakSet();
+  const blocked = entry => entry.mediaRetry || held.has(entry.item.id) || safety.retries[entry.item.id]
+    || checkpoint.historical?.(entry) || checkpoint.unconfirmed?.(entry)
+    || entry.context?.account?.graphRotationReplacement;
+  const compatible = (a,b) => !a.thumbnail_url || !b.thumbnail_url
+    || new URL(a.thumbnail_url).pathname === new URL(b.thumbnail_url).pathname;
+  for (const entry of backlog) {
+    const {item,context} = entry;
+    const owner = normalizedUsername(context?.account?.username);
+    if (context?.sourceType !== 'account' || context.sourceName !== '@'+owner) continue;
+    const key = videoVersion(item,owner,now,config.maxOrganicAgeWithExpiryDays);
+    if (!key) continue;
+    const evidence = cache?.[item.id];
+    if (blocked(entry) || evidence?.aiFailure || evidence?.mediaRetryAt || evidence?.retryableFailure) {
+      held.add(item.id);
+      continue;
+    }
+    if (!item.media_url && evidence?.reviewGap === 'missing-original') waiting.set(key,item);
+    if (item.media_url && Date.parse(entry.mediaQueuedAt) >= +now-DAY_MS && Date.parse(entry.mediaQueuedAt) <= +now)
+      prior.set(key,item);
+  }
+  return {
+    // The scan store otherwise retains only the last copy on overlapping pages.
+    page(item,username,originals) {
+      const key = videoVersion(item,username,now,config.maxOrganicAgeWithExpiryDays);
+      if (!key || blocked({item})) return item;
+      versions.set(item,key);
+      if (item.media_url) originals.set(key,item);
+      const full = originals.get(key);
+      return full && compatible(item,full) ? full : item;
+    },
+    prefer(entry) {
+      const {item} = entry;
+      const key = versions.get(item);
+      if (!key || blocked(entry)) return entry;
+      const saved = prior.get(key);
+      // The exact same preview may be missing its recently supplied video.
+      // Keep only the download target, never copy an old verdict or receipt.
+      if (!item.media_url && saved && saved.thumbnail_url === item.thumbnail_url) {
+        const retained = {...entry,item:{...item,media_url:saved.media_url}};
+        if (blocked(retained)) return entry;
+        versions.set(retained.item,key);
+        restored.add(retained.item);
+        return retained;
+      }
+      return entry;
+    },
+    upgrade(head,entry) {
+      const key = versions.get(entry.item);
+      return key && key === versions.get(head.item) && (!head.item.media_url || restored.has(head.item))
+        && entry.item.media_url && !restored.has(entry.item) && compatible(head.item,entry.item)
+        && !blocked(head) && !blocked(entry);
+    },
+    summary(rows) {
+      const observed = new Set(), supplied = new Set(), kept = new Set();
+      for (const {item} of rows) {
+        const key = versions.get(item);
+        if (restored.has(item)) kept.add(key);
+        else if (waiting.has(key) && compatible(item,waiting.get(key))) {
+          observed.add(key);
+          if (item.media_url) supplied.add(key);
+        }
+      }
+      return {waiting:waiting.size,observed:observed.size,withOriginal:supplied.size,retained:kept.size};
+    },
+  };
+}
+
 export async function fetchInstagramBusinessDiscoveryMedia(config, account, fetchImpl = fetch) {
   const username = normalizedUsername(account?.username || account);
   if (!username) throw new Error('A valid Instagram Business Discovery username is required.');
   let businessName = '';
   let usage = {};
+  const originals = new Map();
   const fetchPage = async (after) => {
     const primary = instagramBusinessDiscoveryUrl(config, username, true, after);
     const response = account?.graphRotationReplacement
@@ -1832,8 +1922,12 @@ export async function fetchInstagramBusinessDiscoveryMedia(config, account, fetc
       throw Object.assign(new Error('Meta Business Discovery returned no media collection'), { code: 'media-collection-unavailable' });
     }
     businessName = business.name || businessName;
-    return { ...business.media, data: business.media.data.map((item) => ({ ...item,
-      username: item.username || business.username || username, name: business.name || '' })) };
+    const verified = normalizedUsername(business.username) === username;
+    return { ...business.media, data: business.media.data.map(item => {
+      const row = {...item,username:item.username || business.username || username,name:business.name || ''};
+      return verified && config.videoRecovery && !account?.graphRotationReplacement
+        ? config.videoRecovery.page(row,username,originals) : row;
+    }) };
   };
   const scanOptions = { fetchPage, now: config.scanNow || new Date(), maxPages: config.maxPagesPerSource || 3, refreshHours: config.scanRefreshHours || 6 };
   const result = config.scanStore
@@ -1915,10 +2009,14 @@ function recordSourceFailure(failures, group, key, error, config, now) {
 async function collectInstagramGraph(config, accountCatalog, state, now, fetchImpl) {
   const raw = [];
   let persisted = 0;
-  function capture() {
-    if (!config.onMediaIntake || raw.length === persisted) return;
+  function accountRows(response) {
+    return config.videoRecovery && response.scan.pages && !response.scan.cacheHit
+      ? response.entries.map(config.videoRecovery.prefer) : response.entries;
+  }
+  function capture(replaced=[]) {
+    if (!config.onMediaIntake || (raw.length === persisted && !replaced.length)) return;
     try {
-      config.onMediaIntake(raw.slice(persisted));
+      config.onMediaIntake([...raw.slice(persisted),...replaced]);
       persisted = raw.length;
     } catch (error) {
       if (error?.checkpointFailure) throw error;
@@ -1985,7 +2083,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         config.coverageMode ? { ...config, maxPagesPerSource: 1 } : config, account, phaseFetch,
       );
       usage.push(response.usage);
-      raw.push(...response.entries);
+      raw.push(...accountRows(response));
       capture();
       coverage.push({ source: `@${account.username}`, ...response.scan });
       if (config.dailyCoverage && (!response.scan.pages || response.scan.cacheHit)) return true;
@@ -2140,7 +2238,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   // useful accounts. A deep scan re-reads the head before its saved cursor.
   if (config.coverageMode && !globalError && !budget.stats.stopped) {
     const continuations = selectedAccounts.filter((account) => coverage.some((row) => row.source === `@${account.username}` && row.incomplete));
-    const seen = new Set(raw.map((entry) => `${entry.context?.sourceName}:${entry.item?.id || entry.item?.permalink}`));
+    const seen = new Map(raw.map((entry,i) => [`${entry.context?.sourceName}:${entry.item?.id || entry.item?.permalink}`,i]));
     for (const account of continuations) {
       if (config.dailyCoverage && coverageDay(profileTime()) !== coverageDay(now)) break;
       if (budget.stats.stopped || budget.stats.maxRequests - budget.stats.requests < 2) break;
@@ -2149,11 +2247,17 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         const index = coverage.findIndex((row) => row.source === `@${account.username}`);
         const headPages = coverage[index].pages;
         coverage[index] = { source: `@${account.username}`, ...response.scan, pages: headPages + response.scan.pages, deepened: true };
-        for (const entry of response.entries) {
+        const replaced = [];
+        for (const entry of accountRows(response)) {
           const key = `${entry.context?.sourceName}:${entry.item?.id || entry.item?.permalink}`;
-          if (!seen.has(key)) { raw.push(entry); seen.add(key); }
+          if (!seen.has(key)) { seen.set(key,raw.length); raw.push(entry); continue; }
+          const index = seen.get(key), head = raw[index];
+          if (config.videoRecovery?.upgrade(head,entry)) {
+            raw[index]=entry;
+            replaced.push(entry);
+          }
         }
-        capture();
+        capture(replaced);
         if (response.pageError && isGlobalMetaGraphError(response.pageError)) {
           globalError = { code: response.pageError.code, message: safeErrorMessage(response.pageError, config) };
           break;
@@ -2963,6 +3067,8 @@ export async function runMetaInstagramCollector(options = {}) {
       config.hashtags = [...regular, ...config.catchUp];
       report.discoveryBudget.hashtagPoolSize = config.hashtags.length;
     }
+    if (deferReview && checkpoint)
+      config.videoRecovery = graphVideoRecovery(config,now,activeBacklog,resumed.cache,checkpoint,intakeSafety);
     const result = backlogOnly ? {
       raw:[],coverage:[], receipts:new Map(), selectedAccounts:[], selectedHashtags:[], plannedHashtags:[],
       errors:[], successfulAccounts:0,backfillAttempts:0,skippedAccounts:0,skippedHashtags:0,
@@ -3017,6 +3123,7 @@ export async function runMetaInstagramCollector(options = {}) {
       .map(([username, failure]) => ({ source: `@${username}`, code: failure.code,
         failures: failure.count, retryAt: failure.cooldownUntil }));
     report.sources.instagramGraph.fetched = result.raw.length;
+    if (config.videoRecovery) report.sources.instagramGraph.videoRecovery = config.videoRecovery.summary(result.raw);
     report.sources.instagramGraph.accountAttempts = result.selectedAccounts.length;
     report.sources.instagramGraph.successfulAccounts = result.successfulAccounts;
     report.sources.instagramGraph.backfillAttempts = result.backfillAttempts;
@@ -3380,6 +3487,9 @@ export async function runMetaInstagramCollector(options = {}) {
     deals,
   };
   report.finishedAt = reportFinish();
+  if (config.mediaProcessAll && mediaWork && !checkpoint?.publicationFailed) {
+    mediaWork.report.dailyCoverage=instagramMediaCoverage({previous:state,media:mediaWork,report,activeBacklog,config});
+  }
   if(worker) nextState=mediaState(state,nextState);
   if(checkpoint?.publicationFailed) {
     const failedState=preserveFailedInstagramIntake({previous:state,current:nextState,now});

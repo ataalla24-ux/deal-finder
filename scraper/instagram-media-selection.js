@@ -101,7 +101,7 @@ export function orderExtraOcr(standby, now, maxAgeDays = 7) {
 // EACH packet, rather than adding an oldest-first tail to a whole-day plan.
 // The score ordering is already stable. Source round-robin within each
 // lane prevents a large restaurant feed from monopolising its neighbours.
-export function fairMediaPackets(ranked, now, maxAgeDays = 7) {
+export function fairMediaPackets(ranked, now, maxAgeDays = 7, verify = new Set()) {
   const claimed = new Set();
   const elapsed = entry => +now - Date.parse(entry.item.timestamp);
   const due = ranked.filter(e => expiring(elapsed(e), maxAgeDays)).sort((a,b) => elapsed(b)-elapsed(a));
@@ -129,11 +129,34 @@ export function fairMediaPackets(ranked, now, maxAgeDays = 7) {
     };
   };
   const top = lane(ranked), age = lane(oldest), urgent = lane(due), first = lane(oldest.filter(untried));
-  const order = [top, age, top, urgent, top, age, top, first];
+  // Verify a fresh copy while an earlier decision is still usable. Give
+  // these checks two ordinary ranking positions, never the slots reserved
+  // for first reads, expiring posts, or the oldest waiting merchants.
+  const signed = lane(ranked.filter(entry=>verify.has(entry)));
+  const order = [top, age, signed, urgent, top, age, signed, first];
   const result = [];
   for (let i = 0; i < ranked.length; i++) {
     const entry = order[i % order.length]() || top();
     if (entry) result.push(entry);
   }
   return result;
+}
+
+// Only already-prepared tasks compete for the next serial model packet.
+// Alternate the best explicit OCR benefit with the original fair queue.
+// Every second selection advances that queue even under continuous demand.
+export function takeReadyReviews(tasks, prioritize, report) {
+  if (!prioritize) return tasks.splice(0,16);
+  const group=[];
+  while (tasks.length && group.length<16) {
+    let best=0;
+    if (group.length%2===0) {
+      for (let i=1;i<tasks.length;i++) {
+        if (tasks[i].rank>=6 && tasks[i].rank>tasks[best].rank) best=i;
+      }
+    }
+    if (best) report.offerPromotions++;
+    group.push(tasks.splice(best,1)[0]);
+  }
+  return group;
 }
