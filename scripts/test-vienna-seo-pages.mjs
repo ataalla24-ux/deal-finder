@@ -305,15 +305,21 @@ for (const [slug, prices, details] of [
 }
 const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
-const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));
+const rows = comparison.find('table[aria-labelledby="lieferservice-vergleich"] tbody tr').toArray().map(row => delivery(row));
 assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Wolt', 'Lieferando']);
 assert.match(rows[0].text(), /GENUSS.*Wiener Aktionsseite.*60 % Rabatt bei einer aktuellen Einlösung gemeldet.*dein Konto.*im Warenkorb abzieht.*keinen Mindestbestellwert/s);
 assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
 assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
 assert.equal(rows[2].attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
 assert.equal(comparison.find('a[href="lieferando-neu12-12-euro-gutschein-wien.html#stempelkarte"]').length, 1);
-assert.match(comparison.text(), /11 €.*20 − 12 \+ 3.*16 €.*20 − 7 \+ 3.*23 € minus/s);
-assert.match(comparison.text(), /Rechenbeispiele, keine Lieferpreise/);
+const cartTable = comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="warenkorb-test"]');
+assert.equal(cartTable.length, 1);
+const cartRows = cartTable.find('tbody tr').toArray().map(row => delivery(row));
+assert.deepEqual(cartRows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Lieferando', 'Wolt']);
+assert.deepEqual(cartRows[0].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € statt 3,99 €', '0,79 €', '16,59 €']);
+assert.deepEqual(cartRows[1].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '1,99 €', '0,71 €', '18,50 €']);
+assert.match(cartRows[2].text(), /Gebühren und Gesamtpreis nicht gemessen/);
+assert.match(comparison.text(), /Arsenalstraße 1, 1030 Wien.*keine Bestellung.*keine garantierten Checkout-Preise.*2,10 € Kleinbestellgebühr.*12,34 €/s);
 assert.match(comparison.text(), /Bestandskunden/);
 assert.equal(comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="lieferservice-vergleich"]').length, 1);
 for (const row of rows) {

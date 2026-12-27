@@ -2852,16 +2852,28 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
   {
     slug: 'app-gutscheine-wien', topic: 'essen', refreshCard: true, cardLinkLabel: 'Lieferdienste vergleichen',
     title: 'App-Gutscheine Wien: foodora, Wolt & Lieferando im Vergleich',
-    meta: 'foodora, Wolt und Lieferando in Wien vergleichen: Gutscheincode, Mindestbestellwert, Liefergebühren und Alternativen für Bestandskunden.',
+    meta: 'foodora, Wolt und Lieferando in Wien vergleichen: echte Warenkorbpreise bei foodora und Lieferando, Liefer- und Servicegebühren und Gutscheinbedingungen.',
     eyebrow: 'App-Gutscheine · Wien',
     headline: 'foodora, Wolt und Lieferando: App-Gutscheine in Wien vergleichen',
-    intro: 'Welche Liefer-App ist für deine Bestellung günstiger? Vergleiche die Bedingungen, den Mindestbestellwert und den Betrag nach Gebühren. Weiter unten findest du Tipps für digitale Coupons im Restaurant oder Geschäft.',
+    intro: 'Zwei Burger, dieselbe Filiale, dieselbe Wiener Lieferadresse: Wir haben bei foodora und Lieferando die Warenkorbsummen inklusive angezeigter Gebühren verglichen. Dazu findest du die Gutscheinbedingungen bei foodora, Wolt und Lieferando.',
     published: '2026-08-26', publishedLabel: '26. August 2026', modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', dealPage: true,
     image: '/og-preview-stores.png', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'FreeFinder für iPhone und Android mit lokalen Wiener Angeboten',
     sections: [
       ['lieferservice-vergleich', 'Wiener Lieferservice-Gutscheine im Vergleich', `
         <p><strong>Stand: <time datetime="2026-12-27">27. Dezember 2026</time>.</strong> Die Übersicht trennt offizielle Angaben, aktuelle Rückmeldungen und frühere Angebote. Die tatsächliche Auswahl hängt von Adresse, Restaurant, Bestellzeit und Konto ab.</p>
+        <h3 id="warenkorb-test">Warenkorb-Test am Wiener Hauptbahnhof</h3>
+        <p>Am 27. Dezember 2026 haben wir bei Burger King Wien Hauptbahnhof (Am Hauptbahnhof 1, 1100 Wien) je einen Whopper und einen Long Chicken ohne Menü, Extras oder Getränke in den Gast-Warenkorb gelegt. Als öffentlichen Lieferpunkt haben wir <a href="https://www.belvedere.at/besuch/belvedere-21" rel="noopener">Belvedere 21, Arsenalstraße 1, 1030 Wien</a> gewählt. Kein Gutschein eingegeben, kein Abo, kein Trinkgeld, keine Bestellung.</p>
+        <div class="table-scroll" role="region" aria-labelledby="warenkorb-test" tabindex="0">
+          <table aria-labelledby="warenkorb-test"><thead><tr><th scope="col">Liefer-App</th><th scope="col">Speisen</th><th scope="col">Lieferung</th><th scope="col">Service</th><th scope="col">Angezeigt gesamt</th></tr></thead><tbody>
+            <tr><th scope="row"><a href="https://www.foodora.at/en/restaurant/hkzd/burger-king-wien-hauptbahnhof" rel="noopener">foodora</a></th><td>15,80 €</td><td>0 € statt 3,99 €</td><td>0,79 €</td><td><strong>16,59 €</strong></td></tr>
+            <tr><th scope="row"><a href="https://www.lieferando.at/speisekarte/burger-king-r-wien-am-hauptbahnhof" rel="noopener">Lieferando</a></th><td>15,80 €</td><td>1,99 €</td><td>0,71 €</td><td><strong>18,50 €</strong></td></tr>
+            <tr><th scope="row"><a href="https://wolt.com/de-at/aut/vienna/restaurant/burger-king-wien-hauptbahnhof" rel="noopener">Wolt</a></th><td colspan="4">Kein Gast-Warenkorb sichtbar. Gebühren und Gesamtpreis nicht gemessen.</td></tr>
+          </tbody></table>
+        </div>
+        <p>Beim Zweierwarenkorb waren keine weiteren Gebühren separat ausgewiesen. <strong>Die Gratislieferung hat den Unterschied gemacht:</strong> Mit den bei foodora gestrichenen 3,99 € Lieferkosten wären es rechnerisch 20,58 €. Ob der Vorteil für dein Konto gilt, steht erst in deinem eigenen Warenkorb. Die Tabelle zeigt Gastpreise vor der Anmeldung, keine garantierten Checkout-Preise und keine Rangfolge für alle drei Anbieter.</p>
+        <p><strong>Kleinbestellgebühr bei Lieferando:</strong> Nur der Whopper kostete im selben Test 7,90 € plus 0,35 € Service, 1,99 € Lieferung und 2,10 € Kleinbestellgebühr, insgesamt <strong>12,34 €</strong>. Mit dem zweiten Burger wurde die Kleinbestellgebühr nicht mehr ausgewiesen.</p>
+        <h3>Gutscheine und Mindestbestellwerte</h3>
         <div class="table-scroll" role="region" aria-label="Gutscheine und Bestellwerte bei drei Lieferdiensten" tabindex="0">
           <table aria-labelledby="lieferservice-vergleich"><thead><tr><th scope="col">Liefer-App</th><th scope="col">Was ist zum Angebot bekannt?</th><th scope="col">Was musst du prüfen?</th></tr></thead><tbody>
             <tr><th scope="row"><a href="foodora-60-prozent-rabatt-genuss-wien.html">foodora</a></th><td><strong>GENUSS</strong> ist auf der <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener">Wiener Aktionsseite</a> gelistet. <strong>60 % Rabatt</strong> bei einer aktuellen Einlösung gemeldet.</td><td>Prüfe, ob dein Konto GENUSS annimmt und welchen Betrag foodora im Warenkorb abzieht. Die Aktionsseite nennt keinen Mindestbestellwert für den Code.</td></tr>
@@ -2869,9 +2881,7 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
             <tr data-valid-through="2026-12-31T23:59:59+01:00"><th scope="row"><a href="lieferando-neu12-12-euro-gutschein-wien.html">Lieferando</a></th><td><strong>12 € ab 20 € mit NEU12</strong> laut <a href="https://www.lieferando.at/deals/voucher/" rel="noopener">österreichischer Aktionsseite</a>. Befristet bis 31. Dezember 2026, einmalig für die erste App-Bestellung bei Onlinezahlung.</td><td>Kontingent, Zusatzgebühren und Bedingungen des Restaurants. Nicht mit anderen Rabatten kombinierbar.</td></tr>
           </tbody></table>
         </div>
-        <h3>Rechenbeispiel: 20 € Warenwert, 3 € Gebühren</h3>
-        <p>Angenommen, dieselben Speisen kosten in jeder App 20 €, sind rabattfähig und die Gebühren betragen in jeder App 3 €. Falls die jeweiligen Angebote tatsächlich passen, wären es mit angenommenem <strong>NEU12 bei Lieferando 11 €</strong> (20 − 12 + 3) und beim <strong>früheren Wolt-Angebot 16 €</strong> (20 − 7 + 3). Bei <strong>foodora</strong> wären es 23 € minus dem tatsächlich angezeigten GENUSS-Abzug; ohne Abzug bleiben 23 €. Das sind Rechenbeispiele, keine Lieferpreise oder Zusagen für dein Konto.</p>
-        <p>Unter 20 € Warenwert greift NEU12 laut Konditionen nicht. Der früher beobachtete Wolt-Vorteil setzte 16 € voraus. Rechne auch durch, ob es sich wirklich lohnt, dafür etwas zusätzlich in den Warenkorb zu legen.</p>
+        <p>Unter 20 € Warenwert greift NEU12 laut Konditionen nicht, also auch nicht beim gemessenen Zweierwarenkorb mit 15,80 €. Der frühere Wolt-Vorteil setzte 16 € voraus. Vergleiche den Endpreis mit und ohne zusätzlichen Artikel, bevor du nur für einen Gutschein mehr bestellst.</p>
         <h3>Was lohnt sich für Bestandskunden?</h3>
         <p>Wer bereits bestellt hat, sollte den Erstbestellerrabatt nicht einrechnen. Vergleiche stattdessen die Angebote in deinem Konto und für deine Adresse: etwa <a href="https://wolt.com/de-at/aut/vienna/230815_vie_item-discounts" rel="noopener">markierte Wolt-Produktrabatte und 1+1</a>, <a href="https://www.lieferando.at/deals/deals-vorteile/" rel="noopener">Lieferando-Restaurantangebote</a> und bei foodora die im <a href="https://www.foodora.at/contents/deals" rel="noopener">Konto angezeigten Gutscheine</a>. Gratislieferung bedeutet nicht automatisch, dass etwa Servicegebühren entfallen.</p>
         <p><strong>Für regelmäßige Bestellungen:</strong> Bei <a href="lieferando-neu12-12-euro-gutschein-wien.html#stempelkarte">Lieferando können Bestandskunden fünf Stempel in einem teilnehmenden Restaurant sammeln</a>. Das Guthaben kommt erst für spätere Bestellungen bei genau diesem Restaurant. <a href="foodora-60-prozent-rabatt-genuss-wien.html#pro-liefergebuehr">foodora PRO</a> betrifft dagegen unter bestimmten Bedingungen die aktuelle Liefergebühr. Beide Vorteile sind etwas anderes als ein allgemein gültiger Rabattcode. Rechne nur Guthaben ein, das im Warenkorb abgezogen wird.</p>
