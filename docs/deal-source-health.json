@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:51:52.778Z",
+  "generatedAt": "2026-12-27T15:05:16.051Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-27T14:42:32.063Z",
+      "feedbackUpdatedAt": "2026-12-27T15:02:54.946Z",
       "lastPublicCheck": "2026-12-27T06:08:49.659Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 332,
-    "duplicateClusters": 6,
+    "totalCandidates": 333,
+    "uniqueCandidates": 323,
+    "distinctCandidates": 328,
+    "duplicateClusters": 5,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -677,14 +677,14 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 70,
+        "coverageScore": 69,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 48,
+        "coverageScore": 47,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
@@ -820,7 +820,8 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
-          "letzter Pipeline-Lauf ist fehlgeschlagen",
+          "Collector meldet teilweise Abdeckung",
+          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -828,11 +829,10 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [
-        "instagram-apify2"
-      ],
+      "failedSources": [],
       "completedWithErrors": [
         "gastro2",
+        "instagram-apify2",
         "joe",
         "power",
         "tiktok",
@@ -940,11 +940,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 53,
-      "uniqueDeals": 48,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 49,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 7,
-      "fresh7dCount": 47,
+      "fresh7dCount": 46,
       "viennaCount": 40,
       "foodDrinkCount": 24,
       "promoCount": 33,
@@ -979,7 +979,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 58,
+        "confirmedSlack": 57,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
@@ -1490,7 +1490,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 70,
+      "coverageScore": 69,
       "precisionScore": 28,
       "sourceWeightScore": 35
     },
@@ -1562,9 +1562,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 48,
+      "coverageScore": 47,
       "precisionScore": 35,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gemeinde",
@@ -1869,7 +1869,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 34,
       "sourceWeightScore": 29
     },
@@ -1878,15 +1878,15 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 21,
-      "uniqueDeals": 21,
+      "totalDeals": 17,
+      "uniqueDeals": 17,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 7,
-      "foodDrinkCount": 13,
-      "promoCount": 13,
+      "viennaCount": 6,
+      "foodDrinkCount": 11,
+      "promoCount": 11,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
@@ -1896,22 +1896,22 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-26T06:40:40.267Z",
-        "finishedAt": "2026-12-26T06:42:29.344Z",
-        "observedAt": "2026-12-26T06:42:29.344Z",
+        "startedAt": "2026-12-27T15:01:45.943Z",
+        "finishedAt": "2026-12-27T15:04:04.112Z",
+        "observedAt": "2026-12-27T15:04:04.112Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 21,
-          "normalizedCandidates": 21,
+          "rawCandidates": 17,
+          "normalizedCandidates": 17,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 21,
+          "acceptedDeals": 17,
           "rejectedDeals": 0
         },
-        "durationMs": 109077,
+        "durationMs": 138169,
         "rejectedByReason": {},
-        "errorCount": 21,
+        "errorCount": 26,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
@@ -1931,37 +1931,41 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.3,
+      "viennaRate": 0.4,
       "foodDrinkRate": 0.6,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 59,
+      "averageQualityScore": 61.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 10
+          "count": 9
         },
         {
           "value": "technik",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
           "count": 3
         },
         {
           "value": "sport",
           "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 15
+          "count": 10
         },
         {
           "value": "gratis",
-          "count": 4
+          "count": 5
         },
         {
           "value": "freebie",
@@ -1975,9 +1979,9 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 42,
-      "coverageScore": 33,
-      "precisionScore": 50,
+      "missionFitScore": 44,
+      "coverageScore": 29,
+      "precisionScore": 53,
       "sourceWeightScore": 37
     },
     {
@@ -1985,15 +1989,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 13,
+      "totalDeals": 12,
       "uniqueDeals": 11,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 2,
-      "foodDrinkCount": 10,
-      "promoCount": 10,
+      "fresh7dCount": 4,
+      "viennaCount": 1,
+      "foodDrinkCount": 9,
+      "promoCount": 9,
       "missingUrlCount": 0,
       "sampleTitles": [
         "kobo.bymochi: kobo.bymochi",
@@ -2035,11 +2039,11 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.4,
-      "viennaRate": 0.2,
+      "fresh7dRate": 0.3,
+      "viennaRate": 0.1,
       "foodDrinkRate": 0.8,
       "promoRate": 0.8,
       "missingUrlRate": 0,
@@ -2051,7 +2055,7 @@
         },
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "shopping",
@@ -2061,7 +2065,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 8
+          "count": 7
         },
         {
           "value": "rabatt",
@@ -2079,10 +2083,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 53,
-      "coverageScore": 24,
-      "precisionScore": 55,
-      "sourceWeightScore": 40
+      "missionFitScore": 52,
+      "coverageScore": 22,
+      "precisionScore": 53,
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "vienna-websites",
@@ -3111,33 +3115,33 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "failed",
-        "outcome": "failed",
-        "startedAt": "2026-12-26T13:25:38.150Z",
-        "finishedAt": "2026-12-26T13:26:58.523Z",
-        "observedAt": "2026-12-26T13:26:58.523Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-27T14:55:17.621Z",
+        "finishedAt": "2026-12-27T14:55:37.543Z",
+        "observedAt": "2026-12-27T14:55:37.543Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
+          "rawCandidates": 4,
+          "normalizedCandidates": 61,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
           "rejectedDeals": 0
         },
-        "durationMs": 80373,
+        "durationMs": 19922,
         "rejectedByReason": {},
-        "errorCount": 1,
+        "errorCount": 0,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -3156,7 +3160,8 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "letzter Pipeline-Lauf ist fehlgeschlagen",
+        "Collector meldet teilweise Abdeckung",
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
