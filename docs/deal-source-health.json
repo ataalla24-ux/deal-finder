@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:25:17.417Z",
+  "generatedAt": "2026-12-27T20:33:55.798Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 331,
-    "uniqueCandidates": 325,
-    "distinctCandidates": 328,
+    "totalCandidates": 332,
+    "uniqueCandidates": 326,
+    "distinctCandidates": 329,
     "duplicateClusters": 3,
     "topHealthySources": [
       {
@@ -616,16 +616,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 66,
-        "totalDeals": 53
-      },
-      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 66,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 62,
+        "totalDeals": 54
       },
       {
         "sourceKey": "wien-combined",
@@ -676,35 +676,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 76,
-        "totalDeals": 53,
+        "coverageScore": 75,
+        "totalDeals": 54,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 69,
+        "coverageScore": 68,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 47,
+        "coverageScore": 46,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 44,
+        "coverageScore": 43,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 43,
+        "coverageScore": 42,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -743,16 +743,16 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 53
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 59,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 54
       },
       {
         "sourceKey": "tiktok",
@@ -943,109 +943,6 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 53,
-      "uniqueDeals": 51,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 8,
-      "fresh7dCount": 48,
-      "viennaCount": 39,
-      "foodDrinkCount": 24,
-      "promoCount": 31,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "WPC-Paneele ab nur 5 €!",
-        "WPC-Paneele ab nur 5 €!",
-        "Gold essen für 1.60 €?"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-27T19:30:34.710Z",
-        "finishedAt": "2026-12-27T19:38:26.473Z",
-        "observedAt": "2026-12-27T19:38:26.473Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 639,
-          "freshlyVerified": 12,
-          "retained": 41,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-27T19:38:26.473Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 56,
-        "confirmedApproved": 2,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.7,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 23
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "technik",
-          "count": 2
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "rabatt",
-          "count": 25
-        }
-      ],
-      "issues": [
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 66,
-      "missionFitScore": 49,
-      "coverageScore": 76,
-      "precisionScore": 61,
-      "sourceWeightScore": 62
-    },
-    {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
@@ -1131,6 +1028,111 @@
       "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 47
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 54,
+      "uniqueDeals": 52,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 8,
+      "fresh7dCount": 49,
+      "viennaCount": 40,
+      "foodDrinkCount": 24,
+      "promoCount": 32,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac",
+        "WPC-Paneele ab nur 5 €!",
+        "WPC-Paneele ab nur 5 €!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-27T19:30:34.710Z",
+        "finishedAt": "2026-12-27T19:38:26.473Z",
+        "observedAt": "2026-12-27T19:38:26.473Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 639,
+          "freshlyVerified": 12,
+          "retained": 41,
+          "newCollectorIds": 3
+        },
+        "lastSuccessfulAt": "2026-12-27T19:38:26.473Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 3,
+        "currentVienna": null,
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 56,
+        "confirmedApproved": 2,
+        "observedPublic": 1
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.7,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 23
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "technik",
+          "count": 2
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "rabatt",
+          "count": 26
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 62,
+      "missionFitScore": 44,
+      "coverageScore": 75,
+      "precisionScore": 58,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "wien-combined",
@@ -1262,9 +1264,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-26T19:40:25.897Z",
-        "finishedAt": "2026-12-26T19:40:44.520Z",
-        "observedAt": "2026-12-26T19:40:44.520Z",
+        "startedAt": "2026-12-27T20:25:36.410Z",
+        "finishedAt": "2026-12-27T20:25:56.960Z",
+        "observedAt": "2026-12-27T20:25:56.960Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -1275,7 +1277,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 18623,
+        "durationMs": 20550,
         "rejectedByReason": {},
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -1506,7 +1508,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 69,
+      "coverageScore": 68,
       "precisionScore": 28,
       "sourceWeightScore": 35
     },
@@ -1578,7 +1580,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 47,
+      "coverageScore": 46,
       "precisionScore": 35,
       "sourceWeightScore": 32
     },
@@ -1646,7 +1648,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 44,
+      "coverageScore": 43,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1714,7 +1716,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 42,
       "precisionScore": 36,
       "sourceWeightScore": 32
     },
@@ -1885,7 +1887,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 34,
       "sourceWeightScore": 29
     },
@@ -2100,7 +2102,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 20,
+      "coverageScore": 19,
       "precisionScore": 45,
       "sourceWeightScore": 34
     },
@@ -2199,7 +2201,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 62,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 64,
       "sourceWeightScore": 44
     },
