@@ -315,11 +315,14 @@ assert.equal(comparison.find('a[href="lieferando-neu12-12-euro-gutschein-wien.ht
 const cartTable = comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="warenkorb-test"]');
 assert.equal(cartTable.length, 1);
 const cartRows = cartTable.find('tbody tr').toArray().map(row => delivery(row));
-assert.deepEqual(cartRows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Lieferando', 'Wolt']);
+assert.deepEqual(cartRows.map(row => row.find('th[scope="row"] a').text()), ['foodora', 'Lieferando', 'Wolt']);
+assert.deepEqual(cartRows.map(row => row.find('th small').text()), ['Rennweg', 'Hauptbahnhof', 'Hauptbahnhof']);
+assert.match(cartRows[0].find('th a').attr('href'), /\/oja8\/burger-king-rennweg-oja8$/);
 assert.deepEqual(cartRows[0].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € statt 3,99 €', '0,79 €', '16,59 €']);
 assert.deepEqual(cartRows[1].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '1,99 €', '0,71 €', '18,50 €']);
-assert.match(cartRows[2].text(), /Gebühren und Gesamtpreis nicht gemessen/);
-assert.match(comparison.text(), /Arsenalstraße 1, 1030 Wien.*keine Bestellung.*keine garantierten Checkout-Preise.*2,10 € Kleinbestellgebühr.*12,34 €/s);
+assert.deepEqual(cartRows[2].find('td').toArray().map(cell => delivery(cell).text()), ['15,80 €', '0 € beworben', 'Nicht angezeigt', 'Nicht ermittelbar']);
+assert.match(comparison.text(), /Arsenalstraße 1, 1030 Wien.*foodora leitete auf Burger King Rennweg um.*keine Bestellung.*Warenwert, kein Endpreis.*2,10 € Kleinbestellgebühr.*12,34 €/s);
+assert.match(comparison.text(), /vor dem Feld „Ermäßigungen“ die Anmeldung.*GENUSS wurden deshalb.*nicht nachgemessen.*NEU12 nötigen 20 €/s);
 assert.match(comparison.text(), /Bestandskunden/);
 assert.equal(comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="lieferservice-vergleich"]').length, 1);
 for (const row of rows) {
