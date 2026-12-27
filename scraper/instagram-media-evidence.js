@@ -1116,7 +1116,7 @@ const instagramProfile = { executionProfile: INSTAGRAM_EVALUATION_EXECUTION_PROF
 
 function holdReason({budgetReason: reason, storageCode}) {
   if (reason === 'shared-storage-unavailable' && typeof storageCode === 'string'
-      && /^(?:read|write|read-branch|read-state|read-state-blob|read-main|read-initial-state|create-branch|write-state|reconcile-write)(?:-rate-limit|-http-[45]\d{2})?$/.test(storageCode)) {
+      && /^(?:(?:read|write|read-branch|read-state|read-state-blob|read-main|read-initial-state|create-branch|write-state|reconcile-write)(?:-rate-limit|-http-[45]\d{2})?|read-state(?:-blob)?-(?:timeout|transport|invalid-response|invalid-data))$/.test(storageCode)) {
     return 'credit-storage-' + storageCode;
   }
   return ['instagram-provider-limit-invalid', 'storage-or-provider-pause', 'shared-storage-unavailable',

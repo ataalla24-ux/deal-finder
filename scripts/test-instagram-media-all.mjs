@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { githubQuotaStore, encodeCreditLedger, decodeCreditLedger } from '../scraper/instagram-shared-quota.js';
 import { AiCreditDeferred, createCreditBudget, loadAiCreditPolicy, prepareBudgetedRequest } from '../scraper/ai-credit-budget.js';
 import { buildConfig } from '../scraper/meta-instagram-deals.js';
 import { enrichInstagramGraphMedia } from '../scraper/instagram-media-evidence.js';
@@ -125,6 +127,70 @@ test('credit storage holds distinguish read, write and quota errors without leak
     assert.equal(dispatched,0);
     assert.equal(r.report.totalModelCalls,0);
     assert.equal(r.backlog.length,3);
+    assert.doesNotMatch(JSON.stringify(r.report),/sensitive/);
+  }
+});
+test('a transient credit GET uses an existing attempt, rereads fresh state and never repeats a provider call',async()=>{
+  for (const mode of ['timeout','socket','body','http','settle','persistent','after-pause','missing','rate','reset',
+      'retry-after','bad-json','bad-hash','conflict','aborted','write','blob-hold','blob-limit','blob-timeout']) {
+    let reads=0, writes=0, calls=0, waits=0;
+    let bytes=Buffer.from(encodeCreditLedger({version:1,pausedUntil:0,reservations:[]}));
+    const revision=()=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    const network=()=>Object.assign(new TypeError('sensitive'),{cause:{code:'ECONNRESET'}});
+    const store=githubQuotaStore({GITHUB_REPOSITORY:'owner/repo',GH_TOKEN:'offline'},async(url, init)=>{
+      if (url.includes('/git/ref/')) return Response.json({});
+      if (init.method==='PUT') {
+        writes++;
+        if (mode==='write') throw network();
+        if (mode==='conflict') return Response.json({},{status:409});
+        const body=JSON.parse(init.body);
+        assert.equal(body.sha,revision());
+        bytes=Buffer.from(body.content,'base64');
+        return Response.json({});
+      }
+      if (url.includes('/git/blobs/')) {
+        assert.equal(mode,'blob-timeout');
+        throw new DOMException('sensitive','TimeoutError');
+      }
+      reads++;
+      if (reads===(mode==='settle'?2:1)||mode==='persistent') {
+        if (mode==='timeout') throw new DOMException('sensitive','TimeoutError');
+        if (mode==='aborted') throw new DOMException('sensitive','AbortError');
+        if (mode==='body') return {status:200,headers:new Headers(),json:async()=>{throw network();}};
+        if (mode.startsWith('blob-')) return Response.json({type:'file',encoding:'none',content:'',sha:revision(),
+          size:1048579},{headers:mode==='blob-timeout'?{}:mode==='blob-limit'?{'x-ratelimit-remaining':'0'}:{'retry-after':'120'}});
+        if (mode==='rate') return Response.json({},{status:429});
+        if (mode==='reset') return Response.json({},{status:502,headers:{'x-ratelimit-remaining':'0'}});
+        if (mode==='retry-after') return Response.json({},{status:503,headers:{'retry-after':'90'}});
+        if (mode==='bad-json') return new Response('sensitive');
+        if (mode==='bad-hash') return Response.json({sha:'0'.repeat(40),content:bytes.toString('base64')});
+        if (mode==='http') return Response.json({},{status:502});
+        if (mode!=='write') throw network();
+      }
+      if (mode==='missing') return Response.json({},{status:404});
+      if (mode==='after-pause') bytes=Buffer.from(encodeCreditLedger({version:1,pausedUntil:Date.now()+60000,reservations:[]}));
+      return Response.json({sha:revision(),encoding:'base64',content:bytes.toString('base64')});
+    },{branch:'automation/openai-free-credit-budget',file:'openai-free-credit-budget.json',sleep:async()=>{}});
+    const budget=createCreditBudget({store,policy:loadAiCreditPolicy(),sleep:async ms=>{
+      assert(ms>=2000 && ms<=3000); waits++;
+    },request:async()=>{
+      calls++;
+      return Response.json({status:'completed',output_text:JSON.stringify(noDeal),
+        usage:{input_tokens:7,output_tokens:2,total_tokens:9}});
+    }});
+    const r=await run(posts(1),{openAiFetchImpl:budget});
+    const success=['timeout','socket','body','http','settle','blob-timeout'].includes(mode);
+    const retry=success||['persistent','after-pause','missing','conflict'].includes(mode);
+    assert.equal(waits,Number(retry),mode);
+    assert.equal(reads,success?3:mode==='conflict'?8:retry?2:1,mode);
+    assert.equal(calls,Number(success),mode);
+    assert.equal(writes,success?2:mode==='write'?1:mode==='conflict'?7:0,mode);
+    assert.equal(r.backlog.length,Number(!success),mode);
+    if(success)assert.deepEqual(decodeCreditLedger(bytes.toString()).reservations.map(row=>row.status),['settled']);
+    if(mode==='persistent')assert.equal(r.report.modelHold,'credit-storage-read-state-transport');
+    if(mode==='bad-hash')assert.equal(r.report.modelHold,'credit-storage-read-state-invalid-data');
+    if(mode==='bad-json')assert.equal(r.report.modelHold,'credit-storage-read-state-invalid-response');
+    if(mode==='blob-hold'||mode==='blob-limit')assert.equal(r.report.modelHold,'credit-storage-read-state-rate-limit');
     assert.doesNotMatch(JSON.stringify(r.report),/sensitive/);
   }
 });

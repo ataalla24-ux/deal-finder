@@ -181,21 +181,49 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
   const token = env.GH_TOKEN || env.GITHUB_TOKEN;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '') || !token) throw pause('missing GitHub quota credentials');
   const base = `https://api.github.com/repos/${repo}`;
-  const request = async (route, method = 'GET', body, etag = '') => {
-    const response = await fetchImpl(`${base}${route}`, {
+  const request = async (route, method = 'GET', body, etag = '', readOperation = '') => {
+    const operation = credit && method === 'GET' && readOperation;
+    const init = {
       method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
         ...(etag ? { 'If-None-Match': etag } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15000),
-    });
+    };
+    let response;
     let data = {};
-    try { data = await response.json(); } catch { /* handled by status */ }
+    try {
+      response = await fetchImpl(`${base}${route}`, init);
+      try { data = await response.json(); } catch (error) {
+        if (operation && response.status === 200) throw error;
+      }
+    } catch (error) {
+      if (!operation) throw error;
+      const timeout = error?.name === 'TimeoutError' || init.signal.reason?.name === 'TimeoutError';
+      const transport = ['ECONNRESET','EPIPE','ETIMEDOUT','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT',
+        'UND_ERR_BODY_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_SOCKET'].includes(error?.cause?.code || error?.code);
+      const reason = timeout ? 'timeout' : transport ? 'transport' : 'invalid-response';
+      throw Object.assign(pause('credit read ' + reason), {storage:{operation, reason,
+        retryableCreditRead:(timeout || transport) && response?.headers.get('retry-after') == null
+          && response?.headers.get('x-ratelimit-remaining') !== '0'}});
+    }
+    // Do not follow a successful metadata lookup with another request
+    // (including the blob fallback) if the first response exhausted quota.
+    const limited = response.headers.get('retry-after') != null || response.headers.get('x-ratelimit-remaining') === '0';
+    if (operation && limited && [200,304,404].includes(response.status)) {
+      throw Object.assign(pause('credit read rate limit','storage-rate-limit'),{storage:{operation,rateLimited:true}});
+    }
+    if (operation && [500,502,503,504].includes(response.status)
+        && !limited && !/rate limit/i.test(data?.message || '')) {
+      const failure = storageFailure({status:response.status},operation);
+      failure.storage.retryableCreditRead = true;
+      throw failure;
+    }
     return { status: response.status, data, etag: response.headers.get('etag') || '',
       remaining: response.headers.get('x-ratelimit-remaining'), reset: response.headers.get('x-ratelimit-reset'),
       retryAfter: response.headers.get('retry-after') };
   };
   let initialized = false;
   let cached = null;
-  const contentText = async (data) => {
+  const contentText = async (data, reading = false) => {
     if (data?.encoding === 'none') {
       // GitHub omits inline content above 1 MiB. Pin the fallback to that exact
       // immutable blob; a moving branch or a supplied download URL is unsafe
@@ -204,7 +232,7 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         || !Number.isSafeInteger(data.size) || data.size <= 1024 * 1024 || data.size > MAX_QUOTA_BLOB_BYTES) {
         throw pause('invalid quota blob metadata');
       }
-      const blob = await request(`/git/blobs/${data.sha}`);
+      const blob = await request(`/git/blobs/${data.sha}`, 'GET', undefined, '', reading ? 'read-state-blob' : '');
       if (blob.status !== 200) throw storageFailure(blob, 'read-state-blob');
       if (blob.data?.sha !== data.sha || blob.data?.size !== data.size
         || blob.data?.encoding !== 'base64' || typeof blob.data?.content !== 'string'
@@ -240,13 +268,17 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
     initialized = true;
   };
   return {
-    async read() {
+    async read({recoveringCreditRead = false} = {}) {
       await initialize();
       // Still check the shared pause before each request. Authenticated 304
       // responses reuse verified state without consuming GitHub's primary quota.
-      const result = await request(`/contents/${file}?ref=${encodeURIComponent(branch)}`, 'GET', undefined, cached?.etag);
-      if (result.status === 304 && cached) return structuredClone(cached.entry);
+      const result = await request(`/contents/${file}?ref=${encodeURIComponent(branch)}`, 'GET', undefined,
+        recoveringCreditRead ? '' : cached?.etag, 'read-state');
+      if (result.status === 304 && cached && !recoveringCreditRead) return structuredClone(cached.entry);
       if (result.status === 404) {
+        // A transient read followed by a missing file is never permission
+        // to initialize a replacement for the shared ledger.
+        if (credit && recoveringCreditRead) throw storageFailure(result,'read-state');
         // On rollout, old runners may still spend for up to 45 minutes. Drain
         // that overlap plus a full hour before admitting untracked new calls.
         await this.compareAndSwap(null, { version: 1, reservations: [], pausedUntil: clock() + initialPauseMs });
@@ -257,7 +289,12 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         return { state, revision: initialized.data.sha };
       }
       if (result.status !== 200) throw storageFailure(result, 'read-state');
-      const state = parseState(await contentText(result.data));
+      let state;
+      try { state = parseState(await contentText(result.data,true)); }
+      catch (error) {
+        if (!credit || error?.storage) throw error;
+        throw Object.assign(pause('credit data invalid'),{storage:{operation:'read-state',reason:'invalid-data'}});
+      }
       if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
         || state.reservations.some((r) => !Number.isFinite(r.expiresAt) || !Number.isInteger(r.count) || r.count < 1)) throw pause('invalid quota state');
       cached = { etag: result.etag, entry: { state, revision: result.data.sha } };

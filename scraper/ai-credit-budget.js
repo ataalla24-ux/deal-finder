@@ -70,8 +70,10 @@ function storageDeferred(error, action) {
     'read-initial-state', 'create-branch', 'write-state', 'reconcile-write'].includes(detail?.operation)
     ? detail.operation : action;
   const status = detail?.httpStatus;
+  const readReason = ['read-state','read-state-blob'].includes(operation)
+    && ['timeout','transport','invalid-response','invalid-data'].includes(detail?.reason) ? '-' + detail.reason : '';
   deferred.storageCode = operation + (detail?.rateLimited === true ? '-rate-limit'
-    : Number.isInteger(status) && status >= 400 && status < 600 ? `-http-${status}` : '');
+    : Number.isInteger(status) && status >= 400 && status < 600 ? `-http-${status}` : readReason);
   return deferred;
 }
 // The lighter setting is scoped to the live background review and the two
@@ -392,9 +394,22 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
   let stopped = false;
   const failedOutputLimitRequests = new Set();
   const update = async (transform, { dispatched = false } = {}) => {
+    let recoveringCreditRead = false;
     for (let attempt = 0; attempt < 8; attempt++) {
       let snapshot;
-      try { snapshot = await store.read(); } catch (error) { throw storageDeferred(error, 'read'); }
+      try { snapshot = await store.read({recoveringCreditRead}); } catch (error) {
+        // Spend one of the existing eight attempts on a fresh GET. Never
+        // replay a provider call or a PUT, or fall back to a cached balance.
+        const detail = error?.storage;
+        if (attempt < 7 && !recoveringCreditRead && detail?.retryableCreditRead === true
+            && !detail.rateLimited && !detail.retryAt && ['read-state','read-state-blob'].includes(detail.operation)) {
+          recoveringCreditRead = true;
+          const delay = 2000 + Math.floor(Math.random() * 1001);
+          await (sleep ? sleep(delay) : new Promise(resolve=>setTimeout(resolve,delay)));
+          continue;
+        }
+        throw storageDeferred(error, 'read');
+      }
       const { state, revision } = snapshot;
       if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
         || (!dispatched && state.pausedUntil > clock())) throw paused('storage-or-provider-pause');
