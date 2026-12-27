@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T08:27:14.370Z",
+  "generatedAt": "2026-12-27T08:36:29.024Z",
   "day": "2026-12-27",
   "timeZone": "Europe/Vienna",
   "status": "partial",
@@ -37,7 +37,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 159,
+      "oldestOpenHours": 159.2,
       "openReasons": {
         "ocr-video-incomplete": 23,
         "ocr-missing-image": 1,
@@ -139,7 +139,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.2,
+      "oldestOpenHours": 163.4,
       "openReasons": {
         "original-evidence-required": 16,
         "page-unavailable": 1
@@ -190,7 +190,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 162.4,
+      "oldestOpenHours": 162.6,
       "openReasons": {
         "unclassified": 87,
         "original-evidence-required": 9,
@@ -242,7 +242,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 146.3,
+      "oldestOpenHours": 146.4,
       "openReasons": {
         "original-evidence-required": 29,
         "unclassified": 128,
@@ -285,7 +285,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 162.4,
+      "oldestOpenHours": 162.5,
       "openReasons": {
         "original-evidence-required": 13,
         "unclassified": 55
@@ -336,7 +336,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.2,
+      "oldestOpenHours": 163.4,
       "openReasons": {},
       "daily": {
         "newVersions": 0,
@@ -423,7 +423,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 142,
+      "oldestOpenHours": 142.2,
       "openReasons": {
         "unclassified": 46,
         "original-evidence-required": 14
@@ -474,7 +474,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 142.3,
+      "oldestOpenHours": 142.4,
       "openReasons": {
         "unclassified": 153,
         "original-evidence-required": 29,
@@ -527,7 +527,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.7,
+      "oldestOpenHours": 163.8,
       "openReasons": {
         "child-pending": 18,
         "received": 1
@@ -578,7 +578,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 159.8,
+      "oldestOpenHours": 159.9,
       "openReasons": {
         "superseded-version": 253,
         "original-needed": 23,
@@ -681,7 +681,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 160.8,
+      "oldestOpenHours": 160.9,
       "openReasons": {
         "child-pending": 13
       },
@@ -731,7 +731,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.1,
+      "oldestOpenHours": 163.3,
       "openReasons": {
         "media-or-evidence-missing": 124,
         "child-pending": 112
@@ -761,7 +761,7 @@
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-27T08:03:12.815Z",
+      "updatedAt": "2026-12-27T08:28:16.387Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
         "recordedVersions": 38870,
@@ -771,7 +771,7 @@
         "awaitingEvaluation": 28780,
         "awaitingChildren": 0,
         "awaitingDelivery": 92,
-        "pendingModelReceipts": 8,
+        "pendingModelReceipts": 9,
         "orphanModelReceipts": 0,
         "decided": 9991,
         "delivered": 10,
@@ -782,24 +782,26 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 395.5,
+      "oldestOpenHours": 395.7,
       "openReasons": {
         "age-window-unreviewed": 22213,
         "media-or-evidence-missing": 3682,
         "historical-current-proof-required": 211,
         "version-changed": 121,
-        "unclassified": 1524,
+        "unclassified": 1538,
         "ad-received": 72,
         "media-retry": 22,
         "missing-original": 124,
-        "pending": 763,
         "ad-evidence-pending": 2,
         "truncated-text": 15,
         "uncertain-model": 6,
         "model-receipt-pending": 7,
+        "interpreted": 14,
+        "pending": 734,
         "partial-original": 3,
         "candidate-handoff-pending": 4,
-        "metadata-missing": 11
+        "metadata-missing": 11,
+        "model-submitted": 1
       },
       "daily": {
         "newVersions": 1000,
@@ -813,20 +815,16 @@
         "openAdVersions": 972,
         "openDistinctAds": 972,
         "openUnknownVersions": 3,
-        "modelPause": {
-          "active": false,
-          "code": "provider-pause",
-          "retryAt": "2026-12-26T14:41:03.436Z"
-        }
+        "modelPause": null
       },
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
-        "opening": 28793,
-        "received": 4161,
-        "added": 706,
-        "repeated": 3858,
-        "closed": 627,
+        "opening": 28872,
+        "received": 0,
+        "added": 0,
+        "repeated": 0,
+        "closed": 0,
         "pending": 28780,
         "awaitingDelivery": 92
       }
@@ -858,7 +856,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 161.5,
+      "oldestOpenHours": 161.7,
       "openReasons": {
         "unclassified": 5,
         "received": 1
@@ -909,7 +907,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 158.3,
+      "oldestOpenHours": 158.4,
       "openReasons": {
         "age-window-unreviewed": 48,
         "original-needed": 37
@@ -960,7 +958,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 88.8,
+      "oldestOpenHours": 88.9,
       "openReasons": {
         "child-pending": 4,
         "verification-required": 4,
@@ -1012,7 +1010,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 160.8,
+      "oldestOpenHours": 160.9,
       "openReasons": {
         "unclassified": 2,
         "superseded-version": 2
@@ -1042,14 +1040,14 @@
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-27T07:26:05.103Z",
+      "updatedAt": "2026-12-27T08:29:03.669Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
-        "recordedVersions": 2454,
-        "originals": 2422,
+        "recordedVersions": 2460,
+        "originals": 2428,
         "childOffers": 32,
-        "open": 1982,
-        "awaitingEvaluation": 1956,
+        "open": 1988,
+        "awaitingEvaluation": 1962,
         "awaitingChildren": 26,
         "awaitingDelivery": 6,
         "pendingModelReceipts": 0,
@@ -1063,17 +1061,17 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.3,
+      "oldestOpenHours": 163.4,
       "openReasons": {
         "unclassified": 371,
-        "media-or-evidence-missing": 1284,
-        "verification-required": 284,
+        "media-or-evidence-missing": 1288,
+        "verification-required": 286,
         "child-pending": 26,
         "received": 16,
         "page-unavailable": 1
       },
       "daily": {
-        "newVersions": 64,
+        "newVersions": 70,
         "decisions": 15,
         "delivered": 0,
         "reused": 0
@@ -1081,13 +1079,13 @@
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
-        "opening": 1987,
-        "received": 13,
-        "added": 5,
-        "repeated": 8,
-        "closed": 2,
-        "merged": 2,
-        "pending": 1982,
+        "opening": 1988,
+        "received": 15,
+        "added": 6,
+        "repeated": 9,
+        "closed": 0,
+        "merged": 0,
+        "pending": 1988,
         "awaitingDelivery": 6
       }
     },
@@ -1118,7 +1116,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 163.7,
+      "oldestOpenHours": 163.8,
       "openReasons": {
         "media-or-original-needed": 353,
         "conflicting-offer": 8
@@ -1159,11 +1157,11 @@
     "allTransitionsComplete": false
   },
   "totals": {
-    "recordedVersions": 45670,
-    "originals": 45175,
+    "recordedVersions": 45676,
+    "originals": 45181,
     "childOffers": 495,
-    "open": 32817,
-    "awaitingEvaluation": 32631,
+    "open": 32823,
+    "awaitingEvaluation": 32637,
     "awaitingDelivery": 555,
     "awaitingChildren": 186,
     "decided": 12280,
@@ -1171,7 +1169,7 @@
     "reused": 0,
     "over24Hours": 30089,
     "withoutAge": 0,
-    "pendingModelReceipts": 12,
+    "pendingModelReceipts": 13,
     "orphanModelReceipts": 0,
     "missingIntakeSources": 0
   },

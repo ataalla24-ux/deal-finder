@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T08:27:25.127Z",
+  "checkedAt": "2026-12-27T08:36:41.651Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-26T08:27:25.127Z",
-      "untilExclusive": "2026-12-27T08:27:25.127Z",
+      "from": "2026-12-26T08:36:41.651Z",
+      "untilExclusive": "2026-12-27T08:36:41.651Z",
       "total": {
         "slack": 8,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-13T08:27:25.127Z",
-      "untilExclusive": "2026-12-27T08:27:25.127Z",
+      "from": "2026-12-13T08:36:41.651Z",
+      "untilExclusive": "2026-12-27T08:36:41.651Z",
       "total": {
         "slack": 187,
         "approved": 25,
@@ -210,13 +210,13 @@
     },
     "elapsedEndDates": 1,
     "media": {
-      "open": 879,
-      "over24h": 318,
+      "open": 940,
+      "over24h": 313,
       "fresh": true,
-      "postsFetched": 2804,
+      "postsFetched": 3474,
       "analyzed": 1,
       "ocr": 1,
-      "cached": 648,
+      "cached": 583,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -227,9 +227,9 @@
     },
     "websites": {
       "currentDay": true,
-      "checked": 117,
-      "readable": 105,
-      "successfulReads": 114,
+      "checked": 131,
+      "readable": 116,
+      "successfulReads": 125,
       "uniquePages": null,
       "subpages": null,
       "unconfirmed": 1475
@@ -237,9 +237,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-27T08:24:59.796Z",
-    "inventoryCandidates": 342,
-    "inventoryDistinct": 337,
+    "observedAt": "2026-12-27T08:34:00.376Z",
+    "inventoryCandidates": 337,
+    "inventoryDistinct": 332,
     "sources": [
       {
         "source": "firecrawl5",
@@ -270,16 +270,16 @@
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-27T07:09:58.766Z",
-        "startedAt": "2026-12-27T06:56:35.570Z",
-        "finishedAt": "2026-12-27T07:09:58.766Z",
-        "outcome": "partial",
+        "observedAt": "2026-12-27T08:24:37.796Z",
+        "startedAt": "2026-12-27T08:03:12.815Z",
+        "finishedAt": "2026-12-27T08:24:37.796Z",
+        "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 2804,
-          "freshlyVerified": 4,
-          "retained": 48,
-          "newCollectorIds": 1
+          "freshPostsFetched": 3474,
+          "freshlyVerified": 6,
+          "retained": 46,
+          "newCollectorIds": 0
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
@@ -662,32 +662,6 @@
         }
       },
       {
-        "source": "firecrawl4",
-        "label": "Firecrawl Key 4 - Instagram Direct",
-        "observedAt": "2026-12-26T09:02:17.207Z",
-        "startedAt": "2026-12-26T08:55:00.638Z",
-        "finishedAt": "2026-12-26T09:02:17.207Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 29,
-          "normalizedCandidates": 122,
-          "verifiedCandidates": 4,
-          "previousDeals": 3,
-          "acceptedDeals": 4,
-          "rejectedDeals": 3,
-          "retained": 1
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "instagram-discovery",
         "label": "Daily Sync Instagram Discovery",
         "observedAt": "2026-12-07T07:11:30.821Z",
@@ -775,14 +749,22 @@
         }
       },
       {
-        "source": "food-providers",
-        "label": "food-providers",
-        "observedAt": "2026-12-26T23:07:19.206Z",
-        "startedAt": "2026-12-26T23:07:19.206Z",
-        "finishedAt": null,
-        "outcome": "deferred",
+        "source": "firecrawl4",
+        "label": "Firecrawl Key 4 - Instagram Direct",
+        "observedAt": "2026-12-26T09:02:17.207Z",
+        "startedAt": "2026-12-26T08:55:00.638Z",
+        "finishedAt": "2026-12-26T09:02:17.207Z",
+        "outcome": "success",
         "freshness": "fresh",
-        "collectorCounts": {},
+        "collectorCounts": {
+          "rawCandidates": 29,
+          "normalizedCandidates": 122,
+          "verifiedCandidates": 4,
+          "previousDeals": 3,
+          "acceptedDeals": 4,
+          "rejectedDeals": 3,
+          "retained": 1
+        },
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -790,6 +772,27 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "food-providers",
+        "label": "food-providers",
+        "observedAt": "2026-12-27T08:25:42.296Z",
+        "startedAt": "2026-12-27T08:25:08.926Z",
+        "finishedAt": "2026-12-27T08:25:42.296Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
+        "matched": {
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -935,8 +938,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-27T08:26:01.887Z",
-    "runId": "52081005467",
+    "observedAt": "2026-12-27T08:35:13.665Z",
+    "runId": "52081586554",
     "checked": 29,
     "sourceValid": 0,
     "blocked": 29,
