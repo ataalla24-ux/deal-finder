@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-27T12:11:16.993Z",
+  "lastUpdated": "2026-12-27T21:38:16.969Z",
   "requests": {
-    "discovery": 2,
+    "discovery": 3,
     "token": 1,
     "commercial": 4,
-    "ads": 2,
+    "ads": 1,
     "robots": 1,
     "original": 7
   },
@@ -20,14 +20,14 @@
     },
     "discovery": {
       "status": "completed",
-      "records": 0
+      "records": 14
     },
     "commercial": {
       "status": "completed",
       "records": 185,
       "focus": {
         "mode": "local",
-        "handles": 17,
+        "handles": 15,
         "matchedRecords": 0
       }
     },
@@ -36,21 +36,25 @@
       "records": 0,
       "failure": {
         "httpStatus": 500,
-        "request": 2,
+        "request": 1,
         "stage": "query"
       }
     },
     "original": {
-      "status": "partial",
-      "records": 0,
-      "available": 11,
-      "deferred": 4,
+      "status": "completed",
+      "records": 7,
+      "available": 25,
+      "deferred": 18,
       "outcomes": {
-        "mismatch": 2,
-        "unverified": 5
+        "no-offer": 7
       },
-      "location": {},
-      "validity": {},
+      "location": {
+        "none": 1,
+        "city": 6
+      },
+      "validity": {
+        "unknown": 7
+      },
       "offers": 0,
       "cached": 0
     },
@@ -214,32 +218,60 @@
     "5859123d5e2f77114fce886c6489de12": {
       "at": 1798116684688,
       "until": 1798138284688
+    },
+    "65340a62623831f37ce9ba9af37f3e39": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "c7e9971ddebda4f9b1cf75a743c2cda3": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "eff5c1893ebfe022a5f11685b3351f4d": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "a377abaad95304a949971beae8c782a0": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "7e7caea79100b73ea84f5b596b3b07fb": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "0083377d3fd380e09d8abe4f23e68660": {
+      "at": 1798407496969,
+      "until": 1798429096969
+    },
+    "451ccdd02b706fc0506cf0803bcf5109": {
+      "at": 1798407496969,
+      "until": 1798429096969
     }
   },
-  "distinctVideoLinks": 11,
+  "distinctVideoLinks": 25,
   "completePosts": 0,
   "conflicts": 0,
   "needsReview": 0,
   "leads": [],
   "adReferences": [],
   "originalBatch": {
-    "size": 11,
+    "size": 25,
     "known": 11,
-    "inspected": 0,
-    "remaining": 11,
+    "inspected": 7,
+    "remaining": 18,
     "overflow": 0,
     "continuationPages": 1
   },
   "adCount": 0,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52106261675",
-    "headSha": "b7159768775f184cc9dee3828251f68f64b1ad48",
-    "checkoutSha": "b7159768775f184cc9dee3828251f68f64b1ad48",
+    "runId": "52175055064",
+    "headSha": "ccfcee8ca2e894542ca8a18bbe32006ff16d2050",
+    "checkoutSha": "ccfcee8ca2e894542ca8a18bbe32006ff16d2050",
     "triggeringRun": null,
     "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52106261675"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52175055064"
   },
   "status": "degraded",
   "review": "completed",
@@ -252,21 +284,21 @@
     "sources": {
       "ads": {},
       "commercial": {
-        "old": 9,
-        "catalogue": 176
+        "old": 43,
+        "catalogue": 142
       }
     },
     "status": "api-unavailable",
-    "available": 176,
+    "available": 142,
     "selected": 0
   },
   "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-27T12:11:16.993Z",
-    "iv": "MLHd17nICAHc+5Hu",
-    "tag": "PEyls0e4T68C1gy1umrQZg==",
-    "body": "JU82e3AwbXWQLNfAzB0ks/sM2Inm3GoUoS2xpCh57n94kgmeM2rVQeqd2zxljW9nLW0p0B9lJE5eAd4Uc0/kXaKPt9YQM+1lbiPUc/Ah+xU2U0TQbR+5LlJ0G5GmTvAa2BgrMDMUzDKmeTH3ow3rhIku4ctNsqMypMAF7mZICZO3rQD8oNHnsQeLLCOGsH3m5Ckh1PVQm3mwp/rm9TbYq325ZfckgRpLvGuP9skCN3B/goyiqaHIbwQy7QmJzj2++s9VIUf27+mo8ZQzPXC4VOIlDBzG8iEcW3GjzEzh5pNAdmkaXYzMYneT/IvpCDVZcDSJbvANX7eUxsZuo52Ile29wbdwL0f0W24qr637uhJieUoEUwy+7J7cgH4+dyDyUEvIMkpdmJSUxJDbTZB+jA9cFM7KXTwfAKhejmbPehhjoWtnNTzoAlz7azWX2eKCkDM2ZT3jrW1kBirZN97V3goGe7W/EUGJ3CT5QhDQqr1PuxpJxzdHDY+IFCnGpEykSgWr43TaEGgcA3WQuMa8CdB9jJTh2b72U5Ihcb1ypGs05TDVN9YNmLMvN909ufcXv14Tko911aI6QUogQSexRpBle9Wh2osr1kUjyjCgu4SHIedKg8Wn9KEfDRNn3uhIDpvxPpBUpmwg/mt5ChaDOc8iukQpxaen1JZh6lws1+cXce0CxmJX1Ugkj8C0bE8koo/MBtMkjhoB2mrgHh5VCTQyk8x4W60I4KjjhCNvxk2/qA83Pyq/ZUB7rzhwgheezIvrDoXPHo4HwZae2GfYiV3XMdjpM/DDyhOMMO+CFDW+bORsPXDDcySCJrDsFt4+wYKAhnzbBAzMTxfha8hVfgRmF9VrdibW2ejTmj4TwZ+TXeEokhx0VBwaatPwVmt7ODftF0GzPAkpSD0/KHbKY0my/zdvImL707jTbFCnalnWtoFya7lN5uWczByul2jAxX30zGt89l5QuWOivz+WOZTZaHcrt23Lumeh1xt3f/dL+3zpR77D7RRwrR1wjsNIPJ/+aw74lARMzjgW7Y2skLJ2btmrOY8FE4xnT2MMNroRbr89158GftPg5VoKgHFzilQE2KjIryaxGx+1xfYE/NdhdztsvXbQgewn/DriHTFlNkNiXZibMmd14S8Jxz5R5NEa4y/PS25zfjcxpRGQE3vMra/BjgQolbEPu81Qu6y6a0lRQk8XMqjCv+eVyNowrBhPSPJJljV20cKYoJKDt5TorNGi+QPWjvaciXVLhSvTCyXo/pt0UdBKstPcSboYNPeZDtVCaOtLDkxkYxR4w1XEujYDtn8LdwHbRxhmPNtaaH/vEZfJg9edUKMZ5H8xvOgFnMyIyfKKPhSQ+z/4V1lN2TV+xILcxCHK69gPwp5gPgsDvSjd7QD25spFMqv5J0KnMdAFyJ/52QXZDHzOYvVLFlGEMTTvKz8x6JZ5GzVXvJeu5YDio3KJ4/YD6XBenbxvog=="
+    "at": "2026-12-27T21:38:16.969Z",
+    "iv": "BV1G585dku/1y3Is",
+    "tag": "veRbAbTPgWlpbsPbPx4t3g==",
+    "body": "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"
   },
   "privateCandidateCount": 0,
   "staleUnsentCount": 0,
