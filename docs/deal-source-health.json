@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T04:59:38.333Z",
+  "generatedAt": "2026-12-27T05:06:01.990Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 53
       }
     ],
     "topMissionSources": [
@@ -721,7 +727,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
+        "sourceWeightScore": 68,
         "totalDeals": 53
       },
       {
@@ -819,7 +825,6 @@
         "gastro2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -940,20 +945,20 @@
         "WIENER WAHNSINN & N!DDL LIVE 📍 Wiener Silvesterpfad • Freyung 📅 31.12.2026 • 19 Uhr 🎟️ Eintritt frei Das Jahr geht"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-27T03:17:57.126Z",
-        "finishedAt": "2026-12-27T03:43:11.063Z",
-        "observedAt": "2026-12-27T03:43:11.063Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-27T04:36:43.116Z",
+        "finishedAt": "2026-12-27T04:58:21.790Z",
+        "observedAt": "2026-12-27T04:58:21.790Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3503,
-          "freshlyVerified": 6,
-          "retained": 46,
+          "freshPostsFetched": 3402,
+          "freshlyVerified": 4,
+          "retained": 49,
           "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-27T02:24:25.264Z"
+        "lastSuccessfulAt": "2026-12-27T04:58:21.790Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -1013,14 +1018,12 @@
           "count": 20
         }
       ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
+      "issues": [],
+      "healthScore": 67,
       "missionFitScore": 53,
       "coverageScore": 95,
       "precisionScore": 65,
-      "sourceWeightScore": 63
+      "sourceWeightScore": 68
     },
     {
       "sourceKey": "joe",
