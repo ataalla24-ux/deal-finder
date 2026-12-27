@@ -113,7 +113,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Never generate and apply a draft in the same unattended invocation.
   const [flag, reviewedSlug, ...extra] = process.argv.slice(2);
   if (process.env.GITHUB_ACTIONS || process.env.CI || flag !== '--reviewed' || !reviewedSlug || extra.length) {
-    throw Error('Automatic blog publication is paused. Review output/server-blog-draft.json locally, then use --reviewed <slug>.');
+    throw Error('Automatic blog publication is paused for one-off drafts. Review output/server-blog-draft.json locally, then use --reviewed <slug>.');
   }
   const report = read(process.cwd(), 'output/server-blog-draft.json', null);
   if (report?.status !== 'verified-draft-awaiting-publication-pipeline') throw Error('blog-local-draft-required');

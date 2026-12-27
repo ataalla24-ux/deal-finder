@@ -36,6 +36,10 @@ jobs:
         run: >-
           node scripts/commit-generated.mjs --message "Record verified server blog publication"
           --files reviews/server-blog-public-receipt.json
+      - name: Verify the latest weekly articles, previews and sitemap without writes
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
+        run: node scripts/verify-blog-weekly-public.mjs
       - name: Keep public proof, including unavailable or mismatched documents
         if: always()
         uses: actions/upload-artifact@v4

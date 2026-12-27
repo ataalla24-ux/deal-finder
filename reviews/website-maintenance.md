@@ -15,9 +15,36 @@ hint in the first viewport. Original source image hashes are in `sources.json`.
 
 ## Editorial review
 
-Unattended blog publication is paused. The scheduled job checks candidates
-without changing the public website. Daily deal synchronization stays active.
-For an existing article, review the private draft in
+The Server Blog workflow uses Vienna time, with an 08:30 run and a 09:15
+backup. Only the scheduled job on main can write. A manual run executes
+`node scripts/blog-weekly.mjs --preview` in a temporary build, without model
+calls, commits or publication. The preview can contain several candidates.
+
+- Tuesday and Friday each allow one new article. Count manual publications
+  toward the Monday–Sunday limit of two and leave at least one clear day
+  between releases. A missed slot does not trigger a bulk catch-up.
+- Start with the eight researched Vienna guides in `scripts/blog-weekly-food.mjs`
+  and `scripts/blog-weekly-vienna.mjs`. Check multiple factual excerpts per
+  source again before release. Only use articles with at least two distinct
+  sources, an active related article, a local illustration and original text.
+- When no queued candidate passes, look for a fresh pair of City of Vienna
+  sources. Use the existing OpenAI credit policy and a separate fact check
+  with a strict veto. Skip the slot if evidence, topic, review or budget
+  fails. No paid fallback. The generated article cannot choose links or files.
+- Monday checks seven articles against current prices and opening times.
+  Each morning also checks the fixed IKEA, XXXLutz and BIPA deadlines.
+  Rotate through up to four previously published weekly articles on Mondays.
+  Changed evidence can trigger one model-assisted revision per run. Monitor
+  held items in the Actions summary. Other legacy pages retain manual review.
+- Keep the original URL and publication date. Only a substantive revision
+  changes the article date. The committed content in `reviews/blog-weekly-state.json`
+  is replayed by the site generator. Keep it aligned with manual corrections.
+  Conflicting published content stops the write. The workflow tests a temporary
+  build, commits only the affected content, listing, sitemap and weekly state,
+  then the existing Pages jobs deploy and check the latest live batch.
+
+Daily deal synchronization stays active. The separate one-off draft tool
+still requires manual review. For an existing article, review the private draft in
 `output/server-blog-draft.json` before applying it locally with
 `node scripts/server-blog-publish.mjs --reviewed <slug>`. A matching slug
 does not replace fact checking. Keep drafts and private evidence out of Git.
@@ -96,7 +123,7 @@ Deal cards prefer matching high-resolution editorial photos, with the existing
 native artwork and logo fallback retained if those local assets are unavailable.
 Photos are generic illustrations, never verification of a merchant or menu.
 Run `node scripts/test-website-visuals.mjs` after presentation or motif changes.
-Before selecting the next daily article, run `node scripts/audit-blog-coverage.mjs`.
+Before selecting a manual deal article, run `node scripts/audit-blog-coverage.mjs`.
 The dated coverage ledger distinguishes existing articles, held evidence and
 informational directory records. New IDs and changed offer content require a new
 editorial decision; votes and routine feed timestamps do not create a new topic.

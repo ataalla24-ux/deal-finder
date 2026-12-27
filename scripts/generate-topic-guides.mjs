@@ -9,8 +9,8 @@ import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
-import { archiveReview, revisedGuides, reviewDay } from './blog-archive-review.mjs';
-import { blogVisual } from './blog-visuals.mjs';
+import { archiveReview, revisedGuides, reviewDay, weeklyState } from './blog-archive-review.mjs';
+import { blogVisual, visualPicture, polishBlogVisuals } from './blog-visuals.mjs';
 import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } from './server-blog-content.mjs';
 
 const birthdayFinder = `
@@ -3108,21 +3108,24 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
 const guides = [
   ...historicalGuides.filter(guide => !Object.hasOwn(archiveReview, guide.slug)),
   ...revisedGuides.map(visitorGuide),
+  ...Object.values(weeklyState.articles).map(visitorGuide),
 ];
 
-function visitorGuide({ slug, title, description, intro, category, sections, sources }) {
-  const { published, topic, related } = archiveReview[slug];
-  const visual = blogVisual(slug) ?? (slug === 'wiener-feuerwehrfest-2026' && {
+function visitorGuide(data) {
+  const { slug, title, description, intro, category, sections, sources, modified = reviewDay, cover } = data;
+  const { published, topic, related } = archiveReview[slug] || data;
+  if (cover && (archiveReview[slug] || historicalGuides.some(guide => guide.slug === slug))) throw Error('Duplicate guide ' + slug);
+  const visual = blogVisual(cover || slug) ?? (slug === 'wiener-feuerwehrfest-2026' && {
     src: '/assets/blog/wiener-feuerwehrfest-2026.png', width: 1672, height: 941,
     alt: 'Symbolbild eines roten historischen Löschfahrzeugs in einem Wiener Innenhof',
   });
   if (!visual) throw new Error('Missing cover for ' + slug);
   const links = sources.map(([label, url]) =>
     `<li><a href="${escapeHtml(url)}" rel="noopener" data-track="deal_outbound">${escapeHtml(label)}</a></li>`).join('');
-  const modifiedLabel = new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(reviewDay));
+  const modifiedLabel = new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(modified));
   return {
     slug, title, headline: title, intro, meta: description, eyebrow: category, topic,
-    published, modified: reviewDay, modifiedLabel, reviewedAt: reviewDay,
+    published, modified, modifiedLabel, reviewedAt: modified, cover,
     visitorGuide: true, refreshCard: true, cardLinkLabel: 'Ratgeber lesen',
     image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
     sections: [
@@ -3130,7 +3133,7 @@ function visitorGuide({ slug, title, description, intro, category, sections, sou
         `tipp-${i + 1}`, heading,
         `<p${validThrough ? ` data-valid-through="${escapeHtml(validThrough)}"` : ''}>${escapeHtml(body)}</p>`,
       ]),
-      ['quelle', 'Quellen und Stand', `<p>Stand vom <time datetime="${reviewDay}">${modifiedLabel}</time></p><ul>${links}</ul>`],
+      ['quelle', 'Quellen und Stand', `<p>Stand vom <time datetime="${modified}">${modifiedLabel}</time></p><ul>${links}</ul>`],
     ],
     dealPage: sections.some(section => section.validThrough),
     faqs: [],
@@ -3263,7 +3266,9 @@ ${faqs ? `        <h2 id="faq">Häufige Fragen</h2>
 `;
 }
 
-const selectedSlugs = process.argv.slice(2);
+const verifyOnly = process.argv[2] === '--compare-weekly';
+const selectedSlugs = process.argv.slice(verifyOnly ? 3 : 2);
+if (verifyOnly && !selectedSlugs.length) throw Error('Missing guide for comparison');
 const unknownSlugs = selectedSlugs.filter(slug => !guides.some(guide => guide.slug === slug));
 if (unknownSlugs.length) throw new Error(`Unknown guides: ${unknownSlugs.join(', ')}`);
 const selectedGuides = guides.filter(g => selectedSlugs.length === 0 || selectedSlugs.includes(g.slug));
@@ -3282,10 +3287,26 @@ const renderedGuides = selectedGuides.map(guide => {
   const publication = publications[guide.slug], file = `blog/${guide.slug}.html`;
   // Review identity is stable; known expiry only changes the existing archive UI.
   const renderNow = publication?.kind === 'revision' ? Date.parse(`${publication.day}T12:00:00Z`) : now;
-  let html = applyBlogPublication(polishHtml(renderGuide(guide, renderNow), file, renderNow), publication, guide.slug);
+  let rendered = renderGuide(guide, renderNow);
+  if (guide.visitorGuide && guide.cover) rendered = polishBlogVisuals(rendered, `blog/${guide.cover}.html`);
+  let html = applyBlogPublication(polishHtml(rendered, file, renderNow), publication, guide.slug);
   if (publication?.kind === 'revision' && guide.expires && Date.parse(guide.expires) < now) html = polishHtml(html, file, now);
   return { guide, html };
 });
+if (verifyOnly) {
+  const index = load(fs.readFileSync(path.join(BLOG_DIR, 'index.html'), 'utf8'));
+  const directory = load(fs.readFileSync(path.join(ROOT, 'docs/sitemap.xml'), 'utf8'), { xml: true });
+  for (const { guide, html } of renderedGuides) {
+    const file = `${guide.slug}.html`;
+    const card = index(`a[href="${file}"]`).closest('article');
+    const entry = directory('url').filter((_, el) => directory(el).find('loc').text() === `https://freefinder.at/blog/${file}`);
+    if (fs.readFileSync(path.join(BLOG_DIR, file), 'utf8') !== html || card.length !== 1
+        || card.find('h2').text() !== guide.title || card.find('p').text() !== guide.meta
+        || card.attr('data-topic') !== guide.topic || card.find('img').attr('src') !== guide.image
+        || entry.length !== 1 || entry.find('lastmod').text() !== guide.modified) throw Error('Concurrent editorial change: ' + guide.slug);
+  }
+  process.exit(0);
+}
 for (const { guide, html } of renderedGuides) fs.writeFileSync(path.join(BLOG_DIR, `${guide.slug}.html`), html);
 
 const sitemapPath = path.join(ROOT, 'docs', 'sitemap.xml');
@@ -3319,7 +3340,8 @@ if (selectedBackfill.length) {
   const indexPath = path.join(BLOG_DIR, 'index.html');
   let index = fs.readFileSync(indexPath, 'utf8');
   const pending = new Map(selectedBackfill.map(guide => [`${guide.slug}.html`, guide]));
-  const card = guide => `<article class="post-card" data-deal-expires="${escapeHtml(guide.expires || '')}" data-topic="${guide.topic}" data-archive="false"><img src="${guide.image}" alt="${escapeHtml(guide.imageAlt)}" width="1200" height="630" loading="lazy" decoding="async"><div class="post-card-body"><span class="topic-label">${escapeHtml(guide.eyebrow)}</span><h2><a href="${guide.slug}.html">${escapeHtml(guide.title)}</a></h2><p>${escapeHtml(guide.meta)}</p><a href="${guide.slug}.html">${escapeHtml(guide.cardLinkLabel || 'Angebot und Bedingungen lesen')}</a></div></article>`;
+  const image = guide => guide.visitorGuide && guide.cover ? visualPicture(blogVisual(guide.cover)) : `<img src="${guide.image}" alt="${escapeHtml(guide.imageAlt)}" width="1200" height="630" loading="lazy" decoding="async">`;
+  const card = guide => `<article class="post-card" data-deal-expires="${escapeHtml(guide.expires || '')}" data-topic="${guide.topic}" data-archive="false">${image(guide)}<div class="post-card-body"><span class="topic-label">${escapeHtml(guide.eyebrow)}</span><h2><a href="${guide.slug}.html">${escapeHtml(guide.title)}</a></h2><p>${escapeHtml(guide.meta)}</p><a href="${guide.slug}.html">${escapeHtml(guide.cardLinkLabel || 'Angebot und Bedingungen lesen')}</a></div></article>`;
   index = index.replace(/<article\b[^>]*class="[^"]*\bpost-card\b[^"]*"[\s\S]*?<\/article>/g, original => {
     const $ = load(original);
     const href = $('h2 a').attr('href') || $('a').first().attr('href');
@@ -3336,7 +3358,8 @@ if (selectedBackfill.length) {
   });
   if (!index.includes('<div class="post-grid">')) throw new Error('Blog index grid missing');
   if (pending.size) index = index.replace('<div class="post-grid">', `<div class="post-grid">\n        ${[...pending.values()].map(card).join('\n        ')}`);
-  index = polishHtml(index, 'blog/index.html', now);
+  // A targeted article edit must not change unrelated expiry flags on the listing.
+  index = polishHtml(index, 'blog/index.html', selectedBackfill.every(guide => guide.visitorGuide) ? 0 : now);
   for (const guide of selectedBackfill) index = applyBlogIndexPublication(index, publications[guide.slug], guide.slug);
   fs.writeFileSync(indexPath, index);
 }

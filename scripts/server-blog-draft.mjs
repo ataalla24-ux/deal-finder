@@ -100,7 +100,7 @@ export async function prepareServerBlog({root=process.cwd(),now=new Date(),allow
   const report={checkedAt:now.toISOString(),day,status:'no-fresh-substantive-candidate',eligible:candidates.map(c=>({id:c.id,slug:c.slug})),
     heldGuides,heldSources,
     mode,modelCalls:0,automaticPublicationEnabled:false,localBlogReplacementReady:false,
-    note:'Automatic publication is paused. Review any local draft before applying it to an existing guide.'};
+    note:'Automatic publication of one-off drafts is paused. Review any local draft before applying it to an existing guide.'};
   // A dated existing editorial result prevents competing work, even if its live
   // proof needs separate inspection; this is not a claim that it was published.
   if(fs.existsSync(path.join(root,`reviews/${day}-daily-blog.json`)))report.status='existing-editorial-result-needs-no-second-draft';

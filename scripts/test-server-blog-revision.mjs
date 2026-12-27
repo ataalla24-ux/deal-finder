@@ -32,7 +32,7 @@ const review = { supported: true, substantive: true, restrictionsComplete: true,
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-blog-revision-'));
   for (const dir of ['docs/blog', 'reviews', 'scripts', 'scraper']) fs.mkdirSync(path.join(root, dir), { recursive: true });
-  const files = ['scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/savings-guides.mjs',
+  const files = ['scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/savings-guides.mjs',
       'scripts/restaurant-guides.mjs', 'scripts/seasonal-guides.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs',
     'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs',
     'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
@@ -221,12 +221,19 @@ test('public proof requires article, its sitemap entry AND the new index card; u
   } finally { f.close(); }
 });
 
-test('scheduled and manual server blog checks cannot publish or expose editorial drafts', () => {
+test('only scheduled weekly publication on main can write after the read-only safeguards', () => {
   const workflow = fs.readFileSync(path.join(repo, '.github/workflows/server-blog.yml'), 'utf8');
   assert.match(workflow, /^permissions:\s*\n  contents: read\s*$/m);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /node scripts\/server-blog-draft\.mjs --offline --read-only\s*\n\s*git diff --exit-code/);
-  assert.doesNotMatch(workflow, /contents: write|secrets\.|github\.token|upload-artifact|git push|commit-generated\.mjs|server-blog-publish\.mjs|refresh-maintenance-evidence\.mjs/);
+  const [checks, publish] = workflow.split('\n  publish:\n');
+  assert.match(checks, /workflow_dispatch'[\s\S]+node scripts\/blog-weekly\.mjs --preview/);
+  assert.doesNotMatch(checks, /contents: write|secrets\.|github\.token|--apply/);
+  assert.match(publish, /needs: blog\s+if: github\.event_name == 'schedule' && github\.ref == 'refs\/heads\/main' && needs\.blog\.outputs\.run == 'true'/);
+  assert.match(publish, /permissions:\s+contents: write/);
+  assert.match(publish, /group: deal-state-writer\s+cancel-in-progress: false\s+queue: max/);
+  assert.match(publish, /ref: main[\s\S]+node scripts\/blog-weekly\.mjs --apply/);
+  assert.doesNotMatch(workflow, /upload-artifact|git push|commit-generated\.mjs|server-blog-publish\.mjs|refresh-maintenance-evidence\.mjs/);
   assert.doesNotMatch(workflow, /node scripts\/verify-server-blog-public\.mjs/);
 });
 

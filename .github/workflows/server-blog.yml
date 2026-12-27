@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/blog-weekly*.mjs'
+      - 'scripts/test-blog-weekly*.mjs'
+      - 'scripts/verify-blog-weekly-public.mjs'
+      - 'scripts/generate-topic-guides.mjs'
+      - 'scripts/blog-archive-review.mjs'
       - 'scripts/server-blog-*.mjs'
       - 'scripts/test-server-blog*.mjs'
       - 'scripts/verify-server-blog-public.mjs'
@@ -20,6 +25,8 @@ jobs:
   blog:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      run: ${{ steps.due.outputs.run }}
     env:
       SENTRY_DISABLED: '1'
     steps:
@@ -40,7 +47,7 @@ jobs:
       - name: Check publication, source and concurrency safeguards
         if: steps.slot.outputs.run == 'true' || github.event_name == 'push'
         run: |
-          node --test scripts/test-server-blog.mjs scripts/test-server-blog-publication.mjs scripts/test-server-blog-revision.mjs scripts/test-lightweight-state-committer.mjs
+          node --test --test-concurrency=1 scripts/test-blog-weekly*.mjs scripts/test-server-blog.mjs scripts/test-server-blog-publication.mjs scripts/test-server-blog-revision.mjs scripts/test-lightweight-state-committer.mjs
           node scripts/test-queue-workflow-safety.mjs
       # Editorial drafts are kept locally for review, not in this public repository.
       - name: Check existing evidence for editorial candidates without writes
@@ -48,3 +55,42 @@ jobs:
         run: |
           node scripts/server-blog-draft.mjs --offline --read-only
           git diff --exit-code
+
+      - name: Simulate the weekly batch without publication or AI calls
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          node scripts/blog-weekly.mjs --preview
+          git diff --exit-code
+      - id: due
+        if: github.event_name == 'schedule' && steps.slot.outputs.run == 'true'
+        env:
+          BLOG_CRON: ${{ github.event.schedule }}
+        run: node scripts/blog-weekly.mjs --due
+
+  publish:
+    needs: blog
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && needs.blog.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Validate, build and publish one atomic blog batch
+        env:
+          BLOG_CRON: ${{ github.event.schedule }}
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SENTRY_DISABLED: '1'
+        run: node scripts/blog-weekly.mjs --apply

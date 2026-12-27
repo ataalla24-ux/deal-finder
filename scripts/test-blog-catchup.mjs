@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
-import { archiveReview, reviewDay, revisedGuides } from './blog-archive-review.mjs';
+import { archiveReview, modifiedDay, originalGuides, revisedGuides } from './blog-archive-review.mjs';
 import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { blogVisual } from './blog-visuals.mjs';
 import { polishHtml } from './polish-website.mjs';
@@ -55,15 +55,39 @@ for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   }
 }
 const body = slug => load(read(`docs/blog/${slug}.html`))('.article-body').text();
-const ikea = load(read('docs/blog/ikea-kindermenue-gratis-family-wien.html'));
-const winterOffer = ikea('[data-valid-through="2027-01-09T23:59:59+01:00"]');
-assert.equal(winterOffer.length, 2);
-assert.match(winterOffer.first().text(), /18\. Dezember 2026 bis 9\. Jänner 2027.*4,99 €.*höchstens zwölf Jahre/s);
-assert.match(winterOffer.last().text(), /zweiten Kinderteller selbst.*15,98 € für vier Teller/s);
+// Check the persisted copy before using the live HTML as a regeneration fixture.
+for (const guide of revisedGuides) {
+  const page = load(read('docs/blog/' + guide.slug + '.html'));
+  assert.equal(page('.hero-copy').text(), guide.intro, guide.slug);
+  assert.equal(page('meta[name=description]').attr('content'), guide.description, guide.slug);
+  assert.equal(page('#quelle + p time').attr('datetime'), modifiedDay(guide.slug), guide.slug);
+  const sections = page('h2[id^="tipp-"]').toArray().map(node => {
+    const paragraph = page(node).next('p');
+    return [page(node).text(), paragraph.text(), paragraph.attr('data-valid-through')];
+  });
+  assert.deepEqual(sections, guide.sections.map(s => [s.heading, s.body, s.validThrough]), guide.slug);
+}
+const ikeaSlug = 'ikea-kindermenue-gratis-family-wien';
+const ikea = load(read('docs/blog/' + ikeaSlug + '.html'));
+const winterOffer = originalGuides.find(g => g.slug === ikeaSlug).sections.filter(s => s.validThrough);
+assert.deepEqual(winterOffer.map(s => s.validThrough), Array(2).fill('2027-01-09T23:59:59+01:00'));
+assert.match(winterOffer[0].body, /18\. Dezember 2026 bis 9\. Jänner 2027.*4,99 €.*höchstens zwölf Jahre/s);
+assert.match(winterOffer[1].body, /zweiten Kinderteller selbst.*15,98 € für vier Teller/s);
+if (modifiedDay(ikeaSlug) > winterOffer[0].validThrough.slice(0, 10)) {
+  assert.equal(ikea('[data-valid-through]').length, 0);
+  assert.match(ikea('.hero-copy').text(), /endete am 9\. Jänner 2027/);
+  assert.match(ikea('#tipp-1 + p').text(), /9\. Jänner 2027 gab es.*bis zwölf Jahre.*4,99 €/s);
+  assert.match(ikea('#tipp-2 + p').text(), /blieb der zweite Kinderteller kostenpflichtig.*15,98 €/s);
+} else {
+  assert.deepEqual(ikea('[data-valid-through]').toArray().map(node => ikea(node).text()), winterOffer.map(s => s.body));
+}
 assert.match(body('food-up-pizza-790-wien-1030'), /Bei ihr sind Pommes und Getränk.*nicht als inklusive/);
-const haikky = body('haikky-eroeffnung-gratis-essen-wien-1-november');
+const haikkySlug = 'haikky-eroeffnung-gratis-essen-wien-1-november';
+const haikky = body(haikkySlug);
 assert.match(haikky, /1\. November 2026.*einmalige Eröffnungsaktion/s);
-assert.match(haikky, /Zushi Market.*16,90 €.*ausschließlich für die beiden Lokale am Handelskai/s);
+assert.match(originalGuides.find(g => g.slug === haikkySlug).sections[3].body,
+  /Zushi Market.*16,90 €.*ausschließlich für die beiden Lokale am Handelskai/s);
+assert.match(haikky, /Zushi Market.*beim Running Zushi.*ausschließlich für die beiden Lokale am Handelskai/s);
 assert.match(body('papa-duck-pizza-donnerstag-1plus1-wien'), /Follow-Voraussetzung.*nicht ungeprüft/);
 assert.ok(archiveReview['about-you-outlet-rabatt-oesterreich'].remove);
 const nordsee = body('nordsee-coupons-wien');
@@ -77,7 +101,7 @@ fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-catchup-'));
 try {
   for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
-    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml']) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(fixture, file));
@@ -91,7 +115,7 @@ try {
     'All retired URLs must be rejected before the generator writes any pages');
   const slugs = new Set([...liveGuides, ...revisedGuides].map(g => g.slug));
   const args = [generator, ...slugs];
-  const comparisonTime = Math.max(Date.parse(reviewDay), ...liveGuides.flatMap(guide =>
+  const comparisonTime = Math.max(...revisedGuides.map(g => Date.parse(modifiedDay(g.slug))), ...liveGuides.flatMap(guide =>
     [guide.published, guide.modified, guide.expires].filter(Boolean).map(value => Date.parse(value)))) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };

@@ -8,7 +8,7 @@ import { restaurantGuides } from './restaurant-guides.mjs';
 export const archiveReview = JSON.parse(fs.readFileSync(new URL('./blog-archive-20261227.json', import.meta.url), 'utf8'));
 export const reviewDay = '2026-12-27';
 
-export const revisedGuides = [
+export const originalGuides = [
   ...restaurantGuides, ...seasonalGuides, ...savingsGuides,
   {
     slug: 'dancing-noodles-20-euro-gutschein-wien',
@@ -51,6 +51,12 @@ export const revisedGuides = [
   },
 ];
 
+// Store only the public text and verification metadata for finished work.
+// The weekly runner and full historical rebuild must use identical source data.
+export const weeklyState = JSON.parse(fs.readFileSync(new URL('../reviews/blog-weekly-state.json', import.meta.url), 'utf8'));
+if (weeklyState.version !== 1 || !weeklyState.articles || !weeklyState.updates) throw Error('Invalid weekly blog state');
+export const modifiedDay = slug => weeklyState.updates[slug]?.modified || reviewDay;
+export const revisedGuides = originalGuides.map(guide => ({ ...guide, ...weeklyState.updates[guide.slug] }));
 const kept = Object.keys(archiveReview).filter(slug => !archiveReview[slug].remove);
 if (kept.length !== revisedGuides.length || kept.some(slug => !revisedGuides.some(guide => guide.slug === slug))) {
   throw new Error('Every retained archive URL needs exactly one updated guide');

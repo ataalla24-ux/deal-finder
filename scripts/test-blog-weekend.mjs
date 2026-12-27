@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from 'cheerio';
 import { polishHtml } from './polish-website.mjs';
-import { archiveReview } from './blog-archive-review.mjs';
+import { archiveReview, originalGuides, revisedGuides } from './blog-archive-review.mjs';
 
 const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8');
 const file = 'blog/gratis-wien-wochenende.html';
@@ -269,17 +269,25 @@ for (const [slug, photo, source] of [
   const eventCard = index(`h2 a[href="${slug}.html"]`).closest('.post-card');
   assert.equal(eventCard.find('img').attr('src'), `/assets/blog/photos/${photo}.jpg`);
 }
-const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));
+// Keep the originally researched rates pinned while testing the current price paragraphs.
+function museumRates(slug, section, originalRates) {
+  const page = load(read('blog/' + slug + '.html'));
+  assert.match(originalGuides.find(g => g.slug === slug).sections[section].body, originalRates, slug);
+  assert.equal(page('#tipp-' + (section + 1) + ' + p').text(), revisedGuides.find(g => g.slug === slug).sections[section].body, slug);
+  return page;
+}
+const mak = museumRates('x-mak-wintermarkt-wien-gratis', 2, /18 € online oder 19 € an der Kassa.*8,50 € online oder 9,50 € vor Ort/s);
 assert.match(mak('.article-body').text(), /11\. bis 13\..*18\. bis 20\. Dezember 2026.*13 bis 20 Uhr.*14 bis 17 Uhr gratis und ohne Anmeldung/s);
-assert.match(mak('.article-body').text(), /18 € online oder 19 € an der Kassa.*8,50 € online oder 9,50 € vor Ort/s);
+assert.match(mak('#tipp-3 + p').text(), /Unter 19 Jahren.*Dienstags von 18 bis 21 Uhr/s);
 const mdw = load(read('blog/mdw-pop-up-adventkalender-wien-gratis.html'));
 assert.match(mdw('.article-body').text(), /Steinheilgasse 3A.*Sverigestraße 1A.*weder Anmeldung noch Reservierung/s);
 assert.match(mdw('.article-body').text(), /Handelskai am 20\. Dezember 2026.*kurzfristig abgesagt/s);
 for (const eventId of ['119214', '119215', '119216']) {
   assert.equal(mdw('#quelle').nextUntil('h2').find(`a[href="https://www.mdw.ac.at/veranstaltung/?g=88826&v=${eventId}"]`).length, 1);
 }
-const remise = load(read('blog/adventmarkt-remise-wien-gratis.html'));
-assert.match(remise('.article-body').text(), /18\. bis 20\. Dezember 2026.*14 bis 21 Uhr frei.*26 €.*siebten Geburtstag/s);
+museumRates('filmsommer-moebelmuseum-wien-gratis', 3, /20 € inklusive Audioguide/);
+const remise = museumRates('adventmarkt-remise-wien-gratis', 2, /12 €.*26 €.*siebten Geburtstag.*2 €.*11 €/s);
+assert.match(remise('.article-body').text(), /18\. bis 20\. Dezember 2026.*14 bis 21 Uhr frei.*siebten Geburtstag/s);
 const flixbus = load(read('blog/flixbus-drei-10-prozent-rabatt-wien.html'));
 assert.match(flixbus('.hero-copy').text(), /pausiert.*19\. Dezember 2026 bis 10\. Jänner 2027.*nur Reisen bis 18\. Dezember 2026/s);
 assert.match(flixbus('.article-body').text(), /24 € auf 22 €.*7 kg.*20 kg/s);

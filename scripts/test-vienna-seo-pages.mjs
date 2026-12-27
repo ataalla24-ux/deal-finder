@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
-import { archiveReview, reviewDay } from './blog-archive-review.mjs';
+import { archiveReview, modifiedDay } from './blog-archive-review.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
 
 const districtGuides = [
@@ -25,9 +25,7 @@ const guideDates = {
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-27',
-  'xxxlutz-schnitzel-happy-hour-wien': reviewDay,
   'gratis-adventkonzerte-wien': '2026-12-26',
-  'mdw-pop-up-adventkalender-wien-gratis': reviewDay,
   'restaurant-gutscheine-wien': '2026-12-26',
   'gutscheine-wien': '2026-12-26',
   'studentenrabatte-wien': '2026-12-27',
@@ -35,7 +33,8 @@ const guideDates = {
   'moemax-restaurant-burger-donut-wien': '2026-12-27',
   'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
   'nordsee-coupons-wien': '2026-12-27',
-  'dancing-noodles-20-euro-gutschein-wien': reviewDay,
+  ...Object.fromEntries(['xxxlutz-schnitzel-happy-hour-wien', 'mdw-pop-up-adventkalender-wien-gratis',
+    'dancing-noodles-20-euro-gutschein-wien'].map(slug => [slug, modifiedDay(slug)])),
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-27'])),
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
@@ -334,7 +333,7 @@ fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'freefinder-vienna-seo-test-'));
 try {
   for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
-    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
     const destination = path.join(fixture, filename);
     fs.mkdirSync(path.dirname(destination), { recursive: true });

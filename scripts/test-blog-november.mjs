@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
-import { archiveReview, reviewDay } from './blog-archive-review.mjs';
+import { archiveReview, modifiedDay, originalGuides, revisedGuides } from './blog-archive-review.mjs';
 import { novemberGuides } from './blog-backfill-20261105.mjs';
 import { blogVisual } from './blog-visuals.mjs';
 import { polishHtml } from './polish-website.mjs';
@@ -86,9 +86,20 @@ for (const [i, slug] of updated.entries()) {
 }
 assert.match(body(updated[0]), /Westbahnhof.*ausgenommen/);
 assert.match(body(updated[1]), /15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler/);
-const lutz = load(read('docs/blog/xxxlutz-schnitzel-happy-hour-wien.html'));
+const lutzSlug = 'xxxlutz-schnitzel-happy-hour-wien';
+const lutz = load(read('docs/blog/' + lutzSlug + '.html'));
+const winterMenu = originalGuides.find(g => g.slug === lutzSlug).sections[1];
 assert.match(lutz('.hero-copy').text(), /8 € ab 16 Uhr.*bis 8\. Dezember 2026/);
-assert.match(lutz('[data-valid-through="2027-01-05T23:59:59+01:00"]').text(), /5\. Jänner 2027.*11,90 €.*14,90 €.*26,80 €/s);
+assert.equal(winterMenu.validThrough, '2027-01-05T23:59:59+01:00');
+assert.match(winterMenu.body, /5\. Jänner 2027.*11,90 €.*14,90 €.*26,80 €/s);
+assert.equal(lutz('#tipp-2 + p').text(), revisedGuides.find(g => g.slug === lutzSlug).sections[1].body);
+if (modifiedDay(lutzSlug) > winterMenu.validThrough.slice(0, 10)) {
+  assert.equal(lutz('[data-valid-through]').length, 0);
+  assert.match(lutz('#tipp-2 + p').text(), /5\. Jänner 2027 führte.*kosteten damals 26,80 €/s);
+} else {
+  assert.equal(lutz('#tipp-2 + p').attr('data-valid-through'), winterMenu.validThrough);
+  assert.equal(lutz('#tipp-2 + p').text(), winterMenu.body);
+}
 assert.match(lutz('.article-body').text(), /18\.30 Uhr.*Samstag um 17\.30 Uhr/);
 assert.equal(lutz('.article-body a[href^="https://www.xxxlutz.at/restaurant/"]').length, 2);
 assert.notEqual(index('h2 a[href="xxxlutz-schnitzel-happy-hour-wien.html"]').closest('article').attr('data-archive'), 'true');
@@ -149,7 +160,7 @@ fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-november-'));
 try {
   for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
-    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml', `docs/${retiredFile}`]) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(fixture, file));
@@ -157,9 +168,9 @@ try {
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/deals.json'), 'unchanged-feed-sentinel');
   const slugs = [...liveGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
-  const comparisonTime = Math.max(Date.parse(reviewDay), ...slugs.map(slug => {
+  const comparisonTime = Math.max(...slugs.map(slug => {
     const expiry = load(read(`docs/blog/${slug}.html`))('main').attr('data-deal-expires');
-    return expiry ? Date.parse(expiry) : Date.parse('2026-11-05T22:00:00+01:00');
+    return Math.max(Date.parse(modifiedDay(slug)), expiry ? Date.parse(expiry) : 0);
   })) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };

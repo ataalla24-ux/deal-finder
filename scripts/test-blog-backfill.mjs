@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { load } from 'cheerio';
-import { archiveReview, reviewDay } from './blog-archive-review.mjs';
+import { archiveReview, modifiedDay, originalGuides, revisedGuides } from './blog-archive-review.mjs';
 import { backfillGuides } from './blog-backfill-20261018.mjs';
 import { polishHtml } from './polish-website.mjs';
 import { blogVisual } from './blog-visuals.mjs';
@@ -57,9 +57,24 @@ for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
     assert.equal(expired('[data-deal-status-banner][hidden]').length, 0);
   }
 }
-const bipa = load(read('docs/blog/bipa-therme-wien-wohlfuehlpaket.html'));
-assert.match(bipa('[data-valid-through="2027-05-31T23:59:59+02:00"]').text(), /2\. November 2026.*31\. Mai 2027.*Ferien und Feiertage/s);
-assert.match(bipa('.article-body').text(), /vier Stunden 68 €.*fünf Stunden 74 €.*80 €/s);
+const bipaSlug = 'bipa-therme-wien-wohlfuehlpaket';
+const bipa = load(read('docs/blog/' + bipaSlug + '.html'));
+const originalBipa = originalGuides.find(g => g.slug === bipaSlug);
+const currentBipa = revisedGuides.find(g => g.slug === bipaSlug);
+const [bon, admission] = originalBipa.sections;
+assert.equal(bon.validThrough, '2027-05-31T23:59:59+02:00');
+assert.match(bon.body, /2\. November 2026.*31\. Mai 2027.*Ferien und Feiertage/s);
+assert.match(admission.body, /vier Stunden 68 €.*fünf Stunden 74 €.*80 €/s);
+assert.equal(bipa('.hero-copy').text(), currentBipa.intro);
+assert.deepEqual(bipa('h2[id^="tipp-"] + p').toArray().map(p => bipa(p).text()), currentBipa.sections.map(s => s.body));
+if (modifiedDay(bipaSlug) > bon.validThrough.slice(0, 10)) {
+  assert.equal(bipa('[data-valid-through]').length, 0);
+  assert.match(bipa('.hero-copy').text(), /Einlösefrist.*endete am 31\. Mai 2027/);
+  assert.match(bipa('#tipp-1 + p').text(), /2\. November 2026.*Einlösefrist am 31\. Mai 2027.*enthielt zwei Tageseintritte/s);
+} else {
+  assert.equal(bipa('#tipp-1 + p').attr('data-valid-through'), bon.validThrough);
+  assert.equal(bipa('#tipp-1 + p').text(), bon.body);
+}
 const lieferando = load(read('docs/blog/lieferando-neu12-12-euro-gutschein-wien.html'));
 assert.equal(lieferando('main').attr('data-deal-expires'), '');
 assert.equal(lieferando('#angebot + [data-valid-through]').attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
@@ -130,7 +145,7 @@ fs.mkdirSync(tempRoot, { recursive: true });
 const fixture = fs.mkdtempSync(path.join(tempRoot, 'blog-backfill-test-'));
 try {
   for (const name of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
-    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml', 'docs/blog/index.html']) {
     const destination = path.join(fixture, name);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -141,8 +156,8 @@ try {
   const args = [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...liveGuides.map(g => g.slug), reviewedSlugs[0]];
   // Normalize both sides after the last curated expiry: regeneration remains an
   // exact content comparison independent of the wall clock or stored archive state.
-  const comparisonTime = Math.max(Date.parse(reviewDay), ...liveGuides.flatMap(guide =>
-    [guide.published, guide.expires].filter(Boolean).map(value => Date.parse(value)))) + 1000;
+  const comparisonTime = Math.max(...liveGuides.flatMap(guide =>
+    [modifiedDay(guide.slug), guide.published, guide.modified, guide.expires].filter(Boolean).map(value => Date.parse(value)))) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };
   for (let attempt = 0; attempt < 2; attempt++) {

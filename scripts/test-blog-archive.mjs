@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from 'cheerio';
-import { archiveReview, reviewDay, revisedGuides } from './blog-archive-review.mjs';
+import { archiveReview, reviewDay, modifiedDay, revisedGuides } from './blog-archive-review.mjs';
 
 const docs = new URL('../docs/', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, docs), 'utf8');
@@ -39,12 +39,12 @@ for (const [slug, decision] of Object.entries(archiveReview)) {
   assert.equal($('body.deal-is-expired, main[data-deal-expires]:not([data-deal-expires=""]), [data-app-deal-link]').length, 0, slug);
   assert.equal($('link[rel=canonical]').attr('href'), canonical, slug);
   assert.equal(entry.length, 1, slug);
-  assert.equal(entry.find('lastmod').text(), reviewDay, slug);
+  assert.equal(entry.find('lastmod').text(), modifiedDay(slug), slug);
   const article = JSON.parse($('script[type="application/ld+json"]').text())['@graph'].find(n => n['@type'] === 'Article');
   assert.equal(article.datePublished, decision.published, slug);
-  assert.equal(article.dateModified, reviewDay, slug);
+  assert.equal(article.dateModified, modifiedDay(slug), slug);
   assert.equal(article.headline, guide.title, slug);
-  assert.equal($('.article-body time').attr('datetime'), reviewDay, slug);
+  assert.equal($('.article-body time').attr('datetime'), modifiedDay(slug), slug);
   const sources = $('#quelle').nextUntil('h2').find('a').map((_, a) => $(a).attr('href')).get();
   assert.ok(sources.length && sources.every(url => new URL(url).protocol === 'https:'), slug);
   assert.deepEqual(sources, guide.sources.map(([, href]) => href), slug);

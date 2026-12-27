@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { load } from 'cheerio';
 import { polishHtml } from './polish-website.mjs';
+import { modifiedDay, originalGuides, revisedGuides } from './blog-archive-review.mjs';
 import { inspectBlogRevision } from './server-blog-content.mjs';
 
 const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8');
@@ -85,9 +86,15 @@ const outsideCoupons = nordsee('#ohne-pdf').nextUntil('h2');
 assert.equal(outsideCoupons.find('a[href="https://www.nordsee.com/at/umgang-mit-unserer-umwelt"]').length, 1);
 assert.match(outsideCoupons.text(), /0,10 € Rabatt.*mitgebrachten Becher.*Too Good To Go.*Preis und Vorrat direkt in der App/s);
 
-const zushi = load(read('blog/zushi-market-babenbergerstrasse-eroeffnung-wien.html'));
+const zushiSlug = 'zushi-market-babenbergerstrasse-eroeffnung-wien';
+const zushi = load(read('blog/' + zushiSlug + '.html'));
+const originalZushi = originalGuides.find(g => g.slug === zushiSlug);
+const currentZushi = revisedGuides.find(g => g.slug === zushiSlug);
 assert.equal(zushi('a[href^="freefinder://"],[data-app-deal-link]').length, 0);
-assert.match(zushi('.article-body').text(), /Babenbergerstraße 5.*20,90 €.*23,90 €.*53,70 €.*60,70 €/s);
+assert.match(originalZushi.sections.map(s => s.body).join(' '), /Babenbergerstraße 5.*20,90 €.*23,90 €.*53,70 €.*60,70 €/s);
+assert.match(zushi('.article-body').text(), /Babenbergerstraße 5.*Zwei Erwachsene mit einem achtjährigen Kind/s);
+assert.equal(zushi('.hero-copy').text(), currentZushi.intro);
+assert.equal(zushi('#tipp-3 + p').text(), currentZushi.sections[2].body);
 assert.equal(zushi('a[href^="https://zushi-market.at/"]').length, 2);
 assert.doesNotMatch(zushi('h1').text(), /1 €|1\+1|Eröffnung/);
 
@@ -115,9 +122,8 @@ function hiddenAppLinks(day) {
 assert.deepEqual(hiddenAppLinks('2026-12-07T14:00:00+01:00'), [false, false]);
 assert.deepEqual(hiddenAppLinks('2026-12-08T14:00:00+01:00'), [true, false]);
 assert.deepEqual(hiddenAppLinks('2026-12-08T22:00:01+01:00'), [true, true]);
-function couponLabelsAfter(slug, day) {
+function couponLabelsAfter($, day) {
   class FixedDate extends Date { static now() { return Date.parse(day); } }
-  const $ = load(read(`blog/${slug}.html`));
   let wholePageExpired = false;
   const labels = [];
   const coupons = $('[data-valid-through]').toArray().map(node => {
@@ -145,7 +151,21 @@ for (const [slug, before, after, count = 1] of [
   ['app-gutscheine-wien', '2026-12-30T12:00:00+01:00', '2027-01-01T12:00:00+01:00'],
   ['moemax-restaurant-burger-donut-wien', '2027-01-09T12:00:00+01:00', '2027-01-10T12:00:00+01:00'],
 ]) {
-  assert.deepEqual(couponLabelsAfter(slug, before), { wholePageExpired: false, labels: [] });
-  assert.deepEqual(couponLabelsAfter(slug, after), { wholePageExpired: false, labels: Array(count).fill('Beendet') });
+  const live = load(read('blog/' + slug + '.html'));
+  const historical = originalGuides.find(g => g.slug === slug)?.sections.filter(s => s.validThrough);
+  const archived = historical?.length && modifiedDay(slug) > before.slice(0, 10);
+  const empty = { wholePageExpired: false, labels: [] };
+  const ended = { wholePageExpired: false, labels: Array(count).fill('Beendet') };
+  if (historical?.length) {
+    // Replay the original coupons even after the weekly update removes the date attributes.
+    assert.deepEqual(historical.map(s => s.validThrough), Array(count).fill(before), slug);
+    const original = load('<main></main>');
+    for (const section of historical) original('main').append(original('<p>').attr('data-valid-through', section.validThrough).text(section.body));
+    assert.deepEqual(couponLabelsAfter(original, before), empty, slug);
+    assert.deepEqual(couponLabelsAfter(original, after), ended, slug);
+    assert.equal(live('[data-valid-through]').length, archived ? 0 : count, slug);
+  }
+  assert.deepEqual(couponLabelsAfter(live, before), empty, slug);
+  assert.deepEqual(couponLabelsAfter(live, after), archived ? empty : ended, slug);
 }
 console.log('Deal summaries, Zushi links and dated coupons: verified details and independent expiries.');
