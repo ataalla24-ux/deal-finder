@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T07:07:02.324Z",
+  "generatedAt": "2026-12-27T07:11:41.834Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -85,7 +85,7 @@
     },
     "deals-pending-gastro2.json": {
       "deals": 14,
-      "candidates": 3
+      "candidates": 4
     },
     "deals-pending-gemeinde.json": {
       "deals": 33,
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 53,
+      "deals": 52,
       "candidates": 0
     },
     "deals-pending-power.json": {
@@ -172,12 +172,16 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 4,
-  "candidateAccounts": 4,
+  "candidatePosts": 5,
+  "candidateAccounts": 5,
   "skippedAccountCooldowns": 1,
   "selectedAccounts": [
     {
       "username": "ciosgrill",
+      "candidates": 1
+    },
+    {
+      "username": "the.harmonie.vienna",
       "candidates": 1
     },
     {
@@ -189,10 +193,15 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 75,
-  "exactMatches": 2,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "ciosgrill",
+      "message": "Instagram shared quota paused: shared cooldown"
+    }
+  ],
   "accountFailures": {
     "unter_den_linden": {
       "count": 2,
@@ -203,20 +212,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 3,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 88,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-27T07:19:07.653Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "cooldown"
+  },
+  "globalError": {
+    "username": "ciosgrill",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: shared cooldown"
   },
   "blockedEvidencePosts": 173,
-  "unmatchedCandidatePosts": 2,
-  "message": "2/4 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 5,
+  "message": "0/5 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
