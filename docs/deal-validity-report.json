@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T23:28:52.171Z",
+  "generatedAt": "2026-12-27T23:55:25.909Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 26,
-    "allowed": 0,
+    "total": 27,
+    "allowed": 1,
     "blocked": 26,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "nicht eindeutig in Wien": 16,
       "kein konkretes Angebot erkennbar": 2,
@@ -92,10 +92,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -105,7 +105,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18150828502734122",
+      "title": "Kostenlos · Link in der Bio!",
+      "brand": "Vay Info",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DheF_5AoFcP/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-27T23:20:19.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-30T23:27:41.097Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -614,8 +632,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-28",
-    "input": 158,
-    "selected": 26,
+    "input": 159,
+    "selected": 27,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -642,23 +660,30 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52187690198",
-    "headSha": "e0db486d258f89f3037f1b81f2fad76433626f28",
-    "checkoutSha": "731464c66d96a7db80061c94226c9cecb921f0ab",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52190931534",
+    "headSha": "31513e508261c30735570f06e37745774a9049dc",
+    "checkoutSha": "31513e508261c30735570f06e37745774a9049dc",
+    "triggeringRun": {
+      "runId": "52187687150",
+      "headSha": "e0db486d258f89f3037f1b81f2fad76433626f28",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-27T23:23:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52187687150"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52187690198"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52190931534"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T23:28:52.193Z",
+    "checkedAt": "2026-12-27T23:55:26.224Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 0,
     "counts": {},
     "rows": []
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T23:28:52.194Z",
+    "checkedAt": "2026-12-27T23:55:26.225Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
