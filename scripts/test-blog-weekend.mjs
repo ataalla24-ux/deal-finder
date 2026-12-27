@@ -171,11 +171,17 @@ assert.equal(birthday('.article-body > h2').first().attr('id'), 'ohne-begleitung
 const solo = birthday('#ohne-begleitung').nextUntil('h2');
 assert.equal(solo.find('a[href="#donauturm-ticketkauf"],a[href="#madame-tussauds"]').length, 2);
 assert.doesNotMatch(solo.text(), /Watertuin|Starbucks/);
-assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab einer Rechnung von 50 €.*Gold-Reward.*13\. November 2026.*Viet Soup wurde am 14\. Dezember 2026 aktualisiert/s);
+const conditionalOffers = birthday('#geburtstag-mit-bedingungen').nextUntil('h2');
+assert.match(conditionalOffers.text(), /Reservierung.*vollzahlenden erwachsenen Begleitung.*20 € Rabatt ab 50 € Rechnung.*persönliche Gutschein/s);
+assert.deepEqual(conditionalOffers.find('a').map((_, a) => birthday(a).attr('href')).get(),
+  ['#watertuin-kosten', '#vietsoup', '#starbucks', '#mcdonalds']);
+assert.equal(birthday('#watertuin-kosten + p a[href="https://www.watertuin.at/aktionen"]').length, 1);
+assert.equal(birthday('#vietsoup + p a[href="https://vietsoup.at/"]').length, 1);
+assert.equal(birthday('#vietsoup + p time').attr('datetime'), '2026-12-27');
 assert.equal(birthday('[data-birthday-window]').length, 6);
 assert.match(birthday('#zu-zweit').next('p').text(), /27\. Dezember 2026/);
 assert.match(birthday('#watertuin-kosten').nextUntil('h2').find('tbody tr').last().text(), /24\. und 31\.12\..*33,50 Euro.*100,50 Euro/);
-assert.match(birthday('#kostencheck + p').text(), /48,50 €.*51,50 €/);
+assert.match(birthday('#kostencheck').text(), /48,50 oder 51,50 € mit Online-Begleitticket, 50,40 oder 53,40 € an der Kassa/);
 const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');
 assert.match(birthdayGift.text(), /Müller.*1200 Wien.*LENNI Kids Club Karte.*31\. Dezember 2026.*Für 2027 ist keine Verlängerung bestätigt/s);
 assert.equal(birthdayGift.find('a[href^="https://millennium-city.at/"]').length, 3);
