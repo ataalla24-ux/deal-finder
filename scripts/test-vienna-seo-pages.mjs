@@ -140,7 +140,7 @@ assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
 assert.match(kino('#kassencheck + p').text(), /9,40 € gelten nicht an Feiertagen.*am 24\. Dezember gelten laut Apollo Wochenendpreise/s);
 const foodoraGuide = load(fs.readFileSync(path.join(docs, 'blog/foodora-60-prozent-rabatt-genuss-wien.html'), 'utf8'));
 assert.doesNotMatch(foodoraGuide('main').text(), /Einlösung nicht bestätigt|keinen angemeldeten Warenkorb getestet/);
-assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*weder einen Prozentsatz.*28\. September 2026 wurden 60 % dokumentiert.*Warenkorb/s);
+assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*Laut aktueller Rückmeldung.*GENUSS.*60 % abgezogen.*Wiener Aktionsseite.*Warenkorb/s);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
 assert.equal(birthday('#oeffis + p a[href="https://www.wienerlinien.at/erm%C3%A4%C3%9Figungen-und-freifahrt"]').length, 1);
@@ -296,7 +296,7 @@ const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wi
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
 const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));
 assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Wolt', 'Lieferando']);
-assert.match(rows[0].text(), /GENUSS.*Kein allgemein bestätigter Rabatt.*60 % sind keine heutige Zusage/s);
+assert.match(rows[0].text(), /GENUSS.*Wiener Aktionsseite.*60 % Rabatt bei einer aktuellen Einlösung gemeldet.*dein Konto.*im Warenkorb abzieht.*keinen Mindestbestellwert/s);
 assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
 assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
 assert.equal(rows[2].attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
