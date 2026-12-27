@@ -20,7 +20,7 @@ runs:
           const b = JSON.parse(fs.readFileSync('docs/'+f,'utf8'));
           if ((Array.isArray(b)?b:b.deals||[]).some(d=>d.evidence?.media)) needed = true;
         }
-        const inspection = inspectCouponTools();
+        const inspection = inspectCouponTools(undefined, { retryProbe: true });
         const installed = inspection.available;
         if (installed) needed = false;
         fs.appendFileSync(process.env.GITHUB_OUTPUT,`needed=${needed}\npackages=${inspection.packages.join(' ')}\n`);
@@ -30,15 +30,26 @@ runs:
       env:
         MISSING_COUPON_PACKAGES: ${{ steps.need.outputs.packages }}
       run: |
-        if ! timeout --kill-after=10s 60s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq; then
+        if ! timeout --kill-after=10s 60s sudo apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq; then
           echo '::warning::Coupon package index unavailable; verification will check actual tools.'
         fi
         read -r -a packages <<< "$MISSING_COUPON_PACKAGES"
         # A cold runner needs ~77 MB/91 packages; the EC2 Ubuntu mirror can
         # still be downloading at 120 s. Keep a finite setup budget and verify
         # the actual binaries/languages below, even after installation fails.
-        if ! timeout --kill-after=10s 240s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends "${packages[@]}"; then
-          echo '::warning::Coupon tools incomplete; media-dependent offers must wait, other offers may proceed.'
+        # A transient mirror/lock failure may finish early. Recheck only the
+        # missing packages once, sharing the original 240s installation budget.
+        install=(-o DPkg::Lock::Timeout=15 -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends)
+        deadline=$((SECONDS + 240))
+        if ! timeout --kill-after=10s 240s sudo apt-get "${install[@]}" "${packages[@]}"; then
+          missing="$(node --input-type=module -e "import {inspectCouponTools} from './scripts/coupon-tools-preflight.mjs'; console.log(inspectCouponTools().packages.join(' '))")"
+          remaining=$((deadline - SECONDS))
+          if [[ -n "$missing" && "$remaining" -ge 20 ]]; then
+            read -r -a packages <<< "$missing"
+            if ! timeout --kill-after=10s "${remaining}s" sudo apt-get "${install[@]}" "${packages[@]}"; then
+              echo '::warning::Coupon tool retry incomplete. Verifying installed capabilities.'
+            fi
+          fi
         fi
     - name: Publish actual media verification capability
       shell: bash
@@ -46,8 +57,11 @@ runs:
         node --input-type=module <<'NODE'
         import fs from 'node:fs';
         import { inspectCouponTools } from './scripts/coupon-tools-preflight.mjs';
-        const result = inspectCouponTools();
-        fs.appendFileSync(process.env.GITHUB_ENV, `COUPON_TOOLS_AVAILABLE=${result.available ? '1' : '0'}\n`);
+        const result = inspectCouponTools(undefined, { retryProbe: true });
+        fs.appendFileSync(process.env.GITHUB_ENV, `COUPON_TOOLS_AVAILABLE=${result.available ? '1' : '0'}\nCOUPON_TOOLS_MISSING=${result.packages.join(' ')}\n`);
+        if (!result.available && '${{ steps.need.outputs.needed }}' === 'true') {
+          console.log('::warning::Coupon verification deferred until the next eligible run. Missing packages: ' + result.packages.join(', '));
+        }
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, result.available
           ? 'Coupon media tools ready.\n' : 'Coupon media verification deferred: missing ' + result.packages.join(', ') + '. No media offer may bypass verification.\n');
         NODE

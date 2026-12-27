@@ -206,3 +206,21 @@ test('community needs matching independently observed public terms, never submis
   assert.equal(proof(d, ctx).level, 'partial');
   assert.equal(proof(d, {}), null);
 });
+
+test('centre evidence requires two identical observations including branch, stock and combination limits', () => {
+  const url = 'https://wienmitte-themall.at/angebot/beispiel/', validUntil = '2026-12-31';
+  const d = {...base,id:'benefit-centre-detail-example',source:'Wien Mitte The Mall',originSource:'member-benefits-scraper',
+    city:'Wien',address:'Landstraßer Hauptstraße 1B, 1030 Wien',title:'Bis zu 50 %',description:'Solange der Vorrat reicht. Nicht kombinierbar.',
+    url,validUntil,expires:validUntil+'T23:59:59.999Z',expiryKind:'end',
+    pipelineLifecycle:{stage:'published',manualDecision:'approved'},validity:{status:'ok',expiryDate:validUntil,finalUrl:url},
+    evidence:{type:'official-centre-offer',sourceUrl:url,branchUrl:'',contentHash:sha('archived centre text'),checkedAt:at(-4*day)}};
+  const item = {...d,approvedAt:undefined,pipelineLifecycle:undefined,evidence:{...d.evidence,checkedAt:at(-day)}};
+  const check=(patch={},rows=[item],status='verified')=>proof({...d,...patch},{members:{source:d.originSource,deals:rows,
+    centreReport:{checkedAt:at(-day),pages:[{url,status}],held:[]}}});
+  assert.equal(check().level,'original');
+  assert.equal(check({},[]).level,'partial');
+  assert.equal(check({},[item,item]).level,'partial');
+  assert.equal(check({},[item],'expired').level,'partial');
+  for(const patch of [{description:'Immer kombinierbar'},{title:'50 %'},{address:'Anderes Center'},{conditions:'nur mit App'},
+    {membershipRequired:'Club'},{validUntil:'2026-12-30'},{evidence:item.evidence}]) assert.equal(check(patch).level,'partial');
+});

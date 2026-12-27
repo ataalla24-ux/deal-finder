@@ -1063,6 +1063,8 @@ async function main() {
     // Even a report-only sweep must not publish a clean status over a newer
     // feed, source observation, policy, owner edit, or recovery decision.
     const integrityPaths = [...new Set([...MAP_INPUT_FILES, ...INTEGRITY_OUTPUTS, ...rotationInputs,
+      'scraper/approved-cinema-offer.js', 'scripts/offer-proof-archive.mjs', 'scripts/public-page-offer-proof.mjs', 'scraper/coupon-offer-proof.js',
+      'reviews/vienna-merchant-offer-state.json', 'docs/deal-map-locations.json',
       'scripts/live-offer-proof.mjs', 'scripts/offer-proof-normalization.mjs', 'scripts/flight-offer-proof.mjs',
       'scripts/provider-offer-proof.mjs', 'scripts/social-offer-proof.mjs', 'scripts/community-public-boundary.mjs',
       'docs/deals-pending-flights.json', 'docs/deals-pending-member-benefits.json', 'docs/live-deal-llm-review.json',

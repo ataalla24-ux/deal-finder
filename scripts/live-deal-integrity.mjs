@@ -244,14 +244,115 @@ function campaignCalendarHold(deal, { report, source, latest, cache, edits, now,
     literalHash: hash(literal), sourceHash: hash(row.page.textSnippet) };
 }
 
-function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy, cache, report }) {
+// A numeric, yearless range alone cannot establish expiry. For a short reel
+// promotion require the complete approved original, a signed-off public copy
+// explicitly stating the year, and a matching merchant read on/after its last
+// day. Keep the approved deal in reversible calendar review, not expiry history.
+function reviewedReelCalendar(deal, { now, source, latest, cache, edits, start, end, literal, published }) {
+  const owner = deal.ownerUsername, media = deal.metaGraphMediaId, caption = deal.metaGraphCaption;
+  const code = /^https:\/\/www\.instagram\.com\/reel\/([\w-]{5,20})\/$/.exec(deal.url)?.[1];
+  const original = deal.evidence?.originalPost, check = deal.postVerification;
+  if (!code || !latest || cache?.entries?.[deal.url] || source?.status !== 'review'
+    || source.reason !== 'current-source-not-bound-or-not-fresh' || source.issues?.length
+    || deal.expiresSource !== 'text' || deal.expiresPrecision !== 'day' || literal !== deal.expires
+    || deal.validity.finalUrl !== deal.url || deal.validity.urlStatus !== 'HTTP 200'
+    || [...protectedFields(deal, edits)].some(periodField)
+    || deal.communityDateReview || deal.approvalBlock || deal.redemptionConditions || deal.conditions
+    || deal.manualDecision && deal.manualDecision !== 'approved' || deal.evidence?.entityResolution
+    || deal.caption && deal.caption !== caption || deal.liveForceKeep || deal.promotionEvidence
+    || deal.metaGraphVerified !== true || deal.metaGraphAccepted !== true || deal.metaGraphRejection
+    || deal.metaGraphIsRepost !== false || deal.metaGraphOcrText || original?.ocrSample
+    || typeof owner !== 'string' || !/^[a-z0-9._]{2,30}$/.test(owner) || deal.brand !== owner
+    || deal.instagramProfileUrl !== 'https://www.instagram.com/' + owner + '/'
+    || typeof media !== 'string' || !/^\d{10,25}$/.test(media) || deal.viennaVerified !== true
+    || !caption || typeof caption !== 'string' || caption.length >= 1800 || deal.postCaption !== caption
+    || original?.captionSample !== caption || original.url !== deal.url || check?.originalPostUrl !== deal.url
+    || [deal.evidencePostUrl,deal.post_url].some(url => url && url !== deal.url)
+    || [original,check].some(row => row.status !== 'verified-meta-graph' || row.ownerUsername !== owner
+      || row.checkedAt !== deal.metaGraphVerifiedAt || row.publicationSource !== 'instagram-graph-timestamp')
+    || [deal,deal.evidence,original,check,latest].some(row => row.scoutUsername || row.isRepost || row.isReshare
+      || row.repost || row.reshare || row.isOriginal === false || row.repostedFrom || row.resharedFrom
+      || row.sourceAccountType && row.sourceAccountType !== 'merchant' || row.mediaId && row.mediaId !== media
+      || [row.username,row.ownerUsername,row.merchantUsername].some(name => name && name !== owner))) return null;
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (!receipt || receipt.sourceText !== caption || receipt.originalMedia || receipt.linkedDocument
+    || receipt.sourceUrl !== 'https://www.instagram.com/p/' + code + '/'
+    || latest.url !== deal.url || latest.postKey !== 'instagram:' + code || latest.mediaId !== media
+    || latest.caption !== caption || latest.ocrText || latest.graphAccepted !== true || latest.graphRejection
+    || latest.blockingReason || latest.isRepost !== false || latest.mediaProductType !== 'REELS'
+    || latest.ownerUsername !== owner || latest.sourceAccountType !== 'merchant'
+    || latest.sourceTypes?.length !== 1 || latest.sourceTypes[0] !== 'account'
+    || latest.sourceNames?.length !== 1 || latest.sourceNames[0] !== '@' + owner
+    || latest.sourcePublishedAtSource !== 'instagram-graph-timestamp'
+    || deal.sourcePublishedAtSource !== 'url.instagramShortcode') return null;
+
+  const matches = matchingEdits(deal, edits), edit = matches[0];
+  const post = decodeInstagramShortcodeDate(deal.url), readAt = Date.parse(latest.verifiedAt);
+  if (matches.length !== 1 || edit.dealId !== deal.id || edit.url && edit.url !== deal.url
+    || edit.updatedAt !== deal.liveEditedAt || edit.clearFields?.length
+    || ['title','description','address'].some(key => !deal[key] || edit[key] !== deal[key])
+    || !/^.+ \d+[a-z]?, 1\d{3} Wien$/iu.test(deal.address)
+    || !caption.includes(deal.address) || !deal.description.includes(deal.address)
+    || !post || Math.floor(+post / 1000) * 1000 !== Date.parse(deal.sourcePublishedAt)
+    || !(Math.abs(Date.parse(latest.sourcePublishedAt) - +post) <= 300000
+      && Date.parse(latest.sourcePublishedAt) <= Date.parse(deal.metaGraphVerifiedAt)
+      && Date.parse(deal.metaGraphVerifiedAt) <= Date.parse(deal.approvedAt)
+      && Date.parse(deal.approvedAt) <= Date.parse(receipt.verifiedAt) && Date.parse(receipt.verifiedAt) <= published
+      && published <= Date.parse(edit.updatedAt) && Date.parse(edit.updatedAt) <= readAt
+      && readAt <= +now && +now - readAt < 86400000)
+    || viennaDay.format(readAt) < end || viennaDay.format(post) > start || viennaDay.format(published) > start
+    || viennaDay.format(Date.parse(edit.updatedAt)) > start || Date.parse(end) - +post > 7 * 86400000) return null;
+
+  const printed = deal.description.match(/^Vom (\d{1,2})\. bis (\d{1,2})\. (\p{L}+) (20\d\d) bei /iu);
+  const range = caption.match(/(?:⏰|📅|gültig)\s*(\d{1,2})\.(\d{1,2})\.?\s*[-–—]\s*(\d{1,2})\.(\d{1,2})\.?(?=\s+📍)/iu);
+  if (!printed || !range || start >= end || start.slice(0,7) !== end.slice(0,7)
+    || ![start,end].every(date => /^20\d\d-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date))
+      && new Date(date).toISOString().startsWith(date))
+    || localDate(range[1], range[2], printed[4]) !== start || localDate(range[3], range[4], printed[4]) !== end
+    || +printed[1] !== +range[1] || +printed[2] !== +range[3]
+    || new Intl.DateTimeFormat('de-AT', { month:'long', timeZone:'Europe/Vienna' }).format(Date.parse(end)) !== printed[3]
+    || ![deal.title, caption].every(text => /\b1\s*\+\s*1\b/.test(text) && /\bgratis\b/i.test(text))) return null;
+  const other = foldCalendar([caption.replace(range[0],''), deal.description.replace(printed[0],''),deal.title]
+    .map(value => value.replace(deal.address,'').replace(/\b1\s*\+\s*1\b/, '')).join(' '));
+  if (hasContinuingOfferTiming(other) || /\d|\b(?:vom|bis|ab|um|uhr|immer|taglich|woche\w*|monat\w*|jahr\w*|jed\w*|verlanger\w*|verlaenger\w*|weiter\w*|fortgesetzt|danach|morgen|heute|voraussichtlich|unbefristet|dauerhaft|wieder|erneut|nicht|ruckblick|gewinnspiel|repost|throwback|extended|until|every)\b/iu.test(other)) return null;
+  return { reason: 'reviewed-reel-calendar', publicPeriodEnd:end, independentlyConfirmed:false,
+    approvedAt:deal.approvedAt, checkedAt:latest.verifiedAt, literalHash:hash(literal), sourceHash:receipt.sourceHash };
+}
+
+// An old feed writer can re-import a card after the merchant read ages out
+// or leaves the rolling Graph window. Reuse only the original reversible hold,
+// never the stale read as evidence for a new decision or a different offer.
+function replayReelHold(deal, { now, edits, source, latest, cache, quarantined }) {
+  const prior = quarantined.find(row => row.id === deal.id && row.kind === elapsedReview
+    && row.fingerprint === recoveryFingerprint(deal) && row.decision?.reason === 'reviewed-reel-calendar');
+  if (!prior || prior.recoveredAt || !prior.originalDeal || cache?.entries?.[deal.url]
+    || !source || source.issues?.length || source.currentAvailabilityVerified || source.patch) return null;
+  const { replayBinding, ...decision } = prior.decision;
+  const heldAt = Date.parse(prior.quarantinedAt), observedAt = Date.parse(decision.checkedAt);
+  if (decision.decidedAt !== prior.quarantinedAt || decision.publicPeriodEnd !== deal.validUntil
+    || !(observedAt <= heldAt && heldAt - observedAt < 86400000 && heldAt <= +now)
+    || viennaDay.format(heldAt) <= deal.validUntil || hash(prior.originalDeal) !== hash(deal)
+    || replayBinding !== hash([deal, editFingerprint(deal, edits), decision])) return null;
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (!receipt || receipt.sourceHash !== decision.sourceHash) return null;
+  if (latest) {
+    if (hash(latest) !== decision.readHash || source.status !== 'review'
+      || source.reason !== 'current-source-not-bound-or-not-fresh') return null;
+  } else if (source.status !== 'consistent' || source.provenance?.kind !== 'approved-original-receipt'
+    || source.provenance.currentRead !== false || source.provenance.sourceHash !== receipt.sourceHash) return null;
+  return prior.decision;
+}
+
+function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy, cache, report, quarantined }) {
   const reviewed = hasReviewedOfferPeriod(deal);
   const campaign = !reviewed && isCampaignCard(deal);
+  const reelCalendar = !reviewed && deal.dateConfidence === 'low' && deal.expiryKind === 'range'
+    && deal.expirySource === 'url.contentHints.title' && deal.originSource === 'Firecrawl Instagram Gastro #5';
   const confidenceOk = deal.dateConfidence === 'high'
     || deal.dateConfidence === 'medium' && !reviewed && (campaign || deal.expiryKind === 'single');
   if (assessment?.reason !== 'source-year-or-end-not-confirmed' || assessment.action !== 'retained'
     || protectedOffer(deal, edits, maintenancePolicy) || hasReviewExpiry(deal)
-    || !confidenceOk
+    || !confidenceOk && !reelCalendar
     || deal.expiryEstimated || !campaign && deal.expiresDetectedFromUrl
     || deal.validityText || deal.end_date || deal.validity_date || deal.evidence?.offerTiming?.recurring
     || deal.flight || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
@@ -284,6 +385,14 @@ function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, main
       periodField(key) && !['expiresOriginal', 'expiryDisplayText'].includes(key))) return null;
   const review = deal.communityDateReview;
   const options = { now: new Date(approved), referenceDate: new Date(approved) };
+  if (reelCalendar) {
+    const held = replayReelHold(deal, { now, edits, source, latest, cache, quarantined });
+    if (held) return held;
+    const verified = reviewedReelCalendar(deal, { now, source, latest, cache, edits, start, end, literal, published });
+    if (!verified) return null;
+    const decision = { ...verified, readHash:hash(latest), decidedAt:now.toISOString() };
+    return { ...decision, replayBinding:hash([deal, editFingerprint(deal, edits), decision]) };
+  }
   if (campaign) return campaignCalendarHold(deal, { report, source, latest, cache, edits, now, start, end, literal, published, options });
   if (!reviewed) return publishedCalendarHold(deal, { source, latest, cache, edits, now, start, end, literal, options });
   if (review || deal.originSource === 'community-submission' || deal.id.startsWith('community:')) {
@@ -547,7 +656,7 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     const sources = new Map(sourceRows.map(row => [row.id, row]));
     let remaining = Math.min(5, Math.max(0, Math.floor(Number(maintenancePolicy.maxNewHidesPerRun) || 0)));
     deals = deals.filter(deal => {
-      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, report, assessment: assessments.get(deal.id),
+      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, report, quarantined:state.quarantined, assessment: assessments.get(deal.id),
         source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache });
       if (!decision) return true;
       const conflict = decision.merchantPeriod && decision.publicPeriodEnd !== decision.merchantPeriod.end;

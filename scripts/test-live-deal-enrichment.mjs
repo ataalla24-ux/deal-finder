@@ -489,6 +489,92 @@ const completeVoucher = { id: 'g2-15kbyb4', url, brand: 'VAPIANO', approvedAt: '
   title: '50 % auf Pasta bei Vapiano', description: 'Studierende erhalten mit diesem Gutschein einen Rabatt auf ihre Pasta.',
   validUntil: '2026-11-30', pipelineLifecycle: { stage: 'published', manualDecision: 'approved' } };
 
+test('one due failed source can lead a normal turn, then oldest-first resumes without raising either cap', () => fixture(async ({ root, put }) => {
+  const deals = Array.from({ length: 7 }, (_, i) => ({ id: 'carrier-' + i, brand: 'Fixture',
+    title: '10 % auf Getränke', approvedAt: '2026-11-10T12:00:00Z',
+    url: 'https://www.drei.at/de/dreiplus/ersparnisse/fixture-' + i + '/' }));
+  const entries = Object.fromEntries(deals.map((d, i) => [d.url, { url: d.url, parserVersion: 3,
+    checkedAt: new Date(+now - (32 - i) * 3600000).toISOString(),
+    nextAttemptAt: new Date(+now + (i === 4 ? 1 : -1) * 3600000).toISOString(),
+    ...(i < 4 ? { status: 'verified' } : { status: 'deferred', reason: i === 6 ? 'source-http-500' : 'merchant-identity-changed' }) }]));
+  put('docs/deals.json', { deals });
+  put('reviews/live-deal-integrity-policy.json', { enabled: true });
+  put('reviews/maintenance-source-evidence.json', { entries });
+  const calls = [];
+  const run = () => refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: transport(() =>
+    htmlReply('<main><div class="text-element"><p>/ Fixture</p><h1>Dein Vorteil</h1><ul><li>10 % auf Getränke</li></ul></div>'
+      + '<div class="text-element"><p>Einlösen mit SMS Code.</p></div></main>'), calls) });
+  const first = await run();
+  assert.deepEqual(calls, ['https://www.drei.at/robots.txt', ...[5, 0, 1, 2].map(i => deals[i].url)]);
+  assert.equal(first.report.sourceRotation.prioritizedRetry, deals[5].id);
+  assert.equal(first.report.offerPageAttempts, 4);
+  assert.equal(first.report.sourceRequests, 5);
+  assert.equal(first.cache.entries[deals[5].url].status, 'verified');
+  calls.length = 0;
+  const second = await run();
+  assert.deepEqual(calls, ['https://www.drei.at/robots.txt', deals[3].url, deals[6].url]);
+  assert.equal(second.report.sourceRotation.prioritizedRetry, undefined);
+  assert.deepEqual(second.cache.entries[deals[4].url], entries[deals[4].url]);
+  assert.equal(second.cache.maintenanceRetryNext, true);
+  calls.length = 0;
+  put('reviews/maintenance-source-evidence.json', { entries });
+  put('docs/reviewed-social-source-pause.json', { 'https://www.drei.at': { retryAt: entries[deals[4].url].nextAttemptAt } });
+  const paused = await run();
+  assert.deepEqual(calls, []);
+  assert.equal(paused.report.sourceRotation.prioritizedRetry, undefined);
+  assert.ok(paused.report.sourceRotation.waiting.every(row => row.reason === 'host-pause'));
+  assert.deepEqual(paused.cache.entries, entries);
+}));
+
+test('the Drei programme may prove the reviewed cinema operator only with a fresh identical source and approved receipt', () => fixture(async ({ root, put }) => {
+  const d = { id: 'benefit-drei-plus-1g2bha9', url: 'https://www.drei.at/de/dreiplus/ersparnisse/kinodonnerstag/',
+    brand: 'Cineplexx / Constantin Film', title: 'Drei-Kunden: 1+1 Kinotickets am Donnerstag',
+    description: 'Code nur für Mobilfunkkunden. Zuschläge möglich.', originSource: 'member-benefits-scraper',
+    approvedAt: '2026-11-10T10:00:00Z', liveEditedFields: ['brand', 'title', 'description'] };
+  const offer = '2 Kinotickets zum Preis von 1 jeden Donnerstag bei Cineplexx und Constantin Film';
+  const terms = 'SMS Code nur mit Drei Vertrag bis auf Widerruf. Zuschläge möglich.';
+  const page = '<main><div class="text-element"><p><a>Drei Plus</a>/ DreiKinoDonnerstag</p><h1>Dein Plus.</h1><ul><li>'
+    + offer + '</li></ul></div><div class="text-element"><p>' + terms + '</p></div></main>';
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  const receipt = { dealId: d.id, kind: 'official-carrier-benefit',
+    dealHash: hash(JSON.stringify([d.id, d.url, d.brand, d.title, d.description, '', '', '', ''])),
+    sourceUrl: d.url, sourceBrand: 'DreiKinoDonnerstag', receipt: 'carrier-text', verifiedAt: d.approvedAt,
+    terms: { membership: 'drei-plus', product: d.brand, weekday: 4, pay: 1, receive: 2, surchargesPossible: true, untilRevoked: true },
+    sourceHash: hash('Drei Plus/ DreiKinoDonnerstag Dein Plus. ' + offer + ' ' + terms) };
+  const fact = { ...receipt, receiptHash: hash(JSON.stringify(receipt)) };
+  const run = async (content, deal = d, records = [fact]) => {
+    put('docs/deals.json', { deals: [deal] });
+    put('reviews/historical-offer-facts.json', { version: 1, records });
+    const { cache } = await refreshMaintenanceEvidence({ root, now, apply: false,
+      fetchPage: async finalUrl => ({ finalUrl, status: 200, html: content }) });
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'))), { deals: [deal] });
+    return cache.entries[deal.url];
+  };
+  const ok = await run(page);
+  assert.equal(ok.status, 'verified');
+  assert.equal(ok.brand, d.brand);
+  assert.equal(ok.hash, receipt.sourceHash);
+  const cached = { entries: { [d.url]: ok } };
+  const { providerOfferProof } = await import('./provider-offer-proof.mjs');
+  const lookup = (deal, row) => providerOfferProof(deal, { now, context: {
+    facts:{version:1,records:[fact]},maintenance:{entries:{[d.url]:row}},
+  } });
+  assert.equal(lookup(d,ok).level,'current');
+  assert.equal(lookup({...d,approvedAt:new Date(+now-60000).toISOString()},ok).level,'partial');
+  assert.equal(lookup(d,{...ok,cinemaBinding:undefined}).level,'partial');
+  assert.equal(lookup(d,{...ok,cinemaBinding:'0'.repeat(64)}).level,'partial');
+  assert.equal(maintenanceEvidenceFor([d], cached, now).get(d.id).contentHash, receipt.sourceHash);
+  for (const change of [{ id: 'other' }, { approvedAt: null }, { title: 'Gratis Kinoticket' }, { validUntil: '2027-01-01' }]) {
+    assert.equal(maintenanceEvidenceFor([{ ...d, ...change }], cached, now).size, 0);
+  }
+  assert.equal(maintenanceEvidenceFor([d], { entries: { [d.url]: { ...ok, cinemaBinding: undefined } } }, now).size, 0);
+  for (const args of [[page.replace('Zuschläge möglich', 'Ohne Zuschläge')], [page.replace('Cineplexx', 'Andere Kinos')],
+    [page, { ...d, title: 'Gratis Kinoticket' }], [page, { ...d, brand: 'Anderes Kino' }],
+    [page, { ...d, id: 'benefit-drei-plus-other' }], [page, d, []], [page, d, [fact, fact]]]) {
+    assert.equal((await run(...args)).reason, 'merchant-identity-changed');
+  }
+}));
+
 test('complete approved copies rotate only in the enabled quality run, with robots and a 24-hour source cooldown', () => fixture(async ({ root, put }) => {
   const calls = [];
   const run = (options = {}) => refreshMaintenanceEvidence({ root, now, renewRedemptions: true,

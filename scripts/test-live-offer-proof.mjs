@@ -38,6 +38,9 @@ test('every published offer gets a private receipt, source time stays immutable,
   assert.equal(a.changed,false);
   assert.deepEqual(status.sourceAssessment,{ current:1, original:0, partial:1, conflict:0, open:1, missingEvidence:1 });
   assert.equal(state.offerReceipts.length,2);
+  assert.equal(state.offerArchives.length,2);
+  assert.equal(state.offerArchives[1].reference,null);
+  assert.doesNotMatch(JSON.stringify(state.offerArchives), /private-value|sensitive draft|secret reviewer|Café Beispiel/);
   assert.deepEqual(state.offerReceipts[0].claim.titleFacts,['eur=2.50']);
   assert.equal(state.offerReceipts[0].evidence.sourceHash,sha(text));
   assert.equal(state.offerReceipts[1].evidence,null);
@@ -130,5 +133,15 @@ test('rotated flight export keeps only matched original and never overwrites a n
   pendingFlights.deals[0].id = 'flight-xyz';
   pendingFlights.deals[0].flight.price = {value:85,formatted:'€85.00',currencyCode:'EUR'};
   put(feed,pendingFlights);
-  assert.equal((await run(2000)).report.sourceAssessment.partial,1);
+  const old = structuredClone(pendingFlights);
+  old.deals[0].pubDate = old.generatedAt = '2026-11-01T10:00:00.000Z';
+  assert.equal(flightOfferProof(deal,{now,pendingFlights:old}).change,undefined);
+  const first = (await run(2000)).report.sourceAssessment;
+  assert.equal(first.partial,1);
+  assert.equal(first.rows[0].change.observedCents,8500);
+  assert.equal(first.rows[0].change.approvedCents,7323);
+  put(feed,{});
+  const rotated = (await run(3000)).report.sourceAssessment;
+  assert.equal(rotated.partial,1);
+  assert.deepEqual(rotated.rows,first.rows);
 });

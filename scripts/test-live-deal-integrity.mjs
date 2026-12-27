@@ -534,6 +534,115 @@ test('final integrity status detects post-assessment changes to structured deliv
   assert.throws(() => finalizeIntegrityStatus({ root, now: deliveryNow }), /no longer matches final offer content/);
 });
 
+function shortReelFixture(t, extra = '') {
+  const url = 'https://www.instagram.com/reel/DhSyB5QBKHm/', owner = 'testbistro';
+  const approvedAt = '2026-12-24T16:50:41Z', checkedAt = '2026-12-24T16:45:06Z';
+  const verifiedAt = '2026-12-27T18:35:12Z', now = new Date('2026-12-27T23:10:00Z');
+  const expires = '2026-12-27T23:59:59.999Z', media = '18099979662943133';
+  const address = 'Testgasse 9, 1210 Wien', caption = '1 + 1 Döner GRATIS! ⏰ 25.12 - 27.12 📍 ' + address + extra;
+  const record = { ownerUsername:owner, status:'verified-meta-graph', checkedAt, publicationSource:'instagram-graph-timestamp' };
+  const deal = { id:'test-short-reel', title:'Testbistro: 1+1 Döner gratis', brand:owner, address,
+    description:'Vom 25. bis 27. Dezember 2026 bei Testbistro, ' + address + ': Einen Döner kaufen, einen gratis erhalten.',
+    url, approvedAt, expires, expiresOriginal:expires, expiryDisplayText:expires, expiresPrecision:'day',
+    dateConfidence:'low', expiryKind:'range', validFrom:'2026-12-25', validUntil:'2026-12-27',
+    expirySource:'url.contentHints.title', expiresSource:'text', originSource:'Firecrawl Instagram Gastro #5',
+    ownerUsername:owner, instagramProfileUrl:'https://www.instagram.com/' + owner + '/', viennaVerified:true,
+    sourcePublishedAt:'2026-12-23T13:54:11.000Z', sourcePublishedAtSource:'url.instagramShortcode',
+    metaGraphMediaId:media, metaGraphVerified:true, metaGraphAccepted:true, metaGraphIsRepost:false,
+    metaGraphCaption:caption, postCaption:caption, metaGraphVerifiedAt:checkedAt,
+    evidence:{originalPost:{...record,url,captionSample:caption}}, postVerification:{...record,originalPostUrl:url},
+    pipelineLifecycle:{stage:'published', manualDecision:'approved', manualDecisionAt:approvedAt, publishedAt:'2026-12-24T16:52:30Z'},
+    validity:{status:'warning',urlStatus:'HTTP 200',finalUrl:url,expiryDate:'2026-12-27',expirySource:'url.contentHints.title'},
+    liveEditedAt:'2026-12-24T22:10:40Z',liveEditedFields:['address','title','description'] };
+  deal.approvedExpiryEvidence = captureApprovedExpiryEvidence(deal,{now,verifiedAt:approvedAt,sourceText:caption});
+  const edit = { dealId:deal.id, title:deal.title, description:deal.description, address, updatedAt:deal.liveEditedAt };
+  const latest = { url, postKey:'instagram:DhSyB5QBKHm', ownerUsername:owner, sourceAccountType:'merchant',
+    mediaId:media, mediaProductType:'REELS', sourceTypes:['account'], sourceNames:['@'+owner],
+    graphAccepted:true, isRepost:false, verifiedAt, caption, sourcePublishedAt:'2026-12-23T13:56:28Z',
+    sourcePublishedAtSource:'instagram-graph-timestamp' };
+  const root = fixture(t,[deal],[edit]);
+  write(root, 'docs/instagram-graph-post-evidence.json',{ posts:[latest] });
+  return {root,deal,edit,latest,now};
+}
+
+test('a short reel retains the last Vienna day and enters reversible review only with exact approved and current proof',async t=>{
+  const {root,deal,now}=shortReelFixture(t);
+  const before=await runLiveDealIntegrity({root,now:new Date('2026-12-27T22:59:59Z'),apply:false});
+  assert.equal(before.deals.length,1);
+  const after=await runLiveDealIntegrity({root,now});
+  assert.equal(after.deals.length,0);
+  assert.equal(after.report.expired.length,0);
+  assert.equal(after.state.quarantined[0].kind,'reviewed-public-period-elapsed');
+  assert.equal(after.state.quarantined[0].decision.reason,'reviewed-reel-calendar');
+  assert.deepEqual(after.state.quarantined[0].originalDeal,deal);
+  assert.equal((await runLiveDealIntegrity({root,now})).changed,false);
+});
+
+test('an unchanged re-imported reel stays held after read expiry and rotation without refreshing the receipt',async t=>{
+  const {root,deal,edit,latest,now}=shortReelFixture(t);
+  const later = new Date(Date.parse(latest.verifiedAt) + 86400000);
+  const inspect = () => runLiveDealIntegrity({root,now:later,apply:false});
+  assert.equal((await inspect()).deals.length,1, 'a stale read cannot start a hold');
+  const first = await runLiveDealIntegrity({root,now});
+  assert.equal(first.deals.length,0);
+  write(root,'docs/deals.json',{deals:[deal]});
+  for (const posts of [[latest],[]]) {
+    write(root,'docs/instagram-graph-post-evidence.json',{posts});
+    const result = await inspect();
+    assert.equal(result.deals.length,0);
+    assert.deepEqual(result.state.quarantined,first.state.quarantined);
+    assert.deepEqual(result.report.quarantined,first.report.quarantined);
+    assert.equal(result.report.expired.length,0);
+  }
+  for(const [card,post,change] of [
+    [{forceKeep:true}], [{liveForceKeep:true}], [{customMetadata:'changed'}],
+    [{},{},{restoreDeal:true}], [{},{},{forceKeep:true}], [{},{},{extraField:'edited'}],
+    [{},{caption:latest.caption+' Verlängert'}], [{},{graphAccepted:false}], [{},{isRepost:true}],
+    [{},{verifiedAt:'2026-12-27T18:35:11Z'}], [{},{ownerUsername:'other'}]
+  ]){
+    write(root,'docs/deals.json',{deals:[{...deal,...card}]});
+    write(root,'docs/live-deal-edits.json',{edits:[{...edit,...change}]});
+    write(root,'docs/instagram-graph-post-evidence.json',{posts:[{...latest,...post}]});
+    assert.equal((await inspect()).deals.length,1,JSON.stringify([card,post,change]));
+  }
+  write(root,'docs/instagram-graph-post-evidence.json',{posts:[latest]});
+  for (const patch of [{recoveredAt:later.toISOString()},{originalDeal:{...deal,brand:'other'}},
+    {quarantinedAt:later.toISOString()},{decision:{...first.state.quarantined[0].decision,replayBinding:'invalid'}}]) {
+    write(root,INTEGRITY_STATE,{...first.state,quarantined:[{...first.state.quarantined[0],...patch}]});
+    assert.equal((await inspect()).deals.length,1);
+  }
+});
+
+test('a yearless range cannot establish expiry with missing, changed, stale, later or protected evidence',async t=>{
+  const {root,deal,edit,latest,now}=shortReelFixture(t);
+  for (const [card,post,change] of [
+    [{approvedExpiryEvidence:null}], [{forceKeep:true}], [{isBusiness:true}], [{metaGraphIsRepost:true}],
+    [{metaGraphOcrText:'Auch nächste Woche'}], [{postCaption:'other'}], [{ownerUsername:'other'}],
+    [{validFrom:'2026-12-26'}], [{sourcePublishedAt:'2025-12-23T13:54:11Z'}], [{expiresDetectedFromUrl:true}],
+    [{},null], [{},{verifiedAt:'2026-12-26T17:00:00Z'}], [{},{verifiedAt:'2026-12-28T15:00:00Z'}],
+    [{},{ownerUsername:'other'}], [{},{mediaId:'18099979662943200'}], [{},{isRepost:true}],
+    [{},{caption:latest.caption+' Neuer Zeitraum'}], [{},{blockingReason:'post-too-old'}],
+    [{},{sourceTypes:['hashtag']}], [{},{sourceAccountType:'creator'}], [{},{graphAccepted:false}],
+    [{},{},{restoreDeal:true}], [{},{},{clearFields:['expires']}], [{},{},{description:'Neu'}],
+    [{},{},{updatedAt:'2026-12-27T21:00:00Z'}],
+  ]) {
+    write(root,'docs/deals.json',{deals:[{...deal,...card}]});
+    write(root,'docs/live-deal-edits.json',{edits:[{...edit,...change}]});
+    write(root,'docs/instagram-graph-post-evidence.json',{posts:post===null?[]:[{...latest,...post}]});
+    assert.equal((await runLiveDealIntegrity({root,now,apply:false})).deals.length,1,JSON.stringify([card,post,change]));
+  }
+  for (const description of [deal.description.replace('25.','26.'), deal.description.replace('2026','2027'),
+    deal.description.replace('Dezember 2026','Dezember'),deal.description+' Verlängert.']) {
+    write(root,'docs/deals.json',{deals:[{...deal,description}]});
+    write(root,'docs/live-deal-edits.json',{edits:[{...edit,description}]});
+    assert.equal((await runLiveDealIntegrity({root,now,apply:false})).deals.length,1);
+  }
+  for (const extra of [' Auch am 29. Dezember!', ' Verlängert.', ' Jeden Sonntag.']) {
+    const another=shortReelFixture(t,extra);
+    assert.equal((await runLiveDealIntegrity({root:another.root,now,apply:false})).deals.length,1);
+  }
+});
+
 function campaignFixture(t) {
   const id = 'power-test-campaign', url = 'https://www.mediamarkt.at/de/campaign/mymm-prozentaktion';
   const approvedAt = '2026-12-17T10:35:39Z', end = '2026-12-24';

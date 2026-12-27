@@ -144,6 +144,31 @@ function countsMatch(title, source) {
   return true;
 }
 
+// Compare complete offer phrases only. A drink, a price, or a pizza elsewhere
+// in the post cannot establish a bundle. Keep the unmodified caption for the
+// amount, withdrawal, approval and condition checks.
+function comparableHeadline(title, source, deal) {
+  const copy = source.formatted;
+  const bundle = title.match(/^Jede Pizza mit ([\p{L}]+) für (\d+\.\d\d €)(?: [–-] nur (?:bei|zur) Abholung)?$/iu);
+  const included = title.match(/^([^:]+): 1\+1 gratis inkl\. ([\p{L}]+-Döner)$/iu);
+  if (!bundle && !included) return title;
+  if (/\b(?:nicht|kein(?:e[rmns]?)?|ausgenommen|außer|ausser|exkl(?:usive)?|statt|gegen Aufpreis|solange|ausgewählte\w*)\b/iu.test(copy))
+    return '';
+  if (bundle) {
+    const offers = [...copy.matchAll(/\balle (Pizzasorten|Pizzen) (?:um|für) (?:nur )?(\d+\.\d\d €) (?:\+|mit) ([\p{L}]+)(?=[!.,]|$)/giu)];
+    if (offers.length === 1 && source.tokens.filter(token => token.startsWith('eur=')).length === 1
+      && offers[0][2] === bundle[2] && merchantKey(offers[0][3]) === merchantKey(bundle[1]))
+      return title.replace(/^Jede Pizza/iu, 'Alle ' + offers[0][1]);
+  }
+  if (included && deal.ownerUsername && deal.ownerUsername === deal.brand
+    && merchantKey(included[1]).replace(/\s/g,'') === deal.ownerUsername
+    && source.tokens.filter(token => token.startsWith('quantity=')).length === 1) {
+    const pair = copy.match(/\b1\+1 Döner gratis[^\p{L}\d]{1,6}auf alle Dönersorten, auch (?:unseren )?(?:neuen )?([\p{L}]+-Döner)(?![\p{L}-])/iu);
+    if (pair && merchantKey(pair[1]) === merchantKey(included[2])) return '1+1 Döner gratis ' + pair[1];
+  }
+  return title;
+}
+
 function termsMatch(title, source, deal) {
   const passage = wording(source.formatted), headline = wording(title.formatted);
   for (const [condition,required] of [
@@ -154,7 +179,8 @@ function termsMatch(title, source, deal) {
     [/\bstudenten\b/, /\bstudenten\b/],
     [/\bapp bei neuanmeldung\b/, /\bapp[ -]neuanmeldung\b/],
   ]) if (condition.test(passage) && !required.test(headline)) return false;
-  let comparable = title.formatted;
+  let comparable = comparableHeadline(title.formatted, source, deal);
+  if (!comparable) return false;
   if (comparable.includes('1+1') && /\bsecond one\s+_?\(of equal or lesser value\)/i.test(source.formatted)
     && /take-away orders only/i.test(source.formatted) && /pizza/i.test(source.formatted))
     comparable = comparable.replace(/zur Abholung \(2\. nicht teurer\)$/u, 'zur Abholung');
@@ -163,7 +189,8 @@ function termsMatch(title, source, deal) {
   const suffix = ' bei ' + deal.brand;
   const productClaim = comparable.endsWith(suffix) ? comparable.slice(0, -suffix.length) : comparable;
   const sourceWords = new Set(claimWords(source.formatted));
-  if (!claimWords(productClaim).every(word => sourceWords.has(word)) || !countsMatch(title, source)) return false;
+  if (!claimWords(productClaim).every(word => sourceWords.has(word))
+    || !countsMatch({ ...title, formatted: comparable }, source)) return false;
   // A list of prices cannot establish which product costs which amount.
   if (source.tokens.filter(token => token.startsWith('eur=')).length > 1) {
     let pairs = 0;

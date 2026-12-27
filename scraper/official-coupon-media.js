@@ -9,6 +9,7 @@ import { promisify } from 'node:util';
 import { extractFoodOffers, foodText } from './power-food-extraction.js';
 import { sourceHttpError, sourceFailureFields } from './source-http-policy.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
+import { reviewedNordseePdfCard } from './coupon-offer-proof.js';
 import { allowedRestaurantCouponAsset, reviewedRestaurantCards, MOEMAX_RESTAURANT } from './reviewed-restaurant-coupons.js';
 
 const exec = promisify(execFile);
@@ -306,24 +307,28 @@ export async function readCouponAsset(asset, data, options = {}) {
 
 export function couponCardOffer(card, asset, source, now = new Date()) {
   const original = parseCouponCardOffer(card,asset,source,now);
-  // Preserve already-readable offers, their IDs and their original evidence.
-  // Only a failed OCR reading may use facts reviewed against this exact card.
-  if (original.deal || !['coupon-terms-unreadable','coupon-benefit-unreadable',
+  // A legible scan is not independent proof. Compare it to the full visible
+  // card when a transcription exists. Never override a blocked/unsafe reading.
+  if (!original.deal && !['coupon-terms-unreadable','coupon-benefit-unreadable',
     'coupon-product-unreadable','coupon-quantity-unreadable'].includes(original.reason)) return original;
   if (source.couponMedia !== 'nordsee-at-v1' || source.url !== ROOT
-      || !allowedCouponAsset(asset.url,asset.kind) || !asset.url.startsWith('https://www.nordsee.com/')) return original;
-  // Only a failed PDF read requires the additional campaign transcription.
-  // Keep unrelated approval and intake paths independent of this asset.
+      || !allowedCouponAsset(asset.url,asset.kind) || !asset.url.startsWith('https://www.nordsee.com/')
+      || !/^[a-f0-9]{64}$/.test(card.pixelSha256 || '')) return original;
   if (asset.kind==='pdf' && asset.url===ROOT+'/pdf') {
     nordseeSheet ??= JSON.parse(readFileSync(new URL('../reviews/nordsee-coupon-cards-20261216.json', import.meta.url)));
   }
   const sheet = asset.kind==='pdf' && asset.url===nordseeSheet?.assetUrl && nordseeSheet.cards.find(c=>
     c.index===card.index && c.pixelSha256===card.pixelSha256);
-  const review = sheet ? nordseeSheet : NORDSEE_REVIEW;
-  const reviewed = sheet || NORDSEE_REVIEW.cards.find(c=>c.pixelSha256 === card.pixelSha256);
+  const independent = !sheet && original.deal && reviewedNordseePdfCard(asset,card,now);
+  const review = sheet ? nordseeSheet : independent || NORDSEE_REVIEW;
+  const reviewed = sheet || independent || NORDSEE_REVIEW.cards.find(c=>c.pixelSha256 === card.pixelSha256);
   if (!reviewed) return original;
   const recovered = parseCouponCardOffer({...card,footer:reviewed.footer,benefit:reviewed.benefit,
     discount:reviewed.discount,side:reviewed.side},asset,source,now,reviewed.foodLabel);
+  if (original.deal && (!recovered.deal || recovered.deal.id !== original.deal.id
+      || recovered.deal.evidence.contentHash !== original.deal.evidence.contentHash
+      || recovered.deal.validUntil !== original.deal.validUntil))
+    return {reason:'coupon-review-content-mismatch'};
   if (recovered.deal) {
     recovered.deal.evidence.extractionMethod = 'official-reviewed-coupon-card';
     recovered.deal.evidence.media.ocr = {footer:card.footer,benefit:card.benefit,discount:card.discount,side:card.side};
@@ -436,6 +441,13 @@ export async function extractCouponMediaOffers(html, source, options = {}) {
       }
       result.assets.push({url:asset.url,kind:asset.kind,status:'ok',bytes:data.length,cards:cards.length,sha256:bound.sha256,...diagnostics});
     } catch (error) {
+      // The scheduler already retries a failed root page after its normal
+      // backoff. Preserve that failure and its Retry-After across deferred runs.
+      if (error.message==='coupon-tools-unavailable') {
+        diagnostics.retryOnNextEligibleRun = true;
+        diagnostics.missingPackages = (process.env.COUPON_TOOLS_MISSING || '').split(' ')
+          .filter(p=>/^(ffmpeg|poppler-utils|tesseract-ocr(?:-deu|-eng)?)$/.test(p));
+      }
       result.assets.push({url:asset.url,kind:asset.kind,status:['coupon-tools-unavailable','coupon-document-needs-review'].includes(error.message) ? 'deferred' : 'error',error:error.message,...sourceFailureFields(error),...diagnostics});
       if ([401,403,429].includes(error.status || error.httpStatus) || /HTTP (401|403|429)/.test(error.message)) break;
     }

@@ -9,6 +9,7 @@ import {POWER_FOOD_SOURCES,isAllowedFoodUrl} from '../scraper/power-food-sources
 import {verifyOfficialFoodDeal} from '../scraper/power-food-verification.js';
 import {crawlFoodSource} from '../scraper/power-food-crawler.js';
 import {runScheduledPowerSource} from '../scraper/power-source-scheduling.js';
+import {inspectCouponTools} from './coupon-tools-preflight.mjs';
 import {applyCardEditorial} from '../scraper/deal-card-editor.js';
 import {reviewedRestaurantCards, allowedRestaurantCouponAsset} from '../scraper/reviewed-restaurant-coupons.js';
 import fs from 'node:fs';
@@ -29,6 +30,71 @@ const restaurantAsset = {kind:'pdf',format:'reviewed-restaurant-v1',url:restaura
 const restaurantHtml = `<a href="${restaurantAsset.url}">Exklusive Angebote des Monats</a>`;
 const nordseeCapture = JSON.parse(fs.readFileSync(new URL('./fixtures/nordsee-coupon-ocr-20261113.json', import.meta.url)));
 const nordseeReview = JSON.parse(fs.readFileSync(new URL('../reviews/nordsee-coupon-cards-20261113.json', import.meta.url)));
+
+test('coupon preflight retries only transient local probes and never accepts a failed language listing',()=>{
+  const runs=[];
+  const result=inspectCouponTools((cmd,args)=>{
+    runs.push(cmd);
+    if(cmd==='pdfimages' && runs.filter(c=>c===cmd).length===1) return {status:null,error:{code:'ETIMEDOUT'}};
+    if(cmd==='tesseract' && args.includes('--list-langs')) return {status:1,stdout:'deu\neng\n'};
+    return {status:0};
+  },{retryProbe:true});
+  assert.equal(result.available,false);
+  assert.equal(runs.filter(c=>c==='pdfimages').length,2);
+  assert.equal(runs.filter(c=>c==='ffmpeg').length,1);
+  assert.deepEqual(result.packages,['tesseract-ocr-deu','tesseract-ocr-eng']);
+});
+
+test('missing coupon tools defer before download, then retry the PDF once at the next permitted Power slot', async()=>{
+  const before=process.env.COUPON_TOOLS_AVAILABLE, missing=process.env.COUPON_TOOLS_MISSING;
+  const at=new Date('2026-10-24T10:00:00Z');
+  let downloads=0;
+  const fetchAsset=async asset=>{assert.equal(asset.url,url);downloads++;return data;};
+  const collect=(configured,tools)=>crawlFoodSource(configured,{now:at,
+    fetchPage:async()=>({html,finalUrl:source.url}),couponMedia:{fetchAsset,...(tools?{readAsset:mocks.readAsset}:{})}});
+  try {
+    process.env.COUPON_TOOLS_AVAILABLE='0';
+    process.env.COUPON_TOOLS_MISSING='poppler-utils unknown-value';
+    const previous=await runScheduledPowerSource(source,{},cfg=>collect(cfg,false),at);
+    assert.equal(downloads,0);
+    const deferred=previous.pages[0].media[0];
+    assert.equal(deferred.status,'deferred');
+    assert.equal(deferred.retryOnNextEligibleRun,true);
+    assert.deepEqual(deferred.missingPackages,['poppler-utils']);
+    assert.equal(previous.cooldown.lastError,'coupon-tools-unavailable');
+    const next=new Date(previous.cooldown.nextRetryAt);
+    assert.equal(+next-+at,6*3600000);
+    process.env.COUPON_TOOLS_AVAILABLE='1';
+    const paused=await runScheduledPowerSource(source,{sources:[previous]},()=>assert.fail('paused'),new Date(+next-1));
+    assert.equal(paused.cooldown.nextRetryAt,next.toISOString());
+    const retry=await runScheduledPowerSource(source,{sources:[paused]},cfg=>collect(cfg,true),next);
+    assert.equal(downloads,1);
+    assert.equal(retry.rows.length,1);
+    assert.equal(retry.rows[0].reviewRequired,true);
+    assert.equal(retry.cooldown,null);
+  } finally {
+    if(before===undefined) delete process.env.COUPON_TOOLS_AVAILABLE; else process.env.COUPON_TOOLS_AVAILABLE=before;
+    if(missing===undefined) delete process.env.COUPON_TOOLS_MISSING; else process.env.COUPON_TOOLS_MISSING=missing;
+  }
+});
+
+test('successful OCR on reviewed Fish & Chips keeps exact claims and Slack review, and rejects disagreements',()=>{
+  const when=new Date('2026-12-16T18:26:10.529Z');
+  const review=JSON.parse(fs.readFileSync(new URL('../reviews/nordsee-coupon-cards-20261216.json',import.meta.url)));
+  const c={...review.cards.find(c=>c.index===10),sha256:'2e440737058e70237b98464eaadbea7ad1cec93b9451be51c8b815c6dad27791',
+    discount:'MEHR ALS\n\n22%\n\nRABATT',benefit:'nur\n49\n10,”',side:'a 7'};
+  const raw=couponCardOffer({...c,pixelSha256:undefined},asset,source,when).deal;
+  const checked=couponCardOffer(c,asset,source,when).deal;
+  assert.equal(raw.evidence.extractionMethod,'official-coupon-local-ocr');
+  assert.equal(checked.evidence.extractionMethod,'official-reviewed-coupon-card');
+  assert.equal(checked.id,raw.id);
+  assert.equal(checked.evidence.contentHash,raw.evidence.contentHash);
+  assert.equal(checked.evidence.media.ocr.discount,c.discount);
+  assert.equal(checked.reviewRequired,true);
+  assert.equal(couponCardOffer({...c,index:9},asset,source,when).deal.evidence.extractionMethod,'official-coupon-local-ocr');
+  assert.equal(couponCardOffer({...c,discount:'MEHR ALS 32% RABATT'},asset,source,when).reason,'coupon-review-content-mismatch');
+  assert.equal(couponCardOffer({...c,footer:c.footer.replace('05.01.','06.01.')},asset,source,when).reason,'coupon-review-content-mismatch');
+});
 
 const fakeCouponCommand = (command,args) => ({stdout:command==='ffprobe'
   ? JSON.stringify({streams:[{width:800,height:740}]})
@@ -537,4 +603,24 @@ test('first admitted retry after the previous 15-object layout checks the new te
       return {status:'ok',pages:[]};
     },now);
   }
+});
+
+test('a later matching PDF can confirm two 1+1 offers while blocked raw OCR stays blocked',()=>{
+  const when=new Date('2026-12-28T11:00:00Z');
+  const terms='\nGültig bis 05.01.2027 in allen teilnehmenden Restaurants in Österreich. Nicht gültig an Autobahnraststätten. Serviervorschlag';
+  for (const [index,pixelSha256,product,code] of [
+    [8,'30d72f6906ae181bb84fa9645271f82b292bf3b71d3fa22e4ca46a3b4f49a5d7','2 Alaska-Seelachsfilets gebacken & Beilage','ATW183'],
+    [14,'0b9fbfd56f25cc7bcbf18ceb0a35ccea47a13a6db2cbc922be334b9a5fb63ea0','2 Backfisch-Baguettes Kalt oder heiss','ATW176'],
+  ]) {
+    const c={...card,index,pixelSha256,footer:product+terms};
+    const checked=couponCardOffer(c,asset,source,when).deal;
+    assert.equal(checked.evidence.extractionMethod,'official-reviewed-coupon-card');
+    assert.equal(checked.evidence.media.review.couponCode,code);
+    assert.equal(checked.reviewRequired,true);
+    assert.equal(couponCardOffer({...c,benefit:'?'},asset,source,when).reason,'coupon-benefit-unreadable');
+    assert.equal(couponCardOffer(c,{...asset,kind:'image',url:image},source,when).deal.evidence.extractionMethod,'official-coupon-local-ocr');
+  }
+  const blocked={...card,index:7,pixelSha256:'d2dc266cf3dfc79c82fa735768e21de755b9d090aaacbb0a53b6042dbafb5a17',
+    footer:'Garnelen-Box normal'+terms,benefit:'',discount:'gin\nMEHR ALS 19% RABATT'};
+  assert.equal(couponCardOffer(blocked,asset,source,when).reason,'alcohol-offer');
 });

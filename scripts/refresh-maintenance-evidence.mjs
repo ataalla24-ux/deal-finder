@@ -1,3 +1,4 @@
+import { cinemaRole, cinemaBinding } from '../scraper/approved-cinema-offer.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +48,22 @@ const sameMerchant = (left, right, url) => identity(left) === identity(right)
   || url === 'https://www.drei.at/de/dreiplus/ersparnisse/madame-tussauds/'
     && [left, right].every(value => ['madametussauds', 'madametussaudswien'].includes(identity(value)));
 
+// Drei names the programme in the breadcrumb. The approved card names the
+// cinemas instead. Bind this one role difference to the whole reviewed offer,
+// including the fresh paragraphs and the exact approved copy and period.
+async function carrierMerchantMatches(deal, parsed, root, now) {
+  if (!cinemaRole(deal)) return sameMerchant(parsed.brand, deal.brand, deal.url);
+  if (deal.id !== 'benefit-drei-plus-1g2bha9' || deal.originSource !== 'member-benefits-scraper'
+    || parsed.brand !== 'DreiKinoDonnerstag' || parsed.carrierProvider !== 'drei-plus') return false;
+  const { providerOfferProof } = await import('./provider-offer-proof.mjs');
+  const proof = providerOfferProof(deal, { now, context: {
+    facts: read(root, 'reviews/historical-offer-facts.json', null),
+    members: { source: parsed.originSource, deals: [parsed] },
+  } });
+  return proof?.kind === 'official-carrier-benefit' && proof.level === 'current'
+    && proof.verifiedAt === now.toISOString() && proof.sourceUrl === deal.url;
+}
+
 // Only call with the complete evidence from a successful, exact current page
 // read. Approval and maintenance share this cache shape, without a second GET.
 export function createMaintenanceSourceEntry(deal, evidence, now = new Date()) {
@@ -73,6 +90,7 @@ export function maintenanceEvidenceFor(deals, cache, now = new Date()) {
       || row.text.length > 16000 || row.hash !== digest(row.text)
       || !Number.isFinite(Date.parse(row.checkedAt)) || Date.parse(row.checkedAt) > +now
       || +now - Date.parse(row.checkedAt) > 24 * 3600000) continue;
+    if ((cinemaRole(row) || cinemaRole(deal)) && row.cinemaBinding !== cinemaBinding(deal)) continue;
     if (publicSupported(deal.url) && (row.parserVersion !== 4 || row.sourceKind !== 'approval-source-caption'
       || row.approvalSourceEvidence?.caption !== row.text || !createMaintenanceSourceEntry(deal, row.approvalSourceEvidence, now))) continue;
     if (delivery && (row.dealId !== deal.id || row.parserVersion !== 1 || row.sourceKind !== 'delivery-offer-card'
@@ -349,14 +367,15 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
         const entry = createMaintenanceSourceEntry(deal, evidence, now);
         next = entry || { ...next, reason: evidence?.blockingReason || 'source-not-confirmed' };
       } else {
-      const parsed = parseDreiDetail(page.html, sourceUrl, { previous: deals, now });
-      if (!parsed.deal) next.reason = parsed.reason || 'source-not-confirmed';
-      else if (!sameMerchant(parsed.deal.brand, deal.brand, sourceUrl)) next.reason = 'merchant-identity-changed';
-      else {
-        const text = clean(parsed.deal.evidence?.textSample);
-        if (!text || text.length > 16000) throw Error('invalid-source-text');
-        next = { ...next, status: 'verified', brand: deal.brand, text, hash: digest(text), sourceKind:'official-page-paragraphs' };
-      }
+        const parsed = parseDreiDetail(page.html, sourceUrl, { previous: deals, now });
+        if (!parsed.deal) next.reason = parsed.reason || 'source-not-confirmed';
+        else if (!await carrierMerchantMatches(deal, parsed.deal, root, now)) next.reason = 'merchant-identity-changed';
+        else {
+          const text = clean(parsed.deal.evidence?.textSample);
+          if (!text || text.length > 16000) throw Error('invalid-source-text');
+          next = { ...next, status: 'verified', brand: deal.brand, text, hash: digest(text), sourceKind: 'official-page-paragraphs',
+            ...(cinemaRole(deal) ? { cinemaBinding: cinemaBinding(deal) } : {}) };
+        }
       }
     } catch (error) {
       const failedAt = lieferando ? clock() : now;
@@ -396,17 +415,28 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   if (deliveryQueue.length) cache.lieferandoPriorityNext = priorityRequests === 0;
   // The redemption reader already reserves one offer slot for maintenance,
   // but it cannot know whether that slot needs an additional robots request.
-  // On ordinary turns use the reservation up front for the oldest missing or
-  // stale approved page. Skip holds without spending it. Leave the established
-  // restaurant head start and every signed redemption URL in their own lanes.
+  // Share this same reservation between the oldest eligible failed read and
+  // the normal oldest-first turn. Never take a restaurant or redemption slot.
   const rotation = rotate ? selected.filter(d => !dynamicDelivery(d) && !readRouteUrls.has(d.url)
     && typeof d.approvedAt === 'string' && Date.parse(d.approvedAt) <= +now) : [];
   const current = maintenanceEvidenceFor(rotation, cache, now);
   const due = rotation.filter(d => !current.get(d.id)?.officialText);
-  if (!priorityRequests) for (const deal of due) {
+  const retry = !priorityRequests && cache.maintenanceRetryNext !== false && due.find(deal => {
+    const row = cache.entries[deal.url];
+    return row?.url === deal.url && row.status === 'deferred' && clean(row.reason)
+      && Date.parse(row.checkedAt) <= +now && Date.parse(row.nextAttemptAt) <= +now;
+  });
+  const head = retry && retry !== due[0] ? [retry, ...due.filter(deal => deal !== retry)] : due;
+  let prioritizedRetry;
+  if (!priorityRequests) for (const deal of head) {
     await refreshOffer(deal);
     served.add(deal.id);
-    if (sourceRequests) break;
+    if (!sourceRequests) continue;
+    if (deal === retry && deal !== due[0]) {
+      prioritizedRetry = deal.id;
+      cache.maintenanceRetryNext = false;
+    } else if (cache.maintenanceRetryNext === false) cache.maintenanceRetryNext = true;
+    break;
   }
   if (refreshRoutes) {
     checkedRouteUrls = await refreshRoutes(requests);
@@ -434,6 +464,7 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     sourceRequests,
     ...(rotate ? { sourceRotation: {
       due: due.map(d => d.id),
+      ...(prioritizedRetry ? { prioritizedRetry } : {}),
       refreshed: due.filter(d => verified.get(d.id)?.officialText).map(d => d.id),
       waiting: due.filter(d => !verified.get(d.id)?.officialText).map(d => {
         const row = cache.entries[d.url];

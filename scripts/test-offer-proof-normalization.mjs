@@ -89,3 +89,28 @@ test('copy and approval guards continue to veto misleading or withdrawn claims',
   reject(['1 € Kaffee','1 € Kaffee nicht mehr verfügbar'],['Kaffee gratis','Kaffee nicht gratis, Tee gratis'],
     ['Kaffee für 2 €','Kein Kaffee für 2 €'],['Kaffee gratis','Kaffee kostet 2 €']);
 });
+
+test('all pizza varieties can mean every pizza only for the same price and bundled drink', () => {
+  const title = 'Jede Pizza mit Pepsi für 8 € – nur bei Abholung';
+  const text = 'Vom 28.12.2026 bis zum 03.01.2027 gibt es alle Pizzasorten um nur 8 € + Pepsi! Aktion nur bei Abholung.';
+  assert.equal(matches(title,text),true);
+  assert.equal(matches(title,text.replace('Pizzasorten','Pizzen')),true);
+  for (const other of [text.replace('alle','nicht alle'), text.replace('alle','ausgewählte'),
+    text.replace('Pepsi','Cola'),text.replace('Pepsi','Pepsi gegen Aufpreis'),
+    text.replace('8 €','9 €')+' Pepsi für 8 €.', text.replace('+ Pepsi','! Pepsi für 2 €'),
+    text.replace('um nur','ab'), text.replace('Pizzasorten','Pastagerichte'), text+' Ausgenommen Salami.'])
+    reject([title,other]);
+  reject([title.replace(' – nur bei Abholung',''),text],
+    [title.replace('Pepsi','Cola'),text+' Cola gibt es auch.']);
+});
+
+test('including a named variety requires the same brand, exact 1+1 and explicit inclusion', () => {
+  const title = 'Muster Döner: 1+1 gratis inkl. Langos-Döner';
+  const text = '1 + 1 Döner GRATIS🔥 auf alle Dönersorten, auch unseren neuen Langos-Döner!';
+  const owner = {brand:'musterdoener',ownerUsername:'musterdoener'};
+  assert.equal(matches(title,text,owner),true);
+  assert.equal(matches(title,text,{...owner,ownerUsername:'andere'}),false);
+  for (const other of [text.replace('1 + 1','2 + 1'), text.replace('Döner GRATIS','Cola GRATIS'),
+    text.replace('auch','außer'),text.replace('Langos','Steak'),text+' Nicht auf Langos-Döner.'])
+    assert.equal(matches(title,other,owner),false,other);
+});

@@ -51,6 +51,14 @@ export function flightOfferProof(deal, { now = new Date(), pendingFlights, archi
     && Date.parse(q.checkedAt) <= +now && /^[0-9a-f]{64}$/.test(q.sourceHash)
     && (!q.responseHash || /^[0-9a-f]{64}$/.test(q.responseHash))).sort((a,b) => b.checkedAt.localeCompare(a.checkedAt));
   const q = quotes.find(row => row.id === deal.id);
+  // Keep the observed fare difference distinct from an identity or copy failure.
+  // Never apply it to a published claim or treat it as a guaranteed new price.
+  const since = f.price.checkedAt || deal.pubDate;
+  const newer = quotes.find(row => validFare(row.fare) && row.fare !== f.price.value
+    && instant(since) && row.checkedAt >= since && (!q || row.checkedAt >= q.checkedAt));
+  if (newer) return { ...partial('flight-quote-changed'), change:{
+    approvedCents:Math.round(f.price.value * 100), observedCents:Math.round(newer.fare * 100),
+    observedAt:newer.checkedAt, observationHash:newer.responseHash || newer.sourceHash } };
   if (!q) return partial(quotes.length ? 'flight-quote-changed' : 'flight-no-independent-quote');
   if (q.fare !== f.price.value || quotes.some(other => other.checkedAt >= q.checkedAt && other.fare !== q.fare)
     || (q.responseHash ? f.price.checkedAt !== q.checkedAt : f.price.checkedAt || Date.parse(q.checkedAt) > Date.parse(deal.approvedAt)))

@@ -1,5 +1,6 @@
 // Read-only corroboration for the evidence inventory. No queue, issuer or
 // network operations. This is not a source for automated edits or removals.
+import { cinemaRole, cinemaBinding } from '../scraper/approved-cinema-offer.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,6 +37,8 @@ export function loadProviderProofContext(root = process.cwd()) {
   };
   return {
     facts: read('reviews/historical-offer-facts.json'),
+    pages: read('docs/live-deal-llm-review.json'),
+    locations: read('docs/deal-map-locations.json'),
     maintenance: read('reviews/maintenance-source-evidence.json'),
     manifest: read('reviews/deal-redemptions.json'),
     members: read('docs/deals-pending-member-benefits.json'),
@@ -110,6 +113,7 @@ function carrier(d, r, ctx, now, latest) {
   const fromCache = cache && (!row || date(cache.checkedAt) >= date(e.checkedAt));
   const fromMember = row && (!cache || date(e.checkedAt) >= date(cache.checkedAt));
   if (fromCache && (!drei || cache.url !== d.url || cache.brand !== d.brand || cache.status !== 'verified'
+    || cinemaRole(d) && cache.cinemaBinding !== cinemaBinding(d)
     || cache.parserVersion !== 3 || cache.sourceKind !== 'official-page-paragraphs'
     || !nonempty(cache.text) || cache.hash !== sha(cache.text) || cache.hash !== r.sourceHash)) return bad();
   if (fromMember && (ctx.members.source !== 'member-benefits-scraper' || row.originSource !== ctx.members.source
@@ -123,6 +127,47 @@ function carrier(d, r, ctx, now, latest) {
   if (date(verifiedAt) < date(r.verifiedAt) || latest && (!cache || latest.sourceUrl !== url
     || latest.verifiedAt !== cache.checkedAt || latest.officialText !== cache.text || latest.contentHash !== cache.hash)) return bad();
   return result(d, r.kind, url, r.sourceHash, verifiedAt, ['title', 'terms', 'membership', ...(d.validUntil ? ['period'] : [])], now, true);
+}
+
+// Regional centre announcements are not member benefits. Compare the
+// unedited merchant terms, branch and validity against the collector record.
+// A page status without the underlying terms cannot prove a current offer.
+function regionalCentre(d, ctx, now, latest) {
+  const unknown = () => partial('centre','centre-conditions-unconfirmed');
+  const feed = ctx.members, e = d.evidence;
+  if (latest || d.originSource !== 'member-benefits-scraper' || feed?.source !== d.originSource
+    || d.source !== 'Wien Mitte The Mall' || d.city !== 'Wien' || d.address !== 'Landstraßer Hauptstraße 1B, 1030 Wien'
+    || !/^https:\/\/wienmitte-themall\.at\/angebot\/[a-z0-9-]+\/$/.test(d.url)
+    || d.pipelineLifecycle?.stage !== 'published' || d.pipelineLifecycle.manualDecision !== 'approved'
+    || d.approvalBlock || !observed(d.approvedAt,now) || d.expiryEstimated || d.validFrom || d.validOn
+    || d.expiryKind !== 'end' || !d.validUntil || d.expires !== d.validUntil+'T23:59:59.999Z' || !inPeriod(d,now)
+    || d.validity?.finalUrl !== d.url || d.validity.expiryDate !== d.validUntil || d.validity.reasons?.length
+    || !['ok','warning'].includes(d.validity.status) || e.sourceUrl !== d.url || e.branchUrl || !fingerprint(e.contentHash)
+    || !(date(e.checkedAt) <= date(d.approvedAt)) || !Array.isArray(feed.deals)
+    || ['price','originalPrice','discount','discountPercent','minimumSpend','conditions','redemptionConditions',
+      'redemption','redemptionCode','redemptionUrl','locations','couponCode','membershipRequired'].some(k => d[k] != null)) return unknown();
+  const report = feed.centreReport;
+  if (!observed(report?.checkedAt,now) || one(report.pages,'url',d.url)?.status !== 'verified'
+    || !Array.isArray(report.held) || report.held.some(r => r?.url === d.url)) return unknown();
+  const terms = item => digest([item.id,item.source,item.url,item.brand,item.title,item.description,item.validFrom,
+    item.validUntil,item.validOn,item.type,item.category,item.membershipRequired,item.evidence?.contentHash]);
+  const rows = feed.deals.filter(row => row?.url === d.url || row?.id === d.id);
+  if (rows.length) {
+    const row = rows[0], receipt = row.evidence;
+    if (rows.length !== 1 || row.approvedAt || row.originSource !== d.originSource || terms(row) !== terms(d)
+      || receipt?.type !== e.type || receipt.sourceUrl !== d.url || receipt.branchUrl
+      || !(date(e.checkedAt) < date(receipt.checkedAt) && date(receipt.checkedAt) <= now)) return unknown();
+    return result(d,'regional-centre-offer',d.url,e.contentHash,receipt.checkedAt,['title','terms','venue','period'],now);
+  }
+  // The pending list drops published cards. Two original collector captures
+  // with identical facts, including the stock and combination restrictions:
+  // 71c6687f772827e3442ed8ada15c38ac330cdf9a and 5b38740f2f18f99b4e5a8d0c124b9f747aa33af7
+  // docs/deals-pending-member-benefits.json. Do not refresh their timestamps.
+  const second = '2026-12-16T15:59:55.314Z';
+  if (d.id !== 'benefit-centre-detail-0bfb226965abddc0' || d.approvedAt !== '2026-12-16T23:00:08.526Z'
+    || e.checkedAt !== '2026-12-14T12:29:11.608Z' || date(report.checkedAt) < date(second)
+    || terms(d) !== '3fc9edfdf2575b4a765c43eaa9654db8b72b9f249c87acdde5b24ed89586b78b') return unknown();
+  return result(d,'regional-centre-offer',d.url,e.contentHash,second,['title','terms','venue','period'],now);
 }
 
 function merchant(d, r, ctx, now) {
@@ -226,6 +271,7 @@ export function providerOfferProof(deal, { now = new Date(), latest, root, conte
   if (community && r?.kind !== 'independent-public-merchant-offer') return null;
   const foodOffer = blocks.has(d.id);
   if (!r && !foodOffer) {
+    if (d.evidence?.type === 'official-centre-offer') return regionalCentre(d,ctx,time,latest);
     if (d.id.startsWith('benefit-') || d.id.startsWith('joe-omv-')) return partial('membership', 'membership-terms-unconfirmed');
     if (/^(?:www\.)?(?:heurigen\.)?gutscheine?\.at$/.test(https(d.url)?.hostname)) return partial('voucher', 'coupon-terms-unconfirmed');
     if (['wolt.com', 'foodsharing.at'].includes(https(d.url)?.hostname)

@@ -2,19 +2,27 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export function inspectCouponTools(run = spawnSync, { includePdf = true } = {}) {
+export function inspectCouponTools(run = spawnSync, { includePdf = true, retryProbe = false } = {}) {
   const packages = new Set();
   const tools = {};
+  function probe(tool, args) {
+    const check = () => run(tool, args, { timeout: 3000, encoding: 'utf8', stdio: 'pipe' });
+    const first = check();
+    // A cold runner may time out on first shared-library load. Retry only
+    // transient local process failures and never infer success from stdout.
+    return retryProbe && ['ETIMEDOUT', 'EAGAIN', 'EINTR'].includes(first.error?.code) ? check() : first;
+  }
   for (const [tool, args, pkg] of [
     ['ffmpeg', ['-version'], 'ffmpeg'], ['ffprobe', ['-version'], 'ffmpeg'], ['pdfimages', ['-v'], 'poppler-utils'],
     ['pdfinfo', ['-v'], 'poppler-utils'], ['pdftotext', ['-v'], 'poppler-utils'], ['pdftoppm', ['-v'], 'poppler-utils'],
     ['tesseract', ['--version'], 'tesseract-ocr'],
   ]) {
     if (!includePdf && pkg === 'poppler-utils') continue;
-    tools[tool] = run(tool, args, { timeout: 3000, encoding: 'utf8', stdio: 'pipe' }).status === 0;
+    tools[tool] = probe(tool, args).status === 0;
     if (!tools[tool]) packages.add(pkg);
   }
-  const langs = tools.tesseract ? run('tesseract', ['--list-langs'], { timeout: 3000, encoding: 'utf8' }).stdout || '' : '';
+  const listing = tools.tesseract && probe('tesseract', ['--list-langs']);
+  const langs = listing?.status === 0 ? listing.stdout || '' : '';
   for (const lang of ['deu', 'eng']) if (!String(langs).split(/\r?\n/).includes(lang)) packages.add(`tesseract-ocr-${lang}`);
   return { available: packages.size === 0, packages: [...packages], tools };
 }
