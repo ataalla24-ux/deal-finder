@@ -533,3 +533,114 @@ test('final integrity status detects post-assessment changes to structured deliv
   write(root, 'docs/deals.json', feed);
   assert.throws(() => finalizeIntegrityStatus({ root, now: deliveryNow }), /no longer matches final offer content/);
 });
+
+function campaignFixture(t) {
+  const id = 'power-test-campaign', url = 'https://www.mediamarkt.at/de/campaign/mymm-prozentaktion';
+  const approvedAt = '2026-12-17T10:35:39Z', end = '2026-12-24';
+  const deal = { id, url, brand: 'MediaMarkt', title: 'Kaufe 2 Produkte & erhalte -15% auf das günstigere Produkt',
+    description: 'Details werden ergänzt.', approvedAt, dateConfidence: 'medium', expiresPrecision: 'day',
+    expires: end + 'T23:59:59.999Z', expiresOriginal: end, expiryDisplayText: end, validUntil: end,
+    expiresSource: 'text', expirySource: 'url.dateHints', expiryKind: 'end', liveEditedFields: ['photoUrl'],
+    pipelineLifecycle: { stage: 'published', manualDecision: 'approved', manualDecisionAt: approvedAt, publishedAt: '2026-12-17T10:37:33Z' },
+    validity: { status: 'ok', expirySource: 'url.dateHints', expiryDate: end, urlStatus: 'HTTP 200', finalUrl: url } };
+  const heading = 'Kaufe 2 Produkte & erhalte 15% auf das günstigere!';
+  const row = { dealID: id, sourceUrl: url, finalUrl: url, finalHost: 'www.mediamarkt.at', httpStatus: 200, status: 'ok',
+    invalid: false, blockedByProtection: false, transientError: false, checkedAt: '2026-12-27T15:36:10Z',
+    page: { heading, textSnippet: 'Verlängerter Umtausch bis 10.01.2027 ' + heading + ' Bis 22. Dezember 2026 in deinem Markt. '
+      + '*Aktion gültig für myMediaMarkt-Mitglieder vom 18.12.2026 bis 22.12.2026 in der MediaMarkt-App' },
+    dates: { validUntil: end, targetDateRaw: 'gültig bis 24.12.2026' },
+    signals: { mentionsDealTitle: true, mentionsDealTerms: true, mentionsBrand: true } };
+  const report = { source: 'github-live-deal-llm-review', inProgress: false, generatedAt: '2026-12-27T15:40:00Z',
+    targetEvidence: [row], reviews: [{ dealID: id, action: 'keep' }] };
+  const root = fixture(t, [deal], [{ dealId: id, photoUrl: 'locked.jpg', clearFields: [] }]);
+  write(root, 'docs/live-deal-llm-review.json', report);
+  return { root, deal, report, row, now: new Date('2026-12-27T22:00:00Z') };
+}
+
+test('quarantine an elapsed merchant campaign using the HTTP terms, never an AI verdict or global date', async t => {
+  const { root, deal, now } = campaignFixture(t);
+  const result = await runLiveDealIntegrity({ root, now });
+  assert.equal(result.deals.length, 0);
+  assert.equal(result.report.providerRequests + result.report.modelRequests, 0);
+  assert.equal(result.report.expired.length, 0);
+  const hold = result.state.quarantined[0];
+  assert.equal(hold.kind, 'confirmed-source-conflict');
+  assert.equal(hold.decision.publicPeriodEnd, '2026-12-24');
+  assert.deepEqual(hold.decision.merchantPeriod, { start: '2026-12-18', end: '2026-12-22', percent: 15 });
+  assert.deepEqual(hold.originalDeal, deal);
+  assert.equal(read(root, INTEGRITY_STATUS).sourceConflictsQuarantined, 1);
+  assert.equal((await runLiveDealIntegrity({root, now})).changed, false);
+  // A stale feed replay cannot resurrect this approval after the receipt rotates.
+  write(root, 'docs/deals.json', { deals: [deal] });
+  write(root, 'docs/live-deal-llm-review.json', {});
+  const replay = await runLiveDealIntegrity({root, now, apply: false});
+  assert.equal(replay.report.quarantined[0].replay, true);
+  assert.equal(replay.state.quarantined.length, 1);
+  write(root, 'docs/live-deal-edits.json', {edits: [{ dealId: deal.id, restoreDeal: true }]});
+  assert.equal((await runLiveDealIntegrity({ root, now, apply: false })).deals.length, 1);
+  write(root, 'docs/live-deal-edits.json', {edits: []});
+  write(root, 'docs/deals.json', {deals: [{...deal, approvedAt: '2026-12-27T20:00:00Z'}]});
+  assert.equal((await runLiveDealIntegrity({ root, now, apply: false })).deals.length, 1);
+});
+
+test('missing, conflicting or stale campaign evidence cannot authorize a hold, even with a remove recommendation', async t => {
+  const { root, deal, row, report, now } = campaignFixture(t);
+  const other = deal.url.replace('mymm-prozentaktion','peaq');
+  for (const [card, receipt, edit, metadata] of [
+    [{ url: other }], [{brand: 'Other'}], [{title: deal.title.replace('15%', '20%')}],
+    [{forceKeep: true}], [{isBusiness: true}], [{expiryEstimated: true}], [{expiresSource: 'review-ttl'}],
+    [{description: 'Verlängert bis 30.12.2026!'}], [{pipelineLifecycle: {...deal.pipelineLifecycle, manualDecision:'pending'}}],
+    [{}, {dealID:'other'}], [{}, {sourceUrl:other}], [{}, {finalUrl:other}], [{}, {httpStatus: 429}],
+    [{}, {blockedByProtection:true}], [{}, {signals:{}}], [{}, {checkedAt:'2026-12-26T14:00:00Z'}],
+    [{}, {checkedAt:'2026-12-28T10:00:00Z'}], [{}, {dates:{validUntil:'2026-12-31'}}],
+    [{discountPercent:25}], [{}, {page:{...row.page, description:'Jetzt verlängert bis 30.12.2026!'}}],
+    [{}, {page:{...row.page, headings:['Bis 30. Dezember 2026 in deinem Markt']}}],
+    [{}, {page:{...row.page, title:'-20% bei Kauf von zwei Produkten'}}],
+    [{}, {page:{...row.page, textSnippet:'gültig bis 24.12.2026'}}],
+    [{}, {page:{...row.page, textSnippet:row.page.textSnippet.replaceAll('22.', '30.')}}],
+    [{}, {}, {clearFields:['validUntil']}], [{}, {}, {title:deal.title}], [{}, {}, {restoreDeal:true}],
+    [{}, {}, {}, {targetEvidence:[]}], [{}, {}, {}, {targetEvidence:[row,row]}], [{}, {}, {}, {inProgress:true}],
+  ]) {
+    write(root, 'docs/deals.json', {deals:[{...deal,...card}]});
+    write(root, 'docs/live-deal-edits.json', {edits:edit ? [{dealId:deal.id,...edit}] : []});
+    write(root, 'docs/live-deal-llm-review.json', {...report, reviews:[{dealID:deal.id,action:'remove'}],
+      targetEvidence:[{...row,...receipt}], ...metadata});
+    const result = await runLiveDealIntegrity({root, now, apply:false});
+    assert.equal(result.deals.length, 1, JSON.stringify({card,receipt,edit,metadata}));
+  }
+});
+
+test('keep the entire later public day in Vienna and respect disabled conflict quarantine', async t => {
+  const { root, report, row, now } = campaignFixture(t);
+  write(root, 'docs/live-deal-llm-review.json', {...report, generatedAt:'2026-12-24T21:05:00Z',
+    targetEvidence:[{...row,checkedAt:'2026-12-24T21:00:00Z'}]});
+  const check = async at => (await runLiveDealIntegrity({root, now:new Date(at), apply:false})).deals.length;
+  assert.equal(await check('2026-12-24T22:59:59Z'), 1);
+  assert.equal(await check('2026-12-24T23:00:00Z'), 0);
+  write(root, 'docs/live-deal-llm-review.json', report);
+  const policyFile = 'reviews/live-deal-integrity-policy.json';
+  write(root, policyFile, {...read(root,policyFile), confirmedSourceConflictQuarantine:false});
+  assert.equal(await check(now), 1);
+});
+
+test('the newly extracted matching range is held after its final day without inventing a conflict', async t => {
+  const {root, deal, row, report, now} = campaignFixture(t);
+  const validFrom = '2026-12-18', validUntil = '2026-12-22';
+  const literal = '18.12.2026 bis 22.12.2026';
+  write(root, 'docs/deals.json', {deals:[{...deal, validFrom, validUntil, expiryKind:'range',
+    expiresOriginal:literal, expiryDisplayText:literal, expires:validUntil + 'T23:59:59.999Z',
+    expiresSource:'url.dateHints', expiresDetectedFromUrl:false, dateConfidence:'high',
+    validity:{...deal.validity, startDate:validFrom, expiryDate:validUntil}}]});
+  write(root, 'docs/live-deal-llm-review.json', {...report, targetEvidence:[{...row,dates:{validFrom,validUntil}}]});
+  const result = await runLiveDealIntegrity({root,now});
+  assert.equal(result.deals.length, 0);
+  assert.equal(result.report.quarantined[0].kind, 'reviewed-public-period-elapsed');
+});
+
+test('malformed optional HTTP evidence cannot remove an offer or block other confirmed expiry checks', async t => {
+  const { root, deal, now } = campaignFixture(t);
+  fs.writeFileSync(path.join(root, 'docs/live-deal-llm-review.json'), '{');
+  write(root, 'docs/deals.json', {deals:[deal, offer('other', {expired:true})]});
+  const result = await runLiveDealIntegrity({root, now, apply:false});
+  assert.deepEqual(result.deals.map(row => row.id), [deal.id]);
+});

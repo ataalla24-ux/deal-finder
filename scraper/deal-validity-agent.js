@@ -17,7 +17,7 @@ import { consumerOfferAssessment, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } f
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
-import { inspectDealUrlHealth, isVagueExpiry, matchingGraphOfferDays, matchingTimedOfferPeriod, parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry, sparhamsterCouponRoundPath } from './expiry-utils.js';
+import { campaignRangeText, inspectDealUrlHealth, mediaMarktCampaignPeriod, isVagueExpiry, matchingGraphOfferDays, matchingTimedOfferPeriod, parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry, sparhamsterCouponRoundPath } from './expiry-utils.js';
 import { parseConsecutiveOfferDays } from './explicit-offer-period.js';
 import { hasReviewedOfferPeriod, hasReviewExpiry, isReviewExpirySource } from './offer-period-fields.js';
 import { isHumanReviewedCommunity, resolveCommunityYearlessDate } from './community-review-utils.js';
@@ -1524,14 +1524,26 @@ async function validateDeal(deal, context) {
       && explicitPeriod.validUntil !== selectedExpiry.validUntil;
     const sourceStart = selectedExpiry.kind === 'start'
       && ['deal.caption.offer-window', 'url.contentHints.title'].includes(selectedExpiry.source);
-    if (!hasReviewedOfferPeriod(deal) && (sourceStart || replacedTimedPeriod
+    // A prior page-wide ISO hint must not replace the exact merchant range
+    // when the approval worker normalizes the record without another GET.
+    const hints = reliableDateHints(health);
+    const campaign = selectedExpiry.source === 'url.dateHints' && selectedExpiry.kind === 'range'
+      && health?.finalUrl === url && health.status === 200 && deal.brand === 'MediaMarkt'
+      && hints.targetDateEvidence === 'explicit-phrase' && !deal.approvedExpiryEvidence
+      && ![deal.expirySource,deal.expiresSource].some(source => /manual|slack|reviewed/i.test(source || ''))
+      && ![...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])].some(field => /valid|expir|date/i.test(field))
+      && mediaMarktCampaignPeriod(deal.title + ' ' + selectedExpiry.raw, url);
+    const campaignRange = campaign && campaign.percent === hints.campaignPercent
+      && campaign.start === selectedExpiry.validFrom && campaign.end === selectedExpiry.validUntil
+      && !hasReviewedOfferPeriod(deal) ? campaignRangeText(campaign) : '';
+    if (!hasReviewedOfferPeriod(deal) && (campaignRange || sourceStart || replacedTimedPeriod
       || (hasReviewExpiry(deal) && selectedExpiry.kind !== 'review-ttl'))) {
       // Keep the selected source date on subsequent normalization, including
       // when a newer source has replaced a timed offer or a review deadline.
-      nextDeal.expiresOriginal = selectedExpiry.raw;
+      nextDeal.expiresOriginal = campaignRange || selectedExpiry.raw;
     }
     nextDeal.expiryKind = selectedExpiry.kind || nextDeal.expiryKind;
-    nextDeal.expiryDisplayText = selectedExpiry.raw || nextDeal.expiryDisplayText;
+    nextDeal.expiryDisplayText = campaignRange || selectedExpiry.raw || nextDeal.expiryDisplayText;
     nextDeal.dateConfidence = selectedExpiry.confidence || nextDeal.dateConfidence;
     for (const field of ['validOn', 'validFrom', 'validUntil']) {
       delete nextDeal[field];

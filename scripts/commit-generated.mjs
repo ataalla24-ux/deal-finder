@@ -1065,7 +1065,7 @@ async function main() {
     const integrityPaths = [...new Set([...MAP_INPUT_FILES, ...INTEGRITY_OUTPUTS, ...rotationInputs,
       'scripts/live-offer-proof.mjs', 'scripts/offer-proof-normalization.mjs', 'scripts/flight-offer-proof.mjs',
       'scripts/provider-offer-proof.mjs', 'scripts/social-offer-proof.mjs', 'scripts/community-public-boundary.mjs',
-      'docs/deals-pending-flights.json', 'docs/deals-pending-member-benefits.json',
+      'docs/deals-pending-flights.json', 'docs/deals-pending-member-benefits.json', 'docs/live-deal-llm-review.json',
       'reviews/flight-offer-observations.json', 'reviews/historical-offer-facts.json',
       'reviews/2026-12-13-daily-blog.json', 'reviews/2026-12-14-daily-blog.json',
       'reviews/public-shopping-coupons-2026-11-06.json', 'reviews/deal-redemptions.json',

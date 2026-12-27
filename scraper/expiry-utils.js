@@ -914,6 +914,13 @@ function extractNeotasteExpiry(text) {
 export function extractExpiryDateFromHtml(html, options = {}) {
   if (!html) return null;
   const now = options.now instanceof Date ? options.now : new Date();
+  if (options.sourceUrl === MEDIA_MARKT_CAMPAIGN_URL) {
+    const campaign = mediaMarktCampaignFromHtml(html, options.sourceUrl, now);
+    if (!campaign) return null;
+    const range = campaignRangeText(campaign);
+    return { date: new Date(campaign.end + 'T23:59:59.999Z'), source: 'url', precision: 'day',
+      rawText: campaign.literal, shapeText: range, kindHint: 'range', evidence: 'explicit-phrase' };
+  }
   const hostname = cleanText(options.hostname || '').toLowerCase();
   const text = String(html)
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -1016,7 +1023,11 @@ export async function fetchExpiryFromUrl(url, options = {}) {
     const ctype = (res.headers.get('content-type') || '').toLowerCase();
     if (!ctype.includes('text/html') && !ctype.includes('application/xhtml+xml')) return null;
     const html = await res.text();
-    return extractExpiryDateFromHtml(html, { ...options, hostname });
+    if (url === MEDIA_MARKT_CAMPAIGN_URL || res.url === MEDIA_MARKT_CAMPAIGN_URL) {
+      if (res.status !== 200 || res.redirected || res.url !== url || detectProtectionInterstitial(html, { hostname })
+        || detectDeadLinkReason(html, { hostname })) return null;
+    }
+    return extractExpiryDateFromHtml(html, { ...options, hostname, sourceUrl: url });
   } catch {
     return null;
   } finally {
@@ -1429,6 +1440,73 @@ function extractSparhamsterCouponRound(html, url, now) {
   return { updatedAt: new Date(modified).toISOString(), validUntil };
 }
 
+const MEDIA_MARKT_CAMPAIGN_URL = 'https://www.mediamarkt.at/de/campaign/mymm-prozentaktion';
+const MEDIA_MARKT_OFFER = /\bKaufe 2 Produkte & erhalte [-−]?([1-9]\d?) ?% auf das günstigere(?: Produkt)?(?=$|[!.*]| (?:bis|Aktion|\*))/iu;
+const MEDIA_MARKT_TERMS = /\bAktion gültig für myMediaMarkt-Mitglieder vom (\d{1,2})\.(\d{1,2})\.(20\d{2}) bis (\d{1,2})\.(\d{1,2})\.(20\d{2})(?=$|[\s,;!*]|\.(?:\s|$))/iu;
+const mediaMarktText = text => cleanText(text.normalize('NFC').replace(/[\u200b\u2060\ufeff]/g, ''));
+
+// The same page also advertises shipping and extended returns. Require the
+// specific offer and its nearby membership terms, never a site-wide deadline.
+export function mediaMarktCampaignPeriod(text, sourceUrl) {
+  if (sourceUrl !== MEDIA_MARKT_CAMPAIGN_URL || typeof text !== 'string') return null;
+  const copy = mediaMarktText(text);
+  const offer = copy.match(MEDIA_MARKT_OFFER);
+  const terms = copy.match(MEDIA_MARKT_TERMS);
+  if (!offer || !terms || terms.index < offer.index + offer[0].length || terms.index - offer.index > 800) return null;
+
+  const outsideTerms = copy.replace(terms[0], ' ');
+  if (/\bverl(?:ä|ae)nger(?!ter Umtausch\b)|\bAktion(?:szeitraum)?\b|\bAngebot (?:gültig|vom|bis|endet)/iu.test(outsideTerms)) return null;
+  const campaign = outsideTerms.slice(offer.index + offer[0].length);
+  const headline = campaign.match(/^[\s!.*]*bis (\d{1,2})\. ?(\p{L}+|\d{1,2})[. ](20\d{2})\b/iu);
+  const remainder = campaign.slice(headline?.[0].length || 0);
+  const prefix = outsideTerms.slice(0, offer.index).replace(/\bVerlängerter Umtausch bis \d{1,2}\.\d{1,2}\.20\d{2}\b/iu, '');
+  if (/\b(?:fortlaufend|fortgesetzt|verlängert|weiterhin|unbefristet|auch morgen|länger gültig)\b|\b20\d\d-\d\d-\d\d\b|\b\d{1,2}\.\s*(?:\d{1,2}\.|\p{L}+\s+20\d{2})/iu.test(prefix + ' ' + remainder)) return null;
+  if (/\bKaufe \d+ Produkte\b|\b(?:vom|bis|endet|unbefristet|gültig ab|weiterhin|dauerhaft|erneut)\b/iu.test(remainder)) return null;
+  for (const amount of remainder.matchAll(/(?<!\d)(\d+(?:[.,]\d+)?) ?(?:%|Prozent\b)/giu)) {
+    if (amount[1] !== offer[1]) return null;
+  }
+
+  const [, d1, m1, y1, d2, m2, y2] = terms;
+  const start = toIsoDateString(y1, m1, d1);
+  const end = toIsoDateString(y2, m2, d2);
+  if (start > end || [start, end].some(day => isoDateFromMs(Date.parse(day)) !== day)) return null;
+  if (headline) {
+    const month = Number(headline[2]) || MONTH_MAP[headline[2].toLowerCase()] + 1;
+    if (toIsoDateString(headline[3], month, headline[1]) !== end) return null;
+  }
+  return { start, end, percent: Number(offer[1]) };
+}
+
+// The normalizer recognizes a bare date range atomically, including on replay.
+export const campaignRangeText = period => [period.start, period.end]
+  .map(day => day.split('-').reverse().join('.')).join(' bis ');
+
+// Other headlines and metadata can veto a period, never supply one.
+export function campaignMetadataAgrees(page, period, now) {
+  if (page.headings != null && !Array.isArray(page.headings)) return false;
+  for (const text of [page.title, page.description, ...(page.headings || [])].filter(Boolean)) {
+    if (typeof text !== 'string' || /verlängert|fortgesetzt|weiterhin|unbefristet|dauerhaft|erneut/iu.test(text)) return false;
+    const shape = parseExpiryShape(text, {now});
+    if (shape.validOn || shape.validFrom && shape.validFrom !== period.start
+      || shape.validUntil && shape.validUntil !== period.end) return false;
+    for (const [, amount] of text.matchAll(/(\d+(?:[.,]\d+)?) ?(?:%|Prozent\b)/giu)) {
+      if (Number(amount) !== period.percent) return false;
+    }
+  }
+  return true;
+}
+
+function mediaMarktCampaignFromHtml(html, url, now, page = extractDealPageHints(html)) {
+  const $ = load(html);
+  $('body > header, nav, footer, script, style, noscript, template, svg, [hidden], [aria-hidden="true"]').remove();
+  const text = mediaMarktText(extractVisibleTextSnippet($('body').html(), Infinity));
+  const heading = $('h1');
+  const period = mediaMarktCampaignPeriod(text, url);
+  if (!period || !campaignMetadataAgrees(page, period, now) || heading.length > 1
+    || heading.length && Number(mediaMarktText(heading.text()).match(MEDIA_MARKT_OFFER)?.[1]) !== period.percent) return null;
+  return { ...period, literal: text.match(MEDIA_MARKT_TERMS)[0] };
+}
+
 export function extractTargetPageDateHints(html, options = {}) {
   if (!html) return {};
   const now = options.now instanceof Date ? options.now : new Date();
@@ -1460,6 +1538,19 @@ export function extractTargetPageDateHints(html, options = {}) {
     maxFutureMs: 2 * DAY_MS,
     preferLatest: false,
   });
+
+  if (options.sourceUrl === MEDIA_MARKT_CAMPAIGN_URL) {
+    const period = mediaMarktCampaignFromHtml(html, options.sourceUrl, now, pageHints);
+    return {
+      publicationDate: cleanText(publication?.iso || ''),
+      publicationDateSource: cleanText(publication?.source || ''),
+      ...(period ? { campaignPercent: period.percent } : {}),
+      ...(period ? buildStructuredTargetDateHint({
+        rawText: period.literal,
+        evidence: 'explicit-phrase', validFrom: period.start, validUntil: period.end,
+      }, { now }) : {}),
+    };
+  }
 
   let targetDateHint = null;
   const focusedDateContext = cleanText([pageHints.description, pageHints.title].filter(Boolean).join(' '));
@@ -1734,7 +1825,9 @@ export async function inspectDealUrlHealth(url, options = {}) {
     const merchantOffers = status === 200 && finalUrl === url
       ? (home ? verifiedHome : options.readCurrentMerchantOffers?.(html, url)) : undefined;
     const contentHints = extractDealPageHints(html);
-    const dateHints = extractTargetPageDateHints(html, { ...options, hostname, sourceUrl: finalUrl });
+    const campaignRedirect = (url === MEDIA_MARKT_CAMPAIGN_URL || finalUrl === MEDIA_MARKT_CAMPAIGN_URL)
+      && (url !== finalUrl || response.redirected || status !== 200);
+    const dateHints = campaignRedirect ? {} : extractTargetPageDateHints(html, { ...options, hostname, sourceUrl: finalUrl });
 
     return {
       invalid: false,

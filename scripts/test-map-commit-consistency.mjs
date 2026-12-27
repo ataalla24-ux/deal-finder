@@ -368,6 +368,16 @@ test('a report-only integrity sweep cannot publish a fresh status for a concurre
   assert.equal(remoteHead(f), head);
 });
 
+test('a concurrent change to the merchant page receipt prevents publishing an outdated expiry decision', t => {
+  const f = fixture(t, { integrity: true, initialDeals: [{ id: 'card', brand:'MediaMarkt',
+    title:'Kaufe 2 Produkte', expirySource:'url.dateHints', expiryKind:'end' }] });
+  publishRemote(f, 'docs/live-deal-llm-review.json', { targetEvidence: [] });
+  const head = remoteHead(f), result = generate(f, [FEED]);
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /Live integrity consistency failed: remote changed docs\/live-deal-llm-review.json/);
+  assert.equal(remoteHead(f), head);
+});
+
 test('large unchanged API evidence is retained, but a concurrent large evidence change still blocks publication', t => {
   const f = fixture(t, { integrity: true });
   publishRemote(f, 'docs/instagram-graph-post-evidence.json', { posts: [], padding: 'y'.repeat(2 * 1024 * 1024) });

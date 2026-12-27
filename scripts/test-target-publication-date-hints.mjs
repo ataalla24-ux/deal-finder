@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
-import { extractExpiryDateFromHtml, extractTargetPageDateHints } from '../scraper/expiry-utils.js';
+import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
+import { normalizeDealExpiry, fetchExpiryFromUrl, inspectDealUrlHealth, extractExpiryDateFromHtml, extractTargetPageDateHints, mediaMarktCampaignPeriod } from '../scraper/expiry-utils.js';
 import { compactDeal, reviewLiveDealBatches } from './review-live-deals-llm.mjs';
 
 const now = new Date('2026-12-03T22:45:00Z');
@@ -17,6 +18,63 @@ const noValidity = result => {
     assert.ok(!result[key], `${key} must remain unknown without independent validity evidence`);
   }
 };
+
+// From the saved HTTP text of power-0aa5d59bb565. The surrounding page also
+// contained a global "gültig bis 24.12.2026" which used to win over the terms.
+const campaignUrl = 'https://www.mediamarkt.at/de/campaign/mymm-prozentaktion';
+const offer = 'Kaufe 2 Produkte & erhalte 15% auf das günstigere!';
+const terms = 'Aktion gültig für myMediaMarkt-Mitglieder vom 18.12.2026 bis 22.12.2026';
+const campaignText = [
+  'Verlängerter Umtausch bis 10.01.2027 Nur mit myMediaMarkt', offer,
+  '\u2060\u2060 Bis 22. Dezember 2026 in deinem Markt, im Onlineshop & in der App',
+  'Kaufe zwei teilnehmende Produkte mit myMediaMarkt im Markt, im Onlineshop oder in der App und du erhältst 15% Rabatt auf den günstigeren Artikel!*',
+  "Du bist noch kein myMediaMarkt-Mitglied? 👉 Gleich hier registrieren und von vielen Vorteilen profitieren! Let's Go!",
+  '*' + terms + ' in der MediaMarkt-App, im Ma',
+].join(' ');
+const campaignPage = body => '<meta property="article:published_time" content="' + publication + '">' +
+  '<header>Aktion gültig bis 24.12.2026</header><main>' + body + '</main>' +
+  '<footer>20% gültig bis 31.12.2026</footer>';
+const campaignHints = body => extractTargetPageDateHints(campaignPage(body), { now, sourceUrl: campaignUrl });
+
+test('MediaMarkt binds the membership period to its exact campaign ahead of site-wide dates', () => {
+  const expected = { start: '2026-12-18', end: '2026-12-22', percent: 15 };
+  assert.deepEqual(mediaMarktCampaignPeriod(campaignText, campaignUrl), expected);
+  const result = campaignHints(campaignText.replace(offer, '<h1>' + offer.replace('&', '&amp;') + '</h1>'));
+  assert.equal(result.publicationDate, '2026-11-09T12:18:35.000Z');
+  assert.equal(result.targetDateEvidence, 'explicit-phrase');
+  assert.equal(result.targetDateKind, 'range');
+  assert.equal(result.targetDateRaw, terms);
+  assert.equal(result.validFrom, expected.start);
+  assert.equal(result.validUntil, expected.end);
+  for (const percent of [5, 15, 20]) {
+    const text = campaignText.replace('15% auf das günstigere!', '-15% auf das günstigere Produkt!').replaceAll('15%', percent + '%');
+    assert.deepEqual(mediaMarktCampaignPeriod(text, campaignUrl), { ...expected, percent });
+  }
+});
+
+test('MediaMarkt rejects invalid calendar days, other offers, extensions and conflicting discount or term evidence', () => {
+  for (const url of [campaignUrl + '-alt', campaignUrl + '?offer=2', campaignUrl.replace('.at/', '.at.invalid/'),
+    campaignUrl.replace('https:', 'http:'), campaignUrl.replace('mymm-prozentaktion', 'peaq')]) {
+    assert.equal(mediaMarktCampaignPeriod(campaignText, url), null);
+  }
+  for (const text of [
+    'Nur noch bis 27. Dezember 2026: ' + campaignText, campaignText + ' und ab 23.12.2026 fortlaufend',
+    campaignText + ' im Markt, online 27.12.2026', campaignText + ' Fortgesetzt',
+    campaignText.replace('Kaufe 2', 'Kaufe 3'), campaignText.replace(offer, ''), campaignText.replace(terms, ''),
+    campaignText.replace('18.12.2026', '18.12.'), campaignText.replace('18.12.2026', '31.11.2026'),
+    campaignText.replace('18.12.2026', '23.12.2026'), offer + ' ' + terms.replace('22.12.2026', '32.12.2026'),
+    campaignText.replace('22. Dezember', '24. Dezember'), campaignText.replace('15% Rabatt', '25% Rabatt'),
+    campaignText.replace('15% Rabatt', '12,5 Prozent Rabatt'), campaignText.replace('15%', '0%'),
+    campaignText.replace('15%', '100%'), campaignText + ' Verlängert bis 31.12.2026',
+    campaignText + ' Weitere Aktion gültig bis 27.12.2026', campaignText + ' ' + terms,
+    campaignText + ' ' + offer, campaignText.replace(terms, 'x'.repeat(900) + ' ' + terms),
+  ]) {
+    assert.equal(mediaMarktCampaignPeriod(text, campaignUrl), null, text);
+    noValidity(campaignHints(text));
+  }
+  noValidity(campaignHints('<div hidden>' + campaignText + '</div>'));
+  noValidity(campaignHints('<h1>PEAQ zum Sonderpreis</h1><p>' + campaignText + '</p>'));
+});
 
 test('saved Ströck publication day cannot become an expiry in target evidence', () => {
   const generic = extractExpiryDateFromHtml(article, { now, hostname: 'stroeck.at' });
@@ -138,4 +196,41 @@ test('a cached expired judgment based on the old false hint is not current after
   assert.equal(result.stats.freshnessMet, false);
   assert.deepEqual(result.reviews, []);
   assert.equal(JSON.stringify(result.cache), before, 'historical cache is not fabricated, rekeyed or renewed');
+});
+
+test('both URL lookup paths reject redirected campaigns and unrelated deadlines without extra requests', async t => {
+  const page = campaignPage(campaignText);
+  let body = page, finalUrl = campaignUrl;
+  const requests = t.mock.method(globalThis, 'fetch', async () => ({ status: 200, ok: true, url: finalUrl,
+    redirected: finalUrl !== campaignUrl, headers: new Headers({'content-type':'text/html'}), text: async () => body }));
+  assert.equal((await fetchExpiryFromUrl(campaignUrl, {now})).date.toISOString(), '2026-12-22T23:59:59.999Z');
+  assert.equal((await inspectDealUrlHealth(campaignUrl, {now})).dateHints.validUntil, '2026-12-22');
+  body = campaignPage('Keine konkrete Gültigkeit.');
+  assert.equal(await fetchExpiryFromUrl(campaignUrl, {now}), null);
+  noValidity((await inspectDealUrlHealth(campaignUrl, {now})).dateHints);
+  body = page;
+  finalUrl = 'https://www.mediamarkt.at/de/campaign/peaq';
+  assert.equal(await fetchExpiryFromUrl(campaignUrl, {now}), null);
+  noValidity((await inspectDealUrlHealth(campaignUrl, {now})).dateHints);
+  assert.equal(requests.mock.callCount(), 6);
+});
+
+test('validation and the subsequent offline approval normalization retain the identical campaign range', async () => {
+  const clock = new Date('2026-12-17T11:00:00Z');
+  const dateHints = extractTargetPageDateHints(campaignPage(campaignText).replace(publication, '2026-12-17T06:10:00Z'),
+    { now:clock, sourceUrl:campaignUrl });
+  for (const expiresOriginal of ['', '2026-12-24']) {
+    const input = { id:'power-test', url:campaignUrl, brand:'MediaMarkt', source:'MediaMarkt', category:'technik',
+      title:'Kaufe 2 Produkte & erhalte -15% auf das günstigere Produkt', description:'Details werden ergänzt.',
+      discoveredAt:'2026-12-17T06:10:00Z', expiresOriginal, expires:expiresOriginal, validUntil:expiresOriginal };
+    const { deal, decision } = (await validateDealsForSlack([input], {now:clock, communityApproval:true,
+      inspectDealUrlHealth:async () => ({ status:200, finalUrl:campaignUrl, dateHints, contentHints:{} })})).results[0];
+    assert.equal(decision.expiryDate, '2026-12-22');
+    assert.equal(deal.expiresOriginal, '18.12.2026 bis 22.12.2026');
+    await normalizeDealExpiry(deal, { now:clock, allowUrlLookup:false });
+    assert.equal(deal.validFrom, '2026-12-18');
+    assert.equal(deal.validUntil, '2026-12-22');
+    assert.equal(deal.expires, '2026-12-22T23:59:59.999Z');
+    assert.equal(deal.validity.expiryDate, deal.validUntil);
+  }
 });

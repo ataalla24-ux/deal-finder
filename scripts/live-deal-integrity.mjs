@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { maintainFeedFile, maintainDeals, protectedFields, assessAutomaticExpiry, sourceTexts } from './automatic-deal-maintenance.mjs';
 import { hasReviewedOfferPeriod, hasReviewExpiry } from '../scraper/offer-period-fields.js';
-import { parseExpiryShape } from '../scraper/expiry-utils.js';
+import { campaignMetadataAgrees, mediaMarktCampaignPeriod, parseExpiryShape } from '../scraper/expiry-utils.js';
 import { decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
 import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 import { hasContinuingOfferTiming } from './expiry-embedded-clock-range.mjs';
@@ -194,12 +194,65 @@ function publishedCalendarHold(deal, { source, latest, cache, edits, now, start,
     literalHash: hash(literal), sourceHash: hash(proof.text), ...(proof.checkedAt ? { checkedAt: proof.checkedAt } : {}) };
 }
 
-function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy, cache }) {
+const isCampaignCard = deal => deal.brand === 'MediaMarkt' && deal.expirySource === 'url.dateHints'
+  && ['end','range'].includes(deal.expiryKind);
+
+// Use only the captured first-party HTTP response. The reviewer's verdict,
+// suggested dates and removal recommendations never authorize a removal.
+function campaignCalendarHold(deal, { report, source, latest, cache, edits, now, start, end, literal, published, options }) {
+  if (latest || cache?.entries?.[deal.url] || source?.status !== 'review'
+    || source.reason !== 'independent-bound-source-unavailable' || source.issues?.length
+    || deal.validity.finalUrl !== deal.url || deal.validity.urlStatus !== 'HTTP 200'
+    || deal.expiresPrecision !== 'day' || !['text', 'url', 'url.dateHints'].includes(deal.expiresSource)
+    || deal.approvedExpiryEvidence || sourceTexts(deal, latest, now).length
+    || [...protectedFields(deal, edits)].some(field => periodField(field)
+      || ['brand','title','description','discount','discountPercent','conditions','minimumSpend','price'].includes(field))
+    || report?.source !== 'github-live-deal-llm-review' || report.inProgress !== false
+    || !Array.isArray(report.targetEvidence)) return null;
+  const rows = report.targetEvidence.filter(row => row?.dealID === deal.id);
+  if (rows.length !== 1) return null;
+  const row = rows[0], checked = Date.parse(row.checkedAt), generated = Date.parse(report.generatedAt);
+  if (row.sourceUrl !== deal.url || row.finalUrl !== deal.url || row.finalHost !== 'www.mediamarkt.at'
+    || row.status !== 'ok' || row.httpStatus !== 200 || row.invalid !== false || row.transientError !== false
+    || row.blockedByProtection !== false || row.reason || row.signals?.mentionsBrand !== true
+    || row.signals.mentionsDealTitle !== true || row.signals.mentionsDealTerms !== true
+    || !(published <= checked && checked <= generated && generated <= +now && +now - checked <= 86400000)) return null;
+
+  const offer = /^Kaufe 2 Produkte & erhalte [-−]?(\d{1,2}) ?% auf das günstigere(?: Produkt)?[!.]?$/iu;
+  const period = mediaMarktCampaignPeriod(row.page?.textSnippet, deal.url);
+  // A reused campaign URL must not bind a later promotion to an older card.
+  // Wait for BOTH the displayed day and the actual campaign period to elapse.
+  if (!period || !campaignMetadataAgrees(row.page, period, now)
+    || deal.discountPercent != null && Number(deal.discountPercent) !== period.percent
+    || deal.discount || deal.promotionEvidence || deal.couponCode
+    || ![deal.title, row.page.heading].every(text => Number(clean(text).match(offer)?.[1]) === period.percent)
+    || viennaDay.format(published) > period.end || period.start > end || period.end >= viennaDay.format(now)
+    || start && start !== period.start || row.dates?.validFrom && row.dates.validFrom !== period.start
+    || ![end, period.end].includes(row.dates?.validUntil) || row.dates.validOn) return null;
+  if (literal !== end && literal !== deal.expires) {
+    const shape = parseExpiryShape(literal, options);
+    if (shape.validUntil !== end || (shape.validFrom || '') !== start) return null;
+  }
+  for (const value of [deal.description, deal.conditions, deal.redemptionConditions].filter(Boolean)) {
+    const shape = parseExpiryShape(value, options);
+    if (shape.validOn || shape.validFrom && shape.validFrom !== period.start
+      || shape.validUntil && ![end, period.end].includes(shape.validUntil)
+      || hasContinuingOfferTiming(value) || /verlängert|weiterhin|unbefristet|dauerhaft|wöchentlich|jeden|erneut/i.test(value)) return null;
+  }
+  return { reason: 'elapsed-merchant-campaign', publicPeriodEnd: end, merchantPeriod: period,
+    sourceUrl: row.sourceUrl, checkedAt: row.checkedAt, approvedAt: deal.approvedAt,
+    literalHash: hash(literal), sourceHash: hash(row.page.textSnippet) };
+}
+
+function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy, cache, report }) {
   const reviewed = hasReviewedOfferPeriod(deal);
+  const campaign = !reviewed && isCampaignCard(deal);
+  const confidenceOk = deal.dateConfidence === 'high'
+    || deal.dateConfidence === 'medium' && !reviewed && (campaign || deal.expiryKind === 'single');
   if (assessment?.reason !== 'source-year-or-end-not-confirmed' || assessment.action !== 'retained'
     || protectedOffer(deal, edits, maintenancePolicy) || hasReviewExpiry(deal)
-    || deal.dateConfidence !== 'high' && (reviewed || deal.expiryKind !== 'single' || deal.dateConfidence !== 'medium')
-    || deal.expiryEstimated || deal.expiresDetectedFromUrl
+    || !confidenceOk
+    || deal.expiryEstimated || !campaign && deal.expiresDetectedFromUrl
     || deal.validityText || deal.end_date || deal.validity_date || deal.evidence?.offerTiming?.recurring
     || deal.flight || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
     || !['single', 'range', 'end'].includes(deal.expiryKind)
@@ -231,6 +284,7 @@ function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, main
       periodField(key) && !['expiresOriginal', 'expiryDisplayText'].includes(key))) return null;
   const review = deal.communityDateReview;
   const options = { now: new Date(approved), referenceDate: new Date(approved) };
+  if (campaign) return campaignCalendarHold(deal, { report, source, latest, cache, edits, now, start, end, literal, published, options });
   if (!reviewed) return publishedCalendarHold(deal, { source, latest, cache, edits, now, start, end, literal, options });
   if (review || deal.originSource === 'community-submission' || deal.id.startsWith('community:')) {
     if (!deal.submissionId || deal.id !== 'community:' + deal.submissionId || deal.originSource !== 'community-submission'
@@ -484,18 +538,26 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
   maintenance.state = afterCorrections.state;
   maintenance.report.hidden.push(...afterCorrections.report.hidden);
   if (maintenancePolicy.automaticExpiry === true && policy.confirmedExpirySweep === true) {
+    let report;
+    if (deals.some(isCampaignCard)) {
+      try { report = read(root, 'docs/live-deal-llm-review.json', null); }
+      catch (error) { if (!(error instanceof SyntaxError)) throw error; } // no usable optional HTTP receipt
+    }
     const assessments = new Map(afterCorrections.report.expiry.assessments.map(row => [row.id, row]));
     const sources = new Map(sourceRows.map(row => [row.id, row]));
     let remaining = Math.min(5, Math.max(0, Math.floor(Number(maintenancePolicy.maxNewHidesPerRun) || 0)));
     deals = deals.filter(deal => {
-      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, assessment: assessments.get(deal.id),
+      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, report, assessment: assessments.get(deal.id),
         source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache });
       if (!decision) return true;
-      const replay = state.quarantined.some(row => row.id === deal.id && row.kind === elapsedReview
+      const conflict = decision.merchantPeriod && decision.publicPeriodEnd !== decision.merchantPeriod.end;
+      if (conflict && policy.confirmedSourceConflictQuarantine !== true) { review.add(deal.id); return true; }
+      const kind = conflict ? 'confirmed-source-conflict' : elapsedReview;
+      const replay = state.quarantined.some(row => row.id === deal.id && row.kind === kind
         && row.fingerprint === recoveryFingerprint(deal));
       if (!replay && !remaining) { review.add(deal.id); return true; }
       if (!replay) remaining--;
-      remember(deal, decision, elapsedReview);
+      remember(deal, decision, kind);
       return false;
     });
   }
