@@ -180,8 +180,13 @@ test('native Vienna slots handle summer time, early starts and bounded queue del
   assert.equal(slot('2026-12-17T08:15:00Z', backup).run, true);
   assert.equal(slot('2026-07-07T07:15:00Z', backup).run, true);
   assert.equal(slot('2026-12-17T11:29:59Z', backup).run, true);
-  assert.equal(slot('2026-12-17T11:30:00Z').reason, 'outside-morning-window');
-  assert.equal(slot('2026-12-17T11:30:00Z', backup).run, false);
+  // Both 26 December schedule events actually arrived after 15:00 local time.
+  assert.equal(slot('2026-12-26T14:21:44Z').run, true);
+  assert.equal(slot('2026-12-26T14:55:33Z', backup).run, true);
+  assert.equal(slot('2026-12-17T22:29:59Z', backup).run, true);
+  assert.equal(slot('2026-12-17T22:30:00Z').reason, 'outside-vienna-day-window');
+  assert.equal(slot('2026-07-07T21:30:00Z', backup).run, false);
+  assert.equal(slot('2026-12-17T23:15:00Z', backup).run, false);
   assert.equal(viennaBlogSlot({ event: 'push' }).run, false);
   assert.equal(viennaBlogSlot({ event: 'workflow_dispatch' }).run, true);
   const workflow = fs.readFileSync(new URL('../.github/workflows/server-blog.yml', import.meta.url), 'utf8');

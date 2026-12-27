@@ -23,7 +23,7 @@ test('Vienna publication budget spans 1 January and counts manual articles and b
   assert.equal(publicationDue('2027-01-05', history('2026-12-29','2027-01-01')),true);
 });
 
-test('only scheduled runs on main in the Vienna morning may write', () => {
+test('only scheduled runs on main in the Vienna publication window may write', () => {
   const valid = {GITHUB_ACTIONS:'true',GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'schedule',BLOG_CRON:'30 8 * * *'};
   const now = new Date('2026-12-29T07:40:00Z');
   assert.equal(eligibleEvent(valid,now),true);
@@ -31,7 +31,8 @@ test('only scheduled runs on main in the Vienna morning may write', () => {
     {GITHUB_REF:'refs/heads/another'},{BLOG_CRON:'15 9 * * *'},{BLOG_CRON:'* * * * *'}]) {
     assert.equal(eligibleEvent({...valid,...change},now),false);
   }
-  assert.equal(eligibleEvent(valid,new Date('2026-12-29T11:30:00Z')),false);
+  assert.equal(eligibleEvent(valid,new Date('2026-12-29T14:55:33Z')),true);
+  assert.equal(eligibleEvent(valid,new Date('2026-12-29T22:30:00Z')),false);
 });
 
 test('launch queue is distinct, internally linked and checks all factual anchors', async () => {

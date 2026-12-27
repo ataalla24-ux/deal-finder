@@ -18,9 +18,10 @@ export function viennaBlogSlot({ now = new Date(), event = '', schedule = '' } =
   const [hour, minute] = localTime.split(':').map(Number);
   const localMinute = hour * 60 + minute;
   const slot = `${scheduled.slot} ${timeZone}`;
-  // Both slots share the same daily writer and cutoff. Early events must not publish.
+  // GitHub can deliver both morning schedules hours late. Allow delayed runs
+  // on the Vienna day, reserving 30 minutes before the calendar changes.
   if (localMinute < scheduled.start) return { run: false, slot, localTime, reason: 'before-slot' };
-  if (localMinute >= 12 * 60 + 30) return { run: false, slot, localTime, reason: 'outside-morning-window' };
+  if (localMinute >= 23 * 60 + 30) return { run: false, slot, localTime, reason: 'outside-vienna-day-window' };
   return { run: true, slot, localTime, reason: 'scheduled' };
 }
 

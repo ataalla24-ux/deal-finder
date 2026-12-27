@@ -16,7 +16,9 @@ hint in the first viewport. Original source image hashes are in `sources.json`.
 ## Editorial review
 
 The Server Blog workflow uses Vienna time, with an 08:30 run and a 09:15
-backup. Only the scheduled job on main can write. A manual run executes
+backup. GitHub sometimes starts both runs hours late. Delayed runs can
+still publish before 23:30 that Vienna day. Only the scheduled job on main
+can write. A manual run executes
 `node scripts/blog-weekly.mjs --preview` in a temporary build, without model
 calls, commits or publication. The preview can contain several candidates.
 
@@ -32,7 +34,7 @@ calls, commits or publication. The preview can contain several candidates.
   with a strict veto. Skip the slot if evidence, topic, review or budget
   fails. No paid fallback. The generated article cannot choose links or files.
 - Monday checks seven articles against current prices and opening times.
-  Each morning also checks the fixed IKEA, XXXLutz and BIPA deadlines.
+  Each day also checks the fixed IKEA, XXXLutz and BIPA deadlines.
   Rotate through up to four previously published weekly articles on Mondays.
   Changed evidence can trigger one model-assisted revision per run. Monitor
   held items in the Actions summary. Other legacy pages retain manual review.
