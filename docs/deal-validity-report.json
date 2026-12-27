@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T18:13:51.330Z",
+  "generatedAt": "2026-12-27T18:29:34.452Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 0,
-    "blocked": 25,
+    "total": 28,
+    "allowed": 1,
+    "blocked": 27,
     "warnings": 0,
     "reasonCounts": {
-      "nicht eindeutig in Wien": 16,
+      "nicht eindeutig in Wien": 17,
       "kein konkretes Angebot erkennbar": 2,
       "URL ungültig (HTTP 404)": 6,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -15,17 +15,19 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1
     },
     "reasonCategoryCounts": {
-      "nicht Wien": 16,
+      "nicht Wien": 17,
       "kein konkreter Deal": 2,
       "ungültige URL": 6,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 7,
+      "sonstiges": 1,
       "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
@@ -80,11 +82,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 1,
+        "total": 2,
         "allowed": 0,
-        "blocked": 1,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "sonstiges": 1,
           "nicht Wien": 1
         }
       },
@@ -99,10 +102,35 @@
           "nicht Wien": 1,
           "kein konkreter Deal": 1
         }
+      },
+      "vienna-merchant-website": {
+        "total": 2,
+        "allowed": 1,
+        "blocked": 1,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "nicht Wien": 1
+        }
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "merchant-web-6b3c311f6bd1246da818",
+      "title": "IKEA Family Angebot: Gratis Kindermenü*: Angebot gültig vom 18.12.2026 bis 09.01.2027.",
+      "brand": "IKEA Schwedisches Bistro Vösendorf",
+      "source": "vienna-merchant-website",
+      "url": "https://www.ikea.com/at/de/offers/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-27T18:25:27.606Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-09",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -469,6 +497,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18408254605165414",
+      "title": "10 % auf DDSG-Gutscheine sparen",
+      "brand": "Winter",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhU2INHI3-J/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-24T09:08:29.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 3,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ad-2139782443405556",
       "title": "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
       "brand": "TheFork.at",
@@ -587,12 +635,29 @@
       "expiryDate": "2026-12-31",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "merchant-web-9e7b5a50692013311b50",
+      "title": "Inklusive Gratis Nachfüllung für dein Getränk.",
+      "brand": "IKEA Schwedisches Bistro Vösendorf",
+      "source": "vienna-merchant-website",
+      "url": "https://www.ikea.com/at/de/offers/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-27T18:25:27.606Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-09",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
     }
   ],
   "discoveryScreen": {
     "day": "2026-12-27",
-    "input": 157,
-    "selected": 25,
+    "input": 160,
+    "selected": 28,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -619,23 +684,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52150255385",
-    "headSha": "4c20c1ccae82b70b5e9b22ba8f33f92b95e7bfbf",
-    "checkoutSha": "eac6c2b4e82fdbe0fb96bc77ce04fdd2eb3f8a49",
+    "runId": "52152284532",
+    "headSha": "ebce986e3f737f8f95be71658cd4af16e197bd8e",
+    "checkoutSha": "ebce986e3f737f8f95be71658cd4af16e197bd8e",
     "triggeringRun": {
-      "runId": "52150095499",
-      "headSha": "0a2118a6280bb633d3491ae603d8130529099118",
+      "runId": "52151961597",
+      "headSha": "263a9adecb48fc522df60130ea936e9fd72da8dd",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-27T18:09:08.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52150095499"
+      "name": "Vienna Merchant Discovery",
+      "startedAt": "2026-12-27T18:24:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52151961597"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52150255385"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52152284532"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-27T18:13:51.353Z",
+    "checkedAt": "2026-12-27T18:29:34.954Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -684,7 +749,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-27T18:13:51.353Z",
+    "checkedAt": "2026-12-27T18:29:34.955Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

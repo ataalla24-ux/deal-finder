@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T18:12:56.627Z",
+  "generatedAt": "2026-12-27T18:28:21.511Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 330,
-    "uniqueCandidates": 322,
-    "distinctCandidates": 326,
+    "totalCandidates": 331,
+    "uniqueCandidates": 323,
+    "distinctCandidates": 327,
     "duplicateClusters": 4,
     "topHealthySources": [
       {
@@ -648,16 +648,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "missionFitScore": 62,
+        "totalDeals": 11
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 61,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 58,
-        "totalDeals": 10
       },
       {
         "sourceKey": "joe",
@@ -717,6 +717,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 64,
+        "totalDeals": 11
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 64,
@@ -727,12 +733,6 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 62,
-        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -944,15 +944,15 @@
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 5,
-      "fresh7dCount": 45,
+      "fresh7dCount": 46,
       "viennaCount": 38,
       "foodDrinkCount": 23,
-      "promoCount": 33,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "10 % auf DDSG-Gutscheine sparen",
         "Vom 28.12.2026 bis zum 03.01.2027 gibt’s bei uns alle Pizzasorten um nur 8 € + Pepsi!",
-        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac",
-        "Weihnachts-Special: 4-Gänge-Weihnachtsmenü für € 55 pro Person."
+        "✨ Mit einem Terra Rossa Gutschein schenkst du einen Kurzurlaub im Süden ☀️😍 Online bestellt, sofort per Mail da, auch noch kurz vor Weihnac"
       ],
       "lastRun": {
         "status": "ok",
@@ -999,15 +999,11 @@
         },
         {
           "value": "shopping",
-          "count": 18
+          "count": 19
         },
         {
           "value": "kultur",
           "count": 5
-        },
-        {
-          "value": "reisen",
-          "count": 2
         },
         {
           "value": "technik",
@@ -1016,16 +1012,20 @@
         {
           "value": "beauty",
           "count": 1
+        },
+        {
+          "value": "kaffee",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 29
+          "count": 28
         },
         {
           "value": "rabatt",
-          "count": 22
+          "count": 23
         }
       ],
       "issues": [
@@ -2094,15 +2094,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 10,
-      "uniqueDeals": 10,
+      "totalDeals": 11,
+      "uniqueDeals": 11,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 9,
-      "promoCount": 8,
+      "foodDrinkCount": 11,
+      "promoCount": 9,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -2112,16 +2112,16 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-25T17:10:25.200Z",
-        "finishedAt": "2026-12-25T17:12:16.952Z",
-        "observedAt": "2026-12-25T17:12:16.952Z",
-        "evidenceFreshness": "stale",
+        "startedAt": "2026-12-27T18:25:27.606Z",
+        "finishedAt": "2026-12-27T18:26:10.122Z",
+        "observedAt": "2026-12-27T18:26:10.122Z",
+        "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
-          "attemptedPages": 140,
-          "successfulPages": 50,
+          "attemptedPages": 16,
+          "successfulPages": 12,
           "homepageCandidates": 0,
-          "offerPageCandidates": 3,
+          "offerPageCandidates": 5,
           "retained": 2
         },
         "lastSuccessfulAt": null
@@ -2144,22 +2144,18 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0.3,
-      "foodDrinkRate": 0.9,
+      "foodDrinkRate": 1,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 57,
+      "averageQualityScore": 58.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 6
+          "count": 8
         },
         {
           "value": "kaffee",
           "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 1
         },
         {
           "value": "trinken",
@@ -2169,7 +2165,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 6
+          "count": 7
         },
         {
           "value": "freebie",
@@ -2181,17 +2177,16 @@
         }
       ],
       "issues": [
-        "Collector-Bericht älter als 36 Stunden",
         "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 58,
-      "coverageScore": 22,
-      "precisionScore": 62,
-      "sourceWeightScore": 42
+      "missionFitScore": 62,
+      "coverageScore": 24,
+      "precisionScore": 64,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "flights",
