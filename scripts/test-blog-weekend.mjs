@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from 'cheerio';
 import { polishHtml } from './polish-website.mjs';
+import { archiveReview } from './blog-archive-review.mjs';
 
 const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8');
 const file = 'blog/gratis-wien-wochenende.html';
@@ -206,27 +207,18 @@ assert.equal(foodOffers.find('time').attr('datetime'), '2026-12-10');
 assert.match(foodOffers.text(), /1100 Wien.*31\. Jänner 2027.*1060 Wien.*Ende 2026.*1220 Wien.*31\. Dezember 2026.*1150 Wien.*3\. Jänner 2027/s);
 assert.equal(foodOffers.find('a[href^="https://"]').length, 5);
 assert.equal(index('h2 a[href="eins-plus-eins-wien.html"]').closest('article').attr('data-topic'), 'essen');
-const freeEvents = [
-  ['x-mak-wintermarkt-wien-gratis', '2026-12-20T20:00:00+01:00', 'mak-stubenring', /0 €.*Fritz-Wotruba-Promenade/s, 'https://www.mak.at/veranstaltung/x-mak_winter_markt_2026_2026-12-20_1300'],
-  ['mdw-pop-up-adventkalender-wien-gratis', '2026-12-22T23:59:59+01:00', 'kutschkermarkt', /freien Eintritt und keine Anmeldung/, 'https://www.mdw.ac.at/advent/'],
-  ['modellbahn-mexikoplatz-wien-gratis', '2026-12-27T18:00:00+01:00', 'modellbahn-blauer-blitz', /Eintritt frei.*20\. Dezember.*24\. Dezember.*27\. Dezember/s, 'https://www.mbv-mexikoplatz.com/fahrtage'],
-];
+// Expired one-off events must not reappear alongside the dated weekend listings.
 for (const slug of [
-  'adventmarkt-remise-wien-gratis',
   'dermann-coca-cola-weihnachtstruck-wien-liesing',
-  'flixbus-drei-10-prozent-rabatt-wien',
-  'mdw-pop-up-adventkalender-wien-gratis',
   'nuje-mittagsmenue-espresso-1-euro-wien',
   'topf-deckel-fleischmarkt-gratis-suppe-wien',
   'weihnachtspostamt-wien-stadthalle',
-  'x-mak-wintermarkt-wien-gratis',
 ]) {
-  const page = load(read(`blog/${slug}.html`));
-  assert.equal(page('body.deal-is-expired').length, 1, slug);
-  assert.equal(page('[data-deal-status-banner]:not([hidden])').length, 1, slug);
-  assert.match(page('meta[name="description"]').attr('content'), /Aktion beendet/, slug);
-  assert.equal(index(`h2 a[href="${slug}.html"]`).closest('article').attr('data-archive'), 'true', slug);
-  assert.equal(sitemap('loc').filter((_, node) => sitemap(node).text() === `https://freefinder.at/blog/${slug}.html`).next('lastmod').text(), '2026-12-26', slug);
+  const relative = `blog/${slug}.html`;
+  assert.ok(archiveReview[slug].remove, slug);
+  assert.equal(fs.existsSync(new URL('../docs/' + relative, import.meta.url)), false, slug);
+  assert.equal(index(`a[href="${slug}.html"]`).length, 0, slug);
+  assert.equal(sitemap('loc').filter((_, node) => sitemap(node).text() === 'https://freefinder.at/' + relative).length, 0, slug);
 }
 const concertGuide = load(read('blog/gratis-adventkonzerte-wien.html'));
 assert.equal(concertGuide('main').attr('data-deal-expires'), '2027-01-06T20:30:00+01:00');
@@ -241,30 +233,54 @@ assert.equal(home('.discovery-seasonal a[href="/blog/gratis-adventkonzerte-wien.
 for (const slug of ['silvester-wien-gratis','foodora-60-prozent-rabatt-genuss-wien']) {
   assert.equal(home('.discovery-seasonal a[href="/blog/' + slug + '.html"]').length, 1);
 }
-for (const [slug, expires, photo, terms, source] of freeEvents) {
+// The model railway remains a dated event with automatic expiry.
+{
+  const slug = 'modellbahn-mexikoplatz-wien-gratis';
+  const expires = '2026-12-27T18:00:00+01:00';
   const file = `blog/${slug}.html`;
   const html = read(file);
   const event = load(html);
   const eventCard = index(`h2 a[href="${slug}.html"]`).closest('.post-card');
   assert.equal(eventCard.length, 1, slug);
   assert.equal(eventCard.attr('data-deal-expires'), expires, slug);
-  assert.equal(eventCard.find('img').attr('src'), `/assets/blog/photos/${photo}.jpg`);
+  assert.equal(eventCard.find('img').attr('src'), '/assets/blog/photos/modellbahn-blauer-blitz.jpg');
   assert.equal(event('link[rel="canonical"]').attr('href'), `https://freefinder.at/${file}`);
-  assert.equal(event('.article-body time').attr('datetime'), slug.startsWith('mdw-') ? '2026-12-20' : '2026-12-14');
-  assert.ok(event(`a[href="${source}"]`).length, slug);
-  assert.match(event('.article-body').text(), terms);
+  assert.equal(event('.article-body time').attr('datetime'), '2026-12-14');
+  assert.ok(event('a[href="https://www.mbv-mexikoplatz.com/fahrtage"]').length);
+  assert.match(event('.article-body').text(), /Eintritt frei.*20\. Dezember.*24\. Dezember.*27\. Dezember/s);
   assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
   const listing = sitemap('url').filter((_, row) => sitemap(row).find('loc').text() === `https://freefinder.at/${file}`);
   assert.equal(listing.length, 1);
-  assert.equal(listing.find('lastmod').text(), slug.startsWith('modellbahn-') ? '2026-12-14' : '2026-12-26');
+  assert.equal(listing.find('lastmod').text(), '2026-12-14');
   assert.match(load(polishHtml(html, file, Date.parse(expires) + 1000))('title').text(), /Archiv/);
 }
+
+// Former event dates are historical context, not expiry dates for the visitor guides.
+for (const [slug, photo, source] of [
+  ['x-mak-wintermarkt-wien-gratis', 'mak-stubenring', 'https://www.mak.at/xmak2026'],
+  ['mdw-pop-up-adventkalender-wien-gratis', 'kutschkermarkt', 'https://www.mdw.ac.at/advent/'],
+]) {
+  const file = `blog/${slug}.html`;
+  const rendered = load(polishHtml(read(file), file, Date.parse('2027-01-07T12:00:00+01:00')));
+  assert.equal(rendered('[data-deal-page], [data-valid-through], body.deal-is-expired').length, 0, slug);
+  assert.doesNotMatch(rendered('title').text(), /Archiv|Aktion beendet/);
+  assert.equal(rendered('#quelle').nextUntil('h2').find(`a[href="${source}"]`).length, 1, slug);
+  assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
+  const eventCard = index(`h2 a[href="${slug}.html"]`).closest('.post-card');
+  assert.equal(eventCard.find('img').attr('src'), `/assets/blog/photos/${photo}.jpg`);
+}
 const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));
-assert.match(mak('.article-body').text(), /Werkstätten nicht\. Für die regulären Ausstellungen ist ein Ticket erforderlich.*27\. Dezember.*10:00–18:00/s);
+assert.match(mak('.article-body').text(), /11\. bis 13\..*18\. bis 20\. Dezember 2026.*13 bis 20 Uhr.*14 bis 17 Uhr gratis und ohne Anmeldung/s);
+assert.match(mak('.article-body').text(), /18 € online oder 19 € an der Kassa.*8,50 € online oder 9,50 € vor Ort/s);
 const mdw = load(read('blog/mdw-pop-up-adventkalender-wien-gratis.html'));
-assert.match(mdw('.hero-copy').text(), /Handelskai.*abgesagt/);
-assert.match(mdw('a[href*="119214"]').closest('tr').text(), /Abgesagt: 20\.12\./);
-assert.deepEqual(mdw('tr[data-valid-through]').map((_, row) => mdw(row).attr('data-valid-through').slice(0, 10)).get(), ['2026-12-21', '2026-12-22']);
-assert.equal(mdw('#termine').nextUntil('h2').find('tbody a').length, 5);
-assert.match(mdw('.article-body').text(), /23\. Dezember.*geschlossene Veranstaltung.*24\. Dezember.*Liveübertragung/s);
+assert.match(mdw('.article-body').text(), /Steinheilgasse 3A.*Sverigestraße 1A.*weder Anmeldung noch Reservierung/s);
+assert.match(mdw('.article-body').text(), /Handelskai am 20\. Dezember 2026.*kurzfristig abgesagt/s);
+for (const eventId of ['119214', '119215', '119216']) {
+  assert.equal(mdw('#quelle').nextUntil('h2').find(`a[href="https://www.mdw.ac.at/veranstaltung/?g=88826&v=${eventId}"]`).length, 1);
+}
+const remise = load(read('blog/adventmarkt-remise-wien-gratis.html'));
+assert.match(remise('.article-body').text(), /18\. bis 20\. Dezember 2026.*14 bis 21 Uhr frei.*26 €.*siebten Geburtstag/s);
+const flixbus = load(read('blog/flixbus-drei-10-prozent-rabatt-wien.html'));
+assert.match(flixbus('.hero-copy').text(), /pausiert.*19\. Dezember 2026 bis 10\. Jänner 2027.*nur Reisen bis 18\. Dezember 2026/s);
+assert.match(flixbus('.article-body').text(), /24 € auf 22 €.*7 kg.*20 kg/s);
 console.log('Weekend, Advent, birthday and event guides: verified copy, source links, expiry, sitemap and date planner.');

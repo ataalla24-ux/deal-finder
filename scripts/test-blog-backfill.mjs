@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { load } from 'cheerio';
+import { archiveReview, reviewDay } from './blog-archive-review.mjs';
 import { backfillGuides } from './blog-backfill-20261018.mjs';
 import { polishHtml } from './polish-website.mjs';
 import { blogVisual } from './blog-visuals.mjs';
@@ -19,9 +20,13 @@ assert.equal(ids.length, report.totalFeedEntries);
 assert.equal(backfillGuides.filter(g => !g.updateExisting).length, report.newArticles);
 assert.equal(backfillGuides.filter(g => !g.updateExisting).flatMap(g => g.ids).length, report.newArticleDealIds);
 assert.equal(backfillGuides.filter(g => g.updateExisting).length, report.updatedArticles);
-for (const slug of Object.values(report.existingCoverage)) assert.ok(fs.existsSync(path.join(root, 'docs/blog', `${slug}.html`)));
+// The historical ledger still accounts for every feed item after URL retirement.
+for (const slug of [...Object.values(report.existingCoverage), ...backfillGuides.map(g => g.slug)]) {
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${slug}.html`)), !archiveReview[slug]?.remove, slug);
+}
+const liveGuides = backfillGuides.filter(g => !archiveReview[g.slug]?.remove);
 
-for (const guide of backfillGuides) {
+for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   const filename = `blog/${guide.slug}.html`;
   const html = read(`docs/${filename}`);
   const $ = load(html);
@@ -52,6 +57,9 @@ for (const guide of backfillGuides) {
     assert.equal(expired('[data-deal-status-banner][hidden]').length, 0);
   }
 }
+const bipa = load(read('docs/blog/bipa-therme-wien-wohlfuehlpaket.html'));
+assert.match(bipa('[data-valid-through="2027-05-31T23:59:59+02:00"]').text(), /2\. November 2026.*31\. Mai 2027.*Ferien und Feiertage/s);
+assert.match(bipa('.article-body').text(), /vier Stunden 68 €.*fünf Stunden 74 €.*80 €/s);
 const lieferando = load(read('docs/blog/lieferando-neu12-12-euro-gutschein-wien.html'));
 assert.equal(lieferando('main').attr('data-deal-expires'), '');
 assert.equal(lieferando('#angebot + [data-valid-through]').attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
@@ -121,23 +129,25 @@ const tempRoot = path.join(root, 'tmp');
 fs.mkdirSync(tempRoot, { recursive: true });
 const fixture = fs.mkdtempSync(path.join(tempRoot, 'blog-backfill-test-'));
 try {
-  for (const name of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml', 'docs/blog/index.html']) {
+  for (const name of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml', 'docs/blog/index.html']) {
     const destination = path.join(fixture, name);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, name), destination);
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/blog/unrelated.html'), 'preserve');
-  const args = [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...backfillGuides.map(g => g.slug), reviewedSlugs[0]];
+  const args = [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...liveGuides.map(g => g.slug), reviewedSlugs[0]];
   // Normalize both sides after the last curated expiry: regeneration remains an
   // exact content comparison independent of the wall clock or stored archive state.
-  const comparisonTime = Math.max(...backfillGuides.flatMap(guide =>
+  const comparisonTime = Math.max(Date.parse(reviewDay), ...liveGuides.flatMap(guide =>
     [guide.published, guide.expires].filter(Boolean).map(value => Date.parse(value)))) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };
   for (let attempt = 0; attempt < 2; attempt++) {
     execFileSync(process.execPath, args, { env });
-    for (const guide of backfillGuides) assert.equal(fs.readFileSync(path.join(fixture, 'docs/blog', `${guide.slug}.html`), 'utf8'),
+    for (const guide of liveGuides) assert.equal(fs.readFileSync(path.join(fixture, 'docs/blog', `${guide.slug}.html`), 'utf8'),
       polishHtml(read(`docs/blog/${guide.slug}.html`), `blog/${guide.slug}.html`, comparisonTime));
     const ganeshaFile = `blog/${reviewedSlugs[0]}.html`;
     assert.equal(fs.readFileSync(path.join(fixture, 'docs', ganeshaFile), 'utf8'),
@@ -153,4 +163,4 @@ try {
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }
-console.log(`Blog backfill checks passed: ${backfillGuides.length} articles, ${ids.length} feed dispositions, metadata, covers, expiry, topics, two idempotent regenerations and feed isolation.`);
+console.log(`Blog backfill checks passed: ${liveGuides.length} live articles, ${ids.length} feed dispositions, metadata, covers, expiry, topics, two idempotent regenerations and feed isolation.`);

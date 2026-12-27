@@ -56,15 +56,24 @@
     const status = document.getElementById("blogResults");
     const normalize = value => String(value).toLocaleLowerCase("de-AT").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u").replace(/ß/g, "ss");
     const cards = Array.from(document.querySelectorAll(".post-card")).map(card => ({ card, text: normalize(card.textContent) }));
+    const isArchived = card => card.dataset.archive === "true" || card.classList.contains("is-expired");
+    const hasArchive = cards.some(({ card }) => isArchived(card));
+    if (!hasArchive) {
+      archive.checked = false;
+      archive.closest("label").remove();
+    }
     function filterCards() {
       const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
       let visible = 0;
       cards.forEach(({ card, text }) => {
-        const archived = card.dataset.archive === "true" || card.classList.contains("is-expired");
+        const archived = isArchived(card);
         card.hidden = (!archive.checked && archived) || (topic.value && card.dataset.topic !== topic.value) || !terms.every(term => text.includes(term));
         if (!card.hidden) visible++;
       });
-      status.textContent = visible ? `${visible} ${visible === 1 ? "Beitrag" : "Beiträge"}${archive.checked ? " einschließlich Archiv" : " ohne beendete Aktionen"}` : "Keine passenden Beiträge. Ändere die Suche, das Thema oder die Archivauswahl.";
+      const suffix = !hasArchive ? "" : archive.checked ? " einschließlich Archiv" : " ohne beendete Aktionen";
+      status.textContent = visible ? `${visible} ${visible === 1 ? "Beitrag" : "Beiträge"}${suffix}`
+        : hasArchive ? "Keine passenden Beiträge. Ändere die Suche, das Thema oder die Archivauswahl."
+          : "Keine passenden Beiträge. Ändere die Suche oder das Thema.";
     }
     filters.hidden = false;
     filters.addEventListener("submit", event => event.preventDefault());

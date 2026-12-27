@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { load } from 'cheerio';
 import { polishHtml, polishSiteIcons, polishSharingMetadata } from './polish-website.mjs';
+import './test-blog-archive.mjs';
 import { blogVisual, covers } from './blog-visuals.mjs';
 import { articlePhotos, photoRecipes } from './blog-photo-catalog.mjs';
 
@@ -167,7 +168,11 @@ assert.equal(index('#blogSearch').length, 1);
 assert.equal(index('#blogTopic').length, 1);
 assert.equal(index('#blogArchive').length, 1);
 assert.equal(index('.post-card img[loading="eager"]').length, 1);
-assert.ok(index('.post-card[data-archive="true"]').length >= 12);
+// Only label articles that actually ended. A fully current blog has no archive quota.
+const archivedCards = index('.post-card[data-archive="true"] h2 a').map((_, a) => index(a).attr('href')).get();
+const archivedArticles = fs.readdirSync(path.join(root, 'docs/blog'))
+  .filter(name => name.endsWith('.html') && load(read('docs/blog/' + name))('body.deal-is-expired').length);
+assert.deepEqual(archivedCards.sort(), archivedArticles.sort(), 'Archive cards and articles must agree');
 for (const card of index('.post-card').toArray()) assert.equal(index(card).find('h2 a').length, 1);
 for (const card of index('.post-card').toArray()) {
   const slug = index(card).find('h2 a').attr('href').split('/').pop().replace(/\.html$/, '');

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
+import { archiveReview, reviewDay } from './blog-archive-review.mjs';
 import { novemberGuides } from './blog-backfill-20261105.mjs';
 import { blogVisual } from './blog-visuals.mjs';
 import { polishHtml } from './polish-website.mjs';
@@ -26,7 +27,12 @@ assert.match(withdrawn('h1').text(), /Angebot wurde entfernt/);
 assert.equal(withdrawn('[data-deal-page],script[type="application/ld+json"],a[href^="https://vorteilsclub.wien.at"]').length, 0);
 assert.equal(index(`a[href="${retiredSlug}.html"]`).length, 0);
 assert.ok(!sitemap('loc').toArray().some(node => sitemap(node).text() === `https://freefinder.at/${retiredFile}`));
+const liveGuides = activeNovemberGuides.filter(g => !archiveReview[g.slug]?.remove);
 for (const guide of activeNovemberGuides) {
+  for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove, guide.slug);
+}
+for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   const file = `blog/${guide.slug}.html`;
   const html = read(`docs/${file}`);
   const q = load(html);
@@ -48,20 +54,7 @@ for (const guide of activeNovemberGuides) {
     assert.ok(q('.article-body').text().includes(question.acceptedAnswer.text));
   }
   assert.ok(q('#quelle').next('p').find('a[data-track="deal_outbound"]').length >= 1);
-  const archiveFacts = {
-    'der-mann-snacks-26-prozent-wien-november': /Laugencroissant.*Feiertage.*3,70 €/s,
-    'flamm-wien-steak-doener-1plus1-6-november': /Foodblog.*Thaliastraße 25.*Einzelpreis.*Zeitfenster/s,
-  }[guide.slug];
-  if (archiveFacts) {
-    assert.equal(article.dateModified, '2026-12-20');
-    assert.ok(Date.parse(guide.expires) < Date.parse(article.dateModified));
-    assert.equal(q('[data-deal-status-banner]:not([hidden])').length, 1);
-    assert.match(q('.article-body').text(), archiveFacts);
-    assert.equal(q('#einloesen').nextUntil('h2').filter('ol').length, 0);
-  } else {
-    assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
-  }
-  for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
+  assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
   if (guide.expires) {
     const expired = load(polishHtml(html, file, Date.parse(guide.expires) + 1000));
     assert.match(expired('title').text(), /Archiv/);
@@ -70,13 +63,20 @@ for (const guide of activeNovemberGuides) {
 }
 const body = slug => load(read(`docs/blog/${slug}.html`))('.article-body').text();
 assert.match(body('ikea-westbahnhof-10-euro-gutschein-restaurant-wien'), /mindestens 50 Euro/);
-assert.match(body('der-mann-snacks-26-prozent-wien-november'), /Feiertage/);
-assert.match(body('flixbus-drei-10-prozent-rabatt-wien'), /Wertkarte/);
+assert.ok(archiveReview['der-mann-snacks-26-prozent-wien-november'].remove);
+assert.ok(archiveReview['flamm-wien-steak-doener-1plus1-6-november'].remove);
+const flixbus = load(read('docs/blog/flixbus-drei-10-prozent-rabatt-wien.html'));
+assert.match(flixbus('.hero-copy').text(), /19\. Dezember 2026 bis 10\. Jänner 2027.*11\. Jänner angekündigt/s);
+assert.match(flixbus('.article-body').text(), /Wertkarte.*Internet-Tarife.*ausgenommen.*Servicegebühren.*24 € auf 22 €/s);
 assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr, inklusive Feiertagen/);
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
-const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
-const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-12-20', '2026-11-05', '2026-11-30', '2026-12-27'];
+const retiredDahab = 'dahab-doener-1plus1-wien';
+assert.ok(archiveReview[retiredDahab].remove);
+assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${retiredDahab}.html`)), false);
+assert.equal(index(`a[href="${retiredDahab}.html"]`).length, 0);
+const updated = ['gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
+const published = ['2026-09-01', '2026-10-18', '2026-09-28'];
+const modified = ['2026-11-05', '2026-11-30', '2026-12-27'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -84,16 +84,15 @@ for (const [i, slug] of updated.entries()) {
   assert.equal(article.dateModified, modified[i]);
   assert.equal(index(`.post-card h2 a[href="${slug}.html"]`).length, 1);
 }
-assert.match(body(updated[0]), /3. bis 30. November/);
-assert.match(body(updated[0]), /Wagramer Straße 126/);
-assert.match(body(updated[1]), /Westbahnhof.*ausgenommen/);
-assert.match(body(updated[2]), /15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler/);
+assert.match(body(updated[0]), /Westbahnhof.*ausgenommen/);
+assert.match(body(updated[1]), /15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler/);
 const lutz = load(read('docs/blog/xxxlutz-schnitzel-happy-hour-wien.html'));
-assert.match(lutz('title').text(), /Archiv/);
-assert.match(lutz('.hero-copy').text(), /endete am 8\. Dezember 2026.*keine Verlängerung/);
-assert.equal(lutz('#restaurants').nextUntil('h2').find('a[href^="https://www.xxxlutz.at/restaurant/"]').length, 4);
-assert.equal(index('h2 a[href="xxxlutz-schnitzel-happy-hour-wien.html"]').closest('article').attr('data-archive'), 'true');
-const foodora = load(read(`docs/blog/${updated[3]}.html`));
+assert.match(lutz('.hero-copy').text(), /8 € ab 16 Uhr.*bis 8\. Dezember 2026/);
+assert.match(lutz('[data-valid-through="2027-01-05T23:59:59+01:00"]').text(), /5\. Jänner 2027.*11,90 €.*14,90 €.*26,80 €/s);
+assert.match(lutz('.article-body').text(), /18\.30 Uhr.*Samstag um 17\.30 Uhr/);
+assert.equal(lutz('.article-body a[href^="https://www.xxxlutz.at/restaurant/"]').length, 2);
+assert.notEqual(index('h2 a[href="xxxlutz-schnitzel-happy-hour-wien.html"]').closest('article').attr('data-archive'), 'true');
+const foodora = load(read(`docs/blog/${updated[2]}.html`));
 assert.equal(foodora('title').text(), 'foodora Gutschein Österreich: 10 € per Einladung & GENUSS | FreeFinder');
 assert.match(foodora('h1').text(), /^foodora Gutschein Österreich: Was gilt für Neu- und Bestandskunden/);
 assert.equal(foodora('.article-body > h2').first().attr('id'), 'gutscheine');
@@ -119,14 +118,6 @@ assert.match(foodora('#empfehlung + p').text(), /10 € für die erste Bestellun
 assert.ok(foodora('#empfehlung + p a[href="https://www.foodora.at/contents/freunde-werben"]').length);
 assert.ok(foodora('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
 assert.ok(foodora('a[href="lieferando-neu12-12-euro-gutschein-wien.html"]').length);
-const dahabCard = index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`);
-const dahabExpiry = '2026-11-30T23:59:59+01:00';
-assert.equal(dahabCard.attr('data-deal-expires'), dahabExpiry);
-const checkedNow = process.env.SEO_NOW ? Date.parse(process.env.SEO_NOW) : Date.now();
-assert.ok(Number.isFinite(checkedNow));
-assert.equal(dahabCard.attr('data-archive'), String(Date.parse(dahabExpiry) < checkedNow));
-
-
 const november30 = [
   ['meta-ig-18059054681584811', 'panda-eis-fruehstueck-kaffee-wien-ronacher', /07:30 bis 10:00 Uhr.*4,90 €.*7,50 €.*Seilerstätte 16/s],
   ['fc4g-lz0vhn', 'koefteci-wien-gratis-suppe-sandwich', /gekauften Sandwich.*Leibnizgasse 9.*keine separate Bestätigung/s],
@@ -154,16 +145,19 @@ for (const [id, slug, conditions] of november30) {
   assert.equal(sitemap('loc').filter((_, e) => sitemap(e).text() === url).length, 1);
 }
 
+fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-november-'));
 try {
-  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml', `docs/${retiredFile}`]) {
+  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml', `docs/${retiredFile}`]) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(fixture, file));
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/deals.json'), 'unchanged-feed-sentinel');
-  const slugs = [...activeNovemberGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
-  const comparisonTime = Math.max(...slugs.map(slug => {
+  const slugs = [...liveGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
+  const comparisonTime = Math.max(Date.parse(reviewDay), ...slugs.map(slug => {
     const expiry = load(read(`docs/blog/${slug}.html`))('main').attr('data-deal-expires');
     return expiry ? Date.parse(expiry) : Date.parse('2026-11-05T22:00:00+01:00');
   })) + 1000;
@@ -207,4 +201,4 @@ try {
   runMaintenance();
   assert.equal(fs.readFileSync(sitemapFile, 'utf8'), maintained, 'Lastmod replay is idempotent');
 } finally { fs.rmSync(fixture, { recursive: true, force: true }); }
-console.log('November blog checks passed: 10 active guides, 1 withdrawal, 4 updates and repeatable isolated regeneration.');
+console.log('November blog checks passed: 8 live guides, 1 withdrawal, 2 retirements, 3 continuing updates and repeatable isolated regeneration.');

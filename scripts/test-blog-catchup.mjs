@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
+import { archiveReview, reviewDay, revisedGuides } from './blog-archive-review.mjs';
 import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { blogVisual } from './blog-visuals.mjs';
 import { polishHtml } from './polish-website.mjs';
@@ -19,7 +20,12 @@ assert.ok(review.entries.filter(e => e.id.startsWith('flight-')).every(e => e.st
 assert.equal(review.entries.filter(e => e.status === 'informational-not-promotion').length, 4);
 assert.equal(review.entries.find(e => e.id === 'g2-3dn8v3').status, 'held');
 assert.equal(new Set(catchupGuides.map(g => g.slug)).size, catchupGuides.length);
+const liveGuides = catchupGuides.filter(g => !archiveReview[g.slug]?.remove);
 for (const guide of catchupGuides) {
+  for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove, guide.slug);
+}
+for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   const file = `blog/${guide.slug}.html`;
   const html = read(`docs/${file}`);
   const $ = load(html);
@@ -47,14 +53,19 @@ for (const guide of catchupGuides) {
     assert.match(expired('title').text(), /Archiv/);
     assert.equal(expired('[data-deal-status-banner][hidden]').length, 0);
   }
-  for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
 }
 const body = slug => load(read(`docs/blog/${slug}.html`))('.article-body').text();
-assert.match(body('ikea-kindermenue-gratis-family-wien'), /maximal zwei Kinder bis 12/);
+const ikea = load(read('docs/blog/ikea-kindermenue-gratis-family-wien.html'));
+const winterOffer = ikea('[data-valid-through="2027-01-09T23:59:59+01:00"]');
+assert.equal(winterOffer.length, 2);
+assert.match(winterOffer.first().text(), /18\. Dezember 2026 bis 9\. Jänner 2027.*4,99 €.*höchstens zwölf Jahre/s);
+assert.match(winterOffer.last().text(), /zweiten Kinderteller selbst.*15,98 € für vier Teller/s);
 assert.match(body('food-up-pizza-790-wien-1030'), /Bei ihr sind Pommes und Getränk.*nicht als inklusive/);
-assert.match(body('haikky-eroeffnung-gratis-essen-wien-1-november'), /keine Mittagsöffnung/);
+const haikky = body('haikky-eroeffnung-gratis-essen-wien-1-november');
+assert.match(haikky, /1\. November 2026.*einmalige Eröffnungsaktion/s);
+assert.match(haikky, /Zushi Market.*16,90 €.*ausschließlich für die beiden Lokale am Handelskai/s);
 assert.match(body('papa-duck-pizza-donnerstag-1plus1-wien'), /Follow-Voraussetzung.*nicht ungeprüft/);
-assert.match(body('about-you-outlet-rabatt-oesterreich'), /nicht aus unabhängig gelesenen Händlerbedingungen/);
+assert.ok(archiveReview['about-you-outlet-rabatt-oesterreich'].remove);
 const nordsee = body('nordsee-coupons-wien');
 assert.match(nordsee, /5\. Jänner 2027/);
 assert.match(nordsee, /Classic Fish Burger.*30\. November 2026 abgelaufen/);
@@ -62,27 +73,36 @@ assert.doesNotMatch(nordsee, /13,49/);
 assert.match(nordsee, /Autobahnraststätten.*ausgeschlossen/);
 for (const id of ['power-food-eca409ce31f3', 'power-food-fea2efd7d1c2']) assert.equal(review.entries.find(e => e.id === id)?.slug, 'nordsee-coupons-wien');
 
+fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-catchup-'));
 try {
-  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml']) {
+  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml']) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(fixture, file));
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/deals.json'), 'unchanged-feed-sentinel');
-  const args = [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...catchupGuides.map(g => g.slug)];
-  const comparisonTime = Math.max(...catchupGuides.flatMap(guide =>
+  const generator = path.join(fixture, 'scripts/generate-topic-guides.mjs');
+  const removed = Object.keys(archiveReview).filter(slug => archiveReview[slug].remove);
+  assert.throws(() => execFileSync(process.execPath, [generator, ...removed], { stdio: 'pipe' }),
+    error => error.stderr.toString().includes('Unknown guides: ' + removed.join(', ')),
+    'All retired URLs must be rejected before the generator writes any pages');
+  const slugs = new Set([...liveGuides, ...revisedGuides].map(g => g.slug));
+  const args = [generator, ...slugs];
+  const comparisonTime = Math.max(Date.parse(reviewDay), ...liveGuides.flatMap(guide =>
     [guide.published, guide.modified, guide.expires].filter(Boolean).map(value => Date.parse(value)))) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };
   for (let pass = 0; pass < 2; pass++) {
     execFileSync(process.execPath, args, { env });
-    for (const guide of catchupGuides) {
-      const file = `blog/${guide.slug}.html`;
+    for (const slug of slugs) {
+      const file = `blog/${slug}.html`;
       assert.equal(fs.readFileSync(path.join(fixture, 'docs', file), 'utf8'),
         polishHtml(read(`docs/${file}`), file, comparisonTime), file);
     }
     assert.equal(fs.readFileSync(path.join(fixture, 'docs/deals.json'), 'utf8'), 'unchanged-feed-sentinel');
   }
 } finally { fs.rmSync(fixture, { recursive: true, force: true }); }
-console.log(`Catch-up checks passed: ${catchupGuides.length} articles, source caveats, exact IDs, publication dates, photos, expiry and isolated regeneration.`);
+console.log(`Catch-up checks passed: ${liveGuides.length} catch-up articles, archive review, source caveats, exact IDs, publication dates, photos, expiry and isolated regeneration.`);

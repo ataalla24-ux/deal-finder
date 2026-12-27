@@ -7,8 +7,6 @@ import { inspectBlogRevision } from './server-blog-content.mjs';
 
 const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8');
 const cases = [
-  ['dahab-doener-1plus1-wien', '2026-09-23', '2026-11-05', /drei Döner zum Preis von zwei/i,
-    ['Rußbergstraße 9, 1210 Wien', 'Wagramer Straße 126, 1220 Wien'], /alle Dönersorten.*30\. November 2026/],
   ['nordsee-coupons-wien', '2026-10-18', '2026-12-27', /7,49 €.*10,49 €/,
     ['Wagramer Straße 94, 1220 Wien'], /teilnehmenden Restaurants.*nicht an Autobahnraststätten/],
   ['hitomi-francis-10-euro-gutschein-wien', '2026-10-18', '2026-11-10', /10 € Rabatt ab 40 €/,
@@ -41,7 +39,7 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   assert.equal($('link[rel="canonical"]').attr('href'), canonical);
   const article = JSON.parse($('script[type="application/ld+json"]').text())['@graph'].find(item => item['@type'] === 'Article');
   assert.equal(article.datePublished, published);
-  assert.equal(article.dateModified, slug === 'dahab-doener-1plus1-wien' ? '2026-12-20' : slug === 'nordsee-coupons-wien' ? checked : '2026-11-10');
+  assert.equal(article.dateModified, slug === 'nordsee-coupons-wien' ? checked : '2026-11-10');
   const entry = sitemap('loc').filter((_, loc) => sitemap(loc).text() === canonical).parent();
   assert.equal(entry.length, 1);
   const lastmod = entry.find('lastmod').text();
@@ -88,29 +86,15 @@ assert.equal(outsideCoupons.find('a[href="https://www.nordsee.com/at/umgang-mit-
 assert.match(outsideCoupons.text(), /0,10 € Rabatt.*mitgebrachten Becher.*Too Good To Go.*Preis und Vorrat direkt in der App/s);
 
 const zushi = load(read('blog/zushi-market-babenbergerstrasse-eroeffnung-wien.html'));
-const offers = [
-  ['bowl', 'meta-ig-18112419914357572', '2026-12-07T23:59:59.999+01:00', /ab 13:00 Uhr.*1 €.*500 Gäste/is,
-    ['https://www.instagram.com/reel/DgaHhnzItII/', 'https://www.instagram.com/p/DgfOcVPIsAl/']],
-  ['buffet', 'meta-ig-18170121955486731', '2026-12-08T22:00:00+01:00', /6\. bis einschließlich 8\. Dezember.*11:00 bis 22:00 Uhr/s,
-    ['https://www.instagram.com/reel/DgPilcRIgTc/', 'https://www.instagram.com/p/DgfOkcCotBZ/']],
-];
-const appLinks = offers.map(([section, id, expiry, details, sources]) => {
-  const content = zushi(`#${section}`).nextUntil('h2');
-  const row = content.filter('[data-app-deal-link]');
-  assert.equal(row.length, 1, section);
-  assert.equal(row.attr('data-deal-expires'), expiry);
-  assert.match(content.not('[data-app-deal-link]').text(), details, 'Offer details are readable without the app');
-  assert.deepEqual(content.not('[data-app-deal-link]').find('a[href^="https://www.instagram.com/"]')
-    .map((_, link) => zushi(link).attr('href')).get(), sources, `${section}: exact original and supplemental sources`);
-  const link = row.find('a');
-  assert.equal(link.attr('href'), `freefinder://deal?deal=${id}`);
-  assert.equal(link.attr('data-track'), 'deal_outbound');
-  assert.equal(link.attr('data-deal-brand'), 'Zushi Market');
-  assert.match(link.text(), /in der installierten App öffnen$/);
-  return row;
-});
-assert.equal(zushi('a[href^="freefinder://"]').length, 2);
-assert.match(zushi('#filiale').next('p').text(), /Babenbergerstraße 5, 1010 Wien/);
+assert.equal(zushi('a[href^="freefinder://"],[data-app-deal-link]').length, 0);
+assert.match(zushi('.article-body').text(), /Babenbergerstraße 5.*20,90 €.*23,90 €.*53,70 €.*60,70 €/s);
+assert.equal(zushi('a[href^="https://zushi-market.at/"]').length, 2);
+assert.doesNotMatch(zushi('h1').text(), /1 €|1\+1|Eröffnung/);
+
+// Two independently expiring deep links, even after the real campaign is gone.
+const fixture = load(`<p data-app-deal-link data-deal-expires="2026-12-07T23:59:59.999+01:00"></p>
+  <p data-app-deal-link data-deal-expires="2026-12-08T22:00:00+01:00"></p>`);
+const appLinks = fixture('[data-app-deal-link]').toArray().map(node => fixture(node));
 function hiddenAppLinks(day) {
   class FixedDate extends Date { static now() { return Date.parse(day); } }
   const links = appLinks.map(row => ({
@@ -153,12 +137,15 @@ function couponLabelsAfter(slug, day) {
   });
   return { wholePageExpired, labels };
 }
-for (const [slug, before, after] of [
+for (const [slug, before, after, count = 1] of [
+  ['ikea-kindermenue-gratis-family-wien', '2027-01-09T23:59:59+01:00', '2027-01-10T00:00:00+01:00', 2],
+  ['bipa-therme-wien-wohlfuehlpaket', '2027-05-31T23:59:59+02:00', '2027-06-01T00:00:00+02:00'],
+  ['xxxlutz-schnitzel-happy-hour-wien', '2027-01-05T23:59:59+01:00', '2027-01-06T00:00:00+01:00'],
   ['lieferando-neu12-12-euro-gutschein-wien', '2026-12-30T12:00:00+01:00', '2027-01-01T12:00:00+01:00'],
   ['app-gutscheine-wien', '2026-12-30T12:00:00+01:00', '2027-01-01T12:00:00+01:00'],
   ['moemax-restaurant-burger-donut-wien', '2027-01-09T12:00:00+01:00', '2027-01-10T12:00:00+01:00'],
 ]) {
   assert.deepEqual(couponLabelsAfter(slug, before), { wholePageExpired: false, labels: [] });
-  assert.deepEqual(couponLabelsAfter(slug, after), { wholePageExpired: false, labels: ['Beendet'] });
+  assert.deepEqual(couponLabelsAfter(slug, after), { wholePageExpired: false, labels: Array(count).fill('Beendet') });
 }
 console.log('Deal summaries, Zushi links and dated coupons: verified details and independent expiries.');

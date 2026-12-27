@@ -9,6 +9,7 @@ import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
+import { archiveReview, revisedGuides, reviewDay } from './blog-archive-review.mjs';
 import { blogVisual } from './blog-visuals.mjs';
 import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } from './server-blog-content.mjs';
 
@@ -593,7 +594,7 @@ const dailyGuides = [
       ['Wie viel kostet die Modellbahn am Mexikoplatz im Dezember?', 'Bei den genannten Fahrtagen am 20., 24. und 27. Dezember 2026 ist der Eintritt laut Verein frei.'],
       ['Hat die Modellbahn am 24. Dezember geöffnet?', 'Ja. Der Verein kündigt am 24. Dezember 2026 den Fahrtag „Warten aufs Christkind“ von 10 bis 15 Uhr an.'],
     ],
-    related: [['Gratis-Ausflüge am 24., 25. und 26. Dezember', 'weihnachtsmaerkte-wien.html#weihnachten-gratis'], ['X-MAK Wintermarkt und Gratis-Museumstag', 'x-mak-wintermarkt-wien-gratis.html'], ['Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html']],
+    related: [['Gratis-Ausflüge am 24., 25. und 26. Dezember', 'weihnachtsmaerkte-wien.html#weihnachten-gratis'], ['X-MAK Wintermarkt und Museumseintritt', 'x-mak-wintermarkt-wien-gratis.html'], ['Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html']],
   },
   {
   "ids": [
@@ -879,7 +880,7 @@ const dailyGuides = [
         <p>Fahr mit U1, U2 oder der S-Bahn bis <strong>Praterstern</strong>. Von dort gehst du zu Fuß Richtung Riesenrad; die Bühne steht am Wintermarkt am Riesenradplatz. <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Riesenradplatz+1+1020+Wien&amp;travelmode=transit" rel="noopener">Route mit Öffis ansehen</a>.</p>
         <p>Wintermarkt und Konzerte sind gratis zugänglich. Essen, Getränke und die Fahrt mit dem Riesenrad sind nicht im freien Eintritt enthalten. Bei Wetterumschwung oder auf dem Weg von weiter weg vorab beim Veranstalter nachsehen.</p>`],
       ['zaehlkarten', 'Archiv: Adventkonzerte vor Weihnachten', `
-        <p>Die Adventtermine am 21. Dezember bei carla Nord und am 22. Dezember bei IKEA Wien Nord sind vorbei. Der Termin am Handelskai am 20. Dezember wurde <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">von der mdw abgesagt</a>. Die Details stehen im <a href="mdw-pop-up-adventkalender-wien-gratis.html">Archiv zum Pop-up-Adventkalender</a>.</p><p>Auch der <a href="x-mak-wintermarkt-wien-gratis.html">X-MAK Wintermarkt</a> ist beendet. Ein anderer Gratis-Tipp in der Leopoldstadt: der <a href="modellbahn-mexikoplatz-wien-gratis.html">Modellbahnclub am Mexikoplatz</a> mit veröffentlichten Fahrtagen.</p>`],
+        <p>Die Adventtermine am 21. Dezember bei carla Nord und am 22. Dezember bei IKEA Wien Nord sind vorbei. Der Termin am Handelskai am 20. Dezember wurde <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">von der mdw abgesagt</a>. Die Details stehen im <a href="mdw-pop-up-adventkalender-wien-gratis.html">Besuchsratgeber zum Pop-up-Adventkalender</a>.</p><p>Auch der <a href="x-mak-wintermarkt-wien-gratis.html">X-MAK Wintermarkt</a> ist beendet. Ein anderer Gratis-Tipp in der Leopoldstadt: der <a href="modellbahn-mexikoplatz-wien-gratis.html">Modellbahnclub am Mexikoplatz</a> mit veröffentlichten Fahrtagen.</p>`],
       ['quelle', 'Programm und Prüfstand', `<p>Am <time datetime="2026-12-26">26. Dezember 2026</time> mit dem <a href="https://www.wintermarkt.at/fileadmin/user_upload/Wintermarkt/Dokumente/20261012_Wintermarkt_am_Riesenradplatz_Prater_So_gro%C3%9F_wie_nie_.pdf#page=3" rel="noopener">offiziellen Wintermarkt-Programm</a> und den <a href="https://www.wintermarkt.at/faq/" rel="noopener">Infos zu Eintritt und Anfahrt</a> abgeglichen. Der Veranstalter kann das Programm ändern.</p>`],
     ],
     faqs: [
@@ -2177,7 +2178,7 @@ function quickDeal(guide) {
 const PUBLISHED = '2026-08-17';
 const PUBLISHED_LABEL = '17. August 2026';
 
-const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
+const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   {
     slug: 'leopoldstadt-1020-wien-angebote', topic: 'freizeit', refreshCard: true,
     title: 'Leopoldstadt 1020: Prater zu zweit und Augarten gratis',
@@ -3102,6 +3103,41 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
 ]];
 
+// A retired offer must never come back through a historical backfill or a
+// full rebuild. Retained URLs render from the new visitor guides exclusively.
+const guides = [
+  ...historicalGuides.filter(guide => !Object.hasOwn(archiveReview, guide.slug)),
+  ...revisedGuides.map(visitorGuide),
+];
+
+function visitorGuide({ slug, title, description, intro, category, sections, sources }) {
+  const { published, topic, related } = archiveReview[slug];
+  const visual = blogVisual(slug) ?? (slug === 'wiener-feuerwehrfest-2026' && {
+    src: '/assets/blog/wiener-feuerwehrfest-2026.png', width: 1672, height: 941,
+    alt: 'Symbolbild eines roten historischen Löschfahrzeugs in einem Wiener Innenhof',
+  });
+  if (!visual) throw new Error('Missing cover for ' + slug);
+  const links = sources.map(([label, url]) =>
+    `<li><a href="${escapeHtml(url)}" rel="noopener" data-track="deal_outbound">${escapeHtml(label)}</a></li>`).join('');
+  const modifiedLabel = new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(reviewDay));
+  return {
+    slug, title, headline: title, intro, meta: description, eyebrow: category, topic,
+    published, modified: reviewDay, modifiedLabel, reviewedAt: reviewDay,
+    visitorGuide: true, refreshCard: true, cardLinkLabel: 'Ratgeber lesen',
+    image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
+    sections: [
+      ...sections.map(({ heading, body, validThrough }, i) => [
+        `tipp-${i + 1}`, heading,
+        `<p${validThrough ? ` data-valid-through="${escapeHtml(validThrough)}"` : ''}>${escapeHtml(body)}</p>`,
+      ]),
+      ['quelle', 'Quellen und Stand', `<p>Stand vom <time datetime="${reviewDay}">${modifiedLabel}</time></p><ul>${links}</ul>`],
+    ],
+    dealPage: sections.some(section => section.validThrough),
+    faqs: [],
+    related: [[related[0], related[1] + '.html'], ['Aktuelle Angebote in Wien', '/angebote-wien-heute.html']],
+  };
+}
+
 function escapeHtml(value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -3137,7 +3173,7 @@ function renderGuide(guide, renderNow = now) {
     : 'Der angekündigte Aktionszeitraum ist vorbei. Dieser Artikel bleibt als Archiv online. Aktuelle Treffer findest du unter <a href="/angebote-wien-heute.html">Angebote in Wien heute</a>.';
   const statusBanner = isDealPage ? `<div class="deal-status-banner" data-deal-status-banner${expired ? '' : ' hidden'}><strong>Aktion beendet.</strong>${archiveMessage}</div>` : '';
   const wordCount = guide.sections.map((section) => section[2].replace(/<[^>]+>/g, ' ').split(/\s+/).length).reduce((a, b) => a + b, 0);
-  const shortForm = editorialGuides.includes(guide) || guide.archiveSummary || guide.eyebrow?.startsWith('Grätzl-Guide');
+  const shortForm = guide.visitorGuide || editorialGuides.includes(guide) || guide.archiveSummary || guide.eyebrow?.startsWith('Grätzl-Guide');
   const readingMinutes = shortForm ? Math.max(1, Math.ceil(wordCount / 170)) : Math.max(5, Math.round(wordCount / 170));
   const structuredData = {
     '@context': 'https://schema.org',
@@ -3167,12 +3203,12 @@ function renderGuide(guide, renderNow = now) {
     const appLink = deal
       ? `<p data-app-deal-link data-deal-expires="${escapeHtml(deal.expires)}"${Date.parse(deal.expires) < renderNow ? ' hidden' : ''}><a href="freefinder://deal?deal=${encodeURIComponent(deal.id)}" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand)}">${escapeHtml(deal.label)} in der installierten App öffnen</a></p>`
       : '';
-    return `<h2 id="${id}">${title}</h2>${body}${appLink}`;
+    return `<h2 id="${id}">${guide.visitorGuide ? escapeHtml(title) : title}</h2>${body}${appLink}`;
   }).join('\n        ');
   const aside = guide.sections.map(([id, title]) => `<a href="#${id}">${escapeHtml(title)}</a>`).join('');
   const related = guide.related.map(([label, href]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' · ');
   const faqs = guide.faqs.map(([question, answer]) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`).join('\n        ');
-  const quickDealBlock = guide.dealSummary ? renderDealSummary(guide.dealSummary) : quickDeal(guide);
+  const quickDealBlock = guide.visitorGuide ? '' : guide.dealSummary ? renderDealSummary(guide.dealSummary) : quickDeal(guide);
   return `<!DOCTYPE html>
 <html lang="de-AT">
 <head>
@@ -3185,7 +3221,10 @@ function renderGuide(guide, renderNow = now) {
   <meta property="og:title" content="${escapeHtml(guide.title)}">
   <meta property="og:description" content="${escapeHtml(guide.meta)}">
   <meta property="og:image" content="https://freefinder.at${guide.image}">
-  <meta property="og:url" content="${canonical}">
+${guide.visitorGuide ? `  <meta property="og:image:width" content="${guide.imageWidth}">
+  <meta property="og:image:height" content="${guide.imageHeight}">
+  <meta property="og:image:alt" content="${escapeHtml(guide.imageAlt)}">
+` : ''}  <meta property="og:url" content="${canonical}">
   <meta property="og:type" content="article">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
@@ -3209,12 +3248,12 @@ ${isDealPage ? `  <script defer src="deal-status.js${guide.appDeals ? '?v=2' : s
       <article class="article-body"${guide.reviewedAt ? ` data-guide-reviewed="${escapeHtml(guide.reviewedAt)}"` : ''}>
 ${guide.birthdayPlanner ? birthdayFinder : ''}${quickDealBlock ? `        ${quickDealBlock}\n` : ''}        <picture>${guide.imageAvif ? `<source type="image/avif" srcset="${guide.imageAvif}" sizes="(max-width: 860px) 100vw, 710px">` : ''}<img class="article-image" src="${guide.image}" alt="${escapeHtml(guide.imageAlt)}" width="${guide.imageWidth}" height="${guide.imageHeight}"${guide.imagePosition ? ` style="object-position:${escapeHtml(guide.imagePosition)}"` : ''} loading="eager" decoding="async"></picture>
         ${sections}
-        <h2 id="faq">Häufige Fragen</h2>
+${faqs ? `        <h2 id="faq">Häufige Fragen</h2>
         ${faqs}
-        <h2 id="weiterlesen">Passende FreeFinder-Seiten</h2>
+` : ''}        <h2 id="weiterlesen">Passende FreeFinder-Seiten</h2>
         <p class="related-links">${related}</p>
       </article>
-      <aside class="article-aside" aria-label="Inhalt"><h2>In diesem Guide</h2>${aside}<a href="#faq">Häufige Fragen</a><a href="#weiterlesen">Weiterlesen</a></aside>
+      <aside class="article-aside" aria-label="Inhalt"><h2>In diesem Guide</h2>${aside}${faqs ? '<a href="#faq">Häufige Fragen</a>' : ''}<a href="#weiterlesen">Weiterlesen</a></aside>
     </div>
   </main>
   <section class="download-band" aria-labelledby="downloadTitle"><div class="download-inner"><div><h2 id="downloadTitle">Aktuelle Wien-Deals öffnen.</h2><p>FreeFinder kostenlos für iPhone und Android laden.</p></div><div class="store-links"><a href="https://apps.apple.com/app/id6758958213">App Store</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play</a></div></div></section>
@@ -3256,7 +3295,7 @@ for (const guide of selectedGuides.filter((guide) => guide.modified)) {
   const entryPattern = new RegExp(`(<loc>${url}</loc>\\s*<lastmod>)([^<]+)(</lastmod>)`);
   if (entryPattern.test(sitemap)) {
     sitemap = sitemap.replace(entryPattern, (_, start, existing, end) => `${start}${sitemapModifiedDay(existing, guide.modified)}${end}`);
-  } else if (editorialGuides.includes(guide)) {
+  } else if (guide.visitorGuide || editorialGuides.includes(guide)) {
     const xml = load(sitemap, { xml: true });
     if (xml('loc').toArray().some(node => xml(node).text() === url)) throw new Error(`Unexpected sitemap format: ${url}`);
     if (xml('urlset').length !== 1) throw new Error('Invalid sitemap root');

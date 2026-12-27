@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
+import { archiveReview, reviewDay } from './blog-archive-review.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
 
 const districtGuides = [
@@ -24,9 +25,9 @@ const guideDates = {
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-27',
-  'xxxlutz-schnitzel-happy-hour-wien': '2026-12-20',
+  'xxxlutz-schnitzel-happy-hour-wien': reviewDay,
   'gratis-adventkonzerte-wien': '2026-12-26',
-  'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
+  'mdw-pop-up-adventkalender-wien-gratis': reviewDay,
   'restaurant-gutscheine-wien': '2026-12-26',
   'gutscheine-wien': '2026-12-26',
   'studentenrabatte-wien': '2026-12-27',
@@ -34,8 +35,7 @@ const guideDates = {
   'moemax-restaurant-burger-donut-wien': '2026-12-27',
   'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
   'nordsee-coupons-wien': '2026-12-27',
-  'dancing-noodles-20-euro-gutschein-wien': '2026-12-26',
-  'stroeck-bio-wiederweckerl-112-wien': '2026-12-26',
+  'dancing-noodles-20-euro-gutschein-wien': reviewDay,
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-27'])),
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
@@ -54,16 +54,22 @@ for (const slug of slugs) {
   const entry = sitemap('url').filter((_, element) => sitemap(element).find('loc').text() === canonical);
   assert.equal(entry.length, 1, `${slug}: one sitemap entry`);
   const modified = guideDates[slug];
-  const archiveDay = slug === 'mdw-pop-up-adventkalender-wien-gratis' ? '2026-12-26' : modified;
-  assert.equal(entry.find('lastmod').text(), archiveDay, `${slug}: sitemap lastmod`);
+  assert.equal(entry.find('lastmod').text(), modified, `${slug}: sitemap lastmod`);
   const graph = JSON.parse($('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(item => item['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, canonical);
   assert.equal(article.dateModified, modified, `${slug}: article dateModified`);
-  const body = normalize($('.article-body').text());
-  for (const question of graph.find(item => item['@type'] === 'FAQPage').mainEntity) {
-    assert.ok(body.includes(normalize(question.name)), `${slug}: visible FAQ question`);
-    assert.ok(body.includes(normalize(question.acceptedAnswer.text)), `${slug}: visible FAQ answer`);
+  const faq = graph.find(item => item['@type'] === 'FAQPage');
+  if (archiveReview[slug]) {
+    assert.equal(faq, undefined, `${slug}: the revised guide has no FAQ`);
+    assert.equal($('#faq, a[href="#faq"]').length, 0, slug);
+  } else {
+    assert.ok(faq?.mainEntity?.length, `${slug}: expected FAQ markup`);
+    const body = normalize($('.article-body').text());
+    for (const question of faq.mainEntity) {
+      assert.ok(body.includes(normalize(question.name)), `${slug}: visible FAQ question`);
+      assert.ok(body.includes(normalize(question.acceptedAnswer.text)), `${slug}: visible FAQ answer`);
+    }
   }
   for (const element of $('a[href]').toArray()) {
     const url = new URL($(element).attr('href'), canonical);
@@ -210,12 +216,14 @@ const voucherGuide = load(fs.readFileSync(path.join(docs, 'blog/gutscheine-wien.
 assert.equal(voucherGuide('#arten').next('dl').find('dt').length, 4);
 assert.equal(voucherGuide('#arten').next('dl').find('a[href="restaurant-gutscheine-wien.html#essensgutscheine"]').length, 1);
 assert.match(voucherGuide('#wert + p').text(), /Rabattcoupon.*Rechnung auf 19 €.*Geschenkguthaben bleibt die Rechnung 24 €/);
-for (const slug of ['dancing-noodles-20-euro-gutschein-wien', 'stroeck-bio-wiederweckerl-112-wien']) {
-  const page = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
-  assert.equal(page('body.deal-is-expired').length, 1, slug);
-  assert.match(page('.hero-copy').text(), /beendet/, slug);
-  assert.equal(index(`h2 a[href="${slug}.html"]`).closest('article').attr('data-archive'), 'true', slug);
-}
+const dancing = load(fs.readFileSync(path.join(docs, 'blog/dancing-noodles-20-euro-gutschein-wien.html'), 'utf8'));
+assert.match(dancing('.hero-copy').text(), /Schönbrunner Straße 40.*Dienstag ist Ruhetag/s);
+assert.match(dancing('.article-body').text(), /14\.30 Uhr oder vor 22 Uhr.*Ausgabe endete am 13\. Dezember 2026.*Einlösebedingungen auf deinem Bon/s);
+assert.equal(dancing('#quelle').nextUntil('h2').find('a[href="https://www.dancingnoodles.at/public/"]').length, 1);
+const lutz = load(fs.readFileSync(path.join(docs, 'blog/xxxlutz-schnitzel-happy-hour-wien.html'), 'utf8'));
+assert.match(lutz('.hero-copy').text(), /Zwei Schnitzel um 8 €.*bis 8\. Dezember 2026/s);
+assert.match(lutz('.article-body').text(), /Winterkarte bis 5\. Jänner 2027.*11,90 €.*14,90 €.*26,80 €.*29,80 €/s);
+assert.match(lutz('.article-body').text(), /Hütteldorfer Straße 23.*Wagramer Straße 248.*18\.30 Uhr.*17\.30 Uhr/s);
 const students = load(fs.readFileSync(path.join(docs, 'blog', 'studentenrabatte-wien.html'), 'utf8'));
 assert.doesNotMatch(students('title').text(), /heute/i);
 assert.match(students('#kategorien').nextUntil('h2').text(), /unter 26 Jahren.*Ab 1\. Jänner 2027.*310,40 € bei Einmalzahlung/s);
@@ -309,17 +317,25 @@ for (const slug of ['guenstig-essen-wien', 'geburtstag-gratis-wien', 'kinodonner
       `${filename}: links to ${slug}`);
   }
 }
-for (const href of ['lugner-city-50-prozent-gastronomie-5-oktober-2026.html', 'interpolburger-2-euro-wien.html', 'duru-doener-350-wien-2026.html']) {
-  const card = index(`a[href="${href}"]`).closest('.post-card');
-  assert.match(card.find('.topic-label').text(), /Aktion beendet/);
-  assert.doesNotMatch(card.find('h2').text(), /Heute|Nur heute/i);
+for (const slug of [
+  'lugner-city-50-prozent-gastronomie-5-oktober-2026',
+  'interpolburger-2-euro-wien',
+  'duru-doener-350-wien-2026',
+  'stroeck-bio-wiederweckerl-112-wien',
+]) {
+  assert.ok(archiveReview[slug].remove, slug);
+  assert.equal(fs.existsSync(path.join(docs, 'blog', slug + '.html')), false, slug);
+  assert.equal(index(`a[href="${slug}.html"]`).length, 0, slug);
+  assert.equal(sitemap('loc').filter((_, node) => sitemap(node).text() === `https://freefinder.at/blog/${slug}.html`).length, 0, slug);
 }
 
 // Targeted regeneration must not touch unrelated articles or the shared feed.
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'freefinder-vienna-seo-test-'));
 try {
-  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
+  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+    'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'scripts/restaurant-guides.mjs',
+    'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
     const destination = path.join(fixture, filename);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, filename), destination);

@@ -29,7 +29,29 @@ when the same offer returns. Preserve useful history on expired pages with a
 relevant alternative in the archive banner. A navigation change alone should
 not advance the article's source review date.
 
-After adding or updating an article:
+### Expired offers
+
+Use the app and the existing daily deals page for short-lived promotions.
+For a separate guide, identify what the reader will still need after the
+promotion ends. Verify recurring benefits with the provider. Keep a working
+URL for a useful guide and attach `data-valid-through` to limited benefits
+inside it. A sale deadline can differ from the redemption deadline.
+Keep a dated example clearly distinct from a new seasonal announcement.
+
+For a one-off with no remaining reader value or equivalent replacement,
+remove its file, card, internal links and sitemap entry. Check that the old
+URL returns HTTP 404. Only redirect to a genuinely equivalent replacement.
+Do not infer that a page is useless from impressions or age alone.
+
+The 27 December review in `scripts/blog-archive-20261227.json` records each
+decision. The generator excludes those old templates from all rebuilds.
+Edit the retained articles in the guide modules imported by
+`scripts/blog-archive-review.mjs`, keeping the original publication dates.
+Keep the historical coverage ledgers intact. Run
+`node scripts/test-blog-archive.mjs` and `node scripts/test-blog-catchup.mjs`
+after changes to this collection.
+
+### After adding or updating an article
 
 1. Verify the original provider source, address, dates and redemption conditions.
    A blocked provider request does not establish that an offer has expired.
