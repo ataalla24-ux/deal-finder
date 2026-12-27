@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T23:24:06.792Z",
+  "checkedAt": "2026-12-27T23:26:16.928Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
@@ -758,8 +758,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-c24ff1e734580d25aed2",
-  "assessedCount": 88,
+  "inputFeedVersion": "ff1-d56c6d608d44e6f65f02",
+  "assessedCount": 87,
   "finalCount": 87,
   "assessedIds": [
     "meta-ig-18248203090316503",
@@ -778,7 +778,6 @@
     "power-food-eca409ce31f3",
     "meta-ig-17971980297233407",
     "power-food-9b26ff9591c7",
-    "fc5-klk9ay",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
@@ -1195,21 +1194,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "fc5-klk9ay",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "merchant-web-c56b9973b478dae84a34",
@@ -2854,11 +2838,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 87,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 87,
       "assessments": [
         {
           "id": "meta-ig-18248203090316503",
@@ -2955,12 +2939,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "fc5-klk9ay",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "merchant-web-c56b9973b478dae84a34",
@@ -3392,11 +3370,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 87,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 87,
       "assessments": [
         {
           "id": "meta-ig-18248203090316503",
@@ -3493,12 +3471,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "fc5-klk9ay",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "merchant-web-c56b9973b478dae84a34",
@@ -3931,24 +3903,7 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [
-    {
-      "id": "fc5-klk9ay",
-      "kind": "reviewed-public-period-elapsed",
-      "decision": {
-        "reason": "reviewed-reel-calendar",
-        "publicPeriodEnd": "2026-12-27",
-        "independentlyConfirmed": false,
-        "approvedAt": "2026-12-24T16:50:41.938Z",
-        "checkedAt": "2026-12-27T19:30:34.710Z",
-        "literalHash": "d6d5ba534cc15db318e0a37396810e8bf78965481271a7b582307b8ea99a0828",
-        "sourceHash": "c9d0177b1a9881605d2521cb5b3dbfec879a0b390ceca96d7aaaff843114ca38",
-        "readHash": "cd8ca4a0066fb834702c27831a96416bafad1d8650d599ca2d3f5e9b314e2516",
-        "decidedAt": "2026-12-27T23:24:06.792Z",
-        "replayBinding": "07b1368a8635caddf985c0eb4c282d99498f3ea2f8d3e1e46973622343fc7b0d"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
     "assessments": [
       {
