@@ -4562,6 +4562,14 @@ export default {
         return invalid('Missing push payload');
       }
 
+      // Only the scheduled service owns production deal claims. The legacy
+      // admin transport can still exercise sandbox links and a plain test.
+      const sandbox = body.environment ? body.environment === 'sandbox'
+        : String(env.APNS_USE_SANDBOX || '').trim().toLowerCase() === 'true';
+      if (!sandbox && (body.type !== 'test' || body.dealId || body.url || body.data)) {
+        return invalid('Use the scheduled service for production deal pushes', 409);
+      }
+
       try {
         const result = await sendApnsPush(env, body);
         return json(result, result.ok ? 200 : 502);

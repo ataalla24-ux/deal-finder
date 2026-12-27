@@ -275,11 +275,15 @@ For real iPhone push notifications, add these Worker secrets:
 
 `/api/push/apns/send` is intentionally protected with `Authorization: Bearer <ADMIN_API_TOKEN>` or `x-admin-token`.
 
-Example payload:
+Production deal pushes go through the scheduled service so all channels share
+the same seven-day limit. This admin route only accepts a plain `type: "test"`
+in production, without dealId, URL or data. Use a sandbox token and set
+`APNS_USE_SANDBOX=true` when running the test script with a deal link.
 
 ```json
 {
-  "token": "apns_device_token_hex",
+  "token": "sandbox_device_token_hex",
+  "environment": "sandbox",
   "title": "Neuer Deal",
   "body": "Gratis Kaffee heute in Wien",
   "dealId": "deal_123",

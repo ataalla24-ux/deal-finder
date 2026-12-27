@@ -46,6 +46,11 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
           return Response.json({ok:true});
         }
         if (path === '/resetMemory') { this.fixture = undefined; return Response.json({ok:true}); }
+        if (path === '/legacyHistory') {
+          // Simulate receipts from before the offer-name lookup existed.
+          this.sql.exec('DELETE FROM alert_offers');
+          return Response.json({ok:true});
+        }
         return super.fetch(request);
       }
     }
@@ -261,7 +266,8 @@ const digestFlags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENABLED: '1', DIGE
 const sunday = Date.parse('2026-10-11T16:05:00Z');
 const digestSource = at => ({ ...source, featured: { date: '2026-10-11', dealId: deal.id },
   feed: { lastUpdated: new Date(at).toISOString(), deals: [deal, ...[1, 2, 3].map(n => ({ ...deal,
-    id: `recap-${n}`, votes: n, pipelineLifecycle: { manualDecision: 'approved', publishedAt: '2026-10-09T10:00:00Z' } }))] } });
+    id: `recap-${n}`, title: ['1+1 Pasta gratis', '1+1 Sushi gratis', '1+1 Burger gratis'][n - 1],
+    votes: n, pipelineLifecycle: { manualDecision: 'approved', publishedAt: '2026-10-09T10:00:00Z' } }))] } });
 const digestDevice = (n, edits = {}) => ({ ...device(n), body: { ...device(n).body,
   policyVersion: 3, marketingEnabled: true, marketingConsentVersion: 2, marketingConsentAt: sunday - 1000,
   revision: sunday, ...edits } });
@@ -330,7 +336,7 @@ function editorialSource(at, weeklyPick = weeklyId) {
     expires: validUntil, pipelineLifecycle: { stage: 'published', manualDecision: 'approved',
       publishedAt: id === weeklyId ? '2026-12-14T05:30:00Z' : `${date}T06:00:00Z` },
   });
-  const featured = offer('pro-' + date, '1+1 Pizza gratis', 'Pizzeria Wien');
+  const featured = offer('pro-' + date, '1+1 Pizza gratis', 'Pizzeria Wien ' + date);
   const weekly = offer(weeklyId, '1+1 Pasta gratis', 'Pasta Wien');
   const alternative = offer('alternative', '1+1 Falafel gratis', 'Falafel Wien');
   const highlight = weeklyPick === weeklyId ? weekly : alternative;
@@ -533,12 +539,12 @@ const alertAt = (minute) => now + minute * 60000;
 const alertSettings = (at = now, edits = {}) => ({ policyVersion: 5, revision: at,
   marketingConsentAt: now - 1000, personalAlerts: preferences, ...edits });
 const alertOffer = (id, when = now - 300000) => ({
-  ...deal, id, type: 'gratis', title: 'Gratis Konzert im Hof', brand: 'Musikverein',
+  ...deal, id, type: 'gratis', title: 'Gratis Konzert im Hof', brand: 'Musikverein ' + id,
   category: 'events', url: 'https://concert.example/free', description: 'Heute um 19:00 Uhr. Eintritt frei.',
   validOn: '2026-10-08', validFrom: '2026-10-08', validUntil: '2026-10-08', expiryKind: 'single',
   pipelineLifecycle: { manualDecision: 'approved', stage: 'published', publishedAt: new Date(when).toISOString() },
 });
-const publicOffer = { ...deal, id: 'public-pizza', url: 'https://test.example/pizza',
+const publicOffer = { ...deal, id: 'public-pizza', title: '1+1 Pizza Margherita gratis', url: 'https://test.example/pizza',
   pipelineLifecycle: { ...deal.pipelineLifecycle, publishedAt: new Date(now - 30000).toISOString() } };
 function alertSource(events = [alertOffer('concert')], at = now) {
   return { ...source, feed: { ...source.feed, lastUpdated: new Date(at).toISOString(), deals: [deal, publicOffer, ...events] },
@@ -671,7 +677,8 @@ test('v5 a full week of eligible daily tips stays unique for Free and filtered P
   }
   for (let d=0;d<7;d++) {
     const clock = now + d * 86400000;
-    const offers = Array.from({ length: 7 }, (_, index) => ({ ...publicOffer, id: 'public-' + index }));
+    const offers = Array.from({ length: 7 }, (_, index) => ({ ...publicOffer, id: 'public-' + index,
+      brand: 'Pizzeria ' + index }));
     const current = { ...source, featured: { date: new Date(clock).toISOString().slice(0,10), dealId: null },
       feed: { lastUpdated: new Date(clock).toISOString(), deals: offers } };
     for (const offset of [0, 900000, 3600000, 9 * 3600000]) {
@@ -798,7 +805,7 @@ test('v5 first meal respects quiet hours, waits for map evidence and never repea
   const opts = { personalAlerts: prefs, trialStartedAt: start };
   const fixture = async (at, mapped = true) => {
     const next = at >= now + 86400000;
-    const source = alertSource([next ? { ...trialMeal, id: 'next-meal' } : trialMeal], at);
+    const source = alertSource([next ? { ...trialMeal, id: 'next-meal', title: 'Gratis Pasta' } : trialMeal], at);
     if (!mapped) source.locations = null;
     if (next) source.featured = { date: '2026-10-09', dealId: deal.id };
     await call('/fixture', { now: at, source });
@@ -1060,4 +1067,132 @@ test('adaptive Pro respects personal hours and permits just one fresh opt-in ext
   assert.deepEqual(log.map(c => c.type), ['personal_tip','personal_tip','personal_alert']);
   assert.equal(log.at(-1).deal.id,'adaptive-1');
   assert.equal(log.at(-1).installation,device(700).body.appDeviceId);
+});
+
+// A coupon page may list several different offers from one merchant. Keep
+// the same URL on all rows, even when only a repost is left in the feed.
+function couponSource(at, offers) {
+  const raw = adaptiveSource(at, offers.map(o => o.title));
+  raw.feed.deals = raw.feed.deals.map((d, i) => ({ ...d, brand: 'Pizzeria Wien', ...offers[i] }));
+  return raw;
+}
+const pizza = { id: 'pizza-original', title: '1+1 Pizza gratis' };
+const repost = { id: 'a-pizza-repost', title: '1+1   PIZZA gratis', brand: 'PIZZERIA  Wien' };
+const pasta = { id: 'pasta-coupon', title: '1+1 Pasta gratis' };
+const sushi = { id: 'sushi-coupon', title: '1+1 Sushi gratis' };
+const dailyChoice = at => ({ policyVersion: 5, revision: at, marketingConsentAt: at - 1000 });
+
+test('a shared weekly offer is replaced only for the installation that saw it earlier', async t => {
+  const call = await runtime(t, digestFlags);
+  const first = editorialSource(monday);
+  const weekly = first.feed.deals.find(d => d.id === weeklyId);
+  const previous = { ...weekly, id: 'monday-pasta' };
+  await call('/fixture', { now: monday, source: couponSource(monday, [previous]) });
+  await registerEditorial(call, 1, 'fcm', 'free', false, dailyChoice(monday));
+  await call('/batch');
+  await call('/legacyHistory');
+  const next = monday + 86400000;
+  const raw = editorialSource(next);
+  raw.feed.deals.push(previous);
+  await call('/fixture', { now: next, source: raw });
+  for (const n of [1, 2]) await registerEditorial(call, n, 'fcm', 'free', false, { revision: next });
+  await call('/batch');
+  const log = await call('/campaignLog');
+  assert.equal(log.length, 3);
+  assert.equal(log[0].deal.id, previous.id);
+  const tips = log.filter(c => c.day === '2026-12-15');
+  assert.equal(tips.find(c => c.installation === device(2).body.appDeviceId).deal.id, weeklyId);
+  const alternate = tips.find(c => c.installation === device(1).body.appDeviceId);
+  assert.ok(![previous.id, weeklyId, raw.featured.dealId].includes(alternate.deal.id));
+});
+
+test('an optional extra cannot resend an alias, but a distinct fresh offer may still use the slot', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now: monday, source: couponSource(monday, [pizza]) });
+  await registerEditorial(call, 1, 'apns', 'pro', false, { ...dailyChoice(monday),
+    personalAlerts: { ...foodPrefs, freeOnly: false, places: [], consentAt: monday - 1000, extra: true } });
+  await call('/batch');
+  for (const [minutes, offer] of [[30, { ...repost, title: '🍕 1 + 1 Pizza gratis!' }], [45, sushi]]) {
+    const at = monday + minutes * 60000;
+    await call('/fixture', { now: at, source: couponSource(at, [offer]) });
+    await Promise.all([call('/batch'), call('/batch')]);
+  }
+  assert.deepEqual((await call('/campaignLog')).map(c => [c.type, c.deal.id]),
+    [['personal_tip', pizza.id], ['personal_alert', sushi.id]]);
+});
+
+test('a repost after a different day and a profile change yields a fresh coupon from the same page', async t => {
+  const call = await runtime(t, digestFlags);
+  const pair = ['apns', 'fcm'];
+  for (const [offset, offers] of [[0, [pizza]], [1, [pasta]], [2, [repost, sushi]], [3, [repost]], [8, [repost]]]) {
+    const at = monday + offset * 86400000;
+    await call('/fixture', { now: at, source: couponSource(at, offers) });
+    for (const [i, provider] of pair.entries()) {
+      if (offset === 0) await registerEditorial(call, i + 1, provider, 'free', false, dailyChoice(at));
+      if (offset === 2) await registerEditorial(call, i + 1, provider, 'pro', false, {
+        ...dailyChoice(at), personalAlerts: { ...foodPrefs, freeOnly: false, places: [], consentAt: at - 1000 },
+      });
+    }
+    await Promise.all([call('/batch'), call('/batch')]);
+    await call('/resetMemory');
+  }
+  const log = await call('/campaignLog');
+  for (const i of [1, 2]) {
+    const sends = log.filter(c => c.installation === device(i).body.appDeviceId);
+    assert.deepEqual(sends.map(c => [c.day, c.deal.id]), [
+      ['2026-12-14', pizza.id], ['2026-12-15', pasta.id],
+      ['2026-12-16', sushi.id], ['2026-12-22', repost.id],
+    ]);
+  }
+});
+
+test('same token changing installation then rotating holds an uncertain send without blocking other devices', async t => {
+  const call = await runtime(t, digestFlags);
+  const pair = ['apns', 'fcm'];
+  const forToken = (provider, n) => provider === 'apns' ? device(n).body.token : ('fcm-weekly-' + n + '-').repeat(4);
+  for (const day of [0, 1, 2]) {
+    const at = monday + day * 86400000;
+    const offer = day === 2 ? { ...pizza, title: 'Pizza Margherita 1+1 gratis' } : pizza;
+    await call('/fixture', { now: at, source: couponSource(at, [offer]), unknown: day === 0 });
+    for (const [i, provider] of pair.entries()) {
+      const n = day === 0 ? i + 1 : i + 3;
+      await registerEditorial(call, n, provider, 'free', false, {
+        ...dailyChoice(at), token: forToken(provider, day === 2 ? 11 : 10),
+      });
+      if (day === 1) await registerEditorial(call, i + 5, provider, 'free', false, dailyChoice(at));
+    }
+    await call('/batch');
+    await call('/resetMemory');
+  }
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation).sort(), [1, 2, 5, 6].map(n => device(n).body.appDeviceId));
+  assert.deepEqual(log.map(c => c.day), ['2026-12-14', '2026-12-14', '2026-12-15', '2026-12-15']);
+});
+
+test('a digest lists each offer once and its secondary item cannot reappear in a later daily tip', async t => {
+  const call = await runtime(t, digestFlags);
+  const evening = monday + 2 * 86400000 + 9 * 3600000;
+  await call('/fixture', { now: evening, source: couponSource(evening, [pasta, pizza, repost, sushi]) });
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, i + 1, provider, 'free', false, {
+      revision: evening, policyVersion: 3, marketingConsentVersion: 2,
+    });
+  }
+  await call('/batch');
+  const digests = await call('/campaignLog');
+  assert.equal(digests.length, 2);
+  for (const c of digests) {
+    assert.equal(c.type, 'discovery_digest');
+    assert.equal(c.deal.id, pasta.id);
+    assert.equal(c.deals[1].id, pizza.id);
+    assert.ok(c.deals.every(d => d.id !== repost.id));
+  }
+  await call('/resetMemory');
+  const morning = monday + 3 * 86400000;
+  await call('/fixture', { now: morning, source: couponSource(morning, [repost]) });
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, i + 1, provider, 'free', false, dailyChoice(morning));
+  }
+  await call('/batch');
+  assert.equal((await call('/campaignLog')).length, 2);
 });

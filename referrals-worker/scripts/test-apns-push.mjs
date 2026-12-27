@@ -19,12 +19,17 @@ if (!token) {
   process.exit(1);
 }
 
+const sandbox = process.env.APNS_USE_SANDBOX === 'true';
+if (!sandbox && (process.env.PUSH_DEAL_ID || process.env.PUSH_URL)) {
+  throw new Error('Use APNS_USE_SANDBOX=true to test a specific deal with a sandbox device.');
+}
 const payload = {
   token,
+  type: 'test',
+  ...(sandbox ? { environment: 'sandbox', dealId: process.env.PUSH_DEAL_ID || 'test-deal',
+    url: process.env.PUSH_URL || 'https://freefinder.at/?deal=test-deal' } : {}),
   title: process.env.PUSH_TITLE || 'FreeFinder Test',
   body: process.env.PUSH_BODY || 'Push-Test erfolgreich',
-  dealId: process.env.PUSH_DEAL_ID || 'test-deal',
-  url: process.env.PUSH_URL || 'https://freefinder.at/?deal=test-deal',
 };
 
 const response = await fetch(`${workerBase.replace(/\/$/, '')}/api/push/apns/send`, {

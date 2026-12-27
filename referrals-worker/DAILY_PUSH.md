@@ -29,6 +29,23 @@ or uncertain morning send blocks the evening slot. Two digest or one-time
 concert sends since Monday also block an evening send. Saved deal reminders,
 trial reminders, email and referral events have separate controls.
 
+## Repeat protection
+
+Each installation has a rolling seven-day exclusion across all promotional
+pushes, including changes in plan, personal settings and delivery windows.
+This covers the whole Vienna calendar week and the Sunday to Monday boundary.
+All recap items count, including secondary deals. Match the deal ID or the
+normalized merchant and offer title. A shared landing page or merchant alone
+does not identify a deal. On a conflict, choose another eligible offer within
+the same consent and content rules or skip the notification.
+
+The SQLite transaction checks and reserves each offer before contacting APNs
+or FCM. Unknown or rejected sends stay reserved. When a token is registered
+under a new installation ID only the recent exclusions follow it. The offer
+keys expire with the seven-day history. Before the upgrade, receipts had
+only IDs, so matching older reposts also needs the original in the feed.
+Unrelated installations have independent limits.
+
 ## Adaptive timing
 
 Only a policy 5 registration explicitly sending `adaptiveTiming: true` with

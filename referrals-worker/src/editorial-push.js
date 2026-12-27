@@ -42,7 +42,7 @@ function rankTips(deals, history, now, day) {
 
 // Store a separate choice for each consent/entitlement cohort. APNs and FCM
 // share the exact same selection and never receive a fabricated daily deal.
-export function selectEditorial(source, audience, prior, now) {
+export function selectEditorial(source, audience, prior, now, excludeIds = []) {
   const { day, eligible, unlocked, dailyId, weekly, feed, state } = source;
   const digest = digestTypes.includes(audience);
   const dailyTips = ['daily_tip', 'daily_tip_pro'].includes(audience);
@@ -51,7 +51,7 @@ export function selectEditorial(source, audience, prior, now) {
     const group = c.audience || c.type || 'daily_deal';
     return digest ? digestTypes.includes(group) || c.type === 'special_event' : group === audience;
   });
-  const recent = history.flatMap(c => (c.deals || [c.deal]).map(d => d.id));
+  const recent = history.flatMap(c => (c.deals || [c.deal]).map(d => d.id)).concat(excludeIds);
   const campaign = { day, type, audience, expires: (Math.floor(now / 3600000) + 1) * 3600000 };
   if ((dailyTips || digest) && weekly && !recent.includes(weekly.deal.id)) {
     return { ...campaign, kind: 'weekly', ...weekly };

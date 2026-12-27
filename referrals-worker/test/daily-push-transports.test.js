@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DailyDealPush } from '../src/index.js';
+import worker, { DailyDealPush } from '../src/index.js';
 import { sendFcmPush } from '../src/fcm-push.js';
 
 async function pem(algorithm) {
@@ -21,6 +21,29 @@ function assertMealPayload(payload, meal) {
   assert.equal(alert.body, 'Heute in der Nähe');
   assert.doesNotMatch(JSON.stringify(payload), /first_meal|trial|places|subscription|nearby/i);
 }
+
+test('direct APNs diagnostics cannot bypass production deal history', async t => {
+  const env = { REFERRAL_KV: {}, ADMIN_API_TOKEN: 'test-only', APNS_TEAM_ID: 'TESTTEAM', APNS_KEY_ID: 'TESTKEY',
+    APNS_BUNDLE_ID: 'com.stefanataalla.freefinderwien',
+    APNS_PRIVATE_KEY: await pem({ name: 'ECDSA', namedCurve: 'P-256' }) };
+  const hosts = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    hosts.push(new URL(url).hostname);
+    return new Response('', { status: 200 });
+  });
+  const direct = body => worker.fetch(new Request('https://test/api/push/apns/send', {
+    method: 'POST', headers: { authorization: 'Bearer test-only', 'content-type': 'application/json' },
+    body: JSON.stringify({ token: 'ab'.repeat(32), title: 'Test', ...body }),
+  }), env);
+  for (const payload of [{ dealId: 'pizza' }, { type: 'weekly_digest' }, { type: 'test', url: 'freefinder://deal/pizza' },
+    { type: 'test', data: { dealId: 'pizza' } }]) assert.equal((await direct(payload)).status, 409);
+  assert.deepEqual(hosts, []);
+  assert.equal((await direct({ type: 'test' })).status, 200);
+  env.APNS_USE_SANDBOX = 'true';
+  assert.equal((await direct({ environment: 'production', dealId: 'pizza' })).status, 409);
+  assert.equal((await direct({ environment: 'sandbox', dealId: 'pizza' })).status, 200);
+  assert.deepEqual(hosts, ['api.push.apple.com', 'api.sandbox.push.apple.com']);
+});
 
 test('APNs uses the device environment, collapse key and real expiration', async t => {
   const env = { APNS_TEAM_ID: 'TESTTEAM', APNS_KEY_ID: 'TESTKEY', APNS_BUNDLE_ID: 'com.stefanataalla.freefinderwien',
