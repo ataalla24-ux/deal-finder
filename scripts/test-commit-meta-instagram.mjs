@@ -261,14 +261,20 @@ function onFirstPush(f,action) {
   const bin=path.join(f.other,'shim');
   const script=path.join(bin,'git');
   const real=spawnSync('/bin/sh',['-c','command -v git'],{encoding:'utf8'}).stdout.trim();
+  // The staged generator also pushes --porcelain, but only to its own
+  // local repository. Inject the race at the real publisher boundary and
+  // count *every* push from the publisher checkout, including retries.
   write(bin,'git',[
-    '#!/bin/sh','set -eu','if [ "$1" = push ] && [ "$2" = --porcelain ]; then',
+    '#!/bin/sh','set -eu','if [ "$1" = push ] && [ "$(pwd -P)" = "$PUBLISH_ROOT" ]; then',
     '  echo push >> "$ATTEMPTS"',
+    '  [ "$2" = --porcelain ] && [ "$3" = origin ] || exit 123',
+    '  [ "$("$REAL" remote get-url --push origin)" = "$PUBLISH_URL" ] || exit 124',
     '  if [ "$(wc -l < "$ATTEMPTS")" -eq 1 ]; then',action,'  fi','fi','exec "$REAL" "$@"','',
   ].join('\n'));
   fs.chmodSync(script,0o700);
   const attempts=path.join(f.other,'push-count');
-  const result=f.run(all,{PATH:bin+path.delimiter+f.env.PATH,REAL:real,OTHER:f.other,ATTEMPTS:attempts});
+  const result=f.run(all,{PATH:bin+path.delimiter+f.env.PATH,REAL:real,OTHER:f.other,ATTEMPTS:attempts,
+    PUBLISH_ROOT:fs.realpathSync(f.local),PUBLISH_URL:pathToFileURL(f.remote).href});
   assert.ok(fs.existsSync(attempts),result.log);
   return {...result,count:fs.readFileSync(attempts,'utf8').trim().split('\n').length};
 }

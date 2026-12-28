@@ -440,3 +440,31 @@ test('local reservation review lists hosts only, without URLs, credentials, quer
   assert.doesNotMatch(asCsv(rows),/hidden|https|secret|private|pass|path|[a-f0-9]{64}/);
   assert.equal(JSON.stringify(ledger),raw);
 });
+
+test('joined interruption releases only its exact untouched suffix and persisted results, never a started gap',async()=>{
+  const {interruptedCompletion}=await import('../scraper/vienna-daily-plan.js');
+  const data=base(sites(192));
+  const {plan}=prepare(data,blank(),start);
+  assert.equal(plan.tasks.length,8);
+  const reservation=reserveDaily(blank(),plan,start),live=dailyCompletion(reservation);
+  for(const task of plan.tasks.slice(0,4))recordDailyStart(live,task,start);
+  const pause={checkedAt:stamp(0),status:'deferred',httpStatus:429,retryAt:stamp(80),dailyHostUntil:stamp(80)};
+  recordDailyCompletion(live,plan.tasks[1],pause,{});
+  const durable=structuredClone(live);
+  recordDailyCompletion(live,plan.tasks[3],ok(stamp(0)),{});
+  const proof=interruptedCompletion(reservation,live,durable,4);
+  const result=recoverDailyCompletion(reservation,proof,at(1));
+  assert.deepEqual(result.unconfirmed,[0,2,3].map(i=>reservation.unconfirmed[i]));
+  assert.equal(result.websites[plan.tasks[1].url].dailyHostUntil,stamp(80));
+  assert.equal(result.websites[plan.tasks[3].url],undefined);
+  assert.equal(recoverDailyCompletion(result,proof,at(1)),result);
+  assert.equal(mergeDaily(result,{}, {},at(1))(plan.tasks[1].url),false);
+  assert.equal(mergeDaily(result,{}, {},at(1))(plan.tasks[5].url),true);
+  assert.throws(()=>interruptedCompletion(reservation,live,durable,3),/cursor/);
+  assert.throws(()=>interruptedCompletion(reservation,live,{...durable,binding:'wrong'},4),/saved prefix/);
+  for(const bad of [{interruptedAt:3},{interruptedAt:-1},{started:{}},{neverStarted:proof.neverStarted.slice(1)},
+    {neverStarted:proof.neverStarted.toReversed()},{started:{...proof.started,[reservation.reservation.targets[0]]:stamp(2)}}])
+    assert.throws(()=>recoverDailyCompletion(reservation,{...proof,...bad},at(1)),/interruption receipt/);
+  assert.equal(recoverDailyCompletion(reservation,{...proof,claim:'not-the-claim'},at(1)),reservation);
+  assert.equal(recoverDailyCompletion(reservation,interruptedCompletion(reservation,live,null,4),at(1)).unconfirmed.length,4);
+});

@@ -27,7 +27,7 @@ const allow = {status:200,headers:{},body:'User-agent: *\nDisallow: /private'};
 const notModified = {status:304,headers:{},body:''};
 
 function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimError,work,
-  merchants=[merchant],files={},patchResearch={}}={}) {
+  merchants=[merchant],files={},patchResearch={},hooks={}}={}) {
   const now=day(n);
   const input={'reviews/vienna-merchant-directory.json':{generatedAt:now.toISOString(),merchants},...files};
   const trace=[],claims=[],writes=[],requests=[],waits=[];
@@ -55,7 +55,7 @@ function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimEr
       await new Promise(resolve=>setImmediate(resolve));
       if(claimError) throw claimError;
       trace.push('committed');
-    }}});
+    },...hooks}});
   async function run() {
     const result=await execute();
     assert.deepEqual(writes,[],'daily-only work must not touch the live feed, queue, directory or legacy reports');
@@ -839,4 +839,35 @@ test('official city pages use spare slots only, with local proof, date and human
   local['docs/deal-moderation.json'].blockedUrls=[cityPages[0].url];
   assert.equal(take(result).length,cityPages.length-1);
   assert.ok(!(await run()).seen.includes(cityPages[0].url));
+});
+
+test('interrupted website pool seals only after workers join and saves no uncommitted parser input',async t=>{
+  const {dailyCompletion,recordDailyStart,recoverDailyCompletion}=await import('../scraper/vienna-daily-plan.js');
+  const {saveInterruptedDaily}=await import('./vienna-daily.mjs');
+  const root=mkdtempSync(join(tmpdir(),'vienna-interruption-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const options={root,key:randomBytes(32).toString('hex')};
+  const source='vienna-websites',work=collectorState(source,null,{now:day(0)});
+  saveDiscoveryState(source,work.store,options);
+  const before=loadDiscoveryState(source,options);
+  const merchants=Array.from({length:12},(_,i)=>({...merchant,id:'node/'+(i+10),
+    name:'Elfenhaus '+i,website:'https://elfenhaus-'+i+'.example/'}));
+  let claim,live,cutoff,starts=0;
+  const hooks={checkpoint:data=>{claim=data;live=dailyCompletion(data);},
+    start:(task,clock)=>{recordDailyStart(live,task,clock);starts++;},
+    record:()=>{throw Error('offline journal issue');},
+    interrupted:(reservation,cursor)=>{
+      assert.equal(claim,reservation);
+      cutoff=cursor;
+      saveInterruptedDaily(claim,live,cursor,options);
+    }};
+  const f=fixture({merchants,hooks});
+  await assert.rejects(f.run(),/offline journal issue/);
+  assert.equal(cutoff,4);
+  assert.equal(starts,cutoff);
+  const {completion,...rest}=loadDiscoveryState(source,options);
+  assert.deepEqual(rest,before);
+  assert.equal(completion.neverStarted.length,claim.reservation.targets.length-cutoff);
+  assert.ok(completion.neverStarted.length>0);
+  assert.deepEqual(recoverDailyCompletion(claim,completion,day(1)).unconfirmed,claim.unconfirmed.slice(0,cutoff));
 });

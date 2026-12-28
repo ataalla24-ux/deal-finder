@@ -269,6 +269,10 @@ const topics = [
   ['blog', /^(?:blogs?|magazin|journal|stories|beitraege|food ?blog)$/],
   ['events', /^(?:events?|event ?kalender|termine|kalender|events(?: und news| news)?|whats on|what s on)$/],
   ['menu', /^(?:speise ?karten?|karte|menue?s?|food ?menu|speisen)$/],
+  // Verified navigation labels are crawl hints only. These aliases still
+  // require a matching public section or an explicit promotion label.
+  ['weekly', /^(?:(?:menue?|karte|angebote?) (?:der woche|des tages)|(?:mittags?|wochen|tages) ?(?:hits?|tipps?|specials?)|woechentlich wechselndes menue?|lunch (?:of the day|weekly))$/],
+  ['promo', /^(?:(?:angebote|aktionen|news|neuigkeiten|specials|rabatte|vorteile|coupons) (?:und )?(?:aktionen|angebote|rabatte|specials|coupons|deals)|(?:abhol|selbstabholer|eroeffnungs|mittags?|spar|saison|studenten|schueler) ?(?:rabatte?|specials?|vorteile|deals?|aktionen|angebote)|(?:spar|vorteils|aktions) ?menue?s?|(?:food|lunch|meal|take away|takeaway) (?:offers?|deals?|specials?|promotions?))$/],
   ['weekly', /^(?:(?:tages|wochen|saison|monats|mittags?|abend|fruehstuecks) ?(?:plan|karte|menue?s?|teller|gericht[e]?)|(?:weekly|daily|seasonal) menu|wochenvorschau|mittagstisch)$/],
   ['season', /^(?:saison(?:al(?:es)?)?|seasonal|saison ?highlights?|saisonale ?spezialitaeten)$/],
   ['local', /^(?:lokal|lokales|regional|regionales|wien|vienna)$/],
@@ -353,7 +357,7 @@ const concreteHint = /\b(?:1\s*\+\s*1|2\s*(?:f[uü]e?r|for|x)\s*1|bogo)\b|(?:[-�
 const foodDiscountHint = /\b(?:zum halben (?:preis|tarif)|halber preis|half price|(?:zwei|2) (?:zum|f[uü]e?r den) preis von (?:ein(?:em|er|es)?|1)|(?:nur heute|heute nur|nur am \d{1,2}\.\s*\d{1,2}\.(?:\s*20\d\d)?)[: ,]+(?:[1-9]\d?|100)\s*%\s+auf)\b/i;
 const freeHint = /\b(?:gratis|geschenkt|kostenlos(?:e[snrm]?)?|free)\b/i;
 const freeExclusion = /\b(?:wlan|wifi|wi-fi|lieferung|versand|delivery|download|park(?:platz|en))\b/i;
-const freeProduct = /kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|mocktail|cocktail|\bbier\b|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
+const freeProduct = /krapfen|palatschinke|waffel|strudel|semmel|weckerl|falafel|bagel|donut|hotdog|hot dog|bubble tea|milk tea|smoothie|limonade|doener|kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|mocktail|cocktail|\bbier\b|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
 const promoPath = /(?:^|[\/._-])(?:aktion(?:en)?|angebote?|deals?|specials?|offers?|rabatte?)(?:$|[\/._-])/i;
 export function safePromotionIndex(value, website) {
   const safe = safeAttributedOfferUrl(value, website);

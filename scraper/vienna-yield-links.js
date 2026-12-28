@@ -1,5 +1,6 @@
 import { safeSitemapPromotion } from './vienna-yield-sitemap.js';
 import { isMap } from './vienna-yield-map-state.js';
+import { recoveryMenuUrl } from './vienna-recovery-targets.js';
 import { createHash } from 'node:crypto';
 import { canonicalOfferUrl, safeAttributedOfferUrl, safePromotionIndex, sameResearchProof, excludedYieldTarget } from './vienna-merchant-discovery.js';
 
@@ -18,9 +19,10 @@ function validHint(h,from) {
 // A directory home and two verified intermediate pages can provide links. Never
 // renew this observation on a cached response or manufacture a path.
 export function linkReceipt(task, page, hints, now) {
-  const owner=task.merchant||task.homepageMerchant;
+  const menu=task.extraMenu && task.route?.kind==='menu' && task.route.url===task.url;
+  const owner=menu?{...task.homepageMerchant,website:task.route.from}:task.merchant||task.homepageMerchant;
   if(!owner || !Array.isArray(hints) || !hints.length || page.status!==200 || page.url!==task.url
-    || task.route || task.centre || task.pinnedFood || (task.linkPath?.through || task.linkPath?.sitemap) || !owner.website) return;
+    || (task.route && !menu) || task.centre || task.pinnedFood || (task.linkPath?.through || task.linkPath?.sitemap) || !owner.website) return;
   const targets=hints.slice(0,10).filter(h=>validHint(h,page.url) && key(h.url)!==key(owner.website))
     .map(({url,score,kind})=>({url,score,kind}));
   if(targets.length) {
@@ -28,12 +30,12 @@ export function linkReceipt(task, page, hints, now) {
     return {...receipt,checksum:digest(receipt)};
   }
 }
-function targets(row,from,m,now) {
+function targets(row,from,m,now,menu=false) {
   const proof=row?.linkReceipt;
   if(!proof || typeof proof!=='object') return [];
   const {checksum,...receipt}=proof;
   if(proof.owner!==ownerKey(m) || checksum!==digest(receipt) || proof.website!==m.website || proof.from!==from || row.status!=='ok'
-    || row.retryAt || row.blocked || row.failureKind || row.centrePage || row.recoveryProof
+    || row.retryAt || row.blocked || row.failureKind || row.centrePage || (!!row.recoveryProof!==menu)
     || row.httpStatus && row.httpStatus!==200 || row.lastSuccessfulAt!==row.checkedAt
     || !fresh(proof.at,now) || Date.parse(proof.at)>Date.parse(row.checkedAt) || !fresh(row.checkedAt,now)
     || !Array.isArray(proof.targets) || proof.targets.length>10
@@ -64,16 +66,59 @@ export function validLinkPath(path,url,website) {
     && new Set([website,url,...mid].map(key)).size===mid.length+2;
 }
 
-export function extendedLinks(site,m,now,lookup,admit) {
+// A menu is a website receipt, not an offer. The caller must rebuild
+// its exact route and verify its merchant identity from the current directory.
+// Only previously observed menu links may nominate a public detail page.
+export function addMenuLinks(links,site,m,row,now,admit) {
+  const receipt=row?.recoveryProof, via=receipt?.url, home=m.website;
+  const c=site?.coverageLinkEvidence, page=row?.coverageLinkEvidence;
+  if(!via || receipt.kind!=='menu' || receipt.from!==home || receipt.identity!==true || receipt.httpStatus!==200
+    || site.status!=='ok' || site.policyVersion!==2 || site.checkedAt!==site.lastSuccessfulAt
+    || site.retryAt || site.failureKind || site.blocked || site.centrePage || site.recoveryProof
+    || (site.httpStatus && site.httpStatus!==200)
+    || row.checkedAt!==receipt.at || row.linkReceipt?.at!==row.checkedAt || page?.pageUrl!==via
+    || !Array.isArray(row.offerUrls) || !Array.isArray(page.offerUrls) || !Array.isArray(site.offerUrls)
+    || c?.pageUrl!==home || c.basis!=='same-merchant-host-response' || !fresh(c.observedAt,now)
+    || Date.parse(c.observedAt)>Date.parse(site.checkedAt) || !Array.isArray(c.menuUrls) || c.menuUrls.length>3 || !c.menuUrls.includes(via)
+    || !admit(home) || !admit(via)) return;
+  const seen=new Set([...site.offerUrls,...c.menuUrls,...links.keys()].filter(u=>typeof u==='string').map(key));
+  for (const h of targets(row,via,m,now,true)) {
+    if(!['benefit','promotion','overview'].includes(h.kind) || seen.has(key(h.url)) || !admit(h.url)
+      || !row.offerUrls.includes(h.url) || !page.offerUrls.includes(h.url)) continue;
+    const linkPath={version:1,website:home,via,url:h.url};
+    if(!validLinkPath(linkPath,h.url,home)) continue;
+    links.set(h.url,{linkPath,linkScore:h.score});
+    seen.add(key(h.url));
+  }
+}
+
+// Imported single-location sites cannot take the alternate-home route.
+// Their exact menus must go through the ordinary supplemental page check,
+// including a separate title match and reference check on the target.
+function placeMenuHints(site,m,now) {
+  const links=site.coverageLinkEvidence;
+  if(m.researchSource!=='place-match' || !sameResearchProof(m,site) || m.instagramConflict || m.addressConflict
+    || site.status!=='ok' || site.policyVersion!==2 || site.checkedAt!==site.lastSuccessfulAt
+    || site.retryAt || site.failureKind || site.blocked || site.centrePage || site.recoveryProof || (site.dailyCache && site.dailyCache.at!==site.checkedAt)
+    || (site.httpStatus && site.httpStatus!==200) || links?.basis!=='same-merchant-host-response'
+    || links.pageUrl!==m.website || links.observedAt!==site.checkedAt || !fresh(links.observedAt,now)
+    || !Array.isArray(links.menuUrls) || links.menuUrls.length>3) return [];
+  return links.menuUrls.filter(url=>url && recoveryMenuUrl(url,m.website)===url
+    && !canonicalOfferUrl(url,m.website) && !site.offerUrls.includes(url)
+    && safeAttributedOfferUrl(url,m.website)===url).map(url=>({url,kind:'menu',score:38}));
+}
+
+export function extendedLinks(site,m,now,lookup,admit,singleHost=false) {
   const out=new Map(),home=m.website;
   if(!admit(home) || !Array.isArray(site?.offerUrls)) return out;
   const first=homeHints(site,m,now);
+  if(singleHost) first.push(...placeMenuHints(site,m,now));
   const deeper=[];
   const known=new Set([home,...site.offerUrls].filter(u=>typeof u==='string').map(key));
   for(const hint of first) {
     const url=hint.url;
     if(!admit(url)) continue;
-    if(['benefit','overview'].includes(hint.kind) && !canonicalOfferUrl(url,home))
+    if(['benefit','overview','menu'].includes(hint.kind) && !canonicalOfferUrl(url,home))
       out.set(url,{linkPath:{version:1,website:home,url},linkScore:hint.score});
     const parent=lookup(url);
     if(!parent || parent.linkPath?.via || parent.linkPath?.sitemap || !Array.isArray(parent.deals)

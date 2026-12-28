@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import {load} from 'cheerio';
 import {createHash} from 'node:crypto';
 import {openPageIntake} from '../scraper/discovery-page-work.js';
-import { dailyPath, dailyCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
+import {loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
+import { dailyPath, dailyCompletion, interruptedCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
 import { discoveryCandidateHash } from '../scraper/discovery-work-handoff.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
@@ -210,6 +211,17 @@ export function prepareDailyIntake(work) {
   return intake;
 }
 
+// Keep the last valid private payload, never the potentially half-written
+// parser state. The existing always() checkpoint step publishes it once.
+export function saveInterruptedDaily(reservation,live,cursor,options={}) {
+  if(cursor===reservation.reservation.targets.length)return;
+  const source='vienna-websites';
+  const state=loadDiscoveryState(source,options);
+  if(!state || state.version!==1 || state.source!==source) throw Error('Missing Vienna checkpoint');
+  state.completion=interruptedCompletion(reservation,live,state.completion,cursor);
+  saveDiscoveryState(source,state,options);
+}
+
 async function main(mode) {
   if(process.argv.length!==3 || !['--stage','--run','--plan'].includes(mode)) throw Error('Choose a Vienna website operation');
   const now=new Date();
@@ -236,7 +248,8 @@ async function main(mode) {
       publish(data,true);
       claim=data.reservation;
       work.store.completion=dailyCompletion(data);
-    },start:(task,at)=>recordDailyStart(work.store.completion,task,at),
+    },interrupted:(reservation,cursor)=>saveInterruptedDaily(reservation,work.store.completion,cursor),
+    start:(task,at)=>recordDailyStart(work.store.completion,task,at),
     record:(task,row,policies,count,observation)=>{
       recordDailyCompletion(work.store.completion,task,row,policies);
       registerDailyPage(work,task,row,observation);

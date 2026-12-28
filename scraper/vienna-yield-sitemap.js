@@ -1,4 +1,4 @@
-import { canonicalOfferUrl, merchantCoverageWebsite, safeAttributedOfferUrl } from './vienna-merchant-discovery.js';
+import { canonicalOfferUrl, merchantBenefitKind, merchantCoverageWebsite, safeAttributedOfferUrl } from './vienna-merchant-discovery.js';
 
 // These are admission rules for explicitly advertised locations, never a list
 // of paths to probe. A sitemap may yield leads, not an offer or an approval.
@@ -35,6 +35,14 @@ export function sitemapForRobots(text, home) {
 // Sitemaps have no surrounding anchor text. Require a promotion path under
 // a recognized public section, and only food, benefit or date slug words.
 const promo = /^(?:(?:tages|wochen|monats|abhol|mittags|fr[uü]e?hst[uü]e?cks)?(?:aktion(?:en)?|angebote?)|aktions(?:wochen?|angebote?|tage?)|rabatte?|deals?|offers?|specials?|coupons?)$/i;
+// Only exact public benefit sections covered by the normal merchant
+// extractor. A lunch menu is a discovery source, never a discount itself.
+function foodSection(url,path) {
+  const kind=merchantBenefitKind(url);
+  if (kind==='lunch' || kind==='opening') return true;
+  return /\/(?:studentenangebote?|geburtstags(?:angebote?|geschenk|aktion|bonus)|birthday[-_]?(?:special|gift|bonus)|gutscheinaktion|rabattaktionen?)$/i.test(path)
+    && /^(?:\/(?:de|de-at|at|en))?(?:\/(?:news|neuigkeiten|vorteile|aktionen|angebote|speisekarte|service|aktuelles|restaurant|essen|men[uü]e?|specials|wien|vienna))?\/[^/]+$/i.test(path);
+}
 const words = /^(?:de|at|en|news|neuigkeiten|aktuell(?:e|es)?|unsere?|neue|blog|vorteile|highlights|produkte?|products?|restaurant|essen|speisekarte|wien|vienna|gratis|kostenlos|free|plus|f[uü]e?r|for|statt|zum|preis|von|prozent|percent|um|mit|ab|nur|auf|alle|x|heute|woche|monat|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|kaffee|coffee|cappuccino|espresso|melange|matcha|tee|burger|pizza|pasta|pommes|kebab|kebap|döner|doener|schnitzel|frühstück|fruehstueck|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|waffel|strudel|eis|krapfen|limonade|smoothie|salat|falafel|baguette|weckerl|donut|eiscreme|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|bowl|lunch|mittag|mittagsmenü|\d{1,4})$/i;
 export function safeSitemapPromotion(url, home) {
   if (typeof url !== 'string' || !url || url.length > 512 || /[?#@]/.test(url)) return '';
@@ -45,7 +53,8 @@ export function safeSitemapPromotion(url, home) {
     if (candidate.href !== url || excludedHost.test(candidate.hostname) || candidate.origin !== new URL(site).origin) return '';
     const path = decodeURIComponent(candidate.pathname).replace(/\/$/, '').replace(/\.html?$/i, '');
     const parts = path.slice(1).split(/[\/_-]/);
-    if (parts.length > 14 || !parts.some(p => promo.test(p)) || !parts.every(p => promo.test(p) || words.test(p))) return '';
+    if (!foodSection(url,path) && (parts.length > 14 || !parts.some(p => promo.test(p))
+      || !parts.every(p => promo.test(p) || words.test(p)))) return '';
     return safeAttributedOfferUrl(url, site) === url && canonicalOfferUrl(url, site) === url ? url : '';
   } catch { return ''; }
 }
@@ -138,6 +147,7 @@ function locations(xml, source) {
   const ns = attrs('>');
   for (const [name,value] of ns) {
     if (name === 'xmlns' && /^https?:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/.test(value)) continue;
+    if (!index && name === 'xmlns:xhtml' && value === 'http://www.w3.org/1999/xhtml') continue;
     if (name === 'xmlns:image' && /^https?:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1$/.test(value)) continue;
     if (name === 'xmlns:xsi' && value === 'http://www.w3.org/2001/XMLSchema-instance') continue;
     if (name === 'xsi:schemaLocation' && ns.has('xmlns:xsi')
@@ -155,6 +165,18 @@ function locations(xml, source) {
     if (!index) {
       if (xml.startsWith('<changefreq>',pos) && !/^(?:always|hourly|daily|weekly|monthly|yearly|never)$/.test(field('changefreq'))) invalid();
       if (xml.startsWith('<priority>',pos) && !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(field('priority'))) invalid();
+      // Multilingual maps often carry language variants. Parse and discard
+      // these attributes. Only the exact primary loc can nominate a task.
+      let languages = 0;
+      while (take('<xhtml:link')) {
+        if (!ns.has('xmlns:xhtml') || ++languages > 16) invalid();
+        const alternate = attrs('/>');
+        const href = alternate.get('href');
+        if (alternate.size !== 3 || alternate.get('rel') !== 'alternate'
+          || !/^(?:x-default|[a-z]{2,3}(?:-[a-z]{2})?)$/i.test(alternate.get('hreflang') || '')
+          || !href || merchantCoverageWebsite(href) !== href || new URL(href).origin !== new URL(source).origin) invalid();
+        skip();
+      }
       let images = 0;
       while (take('<image:image>')) {
         if (!ns.has('xmlns:image') || ++images > 8) invalid();

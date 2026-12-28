@@ -64,7 +64,7 @@ test('unknown, ambiguous, stale and reassigned merchant identities do not qualif
 });
 
 test('only safe, public HTML menu links on the first-party origin qualify',()=>{
-  for(const suffix of ['menue','speisekarte/','mittagstisch/speisen','mittagsmen%C3%BC','menue.html','wochenkarte.php']) {
+  for(const suffix of ['menue','speisekarte/','our-menu/','unsere-speisekarte','mittagstisch/speisen','mittagsmen%C3%BC','menue.html','wochenkarte.php']) {
     assert.equal(recoveryMenuUrl(page+suffix,page),page+suffix);
   }
   const invalid=['https://beislblau.example/menu','https://other.example/menu',

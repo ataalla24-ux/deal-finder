@@ -131,3 +131,18 @@ test('linked daily banners and duplicate thumbnail buttons only nominate the exa
   ]) assert.deepEqual(read(html).offerHints,[],html);
   assert.deepEqual(extractMerchantLinks(teaser,home).offerUrls,[]);
 });
+
+test('labelled combined sections and local food hints use the enhanced collector only',()=>{
+  for (const [path,text] of [['aktionen-und-angebote','Aktionen & Angebote'],['angebote-und-aktionen','Angebote und Aktionen'],
+    ['tageshits','Tageshits'],['menue-der-woche','Menü der Woche'],['sparmenues','Sparmenüs'],
+    ['mittags-hits','Mittags-Hits'],['take-away-specials','Take Away Specials']]){
+    assert.deepEqual(read(link(path,text)).offerUrls,[page(path)],path);
+    assert.deepEqual(read(link(path,'Jobs')).offerUrls,canonicalOfferUrl(page(path),home)?[page(path)]:[]);
+  }
+  for(const food of ['Krapfen','Bubble Tea','Palatschinke','Falafel','Limonade','Doener']){
+    assert.deepEqual(read(link('news/17','Gratis '+food)).offerUrls,[page('news/17')]);
+    assert.deepEqual(read(link('news/17','Gratis '+food+' abgelaufen')).offerUrls,[]);
+    assert.deepEqual(read(link('news/17','Gratis '+food,'rel="nofollow"')).offerUrls,[]);
+    assert.deepEqual(extractMerchantLinks(link('news/17','Gratis '+food),home).offerUrls,[]);
+  }
+});

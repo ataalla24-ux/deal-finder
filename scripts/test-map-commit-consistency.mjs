@@ -589,6 +589,88 @@ for (const flags of [[], ['--skip-conflicts'], ['--replace-conflicts']]) {
   });
 }
 
+function installGitFault(f, fault) {
+  const calls = path.join(f.root, 'git-calls'), leaked = path.join(f.root, 'orphan'), output = path.join(f.root, 'outputs');
+  // Accelerate the publisher's deadline in this process only. Neither Git
+  // nor the child shell can obtain a shorter timeout from production input.
+  write(f.root, 'deadline.mjs', `
+import cp from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import assert from 'node:assert/strict';
+const original = cp.spawnSync;
+cp.spawnSync=(cmd,args,opts)=>{
+  if(cmd==='git'&&process.env.FAULT.startsWith('stalled-')){
+    assert.equal(opts.timeout,45000);
+    assert.equal(opts.killSignal,'SIGKILL');
+    if(args[0]==='status') opts={...opts,timeout:400};
+  }
+  return original(cmd,args,opts);
+};
+syncBuiltinESMExports();
+const later=globalThis.setTimeout;
+globalThis.setTimeout=(fn,ms,...a)=>later(fn,ms===45000?400:ms,...a);
+`);
+  write(f.root,'bin/git', `#!/bin/sh
+export PATH="$ORIGINAL_PATH"
+case "$1" in
+  fetch|push) echo "$1" >> "$CALLS" ;;
+esac
+case "$FAULT:$1" in
+  stalled-status:status)
+    trap '' TERM
+    exec sleep 3 ;;
+  stalled-fetch:fetch|stalled-push:push)
+    trap '' TERM
+    (sleep 1; echo leaked > "$LEAKED") &
+    wait
+    exit 1 ;;
+  lost-response:push)
+    git "$@" || exit 2
+    echo "error: RPC failed; HTTP 502" >&2
+    exit 128 ;;
+  throttled:push)
+    printf '!\\t%s\\t[rejected] (fetch first)\\n' "$4"
+    echo "Retry-After: 60" >&2
+    exit 1 ;;
+  other-ref:push)
+    printf '!\\t%s:refs/heads/another\\t[rejected] (fetch first)\\n' "${'$'}{4%%:*}"
+    exit 1 ;;
+  policy:push)
+    printf '!\\t%s\\t[remote rejected] (protected branch hook declined)\\n' "$4"
+    exit 1 ;;
+esac
+exec git "$@"
+`);
+  fs.chmodSync(path.join(f.root,'bin/git'),0o755);
+  f.gitPath=path.join(f.root, 'bin')+path.delimiter+GIT_ENV.PATH;
+  f.env={NODE_OPTIONS:'--import='+path.join(f.root,'deadline.mjs'),ORIGINAL_PATH:GIT_ENV.PATH,
+    FAULT:fault,CALLS:calls,LEAKED:leaked,GITHUB_OUTPUT:output};
+  return {calls,leaked,output};
+}
+
+for (const fault of ['stalled-status','stalled-fetch','stalled-push','lost-response','throttled','other-ref','policy']) {
+  test('generated writer fails closed without a second send on '+fault, async t => {
+    const f=fixture(t), initial=remoteHead(f), {calls,leaked,output}=installGitFault(f,fault);
+    changeMap(f);
+    const result=generate(f,[MAP,COVERAGE],['--retries','2']);
+    assert.equal(result.status,1,result.output);
+    if(fault.startsWith('stalled-')) assert.match(result.output,/timed out/);
+    else assert.match(result.output,/git push failed/);
+    assert.doesNotMatch(result.output,/Retrying|Pushed generated commit|retryable_conflict/);
+    assert.equal(fs.existsSync(output),false);
+    const requests=fs.existsSync(calls)?fs.readFileSync(calls,'utf8').trim().split('\n'):[];
+    assert.deepEqual(requests,fault==='stalled-status'?[]:fault==='stalled-fetch'?['fetch']:['fetch','push']);
+    if(fault==='lost-response') {
+      assert.equal(run('git',['rev-parse','main^'],f.remote),initial);
+      assert.deepEqual(JSON.parse(remoteText(f,MAP)),{generated:'local'});
+    } else assert.equal(remoteHead(f),initial);
+    if(fault==='stalled-fetch'||fault==='stalled-push') {
+      await new Promise(resolve=>setTimeout(resolve,1100));
+      assert.equal(fs.existsSync(leaked),false,'Git helpers must not continue after a timeout');
+    }
+  });
+}
+
 test('approval recovery signals only a confirmed map conflict before the first push', t => {
   const before = fixture(t), after = fixture(t);
   for (const f of [before, after]) {

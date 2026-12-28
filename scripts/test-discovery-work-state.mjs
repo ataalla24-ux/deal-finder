@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {randomBytes} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {archiveViennaPages,readViennaPageContent,discoveryContentHash} from '../scraper/discovery-work-state.js';
 import {loadDiscoveryState,saveDiscoveryState,discoveryStateFiles,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
 import {mergeDiscoveryPublication} from './discovery-work-publish.mjs';
 import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
@@ -411,8 +413,8 @@ test('offline Git transport replays a racing ACK, preserves all newly collected 
   assert.deepEqual(end.queue,[next]);assert.deepEqual(end.receipts,delivered.receipts);assert.deepEqual(end.outbox,[]);
 });
 
-test('real local Git publishes twice, reads remote binary blobs and merges a racing delivery ACK',t=>{
-  const sandbox=fixture(t),source='power';
+function gitFixture(t) {
+  const sandbox=fixture(t);
   const remote=path.join(sandbox.root,'remote.git'),producer=path.join(sandbox.root,'producer');
   const git=(cwd,args)=>{
     const result=childProcess.spawnSync('git',['-c','gc.auto=0','-c','maintenance.auto=false',
@@ -446,6 +448,68 @@ test('real local Git publishes twice, reads remote binary blobs and merges a rac
     return {...options,root};
   };
 
+  return {git,producer,publicBytes,initialHead,initialIndex,options,clone};
+}
+
+function centralRace(t) {
+  const {options,git,clone}=gitFixture(t);
+  const source='vienna-websites',initial={...base,source};
+  saveDiscoveryState(source,initial,options);
+  const parent=publishDiscoveryCheckpoint(source,options);
+  const central=clone('central'),ack=clone('ack');
+  const data='<main>Private Vienna original</main>',url='https://unit.invalid/menu';
+  const material={url,finalUrl:url,kind:'page',html:createHash('sha256').update(data).digest('hex'),
+    bodyHash:discoveryContentHash(data)};
+  const content=gzipSync(data).toString('base64');
+  const page={key:'page:'+url,version:discoveryContentHash(['discovery-20261218-1',material]),
+    item:{...material,content}};
+  archiveViennaPages([page],options,{});
+  const next={...initial,queue:[page]};
+  saveDiscoveryState(source,next,options);
+  const advanced=publishDiscoveryCheckpoint(source,options);
+  const file='source-state/discovery-work/'+source+'/'+page.item.content.page+'.json';
+  assert.equal(fs.existsSync(path.join(central.root,file)),false);
+  assert.notEqual(parent.head,advanced.head);
+  return {options,git,clone,source,central,ack,initial,next,advanced,file,content};
+}
+
+test('Central adopts a concurrent Vienna page and merges delivery only after importing its authenticated original',t=>{
+  const {options,git,clone,source,central,ack,next,advanced,file,content}=centralRace(t);
+  const adopted=publishDiscoveryCheckpoint(source,central);
+  assert.equal(adopted.head,advanced.head,'no new commit for an unchanged consumer');
+  assert.deepEqual(loadDiscoveryState(source,central),next);
+  assert.deepEqual(fs.readFileSync(path.join(central.root,file)),fs.readFileSync(path.join(options.root,file)));
+  assert.equal(publishDiscoveryCheckpoint(source,central).head,advanced.head);
+  saveDiscoveryState(source,{...delivered,source},ack);
+  const published=publishDiscoveryCheckpoint(source,ack);
+  assert.equal(git(ack.root,['rev-parse',published.head+'^']),advanced.head);
+  const readback=clone('checked');
+  for(const opts of [readback,ack]) {
+    const state=loadDiscoveryState(source,opts);
+    assert.deepEqual(state,{...next,outbox:[],receipts:delivered.receipts});
+    assert.equal(readViennaPageContent(state.queue[0],opts),content);
+    assert.deepEqual(fs.readFileSync(path.join(opts.root,file)),fs.readFileSync(path.join(options.root,file)));
+  }
+});
+
+test('Central cannot overwrite a corrupt or redirected Vienna original or record a successful merge',t=>{
+  const {source,central,initial,file}=centralRace(t);
+  const target=path.join(central.root,file),receipt=path.join(central.root,'.discovery-work-local',source+'.json');
+  for(const redirect of [false,true]) {
+    if(redirect)fs.symlinkSync('manifest.json',target);
+    else fs.writeFileSync(target,'{}');
+    assert.throws(()=>publishDiscoveryCheckpoint(source,central),/invalid-discovery-state/);
+    assert.deepEqual(loadDiscoveryState(source,central),initial);
+    assert.equal(fs.existsSync(receipt),false);
+    if(redirect)assert.equal(fs.readlinkSync(target),'manifest.json');
+    else assert.equal(fs.readFileSync(target,'utf8'),'{}');
+    fs.unlinkSync(target);
+  }
+});
+
+test('real local Git publishes twice, reads remote binary blobs and merges a racing delivery ACK',t=>{
+  const source='power';
+  const {git,producer,publicBytes,initialHead,initialIndex,options,clone}=gitFixture(t);
   const nativeSpawn = childProcess.spawnSync;
   let fetches = 0, pushes = 0;
   try {

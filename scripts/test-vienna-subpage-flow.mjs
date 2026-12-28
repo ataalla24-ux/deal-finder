@@ -133,3 +133,19 @@ test('compound beer terms and Frizzante are held, alcohol-free products and ordi
   for(const title of ['Alkoholfreies Weizenbier gratis','Pizza gratis','Alkoholfreier Frizzante gratis','1+1 Espresso'])
     assert.notEqual(discoveryRejection({title}),'alcohol-offer');
 });
+
+test('a sitemap lunch section needs a current merchant and an explicit offer on the HTML page',async()=>{
+  const lunch=home+'mittagsmenue';
+  const a=await step(empty(),0,home);
+  const b=await step(a,1,root,{xml:xml.replace(promo,lunch)});
+  assert.deepEqual(b.sitemaps[root].proof.urls,[lunch]);
+  for(const body of ['<title>Test Cafe</title><article><h2>Mittagsmenü</h2><p>Pizza um 10 €</p></article>',
+    html.replace('Test Cafe','Other Cafe')]){
+    const none=await step(b,2,lunch,{html:body});
+    assert.deepEqual(intake(none),[]);
+  }
+  const offer=await step(b,2,lunch,{html:'<h1>Test Cafe</h1><article><h2>Mittagsmenü mit Pizza um 5 € statt 10 €</h2><p>In Wien bis 24.12.2026.</p></article>'});
+  const [item]=intake(offer);
+  assert.equal(item?.url,lunch);
+  assert.ok(item.reviewRequired && !item.approvedAt && !item.slackTs);
+});

@@ -996,3 +996,75 @@ test('repeated album links at different positions invalidate the earlier prefix'
   b.children.data[1].media_url=album[0].media_url;
   assert.notEqual(mediaContentKey(a),mediaContentKey(b));
 });
+
+test('after a provider pause, saved originals overlap serial review without advancing any admission or receipt',async()=>{
+  const text='Unser Kaffee im Wiener Café mit einer neuen Auswahl feiner Getränke';
+  const options={analyzeItem:undefined,tools:{tesseract:true},
+    execFileImpl:async()=>({stdout:text}),mediaFetchImpl:async()=>new Response('image',
+      {headers:{'content-type':'image/jpeg'}})};
+  const retry=at(6);
+  const modelCircuit={haltBatch:true,code:'organization_spend_limit_exceeded',retryAt:retry.toISOString()};
+  const first=await run(rows(24),{...options,modelCircuit,openAiFetchImpl:assert.fail});
+  assert.equal(first.backlog.length,24);
+  assert.equal(first.report.totalModelCalls,0);
+  assert.ok(Object.values(first.cache).every(e=>e.mediaIdentity && e.aiPending));
+  const held=await run([],{...options,backlog:first.backlog,cache:first.cache,
+    modelCircuit,mediaFetchImpl:assert.fail,openAiFetchImpl:assert.fail},new Date(+retry-1));
+  assert.equal(held.report.totalModelCalls+held.report.analyzed,0);
+  for (const mode of ['normal','media-hold','model-hold','changed','first-hold','checkpoint']) {
+    const reads=[],before=[],after=[],activeModelAtRead=[];
+    const nextRead=Promise.withResolvers();
+    let active=0,peak=0,calls=0;
+    const checkpoint={unconfirmed:()=>false,packet(){},
+      beforeModel(e){assert.equal(before.length,after.length);before.push(e.item.id);},
+      afterModel(e){after.push(e.item.id);return mode!=='checkpoint'||after.length!==2;}};
+    const result=await run([],{...options,modelCircuit,cache:structuredClone(held.cache),
+      backlog:structuredClone(held.backlog),checkpoint,
+      mediaFetchImpl:async url=>{
+        reads.push(url);activeModelAtRead.push(active);
+        if (reads.length===3) nextRead.resolve();
+        if(mode==='media-hold' && reads.length===3)
+          return new Response(null,{status:429,headers:{'retry-after':'5400'}});
+        return new Response(mode==='changed' && reads.length===3?'new image':'image',
+          {headers:{'content-type':'image/jpeg'}});
+      },
+      openAiFetchImpl:async()=>{
+        calls++;peak=Math.max(peak,++active);
+        if (calls===2) await nextRead.promise;
+        else await new Promise(resolve=>setImmediate(resolve));
+        active--;
+        if((mode==='model-hold' && calls===2)||(mode==='first-hold' && calls===1))
+          return Response.json({error:{code:'rate_limit_exceeded'}},{status:429,headers:{'retry-after':'5400'}});
+        return reply();
+      }},retry);
+    assert.deepEqual(after,before);
+    assert.equal(new Set(before).size,calls);
+    assert.equal(new Set(reads).size,reads.length);
+    assert.equal(peak,1);
+    assert.equal(result.report.totalModelCalls,calls);
+    assert.equal(result.report.analyzed,reads.length);
+    assert.deepEqual(activeModelAtRead.slice(0,3),mode==='first-hold'?[0]:[0,0,1]);
+    if (mode==='normal') {
+      assert.equal(calls,24);
+      assert.equal(result.backlog.length,0);
+    } else if(mode==='changed') {
+      assert.equal(calls,23);
+      assert.equal(result.backlog.length,1);
+      assert.equal(result.cache[result.backlog[0].item.id].aiPending,true);
+    } else if(mode==='first-hold') {
+      assert.equal(calls,1);
+      assert.equal(reads.length,1);
+      assert.equal(result.backlog.length,24);
+    } else {
+      assert.equal(calls,2,mode);
+      assert.equal(reads.length,3,mode);
+      assert.equal(result.backlog.length,mode==='model-hold'?23:22,mode);
+      if(mode==='media-hold') {
+        assert.equal(result.report.providerPaused,true);
+        assert.equal(result.backlog.filter(e=>e.mediaRetry).length,1);
+      }
+      if(mode==='model-hold') assert.ok(result.report.aiCircuit.haltBatch);
+      if(mode==='checkpoint') assert.equal(result.report.modelHold,'checkpoint-publication-failed');
+    }
+  }
+});

@@ -33,7 +33,7 @@ async function run(entries,{config={},preview='Team und Küche',model=negative,s
   const r=await enrichInstagramGraphMedia(entries,{...cfg,...config},time,{
     prioritizeOffers:true,tools:{tesseract:true,ffmpeg:true,ffprobe:true},
     mediaFetchImpl:async url=>{
-      const image=url.endsWith('.jpg'); if (image) images++;else videos++;
+      const image=new URL(url).pathname.endsWith('.jpg'); if (image) images++;else videos++;
       return new Response('asset',{status:image?status:200,headers:{'content-type':image?'image/jpeg':'video/mp4'}});
     },
     execFileImpl:async(command,args)=>{
@@ -227,4 +227,78 @@ test('worker replays the private queue through actual collector admission, with 
   assert.equal(saved.queue.length,0);assert.equal(saved.outbox.length,0);
   assert.equal(result.payload.deals.length,0);
   assert.doesNotMatch(JSON.stringify([s,result.state]),/previewText|Unsere Küche|cdninstagram/);
+});
+
+test('identical restored thumbnails reuse only a current negative preview, never mark a missing video complete',async()=>{
+  const {workerSummary}=await import('../scraper/instagram-media-worker.js');
+  const entry=missing(control), {cp,saved}=checkpoint();
+  cp.intake([entry]);
+  const first=await run([entry],{checkpoint:cp});
+  assert.equal(first.calls,1);
+  assert.match(first.cache[control].previewReceipt,/^[a-f0-9]{64}$/);
+  resolve(cp,first);
+  let snapshot=saved();
+  for (const age of [2,22]) {
+    const next=checkpoint(snapshot);
+    const changed=missing(control);
+    changed.item.thumbnail_url+='?sig='+age;
+    const intake=await run([changed],{...next.cp.resume(),checkpoint:next.cp,deferReview:true,time:new Date(ago(-age))});
+    assert.equal(intake.calls+intake.images,0);
+    resolve(next.cp,intake);
+    const resume=checkpoint(next.saved()), prior=resume.cp.resume();
+    const r=await run([],{...prior,checkpoint:resume.cp,time:new Date(ago(-age))});
+    assert.deepEqual([r.images,r.videos,r.calls,r.stats.filtered,r.backlog.length],[1,0,0,0,1]);
+    assert.equal(r.cache[control].reviewGap,'missing-original');
+    assert.equal(r.cache[control].mediaIdentity,undefined);
+    assert.equal(r.cache[control].coverageReceipt,undefined);
+    assert.equal(r.cache[control].analyzedAt,now.toISOString());
+    assert.equal(r.report.reusedOpenPreviews,1);
+    assert.equal(r.report.contentReused,0);
+    const work=resolve(resume.cp,r);
+    assert.equal(work.open,1);
+    const summary=instagramMediaCoverage({previous:{mediaBacklog:prior.backlog},media:r,
+      report:{generatedAt:ago(-age),discoveryWork:work},activeBacklog:prior.backlog,config:cfg});
+    assert.deepEqual([summary.open,summary.missingOriginal,summary.reusedExits,summary.freshDecisions],[1,1,0,0]);
+    const report={generatedAt:ago(-age),finishedAt:ago(-age),runProvenance:{runId:'12'},
+      mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',discoveryWork:work,
+      configured:{adLibrary:false},freshPostsFetched:0,newDeals:0,
+      sources:{adLibrary:{fetched:0},instagramGraph:{fetched:0,requestBudget:{requests:0},
+        mediaEvidence:{...r.report,dailyCoverage:summary}}}};
+    const publicSummary=workerSummary(report,{mediaBacklog:r.backlog},'12');
+    assert.equal(publicSummary.reusedOpenPreviews,1);
+    assert.doesNotMatch(JSON.stringify(publicSummary),/previewReceipt|cdninstagram|[a-f0-9]{64}/);
+    snapshot=resume.saved();
+  }
+  const recovered=checkpoint(snapshot);
+  const original=await run([row(control)],{...recovered.cp.resume(),checkpoint:recovered.cp,time:new Date(ago(-23))});
+  assert.deepEqual([original.videos,original.calls,original.backlog.length],[1,1,0]);
+});
+
+test('missing-original preview receipt requires complete identical bytes, OCR, posting, model and merchant',async()=>{
+  const entry=missing(control), {cp}=checkpoint();
+  cp.intake([entry]);
+  const first=await run([entry],{checkpoint:cp});
+  const old=first.cache[control];
+  for (const mode of ['file','path','partial','caption','category','model','ocr','clock','stamp','verdict','receipt','protected']) {
+    const current=missing(control), {cp}=checkpoint();
+    current.item.thumbnail_url+='?sig=renewed';
+    if (mode==='caption') current.item.caption+=' Heute';
+    if (mode==='path') current.item.thumbnail_url='https://cdninstagram.com/media/replacement.jpg';
+    if (mode==='category') current.context.account.category='bakery';
+    cp.intake([current]);
+    const prior=structuredClone(old);
+    if (mode==='stamp') prior.analyzedAt=ago(1);
+    if (mode==='verdict') prior.ai.confidence=.90;
+    if (mode==='receipt') prior.previewReceipt='0'.repeat(64);
+    if (mode==='protected') cp.protectsCandidate=()=>true;
+    const r=await run([current],{checkpoint:cp,cache:{[control]:prior},
+      ...(mode==='model' && {config:{mediaLlmModel:'changed-model'}}),
+      ...(mode==='file' && {mediaFetchImpl:async()=>new Response('changed',{headers:{'content-type':'image/jpeg'}})}),
+      ...(mode==='partial' && {status:206}),
+      ...(mode==='clock' && {time:new Date(ago(-25))}),
+      ...(mode==='ocr' && {preview:'Preiswerter Kaffee in Wien'})});
+    assert.equal(r.calls,1,mode);
+    assert.equal(r.backlog.length,1,mode);
+    assert.equal(r.report.reusedOpenPreviews,undefined,mode);
+  }
 });

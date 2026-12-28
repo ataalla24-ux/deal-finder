@@ -252,6 +252,9 @@ export function workerSummary(report, state, runId) {
     expired:media.backlogExpired,runtimeDeferred:media.runtimeDeferred,backlogPending:media.backlogPending,
     remaining:Object.fromEntries(keys.map(k=>[k,remaining[k]])),
     ...(sets && {contentReused:media.contentReused}),
+    ...(dailyCoverage.available && count(media.reusedOpenPreviews)
+      && media.reusedOpenPreviews<=Math.min(dailyCoverage.missingOriginal,media.analyzed)
+      && {reusedOpenPreviews:media.reusedOpenPreviews}),
     dailyCoverage,
     ...(dailyCoverage.available && sets?.reelFilteredIds && {
       reelPrefilter:Object.fromEntries(reelFields.map(k=>[k,media.reelPrefilter[k]])),

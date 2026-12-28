@@ -1,6 +1,6 @@
 import { cityPages, currentCityCards } from './vienna-official-categories.js';
 import { isMap, mapRefused, sitemapPlan, robotsWithdrew } from './vienna-yield-map-state.js';
-import { extendedLinks } from './vienna-yield-links.js';
+import { addMenuLinks, extendedLinks } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
 import { canonicalHomepageUrl, currentMerchantCandidates, isMerchantWebsiteReview, merchantOfferBrandMatches, merchantPageObservation,
   selectMerchantOfferPages } from './merchant-offer-discovery.js';
@@ -106,6 +106,9 @@ function owners(read,inputs,now,targets,daily,legacy,power,proof) {
       || !confirmed(from) || !confirmed(url) || !rules.available(from) || !rules.available(url)
       || (state[from]?.status!=='ok' && Date.parse(state[from]?.checkedAt)>=Date.parse(row.checkedAt))) continue;
     byPath.set(key(url),[{...merchant,website:url}]);
+    if(route.kind==='menu' && row.offerHash && Array.isArray(row.offerUrls) && Array.isArray(row.homepageDeals)
+      && merchantPageObservation(row).offerHash===row.offerHash && proof.menuReceipt(url)===row)
+      proof.menus.set(url,row);
   }
   return byPath;
 }
@@ -136,12 +139,15 @@ function binding(deal,page,home,byPath,now,proof) {
   if (homepage) return !e.linkPath;
   if(excludedYieldTarget(url)) return false;
   if (page.row.linkPath || e.linkPath) {
-    if(!e.linkPath || (e.linkPath.sitemap && page.row.mapIdentity!==true) || (e.linkPath.through && byPath.has(key(e.linkPath.through))) || byPath.has(key(url)) || (e.linkPath.via && byPath.has(key(e.linkPath.via)))
+    const menu=proof.menus.get(e.linkPath?.via);
+    if(!e.linkPath || (e.linkPath.sitemap && page.row.mapIdentity!==true) || (e.linkPath.through && byPath.has(key(e.linkPath.through))) || byPath.has(key(url)) || (e.linkPath.via && !menu && byPath.has(key(e.linkPath.via)))
       || JSON.stringify(e.linkPath)!==JSON.stringify(page.row.linkPath)
       || site.recoveryProof || !site.offerHash || merchantPageObservation(site).offerHash!==site.offerHash) return false;
     const available=(u,xml=false)=>proof.available(u,merchant,xml);
-    const extras=extendedLinks(site,merchant,now,proof.parent,available);
-    if(e.linkPath.sitemap && !extras.has(url) && proof.hosts.get(key(website).split('/')[0])===1) {
+    const singleHost=proof.hosts.get(key(website).split('/')[0])===1;
+    const extras=extendedLinks(site,merchant,now,proof.parent,available,singleHost);
+    if(menu) addMenuLinks(extras,site,merchant,menu,now,available);
+    if(e.linkPath.sitemap && !extras.has(url) && singleHost) {
       const maps=sitemapPlan({site,m:merchant,now,maps:proof.maps,admit:available});
       if(maps.links.has(url)) extras.set(url,maps.links.get(url));
     }
@@ -179,7 +185,11 @@ export function dailyIntake({pending,daily,now,read,awaitingDelivery=()=>false})
   const paused=url=>Boolean(key(url)) && (robotsWithdrew(daily,url) || mapHolds.has(key(url).split('/')[0]) || blocked.some(r=>r.paused(url))
     || uncertain.has(createHash('sha256').update(key(url).split('/')[0]).digest('hex')));
   const barriers=[legacy,daily].map(s=>siteRestrictions(s.websites||{},s.offers||{},power,now,inputs.checks,true));
-  const proof={power,hosts:new Map(),maps:daily.sitemaps||{},
+  const proof={power,hosts:new Map(),maps:daily.sitemaps||{},menus:new Map(),
+    menuReceipt:u=>{
+      const p=changed.get(key(u));
+      if(p?.kind==='websites' && !p.ambiguous && p.url===u) return p.row;
+    },
     available:(u,m,xml)=>(xml?isMap(u,m.website):researchUrl(u)===u && !excludedYieldTarget(u)) && !paused(u) && barriers.every(r=>r.available(u))
       && !moderationReasonForDeal({brand:m.name,url:u},inputs.moderation),
     parent:u=>{

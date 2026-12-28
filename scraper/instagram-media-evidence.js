@@ -795,6 +795,12 @@ async function analyzeOriginals(item, config, options, budget) {
     ...(panels && {panels}),
     ...(Object.keys(segments).length && {segments,newFrames,newWindows,speech}),
     ...(!panels && completed && !errors.includes('carousel-original-changed') && {panels:completed}),
+    // A thumbnail alone must never pass the full-original identity gate.
+    // Keep its complete HTTP byte identity separate from video evidence.
+    ...(config.mediaProcessAll && !item.media_url && !item.mediaUrl && item.thumbnail_url
+      && !item.children && ['VIDEO','REELS'].includes(item.media_type) && files.length===1
+      && files[0]?.[0]==='image' && ocrEnabled && !partialOriginal && !errors.length && !warnings.length
+      && {previewFile:files[0]}),
     ...(fileDigest && !warnings.length && {
       mediaIdentity: mediaAnalysisIdentity(fileDigest, ocrText, ocrAnalyzedAt), ocrAnalyzedAt,
     }),
@@ -1063,6 +1069,25 @@ export function mediaReviewGap(item,evidence,config) {
   if (truncated) return 'truncated-text';
   if (evidence.visionImageCount<1) return 'visual-coverage';
   return '';
+}
+
+// A renewed CDN signature can cause the *same* video-less thumbnail to
+// compete with a still-unread original for serial model admission. This
+// private receipt avoids paying twice for exactly the same negative input.
+// It can ONLY leave the video open. It cannot certify any video coverage.
+function previewReceipt(item, evidence, file, tools, config) {
+  const ai=evidence.ai;
+  if (!file || evidence.reviewGap!=='missing-original' || !cleanPreview(evidence)
+      || evidence.reelFiltered || evidence.localDecision || evidence.mediaIdentity
+      || evidence.visionImageCount!==1 || ai?.isDeal!==false || ai.exclusion!=='generic-content'
+      || ai.offerText!=='' || !Number.isFinite(ai.confidence)
+      || !(ai.confidence>=config.mediaLlmMinConfidence && ai.confidence<=1)) return null;
+  return createHash('sha256').update(JSON.stringify([
+    'ig-missing-original-v1',item.timestamp,item.caption,item.media_product_type,
+    evidence.contextKey,new URL(item.thumbnail_url).pathname,file,Boolean(tools.tesseract),Boolean(tools.ffmpeg),Boolean(tools.ffprobe),
+    evidence.ocrText,evidence.ocrAnalyzedAt,evidence.analyzedAt,ai.confidence,
+    ai.locationText,ai.validityText,
+  ])).digest('hex');
 }
 
 function distinctPanels(children) {
@@ -1444,6 +1469,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     const cached = id ? cache[id] : null;
     const prior = cached?.awaitingVerification || cached;
+    if (filterReels && prior?.previewReceipt && prior.reviewGap==='missing-original'
+        && prior.ai?.isDeal===false && !prior.mediaIdentity && finiteDateMs(prior.ocrAnalyzedAt)>=+now-DAY_MS)
+      previousEvidence.set(id,prior);
     if (prior?.mediaIdentity && finiteDateMs(prior.ocrAnalyzedAt) >= +now - DAY_MS
         && !(all && prior.ai?.isDeal===false && mediaReviewGap(entry.item,prior,config))) previousEvidence.set(id, prior);
     const invalidDecision = all && cached?.ai && !cached.reviewGap
@@ -1696,6 +1724,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   // read. Keep its original evidence and attempt time until we actually
   // retrieve the image. A model hold can leave many such hints unsent.
   const awaitingOriginal = new Set();
+  const previewFiles = new WeakMap();
   const recordAnalysis = (id, evidence) => {
     report.analyzed++;
     audit.analyzedIds.push(digest(id));
@@ -1783,6 +1812,27 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       for (let i = 0; i < aiTasks.length; i++) {
         if (aiTasks[i].rank < (replace < 0 ? rank : aiTasks[replace].rank)) replace = i;
       }
+    }
+    if (filterReels && options.checkpoint && result.previewFile && report.ocrAvailable
+        && visionConfigured && passesCollectorGate && !entry.item.media_url && !entry.item.mediaUrl
+        && standaloneReel(entry.item) && !entry.mediaRetry && !screen.conflicts.has(id)
+        && !options.checkpoint.protectsCandidate?.(entry) && !options.checkpoint.unconfirmed(entry)
+        && !options.checkpoint.historical?.(entry) && cleanPreview(evidence)) {
+      const prior=previousEvidence.get(id);
+      // The digest commits to both acquisition and decision clocks. A
+      // reread updates the attempt time but never extends either clock.
+      if (prior?.previewReceipt && prior.contextKey===evidence.contextKey
+          && prior.ocrText===evidence.ocrText && Date.parse(prior.ocrAnalyzedAt)>=+now-DAY_MS
+          && Date.parse(prior.ocrAnalyzedAt)<=Date.parse(prior.analyzedAt)
+          && Date.parse(prior.analyzedAt)<=+now
+          && previewReceipt(entry.item,prior,result.previewFile,tools,config)===prior.previewReceipt) {
+        entry.item._mediaEvidence={...evidence,ai:prior.ai,reviewGap:'missing-original',
+          previewReceipt:prior.previewReceipt,visionImageCount:1,
+          analyzedAt:prior.analyzedAt,ocrAnalyzedAt:prior.ocrAnalyzedAt};
+        report.reusedOpenPreviews=(report.reusedOpenPreviews || 0)+1;
+        return;
+      }
+      previewFiles.set(evidence,result.previewFile);
     }
     const earlier = panelProgress.has(id) ? panelProgress.get(id).earlierProof : previousEvidence.get(id);
     const album = all && report.llmConfigured && passesCollectorGate
@@ -1940,9 +1990,20 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       }
     } finally { report.analysisWallTimeMs += Date.now()-start; }
   };
-  let aiInProgress=false, invalidReceipts=0;
+  let aiInProgress=false, invalidReceipts=0, confirmedModel=false;
+  async function prepareSaved(entry) {
+    try {
+      return await readMedia(entry,{...config,mediaVisionEnabled:true},reusableOcr.get(mediaId(entry.item)));
+    } catch (error) {
+      return {errors:[cleanText(error?.message || error,160)]};
+    }
+  }
   async function classifyGroup(group) {
     const aiStartedAt = Date.now();
+    // In the serial model lane only, allow at most one saved original to
+    // use its existing media slot while a model response is in flight.
+    // The ordinary OCR read-ahead owns the second slot.
+    let preparedNext;
     // No preliminary paid pass. A text hint never replaced the required
     // individual verification. Keep the historical counters for consumers.
     if (prioritize && !all) group.sort((a, b) => b.rank - a.rank);
@@ -1962,16 +2023,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         evidence.aiFailure = circuit;
         return false;
       };
-      if (!canStart()) return;
+      // A completed read must retain its HTTP hold and any changed bytes,
+      // even if the previous model request has since paused admission.
+      const warm=preparedNext;
+      preparedNext=undefined;
+      if (!warm && !canStart()) return;
       if (prepareFromSource) {
-        if (report.providerPaused) { evidence.aiPending = true; return; }
+        if (!warm && report.providerPaused) { evidence.aiPending = true; return; }
         const cachedOcr = reusableOcr.get(mediaId(entry.item));
-        let prepared;
-        try {
-          prepared = await readMedia(entry, { ...config, mediaVisionEnabled: true }, cachedOcr);
-        } catch (error) {
-          prepared = { errors: [cleanText(error?.message || error, 160)] };
-        }
+        const prepared=warm || await prepareSaved(entry);
         if (prepared.runtimeDeferred) {
           report.runtimeDeferred++;
           report.downloadAttempts += Number(prepared.downloadAttempts || 0);
@@ -2045,6 +2105,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       audit.aiCallIds.push(digest(mediaId(entry.item)));
       if (visionImages.length) report.visionCalls += 1;
       const requestStartedAt = Date.now();
+      let preparing, waiting=true;
       try {
         const caption=all && entry.item.caption?.length>3000
           ? selectEvidenceWindows([{text:entry.item.caption}],3000).text : entry.item.caption;
@@ -2063,7 +2124,25 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
               .catch(error=>{extraError=error;}).finally(()=>{activeExtra=null;});
           }
         }
+        // Wait for a successful admission before enabling look-ahead. Limit
+        // it to the independent worker's authenticated saved photos. No
+        // Graph refresh, extra model call, or concurrency change is needed.
+        const next=group[index+1];
+        if (all && options.checkpoint && confirmedModel && report.analysisConcurrency===2
+            && next?.prepareFromSource && next.entry.item.media_type==='IMAGE'
+            && reusableOcr.get(mediaId(next.entry.item))?.mediaIdentity) {
+          // A synchronously rejected credit admission needs no prefetch.
+          preparing=new Promise(resolve=>setImmediate(resolve)).then(async()=>{
+            if (!waiting || report.providerPaused || modelWindowClosed()
+                || options.checkpoint.publicationFailed || report.modelHold || circuit) return;
+            if (options.refreshMediaItem && options.canRefreshMedia?.()!==false) return;
+            const prepared=await prepareSaved(next.entry);
+            if (prepared.mediaRetryAt) report.providerPaused=true;
+            return prepared;
+          });
+        }
         evidence.ai = await response;
+        confirmedModel=true;
         invalidReceipts = 0;
         if (all) {
           delete evidence.aiPending;
@@ -2089,6 +2168,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             evidence.coverageReceipt={version:1,originals:evidence.availableAssetCount,
               videos:Object.keys(evidence.segments || {}).length};
           }
+        }
+        if (previewFiles.has(evidence)) {
+          const receipt=previewReceipt(entry.item,evidence,previewFiles.get(evidence),tools,config);
+          if (receipt) evidence.previewReceipt=receipt;
         }
         sealMediaDecision(evidence);
         report.inputTokens += Math.max(0, Number(evidence.ai?.usage?.inputTokens || 0));
@@ -2141,11 +2224,18 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
         report.errors.push(evidence.aiError);
       } finally {
+        waiting=false;
         aiInProgress=false;
         const requestTimeMs = Date.now() - requestStartedAt;
         report.aiTotalRequestTimeMs += requestTimeMs;
         report.aiMaxRequestTimeMs = Math.max(report.aiMaxRequestTimeMs, requestTimeMs);
-        if (all && options.checkpoint?.afterModel(entry,evidence)===false) report.modelHold='checkpoint-publication-failed';
+        try {
+          if (all && options.checkpoint?.afterModel(entry,evidence)===false) report.modelHold='checkpoint-publication-failed';
+        } finally {
+          // Make the result durable immediately. Always join the local read
+          // before moving to the next item or unwinding a failed writer.
+          if(preparing) preparedNext=await preparing;
+        }
       }
     });
     report.aiWallTimeMs += Date.now() - aiStartedAt;

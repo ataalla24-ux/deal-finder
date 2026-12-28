@@ -150,3 +150,81 @@ test('clearly labelled promotion index at /aktuelles can point to detail, header
   assert.equal(item?.evidence?.linkPath.via,index);
   assert.match(item.title,/20 %/);
 });
+
+test('verified menu links use spare slots only, then require current menu and page evidence to reach review',async()=>{
+  const menu=home+'speisekarte';
+  const a=await scan(blank(),0,home,{[home]:'<h1>Elfenhaus</h1><a href="/speisekarte">Karte</a>'});
+  const body='<title>Elfenhaus</title><a href="/news/42">20 % Rabatt auf Pizza</a>';
+  const b=await scan(a,1,menu,{[menu]:body});
+  assert.equal(b.report.queue.additional,1);
+  assert.equal(b.websites[menu].linkReceipt.website,home);
+  assert.deepEqual(intake(b),[]);
+  const c=await scan(b,2,detail);
+  assert.equal(c.report.queue.additional,1);
+  const items=intake(c);
+  assert.equal(items.length,1);
+  assert.equal(items[0].url,detail);
+  assert.equal(items[0].evidence.linkPath.via,menu);
+  assert.ok(items[0].reviewRequired && !items[0].approvedAt && !items[0].slackTs);
+  await scan(c,3,null);
+  for(const change of [
+    d=>delete d.websites[menu].linkReceipt, d=>d.websites[menu].linkReceipt.owner='stale',
+    d=>d.websites[menu].coverageLinkEvidence.offerUrls=[],d=>d.websites[home].coverageLinkEvidence.menuUrls=[],
+    d=>d.websites[menu].recoveryProof.identity=false,d=>d.websites[menu].recoveryProof.key='wrong',
+    d=>d.websites[menu].retryAt=time(12).toISOString(),
+  ]) {
+    const changed=structuredClone(c);change(changed);
+    assert.deepEqual(intake(changed,items),[],String(change));
+  }
+  for(const text of [body.replace('Elfenhaus','Anderes Lokal'),body.replace('<a ','<a rel="nofollow" '),
+    body.replace('/news/42','https://other.example/aktionen'),body.replace('Pizza','Bier')]){
+    const none=await scan(a,1,menu,{[menu]:text});
+    await scan(none,2,null);
+  }
+  const denied=await scan(b,2,detail,{}, {robots:'User-agent: *\nDisallow: /speisekarte'});
+  assert.deepEqual(intake(denied,items),[]);
+  const normal=await scan(b,2,detail,{[detail]:'<article><h2>Pizza</h2><p>In Wien 10 €</p></article>'});
+  assert.deepEqual(intake(normal),[]);
+});
+
+test('a sole independently matched place may nominate its observed menu, both pages must match the merchant',async()=>{
+  const {locationKey}=await import('../scraper/vienna-location-research.js');
+  const menu=home+'speisekarte';
+  const place={name:merchant.name,id:'61efc5fb-2684-4356-841e-65992f752cca',website:home,match:'address'};
+  const row={...merchant,website:''};
+  const directory='reviews/vienna-merchant-directory.json';
+  const index='reviews/vienna-place-index.json';
+  const data={[directory]:{merchants:[row]},[index]:{observedAt:time(0).toISOString(),
+    locations:{[row.id]:{district:2,key:locationKey(row),place}}}};
+  const opts={files:data}, heading='<title>Elfenhaus Wien</title>';
+  const a=await scan(blank(),0,home,{[home]:heading+'<a href="/speisekarte">Karte</a>'},opts);
+  assert.equal(a.websites[home].researchReference,place.id);
+  assert.deepEqual(a.websites[home].offerUrls,[]);
+  const b=await scan(a,1,menu,{[menu]:heading+html[detail].split('<a href=')[0]},opts);
+  assert.equal(b.report.queue.additional,1);
+  const items=intake(b,[],data);
+  assert.equal(items.length,1);
+  assert.equal(items[0].url,menu);
+  assert.ok(items[0].reviewRequired && !items[0].approvedAt && !items[0].slackTs);
+  await scan(b,2,null,{},opts);
+  const refused=await scan(a,1,menu,{[menu]:html[detail]},opts);
+  assert.equal(refused.offers[menu].failureDetail,'merchant-identity');
+  assert.deepEqual(intake(refused,items,data),[]);
+  for (const change of [
+    d=>d.websites[home].coverageLinkEvidence.menuUrls=[],
+    d=>d.websites[home].coverageLinkEvidence.observedAt=time(-216).toISOString(),
+    d=>d.websites[home].researchReference='different-place',
+    d=>d.websites[home].coverageLinkEvidence.menuUrls=[home+'shop/menu'],
+    d=>d.websites[home].coverageLinkEvidence.menuUrls=[home+'checkout'],
+  ]){
+    const changed=structuredClone(b);change(changed);
+    assert.deepEqual(intake(changed,items,data),[],String(change));
+    const earlier=structuredClone(a);change(earlier);
+    await scan(earlier,1,null,{},opts);
+  }
+  const shared={...data,[directory]:{merchants:[row,{...merchant,id:'node/44',sourceUrl:'https://www.openstreetmap.org/node/44'}]}};
+  assert.deepEqual(intake(b,items,shared),[]);
+  await scan(a,1,null,{},{files:shared});
+  const withdrawn={...data,[index]:{}};
+  assert.deepEqual(intake(b,items,withdrawn),[]);
+});

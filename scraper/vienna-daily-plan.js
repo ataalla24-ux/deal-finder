@@ -2,12 +2,12 @@ import { reservationGroups } from './vienna-reservation-status.js';
 import { cityPages } from './vienna-official-categories.js';
 import { fillSpare,completeQueue } from './vienna-subpage-queue.js';
 import { sitemapPlan,isMap,mapRefused } from './vienna-yield-map-state.js';
-import { extendedLinks, linkRank } from './vienna-yield-links.js';
+import { addMenuLinks, extendedLinks, linkRank } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
 import { merchantBenefitKind, excludedYieldTarget, sameResearchProof } from './vienna-merchant-discovery.js';
 import { selectMerchantOfferPages, merchantPageDueAt } from './merchant-offer-discovery.js';
 import { merchantFailureRecovery, merchantFailureDiagnostics } from './merchant-source-recovery.js';
-import { recoveryRoutes } from './vienna-recovery.js';
+import { recoveryRoutes, verifiedRoute } from './vienna-recovery.js';
 import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { researchUrl, siteRestrictions } from './vienna-location-research.js';
 import { siteHost, centrePagePlan } from './centre-merchant-pages.js';
@@ -271,8 +271,14 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
       const admit=(u,xml=false)=>(xml ? isMap(u,m.website) && permitted(u) : eligible(u))
         && research.allowed(u,m) && !centre.managedPath(u) && !power.has(pathKey(u))
         && (u===m.website || !groups.has(pathKey(u)));
-      const links=extendedLinks(site,m,now,u=>offerState[u],admit);
-      if(site.mapSource && groupedHosts.get(siteHost(m.website))===1) {
+      const singleHost=groupedHosts.get(siteHost(m.website))===1;
+      const links=extendedLinks(site,m,now,u=>offerState[u],admit,singleHost);
+      for(const route of routes.get(m.website)||[]) {
+        const menu=state[route.url];
+        if(route.kind==='menu' && verifiedRoute(route,menu,m,now))
+          addMenuLinks(links,site,m,menu,now,admit);
+      }
+      if(site.mapSource && singleHost) {
         const discovered=sitemapPlan({site,m,now,maps,admit});
         for(const t of discovered.tasks) if(!today(maps[t.url]?.checkedAt,now)) mapTasks.set(t.url,t);
         for(const [u,task] of discovered.links) if(!links.has(u)) links.set(u,task);
@@ -467,6 +473,34 @@ export function sealDailyCompletion(proof,reservation,notStarted) {
   proof.neverStarted=targets.filter(key=>!Object.hasOwn(proof.started,key));
 }
 
+// On a joined interruption a started request may lack a result. The
+// private, authenticated cursor still proves that later tasks never ran.
+// Never infer a skipped task from missing completion or from elapsed time.
+export function interruptedCompletion(reservation,live,durable,cursor) {
+  const active=activeManifest(reservation);
+  if(!active || !Number.isSafeInteger(cursor) || cursor<0 || cursor>active.targets.length
+      || live?.version!==1 || live.slot!==active.slot || live.claim!==active.claim
+      || live.binding!==claimBinding(active) || !object(live.started)
+      || live.neverStarted || live.interruptedAt!==undefined)
+    throw Error('Invalid Vienna interruption');
+  const prefix=active.targets.slice(0,cursor);
+  if(Object.keys(live.started).length!==cursor || prefix.some(k=>!Object.hasOwn(live.started,k)))
+    throw Error('Invalid Vienna cursor');
+  const saved=durable?.claim===live.claim ? durable : null;
+  if(saved && (saved.binding!==live.binding || saved.slot!==live.slot || saved.version!==1
+      || !object(saved.completed) || !object(saved.started) || saved.neverStarted
+      || saved.interruptedAt!==undefined
+      || Object.keys(saved.started).some(k=>!prefix.includes(k)||saved.started[k]!==live.started[k])
+      || Object.keys(saved.completed).some(k=>!Object.hasOwn(saved.started,k)
+        || !Object.hasOwn(live.completed,k)
+        || discoveryContentHash(saved.completed[k])!==discoveryContentHash(live.completed[k]))))
+    throw Error('Invalid Vienna saved prefix');
+  // Never claim a newly computed result unless the corresponding input
+  // has already been saved. Unfinished requests keep their reservation.
+  return {...dailyCompletion(reservation),started:{...live.started},completed:saved?.completed||{},
+    interruptedAt:cursor,neverStarted:active.targets.slice(cursor)};
+}
+
 export function recoverDailyCompletion(ledger,proof,now) {
   if(!proof||proof.version!==1)return ledger;
   const claims=heldClaims(ledger);
@@ -478,10 +512,19 @@ export function recoverDailyCompletion(ledger,proof,now) {
   if(proof.binding?proof.binding!==claimBinding(original):!active)return ledger;
   const {targets,hosts}=original;
   const started=proof.started||{}, skipped=proof.neverStarted||[];
+  const cutoff=proof.interruptedAt;
+  if(cutoff!==undefined && (!proof.binding || !Number.isSafeInteger(cutoff) || cutoff<0 || cutoff>targets.length
+      || !object(proof.started) || !object(proof.completed) || !Array.isArray(proof.neverStarted)
+      || Object.keys(started).length!==cutoff || skipped.length!==targets.length-cutoff
+      || targets.slice(cutoff).some((k,i)=>skipped[i]!==k)
+      || targets.slice(0,cutoff).some(k=>!Object.hasOwn(started,k)
+        || !(Date.parse(started[k])>=Date.parse(original.reservedAt) && Date.parse(started[k])<=+now))
+      || Object.keys(proof.completed).some(k=>!Object.hasOwn(started,k))))
+    throw Error('Invalid Vienna interruption receipt');
   if(!object(proof.completed)||!object(started)||!Array.isArray(skipped)
       ||new Set(skipped).size!==skipped.length||targets.length!==hosts.length
       ||new Set(targets).size!==targets.length||new Set(hosts).size!==hosts.length
-      ||(skipped.length&&(!proof.binding||targets.length!==Object.keys(proof.completed).length+skipped.length
+      ||(skipped.length&&(!proof.binding||(cutoff===undefined&&targets.length!==Object.keys(proof.completed).length+skipped.length)
           ||skipped.some(k=>!targets.includes(k)||Object.hasOwn(started,k)||Object.hasOwn(proof.completed,k))
           ||Object.keys(proof.completed).some(k=>!Object.hasOwn(started,k)))))
     throw Error('Invalid Vienna completion manifest');

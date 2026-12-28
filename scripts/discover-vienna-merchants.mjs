@@ -273,9 +273,9 @@ export async function runDiscovery(options = {}) {
     tasks = [...offerTasks,...lookups,...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
   }
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];
-  let cursor = 0;
+  let cursor = 0, stopped = false;
   async function worker() {
-    while (cursor < tasks.length) {
+    while (!stopped && cursor < tasks.length) {
       if(daily && intake && !intake.canStart())return;
       if(daily && !options.now && (Date.now()-startTime>14*60000 || clockDay(new Date())!==clockDay(now))) return;
       const task = tasks[cursor++];
@@ -408,7 +408,11 @@ export async function runDiscovery(options = {}) {
         // the public HTML identity before accepting any text on that page.
         if(task.linkPath?.sitemap && (coveragePage!==url || !matchesMerchantPage(page.body,task.merchant)))
           throw new Error('Merchant identity unconfirmed');
-        const enhanced=Boolean(daily && coveragePage===url && !task.pinnedFood && !task.route && !task.centre && !task.linkPath?.through && !task.linkPath?.sitemap);
+        // An extra menu has already passed the exact URL and merchant
+        // identity checks above. Other alternate pages remain terminal.
+        const menu=task.extraMenu && task.route?.kind==='menu';
+        const enhanced=Boolean(daily && coveragePage===url && !task.pinnedFood && (!task.route || menu)
+          && !task.centre && !task.linkPath?.through && !task.linkPath?.sitemap);
         const noFollow=/(?:^|[:,\s])(?:none|nofollow)(?=$|[,\s])/i.test(page.headers['x-robots-tag']||'');
         const diagnostics=daily ? {} : undefined;
         let hints;
@@ -499,7 +503,22 @@ export async function runDiscovery(options = {}) {
       if(!daily) saveLegacy(task);
     }
   }
-  await Promise.all(Array.from({ length: 4 }, worker));
+  if (daily?.interrupted) {
+    // An intake exception must stop admission, then join all four workers.
+    // The cursor advances before any request. Only its untouched suffix can
+    // be released without a response, even if an in-flight call failed.
+    const joined = await Promise.allSettled(Array.from({length:4},async () => {
+      try { await worker(); } catch (error) { stopped = true; throw error; }
+    }));
+    const failed = joined.find(result => result.status === 'rejected');
+    if (failed) {
+      try { await daily.interrupted(reservation,cursor); }
+      catch { console.warn('Vienna interruption receipt unavailable; unresolved hosts remain held'); }
+      throw failed.reason;
+    }
+  } else {
+    await Promise.all(Array.from({ length: 4 }, worker));
+  }
   if(daily) {
     const out=finishDaily(ledger,reservation,completed,state,offerState,metrics);
     if(intake?.capacityHeld)out.report.storageDeferred=tasks.length-completed.length;

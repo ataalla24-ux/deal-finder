@@ -35,7 +35,7 @@ export function recoveryMenuUrl(value,website) {
   if(!publicPage(value) || !publicPage(website) || new URL(value).origin!==new URL(website).origin
     || uniquePath(value)===uniquePath(website)) return '';
   const path=decodeURIComponent(new URL(value).pathname);
-  return /\/(?:speise[-_]?karten?|(?:tages|mittags?|wochen|abend|fr[uü]e?hst[uü]e?cks)?[-_]?(?:men[uü]e?s?|karte)|food[-_]?menu|speisen)(?:\.html?|\.php)?\/?$/i.test(path) ? value : '';
+  return /\/(?:(?:unsere[-_])?speise[-_]?karten?|our[-_]menu|(?:tages|mittags?|wochen|abend|fr[uü]e?hst[uü]e?cks)?[-_]?(?:men[uü]e?s?|karte)|food[-_]?menu|speisen)(?:\.html?|\.php)?\/?$/i.test(path) ? value : '';
 }
 
 // Directory snapshots are immutable for one plan. Index ownership once;

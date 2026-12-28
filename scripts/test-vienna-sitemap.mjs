@@ -145,3 +145,24 @@ test('WordPress stylesheet and schema declarations are inert, exact and never ch
     assert.throws(()=>parseYieldSitemapDocument(page(bad),home),failure);
   }
 });
+
+test('official food benefit landing pages are nominated, ordinary menus and transactions stay excluded',()=>{
+  const locations=['lunch','de/mittagsmenü','speisekarte/mittags-menue','neueröffnung','grand-opening',
+    'studentenangebot','geburtstagsgeschenk','birthday-special','gutscheinaktion','rabattaktionen'].map(p=>new URL(p,home).href);
+  const ignored=['lunch.pdf','mittagstisch?token=bad','shop/lunch','press/lunch','account/mittagstisch','newsletter',
+    'events/geburtstagsgeschenk','speisekarte','menu','geburtstag','happy-hour','coupon/redeem'].map(p=>home+p);
+  assert.deepEqual(parseYieldSitemap(page(urls(...ignored,...locations)),home),hints(locations));
+});
+
+test('same-origin multilingual sitemap metadata is inert and validated through the last URL',()=>{
+  const target=home+'aktionen';
+  const ns=' xmlns:xhtml="http://www.w3.org/1999/xhtml"';
+  const defaultLink='<xhtml:link rel="alternate" hreflang="x-default" href="'+home+'aktionen/kaffee"/>';
+  const de='<xhtml:link rel="alternate" hreflang="de-AT" href="'+home+'angebote" />';
+  const body='<urlset'+ns+'><url><loc>'+target+'</loc>'+defaultLink+de+'</url></urlset>';
+  assert.deepEqual(parseYieldSitemap(page(body),home),hints([target]));
+  for(const other of [body.replace(ns,''),body.replace('x-default','bad lang'),body.replace('alternate','stylesheet'),
+    body.replace(de,de.repeat(17)),body.replace(home+'angebote','https://other.example/aktionen'),
+    body.replace('href=', 'onclick="run()" href='),body.replace('href=', 'href="x" href=')])
+    assert.throws(()=>parseYieldSitemap(page(other),home),failure);
+});

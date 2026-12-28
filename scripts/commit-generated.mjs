@@ -2,7 +2,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -102,8 +102,55 @@ function cleanText(value) {
   return String(value || '').trim();
 }
 
+// The shared writer must not hold its lock until the entire job times out.
+// Use the same Git deadline as discovery checkpoints. On Linux and macOS,
+// stop Git's own process group as a hung HTTPS helper can outlive Git.
+const GIT_TIMEOUT_MS = 45_000;
+function runRemoteGit(args) {
+  return new Promise((resolve, reject) => {
+    const group = process.platform !== 'win32';
+    const child = spawn('git', args, {
+      detached: group, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT:'0', LC_ALL:'C' },
+    });
+    let settled = false, size = 0;
+    const stdout = [], stderr = [];
+    const timeout = setTimeout(() => abort('timed out'), GIT_TIMEOUT_MS);
+    function abort(reason) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (child.pid) {
+        try {
+          if (group) process.kill(-child.pid, 'SIGKILL');
+          else child.kill('SIGKILL');
+        } catch { child.kill('SIGKILL'); }
+      }
+      child.stdout.destroy();
+      child.stderr.destroy();
+      reject(new Error('git ' + args[0] + ' ' + reason));
+    }
+    child.once('error', () => abort('failed to run'));
+    for (const [stream, chunks] of [[child.stdout,stdout],[child.stderr,stderr]]) {
+      stream.once('error', () => abort('output failed'));
+      stream.on('data', chunk => {
+        size += chunk.length;
+        if (size > 1024 * 1024) abort('output too large');
+        else chunks.push(chunk);
+      });
+    }
+    child.once('close', (status,signal) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      resolve({status,signal,stdout:Buffer.concat(stdout).toString(),stderr:Buffer.concat(stderr).toString()});
+    });
+  });
+}
+
 function runGit(args, options = {}) {
   const result = spawnSync('git', args, {
+    timeout: GIT_TIMEOUT_MS, killSignal:'SIGKILL',
     cwd: process.cwd(),
     env: {
       ...process.env,
@@ -112,6 +159,10 @@ function runGit(args, options = {}) {
     encoding: options.binary ? null : 'utf8',
     ...(options.maxBuffer ? { maxBuffer: options.maxBuffer } : {}),
   });
+  // A killed status/listing must never be treated as an unchanged file.
+  if (result.error || result.signal) {
+    throw new Error('git ' + args[0] + (result.error?.code==='ETIMEDOUT' ? ' timed out' : ' failed to run'));
+  }
   return result;
 }
 
@@ -313,8 +364,7 @@ function isGlobPattern(value) {
 }
 
 function statusChanged(filePath) {
-  const result = runGit(['status', '--porcelain', '--', filePath]);
-  return result.status === 0 && cleanText(result.stdout).length > 0;
+  return cleanText(gitOutput(['status', '--porcelain', '--', filePath])).length > 0;
 }
 
 function listChangedPathspec(pattern) {
@@ -324,9 +374,7 @@ function listChangedPathspec(pattern) {
     return statusChanged(normalized) ? [normalized] : [];
   }
 
-  const result = runGit(['ls-files', '-m', '-o', '-d', '--exclude-standard', '--', normalized]);
-  if (result.status !== 0) return [];
-  return result.stdout
+  return gitOutput(['ls-files', '-m', '-o', '-d', '--exclude-standard', '--', normalized])
     .split(/\r?\n/)
     .map(normalizeRepoPath)
     .filter(Boolean);
@@ -353,8 +401,7 @@ function captureFile(filePath) {
 
   const stat = fs.statSync(absolutePath);
   if (!stat.isFile()) return null;
-  const modeResult = runGit(['ls-files', '-s', '--', filePath]);
-  const modeMatch = modeResult.status === 0 ? cleanText(modeResult.stdout).match(/^(\d{6})\s/) : null;
+  const modeMatch = cleanText(gitOutput(['ls-files', '-s', '--', filePath])).match(/^(\d{6})\s/);
   return {
     path: filePath,
     exists: true,
@@ -385,10 +432,10 @@ function remoteRef(remote, branch) {
   return `refs/remotes/${remote}/${branch}`;
 }
 
-function fetchRemote(remote, branch) {
-  const result = runGit(['fetch', '--no-tags', remote, `+refs/heads/${branch}:${remoteRef(remote, branch)}`]);
+async function fetchRemote(remote, branch) {
+  const result = await runRemoteGit(['fetch', '--no-tags', remote, `+refs/heads/${branch}:${remoteRef(remote, branch)}`]);
   if (result.status !== 0) {
-    throw new Error(`git fetch failed: ${cleanText(result.stderr)}`);
+    throw new Error('git fetch failed');
   }
 }
 
@@ -401,7 +448,6 @@ function pathChangedBetween(baseRef, headRef, filePath) {
 
 function remoteFileContent(ref, filePath) {
   const result = runGit(['show', `${ref}:${filePath}`], { binary: true, maxBuffer: 64 * 1024 * 1024 });
-  if (result.error) throw Error(`Cannot read generated-state input ${filePath}: ${result.error.code || 'git-read-error'}`);
   if (result.status !== 0) return null;
   return Buffer.from(result.stdout);
 }
@@ -795,8 +841,23 @@ function commitFromCapturedFiles(states, message, headRef, tempDir) {
   return cleanText(gitOutput(['commit-tree', tree, '-p', headRef, '-m', message], { env }));
 }
 
-function pushCommit(commit, remote, branch) {
-  return runGit(['push', remote, `${commit}:refs/heads/${branch}`]);
+// Retry only a single explicit ref refusal for the exact attempted update.
+// In particular an HTTP failure can arrive after the write was accepted.
+function rejectedBranchUpdate(result, commit, branch, head) {
+  if (result.signal || result.status !== 1 ||
+      /retry-after|rate.limit|HTTP [45]\d\d|error: [45]\d\d|RPC failed|fatal:|permission denied|authentication failed/i.test(result.stderr))
+    return false;
+  const lines=result.stdout.split(/\r?\n/).filter(line=>/^.\t/.test(line));
+  const prefix='!\t'+commit+':refs/heads/'+branch+'\t';
+  if (lines.length !== 1 || !lines[0].startsWith(prefix)) return false;
+  const reason=lines[0].slice(prefix.length);
+  if (reason==='[rejected] (fetch first)' || reason==='[rejected] (non-fast-forward)' ||
+      reason==='[remote rejected] (incorrect old value provided)' || reason==='[remote rejected] (failed to update ref)')
+    return true;
+  const lock="[remote rejected] (cannot lock ref 'refs/heads/"+branch+"': is at ";
+  if (!reason.startsWith(lock)) return false;
+  const current=reason.slice(lock.length,lock.length+head.length);
+  return current!==head && /^[a-f0-9]+$/.test(current) && reason===lock+current+' but expected '+head+')';
 }
 
 function sleep(ms) {
@@ -1116,9 +1177,11 @@ async function main() {
   console.log(`Preparing generated commit for ${states.length} file(s): ${states.map((state) => state.path).join(', ')}`);
 
   try {
+    let rejectedHead;
     for (let attempt = 1; attempt <= options.retries + 1; attempt += 1) {
-      fetchRemote(options.remote, options.branch);
+      await fetchRemote(options.remote, options.branch);
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
+      if (rejectedHead === headRef) throw new Error('git push refused without a branch change');
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
       if (viennaInputs) assertViennaDailyInputs(viennaInputs, headRef);
       // Always compare with the original checkout, including on push retries.
@@ -1155,7 +1218,7 @@ async function main() {
         return;
       }
 
-      const pushed = pushCommit(commit, options.remote, options.branch);
+      const pushed = await runRemoteGit(['push', '--porcelain', options.remote, `${commit}:refs/heads/${options.branch}`]);
       if (pushed.status === 0) {
         console.log(`Pushed generated commit ${commit.slice(0, 12)} to ${options.remote}/${options.branch}`);
         if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT,
@@ -1163,10 +1226,10 @@ async function main() {
         return;
       }
 
-      const errorText = cleanText(pushed.stderr || pushed.stdout);
-      if (attempt > options.retries) {
-        throw new Error(`git push failed after ${attempt} attempt(s): ${errorText}`);
+      if (attempt > options.retries || !rejectedBranchUpdate(pushed, commit, options.branch, headRef)) {
+        throw new Error(`git push failed after ${attempt} attempt(s), publication unconfirmed`);
       }
+      rejectedHead = headRef;
       console.log(`Push attempt ${attempt} failed because main moved. Retrying on latest main...`);
       await sleep(Math.min(1000 * attempt, 5000));
     }

@@ -99,6 +99,27 @@ export function mergeDiscoveryPublication(base,remote,local) {
   if(compare(local,base)) return addAcks(remote,local?.receipts);
   throw Error('concurrent-discovery-producer-change');
 }
+// Central may have checked out an older tree than the website collector.
+// The merge can then retain pages authenticated only in stateAt's temporary
+// remote tree. Bring across just these detached originals before saving.
+// Never replace a local file, import arbitrary remote shards or copy a
+// manifest. saveDiscoveryState authenticates the old and merged states
+// (including every page) again before switching the local manifest.
+function adoptViennaOriginals(root,remoteRoot,local,latest,merged) {
+  const pages=state=>new Set((state?.queue||[]).map(r=>r?.item?.content?.page).filter(Boolean));
+  const owned=pages(local),available=pages(latest);
+  for(const id of pages(merged)) {
+    if(owned.has(id)) continue;
+    if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!available.has(id))
+      throw Error('invalid-discovery-state');
+    const file=path.join('source-state','discovery-work','vienna-websites',id+'.json');
+    try {fs.copyFileSync(path.join(remoteRoot,file),path.join(root,file),fs.constants.COPYFILE_EXCL);}
+    catch(error) {
+      if(error.code!=='EEXIST') throw Error('discovery-vienna-page-import-failed');
+    }
+  }
+}
+
 // A rejected non-fast-forward is an unambiguous refusal. A timeout, server
 // error, hook or access failure is not. Never retry a model call here.
 const raced=Symbol('discovery-main-race');
@@ -131,6 +152,7 @@ const safeFailures=new Set([
   'conflicting-discovery-receipt','invalid-discovery-receipt','invalid-discovery-delivery-receipt',
   'invalid-discovery-state','invalid-discovery-state-blob','missing-remote-discovery-checkpoint',
   'invalid-discovery-state-path','missing-discovery-manifest','invalid-discovery-local-receipt',
+  'discovery-vienna-page-import-failed',
   'discovery-git-operation-failed','discovery-state-capacity','discovery-state-key-required',
   'discovery-git-push-rate-limit','discovery-git-push-access','discovery-git-push-transport',
   ...[...gitOperations].map(name=>'discovery-git-'+name+'-failed'),
@@ -292,7 +314,12 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const merged=mergeDiscoveryPublication(prior,latest,local);
     // A concurrent receipt changes the canonical payload. In that case
     // discard the staged list, seal the actual merge and verify it again.
-    if(prepared && json(merged)!==json(local)) prepared=null;
+    if(prepared && json(merged)!==json(local)) {
+      prepared=null;
+      progress.phase='adopt-page-originals';
+      adoptViennaOriginals(root,path.join(tmp,sameTree?'base':'remote'),local,latest,merged);
+      progress.phase='merge';
+    }
     let digest;
     if(instagram && merged===local && snapshot.confirm()) digest=snapshot.digest;
     else if(!prepared) digest=saveDiscoveryState(source,merged,{root,key:options.key,now}).digest;

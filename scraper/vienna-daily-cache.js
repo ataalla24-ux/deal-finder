@@ -6,7 +6,7 @@ import { merchantPageObservation } from './merchant-offer-discovery.js';
 // Only the daily worker's static negatives are eligible. Bump when extraction,
 // identity, URL or admission rules change. A receipt is a consistency check,
 // not authority to fetch, publish or skip robots / moderation.
-const parserVersion = 2;
+const parserVersion = 3;
 const day = 86400000;
 const sha = value => createHash('sha256').update(value,'utf8').digest('hex');
 const digest = value => sha(JSON.stringify(value,(_,v) => {
