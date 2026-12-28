@@ -1,0 +1,53 @@
+name: Inspect late discovery outcomes
+on:
+  push:
+    branches: [codex/late-reviewed-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /source-state/discovery-work/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: a2aa2ea58548bac831e919c0e32a5b78c866c36e
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: early
+          ref: da919290bc5595e0e57cec520b6fde9948ead615
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 7d25387e67b26a5a903909b1fe54a17a3bc6e108
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/late-reviewed-20261228.mjs
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/late-reviewed-20261228.mjs
