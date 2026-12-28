@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T19:42:27.911Z",
+  "generatedAt": "2026-12-28T20:07:56.065Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T18:44:02.653Z",
+      "feedbackUpdatedAt": "2026-12-28T19:45:47.393Z",
       "lastPublicCheck": "2026-12-28T17:58:11.743Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
@@ -614,6 +614,12 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 66,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 64,
+        "totalDeals": 61
       },
       {
         "sourceKey": "food3",
@@ -739,7 +745,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 60,
         "totalDeals": 61
       },
       {
@@ -836,7 +842,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -943,7 +948,7 @@
       "fresh1dCount": 14,
       "fresh7dCount": 55,
       "viennaCount": 45,
-      "foodDrinkCount": 25,
+      "foodDrinkCount": 23,
       "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -952,20 +957,20 @@
         "Unser Silvesterpaket für nur 25 €: 🌶️ 1 kg Çiğköfte 🫓 4 Lavash 🥣 3 Saucen 🥬 1 Portion Salat 📞 Jetzt vorbestellen: 0699 1000 1220 📍 Wag"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-28T18:54:09.799Z",
-        "finishedAt": "2026-12-28T18:54:29.711Z",
-        "observedAt": "2026-12-28T18:54:29.711Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-28T20:02:07.554Z",
+        "finishedAt": "2026-12-28T20:06:22.905Z",
+        "observedAt": "2026-12-28T20:06:22.905Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 1,
-          "retained": 60,
+          "freshPostsFetched": 311,
+          "freshlyVerified": 10,
+          "retained": 51,
           "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-28T17:50:47.051Z"
+        "lastSuccessfulAt": "2026-12-28T20:06:22.905Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -996,19 +1001,19 @@
         },
         {
           "value": "essen",
-          "count": 23
+          "count": 21
         },
         {
           "value": "kultur",
           "count": 4
         },
         {
-          "value": "technik",
-          "count": 3
+          "value": "reisen",
+          "count": 4
         },
         {
-          "value": "reisen",
-          "count": 2
+          "value": "technik",
+          "count": 3
         },
         {
           "value": "beauty",
@@ -1026,15 +1031,14 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 50,
+      "healthScore": 64,
       "missionFitScore": 46,
       "coverageScore": 77,
       "precisionScore": 59,
-      "sourceWeightScore": 56
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "joe",
