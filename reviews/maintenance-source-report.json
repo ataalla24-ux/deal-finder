@@ -1,14 +1,28 @@
 {
   "lieferando": [
     {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review"
+    },
+    {
+      "id": "g2-mpwntm",
+      "status": "unverified",
+      "reason": "discovery-delivery-availability-unconfirmed",
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-28T22:55:47.832Z"
+      }
+    },
+    {
       "id": "meta-ig-17957451630296459",
       "status": "confirmed",
       "reason": "current-super-deals-confirmed",
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-27T17:23:22.648Z",
-        "checkedAt": "2026-12-27T17:23:22.648Z",
+        "verifiedAt": "2026-12-28T17:58:05.592Z",
+        "checkedAt": "2026-12-28T17:58:05.592Z",
         "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
@@ -24,43 +38,18 @@
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
         "approvedAt": "2026-11-19T14:49:43.789Z",
         "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-        "checkedAt": "2026-12-27T17:23:22.648Z"
-      },
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-28T17:23:22.648Z"
-      }
-    },
-    {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-28T17:23:21.459Z"
-      }
-    },
-    {
-      "id": "g2-mpwntm",
-      "status": "unverified",
-      "reason": "discovery-delivery-availability-unconfirmed",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-28T22:55:47.832Z"
+        "checkedAt": "2026-12-28T17:58:05.592Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 0,
-  "checkedAt": "2026-12-28T17:23:04.748Z",
-  "missingDescriptions": 6,
-  "offerPageAttempts": 3,
+  "lieferandoPriorityRequests": 3,
+  "checkedAt": "2026-12-28T17:58:02.908Z",
+  "missingDescriptions": 5,
+  "offerPageAttempts": 4,
   "pendingLieferando": [
     {
       "id": "fc4g-is85ar",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-28T17:23:23.546Z"
-      }
+      "observation": "verified"
     },
     {
       "id": "g2-cfa7vh",
@@ -71,28 +60,19 @@
     },
     {
       "id": "fc4g-smgjv2",
-      "deferred": {
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2026-12-28T17:23:23.546Z"
-      }
+      "observation": "unverified"
     }
   ],
   "sourceRequests": 5,
   "sourceRotation": {
     "due": [
-      "benefit-drei-plus-1c1f9cab861670a1",
       "benefit-drei-plus-1ivo36q",
       "g2-1hlgnly"
     ],
     "refreshed": [
-      "benefit-drei-plus-1c1f9cab861670a1"
+      "benefit-drei-plus-1ivo36q"
     ],
     "waiting": [
-      {
-        "id": "benefit-drei-plus-1ivo36q",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      },
       {
         "id": "g2-1hlgnly",
         "reason": "host-pause",
@@ -102,13 +82,6 @@
   },
   "verified": [],
   "unresolved": [
-    {
-      "id": "power-ddb79ed3095f",
-      "title": "Hisense Soundbar HS2100 gratis zum Aktions-TV",
-      "reason": "manual-copy-protected",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
-    },
     {
       "id": "power-729bbd101e30",
       "title": "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!",
@@ -140,8 +113,8 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-cooldown",
-      "nextAttemptAt": "2026-12-28T17:23:21.459Z",
+      "reason": "source-http-403",
+      "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],

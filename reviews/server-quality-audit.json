@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T17:23:14.470Z",
-  "feedHash": "49e0251e53520ffe460411e294d9a2d11d7377d5dcc493db66d250435fcba216",
-  "mapContextHash": "66f42f35bf396def56d9ac5da097199cb258b1e48252ca20dec4c1691e9e0bde",
-  "sourceEvidenceHash": "5992676fd0f9125391a6dd9ccbaaf5337b0376145773166f439c13a1361676fa",
+  "checkedAt": "2026-12-28T17:58:10.307Z",
+  "feedHash": "e9cac79cc1872bf2ba35f01bd47346a80f25ae72c17de636f2c52330f471a846",
+  "mapContextHash": "6127dab36123e0eadfc85e85f5b763e1bd113a57a10fd53848c96e37aa8b5cc1",
+  "sourceEvidenceHash": "9167da81dc1fbfad9ca8b39044cfa0f3ebc8f0f8a8e9fb939513ba373f879ef1",
   "liveCount": 88,
   "checks": {
     "sourceCopyDate": true,
@@ -41,6 +41,7 @@
     "lowResolutionDeals": [],
     "reviewedPrimaryPhotoDeals": [
       "power-ddb79ed3095f",
+      "meta-ad-1211412704780665",
       "meta-ig-18248203090316503",
       "power-729bbd101e30",
       "flight-nh7ogf",
@@ -98,16 +99,15 @@
       "top-6",
       "joe-omv-xlrh16",
       "hillsong-vienna-kirche",
-      "icf-wien-kirche",
-      "jesuszentrum-events"
+      "icf-wien-kirche"
     ],
     "effectiveLowResolutionDeals": [],
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 4,
+  "modelCalls": 0,
   "photoDeferred": 0,
-  "visionModel": "gpt-6.2-astra",
+  "visionModel": "gpt-6.2-sol",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
   "automaticPublicationEnabled": false,
@@ -131,7 +131,7 @@
       "requiresReview": true,
       "publicationMode": "human-approval",
       "automaticPublicationAllowed": false,
-      "fingerprint": "10fc8f01f40b69510dd93c60b1bae71f26fca8a1868a6d38aafd6f1f4f27764a",
+      "fingerprint": "2a909146ef142a6d7e54ba01973556d91016ef7f9f34d43d8ba8ac44b1d057f4",
       "map": {
         "status": "needs-review",
         "reason": "missing-exact-address",
@@ -140,30 +140,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/62dfb48d9af157cb-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
         "key": "bound-power-ddb79ed3095f",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-28T17:23:14.470Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": true,
-          "cropKeepsProduct": false,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-28T17:23:14.470Z",
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/62dfb48d9af157cb-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -175,6 +157,56 @@
             "top": 93,
             "width": 1200,
             "height": 444
+          },
+          "provesMerchantPhoto": false,
+          "automaticReplacement": false,
+          "recipientUiTest": false
+        }
+      }
+    },
+    {
+      "id": "meta-ad-1211412704780665",
+      "issues": [
+        {
+          "code": "upstream-validity-review",
+          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+        },
+        {
+          "code": "evidence-missing",
+          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+        }
+      ],
+      "requiresReview": true,
+      "publicationMode": "human-approval",
+      "automaticPublicationAllowed": false,
+      "fingerprint": "6cb6212de746edba5f7f8e1fa270163c832aac26cee78c9affb015520c68cae2",
+      "map": {
+        "status": "mapped",
+        "reason": "verified-address-reuse",
+        "locationIds": [
+          "hotel-miiro-palais-rudolf"
+        ]
+      },
+      "websitePhoto": {
+        "src": "/assets/approved-deal-photos/3272e374e43f04b2-24cebdefedbd05aa7e98a92214a03a5ea38a4d1b822c2d25f37d1764327f6001.jpg",
+        "key": "bound-meta-ad-1211412704780665",
+        "status": "not-reviewed"
+      },
+      "nativePhoto": {
+        "status": "feed-changed-recheck-required",
+        "originalPhoto": {
+          "status": "not-reviewed",
+          "url": "https://freefinder.at/assets/approved-deal-photos/3272e374e43f04b2-24cebdefedbd05aa7e98a92214a03a5ea38a4d1b822c2d25f37d1764327f6001.jpg",
+          "permissionStatus": "documented",
+          "bindingStatus": "current",
+          "imageKind": "editorial-illustration",
+          "fullSha256": "24cebdefedbd05aa7e98a92214a03a5ea38a4d1b822c2d25f37d1764327f6001",
+          "cardSha256": "11e3964712e75bc2e2d4326f18840be3d360a6ff131050fd503b0516a7d4f831",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "width": 1080,
+            "height": 400
           },
           "provesMerchantPhoto": false,
           "automaticReplacement": false,
@@ -199,32 +231,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/8c104fa476248e70-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
         "key": "bound-meta-ig-18248203090316503",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-27T22:55:52.256Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-27T22:55:52.256Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/8c104fa476248e70-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -275,30 +287,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/a9d9a379c78d1b8e-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
         "key": "bound-power-729bbd101e30",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-28T17:23:14.470Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": true,
-          "cropKeepsProduct": false,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-28T17:23:14.470Z",
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/a9d9a379c78d1b8e-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -341,32 +335,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/99858f508bad36d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-nh7ogf",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-23T19:45:10.324Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-23T19:45:10.324Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/99858f508bad36d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -409,32 +383,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/e12c29beeefd4e67-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-176gkbq",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-23T19:45:10.324Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-23T19:45:10.324Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/e12c29beeefd4e67-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -481,32 +435,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/dda1c5faf2f88c8e-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
         "key": "bound-meta-ig-18092703281322808",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-12-24T17:48:41.485Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": true,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-24T17:48:41.485Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/dda1c5faf2f88c8e-8578ec20a17fb3c5835aab8eeaa6604ba8c03fe60a0d4b680623be3283a3cd26.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -549,32 +483,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/dec9861de18d9d28-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1w5zsv",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-24T19:40:59.228Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-24T19:40:59.228Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/dec9861de18d9d28-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -617,32 +531,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/9563c8273a05f06e-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1yqshk1",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-24T19:40:59.228Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-24T19:40:59.228Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/9563c8273a05f06e-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -685,32 +579,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/5a8725e650435439-036737c274e8ab2270703a664fe8ecc1fc938a89f68b36f7cfc205e41ce5427d.jpg",
         "key": "bound-power-food-fea2efd7d1c2",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-16T20:18:47.375Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-16T20:18:47.375Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/5a8725e650435439-036737c274e8ab2270703a664fe8ecc1fc938a89f68b36f7cfc205e41ce5427d.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -753,32 +627,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/c176cc19cff7d997-1fab45ec230761c169888e28baf78ac3783ff5fbcaa0e66917240d7e3003e2d4.jpg",
         "key": "bound-power-food-95f20390bfdc",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-16T20:18:47.375Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-16T20:18:47.375Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/c176cc19cff7d997-1fab45ec230761c169888e28baf78ac3783ff5fbcaa0e66917240d7e3003e2d4.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -821,32 +675,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/3a5d0cfbd90ef0f5-4f0958b0b377f011084ac300bf477396c6fc35ebb9c9e199ce4001879202de9f.jpg",
         "key": "bound-power-food-84e29363984e",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-17T17:17:14.761Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-17T17:17:14.761Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/3a5d0cfbd90ef0f5-4f0958b0b377f011084ac300bf477396c6fc35ebb9c9e199ce4001879202de9f.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -887,32 +721,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/2f6ee3ca372d03be-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
         "key": "bound-meta-ig-18162029128518334",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-12-17T22:49:33.784Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-17T22:49:33.784Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/2f6ee3ca372d03be-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -959,32 +773,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/781d2afa55aac48f-ae82d1a2118db614d8698ea0026609cb94358954ce3c3e3362eacf205d94b43d.jpg",
         "key": "bound-meta-ig-18100814795657882",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-18T16:48:18.346Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-18T16:48:18.346Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/781d2afa55aac48f-ae82d1a2118db614d8698ea0026609cb94358954ce3c3e3362eacf205d94b43d.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1029,32 +823,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/8c0133ad7568b26a-1fb15c24bbc2565d03ad383efd04761e83f44ca5e28e3685bff57089071f7f78.jpg",
         "key": "bound-meta-ig-18026012570956740",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-18T16:48:18.346Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-18T16:48:18.346Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/8c0133ad7568b26a-1fb15c24bbc2565d03ad383efd04761e83f44ca5e28e3685bff57089071f7f78.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1095,32 +869,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/4939630b3261e2f6-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
         "key": "bound-meta-ig-17971980297233407",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-19T00:54:53.249Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-19T00:54:53.249Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/4939630b3261e2f6-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1163,32 +917,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/4a856f7eb3e5d97f-b3de20dfb6a508ce0f51000bdb11b407163ed213145ec8b1dfa4865952eb5310.jpg",
         "key": "bound-power-food-9b26ff9591c7",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-19T15:55:03.221Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-19T15:55:03.221Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/4a856f7eb3e5d97f-b3de20dfb6a508ce0f51000bdb11b407163ed213145ec8b1dfa4865952eb5310.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1231,32 +965,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/dc563ead13d7e562-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
         "key": "bound-merchant-web-c56b9973b478dae84a34",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-15T08:42:12.302Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-15T08:42:12.302Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/dc563ead13d7e562-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1299,32 +1013,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/4acc295a819e72d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-nb7oc3",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-25T17:44:52.427Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-25T17:44:52.427Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/4acc295a819e72d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1367,32 +1061,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/8b3eb15d09737f06-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1m15q8a",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-26T16:52:00.199Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-26T16:52:00.199Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/8b3eb15d09737f06-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1435,32 +1109,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/5bd955fdd0b764ff-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-14wv8or",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-26T16:52:00.199Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-26T16:52:00.199Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/5bd955fdd0b764ff-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1503,32 +1157,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/7e8255deb5b82d92-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-xp92gu",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-26T22:50:05.685Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-26T22:50:05.685Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/7e8255deb5b82d92-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1571,32 +1205,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/08cf3dadb90d3008-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1r30hsh",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-26T22:50:05.685Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-26T22:50:05.685Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/08cf3dadb90d3008-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1641,32 +1255,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/567851b560cf8384-a52b3dee8ac475826c84d7c23dcda7e48f3dbda3337e3beb4f3e80f00bc96592.jpg",
         "key": "bound-benefit-centre-detail-0bfb226965abddc0",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-12-27T17:23:26.717Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": true,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-27T17:23:26.717Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/567851b560cf8384-a52b3dee8ac475826c84d7c23dcda7e48f3dbda3337e3beb4f3e80f00bc96592.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1713,32 +1307,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/3a6b4335f0118c9e-9abac57df69e57a01478a349178b570db2d28737223600e9d9245e2242a1dfaf.jpg",
         "key": "bound-g2-ofa4nm",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-27T17:23:26.717Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-27T17:23:26.717Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/3a6b4335f0118c9e-9abac57df69e57a01478a349178b570db2d28737223600e9d9245e2242a1dfaf.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1783,32 +1357,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/bbf6bde03c31997f-f661cf7e4b6547d6aa487be660f3aa0fdd9a822a59517f1644b19f6bf6922127.jpg",
         "key": "bound-instagram-ai-63a9e99b112b",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-27T22:55:52.256Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-27T22:55:52.256Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/bbf6bde03c31997f-f661cf7e4b6547d6aa487be660f3aa0fdd9a822a59517f1644b19f6bf6922127.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1899,32 +1453,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/321237a227ad6291-38e59b9877e34dcd2c858e9c14aadc394cd9d5ce53a03977e092840bcb6ec2cf.jpg",
         "key": "bound-community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-13T02:54:58.753Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-12T04:13:14.407Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/321237a227ad6291-38e59b9877e34dcd2c858e9c14aadc394cd9d5ce53a03977e092840bcb6ec2cf.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1967,32 +1501,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/5aaeb83f2c8085ba-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1f0nx10",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-14T02:29:25.076Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-14T02:29:25.076Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/5aaeb83f2c8085ba-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2177,32 +1691,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/1081f9912df50dc1-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
         "key": "bound-meta-ig-17917596060560167",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T19:46:17.128Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T19:46:17.128Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/1081f9912df50dc1-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2324,32 +1818,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/f6bd85c32786e745-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
         "key": "bound-community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T09:57:51.255Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T09:57:51.255Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/f6bd85c32786e745-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2390,32 +1864,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/1198a488dc05bd17-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
         "key": "bound-meta-ig-18116992763200443",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T09:57:51.255Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T09:57:51.255Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/1198a488dc05bd17-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2504,32 +1958,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/bb7e1d2d97c25e69-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1sbfgzq",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-02T09:01:59.511Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-02T09:01:59.511Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/bb7e1d2d97c25e69-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2618,32 +2052,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/bfd638e7e22eac0a-1ec4564f11383860370a8bd43e68d6b49e066f710ac8fc11e82e39fb4c1be85b.jpg",
         "key": "bound-power-food-eca409ce31f3",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-19T00:54:53.249Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-19T00:54:53.249Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/bfd638e7e22eac0a-1ec4564f11383860370a8bd43e68d6b49e066f710ac8fc11e82e39fb4c1be85b.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -2766,43 +2180,6 @@
         "locationIds": [
           "address-164ff769efbb51fa"
         ]
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/family-lunch.webp",
-        "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-21T18:00:36.282Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "meta-ig-17957451630296459",
-      "issues": [
-        {
-          "code": "period-unconfirmed",
-          "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "6ba5ea1334d6a7a9031494d15a00a14451c86cca3cb93cfe3a3091eed6fbbc53",
-      "map": {
-        "status": "online-only",
-        "reason": "online-only",
-        "locationIds": []
       },
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
@@ -3280,17 +2657,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/cherry-latte.webp",
         "key": "cherry-latte",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T21:21:52.622Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -4098,32 +3465,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
         "key": "bound-g2-1gbztrr",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-27T20:01:35.492Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-11-27T20:01:35.492Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -4279,16 +3626,12 @@
         {
           "code": "period-unconfirmed",
           "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-        },
-        {
-          "code": "evidence-missing",
-          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
         }
       ],
       "requiresReview": true,
       "publicationMode": "human-approval",
       "automaticPublicationAllowed": false,
-      "fingerprint": "b610e00b3c0d4153fb19f2e1a75ed8bbe445ea61e5b120d5e04f5f46c2ab689e",
+      "fingerprint": "7c8f9a2c00bd3bc9a5cf625b8ff6c2f44bc17c34e6c53e986221137364a7d7b2",
       "map": {
         "status": "mapped",
         "reason": "verified-address-reuse",
@@ -4755,36 +4098,19 @@
         ]
       },
       "websitePhoto": {
-        "src": "/assets/approved-deal-photos/6712264573d2c8ba-b1f32b5745c165c68d0528e9ce96c5dbb60e78d055d174566b04a711ec6fb936.jpg",
-        "key": "bound-jesuszentrum-events",
+        "src": "/assets/blog/photos/gift.webp",
+        "key": "gift",
         "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
-        "originalPhoto": {
-          "status": "not-reviewed",
-          "url": "https://freefinder.at/assets/approved-deal-photos/6712264573d2c8ba-b1f32b5745c165c68d0528e9ce96c5dbb60e78d055d174566b04a711ec6fb936.jpg",
-          "permissionStatus": "documented",
-          "bindingStatus": "current",
-          "imageKind": "editorial-illustration",
-          "fullSha256": "b1f32b5745c165c68d0528e9ce96c5dbb60e78d055d174566b04a711ec6fb936",
-          "cardSha256": "395cc03fca3929b9bf64f75c6eeba684dd550ccb5795bffb7e3d7120c65ef123",
-          "crop": {
-            "left": 0,
-            "top": 0,
-            "width": 2060,
-            "height": 762
-          },
-          "provesMerchantPhoto": false,
-          "automaticReplacement": false,
-          "recipientUiTest": false
-        }
+        "originalPhoto": null
       }
     }
   ],
   "pending": {
-    "count": 284,
-    "reviewNeeded": 284,
+    "count": 289,
+    "reviewNeeded": 289,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -9335,56 +8661,6 @@
         "fingerprint": "210fcd92bbc5d2e141db5c87be24f143c275c8f1e18505e8b3e8cbab6354c073"
       },
       {
-        "id": "benefit-centre-donauzentrum-131429",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f706910ec5e56794597adbb38aeaa753299e69fda452520d11c282a8daaf1437"
-      },
-      {
-        "id": "benefit-centre-donauzentrum-205270",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "af04aacd5af7e7e29c05b10867fd36ecf2b1537a9125d4616eda554d202bf17b"
-      },
-      {
         "id": "merchant-web-52c969106a7bb100301a",
         "issues": [
           {
@@ -9404,31 +8680,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "481f8c56ef4795a1dad4d91f7e725a190805a89604257dee10e02afba4c273d3"
-      },
-      {
-        "id": "meta-ig-17925304425240905",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "85b001d6909329dd77baa265d844c9ac3e15e211bfb37c18904e89e6542ee6a6"
       },
       {
         "id": "g2-xcz4i0",
@@ -9859,6 +9110,173 @@
         "fingerprint": "b294af133fa2d4e1333ebcdecb3bb280d9c34d4e6bc31168f2e28ef10a1dfcdc"
       },
       {
+        "id": "fc4g-tclzyv",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "4d7c1c2c2664a87e410b9f8aaaf26b8ce9a30bf20288a2c21eb8d6e9acd0f7a3"
+      },
+      {
+        "id": "g2-148hwag",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "e047b5d75924518082f92695770036e2c5641f8ee0448f09ad07f042ad52fc8a"
+      },
+      {
+        "id": "g2-12dzbps",
+        "issues": [
+          {
+            "code": "missing-conditions",
+            "label": "Beschreibung und Einloesebedingungen fehlen."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a358d864412ebb5101c420fa496a1a5c1905caabe9ac10e8b2f43ea591631268"
+      },
+      {
+        "id": "flight-35bdd0ce76e4f040be80",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "305c8ff8c04cfde91fb8f2b02b3f7962f6f30c3dca8d53852efd4ce1ea82a7b0"
+      },
+      {
+        "id": "flight-3c0d21cf575f6a2b4d0c",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "c6bd0919fc758902c9f4fc93a78dcab2f66b9c15091f968f93a70ae399331e57"
+      },
+      {
+        "id": "flight-edb97cf1902cf8dd42ce",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "9e7a190ebcf16bcfabaaa9872e152f0cca3085ae3e999d1c1d1095b5cf9d8b18"
+      },
+      {
+        "id": "flight-2e973b70cc95fb080aa7",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "1d764bf80ae31535b48cc672262940ca83e255948ebc67b378f8bd264c72e094"
+      },
+      {
         "id": "gs-614915",
         "issues": [
           {
@@ -10194,7 +9612,7 @@
         "fingerprint": "68842d0e57f384418ad4a606331b63e8b6cc5d3c6a873e3c68033685f2e87e70"
       },
       {
-        "id": "meta-ad-1211412704780665",
+        "id": "meta-ad-1179146878096387",
         "issues": [
           {
             "code": "source-blocked",
@@ -10205,10 +9623,6 @@
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
             "code": "evidence-missing",
             "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
@@ -10216,7 +9630,7 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "3582bd49ae7c6def56d228163cec5d622a8d4239f223ae25f8d7cd030b42963b"
+        "fingerprint": "fd41d63a2f01cc5cd12a6ee70c39704fa61d7ad494a4b3a12d6e2c944cc5b437"
       },
       {
         "id": "meta-ig-18177027748462989",
@@ -10955,12 +10369,33 @@
         "fingerprint": "a514a3bddae8bda2357dd0328912cc607ed3d0f08d54c81d0c144403b5c078cb"
       },
       {
-        "id": "fc4g-tclzyv",
+        "id": "meta-ig-17925304425240905",
         "issues": [
           {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "85b001d6909329dd77baa265d844c9ac3e15e211bfb37c18904e89e6542ee6a6"
+      },
+      {
+        "id": "benefit-centre-donauzentrum-131429",
+        "issues": [
           {
             "code": "source-blocked",
             "label": "Bestehende Quellensperre bleibt wirksam."
@@ -10981,10 +10416,10 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "4d7c1c2c2664a87e410b9f8aaaf26b8ce9a30bf20288a2c21eb8d6e9acd0f7a3"
+        "fingerprint": "f706910ec5e56794597adbb38aeaa753299e69fda452520d11c282a8daaf1437"
       },
       {
-        "id": "g2-148hwag",
+        "id": "benefit-centre-donauzentrum-205270",
         "issues": [
           {
             "code": "long-title",
@@ -10999,10 +10434,6 @@
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
             "code": "evidence-missing",
             "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
@@ -11010,57 +10441,49 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "e047b5d75924518082f92695770036e2c5641f8ee0448f09ad07f042ad52fc8a"
+        "fingerprint": "af04aacd5af7e7e29c05b10867fd36ecf2b1537a9125d4616eda554d202bf17b"
       },
       {
-        "id": "g2-12dzbps",
+        "id": "meta-ig-18127602427953050",
         "issues": [
           {
-            "code": "missing-conditions",
-            "label": "Beschreibung und Einloesebedingungen fehlen."
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f19f1e9a1553225cdd798bf5fa83879d319d58941441b3aa282ba2b580ae719a"
+      },
+      {
+        "id": "meta-ig-17972979960078538",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "invalid-date",
             "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "a358d864412ebb5101c420fa496a1a5c1905caabe9ac10e8b2f43ea591631268"
-      },
-      {
-        "id": "meta-ad-1179146878096387",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "e980948821db033de07cfcb06b97884a019730fdd6dc4d66e260fa781198e3a9"
+        "fingerprint": "e252ac3c802778c8e6f04cb997d0258a3d838989a000ff5879d1b9c6290cc0e2"
       }
     ]
   },
@@ -11077,7 +10500,6 @@
       "dealIds": [
         "meta-ig-17951877888349508",
         "merchant-web-ffa1ce705e966323ca5d",
-        "meta-ig-17957451630296459",
         "g2-1hlgnly",
         "meta-ig-18101671448672416",
         "g2-1gkjf0g",
@@ -11094,7 +10516,8 @@
         "flight-npa749",
         "flight-1hb51wy",
         "benefit-drei-plus-b23e1ae26ce0bac1",
-        "cig-wien-kirche"
+        "cig-wien-kirche",
+        "jesuszentrum-events"
       ]
     }
   ],
