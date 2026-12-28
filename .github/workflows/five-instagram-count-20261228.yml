@@ -1,0 +1,49 @@
+name: Review outstanding Meta evidence with saved inputs
+on:
+  push:
+    branches: [codex/five-instagram-count-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /package-lock.json
+            /sentry/
+            /source-state/discovery-work/instagram-ai/
+            /source-state/discovery-work/wien-combined/
+            /source-state/discovery-work/food-providers/
+            /reviews/
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: 35e0ecdc1d3f2ad86797ee78d3dbeb6967db84bb
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 0613d3cd52a1cc59025020b3d69b21d170ed6766
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/five-instagram-count-20261228.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/five-instagram-count-20261228.mjs
