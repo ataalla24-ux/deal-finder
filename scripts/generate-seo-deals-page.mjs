@@ -628,9 +628,11 @@ function renderPage(feed, deals, now) {
         <nav class="district-guide-grid" aria-labelledby="dealsDistrictGuides">
           ${districtGuideLinks.map(([code, slug, label]) => `<a href="/blog/${slug}.html"><span><strong>${code} ${escapeHtml(DISTRICT_NAMES[(code - 1000) / 10 - 1])}</strong>${escapeHtml(label)}</span>${icon('chevron-right')}</a>`).join('\n          ')}
         </nav>
-        <h3 id="dealsOccasionGuides">Nach Anlass</h3>
+        <h3 id="dealsOccasionGuides">Nach Thema und Anlass</h3>
         <nav aria-labelledby="dealsOccasionGuides">
           <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/guenstig-doener-wien.html"><span>Essen in Wien<strong>Günstige Dönerpreise vergleichen</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/gutscheine-wien.html"><span>Gutscheine in Wien<strong>Gutscheinarten und Einlösung</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/geburtstag-gratis-wien.html#adressen"><span>Geburtstag<strong>Gratis-Geburtstagsgeschenke in Wien</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/eins-plus-eins-wien.html"><span>Essen zu zweit<strong>1+1-Angebote in Wien</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/kinodonnerstag-wien-drei.html"><span>Drei KinoDonnerstag<strong>2 für 1 plus Zuschlag</strong></span>${icon('chevron-right')}</a>

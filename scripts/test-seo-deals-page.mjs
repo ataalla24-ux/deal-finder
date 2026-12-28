@@ -79,6 +79,15 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal(districtNav.find('a[href*="1180"]').length, 0, 'No placeholder for an unconfirmed district');
   assert.equal($('#graetzl a[href="/blog/guenstig-essen-wien.html"]').length, 1);
   assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
+  const topicNav = $('#graetzl nav[aria-labelledby="dealsOccasionGuides"]');
+  for (const [slug, label] of [
+    ['guenstig-doener-wien', 'Günstige Dönerpreise vergleichen'],
+    ['gutscheine-wien', 'Gutscheinarten und Einlösung'],
+  ]) {
+    const link = topicNav.find(`a[href="/blog/${slug}.html"]`);
+    assert.equal(link.length, 1, `${slug} should have one direct, crawlable link on the deals page`);
+    assert.equal(link.find('strong').text(), label);
+  }
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');
   assert.deepEqual(schema['@graph'][0].mainEntity.itemListElement.map(item => new URL(item.url).hash),
