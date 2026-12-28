@@ -223,22 +223,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "g2-12dzbps",
-      "fingerprint": "4da9c0093b2ed702e49a4639c5152a00c4d9c6698402973d3aca20c0a766af48",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "Firecrawl Gastro #2",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "missing-conditions",
-        "invalid-date",
-        "source-blocked",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-28T17:19:25.147Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "g2-139f2p8",
       "fingerprint": "1fe8f27570286de23d9296474933511790d44133fbff12b2bb2f93df53025c91",
       "expected": null,
@@ -435,22 +419,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "meta-ad-1179146878096387",
-      "fingerprint": "a07d35cc75753488618e448f1803016a94350d4f0b6b60d421651927f119cb67",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "Meta Ad Library API",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "source-blocked",
-        "upstream-validity-review",
-        "map-incomplete",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-28T17:19:25.147Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "meta-ad-1195183779688870",
       "fingerprint": "48c51e2e85dff8f119528e53e9c8c7402c3ffaab52bf9c633d60f792b06bcb8b",
       "expected": null,
@@ -597,23 +565,6 @@
       "issues": [
         "long-title",
         "period-unconfirmed",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-28T17:19:25.147Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
-      "id": "power-fbef7821ce1d",
-      "fingerprint": "d87e11aea007ebfee2c37b3fd0168570b427b0b0f0ec5df8d93bd2f293489450",
-      "expected": null,
-      "observed": "source-evidence-needed",
-      "source": "MediaMarkt",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "missing-conditions",
-        "period-unconfirmed",
-        "upstream-validity-review",
-        "map-incomplete",
         "evidence-missing"
       ],
       "sampledAt": "2026-12-28T17:19:25.147Z",
@@ -772,6 +723,55 @@
         "evidence-missing"
       ],
       "sampledAt": "2026-12-28T17:19:25.147Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "g2-12dzbps",
+      "fingerprint": "fe8aae6c31995e2f4440e7da7c4c6dff4d5f6bc9603b36e51e177d229de52932",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Firecrawl Gastro #2",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "missing-conditions",
+        "invalid-date",
+        "source-blocked",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:24:40.304Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "meta-ad-1179146878096387",
+      "fingerprint": "9b0ed070d38116b91a058cce17e151a1e171d21465c2042ff86968bd5f7625bd",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Meta Ad Library API",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "source-blocked",
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:24:40.304Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "power-fbef7821ce1d",
+      "fingerprint": "888afb115cb1c8dee72c70ac099da68edf8b3e3a8d814921d244bdc887e326a6",
+      "expected": null,
+      "observed": "source-evidence-needed",
+      "source": "MediaMarkt",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "missing-conditions",
+        "period-unconfirmed",
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:24:40.304Z",
       "reviewStatus": "awaiting-independent-human-label"
     }
   ],
@@ -1160,7 +1160,7 @@
   "evaluation": {
     "currentSamples": 50,
     "staleOrMissingSamples": 0,
-    "archivedSamples": 4764,
+    "archivedSamples": 4767,
     "independentlyReviewed": 0,
     "unsafeFormalReady": 0,
     "heldDespiteHumanApproval": 0,
@@ -80118,6 +80118,58 @@
       "sampledAt": "2026-12-28T00:59:16.029Z",
       "reviewStatus": "awaiting-independent-human-label",
       "supersededAt": "2026-12-28T17:19:25.147Z"
+    },
+    {
+      "id": "g2-12dzbps",
+      "fingerprint": "4da9c0093b2ed702e49a4639c5152a00c4d9c6698402973d3aca20c0a766af48",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Firecrawl Gastro #2",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "missing-conditions",
+        "invalid-date",
+        "source-blocked",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:19:25.147Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-28T17:24:40.304Z"
+    },
+    {
+      "id": "meta-ad-1179146878096387",
+      "fingerprint": "a07d35cc75753488618e448f1803016a94350d4f0b6b60d421651927f119cb67",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Meta Ad Library API",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "source-blocked",
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:19:25.147Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-28T17:24:40.304Z"
+    },
+    {
+      "id": "power-fbef7821ce1d",
+      "fingerprint": "d87e11aea007ebfee2c37b3fd0168570b427b0b0f0ec5df8d93bd2f293489450",
+      "expected": null,
+      "observed": "source-evidence-needed",
+      "source": "MediaMarkt",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "missing-conditions",
+        "period-unconfirmed",
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-28T17:19:25.147Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-28T17:24:40.304Z"
     }
   ]
 }
