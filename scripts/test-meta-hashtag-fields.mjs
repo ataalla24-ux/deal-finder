@@ -9,7 +9,7 @@ const now = new Date('2026-12-28T20:30:00Z');
 const denied = (message, status = 400, code = 100, headers = {}) =>
   Response.json({ error: { code, message } }, { status, headers });
 
-async function scan(t, respond, maxGraphRequests = 8) {
+async function scan(t, respond, maxGraphRequests = 8, prior, minutes=90) {
   const dir = mkdtempSync(join(tmpdir(), 'ff-hashtag-fields-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = name => join(dir, name);
@@ -18,7 +18,9 @@ async function scan(t, respond, maxGraphRequests = 8) {
   const env = { INSTAGRAM_ACCESS_TOKEN: 'offline-secret', INSTAGRAM_USER_ID: '123', META_INSTAGRAM_HASHTAGS: 'wien' };
   const calls = [];
   const result = await runMetaInstagramCollector({
-    now, env, write: false, scanState: { version: 1, sources: {} }, peerScanStatePath: file('peer'),
+    now, env, write: false, scanState: {version:1,scope:buildConfig(env,now).graphVersion+':123',
+      sources:prior ? {'hashtag:wien':{rows:prior,updatedAt:new Date(+now-minutes*60000).toISOString(),report:{pages:1}}} : {}},
+    peerScanStatePath: file('peer'),
     config: { ...buildConfig(env, now), statePath: file('state'), graphEvidencePath: file('evidence'),
       outputPath: file('output'), reportPath: file('report'), mediaOcrEnabled: false, mediaLlmEnabled: false,
       maxGraphRequests, maxRetries: 0 },
@@ -68,6 +70,34 @@ test('ambiguous code 100 retains the basic fallback, no subsequent retry and no 
   assert.equal(calls.length, 2);
   assert.doesNotMatch(calls[1].fields, /media_url|children|thumbnail_url/);
   assert.deepEqual(pages, {});
+});
+
+test('a due text-only hashtag asks for originals in its first slot, preserving successful scans and cache hits',async t=>{
+  const prior=[{id:'100',media_type:'IMAGE',caption:'Wien'}];
+  const recovered={...prior[0],media_url:'https://cdninstagram.com/media/photo.jpg'};
+  const read=()=>Response.json({data:[recovered]});
+  const fresh=await scan(t,read,1,prior);
+  assert.equal(fresh.calls.length,1);
+  assert.match(fresh.calls[0].fields,/,media_url,children\{media_type,media_url\}/);
+  assert.doesNotMatch(fresh.calls[0].fields,/thumbnail_url|media_product_type/);
+  assert.equal(fresh.pages.originals.withMediaUrl,1);
+  const unchanged=await scan(t,read,1,[recovered]);
+  assert.match(unchanged.calls[0].fields,/media_product_type/);
+  const cached=await scan(t,read,1,prior,2);
+  assert.equal(cached.calls.length,0);
+});
+
+test('an original-only first slot has at most one fallback and never retries a provider hold',async t=>{
+  const prior=[{id:'101',media_type:'VIDEO'}];
+  for(const [message,root] of [['Unsupported field children',true],['Unsupported field media_url',false],
+    ['Invalid parameter',false]]) {
+    const r=await scan(t,n=>n===1?denied(message):Response.json({data:prior}),8,prior);
+    assert.equal(r.calls.length,2);
+    assert.equal(r.calls[1].fields.includes('media_url'),root);
+    assert.doesNotMatch(r.calls[1].fields,/children|thumbnail_url|media_product_type/);
+  }
+  const paused=await scan(t,()=>denied('Unsupported field children',400,100,{'Retry-After':'60'}),8,prior);
+  assert.equal(paused.calls.length,1);
 });
 
 test('no extra slot, request after provider hold, or retry on silently omitted assets', async t => {

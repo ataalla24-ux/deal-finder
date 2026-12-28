@@ -1795,11 +1795,19 @@ const OCR_INSTAGRAM_MEDIA_FIELDS = `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_produc
 
 const HASHTAG_FIELDS = {
   full: OCR_INSTAGRAM_MEDIA_FIELDS,
+  originals: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url,children{media_type,media_url}`,
+  rootOriginal: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url`,
   withoutProductType: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`,
   withoutChildren: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,thumbnail_url`,
   withoutThumbnail: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,children{media_type,media_url}`,
   basic: BASIC_INSTAGRAM_MEDIA_FIELDS,
 };
+function hashtagAssetMode(raw) {
+  const item=storedItem(raw);
+  const media=[item,...(item.children?.data||[])];
+  if(media.some(row=>row.media_url)) return 'withMediaUrl';
+  return media.some(row=>row.thumbnail_url) ? 'previewOnly' : 'noAsset';
+}
 
 function hashtagFallbackMode(message) {
   const reason = cleanText(message, 300);
@@ -2206,18 +2214,26 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         recordSourceFailure(sourceFailures, 'hashtags', tag, error, config, now);
         continue;
       }
+      const sourceKey=`hashtag:${tag}`;
+      const previousRows=config.scanStore.get(sourceKey)?.rows;
+      // Some nonempty hashtag pages reject the larger field set without
+      // identifying one unsupported field. On the next *due* scan ask for
+      // originals without optional preview/product fields. Do not retry a
+      // successful page or change the scan cache, source admission or limits.
+      const originalsFirst=Array.isArray(previousRows) && previousRows.length>0
+        && previousRows.every(row=>hashtagAssetMode(row)==='noAsset');
       const response = await scanGraphSource({
-        key: `hashtag:${tag}`, store: config.scanStore, now, observationClock: config.profileNow,
+        key: sourceKey, store: config.scanStore, now, observationClock: config.profileNow,
         cacheMinutes: config.scanCacheMinutes, maxPages: config.maxPagesPerSource,
         refreshHours: config.scanRefreshHours,
         fetchPage: async (after) => {
           // Reuse the single #100 fallback slot and the same quota-bound
           // transport. A successful but assetless page never triggers a retry.
-          let mode = 'full';
+          let mode = originalsFirst ? 'originals' : 'full';
           const page = await fetchGraphMediaWithFallback(
             instagramHashtagMediaUrl(config, hashtagId, mode, after),
             fallback => {
-              mode = fallback;
+              mode = originalsFirst ? (fallback==='withoutChildren'?'rootOriginal':'basic') : fallback;
               return instagramHashtagMediaUrl(config, hashtagId, mode, after);
             }, config, tagFetch,
           );
@@ -2226,12 +2242,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
           const stats = hashtagFieldPages[mode] ??= { pages: 0, rows: 0, withMediaUrl: 0, previewOnly: 0, noAsset: 0 };
           stats.pages++;
           for (const rawItem of page.payload.data) {
-            const item = storedItem(rawItem);
-            const media = [item, ...(item.children?.data || [])];
             stats.rows++;
-            if (media.some(row => row.media_url)) stats.withMediaUrl++;
-            else if (media.some(row => row.thumbnail_url)) stats.previewOnly++;
-            else stats.noAsset++;
+            stats[hashtagAssetMode(rawItem)]++;
           }
           return page.payload;
         },
