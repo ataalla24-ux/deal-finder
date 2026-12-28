@@ -1,0 +1,35 @@
+name: Verify the one-time inventory
+on:
+  push:
+    branches: [codex/verify-sweep-20261228]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /docs/meta-instagram-state.json
+            /source-state/discovery-work/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm unchanged exact intake
+        run: |
+          test "$(git rev-parse HEAD^)" = 78c330ad21c4ed42e388cad05a7125f983b42d12
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/discovery-work-state.js docs/ package.json
+          node --check scripts/verify-archive-20261228.mjs
+      - name: Compare original balances and media admission without changing storage
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/verify-archive-20261228.mjs

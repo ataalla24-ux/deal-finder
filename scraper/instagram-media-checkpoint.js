@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { discoveryCandidateHash, discoveryDeliveryReceipt } from './discovery-work-handoff.js';
 import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-state.js';
+import { archiveCut, archivedVersion, isArchived, needsSettlement } from './discovery-archive.js';
 import {mediaReviewGap} from './instagram-media-evidence.js';
 import { storedItem, storedContext } from './instagram-media-backlog.js';
 
@@ -12,6 +13,7 @@ const digest = value => createHash('sha256').update(JSON.stringify(value)).diges
 const keyOf = row => discoveryReceiptKey(row.key,row.version);
 const source = 'meta-instagram';
 const id = entry => String(entry?.item?.id || '');
+const inactiveMedia = new Set(['age-window-unreviewed','version-changed','metadata-missing','historical-current-proof-required']);
 const snapshot = entry => ({
   item: storedItem(entry.item), context: storedContext(entry.context),
   ...(entry.mediaQueuedAt && { mediaQueuedAt:entry.mediaQueuedAt }),
@@ -122,7 +124,8 @@ function completeCreative(item) {
     && parts.flatMap(k=>item[k]||[]).join('\n').length<=6000;
 }
 
-export function createGraphCheckpoint({ previous, now, save, owner, onSaved, config={mediaLlmMinConfidence:0.82} }) {
+export function createGraphCheckpoint({ previous, now, save, owner, onSaved, config={mediaLlmMinConfidence:0.82},
+  archive={archivedVersion,isArchived} }) {
   if (previous != null && (previous.version !== 1 || previous.source !== source
       || !Array.isArray(previous.queue) || !Array.isArray(previous.outbox)
       || !previous.receipts || Array.isArray(previous.receipts) || typeof previous.receipts !== 'object'))
@@ -192,6 +195,44 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
   const receiptPending = new Set(previous?.receiptPending || []);
   if (interrupted) receiptPending.add(keyOf(interrupted));
   let inFlight = null;
+  // The cut is a set of exact revisions, never a post-ID or publication-age
+  // filter. A live handoff or unresolved model reservation always takes
+  // precedence, including one made after the manifest was prepared.
+  const archived = ref => {
+    const token=keyOf(ref);
+    if (receiptPending.has(token) || (inFlight && keyOf(inFlight)===token)
+        || outbox.has(token) || offered.has(token) || receipts[token]?.stage==='candidate-retained') return false;
+    const row=queue.get(token);
+    return row ? archive.isArchived(source,row) : archive.archivedVersion(source,ref.key,ref.version);
+  };
+  const archivedPost = entry => archived(identity(entry));
+  // Freeze only unresolved requests present on entry. They are still open
+  // and available for reconciliation. An in-flight request created below
+  // must be able to complete its own packet even if its model times out.
+  const receiptRows=new Map();
+  for (const token of receiptPending) {
+    const row=queue.get(token);
+    if (!row?.item?.id || row.kind==='ad' || receipts[token] || outbox.has(token) || offered.has(token)
+        || row.parkedCandidateHash || row.evidence?.ai || row.evidence?.localDecision
+        || row.evidence?.awaitingVerification || !archive.archivedVersion(source,row.key,row.version)) continue;
+    // Exclude only the model wait itself from the protection check. Other
+    // obligations and fresh proof on an unchanged post remain actionable.
+    const reason=['model-receipt-pending','model-submitted'].includes(row.reason) ? '' : row.reason;
+    if (needsSettlement({...row,reason,model:undefined})
+        || [row.mediaLastAttemptAt,row.evidence?.analyzedAt,row.evidence?.ocrAnalyzedAt,row.model?.submittedAt,
+          interrupted && keyOf(interrupted)===token && interrupted.at].some(t=>Date.parse(t)>Date.parse(archiveCut))
+        || keyOf(identity(row))!==token) continue;
+    receiptRows.set(token,row);
+  }
+  const receiptOnly = entry => receiptRows.has(keyOf(identity(entry)));
+  const skipMedia = entry => {
+    const ref=identity(entry);
+    return archived(ref) || receiptRows.has(keyOf(ref));
+  };
+  const archivedAd = raw => {
+    const {item,version}=adIdentity(raw);
+    return archived({key:digest(['ad',item.id || version]),version});
+  };
   let mediaHoldUntil = previous?.mediaHoldUntil || null;
   if (mediaHoldUntil && !Number.isFinite(Date.parse(mediaHoldUntil))) throw new Error('Invalid Instagram media deadline');
   if (Date.parse(mediaHoldUntil)<=+now) mediaHoldUntil = null;
@@ -208,7 +249,9 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     return row;
   };
   const priorVersions = new Map();
-  for (const [token,row] of [...queue,...outbox]) priorVersions.set(row.key,token);
+  for (const [token,row] of [...queue,...outbox]) {
+    if (!receiptRows.has(token) && !archived(row)) priorVersions.set(row.key,token);
+  }
   const observe = row => {
     received++;
     const token=keyOf(row);
@@ -233,6 +276,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     for (const entry of entries) {
       const row = stage(entry);
       const token = keyOf(row);
+      if (receiptRows.has(token) || archived(row)) continue;
       if (row.item.id && !row.mediaQueuedAt) row.mediaQueuedAt = row.firstSeenAt;
       if (receiptPending.has(token)) row.reason = 'model-receipt-pending';
       observe(row);
@@ -320,6 +364,14 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
   if (reconciledOverlaps) commit('reconcile');
   return {
     get publicationFailed() {return publicationFailed;},
+    archivedPost, archivedAd, receiptOnly, skipMedia,
+    get receiptOnlyCount() {return receiptRows.size;},
+    receiptOnlyMediaIds(maxDays) {
+      return [...receiptRows.values()].filter(row=>{
+        const age=+now-Date.parse(row.item.timestamp);
+        return !inactiveMedia.has(row.reason) && age>=0 && age<=maxDays*86400000;
+      }).map(id);
+    },
     historical(entry) {return historicalIds.has(id(entry));},
     // A repeat observation is not a new extraction when the existing draft
     // and the new normalisation both match the original delivery exactly
@@ -339,32 +391,44 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         pipelineLifecycle:{...current,discoveredAt:life.discoveredAt,extractedAt:life.extractedAt}};
       return discoveryCandidateHash(draft)===receipt.candidateHash ? draft : fresh;
     },
-    resume() {
+    resume({forMedia=false}={}) {
       const cache = Object.assign(Object.create(null),mediaCache), backlog = [];
+      const archivedRetries=[];
       for (const row of queue.values()) {
-        if (row.kind === 'ad' || !row.item?.id || ['age-window-unreviewed','version-changed','metadata-missing','historical-current-proof-required'].includes(row.reason)) continue;
+        if (row.kind === 'ad' || !row.item?.id) continue;
+        const inactive=inactiveMedia.has(row.reason);
+        if (inactive && !row.mediaRetry) continue;
+        if (archived(row) || (forMedia && receiptRows.has(keyOf(row)))) {
+          // A new revision can share the same provider cooldown.
+          if (row.mediaRetry) archivedRetries.push({item:{id:row.item.id},mediaRetry:row.mediaRetry});
+          continue;
+        }
+        if (inactive) continue;
         const entry = snapshot(row);
         backlog.push(entry);
         if (row.evidence) cache[id(entry)] = row.evidence;
       }
-      return { backlog,cache,hold,mediaHoldUntil };
+      return { backlog,cache,hold,mediaHoldUntil,...(archivedRetries.length && {archivedRetries}) };
     },
     intake(entries) {
       if (!entries.length) return;
+      const before=received;
       register(entries);
-      commit('intake');
+      if (received!==before) commit('intake');
     },
     adVersion:raw=>adIdentity(raw).version,
     ads(rows) {
       // Snapshot links supplied by Meta can contain API credentials. Keep
       // just the creative fields and a boolean about link availability.
+      const before=received;
       for (const raw of rows) {
         const {item,version} = adIdentity(raw);
         const key=digest(['ad',item.id || version]),token=discoveryReceiptKey(key,version);
+        if (archived({key,version})) continue;
         const prior=queue.get(token) || outbox.get(token) || decisions.get(token);
         observe(compactAd({key,version,item,kind:'ad',status:'open',reason:'ad-received',firstSeenAt:prior?.firstSeenAt || at,lastSeenAt:at}));
       }
-      if (rows.length) commit('intake');
+      if (received!==before) commit('intake');
     },
     protectsCandidate(entry) {
       const token=keyOf(identity(entry)), row=queue.get(token);
@@ -374,7 +438,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     },
     unconfirmed(entry) { return receiptPending.has(keyOf(identity(entry))); },
     beforeModel(entry,evidence) {
-      if (publicationFailed) return false;
+      if (publicationFailed || skipMedia(entry)) return false;
       if (inFlight) throw new Error('Concurrent Instagram model submission');
       inFlight = {...identity(entry),at,owner};
       capture(entry,{...evidence,aiPending:true},'model-submitted');
@@ -389,7 +453,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     packet(entries) {
       for (const entry of entries) {
         const evidence = entry.item._mediaEvidence;
-        if (!evidence) continue;
+        if (!evidence || skipMedia(entry)) continue;
         const pending = evidence.aiPending || evidence.aiError || evidence.retryableFailure || evidence.mediaRetryAt;
         capture(entry,evidence,pending ? 'pending' : 'interpreted');
       }
@@ -399,7 +463,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       const reconciliation = {captionExclusions:0, outsideMediaWindow:0, recheckedAds:0, adExclusions:0,
         openAdsMissingVienna:0, openPostsWithoutAsset:0};
       for (const row of queue.values()) {
-        if (row.kind!=='ad' || row.reason==='version-changed') continue;
+        if (row.kind!=='ad' || row.reason==='version-changed' || archived(row)) continue;
         const outcome=adDecisions.get(row.version);
         if (!outcome) {
           // A stopped acquisition may have saved the creative before its
@@ -440,6 +504,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       for (const {entry, outcome, privateHistory} of decisionsForGraph) {
         const row = stage(entry);
         const token = keyOf(row);
+        if (receiptRows.has(token) || archived(row)) continue;
         // A post can normalize through multiple accounts/hashtags. Once the
         // exact selected draft is recorded, a later non-selected interpretation
         // of the same version cannot reopen or replace it.
@@ -513,7 +578,10 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         }
         capture(match ? next : entry,evidence || media.cache[id(entry)],open);
       }
+      let archivedCount=0;
       for (const row of queue.values()) {
+        if (archived(row)) { archivedCount++; continue; }
+        if (receiptRows.has(keyOf(row))) continue;
         if (row.kind==='ad') {
           if (['missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason))
             reconciliation.openAdsMissingVienna++;
@@ -531,6 +599,8 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       mediaCache=Object.fromEntries(Object.entries(media.cache || {}).filter(([key])=>!queued.has(key)));
       commit();
       return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
+        ...(archivedCount && {archived:archivedCount}),
+        ...(receiptRows.size && {receiptOnly:receiptRows.size}),
         ...(reconciledOverlaps && {reconciledOverlaps}),
         ...(review.post && {reconciliation}),
         revisedCandidates:[...queue.values()].filter(r=>r.reason==='candidate-handoff-pending' && r.revisedCandidate).length,
