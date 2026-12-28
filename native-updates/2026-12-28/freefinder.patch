@@ -1,0 +1,2383 @@
+diff --git a/FreeFinderClip/DealPreviewService.swift b/FreeFinderClip/DealPreviewService.swift
+index 94b8376c1c604204b761f59b9341351679aace85..bb5583572067767a285ca450c73be3fd5d373b28 100644
+--- a/FreeFinderClip/DealPreviewService.swift
++++ b/FreeFinderClip/DealPreviewService.swift
+@@ -12,7 +12,8 @@ enum ClipPreviewLoadError: Error { case unavailable, invalidResponse, tooLarge }
+ /// Ephemeral, bounded, cookie-free network access. A link can never choose the feed host.
+ @MainActor final class ClipPreviewService {
+     static let shared = ClipPreviewService()
+-    static let feedURL = URL(string: "https://freefinder.at/deals.json")!
++    static let feedURL = URL(string: "https://freefinder.at/deals-app.json")!
++    private static let legacyFeedURL = URL(string: "https://freefinder.at/deals.json")!
+     private let redirectGuard = ClipRedirectGuard()
+     private lazy var session: URLSession = {
+         let config = URLSessionConfiguration.ephemeral
+@@ -26,10 +27,20 @@ enum ClipPreviewLoadError: Error { case unavailable, invalidResponse, tooLarge }
+     }()
+
+     func load(dealID: String?, compactToken: String?, now: Date = Date()) async throws -> ClipPreviewSelection {
+-        let data = try await read(Self.feedURL, contentType: "application/json", maxBytes: 5 * 1_024 * 1_024)
+-        try Task.checkCancellation()
+-        return try JSONDecoder().decode(ClipDealFeed.self, from: data)
+-            .selection(dealID: dealID, compactToken: compactToken, at: now)
++        for source in [Self.feedURL, Self.legacyFeedURL] {
++            try Task.checkCancellation()
++            do {
++                let data = try await read(source, contentType: "application/json", maxBytes: 5 * 1_024 * 1_024)
++                try Task.checkCancellation()
++                return try JSONDecoder().decode(ClipDealFeed.self, from: data)
++                    .selection(dealID: dealID, compactToken: compactToken, at: now)
++            } catch ClipPreviewLoadError.invalidResponse where source == Self.feedURL {
++                continue
++            } catch is DecodingError where source == Self.feedURL {
++                continue
++            }
++        }
++        throw ClipPreviewLoadError.unavailable
+     }
+
+     func image(for deal: ClipDeal) async throws -> Data? {
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/BusinessActivity.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/BusinessActivity.kt
+index 004fb2ede4517399a5e3684618bf1134b500a4a4..7cb1be10165c52d99eeba956915be8714a9c6a91 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/BusinessActivity.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/BusinessActivity.kt
+@@ -393,6 +393,12 @@ class BusinessActivity : AppCompatActivity() {
+         if (busy || submissionConfirmed || !policyAccepted) return
+         saveDraft()
+         val draft = currentDraft()
++        if (BusinessPromoPolicy.normalizeCode(promoCode).isEmpty() && !draft.fits()) {
++            showMessage(if (FreeFinderConfig.isEnglish(this))
++                "Maximum characters for provider, title, address, details and each price are 90, 110, 140, 360 and 40."
++                else "Höchstens 90 Zeichen für Anbieter, 110 für Titel, 140 für Adresse, 360 für Details und 40 je Preis.")
++            return
++        }
+         if (!draft.canBook()) {
+             showMessage(if (FreeFinderConfig.isEnglish(this)) "Please fill provider, title, address and details. Leave the link empty or enter a valid web address." else "Bitte Anbieter, Titel, Adresse und Details ausfüllen. Den Link leer lassen oder eine gültige Webadresse eintragen.")
+             return
+@@ -436,7 +442,7 @@ class BusinessActivity : AppCompatActivity() {
+                 if (isFinishing || isDestroyed) return@runOnUiThread
+                 if (outcome !is FreeFinderBillingOutcome.Success) { busy = false; updatePromoControls() }
+                 when (outcome) {
+-                    is FreeFinderBillingOutcome.Success -> submitCampaign(draft, outcome.purchase)
++                    is FreeFinderBillingOutcome.Success -> resolveBooking(draft, outcome.purchase)
+                     is FreeFinderBillingOutcome.Pending -> showMessage("Kauf ist ausstehend.")
+                     FreeFinderBillingOutcome.Cancelled -> showMessage("Kauf abgebrochen.")
+                     is FreeFinderBillingOutcome.Error -> showMessage(outcome.message)
+@@ -445,10 +451,40 @@ class BusinessActivity : AppCompatActivity() {
+         }
+     }
+
++    private fun resolveBooking(current: MerchantDraftValues, purchase: FreeFinderPurchase) {
++        val key = MerchantDraftValues.bindingKey(purchase.purchaseToken)
++        val saved = MerchantDraftValues.fromBinding(FreeFinderConfig.prefs(this).getString(key, null))
++        val draft = saved ?: current
++        if (!MerchantDraftValues.needsConfirmation(purchase.resumedMerchant, saved, current)) {
++            submitCampaign(draft, purchase)
++            return
++        }
++        val english = FreeFinderConfig.isEnglish(this)
++        fun cancel() { busy = false; updatePromoControls() }
++        androidx.appcompat.app.AlertDialog.Builder(this)
++            .setTitle(if (english) "Resume unfinished purchase?" else "Offenen Kauf fortsetzen?")
++            .setMessage(if (english)
++                "Use the open purchase for “${draft.title}” by ${draft.provider}? An existing booking stays unchanged. No new charge.\n\n${draft.details}"
++                else "Den offenen Kauf für „${draft.title}“ von ${draft.provider} verwenden? Eine bestehende Buchung bleibt unverändert. Kein neuer Kauf.\n\n${draft.details}")
++            .setNegativeButton(if (english) "Cancel" else "Abbrechen") { _, _ -> cancel() }
++            .setOnCancelListener { cancel() }
++            .setPositiveButton(if (english) "Continue" else "Fortsetzen") { _, _ ->
++                if (!isFinishing && !isDestroyed) submitCampaign(draft, purchase)
++            }.show()
++    }
++
+     private fun submitCampaign(draft: MerchantDraftValues, purchase: FreeFinderPurchase) {
+         showMessage("Anzeige wird eingereicht...")
+         Thread {
+             val result = runCatching {
++                // Bind before the first POST, off the UI thread. Never persist the Play token.
++                val prefs = FreeFinderConfig.prefs(this)
++                val key = MerchantDraftValues.bindingKey(purchase.purchaseToken)
++                synchronized(MerchantDraftValues) {
++                    val original = MerchantDraftValues.fromBinding(prefs.getString(key, null))
++                    check(original == null || original == draft) { "Dieser Kauf ist bereits einer anderen Anzeige zugeordnet." }
++                    check(prefs.edit().putString(key, draft.toBinding()).commit()) { "Entwurf konnte nicht gespeichert werden." }
++                }
+                 val payload = JSONObject()
+                     .put("platform", "android")
+                     .put("packageId", FreeFinderConfig.merchantPackageForProductId(purchase.productId) ?: error("Unbekanntes Anzeigenpaket"))
+@@ -470,14 +506,36 @@ class BusinessActivity : AppCompatActivity() {
+             runOnUiThread {
+                 if (isFinishing || isDestroyed) return@runOnUiThread
+                 busy = false; updatePromoControls()
+-                result.onSuccess {
++                result.onSuccess { previousTitle ->
+                     FreeFinderConfig.prefs(this).edit().putBoolean("nativeMerchantFeedNeedsRefresh", true).apply()
+-                    FreeFinderBillingManager.consume(purchase.purchaseToken)
+-                    clearDraft()
+-                    showMessage("${packageTitle(selectedPackage)} gebucht und Anzeige eingereicht.")
+-                    submissionConfirmed = true
++                    busy = true
+                     updatePromoControls()
+-                    DealSubmissionFeedback.show(this, business = true, detail = statusMessage) { finish() }
++                    FreeFinderBillingManager.consume(purchase.purchaseToken) { consumed ->
++                        runOnUiThread response@{
++                            if (isFinishing || isDestroyed) return@response
++                            busy = false
++                            if (consumed) FreeFinderConfig.prefs(this).edit()
++                                .remove(MerchantDraftValues.bindingKey(purchase.purchaseToken)).apply()
++                            val english = FreeFinderConfig.isEnglish(this)
++                            val pending = if (consumed) "" else if (english)
++                                " Google Play confirmation is pending. Reopen this page before your next booking."
++                            else " Google-Play-Bestätigung ausstehend. Öffne diese Seite vor der nächsten Buchung erneut."
++                            if (previousTitle != null || currentDraft() != draft) {
++                                saveDraft()
++                                val title = previousTitle ?: draft.title
++                                showMessage((if (english)
++                                    "This purchase was used for “$title”. Your revised draft is saved and was not submitted. A separate booking requires a new purchase."
++                                else "Dieser Kauf wurde für „$title“ verwendet. Dein geänderter Entwurf bleibt gespeichert und wurde nicht eingereicht. Eine separate Buchung erfordert einen neuen Kauf.") + pending)
++                                updatePromoControls()
++                                return@response
++                            }
++                            clearDraft()
++                            showMessage((if (english) "Your ad has been submitted." else "Anzeige gebucht und eingereicht.") + pending)
++                            submissionConfirmed = true
++                            updatePromoControls()
++                            DealSubmissionFeedback.show(this, business = true, detail = statusMessage) { finish() }
++                        }
++                    }
+                 }.onFailure {
+                     showMessage(it.message ?: "Anzeige konnte nicht eingereicht werden.")
+                 }
+@@ -485,7 +543,49 @@ class BusinessActivity : AppCompatActivity() {
+         }.start()
+     }
+
+-    private fun postCampaign(payload: String, path: String = "/api/merchant/campaigns") {
++    private fun sameCampaign(saved: JSONObject, submitted: JSONObject): Boolean {
++        fun text(row: JSONObject, key: String): String {
++            val value = if (row.isNull(key)) "" else row.optString(key).trim()
++            return when (key) {
++                "offerValidityText" -> value
++                "ctaURL" -> runCatching {
++                    val uri = java.net.URI(value)
++                    val host = uri.host?.lowercase() ?: return@runCatching value
++                    val scheme = uri.scheme?.lowercase() ?: return@runCatching value
++                    val defaultPort = if (scheme == "https") 443 else 80
++                    buildString {
++                        append(scheme).append("://")
++                        uri.rawUserInfo?.let { append(it).append('@') }
++                        append(host)
++                        if (uri.port != -1 && uri.port != defaultPort) append(':').append(uri.port)
++                        append(uri.rawPath?.ifEmpty { "/" } ?: "/")
++                        uri.rawQuery?.let { append('?').append(it) }
++                        uri.rawFragment?.let { append('#').append(it) }
++                    }
++                }.getOrDefault(value)
++                else -> value.replace(Regex("\\s+"), " ")
++            }
++        }
++        return listOf("packageId", "restaurantName", "dealTitle", "description", "offerValidityText",
++            "oldPrice", "dealPrice", "address", "ctaURL").all { text(saved, it) == text(submitted, it) }
++    }
++
++    // Non-null means the prior receipt is settled against a different, existing ad.
++    private fun resolveCampaign(status: Int, reply: JSONObject, submitted: JSONObject): String? {
++        val saved = reply.optJSONObject("campaign") ?: error("Anzeigenbestätigung fehlt.")
++        val title = saved.optString("dealTitle")
++        check(listOf("id", "dealTitle", "restaurantName", "description", "address").all {
++            !(saved.opt(it) as? String).isNullOrBlank()
++        } && saved.optString("packageId") == submitted.optString("packageId")) { "Anzeigenbestätigung ist unvollständig." }
++        val duplicate = reply.optBoolean("duplicate")
++        if (status == 409 && reply.opt("ok") == false && duplicate && reply.optString("code") == "campaign_draft_conflict") return title
++        check(status in 200..299 && reply.opt("ok") == true) { reply.optString("error").ifBlank { "HTTP $status" } }
++        if (sameCampaign(saved, submitted)) return null
++        check(duplicate) { "Die bestätigte Anzeige stimmt nicht mit dem Entwurf überein. Dein Entwurf bleibt gespeichert." }
++        return title
++    }
++
++    private fun postCampaign(payload: String, path: String = "/api/merchant/campaigns"): String? {
+         val endpoint = BuildConfig.MERCHANT_API_BASE.trimEnd('/') + path
+         val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+             requestMethod = "POST"
+@@ -501,10 +601,11 @@ class BusinessActivity : AppCompatActivity() {
+                 ?.bufferedReader()
+                 ?.use { it.readText() }
+                 .orEmpty()
+-            if (responseCode !in 200..299 || runCatching { JSONObject(body).optBoolean("ok", false) }.getOrDefault(false).not()) {
+-                val error = runCatching { JSONObject(body).optString("error") }.getOrNull()
+-                throw IllegalStateException(error?.takeIf { it.isNotBlank() } ?: "HTTP $responseCode")
+-            }
++            val reply = runCatching { JSONObject(body) }.getOrNull() ?: error("HTTP $responseCode")
++            if (path == "/api/merchant/campaigns" && (responseCode in 200..299 || responseCode == 409))
++                return resolveCampaign(responseCode, reply, JSONObject(payload))
++            check(responseCode in 200..299 && reply.optBoolean("ok")) { reply.optString("error").ifBlank { "HTTP $responseCode" } }
++            return null
+         } finally {
+             connection.disconnect()
+         }
+@@ -600,6 +701,30 @@ private data class MerchantDraftValues(
+     val dealPrice: String,
+     val details: String
+ ) {
++    fun fits() = provider.length <= 90 && title.length <= 110 && location.length <= 140 &&
++        details.length <= 360 && oldPrice.length <= 40 && dealPrice.length <= 40
++
++    fun toBinding(): String = JSONObject().put("provider", provider).put("title", title).put("location", location)
++        .put("validity", offerValidityText).put("link", link).put("oldPrice", oldPrice)
++        .put("dealPrice", dealPrice).put("details", details).toString()
++
++    companion object {
++        fun bindingKey(token:String): String = "nativePendingMerchantAd." +
++            java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
++
++        fun fromBinding(raw:String?): MerchantDraftValues? = raw?.let {
++            runCatching {
++                val row = JSONObject(it)
++                MerchantDraftValues(row.getString("provider"), row.getString("title"), row.getString("location"),
++                    row.getString("validity"), row.getString("link"), row.getString("oldPrice"),
++                    row.getString("dealPrice"), row.getString("details"))
++            }.getOrNull()
++        }
++
++        fun needsConfirmation(resumed:Boolean, saved:MerchantDraftValues?, current:MerchantDraftValues):Boolean =
++            if (saved != null) saved != current else resumed
++    }
++
+     fun canBook(): Boolean {
+         val uri = runCatching { android.net.Uri.parse(link) }.getOrNull()
+         val scheme = uri?.scheme?.lowercase()
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt
+index 2acf82c9f9b2ce68db531883f8c74515c2647643..9d25848c3dc7c4e6e77fab0896de8509fc20601e 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt
+@@ -4,6 +4,26 @@ import java.text.Normalizer
+ import java.util.Locale
+
+ object DealCategoryFilter {
++    enum class Benefit { FREE, COMBINATION, MINIMUM_SPEND, EXTRA, OTHER }
++    private val freeWord = Regex("""\b(?:gratis|kostenlos(?:e[nrsm]?)?|free)\b""")
++    private val combination = Regex("""\b\d+\s*\+\s*\d+\b|\b(?:zum preis (?:von )?ein|buy one get one|bogo)""")
++    private val minimum = Regex("""\b(?:ab|mindestens|uber)\s*(?:(?:€|eur)\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur|euro))|\bmindest(?:bestell|einkaufs|umsatz|kauf)""")
++    private val purchase = Regex("""\b(?:beim kauf|bei kauf|mit kauf|zum kauf|kaufen|kauft|kaufst|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|bei abschluss|mitgliedschaft startet|gratis versand|gratis lieferung)\b""")
++
++    fun benefit(type: String?, title: String, description: String): Benefit {
++        val kind = normalized(type.orEmpty())
++        if (kind == "bogo") return Benefit.COMBINATION
++        val name = normalized(title)
++        if (kind !in setOf("gratis", "free", "freebie", "kostenlos") && !freeWord.containsMatchIn(name)) return Benefit.OTHER
++        val text = name + " " + normalized(description)
++        return when {
++            combination.containsMatchIn(text) -> Benefit.COMBINATION
++            minimum.containsMatchIn(text) -> Benefit.MINIMUM_SPEND
++            kind in setOf("testabo", "rabatt") || purchase.containsMatchIn(text) -> Benefit.EXTRA
++            else -> Benefit.FREE
++        }
++    }
++
+     fun topicLabel(value: String, english: Boolean = false): String = when (value) {
+         "essen_trinken" -> if (english) "Food & Drink" else "Essen & Trinken"
+         "freizeit" -> if (english) "Leisure" else "Freizeit"
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/FreeFinderBillingManager.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/FreeFinderBillingManager.kt
+index b0934ca4dedf9de5a4eab57945044373298f3926..4937968ebdeeafb50dcf1c2f6857107db280e747 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/FreeFinderBillingManager.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/FreeFinderBillingManager.kt
+@@ -42,6 +42,7 @@ data class FreeFinderPurchase(
+     val rewardId: String? = null,
+     val obfuscatedAccountId: String? = null,
+     val creatorAttemptId: String? = null,
++    val resumedMerchant: Boolean = false,
+ )
+
+ internal data class CreatorProduct(val product: FreeFinderProduct, val offer: CreatorPlayOffer)
+@@ -401,14 +402,23 @@ object FreeFinderBillingManager : PurchasesUpdatedListener {
+         }
+     }
+
+-    fun consume(purchaseToken: String, onDone: (() -> Unit)? = null) {
+-        val client = billingClient ?: return
+-        val params = ConsumeParams.newBuilder()
+-            .setPurchaseToken(purchaseToken)
+-            .build()
+-        client.consumeAsync(params) { _, _ ->
+-            onDone?.invoke()
++    fun consume(purchaseToken: String, onDone: (Boolean) -> Unit) {
++        val client = billingClient ?: return onDone(false)
++        val params = ConsumeParams.newBuilder().setPurchaseToken(purchaseToken).build()
++        fun attempt(retry: Boolean) {
++            client.consumeAsync(params) { result, _ ->
++                when (result.responseCode) {
++                    BillingClient.BillingResponseCode.OK -> onDone(true)
++                    BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
++                    BillingClient.BillingResponseCode.NETWORK_ERROR,
++                    BillingClient.BillingResponseCode.ERROR -> if (retry) {
++                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ attempt(false) }, 1_000)
++                    } else onDone(false)
++                    else -> onDone(false)
++                }
++            }
+         }
++        attempt(true)
+     }
+
+     fun resumeOrPurchaseMerchant(activity: Activity, product: FreeFinderProduct, onResult: (FreeFinderBillingOutcome) -> Unit) {
+@@ -427,7 +437,8 @@ object FreeFinderBillingManager : PurchasesUpdatedListener {
+                 when (existing?.purchaseState) {
+                     Purchase.PurchaseState.PENDING -> onResult(FreeFinderBillingOutcome.Pending(product.id))
+                     Purchase.PurchaseState.PURCHASED -> onResult(FreeFinderBillingOutcome.Success(FreeFinderPurchase(
+-                        product.id, existing.purchaseToken, existing.orderId, existing.purchaseTime, existing.isAcknowledged
++                        product.id, existing.purchaseToken, existing.orderId, existing.purchaseTime, existing.isAcknowledged,
++                        resumedMerchant = true
+                     )))
+                     else -> activity.runOnUiThread {
+                         if (!activity.isFinishing && !activity.isDestroyed) launchPurchase(activity, product, onResult)
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/InviteFriendsActivity.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/InviteFriendsActivity.kt
+index 6e1b4e5c363d498ae655aae761e47b5bdffee1c1..f465adc3c87b61cb06132850b6537adabeaded2f 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/InviteFriendsActivity.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/InviteFriendsActivity.kt
+@@ -54,13 +54,14 @@ class InviteFriendsActivity : AppCompatActivity() {
+         return false
+     }
+     private fun redeemReward(rewardId: String) {
+-        if (preview || busy) return
++        if (preview || busy || ReferralMonths.reward(rewardId)?.optString("state") == "store_review") return
+         val owner = AccountService.user(this)?.uid ?: return
+         busy = true; message = null; render()
+         FreeFinderBillingManager.restoreSubscriptions(this, forNewReward = true) { active, error -> runOnUiThread {
+             if (!rewardOwnerCurrent(owner)) return@runOnUiThread
+             when {
+                 error != null -> finishReward(owner, error)
++                ReferralMonths.reward(rewardId)?.optString("state") == "store_review" -> finishReward(owner, null)
+                 ReferralMonths.reward(rewardId)?.optString("state") == "store_subscription" && active != null ->
+                     ReferralMonths.refresh(this) { refreshError -> finishReward(owner, refreshError ?:
+                         if (english) "Your Store confirmation is being checked. Your credit is retained." else "Deine Store-Bestätigung wird geprüft. Dein Guthaben bleibt erhalten.") }
+@@ -193,9 +194,11 @@ class InviteFriendsActivity : AppCompatActivity() {
+             val reward = rewards.getJSONObject(index)
+             val redeemed = reward.optString("state") == "redeemed"
+             text(if (english) "1 free month" else "1 Gratis-Monat", 18f, true)
+-            text(if (redeemed) { if (english) "Confirmed by Google Play" else "Von Google Play bestätigt" }
++            val underReview = reward.optString("state") in setOf("store_review", "store_confirmation")
++            text(if (underReview) { if (english) "Store confirmation under review. Your credit is retained." else "Die Store-Bestätigung wird geprüft. Dein Guthaben bleibt erhalten." }
++                else if (redeemed) { if (english) "Confirmed by the store" else "Vom Store bestätigt" }
+                 else { if (english) "Credited. Current billing remains unchanged until redemption is confirmed." else "Gutgeschrieben. Deine Abrechnung bleibt bis zur bestätigten Einlösung unverändert." })
+-            if (!redeemed) content.addView(NativeAndroidUi.secondaryButton(this, if (english) "Redeem with Google Play" else "Bei Google Play einlösen") {
++            if (!redeemed && !underReview) content.addView(NativeAndroidUi.secondaryButton(this, if (english) "Redeem with Google Play" else "Bei Google Play einlösen") {
+                 redeemReward(reward.getString("id"))
+             }.apply { isEnabled = !busy && !preview })
+         }
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
+index a6d5f3ff1612a8ee2495ac5ec1f791ee6ca6a07a..0818a8fb28458b0293cc259e2e3cda34d8ac68db 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
+@@ -422,7 +422,7 @@ class MainActivity : AppCompatActivity() {
+                 invalidateDealMapGroupCaches()
+                 if (activeTab == NativeAndroidTab.MAP) refreshDealMapMarkers()
+             }
+-            val visible = deals.filter { !it.isBusinessAdvertisement || it.isActiveBusiness(now) }
++            val visible = NativeDealSanitizer.visible(deals, instant)
+             if (visible.size != deals.size) {
+                 deals = visible
+                 invalidateDealDerivedCaches()
+@@ -488,6 +488,8 @@ class MainActivity : AppCompatActivity() {
+     }
+
+     private var lastInteractionSyncAt = 0L
++    private var interactionSyncGeneration = 0L
++    private val communityUpdatedAt = mutableMapOf<String, String>()
+     private var lastNativeScrollAt = 0L
+     private var pendingDataRender: Runnable? = null
+     private var hasCompletedInitialResume = false
+@@ -715,6 +717,11 @@ class MainActivity : AppCompatActivity() {
+
+     override fun onResume() {
+         super.onResume()
++        val visible = NativeDealSanitizer.visible(deals)
++        if (visible.size != deals.size) {
++            deals = visible
++            invalidateDealDerivedCaches()
++        }
+         SavedDealReminderManager.reconcile(this, deals)
+         if (!(BuildConfig.DEBUG && intent.hasExtra("debug_plan"))) {
+             val previousPlan = FreeFinderConfig.subscriptionPlan(this)
+@@ -1588,10 +1595,26 @@ class MainActivity : AppCompatActivity() {
+             message = null
+         )
+
+-        val firstOffers: ((DealLoadResult) -> Unit)? = if (!firstFeedReceived &&
+-            (firstDealPreview != null || prefs.getBoolean("proTrialWelcomePending", false))) {
+-            { feed -> postIfActivityActive { receiveFirstFeed(feed) } }
+-        } else null
++        val firstOffers: (DealLoadResult) -> Unit = { feed ->
++            postIfActivityActive {
++                // A warm list can stay in place until the optional results arrive. On a
++                // cold start the first validated rows are already usable, including daily access.
++                val cold = deals.isEmpty()
++                receiveFirstFeed(feed)
++                if (cold && feed.deals.isNotEmpty()) {
++                    deals = feed.deals
++                    featuredDailyDealID = feed.featuredDailyDealID
++                    featuredDailyDate = feed.featuredDailyDate
++                    featuredWeek = feed.featuredWeek
++                    featuredWeeklyDealID = feed.featuredWeeklyDealID
++                    featuredWeeklyManualEventPick = feed.featuredWeeklyManualEventPick
++                    invalidateDealDerivedCaches()
++                    showLoading(false)
++                    render()
++                    openPendingDealIfPossible()
++                }
++            }
++        }
+         executor.executeIfActivityActive {
+             val result = runCatching { NativeDealRepository.load(this, feedSession, firstOffers) }
+             postIfActivityActive {
+@@ -1679,12 +1702,14 @@ class MainActivity : AppCompatActivity() {
+         if (ids.isEmpty()) return
+         val now = System.currentTimeMillis()
+         if (!force && now - lastInteractionSyncAt < INTERACTION_SYNC_COOLDOWN_MS) return
++        val generation = ++interactionSyncGeneration
+         val revisions = interactionRevisions.toMap()
+         val pendingIDs = pendingInteractionIDs.toSet() + DealInteractionSync.outbox(this).snapshot().map { it.dealId }
+         executor.executeIfActivityActive {
+             val counts = runCatching { NativeDealRepository.loadInteractionCounts(ids) }.getOrDefault(emptyMap())
+             if (counts.isEmpty()) return@executeIfActivityActive
+             postIfActivityActive {
++                if (generation != interactionSyncGeneration) return@postIfActivityActive
+                 lastInteractionSyncAt = System.currentTimeMillis()
+                 var changed = false
+                 counts.forEach { (dealId, interaction) ->
+@@ -5654,6 +5679,11 @@ class MainActivity : AppCompatActivity() {
+         if (communityRedeemBonuses.put(dealId, interaction.redeems) != interaction.redeems) changed = true
+         if (communityRatingAverages.put(dealId, interaction.ratingAverage) != interaction.ratingAverage) changed = true
+         if (communityRatingCounts.put(dealId, interaction.ratingCount) != interaction.ratingCount) changed = true
++        if (!interaction.hasCommunitySnapshot) return changed
++        val latest = communityUpdatedAt[dealId]
++        val received = interaction.updatedAt
++        if (latest != null && received != null && received < latest) return changed
++        if (received != null) communityUpdatedAt[dealId] = received
+         val communityChanged =
+             mergeCommunityEntries(comments, dealId, interaction.comments) or
+                 mergeCommunityEntries(tips, dealId, interaction.tips)
+@@ -5662,19 +5692,19 @@ class MainActivity : AppCompatActivity() {
+     }
+
+     private fun mergeCommunityEntries(target: MutableMap<String, MutableList<CommunityEntry>>, dealId: String, remoteEntries: List<CommunityEntry>): Boolean {
+-        if (remoteEntries.isEmpty()) return false
++        // The server omits hidden comments and tips, including the last one.
+         val remote = uniqueCommunityEntries(remoteEntries)
+         val remoteIds = remote.map { it.id }.toSet()
+         val remoteTextKeys = remote.map { normalizedCommunityText(it.text) }.toSet()
+         val current = target[dealId].orEmpty().filter { entry ->
+-            entry.id !in remoteIds &&
+-                (!entry.id.startsWith("local-") || normalizedCommunityText(entry.text) !in remoteTextKeys)
++            entry.id.startsWith("local-") && entry.id !in remoteIds &&
++                normalizedCommunityText(entry.text) !in remoteTextKeys
+         }
+         val merged = uniqueCommunityEntries(remote + current)
+             .take(80)
+             .toMutableList()
+         if (target[dealId].orEmpty() == merged) return false
+-        target[dealId] = merged
++        if (merged.isEmpty()) target.remove(dealId) else target[dealId] = merged
+         return true
+     }
+
+diff --git a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt
+index 87169b191a19c5b3caf12247468846d52e5bc901..d0c79ad75b9fff454f5283696083e25456d36689 100644
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt
+@@ -14,6 +14,9 @@ import java.time.YearMonth
+ import java.time.ZoneId
+ import java.time.format.DateTimeFormatter
+ import java.util.Locale
++import java.util.concurrent.Executors
++import java.util.concurrent.Future
++import java.util.concurrent.TimeUnit
+
+ private val COMBINING_DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
+ private val TOKEN_SEPARATOR_REGEX = Regex("[^\\p{L}\\p{N}]+")
+@@ -95,11 +98,10 @@ data class NativeDeal(
+         )
+     }
+
+-    val isFree: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+-        normalizedTypeKey in setOf("gratis", "free", "freebie", "kostenlos") ||
+-            title.contains("gratis", ignoreCase = true) ||
+-            title.contains("kostenlos", ignoreCase = true)
++    private val benefit by lazy(LazyThreadSafetyMode.PUBLICATION) {
++        DealCategoryFilter.benefit(type, title, description)
+     }
++    val isFree: Boolean get() = benefit == DealCategoryFilter.Benefit.FREE
+
+     val displayBrand: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+         val publicBrand = DealCardText.merchant(brand)
+@@ -116,7 +118,13 @@ data class NativeDeal(
+             "rabatt" -> "Rabatt"
+             "testabo" -> "Testabo"
+             "event" -> "Event"
+-            else -> if (isFree) "Kostenlos" else "Deal"
++            else -> when (benefit) {
++                DealCategoryFilter.Benefit.FREE -> "Kostenlos"
++                DealCategoryFilter.Benefit.COMBINATION -> "Mehrfachkauf"
++                DealCategoryFilter.Benefit.MINIMUM_SPEND -> "Mindestumsatz"
++                DealCategoryFilter.Benefit.EXTRA -> "Zugabe"
++                DealCategoryFilter.Benefit.OTHER -> "Deal"
++            }
+         }
+     }
+
+@@ -333,7 +341,9 @@ data class DealInteractionCounts(
+     val comments: List<CommunityEntry>,
+     val tips: List<CommunityEntry>,
+     val ratingAverage: Double,
+-    val ratingCount: Int
++    val ratingCount: Int,
++    val hasCommunitySnapshot: Boolean = true,
++    val updatedAt: String? = null,
+ )
+
+ data class CommunityEntry(
+@@ -346,12 +356,14 @@ object NativeDealRepository {
+     private const val CACHE_KEY = "nativeAndroidDealsCache"
+     private const val DAILY_PICK_KEY = "nativeAndroidDailyPick"
+     private const val DEALS_ETAG_KEY = "nativeAndroidDealsETag"
++    private const val DEALS_SOURCE_KEY = "nativeAndroidDealsSource"
+     private const val DEALS_LAST_MODIFIED_KEY = "nativeAndroidDealsLastModified"
+     private const val MAP_CACHE_KEY = "nativeAndroidDealMapLocationsCache"
+     private const val MODERATION_CACHE_KEY = "nativeAndroidDealModerationCache"
+     private const val AGENT_REPORT_KEY = "nativeAndroidInstagramAgentReport"
+     private const val WEEKLY_PICK_KEY = "nativeAndroidWeeklyPickV2"
+     private val DEALS_URLS = listOf(
++        "https://freefinder.at/deals-app.json",
+         "https://freefinder.at/deals.json",
+         "https://raw.githubusercontent.com/ataalla24-ux/deal-finder/main/docs/deals.json"
+     )
+@@ -368,7 +380,8 @@ object NativeDealRepository {
+     @Volatile
+     private var inMemoryDeals: DealLoadResult? = null
+
+-    private var feedSession = 0L
++    private val optionalFeedReads = Executors.newFixedThreadPool(2)
++    @Volatile private var feedSession = 0L
+
+     @Synchronized fun beginFeedSession(): Long = ++feedSession
+
+@@ -383,12 +396,12 @@ object NativeDealRepository {
+     }
+
+     fun cached(context: Context): DealLoadResult? {
+-        inMemoryDeals?.let { return it.copy(fromCache = true) }
++        inMemoryDeals?.let { return it.copy(deals = NativeDealSanitizer.visible(it.deals), fromCache = true) }
+         val prefs = FreeFinderConfig.prefs(context)
+         val raw = prefs.getString(CACHE_KEY, null) ?: return null
+         val deals = runCatching { parseDealsPayload(JSONObject(raw)) }.getOrDefault(emptyList())
+         val moderation = if (ENABLE_REMOTE_MODERATION_FILTER) cachedModeration(context) else DealModerationRules.Empty
+-        val cleaned = NativeDealSanitizer.clean(deals).filterNot(moderation::blocks)
++        val cleaned = NativeDealSanitizer.visible(NativeDealSanitizer.clean(deals).filterNot(moderation::blocks))
+         if (cleaned.isEmpty()) return null
+         val daily = currentDailyPick(context, null)
+         val weekly = cachedWeeklyPick(context)
+@@ -404,7 +417,10 @@ object NativeDealRepository {
+             feedVersion = JSONObject(raw).cleanString("feedVersion").ifBlank { null },
+             feedUpdatedAt = JSONObject(raw).cleanString("lastUpdated").ifBlank { null }
+         ).let { disk ->
+-            synchronized(this) { inMemoryDeals?.copy(fromCache = true) ?: disk.also { inMemoryDeals = it } }
++            synchronized(this) {
++                inMemoryDeals?.let { it.copy(deals = NativeDealSanitizer.visible(it.deals), fromCache = true) }
++                    ?: disk.also { inMemoryDeals = it }
++            }
+         }
+     }
+
+@@ -416,38 +432,57 @@ object NativeDealRepository {
+         val remoteDeals = parseDealsPayload(dealsPayload)
+         val canonicalDeals = NativeDealSanitizer.clean(remoteDeals).filterNot(moderation::blocks)
+         val publicFeed = DealLoadResult(
+-            deals = canonicalDeals,
++            deals = NativeDealSanitizer.visible(canonicalDeals),
+             instagramReport = InstagramAgentReport.Idle,
+             fromCache = loadedPayload.fromCache,
+             feedVersion = dealsPayload.cleanString("feedVersion").ifBlank { null },
+             feedUpdatedAt = dealsPayload.cleanString("lastUpdated").ifBlank { null },
+             authoritativeDealIDs = authoritativeDealIDs(dealsPayload, fromCache = loadedPayload.fromCache)
+         )
+-        // A first visit should not wait for ad campaigns or the weekly pick. Reuse
+-        // this single daily request (including failure) when finishing the normal load.
+-        val earlyDaily = if (onFirstOffers != null) fetchDailyPick() else null
+-        if (onFirstOffers != null) {
+-            val confirmed = confirmedDailyPick(earlyDaily)
+-            onFirstOffers(publicFeed.copy(featuredDailyDealID = confirmed?.cleanString("dealId"),
+-                featuredDailyDate = confirmed?.cleanString("date"), confirmedDailySelection = confirmed != null))
++        // Resolve daily access before exposing details. The other endpoints share a short
++        // deadline and cannot hold the first usable list or rewrite a later feed session.
++        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(4)
++        val ads = optionalFeedReads.submit<List<NativeDeal>> { loadMerchantCampaigns() }
++        val pick = optionalFeedReads.submit<JSONObject?> { fetchWeeklyPick() }
++        try {
++            val fetched = fetchDailyPick()
++            val daily = currentDailyPick(context, fetched)
++            val initial = publicFeed.copy(
++                featuredDailyDealID = daily?.cleanString("dealId"),
++                featuredDailyDate = daily?.cleanString("date"),
++                confirmedDailySelection = confirmedDailyPick(fetched) != null
++            )
++            val cachedPick = cachedWeeklyPick(context)
++            if (session == feedSession) onFirstOffers?.invoke(initial.withWeek(cachedPick))
++            val merchantDeals = ads.before(deadline).orEmpty()
++            val weekly = pick.before(deadline) ?: cachedPick
++            val cleaned = if (merchantDeals.isEmpty()) initial.deals
++                else NativeDealSanitizer.clean(mergeDeals(merchantDeals, remoteDeals)).filterNot(moderation::blocks)
++            editor.putString(WEEKLY_PICK_KEY, weekly?.toString())
++            prepareFeedCache(editor, canonicalDeals, dealsPayload, daily)
++            return initial.withWeek(weekly).copy(deals = NativeDealSanitizer.visible(cleaned))
++                .also { publishFeed(session, editor, it) }
++        } finally {
++            ads.cancel(true)
++            pick.cancel(true)
+         }
+-        val merchantDeals = runCatching { loadMerchantCampaigns() }.getOrDefault(emptyList())
+-        val merged = mergeDeals(merchantDeals, remoteDeals)
+-        val cleaned = NativeDealSanitizer.clean(merged).filterNot(moderation::blocks)
+-        val weekly = fetchWeeklyPick() ?: cachedWeeklyPick(context)
+-        editor.putString(WEEKLY_PICK_KEY, weekly?.toString())
+-        val fetched = if (onFirstOffers != null) earlyDaily else fetchDailyPick()
+-        val daily = currentDailyPick(context, fetched)
+-        prepareFeedCache(editor, canonicalDeals, dealsPayload, daily)
+-        return publicFeed.copy(
+-            deals = cleaned,
+-            featuredWeeklyDealID = weekly?.cleanString("dealId"),
+-            featuredWeek = weekly?.cleanString("week"),
+-            featuredWeeklyManualEventPick = weekly?.opt("manualPick") == true && weekly.opt("manualEventPick") == true,
+-            featuredDailyDealID = daily?.cleanString("dealId"),
+-            featuredDailyDate = daily?.cleanString("date"),
+-            confirmedDailySelection = confirmedDailyPick(fetched) != null
+-        ).also { publishFeed(session, editor, it) }
++    }
++
++    private fun DealLoadResult.withWeek(weekly: JSONObject?) = copy(
++        featuredWeeklyDealID = weekly?.cleanString("dealId"),
++        featuredWeek = weekly?.cleanString("week"),
++        featuredWeeklyManualEventPick = weekly?.opt("manualPick") == true && weekly.opt("manualEventPick") == true
++    )
++
++    private fun <T> Future<T>.before(deadline: Long): T? = try {
++        get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
++    } catch (interrupted: InterruptedException) {
++        Thread.currentThread().interrupt()
++        throw interrupted
++    } catch (_: java.util.concurrent.TimeoutException) {
++        null
++    } catch (_: java.util.concurrent.ExecutionException) {
++        null
+     }
+
+     internal fun authoritativeDealIDs(payload: JSONObject, fromCache: Boolean = false): Set<String>? {
+@@ -495,16 +530,24 @@ object NativeDealRepository {
+     private fun loadFreshestDealsPayload(context: Context, editor: SharedPreferences.Editor): LoadedDealsPayload {
+         var lastError: Throwable? = null
+
++        var skipLegacy = false
+         DEALS_URLS.forEachIndexed { index, url ->
++            if (skipLegacy && index == 1) return@forEachIndexed
++            if (Thread.currentThread().isInterrupted) throw InterruptedException()
+             try {
+-                val loaded = fetchDealsPayload(context, url, isPrimary = index == 0, editor = editor)
++                val loaded = fetchDealsPayload(context, url, isPrimary = index <= 1, editor = editor)
+                 val payload = loaded.payload
+                 val deals = payload.optJSONArray("deals")
+-                if (deals == null || (deals.length() == 0 && authoritativeDealIDs(payload) == null)) {
++                if (index == 0 && !loaded.fromCache && authoritativeDealIDs(payload) == null) {
++                    throw IllegalStateException("Incomplete app feed")
++                }
++                if (deals == null || (deals.length() == 0 && !loaded.fromCache && authoritativeDealIDs(payload) == null)) {
+                     throw IllegalStateException("Deals feed is empty")
+                 }
+                 return loaded
+-            } catch (error: Throwable) {
++            } catch (error: Exception) {
++                // Missing or malformed projection: try the full feed. Host unreachable: skip it.
++                if (index == 0 && error is java.io.IOException) skipLegacy = true
+                 lastError = error
+             }
+         }
+@@ -514,6 +557,8 @@ object NativeDealRepository {
+
+     private fun fetchDealsPayload(context: Context, rawUrl: String, isPrimary: Boolean, editor: SharedPreferences.Editor): LoadedDealsPayload {
+         val prefs = FreeFinderConfig.prefs(context)
++        val revalidate = isPrimary && prefs.getString(DEALS_SOURCE_KEY, null) == rawUrl &&
++            prefs.contains(CACHE_KEY) && prefs.contains(DealVisit.STORAGE_KEY)
+         val connection = (URL(feedRevalidationUrl(rawUrl)).openConnection() as HttpURLConnection).apply {
+             connectTimeout = 10_000
+             readTimeout = 15_000
+@@ -523,7 +568,7 @@ object NativeDealRepository {
+             setRequestProperty("Cache-Control", "no-cache")
+             setRequestProperty("User-Agent", "FreeFinderAndroid/${BuildConfig.VERSION_NAME}")
+             // A normalized cache (including one from an older app) cannot establish a full first visit.
+-            if (isPrimary && prefs.contains(DealVisit.STORAGE_KEY)) {
++            if (revalidate) {
+                 prefs.getString(DEALS_ETAG_KEY, null)?.takeIf { it.isNotBlank() }?.let {
+                     setRequestProperty("If-None-Match", it)
+                 }
+@@ -535,7 +580,7 @@ object NativeDealRepository {
+
+         try {
+             val status = connection.responseCode
+-            if (status == HttpURLConnection.HTTP_NOT_MODIFIED && isPrimary) {
++            if (status == HttpURLConnection.HTTP_NOT_MODIFIED && revalidate) {
+                 val cached = prefs.getString(CACHE_KEY, null)
+                     ?: throw IllegalStateException("HTTP 304 without a cached deals feed")
+                 // Cache serialization sanitizes rows and cannot prove the original response's
+@@ -548,7 +593,8 @@ object NativeDealRepository {
+             // Commit validators with the exact feed/cursor selection that produced them.
+             // A mirror or partial response must not suppress a later full fetch with stale validators.
+             val completePrimary = isPrimary && authoritativeDealIDs(payload) != null
+-            editor.putString(DEALS_ETAG_KEY, if (completePrimary) connection.getHeaderField("ETag") else null)
++            editor.putString(DEALS_SOURCE_KEY, if (completePrimary) rawUrl else null)
++                .putString(DEALS_ETAG_KEY, if (completePrimary) connection.getHeaderField("ETag") else null)
+                 .putString(DEALS_LAST_MODIFIED_KEY, if (completePrimary) connection.getHeaderField("Last-Modified") else null)
+             return LoadedDealsPayload(payload)
+         } finally {
+@@ -560,7 +606,9 @@ object NativeDealRepository {
+         "$rawUrl?_ff=${System.currentTimeMillis() / 30_000L}"
+
+     fun hasFeedChanged(context: Context): Boolean {
+-        val connection = (URL(feedRevalidationUrl(DEALS_URLS.first())).openConnection() as HttpURLConnection).apply {
++        val source = if (FreeFinderConfig.prefs(context).getString(DEALS_SOURCE_KEY, null) == DEALS_URLS[1])
++            DEALS_URLS[1] else DEALS_URLS.first()
++        val connection = (URL(feedRevalidationUrl(source)).openConnection() as HttpURLConnection).apply {
+             requestMethod = "HEAD"
+             connectTimeout = 5_000
+             readTimeout = 5_000
+@@ -569,7 +617,8 @@ object NativeDealRepository {
+             setRequestProperty("User-Agent", "FreeFinderAndroid/${BuildConfig.VERSION_NAME}")
+         }
+         return try {
+-            if (connection.responseCode != HttpURLConnection.HTTP_OK) false
++            if (connection.responseCode == 404 && source == DEALS_URLS.first()) true
++            else if (connection.responseCode != HttpURLConnection.HTTP_OK) false
+             else connection.getHeaderField("ETag")?.takeIf { it.isNotBlank() }?.let {
+                 it != FreeFinderConfig.prefs(context).getString(DEALS_ETAG_KEY, null)
+             } ?: false
+@@ -623,35 +672,33 @@ object NativeDealRepository {
+     }
+
+     fun loadInteractionCounts(dealIds: Collection<String>): Map<String, DealInteractionCounts> {
+-        val ids = dealIds
+-            .map { it.trim() }
+-            .filter { it.isNotEmpty() }
+-            .distinct()
+-            .take(90)
+-        if (ids.isEmpty()) return emptyMap()
+-
+-        val query = URLEncoder.encode(ids.joinToString(","), "UTF-8")
+-        val endpoint = BuildConfig.MERCHANT_API_BASE.trimEnd('/') + "/api/deals/interactions?dealIds=$query"
+-        val payload = fetchJson(endpoint)
+-        val interactions = payload.optJSONObject("interactions") ?: return emptyMap()
+-        return buildMap {
+-            ids.forEach { id ->
+-                val item = interactions.optJSONObject(id) ?: return@forEach
+-                put(
+-                    id,
+-                    DealInteractionCounts(
+-                        votes = item.optInt("votes", 0).coerceAtLeast(0),
+-                        favorites = item.optInt("favorites", 0).coerceAtLeast(0),
+-                        opens = item.optInt("opens", 0).coerceAtLeast(0),
+-                        redeems = item.optInt("redeems", 0).coerceAtLeast(0),
+-                        comments = parseCommunityEntries(item.optJSONArray("comments")),
+-                        tips = parseCommunityEntries(item.optJSONArray("tips")),
+-                        ratingAverage = item.optDouble("ratingAverage", 0.0).coerceIn(0.0, 5.0),
+-                        ratingCount = item.optInt("ratingCount", 0).coerceAtLeast(0)
+-                    )
++        // A failed batch must not discard counts from the rest of the feed.
++        val ids = dealIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
++        val result = mutableMapOf<String, DealInteractionCounts>()
++        for (batch in ids.chunked(90)) {
++            if (Thread.currentThread().isInterrupted) break
++            val query = URLEncoder.encode(batch.joinToString(","), "UTF-8")
++            val endpoint = BuildConfig.MERCHANT_API_BASE.trimEnd('/') + "/api/deals/interactions?dealIds=$query"
++            val payload = runCatching { fetchJson(endpoint, connectMs = 3_000, readMs = 5_000) }.getOrNull() ?: continue
++            if (!payload.optBoolean("ok")) continue
++            val interactions = payload.optJSONObject("interactions") ?: continue
++            for (id in batch) {
++                val item = interactions.optJSONObject(id) ?: continue
++                result[id] = DealInteractionCounts(
++                    votes = item.optInt("votes", 0).coerceAtLeast(0),
++                    favorites = item.optInt("favorites", 0).coerceAtLeast(0),
++                    opens = item.optInt("opens", 0).coerceAtLeast(0),
++                    redeems = item.optInt("redeems", 0).coerceAtLeast(0),
++                    comments = parseCommunityEntries(item.optJSONArray("comments")),
++                    tips = parseCommunityEntries(item.optJSONArray("tips")),
++                    ratingAverage = item.optDouble("ratingAverage", 0.0).coerceIn(0.0, 5.0),
++                    ratingCount = item.optInt("ratingCount", 0).coerceAtLeast(0),
++                    hasCommunitySnapshot = hasCompleteCommunity(item),
++                    updatedAt = item.cleanString("updatedAt").ifBlank { null }
+                 )
+             }
+         }
++        return result
+     }
+
+     fun recordInteraction(context: Context, dealId: String, action: String, text: String? = null, rating: Int? = null): DealInteractionCounts? {
+@@ -672,10 +719,20 @@ object NativeDealRepository {
+             comments = parseCommunityEntries(interaction.optJSONArray("comments")),
+             tips = parseCommunityEntries(interaction.optJSONArray("tips")),
+             ratingAverage = interaction.optDouble("ratingAverage", 0.0).coerceIn(0.0, 5.0),
+-            ratingCount = interaction.optInt("ratingCount", 0).coerceAtLeast(0)
++            ratingCount = interaction.optInt("ratingCount", 0).coerceAtLeast(0),
++            hasCommunitySnapshot = hasCompleteCommunity(interaction),
++            updatedAt = interaction.cleanString("updatedAt").ifBlank { null }
+         )
+     }
+
++    private fun hasCompleteCommunity(item: JSONObject): Boolean = listOf("comments", "tips").all { field ->
++        val rows = item.optJSONArray(field) ?: return@all false
++        (0 until rows.length()).all { i ->
++            val row = rows.optJSONObject(i)
++            row != null && !(row.opt("id") as? String).isNullOrBlank() && !(row.opt("text") as? String).isNullOrBlank()
++        }
++    }
++
+     private fun parseCommunityEntries(values: JSONArray?): List<CommunityEntry> {
+         if (values == null) return emptyList()
+         return buildList {
+@@ -734,7 +791,7 @@ object NativeDealRepository {
+
+     private fun loadMerchantCampaigns(): List<NativeDeal> {
+         val endpoint = BuildConfig.MERCHANT_API_BASE.trimEnd('/') + "/api/merchant/campaigns"
+-        val payload = fetchJson(endpoint)
++        val payload = fetchJson(endpoint, connectMs = 2_000, readMs = 2_000)
+         val campaigns = payload.optJSONArray("campaigns") ?: JSONArray()
+         return buildList {
+             for (index in 0 until campaigns.length()) {
+@@ -798,6 +855,7 @@ object NativeDealRepository {
+
+     fun fetchWeeklyPick(): JSONObject? {
+         for (url in FEATURED_WEEKLY_DEAL_URLS) {
++            if (Thread.currentThread().isInterrupted) return null
+             val pick = runCatching { confirmedWeeklyPick(fetchJson(url, connectMs = 3_000, readMs = 3_000)) }.getOrNull()
+             if (pick != null) return pick
+         }
+@@ -973,7 +1031,7 @@ object NativeDealRepository {
+     }
+
+     fun fetchDailyPick(): JSONObject? = runCatching {
+-        fetchJson("https://freefinder.at/deal-of-the-day.json", connectMs = 3_000, readMs = 3_000)
++        fetchJson("https://freefinder.at/deal-of-the-day.json", connectMs = 2_000, readMs = 2_000)
+     }.getOrNull()
+
+     private fun confirmedDailyPick(fetched: JSONObject?): JSONObject? {
+@@ -1117,6 +1175,12 @@ object NativeDealSanitizer {
+         "g2-1r7doy1"
+     )
+
++    // Keep source records intact. Expiry is a time-dependent display rule, separate from moderation.
++    fun visible(deals: List<NativeDeal>, now: Instant = Instant.now()): List<NativeDeal> = deals.filter { offer ->
++        if (offer.isBusinessAdvertisement) offer.isActiveBusiness(now.toEpochMilli())
++        else !hasConfirmedExpired(offer, now)
++    }
++
+     fun clean(deals: List<NativeDeal>, referenceDate: LocalDate = LocalDate.now(ZoneId.of("Europe/Vienna"))): List<NativeDeal> {
+         val seen = mutableSetOf<String>()
+         val now = System.currentTimeMillis()
+diff --git a/FreeFinderWien/ContentView.swift b/FreeFinderWien/ContentView.swift
+index ea074539d3dd959bd8ef415ca0d229abe0e5e421..278046a58ff0d906b62976a883fffffdc27169c4 100644
+--- a/FreeFinderWien/ContentView.swift
++++ b/FreeFinderWien/ContentView.swift
+@@ -1037,19 +1037,22 @@ private struct NativeDeal: Identifiable, Codable, Hashable {
+
+     var isHot: Bool { hot == true }
+     var isFresh: Bool { isNew == true }
+-    var isFree: Bool {
+-        let normalizedType = normalized(type)
+-        return ["gratis", "free", "freebie", "kostenlos"].contains(normalizedType)
+-            || title.localizedCaseInsensitiveContains("gratis")
+-            || title.localizedCaseInsensitiveContains("kostenlos")
++    var benefit: DealCategoryFilter.Benefit {
++        DealCategoryFilter.benefit(type: type, title: title, description: description)
+     }
++    var isFree: Bool { benefit == .free }
+     var typeLabel: String {
+         if isChurchInformation { return "Kirche" }
+         let value = normalized(type)
+         if value == "rabatt" { return "Rabatt" }
+         if value == "testabo" { return "Testabo" }
+-        if isFree { return "Kostenlos" }
+-        return "Deal"
++        switch benefit {
++        case .free: return "Kostenlos"
++        case .combination: return "Mehrfachkauf"
++        case .minimumSpend: return "Mindestumsatz"
++        case .extra: return "Zugabe"
++        case .other: return "Deal"
++        }
+     }
+     var isChurchInformation: Bool { DealCardText.isChurchInformation(category: category) }
+     var displayBrand: String {
+@@ -2848,6 +2851,7 @@ private final class NativeDealsStore: ObservableObject {
+     }
+
+     private let remoteURLs = [
++        URL(string: "https://freefinder.at/deals-app.json")!,
+         URL(string: "https://freefinder.at/deals.json")!,
+         URL(string: "https://raw.githubusercontent.com/ataalla24-ux/deal-finder/main/docs/deals.json")!
+     ]
+@@ -2871,6 +2875,7 @@ private final class NativeDealsStore: ObservableObject {
+     private let mapLocationsCacheKey = "nativeDealMapLocationsCache"
+     private let cacheKey = "nativeDealsCache"
+     private let dealsETagKey = "nativeDealsETag"
++    private let dealsSourceKey = "nativeDealsSource"
+     private let dealsLastModifiedKey = "nativeDealsLastModified"
+     private let moderationCacheKey = "nativeDealModerationCache"
+     private let instagramAgentReportKey = "nativeInstagramAgentReport"
+@@ -2881,6 +2886,8 @@ private final class NativeDealsStore: ObservableObject {
+     private var isCheckingFeedVersion = false
+     private var lastMapRefreshStartedAt: Date?
+     private var lastInteractionSyncAt: Date?
++    private var interactionSyncGeneration = 0
++    private var communityUpdatedAt: [String: String] = [:]
+     private var interactionTasks: [String: Task<NativeDealInteractionCounts?, Never>] = [:]
+     private var interactionRevisions: [String: Int] = [:]
+     private let interactionOutbox = DealInteractionOutbox(file: DealInteractionOutbox.defaultFile)
+@@ -3316,15 +3323,20 @@ private final class NativeDealsStore: ObservableObject {
+         isCheckingFeedVersion = true
+         defer { isCheckingFeedVersion = false }
+         do {
+-            var request = URLRequest(url: feedRevalidationURL(remoteURLs[0]))
++            let legacy = UserDefaults.standard.string(forKey: dealsSourceKey) == remoteURLs[1].absoluteString
++            var request = URLRequest(url: feedRevalidationURL(remoteURLs[legacy ? 1 : 0]))
+             request.httpMethod = "HEAD"
+             request.timeoutInterval = 5
+             request.cachePolicy = .reloadIgnoringLocalCacheData
+             request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+             let (_, response) = try await URLSession.shared.data(for: request)
+             guard !Task.isCancelled, !isLoading,
+-                  let http = response as? HTTPURLResponse,
+-                  http.statusCode == 200,
++                  let http = response as? HTTPURLResponse else { return }
++            if !legacy, http.statusCode == 404 {
++                await load(force: true)
++                return
++            }
++            guard http.statusCode == 200,
+                   let etag = http.value(forHTTPHeaderField: "ETag"), !etag.isEmpty,
+                   etag != UserDefaults.standard.string(forKey: dealsETagKey) else { return }
+             await load(force: true)
+@@ -3346,10 +3358,12 @@ private final class NativeDealsStore: ObservableObject {
+         if !force, let lastInteractionSyncAt, Date().timeIntervalSince(lastInteractionSyncAt) < 30 {
+             return
+         }
++        interactionSyncGeneration += 1
++        let generation = interactionSyncGeneration
+         let revisions = interactionRevisions
+         let pendingIDs = Set(interactionTasks.keys).union(interactionOutbox.items.map(\.dealID))
+         let counts = await NativeDealInteractionService.shared.counts(for: ids)
+-        guard !counts.isEmpty else { return }
++        guard generation == interactionSyncGeneration, !counts.isEmpty else { return }
+         lastInteractionSyncAt = Date()
+         var next = communityVoteBonuses
+         var nextFavorites = communityFavoriteBonuses
+@@ -3367,8 +3381,7 @@ private final class NativeDealsStore: ObservableObject {
+             nextRedeems[dealID] = max(0, interaction.redeems)
+             nextRatings[dealID] = min(max(interaction.ratingAverage, 0), 5)
+             nextRatingCounts[dealID] = max(0, interaction.ratingCount)
+-            mergeCommunityEntries(interaction.comments, into: &comments, dealID: dealID)
+-            mergeCommunityEntries(interaction.tips, into: &tips, dealID: dealID)
++            replaceCommunitySnapshot(interaction, dealID: dealID)
+         }
+         communityVoteBonuses = next
+         communityFavoriteBonuses = nextFavorites
+@@ -3390,7 +3403,7 @@ private final class NativeDealsStore: ObservableObject {
+                     return type == "rabatt" || type == "testabo"
+                 }
+                 if selected == "gratis" {
+-                    return type == "gratis" || deal.isFree
++                    return deal.isFree
+                 }
+                 return matchesCategory(selected, deal: deal)
+             }
+@@ -3935,30 +3948,31 @@ private final class NativeDealsStore: ObservableObject {
+         }
+         let previousComments = comments
+         let previousTips = tips
+-        mergeCommunityEntries(interaction.comments, into: &comments, dealID: dealID)
+-        mergeCommunityEntries(interaction.tips, into: &tips, dealID: dealID)
++        replaceCommunitySnapshot(interaction, dealID: dealID)
+         if comments != previousComments { Self.storeJSON(comments, key: commentsKey) }
+         if tips != previousTips { Self.storeJSON(tips, key: tipsKey) }
+     }
+
++    private func replaceCommunitySnapshot(_ interaction: NativeDealInteractionCounts, dealID: String) {
++        guard interaction.hasCommunitySnapshot else { return }
++        // The worker emits ISO timestamps in UTC. Never reinsert a pre-moderation snapshot.
++        if let latest = communityUpdatedAt[dealID], let received = interaction.updatedAt, received < latest { return }
++        if let received = interaction.updatedAt { communityUpdatedAt[dealID] = received }
++        mergeCommunityEntries(interaction.comments, into: &comments, dealID: dealID)
++        mergeCommunityEntries(interaction.tips, into: &tips, dealID: dealID)
++    }
++
+     private func mergeCommunityEntries(_ remoteEntries: [NativeCommunityEntry], into target: inout [String: [NativeCommunityEntry]], dealID: String) {
+-        guard !remoteEntries.isEmpty else { return }
++        // A complete response is authoritative, even if moderation removed the final entry.
+         let remote = uniqueCommunityEntries(remoteEntries)
+         let remoteIDs = Set(remote.map(\.id))
+         let remoteTextKeys = Set(remote.map { normalizedCommunityText($0.text) })
+-        let current = target[dealID, default: []].filter { entry in
+-            guard !remoteIDs.contains(entry.id) else { return false }
+-            guard entry.id.hasPrefix("local-") else { return true }
+-            return !remoteTextKeys.contains(normalizedCommunityText(entry.text))
++        let pending = target[dealID, default: []].filter {
++            $0.id.hasPrefix("local-") && !remoteIDs.contains($0.id) &&
++                !remoteTextKeys.contains(normalizedCommunityText($0.text))
+         }
+-        target[dealID] = Array((remote + current)
+-            .reduce(into: [NativeCommunityEntry]()) { result, entry in
+-                guard !entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+-                if !result.contains(where: { $0.id == entry.id }) {
+-                    result.append(entry)
+-                }
+-            }
+-            .prefix(80))
++        let next = Array((remote + pending).prefix(80))
++        if next != target[dealID, default: []] { target[dealID] = next.isEmpty ? nil : next }
+     }
+
+     private func uniqueCommunityEntries(_ entries: [NativeCommunityEntry]) -> [NativeCommunityEntry] {
+@@ -4021,8 +4035,7 @@ private final class NativeDealsStore: ObservableObject {
+         guard let interaction = await recordCommunityInteraction(dealID: deal.id, action: action, text: trimmed,
+                                                                  acceptConfirmedStaleResponse: true) else { return false }
+         // Confirmation must survive a later tap, without overwriting its optimistic counts.
+-        mergeCommunityEntries(interaction.comments, into: &comments, dealID: deal.id)
+-        mergeCommunityEntries(interaction.tips, into: &tips, dealID: deal.id)
++        replaceCommunitySnapshot(interaction, dealID: deal.id)
+         Self.storeJSON(comments, key: commentsKey)
+         Self.storeJSON(tips, key: tipsKey)
+         NativeFeedback.emit(.success)
+@@ -4219,7 +4232,10 @@ private final class NativeDealsStore: ObservableObject {
+     private func freshestDealsPayload(from urls: [URL]) async throws -> (NativeDealsPayload, Data, URLResponse) {
+         var lastError: Error?
+
++        var skipLegacy = false
+         for (index, url) in urls.enumerated() {
++            if index == 1 && skipLegacy { continue }
++            try Task.checkCancellation()
+             do {
+                 var request = URLRequest(url: feedRevalidationURL(url))
+                 request.cachePolicy = .reloadIgnoringLocalCacheData
+@@ -4227,7 +4243,10 @@ private final class NativeDealsStore: ObservableObject {
+                 request.setValue("application/json", forHTTPHeaderField: "Accept")
+                 request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+                 // Establish a real snapshot after upgrade, even with an older cache.
+-                if index == 0, feedVisit.known != nil {
++                let revalidate = index <= 1 && feedVisit.known != nil &&
++                    UserDefaults.standard.string(forKey: dealsSourceKey) == url.absoluteString &&
++                    UserDefaults.standard.data(forKey: cacheKey) != nil
++                if revalidate {
+                     if let etag = UserDefaults.standard.string(forKey: dealsETagKey), !etag.isEmpty {
+                         request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+                     }
+@@ -4240,33 +4259,32 @@ private final class NativeDealsStore: ObservableObject {
+                 guard let http = response as? HTTPURLResponse else {
+                     throw URLError(.badServerResponse)
+                 }
+-                if http.statusCode == 304,
+-                   index == 0,
++                if http.statusCode == 304, revalidate,
+                    let cachedData = UserDefaults.standard.data(forKey: cacheKey) {
+                     let cachedPayload = try JSONDecoder().decode(NativeDealsPayload.self, from: cachedData)
+-                    guard !cachedPayload.deals.isEmpty else { throw URLError(.cannotParseResponse) }
++                    guard !cachedPayload.deals.isEmpty || SavedDealReminderManager.completeFeedIDs(cachedData)?.isEmpty == true
++                    else { throw URLError(.cannotParseResponse) }
+                     return (cachedPayload, cachedData, response)
+                 }
+                 guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+
+                 let payload = try JSONDecoder().decode(NativeDealsPayload.self, from: data)
+-                guard !payload.deals.isEmpty || SavedDealReminderManager.completeFeedIDs(data)?.isEmpty == true else {
++                let complete = SavedDealReminderManager.completeFeedIDs(data)
++                if index == 0 && (http.statusCode != 200 || complete == nil) { throw URLError(.cannotParseResponse) }
++                guard !payload.deals.isEmpty || complete?.isEmpty == true else {
+                     throw URLError(.cannotParseResponse)
+                 }
+-                if index == 0, http.statusCode == 200, SavedDealReminderManager.completeFeedIDs(data) != nil {
+-                    if let etag = http.value(forHTTPHeaderField: "ETag"), !etag.isEmpty {
+-                        UserDefaults.standard.set(etag, forKey: dealsETagKey)
+-                    }
+-                    if let modified = http.value(forHTTPHeaderField: "Last-Modified"), !modified.isEmpty {
+-                        UserDefaults.standard.set(modified, forKey: dealsLastModifiedKey)
+-                    }
+-                } else {
+-                    // This cache entry cannot be conditionally validated as a complete primary response.
+-                    UserDefaults.standard.removeObject(forKey: dealsETagKey)
+-                    UserDefaults.standard.removeObject(forKey: dealsLastModifiedKey)
+-                }
++                let origin = index <= 1 && http.statusCode == 200 && complete != nil
++                // Scope validators to the representation. A mirror or a partial response clears them.
++                UserDefaults.standard.set(origin ? url.absoluteString : nil, forKey: dealsSourceKey)
++                UserDefaults.standard.set(origin ? http.value(forHTTPHeaderField: "ETag") : nil, forKey: dealsETagKey)
++                UserDefaults.standard.set(origin ? http.value(forHTTPHeaderField: "Last-Modified") : nil, forKey: dealsLastModifiedKey)
+                 return (payload, data, response)
+             } catch {
++                if index == 0, let network = error as? URLError,
++                   ![URLError.Code.badServerResponse, .cannotParseResponse, .cannotDecodeContentData].contains(network.code) {
++                    skipLegacy = true
++                }
+                 lastError = error
+             }
+         }
+@@ -11932,6 +11950,7 @@ private struct NativeBusinessSheet: View {
+     @State private var policyAccepted = false
+     @State private var submissionConfirmed = false
+     @State private var showSubmissionSuccess = false
++    @State private var pendingBooking: NativeMerchantCampaignDraft?
+     @State private var selectedPackage: PurchaseManager.MerchantPackage = .starter
+     @State private var prices: [PurchaseManager.MerchantPackage: String] = [.starter: "25,99 €", .spotlight: "64,99 €", .city: "129,99 €"]
+     @State private var message: String?
+@@ -12089,6 +12108,24 @@ private struct NativeBusinessSheet: View {
+             } message: {
+                 Text(message ?? (isEnglish ? "Your ad was received." : "Deine Anzeige ist angekommen."))
+             }
++            .alert(isEnglish ? "Resume unfinished purchase?" : "Offenen Kauf fortsetzen?",
++                   isPresented: Binding(get: { pendingBooking != nil }, set: { if !$0 { pendingBooking = nil } }),
++                   presenting: pendingBooking) { campaign in
++                Button(isEnglish ? "Continue" : "Fortsetzen") {
++                    Task { @MainActor in
++                        guard !isPurchasing else { return }
++                        isPurchasing = true
++                        defer { isPurchasing = false }
++                        await submitBooking(campaign)
++                    }
++                }
++                Button(isEnglish ? "Cancel" : "Abbrechen", role: .cancel) {}
++            } message: { campaign in
++                let ad = campaign.booking
++                Text(isEnglish
++                    ? "Use the open purchase for “\(ad.dealTitle)” by \(ad.providerName)? An existing booking stays unchanged. No new charge.\n\n\(ad.details)"
++                    : "Den offenen Kauf für „\(ad.dealTitle)“ von \(ad.providerName) verwenden? Eine bestehende Buchung bleibt unverändert. Kein neuer Kauf.\n\n\(ad.details)")
++            }
+             .task {
+                 prices = await PurchaseManager.shared.localizedMerchantPrices()
+             }
+@@ -12171,7 +12208,13 @@ private struct NativeBusinessSheet: View {
+             return
+         }
+
+-        let campaignURL = validURL?.absoluteString ?? ""
++        let booking = currentBooking
++        guard hasPromoCode || booking.fits else {
++            message = isEnglish ? "Maximum characters for provider, title, address, details and each price are 90, 110, 140, 360 and 40."
++                : "Höchstens 90 Zeichen für Anbieter, 110 für Titel, 140 für Adresse, 360 für Details und 40 je Preis."
++            return
++        }
++        let campaignURL = booking.link
+         isPurchasing = true
+         do {
+             try await NativeMerchantCampaignSubmitter.validate(provider: trimmed(providerName), title: trimmed(dealTitle), details: trimmed(dealDetails), address: trimmed(dealLocation), url: campaignURL, validity: trimmed(offerValidityText), oldPrice: trimmed(oldPrice), dealPrice: trimmed(dealPrice))
+@@ -12191,29 +12234,53 @@ private struct NativeBusinessSheet: View {
+         defer { isPurchasing = false }
+         do {
+             if let confirmation = try await PurchaseManager.shared.purchaseMerchantPackage(selectedPackage) {
+-                let campaign = NativeMerchantCampaignDraft(
+-                    package: confirmation.package,
+-                    productID: confirmation.productID,
+-                    transactionID: confirmation.transactionID,
+-                    originalTransactionID: confirmation.originalTransactionID,
+-                    signedTransactionJWS: confirmation.signedTransactionJWS,
+-                    providerName: trimmed(providerName),
+-                    dealTitle: trimmed(dealTitle),
+-                    location: trimmed(dealLocation),
+-                    offerValidityText: trimmed(offerValidityText),
+-                    link: campaignURL,
+-                    details: trimmed(dealDetails),
+-                    oldPrice: trimmed(oldPrice),
+-                    dealPrice: trimmed(dealPrice)
+-                )
+-                try await NativeMerchantCampaignSubmitter.submit(campaign)
+-                await PurchaseManager.shared.finishMerchantPurchase(confirmation)
+-                NotificationCenter.default.post(name: BusinessPromoClient.campaignActivated, object: nil)
+-                message = isEnglish ? "\(title(for: confirmation.package)) booked and submitted." : "\(title(for: confirmation.package)) gebucht und Anzeige eingereicht."
+-                submissionConfirmed = true
+-                showSubmissionSuccess = true
+-                NativeFeedback.emit(.success)
++                let saved = NativeMerchantBooking.saved(for: confirmation.transactionID)
++                let campaign = NativeMerchantCampaignDraft(confirmation: confirmation, booking: saved ?? booking)
++                // Never attach an old unbound purchase to a new draft without explicit consent.
++                if NativeMerchantBooking.needsConfirmation(resumed: confirmation.resumed, saved: saved, current: booking) {
++                    pendingBooking = campaign
++                } else {
++                    await submitBooking(campaign)
++                }
++            }
++        } catch {
++            message = error.localizedDescription
++            NativeFeedback.emit(.error)
++        }
++    }
++
++    private var currentBooking: NativeMerchantBooking {
++        NativeMerchantBooking(providerName: trimmed(providerName), dealTitle: trimmed(dealTitle),
++            location: trimmed(dealLocation), offerValidityText: trimmed(offerValidityText),
++            link: validURL?.absoluteString ?? "", details: trimmed(dealDetails),
++            oldPrice: trimmed(oldPrice), dealPrice: trimmed(dealPrice))
++    }
++
++    private func submitBooking(_ campaign: NativeMerchantCampaignDraft) async {
++        let confirmation = campaign.confirmation
++        do {
++            try campaign.booking.bind(to: confirmation.transactionID)
++            let result = try await NativeMerchantCampaignSubmitter.submit(campaign)
++            await PurchaseManager.shared.finishMerchantPurchase(confirmation)
++            NativeMerchantBooking.clear(confirmation.transactionID)
++            NotificationCenter.default.post(name: BusinessPromoClient.campaignActivated, object: nil)
++            let submittedTitle: String?
++            switch result {
++            case .previous(let title): submittedTitle = title
++            case .submitted: submittedTitle = currentBooking == campaign.booking ? nil : campaign.booking.dealTitle
++            }
++            if let submittedTitle {
++                policyAccepted = false
++                message = isEnglish
++                    ? "This purchase was used for “\(submittedTitle)”. Your revised draft is saved. Booking it separately requires a new purchase."
++                    : "Dieser Kauf wurde für „\(submittedTitle)“ verwendet. Dein geänderter Entwurf bleibt gespeichert. Für eine separate Buchung ist ein neuer Kauf nötig."
++                NativeFeedback.emit(.error)
++                return
+             }
++            message = isEnglish ? "\(title(for: confirmation.package)) booked and submitted." : "\(title(for: confirmation.package)) gebucht und Anzeige eingereicht."
++            submissionConfirmed = true
++            showSubmissionSuccess = true
++            NativeFeedback.emit(.success)
+         } catch {
+             message = error.localizedDescription
+             NativeFeedback.emit(.error)
+@@ -12234,11 +12301,32 @@ private struct NativeBusinessSheet: View {
+ }
+
+ private struct NativeMerchantCampaignDraft {
+-    let package: PurchaseManager.MerchantPackage
+-    let productID: String
+-    let transactionID: String
+-    let originalTransactionID: String
+-    let signedTransactionJWS: String
++    let confirmation: PurchaseManager.MerchantPurchaseConfirmation
++    let booking: NativeMerchantBooking
++}
++
++// Persist only the submitted ad fields, never a signed StoreKit receipt.
++private struct NativeMerchantBooking: Codable, Equatable {
++    private static func key(_ transaction: String) -> String { "nativePendingMerchantAd." + transaction }
++    static func saved(for transaction: String) -> Self? {
++        guard let data = UserDefaults.standard.data(forKey: key(transaction)) else { return nil }
++        return try? JSONDecoder().decode(Self.self, from: data)
++    }
++    static func needsConfirmation(resumed: Bool, saved: Self?, current: Self) -> Bool {
++        if let saved { return saved != current }
++        return resumed
++    }
++    func bind(to transaction: String) throws {
++        if let original = Self.saved(for: transaction), original != self {
++            throw NSError(domain: "FreeFinderMerchantCampaign", code: 409, userInfo: [NSLocalizedDescriptionKey: "Dieser Kauf ist bereits einer anderen Anzeige zugeordnet."])
++        }
++        UserDefaults.standard.set(try JSONEncoder().encode(self), forKey: Self.key(transaction))
++    }
++    static func clear(_ transaction: String) { UserDefaults.standard.removeObject(forKey: key(transaction)) }
++    var fits: Bool {
++        providerName.utf16.count <= 90 && dealTitle.utf16.count <= 110 && location.utf16.count <= 140 &&
++            details.utf16.count <= 360 && oldPrice.utf16.count <= 40 && dealPrice.utf16.count <= 40
++    }
+     let providerName: String
+     let dealTitle: String
+     let location: String
+@@ -12282,28 +12370,84 @@ private enum NativeMerchantCampaignSubmitter {
+     private struct Response: Decodable {
+         let ok: Bool
+         let error: String?
++        let code: String?
++        let duplicate: Bool?
++        let campaign: Campaign?
+     }
+
+-    static func submit(_ draft: NativeMerchantCampaignDraft) async throws {
++    private struct Campaign: Decodable {
++        let id: String
++        let packageId: String
++        let restaurantName: String
++        let dealTitle: String
++        let description: String?
++        let address: String
++        let oldPrice: String?
++        let dealPrice: String?
++        let offerValidityText: String?
++        let ctaURL: String?
++
++        // Legacy servers return 200 even when the resumed receipt belongs to a different ad.
++        func matches(_ payload: Payload) -> Bool {
++            func clean(_ value: String?) -> String { (value ?? "").split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
++            func link(_ value: String?) -> String {
++                let raw = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++                guard var parts = URLComponents(string: raw), let host = parts.host else { return raw }
++                let scheme = parts.scheme?.lowercased()
++                parts.scheme = scheme
++                parts.host = host.lowercased()
++                if (scheme == "https" && parts.port == 443) || (scheme == "http" && parts.port == 80) {
++                    parts.port = nil
++                }
++                if parts.percentEncodedPath.isEmpty { parts.percentEncodedPath = "/" }
++                return parts.string ?? raw
++            }
++            return packageId == payload.packageId && clean(restaurantName) == clean(payload.restaurantName)
++                && clean(dealTitle) == clean(payload.dealTitle) && clean(description) == clean(payload.description)
++                && clean(address) == clean(payload.address) && clean(oldPrice) == clean(payload.oldPrice)
++                && clean(dealPrice) == clean(payload.dealPrice) && link(ctaURL) == link(payload.ctaURL)
++                && (offerValidityText ?? "").trimmingCharacters(in: .whitespacesAndNewlines) == payload.offerValidityText
++        }
++    }
++
++    enum Submission: Equatable {
++        case submitted
++        case previous(String)
++    }
++
++    // Only a confirmed submission or a confirmed previous ad can finish the StoreKit transaction.
++    private static func resolvedSubmission(_ response: Response, status: Int, payload: Payload) -> Submission? {
++        guard let campaign = response.campaign, campaign.packageId == payload.packageId,
++              [campaign.id, campaign.dealTitle, campaign.address, campaign.restaurantName, campaign.description ?? ""]
++                .allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else { return nil }
++        if status == 409, !response.ok, response.duplicate == true, response.code == "campaign_draft_conflict" {
++            return .previous(campaign.dealTitle)
++        }
++        guard (200...299).contains(status), response.ok else { return nil }
++        if campaign.matches(payload) { return .submitted }
++        return response.duplicate == true ? .previous(campaign.dealTitle) : nil
++    }
++
++    static func submit(_ draft: NativeMerchantCampaignDraft) async throws -> Submission {
+         let endpoints = FreeFinderAPI.merchantEndpoints(path: "api/merchant/campaigns")
+         guard !endpoints.isEmpty else {
+             throw URLError(.badURL)
+         }
+
+         let payload = Payload(
+-            packageId: draft.package.rawValue,
+-            productId: draft.productID,
+-            transactionId: draft.transactionID,
+-            originalTransactionId: draft.originalTransactionID,
+-            signedTransactionJWS: draft.signedTransactionJWS,
+-            restaurantName: draft.providerName,
+-            dealTitle: draft.dealTitle,
+-            description: draft.details,
+-            oldPrice: draft.oldPrice,
+-            dealPrice: draft.dealPrice,
+-            address: draft.location,
+-            offerValidityText: draft.offerValidityText,
+-            ctaURL: draft.link
++            packageId: draft.confirmation.package.rawValue,
++            productId: draft.confirmation.productID,
++            transactionId: draft.confirmation.transactionID,
++            originalTransactionId: draft.confirmation.originalTransactionID,
++            signedTransactionJWS: draft.confirmation.signedTransactionJWS,
++            restaurantName: draft.booking.providerName,
++            dealTitle: draft.booking.dealTitle,
++            description: draft.booking.details,
++            oldPrice: draft.booking.oldPrice,
++            dealPrice: draft.booking.dealPrice,
++            address: draft.booking.location,
++            offerValidityText: draft.booking.offerValidityText,
++            ctaURL: draft.booking.link
+         )
+
+         let body = try JSONEncoder().encode(payload)
+@@ -12322,15 +12466,15 @@ private enum NativeMerchantCampaignSubmitter {
+                 }
+
+                 let decoded = try? JSONDecoder().decode(Response.self, from: data)
+-                if (200...299).contains(http.statusCode), decoded?.ok == true {
+-                    return
++                if let decoded, let resolution = resolvedSubmission(decoded, status: http.statusCode, payload: payload) {
++                    return resolution
+                 }
+-
+                 lastError = NSError(
+                     domain: "FreeFinderMerchantCampaign",
+                     code: http.statusCode,
+                     userInfo: [NSLocalizedDescriptionKey: decoded?.error ?? "Anzeige konnte nicht eingereicht werden."]
+                 )
++                if (400...499).contains(http.statusCode) { break }
+                 if index + 1 < endpoints.count { continue }
+             } catch {
+                 lastError = error
+diff --git a/FreeFinderWien/DealCategoryFilter.swift b/FreeFinderWien/DealCategoryFilter.swift
+index 8712ee4a6ff6ffa9fc6945c4cafe15a3bfeee71d..467a3d520243740d623655bd74ab0f96c5a87b65 100644
+--- a/FreeFinderWien/DealCategoryFilter.swift
++++ b/FreeFinderWien/DealCategoryFilter.swift
+@@ -1,6 +1,28 @@
+ import Foundation
+
+ enum DealCategoryFilter {
++    // A free extra still requires a purchase. Use one decision for badges, filters and ranking.
++    enum Benefit { case free, combination, minimumSpend, extra, other }
++    private static let freeWord = try! NSRegularExpression(pattern: #"\b(?:gratis|kostenlos(?:e[nrsm]?)?|free)\b"#)
++    private static let combination = try! NSRegularExpression(pattern: #"\b\d+\s*\+\s*\d+\b|\b(?:zum preis (?:von )?ein|buy one get one|bogo)"#)
++    private static let minimum = try! NSRegularExpression(pattern: #"\b(?:ab|mindestens|uber)\s*(?:(?:€|eur)\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur|euro))|\bmindest(?:bestell|einkaufs|umsatz|kauf)"#)
++    private static let purchase = try! NSRegularExpression(pattern: #"\b(?:beim kauf|bei kauf|mit kauf|zum kauf|kaufen|kauft|kaufst|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|bei abschluss|mitgliedschaft startet|gratis versand|gratis lieferung)\b"#)
++
++    static func benefit(type: String?, title: String, description: String) -> Benefit {
++        let kind = normalized(type ?? "")
++        func matches(_ rule: NSRegularExpression, _ text: String) -> Bool {
++            rule.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
++        }
++        if kind == "bogo" { return .combination }
++        let name = normalized(title)
++        guard ["gratis", "free", "freebie", "kostenlos"].contains(kind) || matches(freeWord, name) else { return .other }
++        let text = name + " " + normalized(description)
++        if matches(combination, text) { return .combination }
++        if matches(minimum, text) { return .minimumSpend }
++        if ["testabo", "rabatt"].contains(kind) || matches(purchase, text) { return .extra }
++        return .free
++    }
++
+     static func topicLabel(_ value: String, english: Bool = false) -> String {
+         switch value {
+         case "essen_trinken": return english ? "Food & Drink" : "Essen & Trinken"
+diff --git a/FreeFinderWien/FreeFinderWienApp.swift b/FreeFinderWien/FreeFinderWienApp.swift
+index 10c180936d5c18b61c29f4deb54d1ecf96fcef5b..424d6241ae266358c66e18b2f907dd94cd41e657 100644
+--- a/FreeFinderWien/FreeFinderWienApp.swift
++++ b/FreeFinderWien/FreeFinderWienApp.swift
+@@ -689,16 +689,21 @@ struct FreeFinderWienApp: App {
+         }
+         // Resolve only against the same public feed the app uses. A guessed ID,
+         // missing offer or hash mismatch never becomes a new deal or invitation.
+-        var request = URLRequest(url: URL(string: "https://freefinder.at/deals.json?_ff=\(Int(Date().timeIntervalSince1970 / 30))")!)
+-        request.timeoutInterval = 12; request.cachePolicy = .reloadIgnoringLocalCacheData
+-        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+-        do {
+-            let (data, response) = try await URLSession.shared.data(for: request)
+-            guard !Task.isCancelled, clipDealResolution == revision,
+-                  let http = response as? HTTPURLResponse, http.statusCode == 200,
+-                  let id = resolve(data) else { return }
+-            publish(id)
+-        } catch { /* The saved invitation remains usable when its deal cannot be loaded. */ }
++        for file in ["deals-app.json", "deals.json"] {
++            guard !Task.isCancelled, clipDealResolution == revision else { return }
++            var request = URLRequest(url: URL(string: "https://freefinder.at/\(file)?_ff=\(Int(Date().timeIntervalSince1970 / 30))")!)
++            request.timeoutInterval = 12; request.cachePolicy = .reloadIgnoringLocalCacheData
++            request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
++            do {
++                let (data, response) = try await URLSession.shared.data(for: request)
++                guard !Task.isCancelled, clipDealResolution == revision else { return }
++                guard let http = response as? HTTPURLResponse, http.statusCode == 200,
++                      data.count <= 8 * 1024 * 1024 else { continue }
++                if file == "deals-app.json", SavedDealReminderManager.completeFeedIDs(data) == nil { continue }
++                if let id = resolve(data) { publish(id) }
++                return
++            } catch { return } // A failed connection also affects the same-host legacy file.
++        }
+     }
+
+     private func handleSharedDealURL(_ url: URL) -> Bool {
+diff --git a/FreeFinderWien/NativeServices.swift b/FreeFinderWien/NativeServices.swift
+index a042fa82b965c2473a38efbd6604ac9b9588b17a..59ead44948f58d6e0b836f37a6c0913a6a152b05 100644
+--- a/FreeFinderWien/NativeServices.swift
++++ b/FreeFinderWien/NativeServices.swift
+@@ -540,6 +540,7 @@ final class PurchaseManager {
+         let originalTransactionID: String
+         let signedTransactionJWS: String
+         let purchasedAt: Date
++        let resumed: Bool
+         fileprivate let transaction: Transaction
+     }
+
+@@ -844,7 +845,7 @@ final class PurchaseManager {
+         for await verification in Transaction.unfinished {
+             let transaction = try checkVerified(verification)
+             if transaction.productID == productID(for: merchantPackage), transaction.revocationDate == nil {
+-                return merchantConfirmation(transaction, verification: verification, package: merchantPackage)
++                return merchantConfirmation(transaction, verification: verification, package: merchantPackage, resumed: true)
+             }
+         }
+         await loadProducts()
+@@ -865,12 +866,12 @@ final class PurchaseManager {
+         }
+     }
+
+-    private func merchantConfirmation(_ transaction: Transaction, verification: VerificationResult<Transaction>, package: MerchantPackage) -> MerchantPurchaseConfirmation {
++    private func merchantConfirmation(_ transaction: Transaction, verification: VerificationResult<Transaction>, package: MerchantPackage, resumed: Bool = false) -> MerchantPurchaseConfirmation {
+         MerchantPurchaseConfirmation(
+             package: package, productID: transaction.productID,
+             transactionID: String(transaction.id), originalTransactionID: String(transaction.originalID),
+             signedTransactionJWS: verification.jwsRepresentation,
+-            purchasedAt: transaction.purchaseDate, transaction: transaction
++            purchasedAt: transaction.purchaseDate, resumed: resumed, transaction: transaction
+         )
+     }
+
+@@ -1351,6 +1352,8 @@ struct NativeDealInteractionCounts: Decodable {
+     let tips: [NativeCommunityEntry]
+     let ratingAverage: Double
+     let ratingCount: Int
++    let hasCommunitySnapshot: Bool
++    let updatedAt: String?
+
+     private enum CodingKeys: String, CodingKey {
+         case votes
+@@ -1361,6 +1364,7 @@ struct NativeDealInteractionCounts: Decodable {
+         case tips
+         case ratingAverage
+         case ratingCount
++        case updatedAt
+     }
+
+     init(from decoder: Decoder) throws {
+@@ -1369,10 +1373,22 @@ struct NativeDealInteractionCounts: Decodable {
+         favorites = try container.decodeIfPresent(Int.self, forKey: .favorites) ?? 0
+         opens = try container.decodeIfPresent(Int.self, forKey: .opens) ?? 0
+         redeems = try container.decodeIfPresent(Int.self, forKey: .redeems) ?? 0
+-        comments = (try container.decodeIfPresent([NativeCommunityEntry].self, forKey: .comments) ?? [])
+-            .filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+-        tips = (try container.decodeIfPresent([NativeCommunityEntry].self, forKey: .tips) ?? [])
+-            .filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
++        // Old local entries can synthesize a legacy ID. A remote snapshot must supply IDs.
++        struct RemoteEntry: Decodable {
++            let id: String
++            let text: String
++            let createdAt: String?
++            var entry: NativeCommunityEntry {
++                NativeCommunityEntry(id: id.trimmingCharacters(in: .whitespacesAndNewlines), text: text, createdAt: createdAt)
++            }
++        }
++        let receivedComments = try? container.decode([RemoteEntry].self, forKey: .comments).map(\.entry)
++        let receivedTips = try? container.decode([RemoteEntry].self, forKey: .tips).map(\.entry)
++        comments = receivedComments ?? []
++        tips = receivedTips ?? []
++        hasCommunitySnapshot = receivedComments != nil && receivedTips != nil &&
++            (comments + tips).allSatisfy { !$0.text.isEmpty && !$0.id.isEmpty }
++        updatedAt = try? container.decode(String.self, forKey: .updatedAt)
+         ratingAverage = try container.decodeIfPresent(Double.self, forKey: .ratingAverage) ?? 0
+         ratingCount = try container.decodeIfPresent(Int.self, forKey: .ratingCount) ?? 0
+     }
+@@ -1382,6 +1398,7 @@ final class NativeDealInteractionService {
+     static let shared = NativeDealInteractionService()
+
+     private struct ListResponse: Decodable {
++        let ok: Bool
+         let interactions: [String: NativeDealInteractionCounts]
+     }
+
+@@ -1404,26 +1421,33 @@ final class NativeDealInteractionService {
+         #if DEBUG
+         if ProcessInfo.processInfo.environment["FREEFINDER_DEBUG_INTERACTIONS"] != nil { return [:] }
+         #endif
+-        let ids = Array(Set(dealIDs.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })).prefix(90)
+-        guard !ids.isEmpty else { return [:] }
+-
+-        for endpoint in FreeFinderAPI.merchantEndpoints(path: "api/deals/interactions") {
+-            var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)
+-            components?.queryItems = [URLQueryItem(name: "dealIds", value: ids.joined(separator: ","))]
+-            guard let url = components?.url else { continue }
+-
+-            do {
+-                let (data, response) = try await URLSession.shared.data(from: url)
+-                guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+-                    continue
+-                }
+-                return (try? JSONDecoder().decode(ListResponse.self, from: data).interactions) ?? [:]
+-            } catch {
+-                continue
++        // Preserve the feed order, including its first visible rows. The worker caps a read at 90 IDs.
++        var seen = Set<String>()
++        let ids = dealIDs.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
++            .filter { !$0.isEmpty && seen.insert($0).inserted }
++        var counts: [String: NativeDealInteractionCounts] = [:]
++        for offset in stride(from: 0, to: ids.count, by: 90) {
++            guard !Task.isCancelled else { break }
++            let batch = ids[offset..<min(offset + 90, ids.count)]
++            for endpoint in FreeFinderAPI.merchantEndpoints(path: "api/deals/interactions") {
++                guard !Task.isCancelled else { break }
++                var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)
++                components?.queryItems = [URLQueryItem(name: "dealIds", value: batch.joined(separator: ","))]
++                guard let url = components?.url else { continue }
++                do {
++                    let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
++                    let (data, response) = try await URLSession.shared.data(for: request)
++                    guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { continue }
++                    let list = try JSONDecoder().decode(ListResponse.self, from: data)
++                    guard list.ok else { continue }
++                    for id in batch {
++                        if let value = list.interactions[id] { counts[id] = value }
++                    }
++                    break
++                } catch { continue }
+             }
+         }
+-
+-        return [:]
++        return counts
+     }
+
+     func record(dealID: String, action: String, text: String? = nil, rating: Int? = nil) async -> NativeDealInteractionCounts? {
+@@ -1476,7 +1500,7 @@ private actor NativeInteractionTestServer {
+     private var records: [String: [String: Any]] = [:]
+
+     func record(dealID: String, action: String, text: String?, rating: Int?) -> NativeDealInteractionCounts? {
+-        var values = records[dealID] ?? [:]
++        var values = records[dealID] ?? ["comments": [], "tips": []]
+         switch action {
+         case "upvote": values["votes"] = 1
+         case "remove_upvote": values["votes"] = 0
+diff --git a/FreeFinderWien/ReferralMonths.swift b/FreeFinderWien/ReferralMonths.swift
+index 8a47ff0ed25d5cfd9efa3dc8af4714a714fa9d83..df83f17db6855c38dad516e5b6d3d5a808c9e5e6 100644
+--- a/FreeFinderWien/ReferralMonths.swift
++++ b/FreeFinderWien/ReferralMonths.swift
+@@ -25,6 +25,11 @@ import FirebaseAuth
+         var productId: String? = nil
+         var offerId: String? = nil
+         var reservedAt: Double? = nil
++
++        var awaitingReceipt: Bool { state == "store_confirmation" || state == "store_review" }
++        var underReview: Bool {
++            state == "store_review" || (state == "store_confirmation" && (redemptionURL ?? "").isEmpty)
++        }
+     }
+     struct Status: Decodable {
+         let enabled: Bool
+@@ -201,7 +206,7 @@ import FirebaseAuth
+                 status = accepted
+             }
+             let needsTrialConfirmation = status?.accepted == true && status?.confirmed != true
+-            let needsRewardConfirmation = status?.rewards.contains { $0.state == "store_confirmation" } == true
++            let needsRewardConfirmation = status?.rewards.contains { $0.awaitingReceipt } == true
+             // A finished transaction may not be emitted again after relaunch; recheck an open Apple confirmation.
+             if status?.enabled == true && (needsTrialConfirmation || needsRewardConfirmation) {
+                 for await result in StoreKit.Transaction.currentEntitlements {
+@@ -214,37 +219,41 @@ import FirebaseAuth
+         } catch { if isCurrentOwner(owner) { message = error.localizedDescription } }
+     }
+     private func recoverHistoricalReward(owner: RequestOwner) async {
+-        guard isCurrentOwner(owner), status?.enabled == true, AccountService.shared.verified,
+-              let reward = status?.rewards.first(where: { $0.state == "store_confirmation" }),
+-              let product = reward.productId, !product.isEmpty,
+-              let offerID = reward.offerId, !offerID.isEmpty,
+-              let reservedAt = reward.reservedAt, reservedAt.isFinite, reservedAt > 0 else { return }
+-        let reservation = Date(timeIntervalSince1970: reservedAt / 1000)
++        guard isCurrentOwner(owner), status?.enabled == true, AccountService.shared.verified else { return }
++        // An older review may coexist with a newer reservation. Scan history once for all of them.
++        let reservations = status?.rewards.filter {
++            $0.awaitingReceipt && $0.productId?.isEmpty == false && $0.offerId?.isEmpty == false &&
++                $0.reservedAt?.isFinite == true && ($0.reservedAt ?? 0) > 0
++        } ?? []
++        guard !reservations.isEmpty else { return }
+         var remaining = 500
+         // Expired periods are absent from currentEntitlements. History is read-only and has no ordering guarantee.
+         for await result in StoreKit.Transaction.all {
+             guard !Task.isCancelled, isCurrentOwner(owner), status?.enabled == true, AccountService.shared.verified,
+-                  status?.rewards.contains(where: { $0.id == reward.id && $0.state == "store_confirmation" }) == true else { return }
++                  status?.rewards.contains(where: { $0.awaitingReceipt }) == true else { return }
+             guard remaining > 0 else {
+                 message = "Die Store-Bestätigung ist noch offen. Dein Guthaben bleibt erhalten. Bitte kontaktiere den Support."
+                 return
+             }
+             remaining -= 1
+             guard case .verified(let transaction) = result,
+-                  transaction.productID == product,
+                   (transaction.appAccountToken == owner.accountID || transaction.appAccountToken == nil && status?.appleAttestedClaims == true ||
+                    status?.appleLegacyBinding == true && AppleRewardDevice.verifiesDevice(transaction)),
+-                  transaction.revocationDate == nil, transaction.purchaseDate >= reservation,
++                  transaction.revocationDate == nil,
+                   let expiry = transaction.expirationDate, expiry <= Date() else { continue }
+             let duration = expiry.timeIntervalSince(transaction.purchaseDate)
+             guard duration.isFinite, (27 * 86400.0...32 * 86400.0).contains(duration) else { continue }
+-            let isReservedCode: Bool
++            let code: String?
+             if #available(iOS 17.2, macOS 14.2, *) {
+-                isReservedCode = transaction.offer?.type == .code && transaction.offer?.id == offerID
++                code = transaction.offer?.type == .code ? transaction.offer?.id : nil
+             } else {
+-                isReservedCode = transaction.offerType == .code && transaction.offerID == offerID
++                code = transaction.offerType == .code ? transaction.offerID : nil
+             }
+-            guard isReservedCode else { continue }
++            guard let code, reservations.contains(where: { reward in
++                reward.productId == transaction.productID && reward.offerId == code &&
++                    (reward.reservedAt ?? .infinity) <= transaction.purchaseDate.timeIntervalSince1970 * 1000 &&
++                    status?.rewards.contains(where: { $0.id == reward.id && $0.awaitingReceipt }) == true
++            }) else { continue }
+             // The backend independently verifies the receipt; never redeem again or grant local Pro access.
+             do {
+                 let updated = try await confirmReward(transaction, owner: owner)
+@@ -294,7 +303,7 @@ import FirebaseAuth
+             await confirm(id, owner: owner)
+         }
+         guard isCurrentOwner(owner) else { return }
+-        if status?.rewards.contains(where: { $0.state == "store_confirmation" }) == true {
++        if status?.rewards.contains(where: { $0.awaitingReceipt }) == true {
+             if let updated = try? await confirmReward(transaction, owner: owner),
+                isCurrentOwner(owner) { status = updated }
+         }
+@@ -316,7 +325,8 @@ import FirebaseAuth
+     }
+     func redeem(_ reward: Reward) async -> URL? {
+         if Self.isPreview { return nil }
+-        guard !busy else { return nil }
++        guard !busy, reward.state != "store_review",
++              status?.rewards.first(where: { $0.id == reward.id })?.state != "store_review" else { return nil }
+         let owner: RequestOwner
+         do { owner = try requestOwner() }
+         catch { message = error.localizedDescription; return nil }
+@@ -351,7 +361,8 @@ import FirebaseAuth
+             let updated = try await request("redeem", owner: owner, extra: extra)
+             try requireOwner(owner)
+             status = updated
+-            guard let raw = status?.rewards.first(where: { $0.id == reward.id })?.redemptionURL,
++            guard let confirmed = updated.rewards.first(where: { $0.id == reward.id }),
++                  confirmed.state == "store_confirmation", let raw = confirmed.redemptionURL,
+                   let url = URL(string: raw), url.scheme == "https", url.host == "apps.apple.com", url.path == "/redeem" else { return nil }
+             return url
+         } catch { if isCurrentOwner(owner) { message = error.localizedDescription }; return nil }
+@@ -370,7 +381,7 @@ import FirebaseAuth
+                 offerID = transaction.offerID; isCode = transaction.offerType == .code
+             }
+             guard isCode, let reward = status?.rewards.first(where: {
+-                $0.state == "store_confirmation" && $0.productId == transaction.productID && $0.offerId == offerID &&
++                $0.awaitingReceipt && $0.productId == transaction.productID && $0.offerId == offerID &&
+                 ($0.reservedAt ?? .infinity) <= transaction.purchaseDate.timeIntervalSince1970 * 1000
+             }) else { throw error("Keine passende offene Apple-Gutschrift.") }
+             let data = try await AppleRewardDevice.shared.confirm(transaction,
+@@ -459,10 +470,16 @@ struct ReferralInviteView: View {
+                             ForEach(status.rewards) { reward in
+                                 VStack(alignment: .leading, spacing: 8) {
+                                     Text(isEnglish ? "1 free month" : "1 Gratis-Monat").font(.headline)
+-                                    Text(reward.state == "redeemed" ? (isEnglish ? "Confirmed by the store" : "Vom Store bestätigt") :
+-                                         (isEnglish ? "Credited. Your current billing is unchanged until redemption is confirmed." : "Gutgeschrieben. Deine Abrechnung bleibt bis zur bestätigten Einlösung unverändert."))
+-                                        .font(.subheadline).foregroundStyle(colors.secondary)
+-                                    if reward.state != "redeemed" {
++                                    Group {
++                                        if reward.underReview {
++                                            Text(isEnglish ? "The store confirmation is under review. Your credit remains available. Check again later." : "Die Store-Bestätigung wird geprüft. Dein Guthaben bleibt erhalten. Bitte später erneut prüfen.")
++                                        } else if reward.state == "redeemed" {
++                                            Text(isEnglish ? "Confirmed by the store" : "Vom Store bestätigt")
++                                        } else {
++                                            Text(isEnglish ? "Credited. Your current billing is unchanged until redemption is confirmed." : "Gutgeschrieben. Deine Abrechnung bleibt bis zur bestätigten Einlösung unverändert.")
++                                        }
++                                    }.font(.subheadline).foregroundStyle(colors.secondary)
++                                    if reward.state != "redeemed" && !reward.underReview {
+                                         Button(isEnglish ? "Redeem in the store" : "Im Store einlösen") {
+                                             rewardConfirmationOwner = account.user?.uid
+                                             rewardConfirmation = reward
+diff --git a/scripts/test-artwork-library-assets.mjs b/scripts/test-artwork-library-assets.mjs
+index 73f92d0ee1575931f6d3d87982282d44108d4990..7fe21c21d1210eba590c488327f3d4ab280e3664 100644
+--- a/scripts/test-artwork-library-assets.mjs
++++ b/scripts/test-artwork-library-assets.mjs
+@@ -1,7 +1,8 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import assert from 'node:assert/strict';
+-import sharp from 'sharp';
++import { createRequire } from 'node:module';
++const sharp = createRequire(import.meta.url)('../FreeFinderMerchantWorker/node_modules/sharp');
+
+ const root = path.resolve(import.meta.dirname, '..');
+ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+@@ -19,12 +20,41 @@ for (let index = 120; index < count; index++) {
+   assert.deepEqual(ios, other, `Platform bytes differ for image ${index}`);
+   const meta = await sharp(ios).metadata();
+   assert.equal(meta.width, 1200);
+-  assert.equal(meta.height, 444);
++  assert.equal(meta.height, index === 155 ? 630 : 444);
+   assert.equal(meta.format, 'jpeg');
+   assert.ok(ios.length < 240000, `Oversized image ${index}`);
+   const digest = (await import('node:crypto')).createHash('sha256').update(ios).digest('hex');
+   assert.ok(!hashes.has(digest), `Duplicate asset ${index}`);
+   hashes.add(digest);
++  if (index === 155) {
++    // Approved 1200×630 shrimp photo. Both card renderers crop centrally to 2.7:1.
++    // Recheck the focal rectangle on any change to the original photo or layout.
++    assert.equal(digest, 'b3de20dfb6a508ce0f51000bdb11b407163ed213145ec8b1dfa4865952eb5310');
++    const style = read('FreeFinderWien/DealsHomeStyle.swift');
++    assert.match(style, /DealsHomeImages\.tiles\[selected\]\)\.resizable\(\)\.scaledToFill\(\)/);
++    assert.match(style, /\.aspectRatio\(2\.7, contentMode: \.fit\)/);
++    assert.match(android, /ImageView\.ScaleType\.CENTER_CROP/);
++    assert.match(android, /val height = \(width \/ 2\.7f\)\.toInt\(\)/);
++    for (const width of [280, 328, 390, 768]) {
++      for (const height of new Set([Math.floor(width / 2.7), Math.round(width / 2.7)])) {
++        const { data, info } = await sharp(ios).resize(width, height, { fit: 'cover', position: 'centre' })
++          .removeAlpha().raw().toBuffer({ resolveWithObject: true });
++        assert.deepEqual([info.width, info.height, info.channels], [width, height, 3]);
++        const scale = Math.max(width / meta.width, height / meta.height);
++        const x = n => Math.round(width / 2 + (n - meta.width / 2) * scale);
++        const y = n => Math.round(height / 2 + (n - meta.height / 2) * scale);
++        assert.ok(x(535) > 0 && x(805) < width && y(149) > 0 && y(421) < height);
++        let orange = 0;
++        for (let row = y(149); row < y(421); row++) {
++          for (let col = x(535); col < x(805); col++) {
++            const p = 3 * (row * width + col);
++            if (data[p] > 145 && data[p] > data[p + 1] + 30 && data[p + 1] > data[p + 2] + 15) orange++;
++          }
++        }
++        assert.ok(orange > (x(805) - x(535)) * (y(421) - y(149)) * 0.1, 'shrimp must remain visible after crop');
++      }
++    }
++  }
+ }
+ const loader = android.slice(android.indexOf('private val homeArtwork:'), android.indexOf('private fun homePhoto('));
+ assert.match(loader, /object : AbstractList<Bitmap>/);
+diff --git a/scripts/test-deal-photo-sharing.mjs b/scripts/test-deal-photo-sharing.mjs
+index 9e7761c690329987e614fe970dc1ccd2bef2a6af..e87d502b4e4e7639d1feed314ef1c3e8f0ba5392 100644
+--- a/scripts/test-deal-photo-sharing.mjs
++++ b/scripts/test-deal-photo-sharing.mjs
+@@ -10,12 +10,16 @@ assert.match(swift, /photo = originalPhoto \?\? \(deal.approvedPhotoURL == nil \
+ assert.match(swift, /DealPhotoCache.shared.load\(url\)/);
+ assert.match(android, /val index = DealsHomeArtwork\.fallbackIndex\(/);
+ assert.match(android, /val fallbackPhoto = \{ index\?\.let \{ homeArtwork\.getOrNull\(it\) \} \}/);
+-assert.match(android, /if \(!isFinishing && !isDestroyed\) FreeFinderShareSheet.showDealShare\(this, deal, image\)/);
++const share = android.slice(android.indexOf('private fun shareDeal('), android.indexOf('private fun shareAppInvite('));
++assert.match(share, /val deal = accessibleDeal\(requested.id\) \?: return/);
++assert.match(share, /if \(isFinishing \|\| isDestroyed\) return\s+val current = accessibleDeal\(deal.id\) \?: return\s+if \(current != deal\) return/);
++assert.match(share, /showDealShare\(this, deal, image\) \{ accessibleDeal\(deal.id\) == deal \}/);
++assert.ok((sharing.match(/if \(!canShare\(\)\)/g) || []).length >= 3);
+ assert.match(swift, /caption = deal.shareMessage \+ "\\n\\n" \+ deal.installReferralURL.absoluteString/);
+ assert.match(swift, /if let photo = payload.photo \{ items.append\(PhotoSource\(photo: photo, subject: payload.subject\)\) \}/);
+ assert.match(swift, /metadata.imageProvider = NSItemProvider\(object: photo\)/);
+ assert.match(swift, /UIActivityViewController\(activityItems: items/);
+-assert.match(android, /showDealShare\(this, deal, fallbackPhoto\(\)\)/);
++assert.match(share, /if \(photoUrl == null\) presentShare\(fallbackPhoto\(\)\)\s+else DealPhotoCache.load\(this, photoUrl, ::presentShare\)/);
+ assert.match(android, /if \(columns == 1\) return listOf\(atlas\)/);
+ for (const token of ['EXTRA_STREAM', 'EXTRA_TEXT', 'FLAG_GRANT_READ_URI_PERMISSION', 'ClipData.newRawUri', 'image/png']) {
+   assert.ok(sharing.includes(token), token);
+diff --git a/scripts/test-ios-referral-owner.mjs b/scripts/test-ios-referral-owner.mjs
+index 115ff2e1b48ac449eda454b94caf45ba8c48538a..499def34db90bc54b5baa9905610385467d4d1c2 100644
+--- a/scripts/test-ios-referral-owner.mjs
++++ b/scripts/test-ios-referral-owner.mjs
+@@ -123,7 +123,7 @@ enum StoreKit {
+     static func server(_ action: String) -> [String: Any] {
+         var rewards: [[String: Any]] = []
+         if reward {
+-            rewards = [["id": "reward", "createdAt": 0, "state": action == "confirm-redemption" ? "redeemed" : (earned ? "earned" : "store_confirmation"), "months": 1,
++            rewards = [["id": "reward", "createdAt": 0, "state": action == "confirm-redemption" ? "redeemed" : (earned && action != "redeem" ? "earned" : "store_confirmation"), "months": 1,
+                 "redemptionURL": "https://apps.apple.com/redeem?fixture=1", "productId": "fixture.premium.monthly", "offerId": "offer",
+                 "reservedAt": Date().addingTimeInterval(-61 * 86400).timeIntervalSince1970 * 1000]]
+         }
+diff --git a/scripts/test-native-review.py b/scripts/test-native-review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8ff559cccbfaa30cffe07ca670915a20e8bd1c7
+--- /dev/null
++++ b/scripts/test-native-review.py
+@@ -0,0 +1,486 @@
++"""Offline cross-platform regression suite. Run python3 scripts/test-native-review.py legacy.json deals-app.json.
++Requires Swift, a JDK and the Android build's existing Gradle cache. No network or app writes.
++"""
++from pathlib import Path
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++IOS = ROOT / "FreeFinderWien"
++ANDROID = ROOT / "FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien"
++
++# Keep identical acceptance cases on both platforms.
++CASES = [
++    ["gratis", "Pizza gratis ab 20 €", "", "minimumSpend"],
++    ["gutschein", "Gratis Gutschein", "ab 10 Euro Einkauf", "minimumSpend"],
++    ["bogo", "1 + 1 gratis", "", "combination"],
++    ["gratis", "1+1 gratis", "", "combination"],
++    ["gratis", "Gratis Dessert", "Zu jeder Bestellung", "extra"],
++    ["gratis", "PEAQ gratis", "Beim Kauf eines Fernsehers", "extra"],
++    ["gratis", "Gratis Eintritt", "Freier Zugang", "free"],
++    ["aktion", "Kostenlose Beratung", "", "free"],
++    ["rabatt", "Sonderpreis", "", "other"],
++]
++
++
++def part(source, begin, end):
++    start = source.index(begin)
++    return source[start:source.index(end, start + len(begin))]
++
++
++def swift_fixture():
++    view = (IOS / "ContentView.swift").read_text()
++    service = (IOS / "NativeServices.swift").read_text()
++    reminders = (IOS / "SavedDealReminderManager.swift").read_text()
++    merchant = view[view.index("private enum NativeMerchantCampaignSubmitter"):]
++    fields = part(view, "private struct NativeDeal: Identifiable", "    var isBusinessAdvertisement:")
++    stored = "\n".join(re.findall(r"^    (?:let|var) [^{}\n]+$", fields, re.M))
++    return (
++        "import Foundation\n"
++        + part(view, "private struct NativeDealsPayload:", "private enum NativeFeaturedPeriod:")
++        + part(view, "private struct NativeDealLifecycle:", "private struct NativeDeal: Identifiable")
++        + fields.splitlines()[0] + "\n" + stored + "\n}\n"
++        + "private enum Feed {\n" + part(reminders, "    static func completeFeedIDs", "    func update(") + "}\n"
++        + r'''
++private enum FreeFinderAPI {
++    static func merchantEndpoints(path: String) -> [URL] { [URL(string: "https://fixture.invalid")!] }
++}
++private enum Transport {
++    static var batches = [[String]]()
++    static func data(for request: URLRequest) async throws -> (Data, URLResponse) {
++        let url = request.url!
++        let ids = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems![0].value!.components(separatedBy: ",")
++        batches.append(ids)
++        if batches.count == 2 { throw URLError(.timedOut) }
++        let rows = Dictionary(uniqueKeysWithValues: ids.map { ($0, ["votes": 1]) })
++        return (try JSONSerialization.data(withJSONObject: ["ok": true, "interactions": rows]),
++                HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
++    }
++}
++'''
++        + part(service, "struct NativeCommunityEntry:", "    func record(dealID:").replace("URLSession.shared.data(", "Transport.data(")
++        + "}\nprivate final class Store {\nvar comments = [String:[NativeCommunityEntry]](), tips = [String:[NativeCommunityEntry]](), communityUpdatedAt = [String:String]()\n"
++        + part(view, "    private func replaceCommunitySnapshot", "    func rating(for deal:")
++        + r'''
++    func test() throws {
++        func apply(_ json: String) throws {
++            replaceCommunitySnapshot(try JSONDecoder().decode(NativeDealInteractionCounts.self, from: Data(json.utf8)), dealID: "d")
++        }
++        let original = #"{"comments":[{"id":"a","text":"old"}],"tips":[{"id":"t","text":"tip"}],"updatedAt":"2026-01-01"}"#
++        try apply(original)
++        comments["d"]!.append(.local(text: "pending"))
++        try apply(#"{"comments":[{"id":"b","text":"new"}],"tips":[],"updatedAt":"2026-01-02"}"#)
++        precondition(comments["d"]!.map(\.text) == ["new","pending"] && tips["d"] == nil)
++        for incomplete in [original, #"{"comments":[{"text":"missing id"}],"tips":[]}"#, #"{"comments":[]}"#, #"{"comments":"broken","tips":[]}"#] {
++            try apply(incomplete)
++            precondition(comments["d"]!.map(\.text) == ["new","pending"])
++        }
++        try apply(#"{"comments":[{"id":"c","text":"Pending"}],"tips":[]}"#)
++        precondition(comments["d"]!.map(\.id) == ["c"])
++        try apply(#"{"comments":[],"tips":[]}"#)
++        precondition(comments["d"] == nil)
++    }
++}
++private final class FixtureDefaults {
++    static let store = FixtureDefaults()
++    var values = [String:Data]()
++    func set(_ data:Data, forKey key:String) { values[key] = data }
++    func data(forKey key:String) -> Data? { values[key] }
++    func removeObject(forKey key:String) { values[key] = nil }
++}
++'''
++        + part(view, "private struct NativeMerchantBooking:", "private enum NativeMerchantCampaignSubmitter").replace("UserDefaults.standard", "FixtureDefaults.store")
++        + r'''
++private enum Merchant {
++'''
++        + part(merchant, "    private struct Payload:", "    static func submit(")
++        + r'''
++    static func test() {
++        func ad(_ title:String) -> NativeMerchantBooking {
++            NativeMerchantBooking(providerName:"Provider", dealTitle:title, location:"Wien", offerValidityText:"Mo",
++                link:"", details:"Details", oldPrice:"10", dealPrice:"5")
++        }
++        let a = ad("A"), b = ad("B")
++        precondition(!NativeMerchantBooking.needsConfirmation(resumed:false,saved:nil,current:a))
++        precondition(NativeMerchantBooking.needsConfirmation(resumed:true,saved:nil,current:b))
++        try! a.bind(to:"one")
++        let original = NativeMerchantBooking.saved(for:"one")
++        precondition(original == a && NativeMerchantBooking.needsConfirmation(resumed:true,saved:original,current:b))
++        precondition(!NativeMerchantBooking.needsConfirmation(resumed:true,saved:original,current:a))
++        precondition((try? b.bind(to:"one")) == nil && NativeMerchantBooking.saved(for:"one") == a)
++        NativeMerchantBooking.clear("one")
++        precondition(NativeMerchantBooking.saved(for:"one") == nil)
++        let payload = Payload(packageId:"week", productId:"fixture", transactionId:"1", originalTransactionId:"1",
++            signedTransactionJWS:"fixture", restaurantName:"Test   Store", dealTitle:"B", description:"x", oldPrice:"10",
++            dealPrice:"5", address:"Wien", offerValidityText:"Mo", ctaURL:"https://Shop.example:443?x=1#Top")
++        func resolve(_ status: Int, _ ad: String, _ code: String? = nil, _ pack: String = "week", duplicate:Bool = true, address:String = "Wien", url:String = "https://shop.example/?x=1#Top") -> Submission? {
++            let saved = Campaign(id:"original", packageId:pack, restaurantName:"Test Store", dealTitle:ad, description:"x",
++                address:address, oldPrice:"10", dealPrice:"5", offerValidityText:"Mo", ctaURL:url)
++            let reply = Response(ok:status == 200, error:nil, code:code, duplicate:duplicate, campaign:saved)
++            return resolvedSubmission(reply, status:status, payload:payload)
++        }
++        precondition(resolve(200,"B") == .submitted && resolve(200,"B",duplicate:false) == .submitted)
++        precondition(resolve(200,"A",duplicate:false) == nil && resolve(200,"B",address:"") == nil)
++        precondition(resolve(200,"B",duplicate:false,url:"https://shop.example/?x=2#Top") == nil)
++        precondition(resolve(200,"B",duplicate:false,url:"https://shop.example/Other?x=1#Top") == nil)
++        precondition(resolve(200,"B",duplicate:false,url:"https://shop.example/?x=1#top") == nil)
++        precondition(resolve(200,"A") == .previous("A"))
++        precondition(resolve(409,"A","campaign_draft_conflict") == .previous("A"))
++        precondition(resolve(409,"A") == nil && resolve(200,"A",nil,"wrong") == nil)
++    }
++}
++@main struct Regression {
++    static func main() async throws {
++        try Store().test()
++        Merchant.test()
++        let ids = (0...180).map { String($0) }
++        let counts = await NativeDealInteractionService.shared.counts(for: ids + ["0", " ", " 180 "])
++        precondition(Transport.batches.map(\.count) == [90,90,1] && Transport.batches.flatMap { $0 } == ids)
++        precondition(counts.count == 91 && counts["180"] != nil && counts["90"] == nil)
++        let cases = try JSONDecoder().decode([[String]].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
++        for v in cases {
++            let b = DealCategoryFilter.benefit(type:v[0], title:v[1], description:v[2])
++            precondition(String(describing:b) == v[3], v[1])
++        }
++        var previous: [NativeDeal]?
++        for path in CommandLine.arguments.dropFirst(2) {
++            let data = try Data(contentsOf: URL(fileURLWithPath: path))
++            let feed = try JSONDecoder().decode(NativeDealsPayload.self, from: data)
++            let ids = feed.deals.map(\.id)
++            precondition(!ids.isEmpty && Feed.completeFeedIDs(data) == Set(ids))
++            if let previous {
++                precondition(previous.map(\.id) == ids)
++                for (left, right) in zip(previous, feed.deals) {
++                    precondition(left.photoUrl == right.photoUrl && left.title == right.title && left.redemption == right.redemption)
++                }
++            }
++            previous = feed.deals
++            let free = feed.deals.filter { DealCategoryFilter.benefit(type:$0.type,title:$0.title,description:$0.description) == .free }
++            print("Swift: \(ids.count) valid rows, \(free.count) free, \(feed.feedVersion!)")
++        }
++        print("Swift community, merchant, batching with partial failure, shared benefits and feed decoding PASS")
++    }
++}
++''')
++
++
++def swift(temp, args):
++    source = temp / "Review.swift"
++    source.write_text(swift_fixture())
++    subprocess.run(["swiftc", "-parse-as-library", "-swift-version", "5", IOS / "DealRedemptionPolicy.swift",
++                    IOS / "DealCategoryFilter.swift", source, "-o", temp / "test"], check=True)
++    subprocess.run([temp / "test", *args], check=True)
++
++
++# Stand-ins for the Android JSON API (Gson is in the Gradle cache),
++# billing client, network, views and preferences. App functions themselves
++# are extracted below with their original call order.
++KOTLIN_STUBS = r'''
++import com.google.gson.*
++import java.io.File
++import java.net.URLDecoder
++import java.util.concurrent.CountDownLatch
++
++private fun unwrap(v: JsonElement?): Any? = when {
++    v == null || v.isJsonNull -> null
++    v.isJsonArray -> JSONArray(v.asJsonArray)
++    v.isJsonObject -> JSONObject(v.asJsonObject)
++    v.asJsonPrimitive.isString -> v.asString
++    v.asJsonPrimitive.isBoolean -> v.asBoolean
++    else -> v.asString.toIntOrNull() ?: v.asDouble
++}
++class JSONObject(val data: JsonObject = JsonObject()) {
++    constructor(raw:String): this(JsonParser.parseString(raw).asJsonObject)
++    fun put(key:String, value:String) = apply { data.addProperty(key,value) }
++    fun getString(key:String) = data[key].asString
++    override fun toString() = data.toString()
++    fun opt(key:String) = unwrap(data[key])
++    fun optString(key:String) = opt(key)?.toString() ?: ""
++    fun optJSONArray(key:String) = opt(key) as? JSONArray
++    fun optJSONObject(key:String) = opt(key) as? JSONObject
++    fun optInt(key:String, fallback:Int) = (opt(key) as? Number)?.toInt() ?: fallback
++    fun optLong(key:String, fallback:Long) = (opt(key) as? Number)?.toLong() ?: fallback
++    fun optBoolean(key:String, fallback:Boolean = false) = opt(key) as? Boolean ?: fallback
++    fun optDouble(key:String, fallback:Double) = (opt(key) as? Number)?.toDouble() ?: fallback
++    fun getDouble(key:String) = data[key].asDouble
++    fun has(key:String) = data.has(key)
++    fun isNull(key:String) = opt(key) == null
++}
++class JSONArray(val rows: JsonArray = JsonArray()) {
++    fun length() = rows.size()
++    fun opt(index:Int) = unwrap(rows[index])
++    fun optJSONObject(index:Int) = opt(index) as? JSONObject
++    fun optString(index:Int) = opt(index)?.toString().orEmpty()
++}
++object BuildConfig { const val MERCHANT_API_BASE = "https://example.invalid" }
++class Context
++object FreeFinderConfig {
++    fun prefs(c:Context) = this
++    fun edit() = this
++    fun putString(key:String, value:String?) {}
++}
++object DealModerationRules { val Empty = this; fun blocks(d:NativeDeal) = false }
++object BillingClient {
++    object BillingResponseCode { const val OK=0; const val SERVICE_UNAVAILABLE=1; const val NETWORK_ERROR=2; const val ERROR=3 }
++}
++object ConsumeParams { fun newBuilder()=this; fun setPurchaseToken(t:String)=this; fun build()=this }
++object Handler { fun postDelayed(block:()->Unit, delay:Long) { block() } }
++data class Reply(val responseCode:Int)
++class Client(val replies:MutableList<Int>) {
++    fun consumeAsync(p:ConsumeParams, cb:(Reply,String)->Unit) { cb(Reply(replies.removeAt(0)), "fixture") }
++}
++typealias Bitmap = String
++object DealsHomeArtwork {
++    data class Entry(val id:String,val title:String,val category:String?,val brand:String)
++    fun fallbackIndex(entry:Entry, i:Int?)=i
++}
++object FreeFinderAnalytics {
++    const val DEAL_SHARED = "share"
++    fun track(instance:Any, action:String, data:Map<String,String?>) {}
++}
++object FreeFinderShareSheet {
++    val shown = mutableListOf<String?>()
++    var allowed:()->Boolean = { false }
++    fun showDealShare(instance:Any, d:NativeDeal, image:Bitmap?, check:()->Boolean) { shown.add(image); allowed = check }
++}
++object ApprovedDealPhoto { fun url(url:String?, id:String)=url }
++object DealPhotoCache {
++    lateinit var finish:(Bitmap?)->Unit
++    fun load(instance:Any, url:String, cb:(Bitmap?)->Unit) { finish = cb }
++}
++'''
++
++
++def kotlin_fixture():
++    model = (ANDROID / "NativeDealModels.kt").read_text()
++    view = (ANDROID / "MainActivity.kt").read_text()
++    merchant = (ANDROID / "BusinessActivity.kt").read_text()
++    billing = (ANDROID / "FreeFinderBillingManager.kt").read_text()
++    return (
++        model.splitlines()[0] + "\n"
++        + part(model, "import java.net.HttpURLConnection", "private val COMBINING_DIACRITICS_REGEX")
++        + KOTLIN_STUBS
++        + part(merchant, "private data class MerchantDraftValues(", "    fun canBook(") + "}\n"
++        + part(model, "private val COMBINING_DIACRITICS_REGEX", "    val destinationUrl:")
++        + part(model, "    private val benefit by", "    val displayBrand:")
++        + "    val displayTitle get()=title\n    val displayBrand get()=brand\n"
++        + part(model, "    fun withCategory(", "    fun toJson(") + "}\n"
++        + part(model, "private fun JSONObject.redemptionDetails", "data class DealMapPayload")
++        + part(model, "data class DealInteractionCounts", "object NativeDealRepository")
++        + part(model, "object NativeDealSanitizer", "private object DealDisplayText")
++        + r'''
++class Fixture {
++    private val communityVoteBonuses = mutableMapOf<String,Int>()
++    private val communityFavoriteBonuses = mutableMapOf<String,Int>()
++    private val communityOpenBonuses = mutableMapOf<String,Int>()
++    private val communityRedeemBonuses = mutableMapOf<String,Int>()
++    private val communityRatingAverages = mutableMapOf<String,Double>()
++    private val communityRatingCounts = mutableMapOf<String,Int>()
++    private val communityUpdatedAt = mutableMapOf<String,String>()
++    private val comments = mutableMapOf<String, MutableList<CommunityEntry>>()
++    private val tips = mutableMapOf<String, MutableList<CommunityEntry>>()
++    private var saves = 0
++    private fun storeCommunity() { saves++ }
++    private var billingClient: Client? = null
++    private var selected:NativeDeal? = null
++    private val homeArtworkAssignments = mapOf("d" to 0)
++    private val homeArtwork = listOf("fallback")
++    private val isFinishing = false
++    private var isDestroyed = false
++    private fun accessibleDeal(id:String) = selected
++    private fun trackDealSheet(dialog:Unit, id:String) {}
++    private val batches = mutableListOf<List<String>>()
++    private fun fetchJson(url:String, connectMs:Int, readMs:Int):JSONObject {
++        val batch = URLDecoder.decode(url.substringAfter("="), "UTF-8").split(",")
++        batches.add(batch)
++        if (batches.size == 2) throw java.net.SocketTimeoutException()
++        val rows = batch.joinToString(",") { "\"" + it + "\":{\"comments\":[],\"tips\":[]}" }
++        return JSONObject("""{"ok":true,"interactions":{$rows}}""")
++    }
++    private val optionalFeedReads = Executors.newFixedThreadPool(2)
++    private val gate = CountDownLatch(1)
++    private val started = CountDownLatch(2)
++    private val feedSession = 1L
++    private val ENABLE_REMOTE_MODERATION_FILTER = false
++    private val WEEKLY_PICK_KEY = "pick"
++    private lateinit var fixturePayload:JSONObject
++    private data class Loaded(val payload:JSONObject, val fromCache:Boolean=false)
++    private fun loadDealModeration(c:Context)=DealModerationRules.Empty
++    private fun loadFreshestDealsPayload(c:Context,e:FreeFinderConfig)=Loaded(fixturePayload)
++    private fun loadMerchantCampaigns():List<NativeDeal> { started.countDown(); gate.await(); return emptyList() }
++    private fun fetchWeeklyPick():JSONObject? { started.countDown(); gate.await(); return null }
++    private fun fetchDailyPick() = JSONObject("""{"dealId":"day"}""")
++    private fun currentDailyPick(c:Context, j:JSONObject)=j
++    private fun confirmedDailyPick(j:JSONObject):JSONObject?=j
++    private fun cachedWeeklyPick(c:Context):JSONObject?=null
++    private fun mergeDeals(a:List<NativeDeal>,b:List<NativeDeal>)=a+b
++    private fun prepareFeedCache(e:FreeFinderConfig,d:List<NativeDeal>,p:JSONObject,j:JSONObject){}
++    private fun publishFeed(s:Long,e:FreeFinderConfig,r:DealLoadResult){}
++'''
++        + part(view, "    private fun applyDealInteraction(", "    private fun toggleRedeemed(")
++        + part(view, "    private fun shareDeal(", "    private fun shareAppInvite(")
++        + part(merchant, "    private fun sameCampaign(", "    private fun postCampaign(")
++        + part(billing, "    fun consume(", "    fun resumeOrPurchaseMerchant(").replace("android.os.Handler(android.os.Looper.getMainLooper())", "Handler")
++        + part(model, "    fun load(context: Context, session:", "    fun cachedMapPayload(")
++        + part(model, "    fun loadInteractionCounts(", "    fun recordInteraction(")
++        + part(model, "    private fun hasCompleteCommunity(", "    private fun loadDealModeration(")
++        + part(model, "    private fun parseDealsPayload(", "    private fun mergeDeals(")
++        + r'''
++    fun run(args:Array<String>) {
++        val ids = (0..180).map(Int::toString)
++        val counts = loadInteractionCounts(ids + listOf(" 0 ", "", "180"))
++        check(batches.map { it.size } == listOf(90,90,1) && batches.flatten() == ids)
++        check(counts.size == 91 && "180" in counts && "90" !in counts)
++        val empty = counts.getValue("0")
++        check(empty.hasCommunitySnapshot && !hasCompleteCommunity(JSONObject("""{"comments":[]}""")))
++        check(!hasCompleteCommunity(JSONObject("""{"comments":[{"text":"missing id"}],"tips":[]}""")))
++        val a = empty.copy(comments=listOf(CommunityEntry("a","old")), tips=listOf(CommunityEntry("t","old")), updatedAt="2026-01-01")
++        applyDealInteraction("d",a)
++        comments.getValue("d").add(CommunityEntry("local-pending","pending"))
++        applyDealInteraction("d",empty.copy(comments=listOf(CommunityEntry("b","new")),updatedAt="2026-01-02"))
++        applyDealInteraction("d",a)
++        applyDealInteraction("d",empty.copy(hasCommunitySnapshot=false))
++        check(comments["d"]!!.map { it.text } == listOf("new","pending") && tips["d"] == null)
++        applyDealInteraction("d",empty.copy(comments=listOf(CommunityEntry("c","Pending"))))
++        check(comments["d"]!!.single().id == "c")
++        applyDealInteraction("d",empty)
++        check(comments["d"] == null && saves == 4)
++
++        val original = MerchantDraftValues("Provider","A","Wien","Mo","","10","5","Details")
++        val revised = original.copy(title="B")
++        check(MerchantDraftValues.fromBinding(original.toBinding()) == original)
++        check(MerchantDraftValues.needsConfirmation(true,original,revised))
++        check(MerchantDraftValues.needsConfirmation(true,null,revised))
++        check(!MerchantDraftValues.needsConfirmation(true,original,original))
++        check(!MerchantDraftValues.needsConfirmation(false,null,original))
++        check(MerchantDraftValues.bindingKey("test-token") != MerchantDraftValues.bindingKey("other-token"))
++        check(!MerchantDraftValues.bindingKey("test-token").contains("test-token"))
++        val submitted = JSONObject("""{"address":"Wien","description":"Details","packageId":"p","dealTitle":"B","restaurantName":"Test   Store","ctaURL":"https://Shop.example:443?x=1#Top"}""")
++        fun resolve(status:Int,title:String,code:String="",duplicate:Boolean=true,address:String="Wien",url:String="https://shop.example/?x=1#Top"):String? {
++            val ok = status == 200
++            val reply = JSONObject("""{"ok":$ok,"duplicate":$duplicate,"code":"$code","campaign":{"address":"$address","description":"Details","id":"a","packageId":"p","dealTitle":"$title","restaurantName":"Test Store","ctaURL":"$url"}}""")
++            return resolveCampaign(status,reply,submitted)
++        }
++        check(resolve(200,"B") == null && resolve(200,"A")=="A")
++        check(resolve(200,"B",duplicate=false)==null)
++        check(runCatching { resolve(200,"B",duplicate=false,url="https://shop.example/?x=2#Top") }.isFailure)
++        check(runCatching { resolve(200,"B",duplicate=false,url="https://shop.example/Other?x=1#Top") }.isFailure)
++        check(runCatching { resolve(200,"B",duplicate=false,url="https://shop.example/?x=1#top") }.isFailure)
++        check(runCatching { resolve(200,"A",duplicate=false) }.isFailure)
++        check(runCatching { resolve(200,"B",address="") }.isFailure)
++        check(resolve(409,"A","campaign_draft_conflict")=="A" && runCatching { resolve(409,"A") }.isFailure)
++        for ((codes,success) in listOf(listOf(0) to true,listOf(2,0) to true,listOf(2,3) to false,listOf(4) to false)) {
++            billingClient = Client(codes.toMutableList())
++            val outcomes = mutableListOf<Boolean>()
++            consume("fixture") { outcomes.add(it) }
++            check(outcomes == listOf(success) && billingClient!!.replies.isEmpty())
++        }
++        val cases = JsonParser.parseString(File(args[0]).readText()).asJsonArray
++        for (row in cases) {
++            val v = row.asJsonArray.map { it.asString }
++            val b = DealCategoryFilter.benefit(v[0],v[1],v[2]).name.replace("_","")
++            check(b.equals(v[3], true)) { v[1] }
++        }
++        var previous:List<NativeDeal>? = null
++        for (file in args.drop(1)) {
++            fixturePayload = JSONObject(File(file).readText())
++            val deals = parseDealsPayload(fixturePayload)
++            check(deals.isNotEmpty() && authoritativeDealIDs(fixturePayload) == deals.map { it.id }.toSet())
++            check(authoritativeDealIDs(fixturePayload,true) == null)
++            previous?.let { old ->
++                check(old.size == deals.size)
++                old.zip(deals).forEach { (a,b) -> check(a.id==b.id && a.title==b.title && a.photoUrl==b.photoUrl && a.redemption==b.redemption) }
++            }
++            previous=deals
++            println("Kotlin: "+deals.size+" valid rows, "+deals.count { it.isFree }+" free, " + fixturePayload.optString("feedVersion"))
++            for (day in listOf("2026-12-28","2027-01-01","2027-01-15")) {
++                val now=Instant.parse(day + "T11:00:00Z")
++                val cleaned=NativeDealSanitizer.clean(deals, LocalDate.parse(day))
++                val visible=NativeDealSanitizer.visible(cleaned,now)
++                check(visible.none { NativeDealSanitizer.hasConfirmedExpired(it,now) })
++                println("$day: "+cleaned.size+" source, "+visible.size+" visible, 0 expired visible")
++            }
++        }
++        val deal = previous!!.first().copy(id="d",source="fixture",validOn=null,expires=null,validUntil="2027-01-01",expiryEstimated=false,photoUrl=null)
++        val end = Instant.parse("2027-01-01T23:00:00Z") // midnight in Vienna
++        check(NativeDealSanitizer.visible(listOf(deal),end.minusMillis(1)).size == 1)
++        check(NativeDealSanitizer.visible(listOf(deal,deal.copy(id="keep",expiryEstimated=true)),end).single().id=="keep")
++        val photo = deal.copy(photoUrl="approved")
++        selected=deal; shareDeal(deal)
++        selected=photo; shareDeal(photo); DealPhotoCache.finish("photo")
++        shareDeal(photo); DealPhotoCache.finish(null)
++        shareDeal(photo); selected=deal; DealPhotoCache.finish("changed")
++        check(!FreeFinderShareSheet.allowed())
++        selected=photo; shareDeal(photo); selected=null; DealPhotoCache.finish("revoked")
++        selected=photo; shareDeal(photo); isDestroyed=true; DealPhotoCache.finish("destroyed")
++        check(FreeFinderShareSheet.shown == listOf("fallback","photo",null))
++
++        // Hold both auxiliary responses until the first usable, daily-resolved list arrives.
++        try {
++            var early = false
++            load(Context(),1L) { initial ->
++                check(started.await(2,TimeUnit.SECONDS) && gate.count==1L)
++                check(initial.confirmedDailySelection && initial.featuredDailyDealID=="day")
++                early = true
++                gate.countDown()
++            }
++            check(early)
++            val blocked = optionalFeedReads.submit<String> { Thread.sleep(5000); "late" }
++            check(blocked.before(System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(20)) == null)
++            blocked.cancel(true)
++        } finally { gate.countDown(); optionalFeedReads.shutdownNow() }
++        println("Kotlin community, merchant retry, expiry, benefits, feed loading, batching, photo sharing and decoding PASS")
++    }
++}
++fun main(args:Array<String>) = Fixture().run(args)
++''')
++
++
++def kotlin(temp, args):
++    source = temp / "Review.kt"
++    source.write_text(kotlin_fixture())
++    cache = Path.home() / ".gradle/caches/modules-2/files-2.1"
++
++    def jar(group, name, version):
++        match = next((cache / group / name).glob(f"{version}/*/{name}-{version}.jar"), None)
++        if match is None:
++            raise RuntimeError(f"Missing local dependency {group}:{name}:{version}")
++        return str(match)
++
++    java = shutil.which("java")
++    studio = Path("/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java")
++    if studio.exists():
++        java = str(studio)
++    jars = [
++        jar("org.jetbrains.kotlin", "kotlin-compiler-embeddable", "2.2.10"),
++        jar("org.jetbrains.kotlin", "kotlin-stdlib", "2.2.10"),
++        jar("org.jetbrains.kotlin", "kotlin-script-runtime", "2.2.10"),
++        jar("org.jetbrains.kotlin", "kotlin-reflect", "1.6.10"),
++        jar("org.jetbrains", "annotations", "13.0"),
++        jar("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "1.8.0"),
++        jar("com.google.code.gson", "gson", "2.11.0"),
++    ]
++    cp = os.pathsep.join(jars)
++    subprocess.run([java, "-Xmx384m", "-cp", cp, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
++                    "-no-stdlib", "-no-reflect", "-classpath", cp, "-d", temp / "classes", source,
++                    ANDROID / "DealFeedSort.kt", ANDROID / "DealCategoryFilter.kt",
++                    ANDROID / "DealRedemptionPolicy.kt"], check=True)
++    subprocess.run([java, "-Xmx128m", "-cp", str(temp / "classes") + os.pathsep + cp,
++                    "com.stefanataalla.freefinderwien.ReviewKt", *args], check=True, timeout=30)
++
++
++if __name__ == "__main__":
++    if len(sys.argv) not in [2, 3]:
++        sys.exit(__doc__)
++    with tempfile.TemporaryDirectory(prefix="freefinder-review-") as directory:
++        temp = Path(directory)
++        cases = temp / "cases.json"
++        cases.write_text(json.dumps(CASES))
++        args = [cases, *sys.argv[1:]]
++        swift(temp, args)
++        kotlin(temp, args)
+diff --git a/scripts/test-referral-resume.mjs b/scripts/test-referral-resume.mjs
+index 4150f5a691d750c7cf2a8d053ec5e3f341e4e8e1..112e48ebf0f4b9ce00aba386242667b0839f4b19 100644
+--- a/scripts/test-referral-resume.mjs
++++ b/scripts/test-referral-resume.mjs
+@@ -190,7 +190,22 @@ struct Status {
+             StoreKit.Transaction(id: id, productID: "com.stefanataalla.freefinderwien.premium.monthly")
+         }
+         Probe.reset(); Probe.transactions = []; Probe.history = [.verified(historical())]
+-        let expired = Harness(); expired.addHistoryMetadata(); await expired.refresh()
++        let review = Harness(state: "store_review"); review.addHistoryMetadata()
++        Probe.expect(review.server.rewards.first?.underReview == true, "expired store code stays under review")
++        await review.refresh()
++        Probe.expect(Probe.confirmationIDs == ["30"] && review.status?.rewards.first?.state == "redeemed", "late verified receipt resolves store_review")
++        Probe.reset(); Probe.transactions = []; Probe.history = [.verified(historical())]
++        let multiple = Harness(); multiple.addHistoryMetadata()
++        var older = Reward(id: "old", createdAt: 0, state: "store_review", months: 1, redemptionURL: nil, newExpiry: nil)
++        older.productId = multiple.server.rewards[0].productId; older.offerId = "older"
++        older.reservedAt = multiple.server.rewards[0].reservedAt
++        multiple.server.rewards.insert(older, at: 0)
++        await multiple.refresh()
++        Probe.expect(Probe.confirmationIDs == ["30"] && Probe.historyScans == 1, "an older review cannot block a newer matching reservation")
++        Probe.reset(); Probe.transactions = []; Probe.history = [.verified(historical())]
++        let expired = Harness(); expired.addHistoryMetadata()
++        Probe.expect(expired.server.rewards.first?.underReview == true, "missing URL hides store CTA")
++        await expired.refresh()
+         Probe.expect(Probe.historyScans == 1 && Probe.confirmationIDs == ["30"] && expired.status?.rewards.first?.state == "redeemed", "an expired matching code is confirmed from transaction history")
+         Probe.expect(Probe.trials == 0 && Probe.requests == ["register", "confirm-redemption"], "historical recovery never confirms a new trial or replays a redemption")
+         await expired.refresh()
+@@ -278,7 +293,8 @@ ${method('    private func recoverHistoricalReward(', '    func prepareTrial()')
+ }\n`;
+     const sdkFile = path.join(temp, 'storekit.swift');
+     fs.writeFileSync(sdkFile, sdkSource);
+-    execFileSync('swiftc', ['-typecheck', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios16.0', sdkFile],
++    execFileSync('swiftc', ['-typecheck', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios16.0', sdkFile,
++      path.join(root, 'FreeFinderWien/AppleRewardDevice.swift')],
+       { stdio: 'inherit', timeout: 90000 });
+     console.log('PASS historical recovery typechecks against the real StoreKit SDK at iOS 16 minimum (not an app build)');
+   }
