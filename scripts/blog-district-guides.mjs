@@ -11,12 +11,13 @@ export const newDistrictGuides = [
   {
     code: 1010, name: 'Innere Stadt', key: 'innere-stadt', photo: 'indian-meal', short: 'Gutscheine und Stadtpark',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Einlösung am Neuen Markt', 'vienna-sweets-3plus1-wien-neuer-markt.html'],
     focus: 'Neuer Markt, Stadtpark und Ganesha',
     intro: 'Am Neuen Markt gibt es bei ausgewählten Süßigkeiten ein viertes Stück dazu. Für eine Pause am Stadtpark brauchst du keinen Einkauf.',
     headings: ['Mitbringsel am Neuen Markt und Essen bei Ganesha', 'Vom Parkring zum Teich oder ins Museum', 'Wann spart ihr bei Ganesha wirklich?'],
     deals: [
       ['Vienna Sweets & Gifts: 3+1 auf ausgewählte Produkte', 'Neuer Markt 8a', 'Beim Kauf von drei teilnehmenden Produkten gibt es eines dazu. Die Aktion gilt nur für die ausgewiesene Auswahl und solange der Vorrat reicht. Die Angebotsseite nennt kein fixes Enddatum.', 'https://viennasweets.com/de/offers'],
-      ['Ganesha: 10 € Rabatt ab 50 €', 'Eschenbachgasse 4', 'Bis 31. Dezember 2026 bei Konsumation im Restaurant. Ein Gutschein pro Person und Bestellung. Die Seite erwähnt in der Anleitung auch Lieferung, nennt in den Bedingungen aber ausdrücklich den Restaurantbesuch. Einlösung deshalb vor der Bestellung abklären.', 'https://www.gutschein.at/ganesha-restaurant/10-euro-gutschein'],
+      ['Ganesha: 10 € Rabatt ab 50 €', 'Eschenbachgasse 4', 'Bis 31. Dezember 2026 bei Konsumation im Restaurant. Ein Gutschein pro Person und Bestellung. Die Seite erwähnt in der Anleitung auch Lieferung, nennt in den Bedingungen aber ausdrücklich den Restaurantbesuch. Einlösung deshalb vor der Bestellung abklären.', 'https://www.gutschein.at/ganesha-restaurant/10-euro-gutschein', null, '2026-12-31T23:59:59+01:00'],
     ],
     free: [
       ['Stadtpark', 'Parkring', 'Zum goldenen Johann-Strauss-Denkmal und an den Teich kommst du ohne Eintritt. Für einen Spaziergang mit Hund führt die Route stattdessen an die Wienflusspromenade. Dort ist eine eigene Hundezone eingerichtet, im Stadtpark selbst sind Hunde verboten. Den Übersichtsplan kannst du auf der Stadtseite herunterladen.', 'https://www.wien.gv.at/freizeit/stadtpark'],
@@ -29,11 +30,12 @@ export const newDistrictGuides = [
     code: 1030, name: 'Landstraße', key: 'landstrasse', photo: 'double-smashburger', short: 'Burger und Schweizergarten',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
     reviewedOn: '2026-12-10',
+    followUp: ['Verkostungen auf der Landstraßer Hauptstraße', 'produktproben-wien.html#verkostung'],
     focus: 'Vom Rochusmarkt zum Belvedere 21',
-    intro: 'Am Rochusmarkt gibt es einen Burger unter 10 €. An der Arsenalstraße hast du die Wahl zwischen zeitgenössischer Kunst und dem Schweizergarten.',
+    intro: 'Am Rochusmarkt endet das Burgerangebot am 31. Dezember 2026. Beim Belvedere 21 kannst du Kunst ansehen oder im Schweizergarten spazieren gehen.',
     headings: ['Smashburger bei ABBY und Eintritt ins Belvedere 21', 'Schweizergarten oder Bezirksgeschichte', 'Was kostet der Nachmittag für zwei Generationen?'],
     deals: [
-      ['ABBY: Doppel-Smashburger um 9,90 €', 'Landstraßer Hauptstraße 50', 'Der Betreiber nennt den 31. Dezember 2026 als Ende. Bestätigt ist der Burger mit zwei Fleischportionen; Pommes und Getränk sind nicht als Teil des Angebots ausgewiesen.', instagram('DfS8EP4oW02'), ['/blog/abby-smashburger-990-wien-rochusmarkt.html', 'ABBY-Guide']],
+      ['ABBY: Doppel-Smashburger um 9,90 €', 'Landstraßer Hauptstraße 50', 'Der Betreiber nennt den 31. Dezember 2026 als Ende. Bestätigt ist der Burger mit zwei Fleischportionen; Pommes und Getränk sind nicht als Teil des Angebots ausgewiesen.', instagram('DfS8EP4oW02'), ['/blog/abby-smashburger-990-wien-rochusmarkt.html', 'ABBY-Guide'], '2026-12-31T23:59:59+01:00'],
       ['Belvedere 21: 8 € statt 12 € für Berechtigte', 'Arsenalstraße 1', 'Beim Quellencheck nennt das Museum 8 € für Studierende unter 26 und Senior:innen ab 65 statt 12 € regulär. Unter 19 Jahren ist der Museumseintritt frei. Nachweis mitnehmen und den tagesaktuellen Preis prüfen. Das gilt für Belvedere 21, nicht für das Obere Belvedere.', 'https://www.belvedere.at/besuch/belvedere-21'],
     ],
     free: [
@@ -46,6 +48,7 @@ export const newDistrictGuides = [
   {
     code: 1040, name: 'Wieden', key: 'wieden', photo: 'museum', short: 'Karlsplatz und Gratis-Museen',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Freier Eintritt am ersten Sonntag', 'gratis-museen-wien-erster-sonntag.html#oeffnungszeiten'],
     focus: 'Stadtgeschichte am Karlsplatz ohne Eintritt',
     intro: 'Im Wien Museum ist die Dauerausstellung frei. Für den Blick von der Karlskirche und die Sonderausstellungen brauchst du eigene Tickets.',
     headings: ['Kombikarte und Aussichtsterrasse', 'Zwei Museen zwischen Karlsplatz und Klagbaumgasse', 'Zwei Museen an einem Sonntag'],
@@ -64,6 +67,7 @@ export const newDistrictGuides = [
     code: 1050, name: 'Margareten', key: 'margareten', photo: 'kebab', short: 'Kebap, Pasta und Schnitzelbox',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
     reviewedOn: '2026-12-16',
+    followUp: ['Mittagessen bis 10 € im Vergleich', 'guenstig-essen-wien.html#mittagessen-unter-10'],
     focus: 'Kebap, Pasta und Schnitzelbox',
     intro: 'Günstig essen in Margareten: Kebap, Pasta und Munchos-Schnitzelbox. Mit Adressen, getrennten Lokal- und Lieferpreisen sowie Gratis-Zielen in 1050 Wien.',
     headings: ['Zwei Mittagessen zwischen Hausnummer 116 und 144', 'Bruno-Kreisky-Park und Bezirksmuseum', 'Die Rechnung für das Menü M7'],
@@ -85,11 +89,12 @@ export const newDistrictGuides = [
   {
     code: 1060, name: 'Mariahilf', key: 'mariahilf', photo: 'pizza', short: '1+1-Pizza und Esterházypark',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Pizzaangebote und Bestellwege vergleichen', 'eins-plus-eins-wien.html#essen-zu-zweit'],
     focus: 'Donnerstag zu zweit in der Barnabitengasse',
-    intro: 'Bei Papa Duck gibt es donnerstags bis Ende 2026 eine zweite Pizza dazu. Wer danach zum Flakturm geht, braucht nur fürs Haus des Meeres eine Eintrittskarte.',
+    intro: 'In der Barnabitengasse war die zweite Pizza für Donnerstage bis Ende 2026 angekündigt. Am Flakturm ist der Esterházypark frei zugänglich.',
     headings: ['Pizza für zwei und Eintritt mit ZOOcard', 'Rund um den Flakturm und im Bezirksmuseum', 'Mit oder ohne ZOOcard zum Esterházypark'],
     deals: [
-      ['Papa Duck: 1+1 Pizza am Donnerstag', 'Barnabitengasse 1', 'Laut Ankündigung donnerstags bis Ende 2026. Vor dem Bestellen sagen, dass du die Aktion nutzen willst, und nach Pizzasorten und Verfügbarkeit fragen.', instagram('De9jT6GspGW')],
+      ['Papa Duck: 1+1 Pizza am Donnerstag', 'Barnabitengasse 1', 'Laut Ankündigung donnerstags bis Ende 2026. Vor dem Bestellen sagen, dass du die Aktion nutzen willst, und nach Pizzasorten und Verfügbarkeit fragen.', instagram('De9jT6GspGW'), null, '2026-12-31T23:59:59+01:00'],
       ['Haus des Meeres: 10 % auf den Tageseintritt mit ZOOcard', 'Fritz-Grünbaum-Platz 1', 'Der Tiergarten Schönbrunn führt das Haus des Meeres als Partner der ZOOcard. Karte vor dem Ticketkauf vorzeigen; der Vorteil betrifft den Tageseintritt, nicht pauschal alle Tickets oder Leistungen.', zoocard],
     ],
     free: [
@@ -102,6 +107,7 @@ export const newDistrictGuides = [
   {
     code: 1080, name: 'Josefstadt', key: 'josefstadt', photo: 'coffee', short: 'Frühkaffee und Theater',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Wann es Karten um 7 € gibt', 'rabatte-wien.html#theater'],
     focus: 'Frühkaffee und ein Abend im Theater',
     intro: 'Auf der Josefstädter Straße gibt es zwei wichtige Zeitfenster: eines morgens im Café Hummel, das andere vor einer Vorstellung für U27-Gäste.',
     headings: ['Vom Café Hummel zum Theater in der Josefstadt', 'Schmidgasse und Schönbornpark ohne Eintritt', 'Wann öffnet der Kartenverkauf für eine Freitagsvorstellung?'],
@@ -119,25 +125,27 @@ export const newDistrictGuides = [
   {
     code: 1090, name: 'Alsergrund', key: 'alsergrund', photo: 'asian-restaurant', short: 'Franz-Josefs-Bahnhof und Theater',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Einlösung bei Hitomi Francis', 'hitomi-francis-10-euro-gutschein-wien.html'],
     focus: 'Essen und Theater an der Währinger Straße',
     intro: 'Rund um den Arne-Karlsson-Park liegen Theater und Museum. Beim Essen gilt je nach Lokal die Online-Reservierung oder der Handy-Gutschein.',
     headings: ['Helloworld, Hitomi Francis und das Schubert Theater', 'Gegenüber dem Theater: Museum und Park', 'Zwei Rabatte für eine Rechnung von 40 € im Vergleich'],
     deals: [
-      ['Da Luigi: große Pizza zum Preis der kleinen', 'Liechtensteinstraße 8', 'Am 22. Dezember geprüft: 33 cm zum Preis von 26 cm, nur Abholung Montag bis Donnerstag. Bis 29. Jänner 2027 angekündigt; letzter regulär passender Wochentag ist Donnerstag, 28. Jänner. Endpreis und Feiertagsbetrieb vorbestätigen.', 'https://www.instagram.com/p/Dg-je5Wg8zB/', ['/blog/da-luigi-pizza-abholung-33-cm-wien.html', 'Abholweg, Kartenvergleich und Termine']],
-      ['Helloworld: 20 % mit Online-Reservierung', 'Spitalgasse 1A', 'Am 17. Dezember geprüft: Für Besuche vom 28. Dezember 2026 bis 9. Jänner 2027: Speisen und Getränke à la carte, Mittagsmenüs ausgeschlossen. Online über die Restaurantwebsite reservieren und Feiertagsöffnung bestätigen.', 'https://www.instagram.com/p/DhA6m1WFJUc/', ['/blog/helloworld-wien-20-prozent-online-reservierung.html', 'Reservierungsweg und Preisvergleich']],
-      ['Hitomi Francis: 10 € Rabatt ab 40 €', 'Julius-Tandler-Platz 3', 'Bis 31. Dezember 2026 für Konsumation im Restaurant. Den Gutschein am Handy vor dem Bestellen vorzeigen. Das Angebot ist nicht mit der Hitomi-Aktion am Naschmarkt gleichzusetzen.', 'https://www.gutschein.at/hitomi-wok-und-grill/10-euro-gutschein'],
+      ['Da Luigi: große Pizza zum Preis der kleinen', 'Liechtensteinstraße 8', 'Am 22. Dezember geprüft: 33 cm zum Preis von 26 cm, nur Abholung Montag bis Donnerstag. Bis 29. Jänner 2027 angekündigt; letzter regulär passender Wochentag ist Donnerstag, 28. Jänner. Endpreis und Feiertagsbetrieb vorbestätigen.', 'https://www.instagram.com/p/Dg-je5Wg8zB/', ['/blog/da-luigi-pizza-abholung-33-cm-wien.html', 'Abholweg, Kartenvergleich und Termine'], '2027-01-29T23:59:59+01:00'],
+      ['Helloworld: 20 % mit Online-Reservierung', 'Spitalgasse 1A', 'Am 17. Dezember geprüft: Für Besuche vom 28. Dezember 2026 bis 9. Jänner 2027: Speisen und Getränke à la carte, Mittagsmenüs ausgeschlossen. Online über die Restaurantwebsite reservieren und Feiertagsöffnung bestätigen.', 'https://www.instagram.com/p/DhA6m1WFJUc/', ['/blog/helloworld-wien-20-prozent-online-reservierung.html', 'Reservierungsweg und Preisvergleich'], '2027-01-09T23:59:59+01:00'],
+      ['Hitomi Francis: 10 € Rabatt ab 40 €', 'Julius-Tandler-Platz 3', 'Bis 31. Dezember 2026 für Konsumation im Restaurant. Den Gutschein am Handy vor dem Bestellen vorzeigen. Das Angebot ist nicht mit der Hitomi-Aktion am Naschmarkt gleichzusetzen.', 'https://www.gutschein.at/hitomi-wok-und-grill/10-euro-gutschein', null, '2026-12-31T23:59:59+01:00'],
       ['Schubert Theater: 18 € statt 27,50 € für Berechtigte', 'Währinger Straße 46', 'Der ermäßigte Tarif gilt etwa mit Ö1 intro oder für Schüler:innen und Studierende unter 27 mit Nachweis. Die veröffentlichten Preise betreffen Eigenproduktionen; Gastspiele und andere Sondertermine können abweichen.', 'https://schuberttheater.at/preise-gutscheine-und-abonnements/'],
     ],
     free: [
       districtMuseum('alsergrund', 'Alsergrund', 'Währinger Straße 43', 'Die Gedenkräume für Erich Fried und Heimito von Doderer kannst du montags von 17 bis 19 Uhr und mittwochs von 16:30 bis 18:30 Uhr gratis besuchen. Das Museum schließt in den Wiener Schulferien und an Feiertagen. Das Sparefroh-Haus im Hof hat eigene Termine. Wer es sehen möchte, prüft vorab, ob der Hofpavillon an diesem Tag öffnet.'),
       ['Arne-Karlsson-Park', 'Währinger Straße bei der Spitalgasse', 'Der Park ist ein praktischer Treffpunkt vor dem Theater. Für den stufenlosen Weg zum Bezirksmuseum gehst du von der Parkseite ins Haus. Die Straßenbahn 5 hält an der Spitalgasse bei der Währinger Straße, die Linien 37, 38, 40, 41 und 42 bei der Sensengasse.', 'https://www.wien.gv.at/freizeit/parks-1090', ['https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/', 'Anfahrt und Zugang vom Park']],
     ],
-    route: 'Bei Hitomi Francis am Franz-Josefs-Bahnhof bleiben mit Gutschein 30 €. Für eine gleich hohe, vollständig berechtigte À-la-carte-Bestellung bei Helloworld wären es 32 €. Dort startet die Aktion erst am 28. Dezember.',
+    route: 'Bei Hitomi Francis am Franz-Josefs-Bahnhof bleiben mit Gutschein 30 €. Für eine gleich hohe, vollständig berechtigte À-la-carte-Bestellung bei Helloworld wären es 32 €. Beide Rabatte überschneiden sich nur vom 28. bis 31. Dezember 2026.',
     faq: ['Ist der Hitomi-Gutschein in jeder Filiale einlösbar?', 'Hier ist der Gutschein für Hitomi Francis am Julius-Tandler-Platz gemeint. Bedingungen anderer Standorte können abweichen.'],
   },
   {
     code: 1110, name: 'Simmering', key: 'simmering', photo: 'restaurant-buffet', short: 'Geburtstagsbuffet und 1+1-Kino',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Kino mit Magenta Moments', 'magenta-moments-kino-1plus1-wien.html'],
     focus: 'Geburtstagsbuffet oder Kino im Gasometer?',
     intro: 'Ein Geburtstag am Dienstag ist in Simmering ein Sonderfall. Für das Buffet gibt es zwei Ersatztermine, fürs Kino zählt der Dienstag selbst.',
     headings: ['Geburtstag bei Watertuin und Kinotickets mit Magenta', 'Vom Zentralfriedhof zum Enkplatz', 'So plant ihr einen Dienstagsgeburtstag'],
@@ -155,11 +163,12 @@ export const newDistrictGuides = [
   {
     code: 1120, name: 'Meidling', key: 'meidling', photo: 'pizza-alternative', short: 'Pizza und Theaterkarten',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Pizza ab 20 € Bestellwert in Meidling', 'gratis-pizza-wien-laziz-food.html'],
     focus: 'Pizza in Hetzendorf und ein Abend im WERK X',
-    intro: 'Eine klassische Pizza und eine Frühbucherkarte im WERK X kosten im Dezember zusammen ab 24,50 € pro Person.',
+    intro: 'Mit den angekündigten Pizzapreisen für Dezember 2026 und einer Frühbucherkarte im WERK X ergibt sich ein Abendbudget ab 24,50 € pro Person.',
     headings: ['Pizzapreise und Theaterkarten', 'Ohne Ticket in die Längenfeldgasse und den Theresienbadpark', 'Was kosten Pizza und Theater zu zweit?'],
     deals: [
-      ['M2 La Romana: Pizza ab 8,50 € im Dezember', 'Hetzendorfer Straße 80', 'Für Dezember 2026 nennt der Betreiber klassische Pizzen ab 8,50 € und Spezialpizzen um 11,50 €. Bei Bestellung über einen Lieferdienst vorher Preise und Gebühren prüfen.', instagram('DgMwmvoOI77')],
+      ['M2 La Romana: Pizza ab 8,50 € im Dezember', 'Hetzendorfer Straße 80', 'Für Dezember 2026 nennt der Betreiber klassische Pizzen ab 8,50 € und Spezialpizzen um 11,50 €. Bei Bestellung über einen Lieferdienst vorher Preise und Gebühren prüfen.', instagram('DgMwmvoOI77'), null, '2026-12-31T23:59:59+01:00'],
       ['WERK X: Frühbucherkarte um 16 € statt 20 €', 'Oswaldgasse 35A', 'Der Preisvergleich gilt für reguläre Vorstellungen zum Normaltarif. Verfügbarkeit und Frühbucherfrist im Spielplan prüfen. Premieren, andere Spielorte und Sonderveranstaltungen können abweichen.', 'https://werk-x.at/spielplan-karten/karteninfo/'],
     ],
     free: [
@@ -172,6 +181,7 @@ export const newDistrictGuides = [
   {
     code: 1130, name: 'Hietzing', key: 'hietzing', photo: 'riesenrad', short: 'Schönbrunn und Zoo-Vorteile',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Zoo-Einzelkarten oder Familienpaket', 'rabatte-wien.html#rechnen'],
     focus: 'Schönbrunn mit und ohne Tiergarten-Ticket',
     intro: 'Vom Hietzinger Tor kannst du direkt in den Schlosspark. Wer auch ins Riesenrad möchte, kann die beiden Ausflüge auf verschiedene Tage legen.',
     headings: ['Kombikarte für zwei Ausflüge oder Rabatt im Zoo-Lokal', 'Schlosspark und Bezirksmuseum ohne Eintritt', 'Wann rechnet sich die Kombikarte?'],
@@ -189,6 +199,7 @@ export const newDistrictGuides = [
   {
     code: 1140, name: 'Penzing', key: 'penzing', photo: 'cinema', short: 'Kino, Technik und Dehnepark',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Ermäßigungen im Technischen Museum', 'studentenrabatte-wien.html#nachweis'],
     focus: 'Technik, Dehnepark oder Kino in Auhof',
     intro: 'Ein Waldspielplatz im Dehnepark für den Nachmittag, ein Film in Auhof für den Abend: Für Kino und Museum brauchst du unterschiedliche Nachweise.',
     headings: ['Kinokassa in Auhof und Museum an der Mariahilfer Straße', 'Zum Waldspielplatz oder ins Bezirksmuseum', 'Was bringt das KlimaTicket an der Museumskassa?'],
@@ -206,6 +217,7 @@ export const newDistrictGuides = [
   {
     code: 1160, name: 'Ottakring', key: 'ottakring', photo: 'thermal', short: 'Frühschwimmen und Brunnenmarkt',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Lebensmittel in der VHS Ottakring abholen', 'gratis-essen-wien.html#fairteiler'],
     focus: 'Frühschwimmen und eine Runde am Yppenplatz',
     intro: 'Die günstige Schwimmzeit endet schon vor acht. Wer später startet, kann zum Yppenplatz gehen oder eine Führung in der Brauerei buchen.',
     headings: ['Wintertarif im Bad und Führung mit Vienna City Card', 'Marktgassen und Ottakringer Bezirksgeschichte', 'Was lässt sich am Donnerstag verbinden?'],
@@ -223,12 +235,13 @@ export const newDistrictGuides = [
   {
     code: 1170, name: 'Hernals', key: 'hernals', photo: 'burger', short: 'Burgerangebote und Wienerwald',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Bestellung bei der Burgermanufaktur', 'burgermanufaktur-3-hamburger-wien-hernals.html'],
     focus: 'Burger am Elterleinplatz oder online für drei?',
-    intro: 'Zwei Crispy Chicken mit Handy-Gutschein oder drei Burger im Onlinepaket: In Hernals entscheidet die Größe eurer Runde mit.',
+    intro: 'In Hernals rechnet sich das Onlinepaket für drei anders als der Handy-Gutschein für zwei. Die Gutscheinfrist endet am 31. Dezember 2026.',
     headings: ['Elterleinplatz und Hernalser Hauptstraße im Vergleich', 'Alt-Hernals und die Schwarzenbergallee', 'Die Dreierbestellung aufteilen'],
     deals: [
       ['Burgermanufaktur: drei ausgewählte Hamburger um 17,34 €', 'Hernalser Hauptstraße 149', 'Laut Betreiber bei Onlinebestellung der ausgewiesenen Aktion. Schau im Warenkorb nach den teilnehmenden Burgern und allfälligen Bestell- oder Lieferkosten; kein öffentlich bestätigtes Enddatum.', 'https://www.instagram.com/reel/DgFPuNaRrFg/', ['/blog/burgermanufaktur-3-hamburger-wien-hernals.html', 'Burgermanufaktur-Guide']],
-      ['Burger King Elterleinplatz: Crispy Chicken 1+1', 'Elterleinplatz 8', 'Bis 31. Dezember 2026 in teilnehmenden Restaurants. Gutschein mobil an der Kassa vor dem Bestellen zeigen; das Angebot betrifft Crispy Chicken, nicht beliebige Burger oder Menüs.', 'https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis'],
+      ['Burger King Elterleinplatz: Crispy Chicken 1+1', 'Elterleinplatz 8', 'Bis 31. Dezember 2026 in teilnehmenden Restaurants. Gutschein mobil an der Kassa vor dem Bestellen zeigen; das Angebot betrifft Crispy Chicken, nicht beliebige Burger oder Menüs.', 'https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis', null, '2026-12-31T23:59:59+01:00'],
     ],
     free: [
       ['Schwarzenbergpark', 'An der Neuwaldegger Straße', 'Fahr mit dem 43er bis Neuwaldegg und schau dir die Säulen am Anfang der Schwarzenbergallee an. Dort hat Joseph Kyselak seinen Namen hinterlassen. Für eine kurze Runde mit Kindern bietet sich der Waldspielplatz an. Für eine längere Tour kannst du auf den Stadtwanderweg 3 zum Hameau wechseln.', 'https://www.wien.gv.at/freizeit/naherholungsgebiet-schwarzenbergpark'],
@@ -240,6 +253,7 @@ export const newDistrictGuides = [
   {
     code: 1190, name: 'Döbling', key: 'doebling', photo: 'museum', short: 'Musikmuseen und Kahlenberg',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Sonntagszeiten im Beethoven Museum', 'gratis-museen-wien-erster-sonntag.html#oeffnungszeiten'],
     focus: 'Beethoven und Strauss zum kleinen Preis',
     intro: 'In der Probusgasse ist der erste Sonntag entscheidend, im House of Strauss die Vorteilskarte. Danach geht es in den Park oder auf den Kahlenberg.',
     headings: ['Zwei Musikmuseen, zwei verschiedene Tarife', 'Aussicht am Kahlenberg oder Pause in Heiligenstadt', 'Ein Sonntag mit Beethoven'],
@@ -258,6 +272,7 @@ export const newDistrictGuides = [
     code: 1200, name: 'Brigittenau', key: 'brigittenau', photo: 'cinema', short: 'Kino und Minigolf am Handelskai',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
     reviewedOn: '2026-12-16',
+    followUp: ['Minigolf am Geburtstag bei Balls&Clubs', 'geburtstag-gratis-wien.html#minigolf'],
     focus: 'Minigolf und Kino am Handelskai',
     intro: 'In der Millennium City zählt beim Minigolf die Kinderclubkarte, beim Kino der Handyvertrag. Vor dem Film bleibt Zeit für einen Spaziergang.',
     headings: ['Welche Karte braucht ihr in der Millennium City?', 'Allerheiligenpark und Friedrich-Engels-Platz', 'Ein Donnerstag mit reservierten Kinoplätzen'],
@@ -276,11 +291,12 @@ export const newDistrictGuides = [
     code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'indian-meal', short: 'Abholrabatt, Geburtstag und Wasserpark',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
     reviewedOn: '2026-12-16',
+    followUp: ['Feiern im Brünner Stadl', 'geburtstag-gratis-wien.html#bruenner-stadl'],
     focus: 'Abholen oder feiern auf der Brünner Straße',
-    intro: 'Bei Haveli Express zählt, was in der Abholbestellung steckt. Im Brünner Stadl zählt, wie viele Gäste zur Geburtstagsfeier kommen.',
+    intro: 'Der Abholrabatt bei Haveli Express ist bis 31. Dezember 2026 angekündigt. Im Brünner Stadl gibt es ab vier Geburtstagsgästen eine Torte.',
     headings: ['Abholrabatt und Torte ab vier Personen', 'Am Wasserpark und im Bezirksmuseum', 'Beispiel für eine gemischte Abholbestellung'],
     deals: [
-      ['Haveli Express: 20 % auf Speisen bei Abholung', 'Brünner Straße 76/3', 'Bis 31. Dezember 2026 gibt es bei Selbstabholung 20 % auf Speisen. Getränke, Mittagsaktionen und andere Angebote sind ausgenommen. Der Nachlass gilt nicht für Lieferungen.', 'https://www.haveli-express.at/', ['/blog/haveli-express-20-prozent-abholung-wien-floridsdorf.html', 'Abholrabatt und Ausnahmen']],
+      ['Haveli Express: 20 % auf Speisen bei Abholung', 'Brünner Straße 76/3', 'Bis 31. Dezember 2026 gibt es bei Selbstabholung 20 % auf Speisen. Getränke, Mittagsaktionen und andere Angebote sind ausgenommen. Der Nachlass gilt nicht für Lieferungen.', 'https://www.haveli-express.at/', ['/blog/haveli-express-20-prozent-abholung-wien-floridsdorf.html', 'Abholrabatt und Ausnahmen'], '2026-12-31T23:59:59+01:00'],
       ['XXL Brünner Stadl: Geburtstagstorte ab vier Personen', 'Brünner Straße 44', 'Wer hier ab vier Personen Geburtstag feiert, bekommt eine Torte mit Wunderkerzen und die Tischdekoration gratis dazu. Melde die Feier bei der Reservierung an. Das Essen für die Gäste ist nicht in der Zugabe enthalten.', 'https://www.derstadl.at/'],
     ],
     free: [
@@ -293,6 +309,7 @@ export const newDistrictGuides = [
   {
     code: 1230, name: 'Liesing', key: 'liesing', photo: 'city', short: 'Familienvorteile und Stadtpark',
     modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    followUp: ['Zum Spielen an den Liesingbach', 'kostenlose-freizeitangebote-wien.html#atzgersdorf'],
     focus: 'Mit Kindern in Atzgersdorf und im Spielpark',
     intro: 'Für einen einzelnen Regentag reicht bei WORLD4KIDS je eine Tageskarte für Kind und Begleitung. Ab Besuch fünf lohnt sich die Monatskarte.',
     headings: ['Kletterkurse und Indoorspielplatz für Familien', 'Ein Samstag in Atzgersdorf ohne Eintritt', 'Was spart ein Geschwisterpaar?'],

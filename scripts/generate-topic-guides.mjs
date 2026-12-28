@@ -8,6 +8,7 @@ import { backfillGuides } from './blog-backfill-20261018.mjs';
 import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
+import { viennaGuides } from './blog-vienna-guides.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
 import { archiveReview, revisedGuides, reviewDay, weeklyState } from './blog-archive-review.mjs';
 import { blogVisual, visualPicture, polishBlogVisuals } from './blog-visuals.mjs';
@@ -1914,11 +1915,11 @@ function districtGuide(district) {
   const freeReview = district.freeReviewedOn
     ? `<p>Besuchsinfos online geprüft am <time datetime="${district.freeReviewedOn}">${dates.format(new Date(district.freeReviewedOn))}</time>.</p>`
     : '';
-  const card = ([title, address, description, source, related], kind) => `
-      <section data-district-item="${kind}">
+  const card = ([title, address, description, source, related, validThrough], kind) => `
+      <section data-district-item="${kind}"${validThrough ? ` data-valid-through="${escapeHtml(validThrough)}"` : ''}>
         <h3>${escapeHtml(title)}</h3>
-        <p><strong>Wo:</strong> ${escapeHtml(address)}, ${code} Wien. ${escapeHtml(description)}</p>
-        <p><a href="${escapeHtml(source)}" rel="noopener">${kind === 'deal' ? 'Angebot und Bedingungen' : 'Ort und Besuchsinfos'}</a>${related ? ` · <a href="${escapeHtml(related[0])}">${escapeHtml(related[1])}</a>` : ''}</p>
+        <p><strong>${escapeHtml(address)}, ${code} Wien</strong> · ${escapeHtml(description)}</p>
+        <p><a href="${escapeHtml(source)}" rel="noopener">${kind === 'deal' ? 'Konditionen' : 'Besuchsinfos'} bei ${escapeHtml(new URL(source).hostname.replace(/^www\./, ''))}</a>${related ? ` · <a href="${escapeHtml(related[0])}">${escapeHtml(related[1])}</a>` : ''}</p>
       </section>`;
   const visual = blogVisual(slug);
   return {
@@ -1931,6 +1932,7 @@ function districtGuide(district) {
     published: districtReviewDay, modified: district.modified || '2026-12-20', reviewedAt: reviewedOn,
     publishedLabel: '3. Dezember 2026', modifiedLabel: district.modifiedLabel || '20. Dezember 2026',
     topic: 'freizeit', cardLinkLabel: 'Grätzl-Guide lesen',
+    dealPage: deals.some(entry => entry[5]),
     image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
     sections: [
       ['deals', headings[0], `<p>Quellenstand: <time datetime="${reviewedOn}">${dateLabel}</time>, sofern beim Angebot nicht anders angegeben. Online geprüft, nicht vor Ort eingelöst.</p>${deals.map(entry => card(entry, 'deal')).join('')}`],
@@ -1940,14 +1942,13 @@ function districtGuide(district) {
     ],
     faqs: [faq],
     related: [
-      ['Weitere Grätzl-Guides und Wien-Deals', '/angebote-wien-heute.html#graetzl'],
-      ['Günstig essen in Wien', '/blog/guenstig-essen-wien.html'],
-      ['Gratis in Wien am Wochenende', '/blog/gratis-wien-wochenende.html'],
+      district.followUp,
+      ['Weitere Wiener Bezirke', '/angebote-wien-heute.html#graetzl'],
     ],
   };
 }
 
-const editorialGuides = [...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides, ...newDistrictGuides.map(districtGuide)]
+const editorialGuides = [...viennaGuides, ...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides, ...newDistrictGuides.map(districtGuide)]
   .filter(guide => !guide.retired);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1991,27 +1992,27 @@ const timelyGuides = [
   },
   {
     slug: 'papa-duck-bowl-wien-1plus1-gratis',
-    title: 'Papa Duck Wien: 1+1 Bowl gratis nach dem Folgen',
-    meta: 'Papa Duck in Wien: Eine Bowl bestellen und eine zweite Bowl gratis erhalten. TikTok-Account folgen, Barnabitengasse 1 in 1060 Wien und Bedingungen prüfen.',
-    eyebrow: 'Gratis Bowl Wien',
-    headline: 'Eine Bowl bestellen, eine Bowl gratis bei Papa Duck.',
-    intro: 'Papa Duck bewirbt aktuell eine 1+1-Bowl-Aktion in Wien: Nach dem Folgen des Accounts gibt es beim Bestellen einer Bowl eine zweite Bowl gratis dazu. Die Bowls sollen frei kombinierbar sein.',
-    published: '2026-10-05', publishedLabel: '5. Oktober 2026', modified: '2026-10-05', modifiedLabel: '5. Oktober 2026',
-    image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
-    imageAlt: 'FreeFinder App mit kostenlosen Food-Angeboten in Wien',
+    title: 'Papa Duck in Wien – Bowls und Preise in der Barnabitengasse',
+    meta: 'Bowls bei Papa Duck in 1060 Wien ab 9,90 €. Was zwei Portionen kosten, welche Alternative günstiger ist und was vom früheren 1+1 bekannt ist.',
+    eyebrow: 'Mariahilf · Barnabitengasse 1', topic: 'essen', refreshCard: true, cardLinkLabel: 'Speisen und Preise vergleichen',
+    headline: 'Was kosten zwei Bowls bei Papa Duck?',
+    intro: 'Zwei Veggies Bowls kosten laut Speisekarte zusammen 19,80 €. Die frühere 1+1-Aktion für Follower steht dort nicht. Wenn ihr mit weniger als 20 € zu zweit essen möchtet, gibt es in der Barnabitengasse auch günstigere Kombinationen.',
+    published: '2026-10-05', publishedLabel: '5. Oktober 2026', modified: '2026-12-28', modifiedLabel: '28. Dezember 2026',
+    image: '/assets/current-ios/deals-home.jpg', imageWidth: 736, imageHeight: 414, imageAlt: 'Bowls bei Papa Duck',
     sections: [
-      ['angebot', 'Wie funktioniert die Papa-Duck-Bowl-Aktion?', `<p>Bei Papa Duck in Wien gilt laut dem aktuellen Beitrag: <strong>Eine Bowl bestellen, eine zweite Bowl gratis dazu erhalten</strong>. Die Bowls sind laut Dealtext <strong>frei kombinierbar</strong>.</p><p>Als Voraussetzung wird genannt, Papa Duck zu folgen. Da kein fixes Ablaufdatum angegeben ist, solltest du die Aktion vor der Bestellung direkt beim Lokal oder im Originalbeitrag bestätigen.</p>`],
-      ['einloesen', 'So löst du die 1+1-Bowl ein', `<ol><li>Den <a href="https://www.tiktok.com/@papa.duck.at/video/7692719026811850006" rel="noopener">Originalbeitrag von Papa Duck</a> öffnen.</li><li>Dem angegebenen Papa-Duck-Account folgen.</li><li>Zu Papa Duck, Barnabitengasse 1, 1060 Wien gehen.</li><li>Eine Bowl bestellen und die 1+1-Aktion vor dem Bezahlen angeben.</li><li>Prüfen, ob die zweite Bowl tatsächlich mit 0 Euro berechnet wird.</li></ol><div class="article-note"><strong>Aktualität prüfen</strong>Der Beitrag nennt „nur für kurze Zeit“, aber kein konkretes Enddatum. Frage deshalb vor der Bestellung nach der aktuellen Gültigkeit.</div>`],
-      ['bedingungen', 'Worauf solltest du achten?', `<p>Die Aktion ist kein allgemeiner Gutschein für jede Bestellung. Entscheidend ist, ob das Folgen des Accounts nachweisbar sein muss, welche Bowl-Größen eingeschlossen sind und ob die Aktion nur vor Ort gilt.</p><ul><li>Account vor der Bestellung folgen.</li><li>Frei kombinierbare Bowls bestätigen.</li><li>Teilnahme und mögliche Zeitfenster beim Personal prüfen.</li><li>Auf dem Bon kontrollieren, ob eine Bowl gratis ist.</li></ul>`],
-      ['quelle', 'Originalquelle und Standort', `<p>Quelle ist der <a href="https://www.tiktok.com/@papa.duck.at/video/7692719026811850006" rel="noopener">TikTok-Beitrag von Papa Duck</a>. Der Feed nennt als Standort <strong>Barnabitengasse 1, 1060 Wien</strong>. Da der Beitrag „nur für kurze Zeit“ sagt, kann sich die Verfügbarkeit ohne Vorankündigung ändern.</p><p>Weitere Gratis- und 1+1-Food-Angebote findest du in der <a href="/angebote-wien-heute.html">aktuellen Wien-Deals-Übersicht</a>.</p>`],
+      ['angebot', 'Preise pro Bowl und für zwei Personen', `<div class="table-scroll" role="region" aria-labelledby="angebot" tabindex="0"><table><thead><tr><th scope="col">Auswahl</th><th scope="col">Eine Portion</th><th scope="col">Zwei gleiche</th></tr></thead><tbody>
+        <tr><th scope="row">Veggies</th><td>9,90 €</td><td>19,80 €</td></tr>
+        <tr><th scope="row">Tofu</th><td>10,50 €</td><td>21,00 €</td></tr>
+        <tr><th scope="row">Bulgogi</th><td>10,90 €</td><td>21,80 €</td></tr>
+        <tr><th scope="row">Crispy Chicken oder Lachs</th><td>11,50 €</td><td>23,00 €</td></tr>
+        <tr><th scope="row">Unagi</th><td>11,90 €</td><td>23,80 €</td></tr>
+      </tbody></table></div><p>Die Summen gelten für die Speisen ohne Getränke. Wenn ihr Veggies und Tofu kombiniert, kommt ihr auf 20,40 €. Lieferpreise können abweichen.</p>`],
+      ['einloesen', 'Unter 20 € mit Nudeln oder Inari', '<p>Eine Portion gebratene Nudeln mit Gemüse kostet 6,90 €. Zusammen mit der Tofu Bowl macht das 17,40 €. Achtet bei Inari auf die Packungsgrößen. Zwei Dreierportionen kosten mit insgesamt 19,80 € sogar 10 Cent weniger als die Sechserportion für 19,90 €.</p>'],
+      ['bedingungen', 'Gilt das 1+1 für Follower noch?', '<p>Im <a href="https://www.tiktok.com/@papa.duck.at/video/7692719026811850006" rel="noopener">früheren Aktionsvideo</a> ging es um eine zweite Bowl nach dem Folgen des Accounts. Ein konkretes Enddatum fehlte. Die Standortseite bestätigt diese Zugabe derzeit nicht. Frag vor dem Bestellen, ob die Aktion noch läuft und wie das Lokal zwei unterschiedliche Preise verrechnet.</p>'],
+      ['quelle', 'Speisekarte und Anfahrt', '<p>Die <a href="https://papa-duck.com/barnabitengasse" rel="noopener">Standortseite von Papa Duck</a> nennt die Barnabitengasse 1, 1060 Wien, und täglich 10 bis 22 Uhr. Speisekarte und Öffnungszeiten am <time datetime="2026-12-28">28. Dezember 2026</time> online nachgelesen. Die Summen sind aus den Einzelpreisen berechnet.</p>'],
     ],
-    faqs: [
-      ['Was ist bei Papa Duck gratis?', 'Beim Bestellen einer Bowl gibt es laut Dealquelle eine zweite Bowl gratis dazu.'],
-      ['Muss ich Papa Duck folgen?', 'Ja, das Folgen des Accounts wird im Deal als Voraussetzung genannt.'],
-      ['Wo ist Papa Duck?', 'Barnabitengasse 1, 1060 Wien.'],
-      ['Wie lange gilt die Aktion?', 'Es ist kein fixes Enddatum angegeben; der Beitrag spricht von „nur für kurze Zeit“.'],
-    ],
-    related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    faqs: [],
+    related: [['Weitere Tipps in Mariahilf', 'mariahilf-1060-wien-angebote.html'], ['1+1 für zwei Personen', 'eins-plus-eins-wien.html']],
   },
 ];
 
@@ -2180,7 +2181,7 @@ const PUBLISHED_LABEL = '17. August 2026';
 
 const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   {
-    slug: 'leopoldstadt-1020-wien-angebote', topic: 'freizeit', refreshCard: true,
+    slug: 'leopoldstadt-1020-wien-angebote', dealPage: true, topic: 'freizeit', refreshCard: true,
     title: 'Leopoldstadt 1020: Prater zu zweit und Augarten gratis',
     meta: 'Deals und Gratis-Tipps in 1020 Wien: Riesenrad 1+1, Kebab mit Getränk um 5 € sowie kostenlos in den Prater und Augarten. Mit Bedingungen und Adressen.',
     eyebrow: 'Grätzl-Guide · 1020 Wien · Leopoldstadt',
@@ -2192,11 +2193,11 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     sections: [
       ['deals', 'Gutscheine und günstiges Essen in 1020 Wien', `
         <h3>Wiener Riesenrad: 1+1 zum Vollpreis</h3>
-        <p>Am <strong>Riesenradplatz 1, 1020 Wien</strong>, gilt der <a href="https://www.gutschein.at/wiener-riesenrad/1-plus-1-fahrt-gratis" rel="noopener">Smartphone-Gutschein fürs Riesenrad</a> laut Gutscheinseite bis <strong>30. September 2027</strong>. Eine Fahrt zum Vollpreis bezahlen, die zweite mit Gutschein dazubekommen. Nicht mit anderen Aktionen kombinierbar; pro Person kann nur ein Gutschein eingelöst werden. Zeig ihn vor dem Kauf an der Kassa. Die <a href="https://wienerriesenrad.com/" rel="noopener">betrieblichen Öffnungszeiten</a> für den gewünschten Tag prüfen.</p>
+        <p data-valid-through="2027-09-30T23:59:59+02:00">Am <strong>Riesenradplatz 1, 1020 Wien</strong>, gilt der <a href="https://www.gutschein.at/wiener-riesenrad/1-plus-1-fahrt-gratis" rel="noopener">Smartphone-Gutschein fürs Riesenrad</a> laut Gutscheinseite bis <strong>30. September 2027</strong>. Eine Fahrt zum Vollpreis bezahlen, die zweite mit Gutschein dazubekommen. Nicht mit anderen Aktionen kombinierbar; pro Person kann nur ein Gutschein eingelöst werden. Zeig ihn vor dem Kauf an der Kassa. Die <a href="https://wienerriesenrad.com/" rel="noopener">betrieblichen Öffnungszeiten</a> für den gewünschten Tag prüfen.</p>
         <h3>Abra Kebapra: Kebab plus Getränk um 5 €</h3>
         <p>Direkt beim U1-Aufgang an der <strong>Vorgartenstraße 144, 1020 Wien</strong>, kündigt <a href="https://www.instagram.com/p/DgVZeXSoixf/embed/captioned/" rel="noopener">Abra Kebapra im Originalbeitrag</a> einen Kebab nach Wahl mit entweder Pepsi oder Ayran um insgesamt 5 € an. Kein festes Enddatum genannt: vor dem Kauf bestätigen lassen. Der Preis ist nicht für Lieferbestellungen belegt. Details stehen im <a href="abra-kebapra-kebab-getraenk-5-euro-wien.html">Kebab-Guide für die Vorgartenstraße</a>.</p>
         <h3>Burger King im Prater: Crispy Chicken 1+1</h3>
-        <p>Für die Filiale <strong>Straße des 1. Mai 114, 1020 Wien</strong>, nennt <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Gutschein.at</a> zwei Crispy Chicken zum Preis von einem bis <strong>31. Dezember 2026</strong>. Gutschein am Smartphone vorzeigen; den Einlösecode erhältst du vom Personal. Keine Kombination mit anderen Aktionen. Beilage und Getränk sind nicht als Teil des Coupons ausgewiesen.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00">Für die Filiale <strong>Straße des 1. Mai 114, 1020 Wien</strong>, nennt <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Gutschein.at</a> zwei Crispy Chicken zum Preis von einem bis <strong>31. Dezember 2026</strong>. Gutschein am Smartphone vorzeigen; den Einlösecode erhältst du vom Personal. Keine Kombination mit anderen Aktionen. Beilage und Getränk sind nicht als Teil des Coupons ausgewiesen.</p>
         <p>Quellenstand: <time datetime="2026-12-03">3. Dezember 2026</time>. Die Angebote wurden online abgeglichen, nicht eingelöst.</p>`],
       ['gratis', 'Gratis in der Leopoldstadt: Prater und Augarten', `
         <p>Besuchsinfos online geprüft am <time datetime="2026-12-27">27. Dezember 2026</time>.</p>
@@ -2211,22 +2212,22 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['Ist der Eintritt in den Wiener Prater gratis?', 'Ja, das Gelände des Wurstelpraters ist frei zugänglich. Fahrgeschäfte und andere Einzelleistungen kosten separat.'],
       ['Wie lange ist der 1+1-Gutschein für das Wiener Riesenrad gelistet?', 'Die Gutscheinseite nennt den 30. September 2027 als Ende. Er gilt auf den Vollpreis während der betrieblichen Öffnungszeiten, nicht zusammen mit anderen Aktionen.'],
     ],
-    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Detailguide zum Riesenrad-Gutschein', 'wiener-riesenrad-1plus1-gutschein.html'], ['Alte Donau und Angebote in 1220 Wien', 'donaustadt-1220-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#graetzl'], ['Detailguide zum Riesenrad-Gutschein', 'wiener-riesenrad-1plus1-gutschein.html'], ['Alte Donau und Angebote in 1220 Wien', 'donaustadt-1220-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
   },
   {
-    slug: 'rudolfsheim-fuenfhaus-1150-wien-angebote', topic: 'essen', refreshCard: true,
+    slug: 'rudolfsheim-fuenfhaus-1150-wien-angebote', dealPage: true, topic: 'essen', refreshCard: true,
     title: 'Rudolfsheim-Fünfhaus 1150: IKEA oder Viet Soup?',
     meta: '1150 Wien: IKEA-Gutschein am Westbahnhof, Geburtstagsrabatt bei Viet Soup und gratis ins Bezirksmuseum und in den Auer-Welsbach-Park.',
     eyebrow: 'Grätzl-Guide · 1150 Wien · Rudolfsheim-Fünfhaus',
     headline: 'Essen und Einkaufen in 1150: Was kosten beide Varianten?',
-    intro: 'Zweimal taucht die Zahl 50 € auf. Bei IKEA zählt der Warenkorb nach dem Essen, bei Viet Soup die Rechnung beim Geburtstagsbesuch.',
+    intro: 'Die IKEA-Aktion bis 31. Dezember 2026 setzt einen Einkauf nach dem Essen voraus. Bei Viet Soup zählt die Rechnung beim Geburtstagsbesuch.',
     published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-27', modifiedLabel: '27. Dezember 2026',
     cardLinkLabel: 'Westbahnhof-Gutscheine und Gratis-Tipps ansehen',
     image: '/assets/blog/photos/restaurant.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Gedeckter Restauranttisch',
     sections: [
       ['deals', 'Gutscheine in 1150 Wien: Einkauf und Geburtstag', `
         <h3>IKEA Westbahnhof: 10 € Einkaufsgutschein nach dem Essen</h3>
-        <p>Im Schwedischen Restaurant am <strong>Europaplatz 1, 1150 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-westbahnhof/ikea-wien-westbahnhof-angebote-pub1aba7a60/" rel="noopener">IKEA</a> bis <strong>31. Dezember 2026</strong> Montag bis Samstag einen 10-€-Gutschein ab 10 € Konsumation. Er gilt nur <strong>am selben Tag</strong> für einen Einkauf ab 50 € im Einrichtungshaus. Das ist ein Einkaufsgutschein, keine Barauszahlung und kein Gratisessen ohne Einkauf. Vor der Anfahrt die Sonderöffnungszeiten prüfen. Beispiele und Einlösung im <a href="ikea-westbahnhof-10-euro-gutschein-restaurant-wien.html">Westbahnhof-Gutschein-Guide</a>.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00">Im Schwedischen Restaurant am <strong>Europaplatz 1, 1150 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-westbahnhof/ikea-wien-westbahnhof-angebote-pub1aba7a60/" rel="noopener">IKEA</a> bis <strong>31. Dezember 2026</strong> Montag bis Samstag einen 10-€-Gutschein ab 10 € Konsumation. Er gilt nur <strong>am selben Tag</strong> für einen Einkauf ab 50 € im Einrichtungshaus. Das ist ein Einkaufsgutschein, keine Barauszahlung und kein Gratisessen ohne Einkauf. Vor der Anfahrt die Sonderöffnungszeiten prüfen. Beispiele und Einlösung im <a href="ikea-westbahnhof-10-euro-gutschein-restaurant-wien.html">Westbahnhof-Gutschein-Guide</a>.</p>
         <h3>Viet Soup: 20 € Rabatt zur Geburtstagsfeier</h3>
         <p>Beim Viet Soup in der <strong>Märzstraße 108, 1150 Wien</strong>, nennt die <a href="https://vietsoup.at/" rel="noopener">offizielle Website</a> am <time datetime="2026-12-14">14. Dezember 2026</time> <strong>20 € Geburtstagsrabatt ab einer Rechnung von 50 €</strong>. Der Vorteil gilt im Restaurant; reserviere rechtzeitig einen Tisch. Ein genaues Zeitfenster rund um den Geburtstag, Nachweis und weitere Bedingungen sind dort nicht ausgewiesen und müssen bei der Reservierung bestätigt werden. Der <a href="geburtstag-gratis-wien.html#vietsoup">Geburtstagsguide</a> erklärt, wie du die tatsächlichen Kosten einordnest.</p>
         <p>Die IKEA-Angaben wurden am <time datetime="2026-12-03">3. Dezember 2026</time> geprüft, Viet Soup wurde am <time datetime="2026-12-14">14. Dezember 2026</time> aktualisiert. Die Rabatte setzen unterschiedliche Käufe voraus: Möbelhaus-Einkauf am selben Tag oder Restaurantrechnung zur Geburtstagsfeier.</p>`],
@@ -2244,24 +2245,24 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['Kann ich den IKEA-Gutschein am Westbahnhof später verwenden?', 'Nein. Die veröffentlichte Aktion nennt denselben Tag und mindestens 50 € Einkaufswert im Einrichtungshaus. Den Gutschein erhältst du ab 10 € Konsumation im Schwedischen Restaurant.'],
       ['Was kann man in 1150 Wien kostenlos machen?', 'Der Auer-Welsbach-Park ist frei zugänglich. Das Bezirksmuseum in der Rosinagasse 4 hat zu seinen Öffnungszeiten freien Eintritt.'],
     ],
-    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Günstiger Döner in Wien nach Bezirk', 'guenstig-doener-wien.html'], ['Gratis und günstig in Neubau', 'neubau-1070-wien-gratis-guenstig.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html#adressen']],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#graetzl'], ['Günstiger Döner in Wien nach Bezirk', 'guenstig-doener-wien.html'], ['Gratis und günstig in Neubau', 'neubau-1070-wien-gratis-guenstig.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html#adressen']],
   },
   {
-    slug: 'donaustadt-1220-wien-angebote', topic: 'essen', refreshCard: true,
+    slug: 'donaustadt-1220-wien-angebote', dealPage: true, topic: 'essen', refreshCard: true,
     title: 'Donaustadt 1220: Frühstück in Kagran und Alte Donau',
     meta: 'Deals in 1220 Wien: 1+1-Schnitzel in Süßenbrunn, IKEA-Frühstück um 1 € und kostenlose Ziele an der Alten Donau und am Kagraner Platz.',
     eyebrow: 'Grätzl-Guide · 1220 Wien · Donaustadt',
     headline: 'Vom Frühstück in Kagran an die Alte Donau',
-    intro: 'Das Frühstück bei IKEA Wien Nord endet an Aktionstagen um 10:30 Uhr. Danach bleibt Zeit für den Uferweg oder das Bezirksmuseum am Kagraner Platz.',
+    intro: 'IKEA Wien Nord hat das Frühstücksangebot bis 2. Jänner 2027 angekündigt. Für den Uferweg oder das Bezirksmuseum brauchst du keinen Einkauf.',
     published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-27', modifiedLabel: '27. Dezember 2026',
     cardLinkLabel: 'Donaustadt-Deals und Gratis-Ziele ansehen',
     image: '/assets/blog/photos/schnitzel.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Paniertes Schnitzel mit Zitrone',
     sections: [
       ['deals', 'Günstig und 1+1 essen in 1220 Wien', `
         <h3>Alleewirt in Süßenbrunn: Schnitzel 1+1</h3>
-        <p>Beim Alleewirt in der <strong>Weingartenallee 22, 1220 Wien</strong>, gibt es mit dem <a href="https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis" rel="noopener">Smartphone-Gutschein</a> zwei Schnitzelportionen zum Preis von einer. Bis <strong>31. Dezember 2026</strong>, nur beim Essen im Restaurant, nicht mit anderen Aktionen. Zeig den Gutschein vor der Bestellung. Laut <a href="https://www.alleewirt.at/" rel="noopener">Winteröffnungszeiten des Lokals</a> endet die warme Küche um 18:30 Uhr. Am 31. Dezember kündigt das Lokal außerdem eine Silvesterparty an; ob der Gutschein dort gilt, bitte vorab klären. Der Gutschein nennt keinen festen Preis und keine bestimmte Fleischsorte. Mehr zur Einlösung steht im <a href="alleewirt-schnitzel-1plus1-wien.html">Alleewirt-Guide</a>.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00">Beim Alleewirt in der <strong>Weingartenallee 22, 1220 Wien</strong>, gibt es mit dem <a href="https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis" rel="noopener">Smartphone-Gutschein</a> zwei Schnitzelportionen zum Preis von einer. Bis <strong>31. Dezember 2026</strong>, nur beim Essen im Restaurant, nicht mit anderen Aktionen. Zeig den Gutschein vor der Bestellung. Laut <a href="https://www.alleewirt.at/" rel="noopener">Winteröffnungszeiten des Lokals</a> endet die warme Küche um 18:30 Uhr. Am 31. Dezember kündigt das Lokal außerdem eine Silvesterparty an; ob der Gutschein dort gilt, bitte vorab klären. Der Gutschein nennt keinen festen Preis und keine bestimmte Fleischsorte. Mehr zur Einlösung steht im <a href="alleewirt-schnitzel-1plus1-wien.html">Alleewirt-Guide</a>.</p>
         <h3>IKEA Wien Nord: Frühstück für 1 €</h3>
-        <p>Im Restaurant an der <strong>Sverigestraße 1A, 1220 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">IKEA Wien Nord</a> das Frühstück um 1 € statt 2,99 €, freitags und samstags von Restaurantöffnung bis <strong>10:30 Uhr</strong>. Verlängert bis <strong>2. Jänner 2027</strong>, solange der Vorrat reicht. Regulärer Start: Freitag 9:00 Uhr, Samstag 8:30 Uhr. An den laut Standortseite geschlossenen Tagen <strong>25. und 26. Dezember sowie 1. Jänner</strong> fällt die Aktion aus. Weitere Details im <a href="ikea-1-euro-fruehstueck-wien.html">IKEA-Frühstücksguide</a>.</p>
+        <p data-valid-through="2027-01-02T10:30:00+01:00">Im Restaurant an der <strong>Sverigestraße 1A, 1220 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">IKEA Wien Nord</a> das Frühstück um 1 € statt 2,99 €, freitags und samstags von Restaurantöffnung bis <strong>10:30 Uhr</strong>. Verlängert bis <strong>2. Jänner 2027</strong>, solange der Vorrat reicht. Regulärer Start: Freitag 9:00 Uhr, Samstag 8:30 Uhr. An den laut Standortseite geschlossenen Tagen <strong>25. und 26. Dezember sowie 1. Jänner</strong> fällt die Aktion aus. Weitere Details im <a href="ikea-1-euro-fruehstueck-wien.html">IKEA-Frühstücksguide</a>.</p>
         <p>Die Angebotsbedingungen wurden am <time datetime="2026-12-03">3. Dezember 2026</time> bei IKEA und auf der Gutscheinseite nachgelesen. Preise für Extras und Verfügbarkeit vor dem Besuch abgleichen.</p>`],
       ['gratis', 'Gratis in der Donaustadt: Alte Donau und Kagran', `
         <p>Besuchsinfos online geprüft am <time datetime="2026-12-27">27. Dezember 2026</time>.</p>
@@ -2276,7 +2277,7 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['Wo gibt es 1+1-Schnitzel in der Donaustadt?', 'Beim Alleewirt in Süßenbrunn, Weingartenallee 22, mit Smartphone-Gutschein bis 31. Dezember 2026 und nur beim Essen im Restaurant.'],
       ['Wo kann man in 1220 Wien gratis etwas unternehmen?', 'Der ArbeiterInnenstrand an der Alten Donau ist kostenlos zugänglich. Das Bezirksmuseum am Kagraner Platz hat zu seinen Öffnungszeiten freien Eintritt.'],
     ],
-    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Frühstück unter 10 € in Wien', 'guenstig-fruehstuecken-wien.html'], ['Prater und Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#graetzl'], ['Frühstück unter 10 € in Wien', 'guenstig-fruehstuecken-wien.html'], ['Prater und Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
   },
   {
     slug: 'neubau-1070-wien-gratis-guenstig', topic: 'freizeit', refreshCard: true,
@@ -2308,10 +2309,10 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['Was kann man in Wien-Neubau gratis machen?', 'Die Höfe des MuseumsQuartiers sind ohne Eintritt zugänglich. Das Bezirksmuseum Neubau hat freien Eintritt zu seinen Öffnungszeiten, außer in den Schulferien und an Feiertagen.'],
       ['Wo kann ich in 1070 Wien für unter 10 € essen?', 'Leitenbauer listet Leberkäs im Bürliweckerl um 4,50 €. Im caffè latte kostet die gelistete rote Linsensuppe 6,40 €. Das sind die am 3. Dezember 2026 geprüften Kartenpreise.'],
     ],
-    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Grätzl-Guide für Favoriten', 'favoriten-1100-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Gratis-Geburtstagsgeschenke in Wien', 'geburtstag-gratis-wien.html#adressen']],
+    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#graetzl'], ['Lesepause in der Hauptbücherei', 'kostenlose-angebote-wien.html#lesen'], ['Vormittag am Westbahnhof', 'rudolfsheim-fuenfhaus-1150-wien-angebote.html']],
   },
   {
-    slug: 'favoriten-1100-wien-angebote', topic: 'essen', refreshCard: true,
+    slug: 'favoriten-1100-wien-angebote', dealPage: true, topic: 'essen', refreshCard: true,
     title: 'Favoriten 1100: Pizza 1+1 und ein Nachmittag in Oberlaa',
     meta: '1+1-Essen in Wien-Favoriten: Pizza zur Abholung und Crispy Chicken am Hauptbahnhof. Dazu kostenlose Ziele in Oberlaa und Alaudagasse.',
     eyebrow: 'Grätzl-Guide · 1100 Wien · Favoriten',
@@ -2323,9 +2324,9 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     sections: [
       ['eins-plus-eins', '1+1-Essen in 1100 Wien: zwei Angebote im Vergleich', `
         <h3>DCIP Bistro: Pizza 1+1 in der Hintschiggasse</h3>
-        <p>Bei telefonischer Bestellung zur Abholung in der <strong>Hintschiggasse 1, 1100 Wien</strong>, bekommst du zur bezahlten neapolitanischen Pizza eine gleich teure oder günstigere zweite Pizza. Laut <a href="https://www.instagram.com/p/DgaaIoeiAls/" rel="noopener">Anbieterankündigung</a> läuft die Aktion bis <strong>31. Jänner 2027</strong>, nicht für Lieferung und nicht mit anderen Rabatten. Im <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">DCIP-Guide</a> stehen Telefonnummer und angekündigte Abholzeiten.</p>
+        <p data-valid-through="2027-01-31T23:59:59+01:00">Bei telefonischer Bestellung zur Abholung in der <strong>Hintschiggasse 1, 1100 Wien</strong>, bekommst du zur bezahlten neapolitanischen Pizza eine gleich teure oder günstigere zweite Pizza. Laut <a href="https://www.instagram.com/p/DgaaIoeiAls/" rel="noopener">Anbieterankündigung</a> läuft die Aktion bis <strong>31. Jänner 2027</strong>, nicht für Lieferung und nicht mit anderen Rabatten. Im <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">DCIP-Guide</a> stehen Telefonnummer und angekündigte Abholzeiten.</p>
         <h3>Burger King: Crispy Chicken 1+1 am Hauptbahnhof</h3>
-        <p>Der <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Smartphone-Gutschein</a> gilt laut Gutscheinseite bis <strong>31. Dezember 2026</strong>, in Favoriten am Hauptbahnhof auf Ebene 0 beim Infopoint. Er umfasst zwei Crispy Chicken zum Preis von einem, kein Menü mit Getränk und Beilage. Den Gutschein an der Kassa ankündigen und erst mit dem Code des Personals einlösen.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00">Der <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Smartphone-Gutschein</a> gilt laut Gutscheinseite bis <strong>31. Dezember 2026</strong>, in Favoriten am Hauptbahnhof auf Ebene 0 beim Infopoint. Er umfasst zwei Crispy Chicken zum Preis von einem, kein Menü mit Getränk und Beilage. Den Gutschein an der Kassa ankündigen und erst mit dem Code des Personals einlösen.</p>
         <p>Beide Aktionen haben Kaufpflicht. Couponbedingungen und Standort am <time datetime="2026-12-03">3. Dezember 2026</time> abgeglichen. Die Übersicht der <a href="/angebote-wien-heute.html#angebote">aktuellen Wiener Angebote</a> zeigt weitere 1+1-Treffer, wenn sie in der Web-Auswahl verfügbar sind.</p>`],
       ['gratis', 'Gratis in Favoriten: Kurpark Oberlaa und Bezirksmuseum', `
         <p>Besuchsinfos online geprüft am <time datetime="2026-12-27">27. Dezember 2026</time>.</p>
@@ -2340,7 +2341,7 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['Wo gibt es 1+1-Essen in 1100 Wien?', 'DCIP Bistro kündigt Pizza 1+1 zur Abholung bis 31. Jänner 2027 an. Für Crispy Chicken am Hauptbahnhof ist ein Smartphone-Gutschein bis 31. Dezember 2026 gelistet. Bedingungen und Standort vor dem Bestellen prüfen.'],
       ['Was kann man in Favoriten kostenlos machen?', 'Der Kurpark Oberlaa ist kostenlos zugänglich. Das Bezirksmuseum Favoriten an der Ada-Christen-Gasse 2b hat freien Eintritt zu seinen Öffnungszeiten.'],
     ],
-    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Günstig essen in Favoriten', 'guenstig-essen-wien.html#1100'], ['Grätzl-Guide für Neubau', 'neubau-1070-wien-gratis-guenstig.html'], ['Gratis-Geburtstagsgeschenke in Wien', 'geburtstag-gratis-wien.html#adressen']],
+    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#graetzl'], ['Günstig essen in Favoriten', 'guenstig-essen-wien.html#1100'], ['Abholung beim DCIP Bistro', 'dcip-bistro-pizza-1plus1-wien-favoriten.html']],
   },
   {
     slug: 'guenstig-essen-wien',
@@ -2393,12 +2394,12 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
   {
     slug: 'foodora-60-prozent-rabatt-genuss-wien',
     title: 'foodora Gutschein Österreich: 10 € per Einladung & GENUSS',
-    meta: 'foodora Gutschein Österreich: Mit GENUSS in Wien wurden 60 % Rabatt gemeldet. So prüfst du den Abzug. Separat: 10 € per Einladung ab 15 € Warenwert.',
-    jump: ['gutscheine', 'Gutscheine vergleichen'],
+    meta: 'foodora Österreich listet GENUSS ohne festen Rabattsatz. Berechne, wie viel du mit dem separaten 10-€-Gutschein für Neukunden ab 15 € Warenwert sparst.',
+    jump: ['rechner', 'Zum Gutscheinrechner'], cartCalculator: true,
     eyebrow: 'Gutscheine · Österreich',
     headline: 'foodora Gutschein Österreich: Was gilt für Neu- und Bestandskunden?',
-    intro: 'Mit dem foodora-Code GENUSS wurden bei einer aktuellen Einlösung 60 % Rabatt gemeldet. Den Abzug für deine Bestellung siehst du im Warenkorb. Für Neukunden mit persönlichem Einladungslink gibt es davon getrennt 10 € ab 15 € Warenwert.',
-    published: '2026-09-28', publishedLabel: '28. September 2026', modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', dealPage: true, refreshCard: true,
+    intro: 'foodora führt GENUSS in Wien ohne festen Rabattsatz. Welcher Betrag für dein Konto gilt, steht im Warenkorb. Wer erstmals über eine persönliche Einladung bestellt, kann ab 15 € Warenwert einen eigenen 10-€-Gutschein nutzen.',
+    published: '2026-09-28', publishedLabel: '28. September 2026', modified: '2026-12-28', modifiedLabel: '28. Dezember 2026', dealPage: true, refreshCard: true,
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit Foodora-Rabatt und kostenlosen Angeboten in Wien',
     sections: [
@@ -2406,25 +2407,35 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
         <div class="table-scroll" role="region" aria-labelledby="gutscheine" tabindex="0"><table class="guide-compare"><thead><tr><th scope="col">Vorteil</th><th scope="col">Für wen und bis wann?</th></tr></thead><tbody>
           <tr><th scope="row"><a href="#empfehlung">10 € ab 15 €</a></th><td>Neukunden: erste Bestellung nach persönlicher Einladung. 31 Tage ab Ausstellung.</td></tr>
           <tr><th scope="row"><a href="#empfehlung">5 € fürs Einladen</a></th><td>Bestehendes Konto nach qualifizierter Erstbestellung der eingeladenen Person. Auch hier gelten laut Programm 15 € Warenwert und 31 Tage ab Ausstellung.</td></tr>
-          <tr><th scope="row"><a href="#rabatt">GENUSS</a></th><td>Auf foodoras Wiener Aktionsseite gelistet. 60 % Rabatt bei einer aktuellen Einlösung gemeldet. Deinen Abzug siehst du unter „Ermäßigungen“ im Warenkorb.</td></tr>
+          <tr><th scope="row"><a href="#rabatt">GENUSS</a></th><td>Auf foodoras Wiener Aktionsseite gelistet. Kein allgemein zugesagter Prozentsatz. Deinen Abzug siehst du unter „Ermäßigungen“ im Warenkorb.</td></tr>
           <tr><th scope="row"><a href="#pro-liefergebuehr">foodora PRO</a></th><td>Abo-Vorteil, kein Code: bis zu 3 € weniger Liefergebühr für gekennzeichnete Anbieter. Mindestwarenwert hängt von der Bestellart ab.</td></tr>
         </tbody></table></div>
         <h3>Wann lohnt sich ein zusätzlicher Artikel?</h3>
         <p>Dein Einkauf kostet 13 €, der persönliche 10-€-Gutschein gilt aber erst ab 15 €. Ein Produkt für 2 € bringt dich genau an die Grenze. Wenn der Gutschein greift, zahlst du <strong>5 € statt 13 €</strong>. Du sparst gegenüber deinem ursprünglichen Einkauf also 8 €, nicht 10 €. Das gilt bei gleichen Gebühren und nur, wenn der Anbieter beide Bestellungen zulässt.</p>
         <p><strong>Gegenbeispiel:</strong> 13 € Warenwert plus 2 € Liefergebühr ergeben zwar 15 € auf der Rechnung, für die Einladung zählen aber nur 13 €. Prüfe den Mindestwert des Restaurants und den des Gutscheins getrennt.</p>
         <p>Schon Kunde und kein passender Gutschein im Konto? Vergleiche den <a href="app-gutscheine-wien.html#lieferservice-vergleich">Endpreis bei foodora, Wolt und Lieferando</a> für dieselbe Adresse und denselben Warenkorb.</p>`],
-      ['rabatt', 'foodora Code GENUSS in Wien: 60 % laut aktueller Rückmeldung', `<div class="article-note"><strong>GENUSS: 60 % Rabatt gemeldet</strong><p>Stand <time datetime="2026-12-27">27. Dezember 2026</time>: Laut aktueller Rückmeldung wurden bei einer Einlösung mit <strong>GENUSS</strong> 60 % abgezogen. foodora listet den Code auf seiner <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener" data-track="deal_outbound">Wiener Aktionsseite</a>. Die Seite nennt dafür weder einen festen Rabattsatz noch einen Mindestbestellwert oder ein Ablaufdatum.</p></div><p>Gib GENUSS unter „Ermäßigungen“ ein. Für deine Bestellung zählt der Abzug, den foodora im Warenkorb anzeigt. Prozentangaben direkt bei einem Restaurant gehören zum jeweiligen Restaurantangebot.</p>`],
+      ['rechner', 'Was sparst du mit der Einladung?', `<p>Vergleiche deine geplante Bestellung ohne Gutschein mit dem Warenkorb nach der Einladung. Rechne nur mit dem Rabatt, wenn du über einen persönlichen Link neu angemeldet bist und foodora ihn bei deiner ersten Bestellung anzeigt. Für GENUSS gelten eigene Bedingungen.</p>
+        <div class="cart-comparison" data-cart-comparison role="group" aria-labelledby="rechner" hidden>
+          <div class="amounts">
+            <label>Geplanter Warenwert in €<input inputmode="decimal" maxlength="8" value="13,00"></label>
+            <label>Zusätzliche Artikel in €<input inputmode="decimal" maxlength="8" value="2,00"></label>
+            <label>Alle Gebühren vorher in €<input inputmode="decimal" maxlength="8" value="2,50"></label>
+            <label>Alle Gebühren danach in €<input inputmode="decimal" maxlength="8" value="2,50"></label>
+          </div>
+          <output aria-live="polite"></output>
+        </div>
+        <p>Trage Lieferkosten und Servicegebühren jeweils zusammen ein. Der Rechner verwendet die <a href="https://www.foodora.at/contents/freunde-werben" rel="noopener">Bedingungen für persönliche Einladungen</a>. Die Mindestbestellung des Restaurants musst du zusätzlich erfüllen.</p>`],
+      ['rabatt', 'Wie viel zieht foodora mit GENUSS ab?', `<div class="article-note"><strong>Was eine einzelne Bestellung zeigt</strong><p>Am <time datetime="2026-12-27">27. Dezember 2026</time> wurde uns eine Einlösung mit <strong>GENUSS</strong> und 60 % Rabatt gemeldet. Auf andere Konten lässt sich dieser Wert nicht übertragen. foodora listet den Code auf seiner <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener" data-track="deal_outbound">Wiener Aktionsseite</a>. Die Seite nennt dafür weder einen festen Rabattsatz noch einen Mindestbestellwert oder ein Ablaufdatum.</p></div><p>Gib GENUSS unter „Ermäßigungen“ ein. Für deine Bestellung zählt der Abzug, den foodora im Warenkorb anzeigt. Prozentangaben direkt bei einem Restaurant gehören zum jeweiligen Restaurantangebot.</p>`],
       ['einloesen', 'So löst du einen foodora-Gutscheincode ein', `<ol><li>Bei foodora anmelden, Lieferadresse einstellen und ein Restaurant oder einen Shop auswählen.</li><li>Im Bezahlvorgang unter „Ermäßigungen“ einen gespeicherten Gutschein auswählen oder den Code eingeben.</li><li>Prüfen, ob der Gutscheinbetrag abgezogen wird. Ist der Code nur gespeichert, prüfe unter „Ermäßigungen“, ob er auch ausgewählt ist.</li><li>Den Endpreis inklusive Liefer-, Service- und etwaiger weiterer Gebühren prüfen, bevor du bestellst.</li></ol>`],
       ['bedingungen', 'Geprüfte Gutscheinbedingungen für foodora Österreich', `<p>Die <a href="https://www.foodora.at/contents/gutscheinbedingungen.htm" rel="noopener">offiziellen Gutscheinbedingungen von foodora Österreich</a> unterscheiden allgemeine Einlöseregeln und Bedingungen einzelner Aktionen. Für normale Gutscheine gilt:</p><ul><li>Einlösung auf foodora.at oder in der österreichischen App, mit angemeldetem Konto und Onlinezahlung. Als App-Gutschein gekennzeichnete Gutscheine gelten nur in der App.</li><li>Nur teilnehmende Anbieter. Ein Gutschein pro Bestellung, keine Kombination mit anderen Gutscheinen.</li><li>Der Gutschein deckt nicht die Liefergebühr und füllt den Mindestbestellwert nicht auf. Ein ausdrücklich als Gratislieferung gekennzeichneter Gutschein betrifft dagegen die Liefergebühr.</li><li>Für einen Neukundengutschein zählt die erste Bestellung. Fehlt der Abzug, prüfe ihn vor dem Abschicken. Bei einer laufenden oder abgeschlossenen Bestellung schließt foodora eine nachträgliche Einlösung aus.</li></ul>`],
       ['pro-liefergebuehr', 'Bestandskunden: Was spart foodora PRO wirklich bei der Lieferung?', `<p>Die <a href="https://www.foodora.at/contents/pro-subscription" rel="noopener">österreichische PRO-Übersicht</a> nennt bis zu <strong>3 € Abzug von der Liefergebühr</strong> bei teilnehmenden Restaurants und Shops ab 15 € sowie Lebensmittelbestellungen ab 25 €. Entscheidend sind das PRO-Zeichen des Anbieters und die im Warenkorb angezeigte Mindestgrenze. Das ist ein Abo-Vorteil und kein Ersatz für einen öffentlichen Gutschein.</p><p><strong>Rechenbeispiel:</strong> Bei 4,50 € Liefergebühr und vollem 3-€-Abzug bleiben <strong>1,50 € Lieferkosten</strong> übrig. Die <a href="https://info.foodora.at/servicegebuehr/" rel="noopener">Servicegebühr</a> ist ein eigener Posten und entfällt auch bei Gratislieferung nicht automatisch. Vergleiche den Gesamtbetrag samt Abo-Kosten, bevor du dich entscheidest.</p><p>Abschnitt 3.3 der <a href="https://www.foodora.at/contents/subscription-terms" rel="noopener">PRO-Bedingungen</a> erlaubt grundsätzlich die Kombination eines passenden Rabattcodes mit PRO-Vorteilen, wenn der Mindestbestellwert erreicht wird. Vergleiche den Endpreis mit und ohne Code für deinen Warenkorb.</p><p>Quellenstand: <time datetime="2026-12-27">27. Dezember 2026</time>.</p>`],
       ['code-abgelehnt', 'Warum klappt der Gutschein bei Bestandskunden nicht?', `<p>Lies die Meldung im Warenkorb: Sie kann auf den Mindestbestellwert, dein Konto oder einen nicht teilnehmenden Anbieter hinweisen. Wenn ein Code nur für die App gilt, wird er auf der Website nicht akzeptiert. Vergrößere den Warenkorb nicht für einen Rabatt, der dort noch gar nicht angezeigt wird.</p><p>Als Bestandskunde findest du gespeicherte Gutscheine im eigenen Gutscheinbereich. Vergleiche zusätzlich die Restaurantangebote für deine Adresse, aber rechne nur den Rabatt ein, den foodora im Endpreis tatsächlich abzieht. Eine frühere Einlösung ist kein Anspruch auf einen neuen Rabatt.</p>`],
       ['alternative', 'Beendet: 7-€-Shopaktion im Advent 2026', `<p><strong>Aktion beendet:</strong> Vom 1. bis 21. Dezember 2026 bot foodora Gutscheine zu je <strong>7 € ab 20 € Mindestbestellwert</strong> für teilnehmende Shops an. Das war eine eigene Aktion, nicht der Code GENUSS. Heute lässt sich daraus kein Rabatt ableiten. <a href="https://www.foodora.com/newsroom/lebkuchen-im-august-staubzucker-boom-im-dezember-das-bestellt-osterreich-im-advent/" rel="noopener">Offizielle Ankündigung von foodora</a>.</p>`],
       ['empfehlung', 'Alternative für Neukunden: Einladung statt öffentlichem Code', `<p>Laut <a href="https://www.foodora.at/contents/freunde-werben" rel="noopener">foodora-Empfehlungsbedingungen</a> erhalten eingeladene Neukunden über einen persönlichen Einladungslink <strong>10 € für die erste Bestellung ab 15 € Warenwert</strong>. Dafür die App über den Link installieren und sich anmelden. Lieferkosten zählen nicht zum Warenwert; der Gutschein ist nicht mit anderen Rabatten oder Barzahlung kombinierbar und läuft 31 Tage nach Ausstellung ab. Das ist kein frei verfügbarer Gutscheincode.</p><p>Wann kommen die <strong>5 € für die einladende Person</strong>? Erst wenn die eingeladene Person bei ihrer ersten Bestellung das Empfehlungsguthaben nutzt. Die Registrierung allein reicht dafür nicht. Unter „Meine Gutscheine“ kannst du die Gutschrift prüfen. Das Programm berücksichtigt bis zu zehn Einladungen.</p>`],
-      ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-27">27. Dezember 2026</time> haben wir die Wiener Aktionsseite sowie die österreichischen Gutschein-, Einladungs- und PRO-Bedingungen abgeglichen. In der <a href="https://www.foodora.at/contents/deals" rel="noopener">foodora-Gutscheinübersicht</a> steht, wo du den Code eingibst und den Abzug findest.</p>`],
+      ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-28">28. Dezember 2026</time> haben wir die Wiener Aktionsseite und die österreichischen Gutschein- und Einladungsbedingungen abgeglichen. Der Vergleich zu PRO stammt vom 27. Dezember. In der <a href="https://www.foodora.at/contents/deals" rel="noopener">foodora-Gutscheinübersicht</a> steht, wo du den Code eingibst und den Abzug findest.</p>`],
     ],
     faqs: [
-      ['Gilt der foodora-Gutscheincode GENUSS noch?', 'foodora listet GENUSS am 27. Dezember 2026 auf der Wiener Aktionsseite. Gib den Code unter „Ermäßigungen“ ein. Dort siehst du, ob foodora für deine Bestellung einen Betrag abzieht.'],
-      ['Gibt es mit GENUSS noch 60 Prozent Rabatt?', 'Am 27. Dezember 2026 wurden uns 60 % Rabatt bei einer aktuellen Einlösung gemeldet. Ob du denselben Abzug bekommst, siehst du vor der Bestellung im Warenkorb.'],
+      ['Gilt der foodora-Gutscheincode GENUSS noch?', 'foodora listete GENUSS am 28. Dezember 2026 auf der Wiener Aktionsseite. Gib den Code unter „Ermäßigungen“ ein. Dort siehst du, ob foodora für deine Bestellung einen Betrag abzieht.'],
       ['Gibt es für GENUSS einen Mindestbestellwert oder ein Ablaufdatum?', 'Auf der Wiener Aktionsseite nennt foodora für GENUSS weder einen Mindestbestellwert noch ein Ablaufdatum.'],
       ['Gibt es einen foodora Gutschein für Neukunden in Österreich?', 'foodora beschreibt 10 € ab 15 € Warenwert für die erste Bestellung über einen persönlichen Einladungslink. Das ist eine eigene Aktion, nicht der Code GENUSS.'],
       ['Kann ich den 10-€-Gutschein ohne Einladung bekommen?', 'Das hier geprüfte Angebot setzt einen persönlichen Link und die erste Bestellung voraus. Der Code GENUSS ersetzt den Link nicht.'],
@@ -2529,34 +2540,6 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     ],
     faqs: [['Gab es im November auch ein 1+1?', 'Ja, am 28. November war in der Rußbergstraße eine eigene Tagesaktion angekündigt. Sie galt nicht für den gesamten Monat.']],
     related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
-  },
-  {
-    slug: 'gratis-kaffee-wien',
-    title: 'Gratis Kaffee in Wien heute finden',
-    meta: 'Gratis Kaffee in Wien heute finden: Aktionen, Kostproben und App-Gutscheine an Quelle, Filiale und Kontingent richtig prüfen.',
-    eyebrow: 'Gratis Kaffee Wien',
-    headline: 'Gratis Kaffee in Wien heute finden, prüfen und rechtzeitig einlösen.',
-    intro: 'Kostenlose Kaffee-Aktionen sind oft kurz, an einzelne Filialen gebunden oder nur mit App beziehungsweise Kundenkarte gültig. Dieser Tagescheck trennt belastbare Angebote von alten Werbeposts.',
-    modified: '2026-09-20', modifiedLabel: '20. September 2026',
-    image: '/assets/blog/omv-viva-eiskaffee-gratis.jpg',
-    imageAvif: '/assets/blog/omv-viva-eiskaffee-gratis-800.avif 800w, /assets/blog/omv-viva-eiskaffee-gratis-1600.avif 1600w',
-    imageWidth: 1600,
-    imageHeight: 900,
-    imageAlt: 'Drei unterschiedliche kalte Kaffeegetränke als Beispiel für Gratis-Kaffee-Aktionen',
-    sections: [
-      ['arten', 'Welche Gratis-Kaffee-Aktionen gibt es?', `<p>Bei <strong>Gratis Kaffee in Wien</strong> begegnen dir vor allem Verkostungen, Neueröffnungen, digitale Gutscheine und Treueaktionen. Manche Angebote geben ein vollständiges Getränk aus, andere nur eine kleine Kostprobe. Entscheidend ist, ob wirklich kein Kauf erforderlich ist.</p><ul><li><strong>Verkostung:</strong> Eine neue Sorte wird in einem begrenzten Zeitraum gratis ausgegeben.</li><li><strong>App-Gutschein:</strong> Ein Coupon wird nach Registrierung oder in einer Kunden-App sichtbar.</li><li><strong>Eröffnungsaktion:</strong> Ein Café bewirbt einen neuen Standort mit Gratisgetränken.</li><li><strong>Treuevorteil:</strong> Das Getränk ist gratis, kann aber eine Mitgliedschaft oder gesammelte Punkte voraussetzen.</li></ul>`],
-      ['bedingungen', 'Diese Bedingungen solltest du zuerst lesen', `<p>Prüfe Getränk, Größe, Zeitraum und teilnehmende Filiale. Formulierungen wie „solange der Vorrat reicht“, „einmal pro Person“ oder „nur für Neukunden“ verändern den tatsächlichen Nutzen erheblich. Achte außerdem darauf, ob ein QR-Code, eine aktivierte Kundenkarte oder ein Mindestumsatz nötig ist.</p><p>Ein Screenshot ohne sichtbares Datum ist keine zuverlässige Quelle. Öffne deshalb immer den Originalpost oder die Anbieterseite und kontrolliere die Angaben kurz vor dem Weg zur Filiale erneut.</p>`],
-      ['planung', 'So vermeidest du unnötige Wege', `<p>Speichere zuerst die genaue Adresse und prüfe die Öffnungszeiten der betreffenden Filiale. Bei stark beworbenen Aktionen lohnt sich ein Besuch eher früh am Tag. Plane keine längere Fahrt nur wegen eines Gratisgetränks, wenn der Anbieter keine Bestands- oder Verfügbarkeitszusage macht.</p><p>Ein konkretes Beispiel mit eigener Quellenprüfung ist die <a href="gratis-omv-kaffee.html">OMV-VIVA-Winteraktion mit der jö App</a>. Dort findest du die drei benannten Sorten, den veröffentlichten Zeitraum und die Hinweise zur Stationswahl.</p><p>Die Seite <a href="/angebote-wien-heute.html">Aktuelle Angebote in Wien heute</a> zeigt nur ausgewählte Deals mit einem erfassten, noch nicht erreichten Enddatum. Für weitere Hinweise kannst du FreeFinder auf iPhone oder Android öffnen.</p>`],
-      ['heute', 'Gratis Kaffee heute: Filiale und Vorrat vor der Anfahrt prüfen', `<p>Bei kurzfristigen Kaffeeaktionen kontrollierst du am selben Tag die Originalquelle, die Öffnungszeit der gewünschten Filiale und mögliche Ausgabefenster. „Solange der Vorrat reicht“ ist keine Verfügbarkeitszusage. Plane deshalb keine lange Anfahrt, wenn der Anbieter weder Bestand noch eine feste Menge nennt.</p><p>Ist ein Coupon an eine Kundenkarte oder App gebunden, öffne ihn erst an der Kassa und kontrolliere danach den Bon. Ein sichtbarer Vorteil kann für Neukunden, eine bestimmte Größe oder einen einzelnen Standort gelten. Erst der auf null gesetzte Preis bestätigt die Einlösung.</p>`],
-      ['checkliste', '30-Sekunden-Check vor der Einlösung', `<ol><li>Ist der Beitrag direkt vom Anbieter oder einer nachvollziehbaren Quelle?</li><li>Liegt das Enddatum noch in der Zukunft?</li><li>Gilt die Aktion in deiner Wiener Filiale?</li><li>Brauchst du App, Kundenkarte, Gutschein oder einen zusätzlichen Kauf?</li><li>Ist die Aktion garantiert oder nur verfügbar, solange der Vorrat reicht?</li></ol>`],
-    ],
-    faqs: [
-      ['Wo finde ich aktuell Gratis Kaffee in Wien?', 'Prüfe die aktuelle FreeFinder-Dealübersicht sowie offizielle Posts und Apps von Wiener Cafés, Bäckereien, Tankstellen-Shops und Handelsketten. Entscheidend sind ein aktuelles Datum und eine konkrete Filiale.'],
-      ['Ist ein Kaffee mit Kundenkarte wirklich gratis?', 'Ja, wenn für den einzelnen Kaffee kein Kaufpreis und kein verpflichtender Zusatzkauf anfällt. Die Registrierung oder Kundenkarte bleibt trotzdem eine Teilnahmebedingung.'],
-      ['Wie prüfe ich Gratis Kaffee in Wien für heute?', 'Öffne die Originalquelle und kontrolliere Filiale, Uhrzeit, Getränkgröße, Coupon und Vorratshinweis. Zeige einen dynamischen Code erst an der Kassa und prüfe den Preis auf dem Bon.'],
-      ['Warum sind Gratis-Kaffee-Aktionen oft so schnell vorbei?', 'Viele Aktionen sind als Verkostung oder Einführung geplant und haben ein begrenztes Kontingent. Deshalb sollte die Verfügbarkeit unmittelbar vor der Einlösung geprüft werden.'],
-    ],
-    related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Produktproben in Wien', 'produktproben-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'geburtstag-gratis-wien',
@@ -2687,38 +2670,13 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     related: [['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Gratis-Museen am ersten Sonntag', 'gratis-museen-wien-erster-sonntag.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
-    slug: 'produktproben-wien',
-    title: 'Kostenlose Produktproben in Wien heute finden',
-    meta: 'Kostenlose Produktproben in Wien heute finden: Verkostungen, Testaktionen und Gratis-Samples an Quelle, Zeitraum und Datenbedarf prüfen.',
-    eyebrow: 'Produktproben Wien',
-    headline: 'Produktproben in Wien heute finden, ohne auf Scheinangebote hereinzufallen.',
-    intro: 'Verkostung im Shop, Gratis-Sample bei einer Neueröffnung oder Produkttest per Registrierung: Dieser Tagescheck zeigt, welche Angaben vor dem Weg zum Standort zählen.',
-    modified: '2026-09-20', modifiedLabel: '20. September 2026',
-    image: '/og-preview-stores.png', imageAvif: '/og-preview-stores-600.avif 600w, /og-preview-stores-1200.avif 1200w', imageWidth: 1200, imageHeight: 630,
-    imageAlt: 'FreeFinder App mit unterschiedlichen Wiener Gratis-Angeboten',
-    sections: [
-      ['arten', 'Vier Arten von Produktproben', `<p>Bei <strong>Produktproben in Wien</strong> sind Vor-Ort-Verkostungen, kleine Gratis-Samples, Cashback-Tests und registrierungspflichtige Produkttests verbreitet. Eine Verkostung ist meist sofort verfügbar. Cashback bedeutet dagegen, dass du zuerst bezahlst und nur bei korrekter Einreichung Geld zurückbekommst.</p><ul><li><strong>Sample:</strong> Kleine Produktmenge ohne Kauf.</li><li><strong>Verkostung:</strong> Test direkt am Aktionsstand.</li><li><strong>Cashback-Test:</strong> Kaufpreis wird nach Prüfung erstattet.</li><li><strong>Testpanel:</strong> Produkt gegen Registrierung und Feedback.</li></ul>`],
-      ['serios', 'Woran du eine seriöse Aktion erkennst', `<p>Eine belastbare Aktion nennt Veranstalter, Produkt, Zeitraum, Standort und Teilnahmebedingungen. Bei Cashback sollte klar sein, welcher Beleg benötigt wird und bis wann die Einreichung erfolgen muss. Unklare Formulare, aggressive Weiterleitungen oder eine angebliche Versandgebühr können aus einem Gratisangebot ein kostenpflichtiges Modell machen.</p>`],
-      ['daten', 'Datenschutz und Sicherheit', `<p>Prüfe, welche Daten wirklich erforderlich sind. Für eine Verkostung vor Ort braucht es normalerweise keine Ausweiskopie. Bei Testpanels können Adresse und Kontaktmöglichkeit plausibel sein; Zahlungsdaten sind für eine reine Gratisprobe dagegen erklärungsbedürftig.</p><p>Bei Lebensmitteln und Kosmetik bleiben Inhaltsstoffe, Allergene und persönliche Verträglichkeit wichtig. „Gratis“ ersetzt keine Produktinformation.</p>`],
-      ['heute', 'Heute abholen: Standort, Zeitfenster und Kontingent prüfen', `<p>Bei Vor-Ort-Proben sind Ort und Zeitraum wichtiger als ein auffälliger Social-Media-Post. Öffne die Originalquelle am selben Tag und suche nach exakter Adresse, Beginn, Ende und Hinweisen wie „solange der Vorrat reicht“. Fehlen diese Angaben, ist ein Anruf beim Veranstalter sinnvoller als eine längere Anfahrt.</p><p>Als konkretes Beispiel nennt der <a href="vienna-sweets-3plus1-wien-neuer-markt.html">Vienna-Sweets-Guide am Neuer Markt</a> täglich angekündigte Süßwaren-Kostproben. Auswahl vor Ort erfragen; ein festes Kalenderende ist nicht veröffentlicht.</p><p>Bei Online-Proben kontrollierst du, ob Versandkosten, ein späteres Abo oder die Weitergabe von Daten an Partner erwähnt werden. Ein kostenloses Sample darf nicht dadurch zum kostenpflichtigen Angebot werden, dass erst im letzten Bestellschritt Gebühren sichtbar werden.</p>`],
-      ['finden', 'Produktproben effizient finden', `<p>Suche bei offiziellen Anbieterkanälen, in Filialhinweisen und auf lokalen Deal-Seiten. Kombiniere Begriffe wie „Produktprobe Wien“, „gratis testen Wien“, „Verkostung Wien“ oder „Neueröffnung Gratisproben“. Die <a href="/angebote-wien-heute.html">aktuelle FreeFinder-Übersicht</a> nimmt nur Angebote mit erfasstem Enddatum auf.</p>`],
-    ],
-    faqs: [
-      ['Wo gibt es kostenlose Produktproben in Wien?', 'Typische Orte sind Shops, Einkaufszentren, Aktionsstände und Neueröffnungen. Online-Testaktionen können zusätzlich per Versand oder Cashback funktionieren.'],
-      ['Ist Cashback dasselbe wie eine Gratisprobe?', 'Nein. Bei Cashback bezahlst du zuerst und erhältst den Betrag nur zurück, wenn Kauf und Einreichung alle Bedingungen erfüllen.'],
-      ['Wie prüfe ich eine Produktprobe für heute?', 'Kontrolliere auf der Originalquelle Standort, Zeitfenster, Kontingent und Teilnahmebedingungen. Bei Online-Angeboten prüfst du zusätzlich Versandkosten, Abohinweise und die tatsächlich benötigten Daten.'],
-      ['Welche Daten sollte ich für eine Produktprobe angeben?', 'Nur Daten, die für Ausgabe, Versand oder Teilnahme nachvollziehbar erforderlich sind. Lies vor der Registrierung die Datenschutz- und Teilnahmebedingungen des offiziellen Anbieters.'],
-    ],
-    related: [['Kostenlose Angebote in Wien', 'kostenlose-angebote-wien.html'], ['Gratis Kaffee in Wien', 'gratis-kaffee-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
-  },
-  {
     slug: 'eins-plus-eins-wien',
     title: '1+1 Essen in Wien: Pizza, Schnitzel und Wraps',
-    meta: 'Vier geprüfte 1+1-Essensdeals in Wien: Pizza zur Abholung, Schnitzel im Lokal und Wraps mit Gutschein. Mit Adressen, Fristen und Einlösung.',
+    meta: 'Vier Wiener Beispiele für 1+1 mit Adressen, Aktionsfristen und Bestellwegen. So rechnet ihr aus, was zwei unterschiedlich teure Gerichte kosten.',
     eyebrow: '1+1-Angebote · Essen in Wien',
     headline: '1+1 Essen in Wien: Pizza, Schnitzel und Wraps',
-    intro: 'Zwei Portionen bestellen, eine bezahlen: Hier findest du Wiener 1+1-Angebote für Abholung, Restaurant und Filiale. Nicht jede Aktion gilt täglich oder für jede Bestellart.',
-    modified: '2026-12-10', modifiedLabel: '10. Dezember 2026',
+    intro: 'Die zweite Portion ist meist nur beim richtigen Bestellweg gratis. In Favoriten musst du die Pizza selbst abholen, beim Alleewirt in der Donaustadt esst ihr im Lokal. Die hier verglichenen Aktionen enden zwischen Dezember 2026 und Jänner 2027.',
+    modified: '2026-12-28', modifiedLabel: '28. Dezember 2026', dealPage: true,
     topic: 'essen', refreshCard: true, cardLinkLabel: 'Filialen und Bedingungen ansehen',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit Pizza-, Getränke- und Rabattangeboten',
@@ -2726,54 +2684,25 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
       ['essen-zu-zweit', 'Vier 1+1-Angebote für Essen zu zweit in Wien', `
         <p><strong>Quellen geprüft am <time datetime="2026-12-10">10. Dezember 2026</time>.</strong> Bei diesen Deals ist die zweite Portion nur zusammen mit einer bezahlten erhältlich. Verfügbarkeit und Feiertagsbetrieb bitte vor dem Weg bei der Filiale prüfen. Für neue Angebote nach den genannten Fristen gibt es die <a href="/angebote-wien-heute.html">laufende Deals-Übersicht</a>.</p>
         <h3>DCIP Bistro: Pizza zur Abholung in 1100 Wien</h3>
-        <p><strong>Hintschiggasse 1 · Bis 31. Jänner 2027.</strong> Zu einer neapolitanischen Pizza gibt es die zweite gleich teure oder günstigere Pizza dazu. Telefonisch bestellen und abholen; nicht für Lieferung oder Verzehr vor Ort angekündigt. Kein Kombinieren mit anderen Rabatten. Einen Paketpreis in Euro nennt die Ankündigung nicht. <a href="https://www.instagram.com/p/DgaaIoeiAls/" rel="noopener">Ankündigung des Bistros</a> · <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">Abholguide</a>.</p>
+        <p data-valid-through="2027-01-31T23:59:59+01:00"><strong>Hintschiggasse 1 · Bis 31. Jänner 2027.</strong> Zu einer neapolitanischen Pizza gibt es die zweite gleich teure oder günstigere Pizza dazu. Telefonisch bestellen und abholen; nicht für Lieferung oder Verzehr vor Ort angekündigt. Kein Kombinieren mit anderen Rabatten. Einen Paketpreis in Euro nennt die Ankündigung nicht. <a href="https://www.instagram.com/p/DgaaIoeiAls/" rel="noopener">Ankündigung des Bistros</a> · <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">Abholguide</a>.</p>
         <h3>Papa Duck: Pizza donnerstags in 1060 Wien</h3>
-        <p><strong>Barnabitengasse 1 · Donnerstags bis Ende 2026.</strong> Der Anbieter bewirbt Pizza 1+1, nennt aber keine teilnehmenden Sorten oder Preisgrenze für die zweite Pizza. Bestätige Sorten, Gesamtpreis und Feiertagsöffnung vor der Bestellung. <a href="https://www.instagram.com/reel/De9jT6GspGW/" rel="noopener">Originalankündigung</a>.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00"><strong>Barnabitengasse 1 · Donnerstags bis Ende 2026.</strong> Der Anbieter bewirbt Pizza 1+1, nennt aber keine teilnehmenden Sorten oder Preisgrenze für die zweite Pizza. Bestätige Sorten, Gesamtpreis und Feiertagsöffnung vor der Bestellung. <a href="https://www.instagram.com/reel/De9jT6GspGW/" rel="noopener">Originalankündigung</a>.</p>
         <h3>Alleewirt: zwei Schnitzel im Restaurant in 1220 Wien</h3>
-        <p><strong>Weingartenallee 22 · Bis 31. Dezember 2026.</strong> Zwei Schnitzelportionen zum Preis von einer, nur beim Essen im Restaurant. Den mobilen Gutschein vor dem Bestellen zeigen; den Einlösecode gibt das Personal. Nicht mit anderen Aktionen kombinierbar. <a href="https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis" rel="noopener">Gutschein und Bedingungen</a> · <a href="alleewirt-schnitzel-1plus1-wien.html">Einlöseguide</a>.</p>
+        <p data-valid-through="2026-12-31T23:59:59+01:00"><strong>Weingartenallee 22 · Bis 31. Dezember 2026.</strong> Zwei Schnitzelportionen zum Preis von einer, nur beim Essen im Restaurant. Den mobilen Gutschein vor dem Bestellen zeigen; den Einlösecode gibt das Personal. Nicht mit anderen Aktionen kombinierbar. <a href="https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis" rel="noopener">Gutschein und Bedingungen</a> · <a href="alleewirt-schnitzel-1plus1-wien.html">Einlöseguide</a>.</p>
         <h3>NORDSEE: zwei Thunfisch-Wraps mit Drei Plus</h3>
-        <p><strong>Teilnehmende Filialen, etwa am Westbahnhof in 1150 Wien nach Teilnahmecheck · Thunfisch bis 3. Jänner 2027.</strong> Den QR-Code aus dem Drei-Plus-Angebot vorlegen; einmal pro Person und Einkauf, nicht an Autobahnraststätten. Danach soll die Aktionssorte wechseln. <a href="https://www.drei.at/de/dreiplus/ersparnisse/nordsee/" rel="noopener">Sorte und QR-Gutschein bei Drei</a> · <a href="https://bahnhofcitywienwest.oebb.at/de/gastronomie/nordsee" rel="noopener">Standort am Westbahnhof</a>.</p>`],
-      ['rechnung', 'Was bedeutet 1+1 tatsächlich?', `<p>Bei klassischen <strong>1+1-Aktionen in Wien</strong> erhältst du beim Kauf eines Produkts ein zweites gleiches oder günstigeres Produkt kostenlos. Manchmal wird stattdessen ein Rabatt auf zwei Artikel verrechnet. Für den Vergleich teilst du den Gesamtpreis durch die tatsächlich erhaltene Menge.</p><p>Prüfe außerdem den Normalpreis. Wird der Ausgangspreis während der Aktion erhöht, kann ein gewöhnlicher Rabatt bei einem anderen Anbieter günstiger sein.</p>`],
-      ['details', 'Kleine Bedingungen mit großer Wirkung', `<ul><li>Gilt nur das gleiche Produkt oder auch eine andere Sorte?</li><li>Ist das günstigere Produkt gratis?</li><li>Brauchst du einen Coupon oder eine bestimmte App?</li><li>Gibt es ein Tageslimit oder nur teilnehmende Filialen?</li><li>Fallen Liefer-, Verpackungs- oder Servicegebühren an?</li></ul><p>Bei Lieferangeboten sollte der Endpreis im Warenkorb geprüft werden. Ein Gratisartikel gleicht hohe Zusatzkosten nicht automatisch aus.</p>`],
-      ['heute', '1+1 heute prüfen: Preis, Zeitpunkt und Bestellweg', `<p>Ein 1+1-Angebot kann nur zu bestimmten Uhrzeiten, in ausgewählten Wiener Filialen oder mit einem aktivierten App-Coupon gelten. Öffne daher am selben Tag die Originalbedingungen und kontrolliere, ob der aktuelle Zeitraum, die gewünschte Filiale und deine Bestellart – Lokal, Abholung oder Lieferung – übereinstimmen.</p><p>Lege bei Onlineangeboten beide Produkte in den Warenkorb und prüfe vor dem Bezahlen, welches Produkt tatsächlich kostenlos wird. Manche Aktionen verrechnen nur den günstigeren Artikel mit null Euro. Bei unterschiedlichen Preisen ist der Vorteil dann kleiner als die häufig angenommene Halbierung der Gesamtrechnung.</p>`],
-      ['teilen', 'Wann sich ein 1+1-Deal besonders lohnt', `<p>Der Vorteil ist am größten, wenn du beide Produkte ohnehin brauchst oder das zweite mit einer anderen Person teilst. Bei verderblichen Waren führt ein unnötiger Zweitartikel dagegen nicht zu einer echten Ersparnis. Kaufe deshalb nicht allein wegen des Aktionslabels.</p>`],
-      ['check', 'Vor dem Bezahlen kontrollieren', `<p>Aktiviere notwendige Coupons und kontrolliere, ob der Rabatt im Warenkorb oder auf dem Kassendisplay erscheint. Bewahre bei komplizierten Aktionen die offiziellen Bedingungen bis zur Abrechnung auf. Auf der Seite <a href="/angebote-wien-heute.html">Aktuelle Angebote in Wien</a> werden 1+1-Treffer mit bekanntem Enddatum gesondert gekennzeichnet.</p>`],
+        <p data-valid-through="2027-01-03T23:59:59+01:00"><strong>Teilnehmende Filialen, etwa am Westbahnhof in 1150 Wien nach Teilnahmecheck · Thunfisch bis 3. Jänner 2027.</strong> Den QR-Code aus dem Drei-Plus-Angebot vorlegen; einmal pro Person und Einkauf, nicht an Autobahnraststätten. Danach soll die Aktionssorte wechseln. <a href="https://www.drei.at/de/dreiplus/ersparnisse/nordsee/" rel="noopener">Sorte und QR-Gutschein bei Drei</a> · <a href="https://bahnhofcitywienwest.oebb.at/de/gastronomie/nordsee" rel="noopener">Standort am Westbahnhof</a>.</p>`],
+      ['rechnung', 'Was kosten eine 14-€-Pizza und eine 11-€-Pizza?', `<p>Wenn die günstigere Pizza gratis ist, zahlt ihr in diesem Beispiel <strong>14 € statt 25 €</strong>. Das spart euch 11 € oder 44 %. Teilt ihr euch die Rechnung, entfallen auf jede Person 7 €. Die Beträge sind ein Rechenbeispiel, keine Preisangaben eines der Lokale.</p>
+        <p>Bei zwei Pizzen um je 14 € wäre die Ersparnis 50 %. Kommen für beide zusammen noch Getränke um 6 € dazu, sinkt der Preis der gesamten Bestellung von 34 € auf 20 €. Den halben Preis zahlt ihr hier nur für die Pizzen.</p>`],
+      ['details', 'Welche Bestellung passt zu euch?', `<ul>
+          <li><strong>Ihr wollt zu Hause essen.</strong> In Favoriten könnt ihr per Telefon bestellen. Für die Abholung in der Hintschiggasse muss jemand den Weg übernehmen. Lasst euch den Preis für beide Sorten am Telefon nennen.</li>
+          <li><strong>Ihr wollt im Lokal sitzen.</strong> Beim Alleewirt gehört der mobile Gutschein schon vor der Bestellung auf den Tisch. Für Pizza in der Barnabitengasse zählt zusätzlich der Donnerstag.</li>
+          <li><strong>Ihr seid am Westbahnhof.</strong> Ruft den Drei-Plus-Gutschein auf und gleicht die angezeigte Wrap-Sorte mit der Filiale ab, bevor ihr bestellt.</li>
+        </ul>`],
     ],
     faqs: [
-      ['Was bedeutet 1+1 gratis?', 'Üblicherweise kaufst du ein Produkt und erhältst ein zweites gleiches oder günstigeres Produkt ohne zusätzlichen Produktpreis. Die genaue Regel steht in den Bedingungen.'],
-      ['Sind 1+1-Aktionen immer 50 Prozent Rabatt?', 'Nur wenn beide Produkte denselben Preis haben und keine Zusatzkosten anfallen. Bei unterschiedlichen Preisen, Gebühren oder Produktbindungen kann die Ersparnis geringer sein.'],
-      ['Wie erkenne ich, ob eine 1+1-Aktion heute noch gilt?', 'Prüfe in der Originalquelle Zeitraum, teilnehmende Filiale, erforderlichen Coupon und Bestellweg. Lege beide Artikel in den Warenkorb oder frage vor der Bestellung nach, welcher Preis abgezogen wird.'],
-      ['Kann ich bei 1+1 zwei verschiedene Produkte wählen?', 'Das hängt von der Aktion ab. Häufig muss es dasselbe Produkt sein oder das günstigere Produkt wird kostenlos.'],
+      ['Was passiert, wenn wir vier Portionen bestellen?', 'Für zwei Gratisportionen braucht ihr zwei zulässige Einlösungen. Bei der beschriebenen NORDSEE-Aktion ist der QR-Gutschein auf einmal pro Person und Einkauf begrenzt. Rechnet für vier Wraps daher vorab mit der Filiale nach.'],
     ],
-    related: [['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10'], ['Restaurant-Gutscheine in Wien', 'restaurant-gutscheine-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
-  },
-  {
-    slug: 'kostenlose-freizeitangebote-wien',
-    title: 'Kostenlose Freizeitangebote in Wien finden',
-    meta: 'Kostenlose Freizeitangebote in Wien finden: Eintritt frei, freiwillige Spende und Probetrainings mit Anmeldung, Kündigungsfrist und Folgekosten sicher prüfen.',
-    eyebrow: 'Kostenlose Freizeit Wien',
-    headline: 'Kostenlose Freizeitangebote in Wien finden – und Bedingungen vorab richtig einordnen.',
-    intro: 'Freier Eintritt, freiwillige Spende, Schnuppertraining oder offene Aktivität: Wien bietet unterschiedliche Möglichkeiten, Freizeit ohne Eintrittspreis zu planen. Bei einer kostenlosen Probe sind Anmeldung, Kündigungsfrist und Folgekosten ebenso wichtig wie der Gratiszeitraum.',
-    modified: '2026-09-04', modifiedLabel: '4. September 2026',
-    image: '/assets/blog/evo-probetraining-wien-2026.jpg', imageWidth: 1600, imageHeight: 900,
-    imageAlt: 'Person betritt ein helles Fitnessstudio mit Trainingsgeräten im Hintergrund',
-    sections: [
-      ['kategorien', 'Welche kostenlosen Aktivitäten gibt es?', `<p><strong>Kostenlose Freizeitangebote in Wien</strong> können freie Museumstage, öffentliche Programme, offene Sportangebote, Schnupperstunden, Märkte oder zeitlich begrenzte Aktionen umfassen. Manche sind dauerhaft kostenlos, andere nur an einem Termin oder für eine bestimmte Zielgruppe.</p><p>Unterscheide freie Teilnahme von einem kostenlosen Probetraining. Bei einer Probe können Anmeldung, Beratungsgespräch oder spätere Aboangebote dazugehören, auch wenn für den Termin selbst nichts berechnet wird.</p>`],
-      ['kostenmodell', 'Eintritt frei, freiwillige Spende oder kostenpflichtige Option?', `<p>Diese drei Angaben meinen nicht dasselbe: <strong>„Eintritt frei“</strong> bedeutet, dass für den Zugang kein Eintrittspreis genannt wird. <strong>„Freiwillige Spende“</strong> ist kein fixer Eintrittspreis, kann aber etwa bei einer Sammlung oder einem optionalen Programmpunkt vorkommen. Eine <strong>kostenpflichtige Option</strong> wie Catering, Workshop, Busplatz oder Leihmaterial macht nicht die gesamte Veranstaltung kostenpflichtig – sie muss aber klar von der kostenlosen Teilnahme getrennt sein.</p><p>Suche auf der offiziellen Seite deshalb getrennt nach Zugang, Anmeldung und Zusatzangeboten. Wenn nur ein Nebenprogramm als gratis bezeichnet wird, ist das kein Beleg dafür, dass die Hauptveranstaltung keinen Eintritt kostet. Fehlt eine eindeutige Preisangabe, behandle den Punkt als offen und frage beim Veranstalter nach.</p><div class="article-note"><strong>Der kurze Faktencheck</strong>Notiere vor dem Losgehen: Was ist gratis, was ist optional, ob eine Reservierung nötig ist und welche Kosten bei einer Stornierung oder Nichtteilnahme entstehen können.</div>`],
-      ['quellen', 'Offizielle Quellen zuerst prüfen', `<p>Für städtische Kultur-, Natur- und Freizeitangebote sind die offiziellen Seiten der jeweiligen Einrichtung oder der Stadt die zuverlässigste Quelle. Bei Studios, Kursen und privaten Veranstaltern zählt die aktuelle Anbieterseite. Kalender-Aggregatoren helfen beim Entdecken, sollten aber nicht die letzte Prüfung ersetzen.</p><p>Prüfe die Quelle am Besuchstag noch einmal: Datum, Uhrzeit, Adresse und Anmeldelink sollten auf derselben offiziellen Seite zusammenpassen. Ein Social-Media-Post kann auf eine Veranstaltung hinweisen, ersetzt aber keine aktuellen Bedingungen. Bei einem Angebot ohne kalendarisches Ende kennzeichne es gedanklich als <em>laufend</em>, nicht als dauerhaft garantiert.</p>`],
-      ['museum', 'Wien Museum: Eintritt frei richtig einordnen', `<p>Die am 4. September 2026 geprüfte <a href="https://www.wienmuseum.at/besucherinformation" rel="noopener">Besucherinformation des Wien Museums</a> nennt ein laufendes, klar abgegrenztes Beispiel: Für alle unter 19 Jahren ist der Eintritt in alle Museen und Standorte frei. Ab 19 Jahren ist die Dauerausstellung „Wien. Meine Geschichte“ im Wien Museum kostenlos und ohne Ticket zugänglich; bei großem Andrang kann es Wartezeiten geben.</p><p>Zusätzlich nennt das Museum jeden ersten Sonntag im Monat freien Eintritt in Dauer- und Sonderausstellungen aller Standorte. Das ist kein täglicher Gratiszugang zu allen Ausstellungen. Prüfe vor dem Besuch deshalb den Standort, die Öffnungszeit und ob du in die Dauerausstellung oder eine Sonderausstellung möchtest. Die Quelle nennt für diese Regelung kein kalendarisches Enddatum; sie wird hier als laufend, nicht als dauerhaft garantiert behandelt.</p>`],
-      ['probetraining', 'Probetraining: die Frist vor der Anmeldung prüfen', `<p>Ein kostenloses Probetraining ist nur dann kostenfrei, wenn du die Kündigungs- und Zahlungsregel verstanden hast. Die am 29. August 2026 geprüfte <a href="https://evofitness.at/de/7-tage-probetraining/" rel="noopener">EVO-Probetrainingseite</a> nennt ein konkretes laufendes Beispiel: Nach der Online-Anmeldung kommt der Zugangscode per SMS, der Zugang beginnt direkt mit der Anmeldung und gilt sieben Tage in den EVO Clubs.</p><p>Entscheidend ist der achte Tag: Laut EVO startet dann automatisch eine monatlich kündbare Mitgliedschaft. Wer nicht weitermachen möchte, muss über MyEVO bis zum Ende des siebten Tages kündigen; der Anmeldetag zählt bereits als erster Probetrainingstag. Die Anbieterseite nennt für die kostenlose Testwoche kein kalendarisches Aktionsende. Deshalb ist sie ein laufendes Beispiel und kein Deal mit zugesichertem Ablaufdatum.</p><div class="article-note"><strong>Vor dem Absenden notieren</strong>Speichere den Starttag, die Kündigungsfrist und den direkten Kündigungsweg. Setze eine Erinnerung spätestens einen Tag vor Ablauf der kostenlosen Probe – nicht erst am achten Tag.</div>`],
-      ['anmeldung', 'Anmeldung, Kapazität und Folgekosten', `<p>„Kostenlos“ bedeutet nicht automatisch „ohne Reservierung“. Viele Führungen, Workshops und Schnupperstunden haben begrenzte Plätze. Bei Studios kommen oft Konto, Zugangscode und späteres Abo dazu. Prüfe vor der Anmeldung, ob ein Zahlungsmittel verlangt wird, wann die Testzeit beginnt und zu welchem Preis es nach der Probe weitergeht.</p><p>Beim am 29. August 2026 geprüften EVO-Angebot nennt der Anbieter für die Mitgliedschaft nach der Testphase einen Monatspreis von 49,90 Euro bis Ende November 2026 und danach 64,90 Euro monatlich. Dieser Preis betrifft die anschließende Mitgliedschaft, nicht die kostenlose Testwoche. Die jeweils aktuelle Anbieterinformation ist maßgeblich.</p>`],
-      ['kombinieren', 'Freizeitangebote nach Bezirk kombinieren', `<p>Plane mehrere Aktivitäten in derselben Gegend und kontrolliere die Öffnungszeiten am Veranstaltungstag. Dadurch bleiben kostenlose Ausflüge auch bei ausgebuchten Programmpunkten flexibel. Kommerzielle Gratis- und Rabattaktionen mit eindeutigem Enddatum findest du ergänzend unter <a href="/angebote-wien-heute.html">Aktuelle Wien-Deals</a>.</p>`],
-    ],
-    faqs: [
-      ['Was kann man in Wien kostenlos unternehmen?', 'Je nach Termin gibt es freie Kultur-, Natur-, Sport- und Veranstaltungsangebote sowie kostenlose Schnupperaktionen. Ein laufendes Beispiel ist die kostenlose Dauerausstellung „Wien. Meine Geschichte“ im Wien Museum; verbindliche Angaben liefert die jeweilige offizielle Stelle.'],
-      ['Wann ist der Eintritt ins Wien Museum gratis?', 'Laut Wien Museum ist die Dauerausstellung „Wien. Meine Geschichte“ für alle kostenlos und ohne Ticket zugänglich. Unter 19-Jährige haben freien Eintritt an allen Standorten; außerdem ist am ersten Sonntag im Monat der Eintritt in Dauer- und Sonderausstellungen aller Standorte frei.'],
-      ['Muss ich kostenlose Freizeitangebote reservieren?', 'Häufig ja, besonders bei Führungen, Workshops und Kursen mit begrenzter Kapazität. Die Reservierungsregel steht beim Veranstalter.'],
-      ['Bedeutet freiwillige Spende automatisch freien Eintritt?', 'Nicht automatisch. Eine freiwillige Spende ist kein fixer Eintrittspreis, kann aber neben einer kostenlosen Teilnahme oder bei einem optionalen Zusatzangebot genannt sein. Prüfe immer, worauf sie sich bezieht.'],
-      ['Sind kostenlose Probetrainings ohne Verpflichtung?', 'Nicht unbedingt. Beim aktuell geprüften EVO-Angebot beginnt am achten Tag automatisch eine Mitgliedschaft, wenn die Probe nicht bis zum Ende des siebten Tages über MyEVO gekündigt wird. Lies bei jedem Anbieter die aktuelle Kündigungs- und Zahlungsregel.'],
-    ],
-    related: [['Kostenlose Angebote in Wien', 'kostenlose-angebote-wien.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['Studentenrabatte in Wien', 'studentenrabatte-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    related: [['Mittagessen ohne Gutschein', 'guenstig-essen-wien.html#mittagessen-unter-10'], ['Liefergebühren vergleichen', 'app-gutscheine-wien.html#lieferservice-vergleich'], ['Restaurantgutscheine in Wien', 'restaurant-gutscheine-wien.html']],
   },
   {
     slug: 'gutscheine-wien',
@@ -2877,7 +2806,7 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
         <h3>Gutscheine und Mindestbestellwerte</h3>
         <div class="table-scroll" role="region" aria-label="Gutscheine und Bestellwerte bei drei Lieferdiensten" tabindex="0">
           <table aria-labelledby="lieferservice-vergleich"><thead><tr><th scope="col">Liefer-App</th><th scope="col">Was ist zum Angebot bekannt?</th><th scope="col">Was musst du prüfen?</th></tr></thead><tbody>
-            <tr><th scope="row"><a href="foodora-60-prozent-rabatt-genuss-wien.html">foodora</a></th><td><strong>GENUSS</strong> ist auf der <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener">Wiener Aktionsseite</a> gelistet. <strong>60 % Rabatt</strong> bei einer aktuellen Einlösung gemeldet.</td><td>Prüfe, ob dein Konto GENUSS annimmt und welchen Betrag foodora im Warenkorb abzieht. Die Aktionsseite nennt keinen Mindestbestellwert für den Code.</td></tr>
+            <tr><th scope="row"><a href="foodora-60-prozent-rabatt-genuss-wien.html">foodora</a></th><td><strong>GENUSS</strong> ist auf der <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener">Wiener Aktionsseite</a> gelistet. Eine Rückmeldung vom 27. Dezember 2026 nennt <strong>60 % Rabatt</strong> für eine einzelne Bestellung.</td><td>Prüfe, ob dein Konto GENUSS annimmt und welchen Betrag foodora im Warenkorb abzieht. Die Aktionsseite nennt keinen Mindestbestellwert für den Code.</td></tr>
             <tr><th scope="row"><a href="wolt-7-euro-neukunden-wien-aida-honu.html">Wolt</a></th><td>Früheres Beispiel: <strong>7 € ab 16 €</strong> bei ausgewählten Restaurants in der <a href="https://wolt.com/de-at/aut/vienna" rel="noopener">Wiener Wolt-Auswahl</a>. Kein öffentlicher allgemeiner Textcode oder aktueller Abzug für alle Wiener Adressen bestätigt.</td><td>Aktuelle Restaurant- und Kontobedingungen. In den früher geprüften Details war es ein Vorteil für Neukunden mit lokaler Telefonnummer, nur für Lieferung.</td></tr>
             <tr data-valid-through="2026-12-31T23:59:59+01:00"><th scope="row"><a href="lieferando-neu12-12-euro-gutschein-wien.html">Lieferando</a></th><td><strong>12 € ab 20 € mit NEU12</strong> laut <a href="https://www.lieferando.at/deals/voucher/" rel="noopener">österreichischer Aktionsseite</a>. Befristet bis 31. Dezember 2026, einmalig für die erste App-Bestellung bei Onlinezahlung.</td><td>Kontingent, Zusatzgebühren und Bedingungen des Restaurants. Nicht mit anderen Rabatten kombinierbar.</td></tr>
           </tbody></table>
@@ -3056,26 +2985,22 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
   },
   {
     slug: 'wien-meine-geschichte-gratis-eintritt',
-    title: 'Wien. Meine Geschichte: gratis Museumseintritt',
-    meta: 'Wien. Meine Geschichte kostenlos besuchen: Eintritt frei, Standort im Wien Museum und wichtige Hinweise für den Museumsbesuch.',
-    eyebrow: 'Gratis Museum Wien',
-    headline: 'Wien. Meine Geschichte: kostenlos ins Wien Museum.',
-    intro: 'Die Dauerausstellung „Wien. Meine Geschichte“ ist laut offizieller Wien-Info kostenlos zugänglich. Hier findest du die wichtigsten Hinweise für deinen Besuch.',
-    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    title: 'Wien Museum am Karlsplatz – freier Eintritt und Zeiten',
+    meta: 'Die Dauerausstellung am Karlsplatz ist an allen Öffnungstagen gratis. Wann du abends kommen kannst und ab welcher Gruppengröße du reservieren musst.',
+    eyebrow: 'Wieden · Karlsplatz 8', topic: 'freizeit', refreshCard: true, cardLinkLabel: 'Besuch planen',
+    headline: 'Wann ist der Eintritt ins Wien Museum gratis?',
+    intro: 'Für „Wien. Meine Geschichte“ brauchst du nicht auf den ersten Sonntag zu warten. Die Dauerausstellung im Wien Museum ist an jedem Öffnungstag kostenlos. Am Donnerstag kannst du auch nach der Arbeit bis 21 Uhr bleiben.',
+    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-12-28', modifiedLabel: '28. Dezember 2026',
     image: '/assets/blog/wiener-feuerwehrfest-2026.png', imageWidth: 1672, imageHeight: 941,
     imageAlt: 'Markenfreies Symbolbild für einen kostenlosen Museumsbesuch in Wien',
     sections: [
-      ['ausstellung', 'Was ist kostenlos?', `<p>Die Ausstellung <strong>„Wien. Meine Geschichte“</strong> erzählt Wiens Geschichte von der Frühzeit bis zur Gegenwart auf mehreren Ebenen. Die offizielle Wien-Info führt den Eintritt als <strong>frei</strong> an.</p><p>Der kostenlose Eintritt bezieht sich auf die genannte Dauerausstellung. Sonderausstellungen, Veranstaltungen oder Zusatzangebote können eigenen Bedingungen folgen.</p>`],
-      ['besuch', 'Was du vor dem Besuch prüfen solltest', `<p>Kontrolliere vor deiner Anreise den aktuellen Standort, die Öffnungszeiten und mögliche Hinweise des Wien Museums. Bei stark besuchten Zeiten können Einlassregeln oder Wartezeiten relevant sein.</p><div class="article-note"><strong>Eintritt frei heißt nicht automatisch alles gratis</strong>Shop, Gastronomie, Sonderveranstaltungen und kostenpflichtige Zusatzangebote sind vom freien Ausstellungseintritt getrennt.</div>`],
-      ['planung', 'Kostenlosen Museumsbesuch planen', `<ol><li>Offizielle Ausstellungsseite öffnen.</li><li>Öffnungszeiten und Adresse prüfen.</li><li>Für die Anreise genug Zeit einplanen.</li><li>Bei Sonderausstellungen die Preisangaben separat lesen.</li><li>Aktuelle Hinweise am Besuchstag kontrollieren.</li></ol><p>Mehr kostenlose Freizeitangebote findest du im <a href="kostenlose-freizeitangebote-wien.html">FreeFinder-Guide für Wien</a>.</p>`],
-      ['quelle', 'Offizielle Wien-Info', `<p>Die Angaben stammen aus der <a href="https://www.wien.info/de/aktuell/veranstaltungen/wien-meine-geschichte-934658" rel="noopener">offiziellen Veranstaltungskarte von Wien Info</a>, die die Ausstellung und den freien Eintritt beschreibt.</p>`],
+      ['ausstellung', 'Was ist im freien Eintritt enthalten?', '<p>Der Rundgang durch die Stadtgeschichte und der <a href="https://guide.wienmuseum.at/" rel="noopener">digitale Museumsguide</a> sind kostenlos. Den Guide gibt es unter anderem in einfacher Sprache und in Österreichischer Gebärdensprache. Für eine Sonderausstellung gelten eigene Eintrittspreise.</p>'],
+      ['besuch', 'Zu welchen Zeiten ist der Besuch möglich?', '<p>Dienstag, Mittwoch und Freitag ist das Haus von 9 bis 18 Uhr geöffnet, am Donnerstag von 9 bis 21 Uhr. Am Wochenende beginnt der Besuch um 10 Uhr und endet um 18 Uhr. Montag ist regulär geschlossen.</p><p>Für Silvester fällt der späte Donnerstagstermin aus. Am 31. Dezember öffnet das Museum nur von 10 bis 14 Uhr. Am 1. Jänner, am 1. Mai und am 25. Dezember bleibt es geschlossen. Auch am 24. Dezember endet der Besuch um 14 Uhr.</p>'],
+      ['planung', 'Was ändert sich ab zehn Personen?', '<p>Für eine Gruppe von zehn oder mehr Personen ist ein Zeitfenster verpflichtend. Der Zuschlag beträgt 2 € pro Person. Für zwölf Personen sind das zusammen 24 €, auch wenn der Eintritt zur Dauerausstellung selbst frei ist. Ein Zeitfenster ist auf 20 Personen begrenzt. Eine gebuchte Führung kostet extra.</p>'],
+      ['quelle', 'Adresse und Zugang vom Karlsplatz', '<p>Das Museum liegt am Karlsplatz 8, 1040 Wien. Vom U-Bahn-Bereich führt ein taktiles Leitsystem durch den Resselpark zum barrierefreien Eingang. Die <a href="https://www.wienmuseum.at/besuch_planen" rel="noopener">Anfahrt in einfacher Sprache</a> beschreibt die Wege.</p><p>Zeiten und Gruppenregeln laut <a href="https://www.wienmuseum.at/eintrittspreise" rel="noopener">Preisliste des Wien Museums</a>, nachgelesen am <time datetime="2026-12-28">28. Dezember 2026</time>.</p>'],
     ],
-    faqs: [
-      ['Ist Wien. Meine Geschichte gratis?', 'Ja. Die offizielle Wien-Info führt den Eintritt zur genannten Ausstellung als frei an.'],
-      ['Ist auch jede Sonderausstellung kostenlos?', 'Nicht automatisch. Sonderausstellungen und Zusatzangebote können eigene Preise und Bedingungen haben.'],
-      ['Soll ich Öffnungszeiten vorher prüfen?', 'Ja. Öffnungszeiten und Einlasshinweise können sich ändern; die offizielle Seite ist dafür maßgeblich.'],
-    ],
-    related: [['Gratis-Museen am ersten Sonntag', 'gratis-museen-wien-erster-sonntag.html'], ['Kostenlose Freizeitangebote in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Produktproben in Wien', 'produktproben-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    faqs: [],
+    related: [['Museen mit freiem Eintritt am ersten Sonntag', 'gratis-museen-wien-erster-sonntag.html'], ['Weitere Ziele auf der Wieden', 'wieden-1040-wien-angebote.html']],
   },
   {
     slug: 'filmsommer-moebelmuseum-wien-gratis',
@@ -3176,8 +3101,7 @@ function renderGuide(guide, renderNow = now) {
     : 'Der angekündigte Aktionszeitraum ist vorbei. Dieser Artikel bleibt als Archiv online. Aktuelle Treffer findest du unter <a href="/angebote-wien-heute.html">Angebote in Wien heute</a>.';
   const statusBanner = isDealPage ? `<div class="deal-status-banner" data-deal-status-banner${expired ? '' : ' hidden'}><strong>Aktion beendet.</strong>${archiveMessage}</div>` : '';
   const wordCount = guide.sections.map((section) => section[2].replace(/<[^>]+>/g, ' ').split(/\s+/).length).reduce((a, b) => a + b, 0);
-  const shortForm = guide.visitorGuide || editorialGuides.includes(guide) || guide.archiveSummary || guide.eyebrow?.startsWith('Grätzl-Guide');
-  const readingMinutes = shortForm ? Math.max(1, Math.ceil(wordCount / 170)) : Math.max(5, Math.round(wordCount / 170));
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 170));
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -3240,7 +3164,7 @@ ${guide.visitorGuide ? `  <meta property="og:image:width" content="${guide.image
   <link rel="stylesheet" href="blog.css">
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
-${isDealPage ? `  <script defer src="deal-status.js${guide.appDeals ? '?v=2' : sections.includes('data-valid-through=') ? '?v=20261216' : ''}"></script>\n` : ''}${guide.birthdayPlanner ? '  <script type="module" src="birthday-planner.js?v=20261216"></script>\n' : ''}  <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
+${isDealPage ? `  <script defer src="deal-status.js${guide.appDeals ? '?v=2' : sections.includes('data-valid-through=') ? '?v=20261216' : ''}"></script>\n` : ''}${guide.cartCalculator ? '  <script defer src="gutschein-rechner.js?v=20261228"></script>\n' : ''}${guide.birthdayPlanner ? '  <script type="module" src="birthday-planner.js?v=20261216"></script>\n' : ''}  <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
 </head>
 <body${expired ? ' class="deal-is-expired"' : ''}>
   <!-- Generated by scripts/generate-topic-guides.mjs. -->

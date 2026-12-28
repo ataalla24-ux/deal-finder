@@ -20,16 +20,16 @@ const guideDates = {
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
-  'weihnachtsmaerkte-wien': '2026-12-27',
+  'weihnachtsmaerkte-wien': '2026-12-28',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
-  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-27',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-28',
   'gratis-adventkonzerte-wien': '2026-12-26',
   'restaurant-gutscheine-wien': '2026-12-26',
   'gutscheine-wien': '2026-12-26',
   'studentenrabatte-wien': '2026-12-27',
-  'app-gutscheine-wien': '2026-12-27',
+  'app-gutscheine-wien': '2026-12-28',
   'moemax-restaurant-burger-donut-wien': '2026-12-27',
   'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
   'nordsee-coupons-wien': '2026-12-27',
@@ -53,7 +53,14 @@ for (const slug of slugs) {
   const entry = sitemap('url').filter((_, element) => sitemap(element).find('loc').text() === canonical);
   assert.equal(entry.length, 1, `${slug}: one sitemap entry`);
   const modified = guideDates[slug];
-  assert.equal(entry.find('lastmod').text(), modified, `${slug}: sitemap lastmod`);
+  const lastmod = entry.find('lastmod').text();
+  // A visible expiration notice changes the page without rechecking the editorial facts.
+  if ($('body.deal-is-expired, .ended-label').length) {
+    assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(lastmod >= modified, `${slug}: sitemap predates the article update`);
+  } else {
+    assert.equal(lastmod, modified, `${slug}: sitemap lastmod`);
+  }
   const graph = JSON.parse($('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(item => item['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, canonical);
@@ -140,7 +147,7 @@ assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
 assert.match(kino('#kassencheck + p').text(), /9,40 € gelten nicht an Feiertagen.*am 24\. Dezember gelten laut Apollo Wochenendpreise/s);
 const foodoraGuide = load(fs.readFileSync(path.join(docs, 'blog/foodora-60-prozent-rabatt-genuss-wien.html'), 'utf8'));
 assert.doesNotMatch(foodoraGuide('main').text(), /Einlösung nicht bestätigt|keinen angemeldeten Warenkorb getestet/);
-assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*Laut aktueller Rückmeldung.*GENUSS.*60 % abgezogen.*Wiener Aktionsseite.*Warenkorb/s);
+assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*eine Einlösung mit GENUSS und 60 % Rabatt gemeldet.*nicht übertragen.*Wiener Aktionsseite.*Warenkorb/s);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
 assert.equal(birthday('.birthday-finder a[href="#adressen"]').text(), 'Adressen und Bedingungen');
@@ -307,7 +314,7 @@ const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wi
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
 const rows = comparison.find('table[aria-labelledby="lieferservice-vergleich"] tbody tr').toArray().map(row => delivery(row));
 assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Wolt', 'Lieferando']);
-assert.match(rows[0].text(), /GENUSS.*Wiener Aktionsseite.*60 % Rabatt bei einer aktuellen Einlösung gemeldet.*dein Konto.*im Warenkorb abzieht.*keinen Mindestbestellwert/s);
+assert.match(rows[0].text(), /GENUSS.*Wiener Aktionsseite.*27\. Dezember 2026.*60 % Rabatt.*einzelne Bestellung.*dein Konto.*im Warenkorb abzieht.*keinen Mindestbestellwert/s);
 assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
 assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
 assert.equal(rows[2].attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
@@ -361,7 +368,7 @@ for (const slug of [
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'freefinder-vienna-seo-test-'));
 try {
-  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'scripts/blog-vienna-guides.mjs',
     'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
     const destination = path.join(fixture, filename);

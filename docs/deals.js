@@ -10,6 +10,7 @@
   const empty = document.getElementById('dealEmpty');
   const reset = form.querySelector('[type="reset"]');
   const buttons = [...form.querySelectorAll('[data-deal-type]')];
+  const weekend = document.querySelector('[data-weekend-end]');
   const viennaDay = new Intl.DateTimeFormat('en', {
     timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
   });
@@ -46,6 +47,11 @@
     const available = { all: 0 };
     if (now >= midnight) midnight = nextDay(now);
     let next = midnight, visible = 0;
+    if (weekend?.dataset?.weekendEnd) {
+      const end = Date.parse(weekend.dataset.weekendEnd);
+      weekend.hidden = !(end >= now);
+      if (!weekend.hidden) next = Math.min(next, end + 1);
+    }
     for (const card of cards) {
       // Only server-admitted, published cards receive this explicit marker.
       // A real date always wins; the review schedule is never an offer expiry.

@@ -138,6 +138,7 @@ test('unsupported, copied or one-sided drafts do not consume a second generation
     [d=>{d.sections[0].source=1;},/unsupported-passage/],
     [d=>{d.sections[1].body+=' Geöffnet bis 17 Uhr.';},/unsupported-number/],
     [d=>{d.sections[1].body+=' '+pages[0][1].main.slice(0,140);},/copied-passage/],
+    [d=>{d.sections[0].evidence=d.sections[2].evidence;},/repeated-evidence/],
     [d=>d.sections.forEach(s=>{s.source=0;s.evidence=draft.sections[0].evidence;}),/unused-source/],
   ]) {
     const bad = structuredClone(draft);
@@ -145,6 +146,21 @@ test('unsupported, copied or one-sided drafts do not consume a second generation
     const complete = async role=>{assert.equal(role,'draft');return bad;};
     await assert.rejects(writeComparison({...params,complete}),reason);
   }
+});
+
+test('a source cannot justify figures at another venue or generic copy about both', async () => {
+  const withHours = async url => ({main:(url === pages[0][0] ? 'Geöffnet bis 17 Uhr. ' : '') + (await read(url)).main});
+  const misplaced = structuredClone(draft);
+  misplaced.sections[1].body += ' Dieser Park ist bis 17 Uhr geöffnet.';
+  const firstCall = candidate => async role => { assert.equal(role,'draft'); return candidate; };
+  await assert.rejects(writeComparison({...params,read:withHours,complete:firstCall(misplaced)}),/misattributed-number/);
+
+  const generic = structuredClone(draft);
+  const shared = ['Eine Anlage mit Sitzplätzen.', 'Beliebt bei kleinen Kindern.'];
+  const withShared = async url => ({main:shared.join(' ') + ' ' + (await read(url)).main});
+  generic.sections[0].evidence = shared[0];
+  generic.sections[2].evidence = shared[1];
+  await assert.rejects(writeComparison({...params,read:withShared,complete:firstCall(generic)}),/missing-distinct-source-detail/);
 });
 
 test('independent review must explicitly pass every check, including material revisions', async () => {
@@ -156,4 +172,15 @@ test('independent review must explicitly pass every check, including material re
     };
     await assert.rejects(writeComparison({...params,complete,previous}),/independent-check-failed/);
   }
+});
+
+test('short, source-specific Vienna transport identifiers count as distinct details', async () => {
+  const local = structuredClone(draft);
+  const passages = ['Die Linie U4 hält in der Nähe.', 'Der Besuch ist auch am Vormittag möglich.'];
+  local.sections[0].evidence = passages[0];
+  local.sections[0].body += ' Nimm die U4.';
+  local.sections[2].evidence = passages[1];
+  const withStations = async url => ({main:passages.join(' ').replace('U4', url === pages[0][0] ? 'U4' : 'U3') + ' ' + (await read(url)).main});
+  const result = await writeComparison({...params, read:withStations, complete:async role => role === 'draft' ? local : verdict});
+  assert.equal(result.title, local.title);
 });

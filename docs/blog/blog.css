@@ -984,3 +984,90 @@ h1 {
   .birthday-planner th:first-child { width: 42%; }
   .article-body .birthday-planner th, .article-body .birthday-planner td { padding: 10px; font-size: 14px; overflow-wrap: anywhere; }
 }
+
+.article-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.article-tools a { text-underline-offset: 3px; }
+.offer-deadline {
+  display: block;
+  color: #155945;
+  font-size: 13px;
+  font-weight: 700;
+}
+.post-card-body > .offer-deadline { margin: 4px 0 0; }
+.deal-is-expired .offer-deadline, .is-expired .offer-deadline { display: none; }
+.district-directory {
+  scroll-margin-top: 84px;
+  margin-bottom: 12px;
+  padding: 0 18px;
+  border: 1px solid #d5ded9;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+.district-directory summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding: 14px 0;
+}
+.district-directory nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  padding-bottom: 14px;
+  gap: 0 16px;
+}
+.district-directory a {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  color: #15473b;
+  border-top: 1px solid #d5ded9;
+}
+.district-directory a span { font-variant-numeric: tabular-nums; font-weight: 800; }
+.district-directory a:hover, .district-directory a:focus-visible { text-decoration: underline; }
+
+.cart-comparison {
+  padding: clamp(14px, 3vw, 24px);
+  margin: 20px 0;
+  background: #f3f8f5;
+  border: 1px solid #cadaD1;
+  border-radius: 14px;
+}
+.cart-comparison .amounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 16px;
+}
+.cart-comparison label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  color: #183329;
+  font-size: 15px;
+  font-weight: 700;
+}
+.cart-comparison input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #82978a;
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+.cart-comparison output {
+  display: block;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #c8d8cf;
+  color: #114634;
+  font-weight: 800;
+}

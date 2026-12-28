@@ -39,6 +39,14 @@ const VERIFIED_LOCATIONS = new Map([
     // Postcodes: https://www.tqsr.at/gastronomy/?lang=en
     label: 'Hauptbahnhof (1100 Wien) · Elterleinplatz (1170 Wien) · Prater (1020 Wien)',
   }],
+  ['instagram-ai-63a9e99b112b', {
+    url: 'https://www.instagram.com/p/Dg44d9KCaLn/',
+    label: 'Reinprechtsdorfer Straße 74, 1050 Wien',
+  }],
+  ['meta-ig-18248203090316503', {
+    url: 'https://www.instagram.com/p/DhdbwD5oUcY/',
+    label: 'Baudißgasse 1–3, 1110 Wien (Motorcity)',
+  }],
 ]);
 
 function escapeHtml(value) {
@@ -53,6 +61,7 @@ function escapeHtml(value) {
 function safeUrl(value) {
   try {
     const url = new URL(String(value || ''));
+    if (url.username || url.password) return '';
     return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
   } catch (_) {
     return '';
@@ -108,7 +117,15 @@ function calendarDate(value) {
   return date && date.toISOString().slice(0, 10) === match[1] ? match[1] : '';
 }
 
+// Use the following local midnight for sorting. Noon UTC would place an
+// all-day coupon ahead of an offer that actually closes that evening.
+function afterDay(day) {
+  const tomorrow = new Date(Date.parse(day + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+  return parseDate(viennaInstant(tomorrow, '00:00'));
+}
+
 function currentValidity(deal, now) {
+  if (deal.validity?.status === 'blocked' || deal.pipelineLifecycle?.manualDecision === 'rejected') return null;
   const publishedTwoStage = isPublishedTwoStage(deal, now);
   if (deal.approvalPublicationMode === 'two-stage-v1' && !publishedTwoStage) return null;
   const today = dateOnly(now);
@@ -118,7 +135,7 @@ function currentValidity(deal, now) {
     const end = schedule.endTime ? viennaInstant(today, schedule.endTime) : '';
     if (schedule.startTime && (+now < Date.parse(viennaInstant(today, schedule.startTime))
       || !end || +now >= Date.parse(end))) return null;
-    return { expiryDate: parseDate(end || today + 'T12:00:00Z'), expiryRaw: end || today,
+    return { expiryDate: end ? parseDate(end) : afterDay(today), expiryRaw: end || today,
       expiryDay: end ? '' : today, expiryLabel: schedule.literal, schedule: true };
   }
   const validOn = calendarDate(deal.validOn);
@@ -128,6 +145,7 @@ function currentValidity(deal, now) {
   if ([['validOn', validOn], ['validFrom', validFrom], ['validUntil', validUntil]]
     .some(([field, parsed]) => String(deal[field] || '').trim() && !parsed)) return null;
   if (validFrom && validFrom > today) return null;
+  if (validOn && validUntil && validOn > validUntil) return null;
   // Some approved feeds retain the source-validated start in the validity
   // result without copying it to validFrom. Respect that exact machine hint.
   if (!validFrom && Array.isArray(deal.validity?.warnings)) {
@@ -150,20 +168,28 @@ function currentValidity(deal, now) {
   }
   if (validOn) {
     if (validOn !== today) return null;
-    return { expiryDate: parseDate(`${validOn}T12:00:00Z`), expiryRaw: validOn, expiryDay: validOn, expiryLabel: 'Gültig am' };
+    return { expiryDate: afterDay(validOn), expiryRaw: validOn, expiryDay: validOn, expiryLabel: 'Gültig am' };
   }
   if (validUntil) {
     if (validUntil < today || (validFrom && validFrom > validUntil)) return null;
-    return { expiryDate: parseDate(`${validUntil}T12:00:00Z`), expiryRaw: validUntil, expiryDay: validUntil, expiryLabel: 'Gültig bis' };
+    return { expiryDate: afterDay(validUntil), expiryRaw: validUntil, expiryDay: validUntil, expiryLabel: 'Gültig bis' };
   }
   // A legacy timestamp can survive a review that explicitly found no deadline.
   const unknownEnd = deal.expiryKind === 'unknown' || (Array.isArray(deal.validity?.warnings)
       && deal.validity.warnings.includes('kein Ablaufdatum gefunden'));
   const expiryDate = parseDate(deal.expires);
-  if (publishedTwoStage && /^\d{4}-\d{2}-\d{2}/.test(String(deal.expires || '')) && !calendarDate(deal.expires)) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(String(deal.expires || '')) && !calendarDate(deal.expires)) return null;
+  if (!unknownEnd && /^\d{4}-\d{2}-\d{2}$/.test(deal.expires)) {
+    if (deal.expires < today) return null;
+    return { expiryDate: afterDay(deal.expires), expiryRaw: deal.expires, expiryDay: deal.expires, expiryLabel: 'Gültig bis' };
+  }
   if (expiryDate && expiryDate.getTime() <= now.getTime()) return null;
   if (expiryDate && !unknownEnd) {
-    return { expiryDate, expiryRaw: String(deal.expires || ''), expiryDay: '', expiryLabel: 'Gültig bis' };
+    const sentinel = calendarDate(deal.expires) && /T23:59:59(?:\.999)?Z$/.test(deal.expires)
+      && !['time', 'minute'].includes(deal.expiresPrecision);
+    if (sentinel && calendarDate(deal.expires) < today) return null;
+    return { expiryDate: sentinel ? afterDay(calendarDate(deal.expires)) : expiryDate,
+      expiryRaw: String(deal.expires), expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: !sentinel };
   }
   // Explicit publication and a passed basic check admit an unknown end. A
   // conflicting date must be resolved upstream, never disguised as open-ended.
@@ -187,8 +213,21 @@ function isViennaDeal(deal) {
 }
 
 function typeLabel(value) {
-  const labels = { gratis: 'Gratis', bogo: '1+1', rabatt: 'Rabatt' };
+  const labels = { gratis: 'Gratis', bogo: '1+1', rabatt: 'Rabatt', gutschein: 'Gutschein', zugabe: 'Mit Kauf' };
   return labels[String(value || '').toLowerCase()] || 'Angebot';
+}
+
+// Do not present a purchase bonus as a stand-alone free item. Use explicit
+// bundle or purchase wording, never a price found elsewhere in the caption.
+function cardType(deal) {
+  const type = String(deal.type || '').toLowerCase();
+  if (type !== 'gratis') return type;
+  const text = `${deal.title} ${deal.description || ''}`
+    .replace(/\b(?:ohne|kein(?:e|en|em)?)\s+(?:einen?\s+)?mindest(?:bestellwert|einkauf|konsumation)\b/gi, '');
+  if (/\b1\s*\+\s*1\s*(?:gratis|kostenlos)\b/i.test(text)) return 'bogo';
+  if (/\b(?:[2-9]\s*\+\s*1\s*(?:gratis|kostenlos)|zum kauf von|beim? kauf (?:von|eine[smr]?)|ab (?:einem )?(?:bestell|einkaufs)wert|mindest(?:bestellwert|einkauf|konsumation)|gratiszugabe)\b/i.test(text)) return 'zugabe';
+  if (/\b(?:mitgliedschaft|abo)\b/i.test(text) && /\b(?:danach|anschließend|automatisch)\b/i.test(text)) return 'rabatt';
+  return type;
 }
 
 function cleanTitle(value, brand) {
@@ -232,17 +271,105 @@ function scoreDeal(deal) {
 const cardCopy = new Map([
   ['/blog/schueler-doener-waehringer-strasse-1090-wien.html', {
     brand: 'Währinger Straße 9', displayTitle: 'Schüler-Döner ab 4,95 € für Follower ab 14 Uhr',
+    displayLocation: 'Währinger Straße 9, 1090 Wien', districts: ['1090'],
+    caveat: 'Weihnachtsaktion vom Dezember 2026. Frag vor dem Weg dorthin, ob der Schülerpreis noch gilt.',
   }],
   ['/blog/griessinger-wien-griessbrei-mini-bowls.html', {
     brand: 'Grießinger', displayTitle: 'Drei Mini-Bowls Grießbrei um 9,90 €',
+    caveat: '3,30 € je Mini-Bowl im Set. Der Preis stammt aus einer Gastro-Empfehlung und ist vom Lokal unbestätigt.',
   }],
   ['/blog/vamos-doener-wien-20-prozent-schwedenplatz.html', {
     brand: 'Vamos Döner', displayTitle: '20 % Rabatt am Franz-Josefs-Kai',
   }],
+  ['/blog/pizzeria-conte-pizza-2plus1-wien.html', {
+    displayTitle: '2+1 Pizza bei Abholung am Wochenende bis 18 Uhr',
+    displayLocation: 'Linzer Straße 95, 1140 Wien', districts: ['1140'],
+  }],
+  ['/blog/dcip-bistro-pizza-1plus1-wien-favoriten.html', {
+    displayLocation: 'Hintschiggasse 1, 1100 Wien', districts: ['1100'],
+  }],
+  ['/blog/evo-fitness-wien-seestadt-ruckergasse-eroeffnung.html', {
+    displayTitle: 'Bis zu zwei Gratismonate mit Mitgliedschaft',
+    caveat: 'Zugang ab Eröffnung. Danach läuft der Vertrag für 64,90 € pro Monat weiter.',
+  }],
+  ['/blog/napoleon-gratis-kaffee-querfeld-bonusclub-wien.html', {
+    type: 'gutschein', badge: 'Prämie', displayTitle: 'Kaffeeprämien im Querfeld Bonusclub',
+    description: 'Für einen Standardkaffee nennt der Club 180 Punkte, für einen Spezialkaffee 270 Punkte. Schau vor dem Bestellen unter deinen persönlichen Vorteilen nach, ob du eine Prämie einlösen kannst.',
+    caveat: 'Ein App-Download allein garantiert keinen Gratiskaffee.',
+  }],
+  ['/blog/hitomi-naschmarkt-1plus1-lachsmaki-wien.html', {
+    description: 'Für die 1+1-Aktion nennt der Beitrag Lachsmaki mit sechs oder zwölf Stück. Frag vor der Bestellung, ob du die Größen mischen darfst. Auf die Peking-Enten-Rolle, die Crispy Salmon Rolle und Chili Chicken gibt es stattdessen 20 % Rabatt.',
+  }],
+  ['/blog/vapiano-pastalover-1plus1-wien.html', {
+    caveat: 'Den Code PASTALOVER bei der Registrierung eintragen und die Prämie binnen 30 Tagen einlösen.',
+  }],
 ]);
 
+// The five coupons share one source URL. Only use the guide's comparison
+// prices if both the specific offer and the article passed the exact match.
+const nordseeTitles = new Map([
+  ['power-food-fea2efd7d1c2', '1+1 Backfisch-Baguette, kalt oder heiß'],
+  ['power-food-eca409ce31f3', '1+1 gebackener Alaska-Seelachs mit Beilage'],
+  ['power-food-95f20390bfdc', 'Zwei Portionen Fish & Chips um 10,49 €'],
+  ['power-food-9b26ff9591c7', 'Garnelenbox in Normalgröße um 7,49 €'],
+  ['power-food-84e29363984e', 'Lachs vom Grill mit Beilage und 0,2 l Softdrink um 12,99 €'],
+]);
+
+function cardDetails(deal, article) {
+  if (article === '/blog/nordsee-coupons-wien.html' && nordseeTitles.has(deal.id)) {
+    return {
+      displayTitle: nordseeTitles.get(deal.id),
+      displayLocation: 'Teilnehmende Wiener Restaurants · keine Autobahnraststätten',
+      description: 'Den passenden Österreich-Coupon vor der Bestellung öffnen und in der Filiale vorzeigen. Frag nach, ob genau dieser Coupon dort angenommen wird.',
+    };
+  }
+  if (deal.id === 'power-729bbd101e30' && deal.sourceUrl === 'https://www.mediamarkt.at/de/campaign/peaq'
+      && deal.expiryDay === '2026-12-31' && deal.description?.includes('teilnehmenden PEAQ-Partybox')) {
+    return { displayTitle: 'Rolling-Kopfhörer beim Kauf einer PEAQ-Partybox', displayLocation: 'Verfügbarkeit für Wien bei MediaMarkt prüfen' };
+  }
+  if (deal.id === 'meta-ig-18092703281322808' && deal.sourceUrl === 'https://klanglichtimpark.at/faq'
+      && deal.expiryDay === '2027-01-10') {
+    return { brand: 'Klanglicht im Park', displayTitle: 'Freier Eintritt für Kinder bis einschließlich 5 Jahre',
+      displayLocation: 'Schwarzenberggarten beim Belvedere, Wien' };
+  }
+  if (deal.id === 'meta-ig-18162029128518334' && deal.sourceUrl === 'https://www.instagram.com/p/DhA6m1WFJUc/'
+      && deal.expiryDay === '2027-01-09' && deal.description?.includes('helloworld-restaurant.at')) {
+    return { displayTitle: '20 % auf Speisen und Getränke à la carte bei Online-Reservierung' };
+  }
+  if (deal.id === 'meta-ig-17971980297233407' && deal.sourceUrl === 'https://www.instagram.com/p/Dg-je5Wg8zB/'
+      && deal.expiryDay === '2027-01-29' && deal.description?.includes('33 cm zum Preis der 26er')
+      && deal.description.includes('Montag bis Donnerstag') && deal.description.includes('01 310 19 30')) {
+    // The advertised end is a Friday. Pickup is available Mon–Thu only.
+    const lastPickup = '2027-01-28';
+    return { expiryDay: lastPickup, expiryRaw: lastPickup, expiryDate: afterDay(lastPickup), expiryLabel: 'Letzte Abholung am',
+      description: 'Bei Abholung von Montag bis Donnerstag kostet die Pizza mit 33 cm Durchmesser so viel wie die mit 26 cm. Du kannst unter 01 310 19 30 vorbestellen. Die Aktion läuft laut Beitrag bis 29. Jänner. Da das ein Freitag ist, bleibt als letzter regulärer Abholtag der Donnerstag davor.' };
+  }
+  if (deal.id === 'g2-ofa4nm' && deal.sourceUrl === 'https://www.sparhamster.at/burger-king-king-des-monats/'
+      && deal.expiryDay === '2026-12-31' && deal.description?.includes('die Seite nennt keine einzelne Filiale')) {
+    return { displayLocation: 'Wien · teilnehmende Filialen unbestätigt' };
+  }
+  if (deal.id === 'benefit-centre-detail-0bfb226965abddc0' && deal.sourceUrl === 'https://wienmitte-themall.at/angebot/50-bei-deichmann/'
+      && deal.expiryDay === '2026-12-31' && deal.title === 'Deichmann: bis zu 50 %') {
+    return { displayTitle: 'Bis zu 50 % Rabatt in Wien Mitte The Mall',
+      description: 'Der Rabatt gilt in der Deichmann-Filiale in Wien Mitte The Mall, solange der Vorrat reicht. Er lässt sich nicht mit anderen Aktionen oder Rabatten kombinieren.' };
+  }
+  return cardCopy.get(article);
+}
+
+function combineVariants(deals) {
+  // Keep old fragment links working when all three reviewed coffee variants
+  // can be shown as one promotion. A partial or changed feed stays separate.
+  const variants = deals.filter(deal => deal.article === '/blog/gratis-omv-kaffee.html');
+  if (variants.length !== 3 || new Set(variants.map(deal => deal.id)).size !== 3) return deals;
+  const [first, ...others] = variants;
+  first.aliases = others.map(deal => deal.id);
+  first.displayTitle = 'Drei VIVA Wintersorten mit jö je einmal gratis';
+  first.description = 'Für jö-Mitglieder gibt es Cherry Cream Latte, Ube Coconut Latte und Double Caramel Latte jeweils einmal gratis. Öffne in der jö App den Vorteil für die gewünschte Sorte und frag vor der Bestellung, ob die Station teilnimmt.';
+  return deals.filter(deal => !others.includes(deal));
+}
+
 function selectDeals(feed, now, mappedAddresses) {
-  return (Array.isArray(feed.deals) ? feed.deals : [])
+  const deals = (Array.isArray(feed.deals) ? feed.deals : [])
     .filter((deal) => !isFlightDeal(deal))
     .flatMap((deal) => {
       let validity = currentValidity(deal, now);
@@ -265,12 +392,16 @@ function selectDeals(feed, now, mappedAddresses) {
     .filter(isViennaDeal)
     .filter((deal) => !(Number(deal.qualityScore || 0) <= 0 && /:[a-z0-9_+-]+:|#[^\s#]+|\.{3,}/i.test(String(deal.title || ''))))
     .filter((deal) => deal.displayTitle.length >= 8)
-    .sort((left, right) => scoreDeal(right) - scoreDeal(left)
-      || (left.expiryDate?.getTime() ?? Infinity) - (right.expiryDate?.getTime() ?? Infinity))
     .map(deal => {
       const article = websiteDealArticle(deal, BLOG_DIR, now.getTime());
-      return { ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []), article, ...cardCopy.get(article) };
-    });
+      const copy = cardDetails(deal, article);
+      return { ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []),
+        type: cardType(deal), article, aliases: [], caveat: '', badge: '', ...copy,
+        hasEditedDescription: Boolean(copy?.description) };
+    })
+    .filter(deal => !deal.expiryDate || deal.expiryDate > now);
+  return combineVariants(deals).sort((left, right) => scoreDeal(right) - scoreDeal(left)
+    || (left.expiryDate?.getTime() ?? Infinity) - (right.expiryDate?.getTime() ?? Infinity));
 }
 
 function icon(name) {
@@ -347,29 +478,37 @@ function displayDescription(deal) {
 
 function renderDealCard(deal, index, now) {
   const id = `deal-${safeId(deal.id || `${deal.brand}-${deal.title}`)}`;
-  const type = ['gratis', 'bogo', 'rabatt'].includes(deal.type) ? deal.type : 'angebot';
+  const type = ['gratis', 'bogo', 'rabatt', 'gutschein', 'zugabe'].includes(deal.type) ? deal.type : 'angebot';
   const logo = localLogo(deal);
   const photo = dealPhoto(deal);
   const initials = String(deal.brand || 'FF').split(/\s+/).filter(Boolean).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('de-AT');
-  const description = displayDescription(deal);
+  const description = displayDescription(deal)
+    .replace(/(?:\s+#[\p{L}\p{M}\d_]+){2,}\s*$/u, '')
+    .replace(/\s+Serviervorschlag\.?$/i, '').trim();
   const { article } = deal;
+  const domain = new URL(deal.sourceUrl).hostname.replace(/^www\./, '');
+  const sourceLabel = `Zur Quelle · ${domain}`;
+  const published = parseDate(deal.pipelineLifecycle?.publishedAt || deal.publishedAt);
+  const added = deal.expiryUnknown && published && published <= now ? ` · Bei FreeFinder seit ${formatDate(published)}` : '';
   const location = /^(?:k\.?\s?a\.?|n\/a|unknown)$/i.test(deal.displayLocation) ? 'Standort beim Anbieter prüfen' : deal.displayLocation;
   const pendingFields = deal.publishedTwoStage && deal.enrichmentPending === true && Array.isArray(deal.enrichmentFields)
     ? deal.enrichmentFields : [];
-  const notices = [pendingFields.includes('description') ? 'Details werden ergänzt' : '',
-    pendingFields.includes('map') && !viennaDistricts(location).length ? 'Standort folgt' : ''].filter(Boolean);
+  const notices = [pendingFields.includes('description') && !deal.hasEditedDescription ? 'Details werden ergänzt' : '',
+    pendingFields.includes('map') && /^Wien$/i.test(location.trim())
+      ? 'Standort folgt' : ''].filter(Boolean);
+  const conditions = pendingFields.includes('description') ? description.replace(/^Details werden ergänzt\.\s*/i, '') : description;
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"'
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
-  const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel)
+  const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel + added)
     : deal.exactEnd
       ? `Gültig bis <time datetime="${deal.expiryDate.toISOString()}">${formatDate(deal.expiryDate)}, ${deal.expiryDate.toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit' })} Uhr</time>`
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
         <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute}>
-          <div class="deal-card-top${photo ? ' has-photo' : ''}">
+          ${deal.aliases.map(alias => `<span id="deal-${safeId(alias)}" aria-hidden="true"></span>`).join('')}<div class="deal-card-top${photo ? ' has-photo' : ''}">
             ${photo ? `<picture class="deal-photo"><img src="${photo.src}" srcset="${photo.srcset}" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 950px) calc((100vw - 66px) / 2), 360px" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></picture>` : `<span class="deal-brand-image" aria-hidden="true">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="52" height="52" loading="lazy">` : `<span>${escapeHtml(initials)}</span>`}</span>`}
             <div class="deal-card-heading">
-              <div class="deal-card-badges"><span class="deal-type">${escapeHtml(typeLabel(deal.type))}</span>${notices.map(notice => `<span class="deal-type deal-enrichment-status">${escapeHtml(notice)}</span>`).join('')}${photo && logo ? `<img class="deal-merchant-logo" src="${escapeHtml(logo)}" alt="" width="28" height="28" loading="lazy">` : ''}</div>
+              <div class="deal-card-badges"><span class="deal-type">${escapeHtml(deal.badge || typeLabel(deal.type))}</span>${notices.map(notice => `<span class="deal-type deal-enrichment-status">${escapeHtml(notice)}</span>`).join('')}${photo && logo ? `<img class="deal-merchant-logo" src="${escapeHtml(logo)}" alt="" width="28" height="28" loading="lazy">` : ''}</div>
               <p class="live-deal-brand">${escapeHtml(deal.brand || 'Anbieter')}</p>
               <h3>${escapeHtml(deal.displayTitle || 'Aktuelles Angebot')}</h3>
             </div>
@@ -377,16 +516,23 @@ function renderDealCard(deal, index, now) {
           <div class="deal-facts">
             <p class="live-deal-location">${icon('map-pin')}<span>${escapeHtml(location)}</span></p>
             <p>${icon('calendar-days')}<span>${validityText}</span></p>
+            ${deal.caveat ? `<p><strong>${escapeHtml(deal.caveat)}</strong></p>` : ''}
           </div>
-          ${description ? `<details class="deal-conditions"><summary>Details &amp; Bedingungen</summary><p>${escapeHtml(description)}</p></details>` : ''}
+          ${conditions ? `<details class="deal-conditions"><summary>Details &amp; Bedingungen</summary><p>${escapeHtml(conditions)}</p></details>` : ''}
           <div class="live-deal-actions">
-            <a class="live-deal-source" href="${escapeHtml(deal.sourceUrl)}" rel="noopener" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand || '')}" aria-label="Zum Angebot und zu den Bedingungen bei ${escapeHtml(deal.brand || 'Anbieter')}"><span>Zum Angebot</span>${icon('arrow-up-right')}</a>
+            <a class="live-deal-source" href="${escapeHtml(deal.sourceUrl)}" rel="noopener" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand || '')}" aria-label="${escapeHtml(sourceLabel)} · ${escapeHtml(deal.displayTitle)}"><span>${escapeHtml(sourceLabel)}</span>${icon('arrow-up-right')}</a>
             ${article ? `<a class="live-deal-article" href="${article}" aria-label="Einlöseguide lesen: ${escapeHtml(deal.displayTitle || deal.brand || 'Angebot')}">Einlöseguide lesen</a>` : ''}
           </div>
         </article>`;
 }
 
 function renderPage(feed, deals, now) {
+  const weekendFile = path.join(BLOG_DIR, 'gratis-wien-wochenende.html');
+  const weekendHtml = fs.existsSync(weekendFile) ? fs.readFileSync(weekendFile, 'utf8') : '';
+  const weekendEnd = weekendHtml.match(/<main\b[^>]*data-deal-expires="([^"]+)"/)?.[1];
+  const weekend = Date.parse(weekendEnd) >= now.getTime() && !/\bnoindex\b|<body[^>]*deal-is-expired/.test(weekendHtml)
+    ? `href="/blog/gratis-wien-wochenende.html" data-weekend-end="${escapeHtml(weekendEnd)}">Gratis in Wien am Wochenende`
+    : 'href="/blog/kostenlose-freizeitangebote-wien.html">Kostenlose Ausflüge in Wien';
   const updated = parseDate(feed.lastUpdated) || now;
   const modified = dateOnly(updated);
   const itemList = deals.map((deal, index) => ({
@@ -402,7 +548,7 @@ function renderPage(feed, deals, now) {
         '@type': 'CollectionPage',
         name: 'Aktuelle Angebote in Wien: Gratis, 1+1 & Gutscheine',
         url: 'https://freefinder.at/angebote-wien-heute.html',
-        description: 'Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.',
+        description: 'Wiener Angebote nach Bezirk und Frist vergleichen. Sieh, wann du einen Gutschein brauchst, was du kaufen musst und wo du die Quelle findest.',
         inLanguage: 'de-AT',
         dateModified: modified,
         mainEntity: { '@type': 'ItemList', numberOfItems: deals.length, itemListElement: itemList },
@@ -415,19 +561,12 @@ function renderPage(feed, deals, now) {
           { '@type': 'ListItem', position: 2, name: 'Aktuelle Wien-Deals', item: 'https://freefinder.at/angebote-wien-heute.html' },
         ],
       },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [
-          { '@type': 'Question', name: 'Wie aktuell sind die Angebote auf dieser Seite?', acceptedAnswer: { '@type': 'Answer', text: 'Die Seite wird aus dem aktuellen FreeFinder-App-Feed erzeugt. Bekannte abgelaufene oder noch nicht gestartete Angebote werden ausgeblendet. Freigegebene Angebote ohne bekanntes Enddatum und noch zu ergänzende Angaben sind entsprechend gekennzeichnet.' } },
-          { '@type': 'Question', name: 'Wo finde ich die vollständigen Deal-Bedingungen?', acceptedAnswer: { '@type': 'Answer', text: 'Jede Karte führt zur hinterlegten Anbieter- oder Originalquelle. Dort solltest du unmittelbar vor der Einlösung Filiale, Zeitraum und Voraussetzungen erneut prüfen.' } },
-          { '@type': 'Question', name: 'Sind alle Angebote kostenlos?', acceptedAnswer: { '@type': 'Answer', text: 'Nein. Die Übersicht enthält vollständig kostenlose Angebote, 1+1-Aktionen und Rabatte. Die jeweilige Angebotsart steht auf der Karte.' } },
-        ],
-      },
     ],
   };
   const cards = deals.length ? deals.map((deal, index) => renderDealCard(deal, index, now)).join('') : '<p class="empty-deals">Aktuell gibt es hier keine passenden freigegebenen Angebote. Weitere Wien-Tipps findest du im <a href="/blog/">Blog</a>.</p>';
   const districts = [...new Set(deals.flatMap(deal => deal.districts))].sort();
-  const types = [['all', 'Alle'], ['gratis', 'Gratis'], ['bogo', '1+1'], ['rabatt', 'Rabatte']];
+  const types = [['all', 'Alle'], ['gratis', 'Gratis'], ['bogo', '1+1'], ['rabatt', 'Rabatte'],
+    ['gutschein', 'Gutscheine &amp; Prämien'], ['zugabe', 'Mit Kauf']];
   const filters = types.map(([type, label]) => {
     const count = type === 'all' ? deals.length : deals.filter(deal => deal.type === type).length;
     return `<button type="button" data-deal-type="${type}" aria-pressed="${type === 'all'}" aria-controls="dealGrid"${!count && type !== 'all' ? ' disabled' : ''}>${label}<span>${count}</span></button>`;
@@ -439,11 +578,11 @@ function renderPage(feed, deals, now) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aktuelle Angebote in Wien: Gratis, 1+1 &amp; Gutscheine | FreeFinder</title>
-  <meta name="description" content="Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.">
+  <meta name="description" content="Wiener Angebote nach Bezirk und Frist vergleichen. Sieh, wann du einen Gutschein brauchst, was du kaufen musst und wo du die Quelle findest.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <link rel="canonical" href="https://freefinder.at/angebote-wien-heute.html">
   <meta property="og:title" content="Aktuelle Angebote in Wien: Gratis, 1+1 &amp; Gutscheine">
-  <meta property="og:description" content="Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.">
+  <meta property="og:description" content="Wiener Angebote nach Bezirk und Frist vergleichen. Sieh, wann du einen Gutschein brauchst, was du kaufen musst und wo du die Quelle findest.">
   <meta property="og:image" content="https://freefinder.at/og-preview-stores.png">
   <meta property="og:url" content="https://freefinder.at/angebote-wien-heute.html">
   <meta property="og:type" content="website">
@@ -457,16 +596,16 @@ function renderPage(feed, deals, now) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=7">
-  <script defer src="/deals.js?v=6"></script>
+  <script defer src="/deals.js?v=7"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
-  <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
+  <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="deals-page">
   <!-- Generated from docs/deals.json and docs/deal-map-locations.json by scripts/generate-seo-deals-page.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html" aria-current="page">Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
   <main>
-    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Deals in Wien.</h1><p>Gratis-Angebote, 1+1 und Rabatte für deinen Alltag.</p><div class="deals-intro-links"><a class="deals-weekend" href="/blog/gratis-wien-wochenende.html">Gratis in Wien am Wochenende ${icon('chevron-right')}</a><a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-app-note"><div><strong>Hier eine Auswahl. Alle Deals in der App.</strong><p>Auf der Website zeigen wir ausgewählte freigegebene Wien-Deals. Fehlende Angaben sind gekennzeichnet. Die vollständige Deal-Übersicht findest du in der kostenlosen FreeFinder App.</p></div><nav aria-label="Vollständige Deal-Übersicht in der App"><a href="https://apps.apple.com/app/id6758958213">App Store ${icon('arrow-up-right')}</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play ${icon('arrow-up-right')}</a></nav></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
+    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Angebote in Wien</h1><p>Suche nach einem Lokal oder Bezirk und vergleiche Preise, Einlösetage und Bedingungen.</p><div class="deals-intro-links"><a class="deals-weekend" href="#angebote">Zu den Angeboten ${icon('chevron-right')}</a><a class="deals-weekend" ${weekend} ${icon('chevron-right')}</a><a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-app-note"><div><strong>Hier eine Auswahl. Alle Deals in der App.</strong><p>Hier kannst du die Bedingungen und Quellen ohne FreeFinder-App öffnen. Manche Anbieter verlangen für die Einlösung eine eigene App oder Kundenkarte.</p></div><nav aria-label="Vollständige Deal-Übersicht in der App"><a href="https://apps.apple.com/app/id6758958213">App Store ${icon('arrow-up-right')}</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play ${icon('arrow-up-right')}</a></nav></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
     <section class="deal-hub" id="angebote" aria-labelledby="dealHubTitle">
       <form class="deal-filters" role="search" aria-label="Angebote filtern" hidden>
         <div class="deal-filter-fields">
@@ -476,11 +615,11 @@ function renderPage(feed, deals, now) {
         </div>
         <div class="deal-filter-bottom"><div class="deal-type-filters" role="group" aria-label="Angebotsart">${filters}</div><button class="deal-reset" type="reset" title="Filter zurücksetzen" hidden>${icon('rotate-ccw')}<span>Zurücksetzen</span></button></div>
       </form>
-      <div class="deal-hub-head"><h2 id="dealHubTitle">Unsere Web-Auswahl <span id="dealCount" role="status" aria-live="polite" aria-atomic="true">${deals.length} ${deals.length === 1 ? 'Deal' : 'Deals'}</span></h2><p>Fehlende Angaben gekennzeichnet · Bedingungen beim Anbieter prüfen</p></div>
+      <div class="deal-hub-head"><h2 id="dealHubTitle">Unsere Web-Auswahl <span id="dealCount" role="status" aria-live="polite" aria-atomic="true">${deals.length} ${deals.length === 1 ? 'Deal' : 'Deals'}</span></h2><p>„Mit Kauf“ bedeutet, dass es die Zugabe nur beim Einkauf gibt.</p></div>
       <div class="live-deal-grid" id="dealGrid">${cards}
       </div>
       <div class="deal-empty" id="dealEmpty" hidden><h3>Kein passender Deal dabei.</h3><p>In unserer Web-Auswahl gibt es dafür gerade keine Treffer. Weitere Deals findest du <a href="/#download">in der App</a>.</p><button type="button" data-reset-filters>Web-Auswahl anzeigen</button></div>
-      <details class="deal-selection-note"><summary>Welche Angebote werden hier angezeigt?</summary><p>Eine Auswahl aus dem FreeFinder-App-Feed. Freigegebene Angebote können bereits erscheinen, während Details oder der Kartenstandort ergänzt werden. Unbekannte Enddaten und noch fehlende Angaben werden ausdrücklich gekennzeichnet. Verfügbarkeit, teilnehmende Filialen und weitere Bedingungen können sich ändern. Prüfe die Originalquelle vor der Einlösung. Die redaktionellen Symbolfotos stammen aus der App und sind keine Originalaufnahmen der Anbieter.</p></details>
+      <details class="deal-selection-note"><summary>Wie aktuell ist die Auswahl?</summary><p>FreeFinder zeigt eine Auswahl freigegebener Angebote mit Wien-Bezug. Der Datenstand oben gilt für die Liste. „Bei FreeFinder seit“ nennt den Tag der Aufnahme eines Angebots. Bei „Enddatum unbekannt“ ist offen, ob die Aktion noch läuft. Frag vor der Anfahrt nach, besonders bei älteren Beiträgen.</p><p>Ein Enddatum kann auch für Angebote gelten, die nur an bestimmten Wochentagen oder zu bestimmten Uhrzeiten einlösbar sind. Öffne „Details &amp; Bedingungen“ und vergleiche die Aktion mit der verlinkten Quelle. Das kann auch ein Gutscheinportal oder ein Beitrag in sozialen Medien sein. Die Bilder sind Symbolfotos. <a href="/support.html">Geänderte Bedingungen melden</a></p></details>
     </section>
     <section class="deals-guides" id="graetzl" aria-labelledby="dealsGuidesTitle">
       <div class="deals-width">

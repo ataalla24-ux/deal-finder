@@ -91,7 +91,10 @@ const woltPortal = load(read('docs/blog/wolt-12-euro-gutschein-wien.html'));
 assert.match(woltPortal('.article-body').text(), /kein Nachweis für den 12-€-Code/);
 assert.ok(woltPortal('#angebot').nextUntil('h2').find('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
 assert.match(read('docs/blog/nordsee-wrap-1plus1-wien.html'), /Thunfisch/);
-assert.doesNotMatch(load(read('docs/blog/nordsee-wrap-1plus1-wien.html'))('title').text(), /Archiv|Garnelen/);
+const wrap = load(read('docs/blog/nordsee-wrap-1plus1-wien.html'));
+assert.doesNotMatch(wrap('title').text(), /Garnelen/);
+assert.equal(wrap('title').text().includes('Archiv'), wrap('body').hasClass('deal-is-expired'));
+if (wrap('body').hasClass('deal-is-expired')) assert.ok(Date.parse(wrap('main').attr('data-deal-expires')) < Date.now());
 assert.match(read('docs/blog/therme-wien-drei-plus-mittwoch.html'), /25 Prozent Ersparnis zusammen/);
 
 const reviewedSlugs = [
@@ -144,7 +147,7 @@ const tempRoot = path.join(root, 'tmp');
 fs.mkdirSync(tempRoot, { recursive: true });
 const fixture = fs.mkdtempSync(path.join(tempRoot, 'blog-backfill-test-'));
 try {
-  for (const name of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+  for (const name of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'scripts/blog-vienna-guides.mjs',
     'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml', 'docs/blog/index.html']) {
     const destination = path.join(fixture, name);

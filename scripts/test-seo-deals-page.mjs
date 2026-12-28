@@ -67,7 +67,10 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('.deals-app-note[hidden], .deals-app-note details').length, 0, 'Subset disclosure is visible without interaction or JS');
   assert.equal($('.deals-app-note a[href^="https://apps.apple.com/"]').length, 1);
   assert.equal($('.deals-app-note a[href^="https://play.google.com/"]').length, 1);
-  assert.equal($('.deals-intro a[href="/blog/gratis-wien-wochenende.html"]').length, 1);
+  const weekendPath = path.join(fixtureRoot, 'docs/blog/gratis-wien-wochenende.html');
+  const weekendOpen = fs.existsSync(weekendPath) && Date.parse(now) <= Date.parse('2026-10-11T23:59:59+02:00');
+  assert.equal($('.deals-intro a[href="/blog/gratis-wien-wochenende.html"]').length, Number(weekendOpen));
+  assert.equal($('.deals-intro a[href="/blog/kostenlose-freizeitangebote-wien.html"]').length, Number(!weekendOpen));
   assert.equal($('.deals-intro a[href="#graetzl"]').length, 1);
   assert.equal($('#angebote .deal-filters').length, 1);
   const districtNav = $('#graetzl .district-guide-grid');
@@ -78,6 +81,9 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');
+  assert.deepEqual(schema['@graph'][0].mainEntity.itemListElement.map(item => new URL(item.url).hash),
+    ids.map(id => '#deal-' + id), 'Schema targets must be the visible, ordered cards');
+  assert.equal(schema['@graph'].some(item => item['@type'] === 'FAQPage'), false);
   assert.doesNotMatch($('title').text(), /\bheute\b/i, 'The selection also contains offers limited to other weekdays');
   assert.equal(schema['@graph'][0].name, $('meta[property="og:title"]').attr('content'), 'Schema and social title describe the same selection');
   assert.equal(schema['@graph'][0].description, $('meta[name="description"]').attr('content'), 'Structured and search descriptions agree on redemption conditions');
@@ -128,6 +134,29 @@ try {
   const allOffers = generate([...eligible, deal('expired', { validUntil: '2026-10-04' })], '2026-10-05T12:00Z');
   assert.deepEqual(new Set(allOffers.ids), new Set(eligible.map(item => item.id)), 'Do not truncate eligible offers at 24');
 
+  const bonuses = generate([
+    deal('drink', { type: 'gratis', title: 'Gratis Kaffee mit der App', description: 'Kein Mindestbestellwert.' }),
+    deal('bundle', { type: 'gratis', title: '3+1 gratis auf Pralinen' }),
+    deal('pizza', { type: 'gratis', description: '2 + 1 gratis bei Abholung. #food #wien #österreich' }),
+    deal('gift', { type: 'gratis', description: 'Beim Kauf einer Box gibt es einen Kopfhörer dazu.' }),
+    deal('contract', { type: 'gratis', description: 'Mitgliedschaft, danach 64,90 € pro Monat.' }),
+    deal('coupon', { type: 'gutschein', url: 'https://www.example.org/deal?one=1&two=2' }),
+    deal('markup', { title: 'Kaffee </script><script>Hi</script> in Wien' }),
+    deal('invalid-link', { url: 'https://example.org@wrong.example/' }),
+    deal('blocked', { validity: { status: 'blocked' } }),
+    deal('rejected', { pipelineLifecycle: { manualDecision: 'rejected' } }),
+  ]);
+  assert.equal(bonuses.ids.length, 7);
+  assert.equal(bonuses.$('[data-type="gratis"]').attr('id'), 'deal-drink');
+  assert.equal(bonuses.$('#deal-contract').attr('data-type'), 'rabatt');
+  assert.equal(bonuses.$('#deal-gift').attr('data-type'), 'zugabe');
+  assert.equal(bonuses.$('#deal-coupon .live-deal-source').text(), 'Zur Quelle · example.org');
+  assert.equal(bonuses.$('#deal-coupon .live-deal-source').attr('href'), 'https://www.example.org/deal?one=1&two=2');
+  assert.equal(bonuses.$('#deal-pizza .deal-conditions p').text(), '2 + 1 gratis bei Abholung.');
+  assert.equal(bonuses.$('script').filter((_, script) => bonuses.$(script).text() === 'Hi').length, 0);
+  assert.deepEqual(filterPage(bonuses.html, '2026-10-05T10:00:00Z').counts,
+    { all: 7, gratis: 1, bogo: 0, rabatt: 2, gutschein: 1, zugabe: 3 });
+
   const scheduled = (name, text) => {
     const sourcePublishedAt = '2026-12-05T10:00:00Z';
     const period = scheduledOfferPeriod(parseScheduledOfferDays(text, { referenceDate: sourcePublishedAt }));
@@ -171,6 +200,25 @@ try {
   assert.equal(generate([reviewed], '2026-11-27T15:00:00+01:00').$(card + ' .live-deal-article').length, 0);
   fs.writeFileSync(articleFile, articleHtml.replace('<head>', '<head><meta name="robots" content="noindex">'));
   assert.equal(generate([reviewed], before).$(card + ' .live-deal-article').length, 0);
+
+  const drinks = [['299871f8c80c', 'Cherry Cream'], ['60064851e04f', 'Double Caramel'], ['e11d8dffaa96', 'Ube Coconut']]
+    .map(([id, name]) => deal('joe-omv-current-5044fa7c7e98-' + id, {
+      brand: 'OMV VIVA', type: 'gratis', title: `Gratis ${name} Latte mit jö`,
+      description: `${name} Latte mit der jö App einmal gratis testen. Laut OMV können jö-Mitglieder vom 2. November 2026 bis 31. Jänner 2027 jede der drei neuen Wintersorten je einmal kostenlos probieren. Einlösung und Verfügbarkeit in der jö App prüfen.`,
+      url: 'https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch',
+      location: 'Österreich – teilnehmende OMV/VIVA-Stationen', distance: 'Österreich – teilnehmende OMV/VIVA-Stationen (Wien in der App prüfen)',
+      validUntil: '2027-01-31', expires: '2027-01-31T23:59:59.999Z', expiryKind: 'end',
+    }));
+  const omvPath = '/blog/gratis-omv-kaffee.html';
+  fs.writeFileSync(path.join(fixtureRoot, 'docs', omvPath), articleHtml.replace(articlePath, omvPath)
+    .replace('2026-11-27T15:00:00+01:00', '2027-01-31T23:59:59+01:00'));
+  const combined = generate(drinks, before);
+  assert.equal(combined.ids.length, 1, 'Combine all three matching winter drinks in one campaign card');
+  for (const drink of drinks) assert.equal(combined.$('#deal-' + drink.id).length, 1, 'Keep the original fragment');
+  assert.match(combined.$('.deal-conditions').text(), /Cherry Cream.*Ube Coconut.*Double Caramel/);
+  assert.equal(generate(drinks.slice(1), before).ids.length, 2, 'Never infer missing variants');
+  assert.equal(generate([{ ...drinks[0], title: 'Geändertes Angebot' }, ...drinks.slice(1)], before).ids.length, 3,
+    'A changed offer must not be grouped into the previously reviewed campaign');
 
   const breakfast = deal('breakfast', { validUntil: '2027-01-02', expires: '2027-01-02T09:30:00Z',
     expiresPrecision: 'day', expiryKind: 'recurring' });
@@ -236,6 +284,25 @@ try {
   assert.equal(generate(midnightDeals, '2026-10-05T21:59:59Z').ids.length, 3, 'Calendar deals last through 23:59 in Vienna');
   assert.deepEqual(generate(midnightDeals, '2026-10-05T22:00:00Z').ids, ['timestamp-fallback'], 'Vienna midnight ends calendar deals before UTC midnight');
   assert.deepEqual(generate(midnightDeals, '2026-10-05T22:00:31Z').ids, [], 'Timestamp-only fallback retains its exact expiration');
+  const autumn = generate([
+    deal('full-day', { validUntil: '2026-10-25' }),
+    deal('early-end', { expires: '2026-10-25T18:00:00Z' }),
+    deal('next-day', { expires: '2026-10-25T23:30:00Z' }),
+    deal('contradiction', { validOn: '2026-10-25', validUntil: '2026-10-23' }),
+    deal('invalid-fallback', { expires: '2027-02-30' }),
+  ], '2026-10-25T07:00:00Z');
+  assert.deepEqual(filterPage(autumn.html, '2026-10-25T08:00:00Z', 'ending').visible,
+    ['deal-early-end', 'deal-full-day', 'deal-next-day'], 'Sort all-day coupons by Vienna midnight, not noon UTC');
+  assert.match(autumn.$('#deal-next-day time').text(), /26\. Oktober 2026, 00:30 Uhr/);
+  const fallbackDay = [deal('date-only', { expires: '2026-10-25' }), deal('sentinel', { expires: '2026-10-25T23:59:59.999Z' })];
+  assert.equal(generate(fallbackDay, '2026-10-25T22:59:59Z').ids.length, 2);
+  assert.equal(generate(fallbackDay, '2026-10-25T23:00:00Z').ids.length, 0);
+  const pickupDays = deal('meta-ig-17971980297233407', { brand: 'Daluigi', distance: 'Wien',
+    description: '33 cm zum Preis der 26er. Montag bis Donnerstag. 01 310 19 30',
+    validUntil: '2027-01-29', url: 'https://www.instagram.com/p/Dg-je5Wg8zB/' });
+  assert.equal(generate([pickupDays], '2027-01-28T15:00:00Z').$('article time').attr('datetime'), '2027-01-28');
+  assert.equal(generate([pickupDays], '2027-01-28T23:00:00Z').ids.length, 0);
+  assert.equal(generate([{ ...pickupDays, url: 'https://example.com/other' }], '2027-01-28T23:00:00Z').ids.length, 1);
   assert.deepEqual(generate([deal('leap-day', { validOn: '2028-02-29' })], '2028-02-29T10:00:00Z').ids, ['leap-day']);
   assert.deepEqual(generate([deal('not-leap-day', { validOn: '2026-02-29' })], '2026-03-01T10:00:00Z').ids, []);
   const validatedStarts = [
@@ -293,6 +360,7 @@ try {
   assert.equal(unknownCard.attr('data-expiry-unknown'), 'true');
   assert.equal(unknownCard.find('time').length, 0, 'Next review is not an offer deadline');
   assert.match(unknownCard.find('.deal-facts').text(), /Enddatum unbekannt/);
+  assert.match(unknownCard.find('.deal-facts').text(), /Bei FreeFinder seit 05\. Oktober 2026/);
   assert.match(unknownCard.find('.deal-card-badges').text(), /Details werden ergänzt/);
   assert.match(unknownCard.find('.live-deal-location').text(), /Standort folgt/);
   assert.ok(!unknownCard.text().includes('06. Oktober'), 'Review schedule stays out of public validity copy');
@@ -444,6 +512,10 @@ try {
     }
   }
   console.log('SEO deals page regression tests passed (dates, scope, captions, schema, local app photos, stable assignments, missing-asset fallback and feed preservation).');
+  fs.mkdirSync(path.join(fixtureRoot, 'docs/blog'), { recursive:true });
+  fs.writeFileSync(path.join(fixtureRoot,'docs/blog/gratis-wien-wochenende.html'), '<main data-deal-expires="2026-10-11T23:59:59+02:00"></main>');
+  generate([], '2026-10-11T23:59:59+02:00');
+  generate([], '2026-10-12T00:00:00+02:00');
 } finally {
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
 }

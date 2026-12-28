@@ -76,7 +76,7 @@ assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${retiredDahab}.html`))
 assert.equal(index(`a[href="${retiredDahab}.html"]`).length, 0);
 const updated = ['gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-11-05', '2026-11-30', '2026-12-27'];
+const modified = ['2026-11-05', '2026-11-30', '2026-12-28'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -112,18 +112,20 @@ const offers = foodora('#gutscheine + .table-scroll tbody tr');
 assert.equal(offers.length, 4);
 assert.match(offers.eq(0).text(), /10 € ab 15 €.*Neukunden.*31 Tage/);
 assert.doesNotMatch(offers.text(), /7 € ab 20 €/);
-assert.match(offers.eq(2).text(), /GENUSS.*Wiener Aktionsseite.*60 % Rabatt bei einer aktuellen Einlösung gemeldet.*Ermäßigungen.*Warenkorb/);
+assert.match(offers.eq(2).text(), /GENUSS.*Wiener Aktionsseite.*Kein allgemein zugesagter Prozentsatz.*Ermäßigungen.*Warenkorb/);
 assert.match(offers.last().text(), /foodora PRO.*Abo-Vorteil, kein Code/);
 const proDelivery = foodora('#pro-liefergebuehr').nextUntil('h2');
 assert.match(proDelivery.text(), /3 € Abzug.*ab 15 €.*ab 25 €.*1,50 € Lieferkosten.*eines passenden Rabattcodes.*Mindestbestellwert/s);
 assert.equal(proDelivery.find('a[href^="https://"]').length, 3);
-assert.match(foodora('.hero-copy').text(), /GENUSS.*60 % Rabatt gemeldet.*Warenkorb.*davon getrennt 10 € ab 15 € Warenwert/);
+assert.match(foodora('.hero-copy').text(), /GENUSS.*ohne festen Rabattsatz.*Warenkorb.*persönliche Einladung.*15 € Warenwert.*10-€-Gutschein/);
 assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), '2026-12-27');
-assert.match(foodora('#rabatt + .article-note').text(), /Laut aktueller Rückmeldung.*GENUSS.*60 % abgezogen.*Wiener Aktionsseite.*weder einen festen Rabattsatz noch einen Mindestbestellwert oder ein Ablaufdatum/);
+assert.match(foodora('#rabatt + .article-note').text(), /eine Einlösung mit GENUSS und 60 % Rabatt gemeldet.*nicht übertragen.*Wiener Aktionsseite.*weder einen festen Rabattsatz noch einen Mindestbestellwert oder ein Ablaufdatum/);
 assert.match(foodora('#rabatt + .article-note + p').text(), /GENUSS.*Ermäßigungen.*Abzug.*Warenkorb/);
-assert.match(foodora('.article-body').text(), /27\. Dezember 2026 wurden uns 60 % Rabatt bei einer aktuellen Einlösung gemeldet.*Warenkorb/s);
+assert.equal(foodora('[data-cart-comparison] input').length, 4);
+assert.equal(foodora('script[src^="gutschein-rechner.js"]').length, 1);
+assert.equal(foodora('#quelle + p time').attr('datetime'), '2026-12-28');
 assert.ok(foodora('#bedingungen + p a[href="https://www.foodora.at/contents/gutscheinbedingungen.htm"]').length);
-assert.match(foodora('meta[name="description"]').attr('content'), /^foodora Gutschein Österreich:.*GENUSS in Wien wurden 60 % Rabatt gemeldet.*Separat: 10 € per Einladung ab 15 € Warenwert/);
+assert.match(foodora('meta[name="description"]').attr('content'), /^foodora Österreich.*GENUSS ohne festen Rabattsatz.*10-€-Gutschein für Neukunden ab 15 € Warenwert/);
 assert.match(foodora('#alternative + p').text(), /Aktion beendet.*21\. Dezember 2026.*7 €.*20 € Mindestbestellwert.*nicht der Code GENUSS/s);
 assert.ok(foodora('#alternative + p a[href^="https://www.foodora.com/newsroom/"]').length);
 assert.match(foodora('#empfehlung + p').text(), /10 € für die erste Bestellung ab 15 € Warenwert.*31 Tage.*kein frei verfügbarer Gutscheincode/s);
@@ -160,7 +162,7 @@ for (const [id, slug, conditions] of november30) {
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-november-'));
 try {
-  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs',
+  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'scripts/blog-vienna-guides.mjs',
     'scripts/blog-archive-review.mjs', 'scripts/blog-archive-20261227.json', 'reviews/blog-weekly-state.json', 'scripts/restaurant-guides.mjs',
     'scripts/savings-guides.mjs', 'scripts/seasonal-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml', `docs/${retiredFile}`]) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });

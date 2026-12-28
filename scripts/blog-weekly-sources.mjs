@@ -45,6 +45,8 @@ export function createReader(approved, request = fetch) {
       }).get().filter(link => cityUrl.test(link));
       main.find('nav,footer,form,header nav,aside').remove();
       const title = compact(main.find('h1').first().text());
+      // Avoid merging adjacent headings, table values or times into a new number.
+      main.find('br,p,h1,h2,h3,h4,li,th,td,dt,dd').after(' ');
       return { text, spaced, main: compact(main.text()), title, links: [...new Set(links)] };
     }
     throw Error('too-many-redirects');
@@ -70,6 +72,33 @@ export async function checkSources(guide, read) {
 }
 
 const words = text => fold(text).match(/[\p{L}\d]+/gu) || [];
+
+// Match prose even when punctuation, prices or place names have been changed.
+// Compare paragraphs, so a long new intro cannot hide a recycled section.
+export function phrases(text) {
+  const tokens = words(text);
+  const result = new Set();
+  for (let i = 0; i + 4 <= tokens.length; i++) result.add(tokens.slice(i, i + 4).join(' '));
+  return result;
+}
+
+function checkOriginality(paragraphs, existing) {
+  const seen = new Set();
+  const corpus = [...existing.values()].map(row => row.phrases).filter(Boolean);
+  for (const paragraph of paragraphs) {
+    const sample = phrases(paragraph);
+    if (sample.size < (words(paragraph).length - 3) / 2) throw Error('repetitive-copy');
+    for (const prior of [seen, ...corpus]) {
+      let matches = 0;
+      for (const phrase of sample) if (prior.has(phrase)) matches++;
+      // Ignore short shared facts and directions. A substantial match is
+      // held for editorial review, never used to remove an existing page.
+      if (matches >= 12 && matches * 2 >= sample.size) throw Error('reused-paragraph');
+    }
+    for (const phrase of sample) seen.add(phrase);
+  }
+}
+
 export function titleOverlap(a, b) {
   const tokens = value => new Set(words(value).filter(t => t.length >= 4 && !['wien', 'wiener', 'gratis', 'kostenlos', 'oder', 'eine', 'dein'].includes(t)));
   const x = tokens(a), y = tokens(b);
@@ -89,12 +118,14 @@ export function validateFeature(article, existing) {
   if (copy.some(t => typeof t !== 'string' || !t.trim() || /[<>\u0000-\u001f]|https?:|www\.|\b(?:TODO|PLACEHOLDER)\b/i.test(t)) ||
     title.length < 22 || title.length > 61 || description.length < 95 || description.length > 155 || intro.length < 85 ||
     sections.some(s => s.heading.length < 6 || s.heading.length > 110 || words(s.body).length < 22)) throw Error('invalid-copy');
-  const body = [intro, ...sections.map(s => s.body)].join(' ');
+  const paragraphs = [intro, ...sections.map(s => s.body)];
+  const body = paragraphs.join(' ');
   if (words(body).length < 220 || words(body).length > 700 ||
       !/Wien|\b1[012]\d0\b/iu.test(copy.join(' ')) ||
-      /\b(nur heute|nur morgen|nur am heutigen|Eröffnungsaktion|Tagesdeal|Flash Sale|unser Test|selbst getestet|garantiert gratis)\b/iu.test(body)) throw Error('not-a-lasting-guide');
+      /\b(nur heute|nur morgen|nur am heutigen|Eröffnungsaktion|Tagesdeal|Flash Sale|unser Test|selbst getestet|garantiert gratis)\b/iu.test(copy.join(' '))) throw Error('not-a-lasting-guide');
   for (const row of existing.values()) {
     if (row.digest === blogDigest(fold(intro)) || row.title && (
         fold(row.title) === fold(title) || titleOverlap(row.title, title) >= 0.8)) throw Error('duplicate-guide');
   }
+  checkOriginality(paragraphs, existing);
 }

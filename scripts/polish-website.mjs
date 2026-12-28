@@ -98,6 +98,49 @@ function archiveBanner(html, filename, date) {
 }
 
 
+const expiryFormat = new Intl.DateTimeFormat('de-AT', {
+  timeZone: 'Europe/Vienna', day: '2-digit', month: '2-digit', year: 'numeric',
+});
+
+function endLabel(expiry) {
+  if (!Number.isFinite(Date.parse(expiry))) return '';
+  const day = expiryFormat.format(new Date(expiry));
+  return `<time class="offer-deadline" datetime="${escape(expiry)}">Zeitraum bis ${day}</time>`;
+}
+
+// A mixed guide can have expired and still valid entries side by side.
+// Weekly visitor guides manage dated paragraphs in their own reviewed record.
+function markEndedItems(html, now) {
+  if (!html.includes('data-valid-through=') || html.includes('id="tipp-1"')) return html;
+  const item = /(<(tr|p|li|div|section)\b[^>]* data-valid-through="([^"]+)"[^>]*>)(\s*<t[hd]\b[^>]*>)?/g;
+  return html.replace(item, (whole, open, tag, expires, cell, offset) => {
+    if (!(Date.parse(expires) < now) || (tag === 'tr' && !cell)) return whole;
+    if (html.startsWith('<span class="ended-label">', offset + whole.length)) return whole;
+    return whole + '<span class="ended-label">Beendet </span>';
+  });
+}
+
+function articleInformation(html, $, filename) {
+  if (!/^blog\/[a-z0-9-]+\.html$/.test(filename) || !$('.article-body').length) return html;
+  const canonical = $('link[rel="canonical"]').attr('href');
+  if (canonical !== 'https://freefinder.at/' + filename) return html;
+  const contact = 'mailto:freefinder.at@gmail.com?subject=' + encodeURIComponent('Korrektur zu ' + $('h1').text())
+    + '&amp;body=' + encodeURIComponent(canonical + '\n\nWas hat sich geändert?\n');
+  const source = $('#quelle, #quellen').first().attr('id');
+  const actions = [
+    ...(source ? [`<a href="#${source}">Zur Quelle</a>`] : []),
+    '<a href="/about.html#stand">Wie wir prüfen</a>',
+    `<a href="${contact}">Fehler melden</a>`,
+  ];
+  const byline = `<span class="article-tools">${actions.join('')}</span>`;
+  html = html.replace(/<span class="article-tools">[\s\S]*?<\/span>/g, '')
+    .replace(/(<div class="article-byline">[\s\S]*?)<\/div>/, (_, author) => author + byline + '</div>');
+  const expiry = $('main').attr('data-deal-expires');
+  // The date is the outer window of a promotion, not a guarantee of availability.
+  return html.replace(/(<div class="article-meta">[\s\S]*?)<\/div>/, (_, meta) =>
+    meta.replace(/<time class="offer-deadline"[^>]*>[^<]*<\/time>/g, '') + endLabel(expiry) + '</div>');
+}
+
 // Keep hand-written HTML formatting; only replace the audited elements.
 export function polishHtml(source, filename, now = Date.now()) {
   let html = polishSiteIcons(source);
@@ -119,6 +162,10 @@ export function polishHtml(source, filename, now = Date.now()) {
       }
       const expires = card('article').attr('data-deal-expires');
       const archived = card('article').attr('data-archive') === 'true' || Boolean(expires && Date.parse(expires) < now);
+      card('.offer-deadline').remove();
+      if (!archived && endLabel(expires) && !/bis \d/.test(card('.topic-label').text())) {
+        card('.post-card-body h2').first().before(endLabel(expires));
+      }
       const topics = [
         ['geburtstag', /geburtstag/], ['kaffee', /kaffee|heissgetraenk|winterheiss|starbucks/],
         ['freizeit', /kino|worship|feuerwehr|fitness|evo-|freizeit|filmsommer|open-house|geschichte/],
@@ -133,6 +180,7 @@ export function polishHtml(source, filename, now = Date.now()) {
       if (archived) {
         card('article').addClass('is-expired');
         card('.topic-label').text('Aktion beendet · Archiv');
+        card('.post-card-body > a').last().text('Im Archiv lesen');
       }
       card('img').attr('loading', 'lazy');
       const priorities = ['guenstig-essen-wien.html', 'geburtstag-gratis-wien.html', 'kinodonnerstag-wien-drei.html', 'gratis-wien-wochenende.html'];
@@ -187,6 +235,10 @@ export function polishHtml(source, filename, now = Date.now()) {
     html = archiveBanner(html, filename, date);
   }
   $ = load(html);
+  if (filename.startsWith('blog/')) {
+    html = markEndedItems(articleInformation(html, $, filename), now)
+      .replace(/(src="deal-status\.js)(?:\?[^"]*)?"/g, '$1?v=20261228"');
+  }
   const visibleFaqs = [];
   $('.faq-item').each((_, node) => {
     visibleFaqs.push([compact($(node).find('summary').text()), compact($(node).find('p').text())]);

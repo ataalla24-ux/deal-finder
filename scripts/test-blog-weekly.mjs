@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blogDay, blogDigest } from './server-blog-content.mjs';
 import { publicationDue, planWeekly, eligibleEvent, queue } from './blog-weekly.mjs';
-import { createReader, validateFeature, checkSources } from './blog-weekly-sources.mjs';
+import { createReader, phrases, validateFeature, checkSources } from './blog-weekly-sources.mjs';
 
 const empty = () => ({version:1, articles:{}, updates:{}});
 const topics = () => new Map(queue.map(g => [g.related[1], {active:true}]));
@@ -46,6 +46,36 @@ test('launch queue is distinct, internally linked and checks all factual anchors
     assert.throws(() => validateFeature(item,seen),/occupied-slug/);
   }
   assert.throws(() => validateFeature({...queue[0],intro:'<a href="x">LINK</a>'},topics()),/invalid-copy/);
+});
+
+test('a different headline cannot hide recycled paragraphs or a one-day offer', async () => {
+  const opts = base();
+  const guide = queue[0];
+  const recycled = guide.sections[0].body.toUpperCase().replace(/\bWIEN\b/g,'GRAZ').replace(/[.,]/g,'!');
+  opts.existing.set('anderer-ausflug', {title:'Ein Nachmittag im Grünen', phrases:phrases(recycled)});
+  const plan = await planWeekly(opts);
+  assert.deepEqual(plan.held[0],{slug:guide.slug,reason:'reused-paragraph'});
+  assert.deepEqual(plan.added,[queue[1].slug]);
+
+  const repeated = structuredClone(guide);
+  repeated.sections[1].body = recycled;
+  assert.throws(() => validateFeature(repeated, topics()), /reused-paragraph/);
+  repeated.sections[1].body = 'Mehr für dich in Wien. '.repeat(12);
+  assert.throws(() => validateFeature(repeated, topics()), /repetitive-copy/);
+  assert.throws(() => validateFeature({...guide,title:'Nur heute im Grünen Prater in Wien'},topics()),/not-a-lasting-guide/);
+  const ownWords = topics();
+  ownWords.set('kurze-wegstrecke',{phrases:phrases(guide.sections[0].body.split(' ').slice(0,10).join(' '))});
+  validateFeature(guide,ownWords);
+});
+
+test('city sources in older guides count as previously covered during new research', async () => {
+  const opts = base();
+  const url = 'https://www.wien.gv.at/freizeit/beispielpark';
+  queue.forEach(g => opts.existing.set(g.slug,{active:true}));
+  opts.existing.set('familienausflug',{active:true,citySources:[url]});
+  let used;
+  await planWeekly({...opts,research:async params=>{used=params.used;return null;}});
+  assert.ok(used.has(url));
 });
 
 test('publish exactly one researched guide and skip the backup without requests', async () => {
@@ -121,4 +151,42 @@ test('only known HTTPS sources, no cross-site redirects or error bodies, repeate
   await assert.rejects(read(target),/unapproved-redirect/);
   assert.equal(requests,1);
   await assert.rejects(createReader(new Set([target]),async () => new Response('error',{status:500}))(target),/source-unavailable/);
+});
+
+test('a scheduled pass retires only dated content and is safe to repeat across New Year', async t => {
+  const fs = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {load} = await import('cheerio');
+  const {expiryDue, inventory, refreshExpired} = await import('./blog-weekly.mjs');
+  const root = fs.mkdtempSync(join(tmpdir(), 'guide-expiry-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  fs.mkdirSync(join(root,'docs/blog'), {recursive:true});
+  const write = (file, data) => fs.writeFileSync(join(root, 'docs', file), data);
+  const read = file => fs.readFileSync(join(root, 'docs', file), 'utf8');
+  const ends = '2026-12-31T23:59:59+01:00';
+  const instant = Date.parse(ends);
+  const url = slug => 'https://freefinder.at/blog/' + slug + '.html';
+  const slugs = ['event','mixed'];
+  const page = (slug, deadline, body) => `<html><head><title>Winter ${slug}</title><link rel="canonical" href="${url(slug)}"><meta name="description" content="Winter"></head><body><main data-deal-expires="${deadline}"><div data-deal-status-banner hidden><a href="/blog/">Mehr</a></div><article class="article-body">${body}</article></main></body></html>`;
+  write('blog/event.html',page('event',ends,'One evening'));
+  write('blog/mixed.html',page('mixed','',`<table><tr data-valid-through="${ends}"><td>Dec</td></tr></table><section data-valid-through="2027-01-03T14:00:00+01:00">Jan</section>`));
+  write('blog/index.html', '<body><main><div class="post-grid">' + slugs.map(slug =>
+    `<article class="post-card" data-archive="false" data-deal-expires="${slug==='event'?ends:''}"><div class="post-card-body"><h2><a href="${slug}.html">${slug}</a></h2></div></article>`).join('') + '</div></main></body>');
+  write('sitemap.xml','<urlset>' + slugs.map(slug => '<url><loc>'+url(slug)+'</loc><lastmod>2026-12-20</lastmod></url>').join('')+'</urlset>');
+  const before = inventory(root, empty());
+  assert.deepEqual(expiryDue(before,instant),[]);
+  assert.deepEqual(expiryDue(before,instant+1000).sort(),slugs);
+  assert.equal(refreshExpired(root,slugs,instant+1000).length,2);
+  assert.equal(load(read('blog/event.html'))('body.deal-is-expired [data-deal-status-banner]:not([hidden])').length,1);
+  const listing = load(read('blog/index.html'));
+  assert.equal(listing('article[data-archive=true] h2 a').attr('href'),'event.html');
+  const mixed = load(read('blog/mixed.html'));
+  assert.equal(mixed('td > .ended-label').length,1);
+  assert.equal(mixed('section .ended-label, .deal-is-expired').length,0);
+  assert.equal(read('sitemap.xml').match(/2027-01-01/g)?.length,2);
+  assert.deepEqual(expiryDue(inventory(root, empty()),instant+1000),[]);
+  assert.deepEqual(refreshExpired(root,slugs,instant+1000),[]);
+  assert.deepEqual(expiryDue(inventory(root, empty()),Date.parse('2027-01-04')),['mixed']);
+  assert.throws(() => refreshExpired(root,['../index'],instant), /Invalid article path/);
 });

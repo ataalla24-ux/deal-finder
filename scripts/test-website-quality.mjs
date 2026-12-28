@@ -421,3 +421,40 @@ assert.equal((await request('/unknown.json', { mode: 'cors' })).status, 503);
 assert.equal(await (await request('/blog/blog.css?v=8', { mode: 'cors' })).text(), 'fresh');
 
 console.log(`Website quality checks passed: ${pages} public pages, archive/search markup, shortcuts, blocked-storage consent, tracker revocation and 11 cache scenarios.`);
+
+const districts = index('.district-directory nav a');
+assert.equal(districts.length, 23);
+assert.deepEqual(districts.map((_, a) => Number(index(a).find('span').text())).get(),
+  Array.from({ length: 23 }, (_, i) => 1010 + i * 10));
+assert.equal(districts.eq(17).attr('href'), 'guenstig-essen-wien.html#1180');
+const linkedArticles = new Set();
+for (const el of index('.post-card').toArray()) {
+  const card = index(el);
+  const file = card.find('h2 a').attr('href');
+  assert.ok(!linkedArticles.has(file), 'Duplicate card for ' + file);
+  linkedArticles.add(file);
+  const page = load(read('docs/blog/'+file));
+  assert.equal(card.attr('data-deal-expires') || '', page('main').attr('data-deal-expires') || '', file);
+  const report = page('.article-tools a[href^="mailto:"]');
+  assert.equal(report.length,1,file);
+  assert.ok(new URL(report.attr('href')).searchParams.get('body').startsWith('https://freefinder.at/blog/'+file+'\n'));
+  assert.equal(new Set(page('.discovery-guide').map((_, a) => page(a).attr('href')).get()).size, 3, file);
+}
+const calculator = load(read('docs/blog/foodora-60-prozent-rabatt-genuss-wien.html'));
+const inputs = calculator('[data-cart-comparison] input').toArray().map(node => ({value:calculator(node).attr('value')}));
+const result = {};
+let update;
+const box = { querySelectorAll:() => inputs, querySelector:() => result, addEventListener:(_, callback) => update = callback };
+vm.runInNewContext(read('docs/blog/gutschein-rechner.js'), { document:{ querySelector:() => box } });
+assert.equal(box.hidden, false);
+assert.match(result.textContent, /15,50.*7,50.*sparst.*8,00/);
+inputs[1].value = '1,99';
+update();
+assert.match(result.textContent, /fehlen.*0,01/);
+inputs[1].value = '15.00';
+update();
+assert.match(result.textContent, /zahlst.*5,00.*mehr/);
+inputs[1].value = '-5';
+update();
+assert.match(result.textContent, /positiven Betrag/);
+console.log('Article contacts, district destinations, status consistency and voucher calculator passed.');

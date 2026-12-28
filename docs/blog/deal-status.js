@@ -32,14 +32,15 @@
     // A guide can mix limited offers with ongoing ones. Only archive the dated item.
     document.querySelectorAll("[data-valid-through]").forEach(function (item) {
       if (!hasExpired(item.getAttribute("data-valid-through"))) return;
+      const alreadyMarked = item.querySelector?.(".ended-label");
       const label = document.createElement("span");
       label.className = "ended-label";
       label.textContent = "Beendet ";
       if (item.matches("tr")) {
-        item.cells[0].prepend(label);
+        if (!alreadyMarked) item.cells[0].prepend(label);
         item.parentElement.appendChild(item);
       } else {
-        item.prepend(label);
+        if (!alreadyMarked) item.prepend(label);
       }
     });
     document.querySelectorAll("[data-deal-expires]").forEach(function (element) {
@@ -48,6 +49,14 @@
       if (element.matches(".post-card")) markExpiredCard(element);
       if (element.matches("[data-deal-page]")) markExpiredPage(element);
     });
+    const directory = document.getElementById("bezirke");
+    if (directory && directory.matches("details.district-directory")) {
+      const openDirectory = () => {
+        if (window.location.hash === "#bezirke") directory.open = true;
+      };
+      openDirectory();
+      window.addEventListener("hashchange", openDirectory);
+    }
     const filters = document.getElementById("blogFilters");
     if (!filters) return;
     const search = document.getElementById("blogSearch");

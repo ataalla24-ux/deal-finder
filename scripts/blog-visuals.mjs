@@ -4,7 +4,7 @@ import { catchupCovers } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
 import { photoVisual } from './blog-photo-catalog.mjs';
-import { newDistrictGuides } from './blog-district-guides.mjs';
+import { newDistrictGuides, districtGuideLinks } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
@@ -164,7 +164,56 @@ const discoveryGuides = {
   'rabatte-wien': 'Rabatte richtig vergleichen',
   'kostenlose-freizeitangebote-wien': 'Freizeit in Wien',
   'studentenrabatte-wien': 'Vorteile für Studierende',
+  'app-gutscheine-wien': 'Lieferdienste im Preisvergleich',
+  'guenstig-fruehstuecken-wien': 'Frühstückspreise vergleichen',
+  'guenstig-doener-wien': 'Dönerpreise in Wien',
+  'gratis-museen-wien-erster-sonntag': 'Museen mit freiem Eintritt',
+  'produktproben-wien': 'Produktproben und Cashback',
+  'foodsharing-wien-gratis-lebensmittel': 'Lebensmittel teilen',
+  'kostenlose-angebote-wien': 'Kostenlose Angebote finden',
+  'gratis-essen-wien': 'Wann ist das Essen gratis?',
+  'gratis-heissgetraenk-ikea-wien': 'Heißgetränke bei IKEA',
 };
+
+// Pick stable guides in the same subject area. Keep the more specific text links
+// within the article and use the cards for additional, distinct destinations.
+const food = ['guenstig-essen-wien', 'restaurant-gutscheine-wien', 'eins-plus-eins-wien',
+  'guenstig-doener-wien', 'gratis-essen-wien', 'app-gutscheine-wien', 'foodsharing-wien-gratis-lebensmittel'];
+const leisure = ['kostenlose-freizeitangebote-wien', 'gratis-museen-wien-erster-sonntag', 'kinodonnerstag-wien-drei',
+  'geburtstag-gratis-wien', 'studentenrabatte-wien', 'kostenlose-angebote-wien', 'guenstig-essen-wien'];
+const discounts = ['gutscheine-wien', 'app-gutscheine-wien', 'rabatte-wien', 'studentenrabatte-wien',
+  'produktproben-wien', 'kostenlose-angebote-wien', 'eins-plus-eins-wien', 'restaurant-gutscheine-wien'];
+function readingList(own, linked) {
+  const relevant = /-1[012]\d0-wien-/.test(own) ? [food[0], leisure[0], leisure[1], food[1], ...leisure, ...food]
+    : /kaffee|cafe|fruehstueck|heissgetraenk|starbucks|anker-|stroeck|baeckerei/.test(own)
+      ? ['gratis-kaffee-wien', 'guenstig-fruehstuecken-wien', 'gratis-heissgetraenk-ikea-wien', ...food]
+    : /foodora|lieferando|wolt|app-gutschein/.test(own) ? ['app-gutscheine-wien', 'gutscheine-wien', ...food]
+    : /kino|freizeit|eintritt|museum|museen|advent|modellbahn|silvester|wochenende|wintermarkt|feuerwehr|weihnacht|open-house|tussauds|riesenrad|evo-|fitness|therme|padel|clever-fit|geburtstag|remise|filmsommer/.test(own) ? leisure
+    : /-oesterreich|shein|matratzen|moebelix|autodoc|hot-hofer|ryanair|topwash|produktproben|^rabatte|^gutscheine|studenten|^kostenlose-angebote/.test(own) ? discounts
+    : food;
+  const choices = [...new Set([...relevant, ...linked, ...discounts])].filter(slug =>
+    slug !== own && Object.hasOwn(discoveryGuides, slug) && blogVisual(slug));
+  const photos = new Set();
+  return [...choices.filter(slug => !linked.includes(slug)), ...choices].filter(slug => {
+    const src = blogVisual(slug).src;
+    if (photos.has(src)) return false;
+    photos.add(src);
+    return true;
+  }).slice(0, 3);
+}
+
+const districtNames = new Map([
+  ...newDistrictGuides.map(({code, name}) => [code, name]),
+  [1020, 'Leopoldstadt'], [1070, 'Neubau'], [1100, 'Favoriten'], [1150, 'Rudolfsheim-Fünfhaus'],
+  [1180, 'Währing'], [1220, 'Donaustadt'],
+]);
+function districtDirectory() {
+  // Währing has a section with a local example instead of a separate landing page.
+  const paths = new Map(districtGuideLinks.map(([code, slug]) => [code, slug + '.html']));
+  paths.set(1180, 'guenstig-essen-wien.html#1180');
+  return [...paths].sort(([a],[b]) => a - b).map(([code, href]) =>
+    `<a href="${href}"><span>${code}</span> ${escape(districtNames.get(code))}</a>`).join('');
+}
 
 function photoTopics(relative = false) {
   const topics = relative ? discoveryTopics : [
@@ -181,7 +230,7 @@ export function polishVisualDiscovery(html, filename) {
   html = html.replace(/\s*<link\b[^>]*href="\/visual-refresh\.css(?:\?[^"]*)?"[^>]*>/g, '');
   html = html.replace('</head>', `  <link rel="stylesheet" href="/visual-refresh.css?v=${home ? '20261127' : '20261030'}">\n</head>`);
   if (home) {
-    const band = `<section class="discovery-band" aria-labelledby="discoveryTitle"><div class="discovery-inner"><div class="discovery-heading"><h2 id="discoveryTitle">Dein Wien. Deine Entdeckungen.</h2><a href="/blog/">Alle Guides</a></div><p class="discovery-seasonal"><a href="/blog/foodora-60-prozent-rabatt-genuss-wien.html">foodora Gutscheine in Österreich</a><a href="/blog/weihnachtsmaerkte-wien.html" data-until="2027-01-06T22:00:00+01:00">Weihnachtsmärkte in Wien</a><a href="/blog/silvester-wien-gratis.html" data-until="2027-01-01T23:59:59+01:00">Silvester gratis in Wien</a></p>${photoTopics()}</div></section>`;
+    const band = `<section class="discovery-band" aria-labelledby="discoveryTitle"><div class="discovery-inner"><div class="discovery-heading"><h2 id="discoveryTitle">Wien nach Thema entdecken</h2><a href="/blog/#bezirke">Alle Bezirke</a></div><p class="discovery-seasonal"><a href="/blog/foodora-60-prozent-rabatt-genuss-wien.html">foodora Gutscheine in Österreich</a><a href="/blog/weihnachtsmaerkte-wien.html" data-until="2027-01-06T22:00:00+01:00">Weihnachtsmärkte in Wien</a><a href="/blog/silvester-wien-gratis.html" data-until="2027-01-01T23:59:59+01:00">Silvester gratis in Wien</a></p>${photoTopics()}</div></section>`;
     const existing = /<section class="discovery-band"[\s\S]*?<\/section>/;
     if (existing.test(html)) html = html.replace(existing, band);
     else html = html.replace(/<section class="section app-section"/, `${band}\n      <section class="section app-section"`);
@@ -197,15 +246,15 @@ export function polishVisualDiscovery(html, filename) {
       return fragment.replace($.html(picture), visualPicture(blogVisual(slug), { sizes: '(max-width: 620px) 110px, 130px' }).replace('<picture>', '<picture class="deal-thumb">'));
     });
   } else if (filename === 'blog/index.html') {
+    html = html.replace(/(<nav aria-label="Wiener Bezirke">)[\s\S]*?<\/nav>/, (_, start) => start + districtDirectory() + '</nav>');
     html = html.replace(/<nav class="topic-nav(?: visual-topics)?" aria-label="Wiener Ratgeber">[\s\S]*?<\/nav>/, photoTopics(true));
   } else if (blog) {
     const $ = load(html);
     if (!$('.article-body').length || !$('.article-layout').length) return html;
     const own = filename.slice(5, -5);
-    const linked = $('.related-links a[href]').toArray().map(a => ($(a).attr('href') || '').split('/').pop().replace(/\.html$/, ''));
-    const slugs = [...new Set([...linked, 'guenstig-essen-wien', 'geburtstag-gratis-wien', 'kinodonnerstag-wien-drei', 'gratis-kaffee-wien'])]
-      .filter(slug => slug !== own && Object.hasOwn(discoveryGuides, slug)).slice(0, 3);
-    const section = `<section class="article-discovery" aria-labelledby="moreViennaTitle"><h2 id="moreViennaTitle">Mehr für deinen Wien-Tag.</h2><div class="discovery-guides">${slugs.map(slug => `<a class="discovery-guide" href="/blog/${slug}.html">${visualPicture(blogVisual(slug))}<span>${escape(discoveryGuides[slug])}</span></a>`).join('')}</div></section>`;
+    const linked = $('.related-links a[href]').toArray().map(a => ($(a).attr('href') || '').split(/[?#]/)[0].split('/').pop().replace(/\.html$/, ''));
+    const slugs = readingList(own, linked);
+    const section = `<section class="article-discovery" aria-labelledby="moreViennaTitle"><h2 id="moreViennaTitle">Weitere Ratgeber</h2><div class="discovery-guides">${slugs.map(slug => `<a class="discovery-guide" href="/blog/${slug}.html">${visualPicture(blogVisual(slug))}<span>${escape(discoveryGuides[slug])}</span></a>`).join('')}</div></section>`;
     const existing = /<section class="article-discovery"[\s\S]*?<\/section>/;
     html = existing.test(html) ? html.replace(existing, section) : html.replace('</main>', `${section}\n  </main>`);
   }
@@ -214,7 +263,7 @@ export function polishVisualDiscovery(html, filename) {
 
 export function polishBlogVisuals(html, filename) {
   if (!/^blog\/[^/]+\.html$/.test(filename)) return html;
-  html = html.replace(/(<link\b[^>]*href="(?:\/blog\/)?blog\.css)(?:\?[^"]*)?"/g, html.includes('class="birthday-finder"') || html.includes('data-valid-through=') ? '$1?v=20261216"' : '$1?v=20261027-photos"');
+  html = html.replace(/(<link\b[^>]*href="(?:\/blog\/)?blog\.css)(?:\?[^"]*)?"/g, '$1?v=20261228"');
   const $ = load(html);
   const slug = filename.slice(5, -5);
   const hero = $('.article-image, .article-cover img').first();

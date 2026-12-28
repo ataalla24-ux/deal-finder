@@ -234,9 +234,13 @@ const concertDates = concertGuide('#termine').nextUntil('h2').find('tr[data-vali
 assert.deepEqual(concertDates.map((_, row) => concertGuide(row).find('time').attr('datetime')).get(), [
   '2026-12-27', '2026-12-30', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-06',
 ]);
-assert.equal(concertGuide('body.deal-is-expired').length, 0);
+const concertsFinished = concertGuide('body.deal-is-expired').length === 1;
+if (concertsFinished) {
+  assert.ok(Date.parse(concertGuide('main').attr('data-deal-expires')) < Date.now());
+  assert.equal(concertGuide('[data-deal-status-banner]:not([hidden])').length, 1);
+}
 assert.match(concertGuide('#zaehlkarten + p').text(), /sind vorbei.*abgesagt/);
-assert.equal(index('h2 a[href="gratis-adventkonzerte-wien.html"]').closest('article').attr('data-archive'), 'false');
+assert.equal(index('h2 a[href="gratis-adventkonzerte-wien.html"]').closest('article').attr('data-archive'), String(concertsFinished));
 assert.equal(home('.discovery-seasonal a[href="/blog/gratis-adventkonzerte-wien.html"]').length, 0, 'Ended Advent concerts are no longer promoted on the home page');
 for (const slug of ['silvester-wien-gratis','foodora-60-prozent-rabatt-genuss-wien']) {
   assert.equal(home('.discovery-seasonal a[href="/blog/' + slug + '.html"]').length, 1);
