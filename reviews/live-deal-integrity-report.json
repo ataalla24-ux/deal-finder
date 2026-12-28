@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T18:27:11.567Z",
+  "checkedAt": "2026-12-28T18:28:28.008Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
@@ -12,6 +12,14 @@
     "missingEvidence": 28,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "flight-xp92gu",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "73f34027c58d7b03da4e201cebd1f6ad324550f10c220e4576f5940b22c959ec",
+        "verifiedAt": "2026-12-15T03:02:06.051Z"
+      },
       {
         "id": "flight-edb97cf1902cf8dd42ce",
         "level": "original",
@@ -25,7 +33,7 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "7d037467d0f578c31b95861dcc907bd184dc63c4de9e4f7df1fd121343af3481",
+        "receipt": "b5f1db41cbb2c9545531b25030c55016001bd27489c256945a6ac7391759bcb6",
         "verifiedAt": "2026-12-28T17:26:02.724Z"
       },
       {
@@ -225,14 +233,6 @@
         "reason": "flight-quote-changed",
         "receipt": "f945d592afb849ec8b9d7c4b4bd8f5b3f860bb76a297a6eb29ab9c0e84d4ba0c",
         "verifiedAt": null
-      },
-      {
-        "id": "flight-xp92gu",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "73f34027c58d7b03da4e201cebd1f6ad324550f10c220e4576f5940b22c959ec",
-        "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
         "id": "flight-1r30hsh",
@@ -800,10 +800,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-5679663c5ce5b0d49ff0",
+  "inputFeedVersion": "ff1-d1650910ab27c82599e2",
   "assessedCount": 93,
   "finalCount": 93,
   "assessedIds": [
+    "flight-xp92gu",
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
     "gs-646218",
@@ -829,7 +830,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-xp92gu",
     "flight-1r30hsh",
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
@@ -899,6 +899,7 @@
     "gs-648929"
   ],
   "finalIds": [
+    "flight-xp92gu",
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
     "gs-646218",
@@ -924,7 +925,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-xp92gu",
     "flight-1r30hsh",
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
@@ -993,8 +993,23 @@
     "jesuszentrum-events",
     "gs-648929"
   ],
-  "finalAssessedCoreHash": "3ac9e38bfca689bce5f37fe65af01a39bf10b750ce0e36b4d5a3fb119284bfa8",
+  "finalAssessedCoreHash": "e595cc1d773ec33f25d3be12c8db453aa03d65e0ea08d7c546ff4b96b10d7c7d",
   "source": [
+    {
+      "id": "flight-xp92gu",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "flight-edb97cf1902cf8dd42ce",
       "status": "review",
@@ -1371,21 +1386,6 @@
     },
     {
       "id": "flight-14wv8or",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-xp92gu",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2483,6 +2483,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-xp92gu",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-edb97cf1902cf8dd42ce",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2604,11 +2609,6 @@
       },
       {
         "id": "flight-14wv8or",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-xp92gu",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -3017,6 +3017,12 @@
       "keptCount": 93,
       "assessments": [
         {
+          "id": "flight-xp92gu",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "flight-edb97cf1902cf8dd42ce",
           "eligible": false,
           "action": "retained",
@@ -3162,12 +3168,6 @@
         },
         {
           "id": "flight-14wv8or",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-xp92gu",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3585,6 +3585,12 @@
       "keptCount": 93,
       "assessments": [
         {
+          "id": "flight-xp92gu",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "flight-edb97cf1902cf8dd42ce",
           "eligible": false,
           "action": "retained",
@@ -3730,12 +3736,6 @@
         },
         {
           "id": "flight-14wv8or",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-xp92gu",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -4165,7 +4165,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-28T18:27:11.567Z",
+      "at": "2026-12-28T18:28:28.008Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -4212,6 +4212,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-xp92gu",
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
     "gs-646218",
@@ -4235,7 +4236,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-xp92gu",
     "flight-1r30hsh",
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
