@@ -2,61 +2,34 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "51924556070",
-    "headSha": "532a985d09d5d085f2343dff23261dc550e6aba0",
-    "checkoutSha": "532a985d09d5d085f2343dff23261dc550e6aba0",
+    "runId": "52275239350",
+    "headSha": "32f1e6cb8dd6170221742f2a82ec508d44123754",
+    "checkoutSha": "32f1e6cb8dd6170221742f2a82ec508d44123754",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/51924556070"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52275239350"
   },
-  "runId": "firecrawl4-2026-12-26T09:02:17.207Z",
+  "runId": "firecrawl4-2026-12-28T10:31:12.174Z",
   "sourceKey": "firecrawl4",
   "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
   "status": "completed",
-  "startedAt": "2026-12-26T08:55:00.638Z",
-  "finishedAt": "2026-12-26T09:02:17.207Z",
-  "durationMs": 436569,
+  "startedAt": "2026-12-28T10:24:57.429Z",
+  "finishedAt": "2026-12-28T10:31:12.174Z",
+  "durationMs": 374745,
   "outputFile": "docs/deals-pending-firecrawl4.json",
   "counts": {
-    "rawCandidates": 29,
-    "normalizedCandidates": 122,
-    "verifiedCandidates": 4,
-    "previousDeals": 3,
-    "acceptedDeals": 4,
-    "rejectedDeals": 3
+    "rawCandidates": 28,
+    "normalizedCandidates": 163,
+    "verifiedCandidates": 3,
+    "previousDeals": 0,
+    "acceptedDeals": 3,
+    "rejectedDeals": 1
   },
   "rejectedByReason": {
-    "excluded-downstream-source:NeoTaste": 1,
-    "non-guaranteed-prize": 2
+    "non-guaranteed-prize": 1
   },
   "rejectedSamples": [
-    {
-      "reason": "excluded-downstream-source:NeoTaste",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "non-guaranteed-prize",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
     {
       "reason": "non-guaranteed-prize",
       "deal": {
@@ -73,40 +46,40 @@
   ],
   "diagnostics": {
     "work": {
-      "opening": 124,
-      "received": 47,
-      "added": 45,
+      "opening": 183,
+      "received": 32,
+      "added": 30,
       "repeated": 2,
-      "closed": 3,
+      "closed": 1,
       "merged": 0,
-      "pending": 162,
+      "pending": 208,
       "awaitingDelivery": 4,
-      "observed": 46,
+      "observed": 31,
       "pendingByReason": {
-        "original-evidence-required": 29,
+        "original-evidence-required": 33,
         "missing-original-url": 9,
-        "outside-post-verification-window": 24,
-        "missing-original-vienna": 7,
-        "original-page-required": 47,
-        "child-pending": 5,
-        "graph-blocked": 6,
-        "missing-original-offer": 32,
-        "original-page-unavailable": 2,
+        "outside-post-verification-window": 39,
+        "missing-original-vienna": 12,
+        "original-page-required": 62,
+        "child-pending": 6,
+        "graph-blocked": 4,
+        "original-page-unavailable": 5,
+        "missing-original-offer": 37,
         "missing-concrete-offer-or-giveaway": 1
       }
     },
     "configuredSources": 12,
     "attemptedSources": 12,
-    "completedSources": 9,
+    "completedSources": 7,
     "agentTimeoutSeconds": 360,
     "maxAgentFallbacks": 1,
     "agentFallbacks": 1,
     "broadAgentPasses": 2,
     "maxCreditsPerTarget": 2500,
     "totalCreditsUsed": 0,
-    "retainedPreviousDeals": 1,
+    "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 2,
+    "duplicateCandidatesMerged": 0,
     "sourceStats": [
       {
         "id": "hashtag:kostenlosessenwien",
@@ -118,7 +91,8 @@
         "normalizedCandidates": 0,
         "rejectedCandidates": 0,
         "searchCandidates": 0,
-        "creditsUsed": 0
+        "creditsUsed": 0,
+        "creditsFinal": true
       },
       {
         "id": "hashtag:fooddealwien",
@@ -145,22 +119,10 @@
         "creditsUsed": 0
       },
       {
-        "id": "hashtag:viennafoodie",
+        "id": "hashtag:kostenloswien",
         "kind": "instagram-hashtag",
-        "label": "#viennafoodie",
-        "url": "https://www.instagram.com/explore/tags/viennafoodie/",
-        "status": "completed-search",
-        "rawCandidates": 4,
-        "normalizedCandidates": 4,
-        "rejectedCandidates": 0,
-        "searchCandidates": 4,
-        "creditsUsed": 0
-      },
-      {
-        "id": "hashtag:viennarestaurant",
-        "kind": "instagram-hashtag",
-        "label": "#viennarestaurant",
-        "url": "https://www.instagram.com/explore/tags/viennarestaurant/",
+        "label": "#kostenloswien",
+        "url": "https://www.instagram.com/explore/tags/kostenloswien/",
         "status": "completed-search",
         "rawCandidates": 3,
         "normalizedCandidates": 3,
@@ -169,39 +131,51 @@
         "creditsUsed": 0
       },
       {
-        "id": "account:tastyfood.vienna",
-        "kind": "instagram-account",
-        "label": "@tastyfood.vienna",
-        "url": "https://www.instagram.com/tastyfood.vienna/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
-        "rejectedCandidates": 0,
-        "searchCandidates": 2,
-        "creditsUsed": 0
-      },
-      {
-        "id": "account:zushimarket",
-        "kind": "instagram-account",
-        "label": "@zushimarket",
-        "url": "https://www.instagram.com/zushimarket/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "normalizedCandidates": 2,
-        "rejectedCandidates": 0,
-        "searchCandidates": 2,
-        "creditsUsed": 0
-      },
-      {
-        "id": "account:ciosgrill",
-        "kind": "instagram-account",
-        "label": "@ciosgrill",
-        "url": "https://www.instagram.com/ciosgrill/",
+        "id": "hashtag:wiengratis",
+        "kind": "instagram-hashtag",
+        "label": "#wiengratis",
+        "url": "https://www.instagram.com/explore/tags/wiengratis/",
         "status": "completed-search",
         "rawCandidates": 1,
         "normalizedCandidates": 1,
         "rejectedCandidates": 0,
         "searchCandidates": 1,
+        "creditsUsed": 0
+      },
+      {
+        "id": "account:tastyfood.vienna",
+        "kind": "instagram-account",
+        "label": "@tastyfood.vienna",
+        "url": "https://www.instagram.com/tastyfood.vienna/",
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "rejectedCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0
+      },
+      {
+        "id": "account:sajado.bbq",
+        "kind": "instagram-account",
+        "label": "@sajado.bbq",
+        "url": "https://www.instagram.com/sajado.bbq/",
+        "status": "search-empty",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "rejectedCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0
+      },
+      {
+        "id": "account:mosquito_mexican",
+        "kind": "instagram-account",
+        "label": "@mosquito_mexican",
+        "url": "https://www.instagram.com/mosquito_mexican/",
+        "status": "completed-search",
+        "rawCandidates": 3,
+        "normalizedCandidates": 3,
+        "rejectedCandidates": 0,
+        "searchCandidates": 3,
         "creditsUsed": 0
       },
       {
@@ -222,10 +196,10 @@
         "label": "Preisjäger Lebensmittel & Gastro",
         "url": "https://www.preisjaeger.at/gruppe/lebensmittel",
         "status": "completed-search",
-        "rawCandidates": 4,
-        "normalizedCandidates": 4,
+        "rawCandidates": 9,
+        "normalizedCandidates": 8,
         "rejectedCandidates": 0,
-        "searchCandidates": 4,
+        "searchCandidates": 9,
         "creditsUsed": 0
       },
       {
@@ -233,27 +207,31 @@
         "kind": "broad-agent",
         "label": "Breite Ergänzung 1",
         "status": "completed-agent",
-        "rawCandidates": 3,
-        "normalizedCandidates": 3,
+        "rawCandidates": 4,
+        "normalizedCandidates": 4,
         "rejectedCandidates": 0,
-        "creditsUsed": 0
+        "creditsUsed": 0,
+        "creditsFinal": true
       },
       {
         "id": "broad-agent:2",
         "kind": "broad-agent",
         "label": "Breite Ergänzung 2",
         "status": "completed-agent",
-        "rawCandidates": 10,
-        "normalizedCandidates": 10,
+        "rawCandidates": 8,
+        "normalizedCandidates": 8,
         "rejectedCandidates": 0,
-        "creditsUsed": 0
+        "creditsUsed": 0,
+        "creditsFinal": true
       }
     ],
+    "uncertainAgentCharges": 0,
     "verifier": {
       "statusCounts": {
-        "not-recorded": 4
+        "verified-original-post": 1,
+        "not-recorded": 2
       },
-      "verifiedOriginalPosts": 0,
+      "verifiedOriginalPosts": 1,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 0
