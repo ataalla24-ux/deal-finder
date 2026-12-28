@@ -19,7 +19,7 @@ import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } f
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
 import {openCollectorState,discoveryVersion} from './discovery-collector-state.js';
 import {needsSettlement} from './discovery-archive.js';
-import {discoveryReceiptKey} from './discovery-work-state.js';
+import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from './discovery-work-state.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import {
   instagramAbsoluteDate, instagramDocumentSnapshot, instagramPageHasAccessWall, isInstagramOpenGraphHeaderOnly,
@@ -2481,6 +2481,37 @@ async function classifyAiRequest(candidates, options,receipt) {
   }
 }
 
+// A synchronous failure in beforeBatch stops the call before requestOpenAi.
+// The local manifest may already contain that reservation. Repair only that
+// exact snapshot for the existing final publisher, without another push.
+function restoreUnsentBatch(work,claims,local) {
+  if (!local || work.store.source!=='instagram-ai') return;
+  const saved=local.load();
+  if (!saved || discoveryVersion(saved)!==discoveryVersion(work.store)) return;
+  const pending=new Set(work.pending());
+  const rows=new Map(saved.queue.map(row=>[discoveryReceiptKey(row.key,row.version),row]));
+  const targets=[];
+  for (const {row,model} of claims) {
+    const token=discoveryReceiptKey(row.key,row.version);
+    const target=rows.get(token);
+    if (!pending.has(row) || row.model!==model || model.status!=='submitted'
+        || model.version!==row.version || target?.reason!=='model-submitted'
+        || discoveryVersion(target.model)!==discoveryVersion(model)
+        || saved.receipts?.[token] || saved.receiptPending?.includes(token)
+        || (saved.inFlight?.key===row.key && saved.inFlight.version===row.version)) return;
+    targets.push(target);
+  }
+  for (const target of targets) {
+    delete target.model;
+    target.reason='model-pending';
+  }
+  local.save(saved);
+  for (const {row} of claims) {
+    delete row.model;
+    work.defer(row,'model-pending');
+  }
+}
+
 // Durable before the background POST and after each bounded batch. A runner
 // crash or an unknown transport outcome is never permission to buy it again.
 export async function classifyInstagramWork(candidates,work,ready,options={}) {
@@ -2504,12 +2535,20 @@ export async function classifyInstagramWork(candidates,work,ready,options={}) {
   }
   const result=await classifyWithOpenAi(requested,{...options,
     beforeBatch(batch) {
+      const claims=[];
       for(const candidate of batch) {
         const row=rowOf(candidate);
         row.model={status:'submitted',version:row.version,at:now.toISOString()};
+        claims.push({row,model:row.model});
         work.defer(row,'model-submitted');
       }
-      work.checkpoint({},{force:true});
+      try {
+        work.checkpoint({},{force:true});
+      } catch (error) {
+        try { restoreUnsentBatch(work,claims,options.localCheckpoint); }
+        catch { console.warn('Instagram local checkpoint recovery unavailable'); }
+        throw error;
+      }
     },
     afterBatch(batch,answer,rows) {
       const health=answer.health||{};
@@ -3032,7 +3071,12 @@ async function main() {
     ));
   for (const candidate of aiNeeded) candidate.aiRescueAttempt = Boolean(candidate.rejectionReason);
   const priorModelHolds=work.pending().filter(row=>['submitted','uncertain'].includes(row.model?.status)).length;
-  const {result:aiResult,requested:aiCandidates}=await classifyInstagramWork(aiNeeded,work,ready);
+  const {result:aiResult,requested:aiCandidates}=await classifyInstagramWork(aiNeeded,work,ready,{
+    localCheckpoint:process.env.DISCOVERY_STATE_DURABLE==='1' ? {
+      load:()=>loadDiscoveryState('instagram-ai'),
+      save:state=>saveDiscoveryState('instagram-ai',state),
+    } : undefined,
+  });
   if(priorModelHolds) aiResult.health={...aiResult.health,status:aiResult.errors.length?'unavailable':'partial',
     receiptPending:priorModelHolds+(aiResult.health?.receiptPending||0)};
   const waiting=new Set(aiNeeded.filter(candidate=>!candidate.modelReviewed));

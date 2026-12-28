@@ -81,7 +81,7 @@ export async function resolvePreviousAgent(client, jobId) {
   try {
     status = await within(() => client.getAgentStatus(jobId), 4500, Error('Firecrawl reconciliation timed out'));
   } catch { /* try cancellation */ }
-  if (TERMINAL_AGENT_STATUSES.has(cleanText(status?.status).toLowerCase())) return;
+  if (TERMINAL_AGENT_STATUSES.has(cleanText(status?.status).toLowerCase())) return status;
   if (!await cancelOnce({ client, jobId, cancelTimeoutMs: 4500 })) {
     throw createAgentError('Firecrawl Agent – vorheriger Auftrag noch ungeklärt', {
       code: 'firecrawl-agent-unresolved', jobId, cancelled: false, creditsFinal: false,
@@ -141,8 +141,9 @@ export async function runBoundedFirecrawlAgent(client, payload, options = {}) {
   let statusName = 'processing';
   let lastCredits = null;
   let resolved = false;
+  let completion;
   try {
-    options.onJob?.(jobId);
+    options.onJob?.(jobId, { target: options.jobTarget });
     while (true) {
       const status = await within(() => client.getAgentStatus(jobId), deadline - now(), timeout());
       statusName = cleanText(status?.status, 40).toLowerCase() || 'unknown';
@@ -150,6 +151,7 @@ export async function runBoundedFirecrawlAgent(client, payload, options = {}) {
       const credits = observedCredits(status);
       lastCredits = credits ?? lastCredits;
       if (statusName === 'completed' && status?.success !== false) {
+        completion = status;
         return { ...status, id: jobId, creditsUsed: lastCredits, creditsFinal: credits !== null };
       }
       if (TERMINAL_AGENT_STATUSES.has(statusName) || status?.success === false) {
@@ -173,6 +175,8 @@ export async function runBoundedFirecrawlAgent(client, payload, options = {}) {
     });
   } finally {
     activeAgentJobs.delete(activeJob);
-    if (resolved) options.onJob?.(null);
+    // The durable owner records all successful rows before forgetting the ID.
+    // Failed, partial and cancelled results must never be treated as offers.
+    if (resolved) options.onJob?.(null, { finished: jobId, completion });
   }
 }

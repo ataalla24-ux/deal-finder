@@ -110,7 +110,7 @@ assert.equal(
   'https://www.instagram.com/reel/DbEYTWHRymD/',
 );
 
-const agentPayload = key4Source.match(/const result = await runAgent\(\{([\s\S]*?)\n\s*\}\);/)?.[1] || '';
+const agentPayload = key4Source.match(/const result = await runAgent\(\{([\s\S]*?)\n\s*\}, target\);/)?.[1] || '';
 assert.match(key4Source, /process\.env\.FIRECRAWL_API_KEY4/);
 assert.doesNotMatch(key4Source, /process\.env\.FIRECRAWL_API_KEY(?:1|2|3|5|6)\b/);
 assert.doesNotMatch(key4Source, /process\.env\.FIRECRAWL_API_KEY\b/);

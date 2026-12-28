@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -10,6 +11,15 @@ import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,disc
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const busy=new Set();
+const firecrawlSources=new Set(['firecrawl2','gastro2','food3','firecrawl4','firecrawl5']);
+export function firecrawlRegistryChange(source,inputs,root,base,head) {
+  if(!firecrawlSources.has(source)||inputs.length!==1||inputs[0]!=='reviews/vienna-coverage-registry.json')return false;
+  try {
+    // Lazy load so unrelated readers, including the weekly bridge, need no
+    // merchant dependencies and cannot take this collector-specific path.
+    return createRequire(import.meta.url)('./firecrawl-registry-snapshot.mjs').generatedRegistry({root,base,head});
+  } catch { return false; }
+}
 const checkpointProgress=Symbol('checkpoint-progress');
 const batchRemote=Symbol('batch-remote');
 const json=canonicalDiscoveryJSON;
@@ -164,7 +174,7 @@ export function publishDiscoveryCheckpoint(source,options={}) {
   for (let attempt=0; ; attempt++) {
     try {return publishOnce(source,options,rejected,attempt===0);}
     catch(error) {
-      if (!['meta-instagram','vienna-websites'].includes(source) || !error?.[raced] || attempt>=2) throw error;
+      if ((!['meta-instagram','vienna-websites'].includes(source) && !firecrawlSources.has(source)) || !error?.[raced] || attempt>=2) throw error;
       rejected=error[raced];
     }
   }
@@ -307,7 +317,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
       const names=changes.split('\0');
       const inputs=names.filter(name=>name && isWorkflowPreflightSource(name));
       const generated=instagram ? !instagramRemoteSourceChanged(names,root,checkout,remote)
-        : vienna && inputs.length===1 && inputs[0]==='reviews/feed-rotation.json'
+        : firecrawlRegistryChange(source,inputs,root,checkout,remote)
+        || vienna && inputs.length===1 && inputs[0]==='reviews/feed-rotation.json'
           && isGeneratedViennaRotation({root,base:checkout,head:remote,completion:local.completion});
       if(!generated) throw Error('changed-discovery-source');
     }
@@ -355,7 +366,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
       pushParent={head:remote,digest};
-      const push=['push',...(instagram||vienna?['--porcelain']:[]),'origin',head+':refs/heads/main'];
+      const push=['push',...(instagram||vienna||firecrawlSources.has(source)?['--porcelain']:[]),'origin',head+':refs/heads/main'];
       progress.phase='push';
       try {git(push);}
       catch(error) {

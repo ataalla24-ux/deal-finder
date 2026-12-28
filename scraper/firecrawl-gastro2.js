@@ -259,9 +259,10 @@ async function main() {
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
   const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   await work.resume(firecrawl);
-  async function runAgent(payload) {
+  async function runAgent(payload, jobTarget) {
     return runBoundedFirecrawlAgent(firecrawl, payload, {
       onJob: work.onJob,
+      jobTarget,
       timeoutSeconds: AGENT_TIMEOUT_SECONDS,
       maxCredits: MAX_CREDITS_PER_AGENT,
     });
@@ -372,7 +373,7 @@ async function main() {
         prompt: `${PROMPT}\n\nSchwerpunkt dieses Durchlaufs: ${focus}\nLiefere möglichst andere konkrete Deals als in naheliegenden Standardsuchen.`,
         schema: gastroSchema,
         model: 'spark-1-pro',
-      });
+      }, {id:stat.id,kind:stat.kind,label:stat.label});
       totalCreditsUsed += accountAgentUsage(stat, result);
       
       if (result && result.data) {
@@ -390,8 +391,6 @@ async function main() {
           stat.status = 'completed-agent';
           stat.rawCandidates = data.deals.length;
           console.log(`      → ${data.deals.length} Deals gefunden`);
-          
-          work.agent(data.deals,{id:stat.id,kind:stat.kind,label:stat.label});
         }
       }
     } catch (e) {

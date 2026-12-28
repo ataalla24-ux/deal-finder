@@ -182,3 +182,56 @@ test('a retired seed after a crash cannot mask a saved model result or be substi
   assert.equal(items[0].modelReviewed,true);
   await assert.rejects(classifyInstagramWork([seed()],next,result.ready,noModel),/missing-instagram-work-row/);
 });
+
+test('pre-POST push failure restores only the unsent batch for the final publisher',async()=>{
+  let saved,forced=0,writes=0,calls=0;
+  const work=collectorState(source,null,{now,save(state,commit){
+    saved=structuredClone(state);
+    if(commit.force && ++forced===3)throw Error('discovery-git-push-failed');
+  }});
+  const items=Array.from({length:8},(_,i)=>({...post(),url:'https://www.instagram.com/p/MockBatch'+i+'/'}));
+  const ready=registerInstagramInputs(work,items);
+  const held=[...ready.values()].slice(0,2);
+  for(const [i,row] of held.entries()){
+    row.model={version:row.version,status:i?'submitted':'uncertain',at:'2026-12-27T18:20:00Z'};
+    row.reason='model-receipt-pending';
+  }
+  const before=structuredClone(held);
+  await assert.rejects(classifyInstagramWork(items,work,ready,{...noModel,now,
+    localCheckpoint:{load:()=>structuredClone(saved),save:s=>{writes++;saved=structuredClone(s);}},
+    fetchImpl:async()=>{
+      calls++;
+      return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({
+        deals:[0,1,2,3].map(index=>({...rejected,index})),
+      })}}]});
+    },
+  }),/discovery-git-push-failed/);
+  assert.deepEqual([forced,calls,writes],[3,1,1]);
+  assert.deepEqual(saved.queue.slice(0,2),before);
+  assert.ok(saved.queue.slice(2,6).every(row=>row.model?.status==='complete'));
+  assert.ok(saved.queue.slice(6).every(row=>!row.model && row.reason==='model-pending'));
+  assert.deepEqual(saved,work.store);
+});
+
+test('a different saved checkpoint or a post-dispatch failure never releases a model hold',async()=>{
+  for(const mode of ['stale','receipt','after']){
+    let saved,calls=0,writes=0,forced=0,loads=0;
+    const work=collectorState(source,null,{now,save(state,commit){
+      saved=structuredClone(state);
+      if(!commit.force || ++forced!==(mode==='after'?2:1))return;
+      if(mode==='stale')saved.queue[0].model.at='2026-12-27T12:15:00Z';
+      if(mode==='receipt')saved.receiptPending=[token(saved.queue[0])];
+      throw Error('discovery-git-push-failed');
+    }});
+    const item=post(),ready=registerInstagramInputs(work,[item]);
+    await assert.rejects(classifyInstagramWork([item],work,ready,{...noModel,now,
+      localCheckpoint:{load:()=>{loads++;return structuredClone(saved);},save:()=>{writes++;}},
+      fetchImpl:async()=>{calls++;throw Error('transport unavailable');},
+      sleepImpl:async()=>{},
+    }),/discovery-git-push-failed/);
+    assert.equal(writes,0);
+    assert.equal(loads,mode==='after'?0:1);
+    assert.equal(calls,mode==='after'?1:0);
+    assert.equal(saved.queue[0].model.status,mode==='after'?'uncertain':'submitted');
+  }
+});

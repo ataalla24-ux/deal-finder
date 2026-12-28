@@ -66,7 +66,8 @@ const RETAIL = new Map(retailProfiles.map(profile => [profile.url, profile.usern
 const ACTIVE_DISCOVERY_URLS = retailRotation(DISCOVERY_URLS, retailProfiles,
   TARGETS_PER_RUN, RUN_STARTED_AT, selectRotatingFirecrawlTargets);
 const DISCOVERY_PROMPT = `Untersuche das angegebene Instagram-Konto oder Hashtag-Ziel nach möglichst vielen konkreten Gratis-, 1+1-, Coupon- und starken Rabattangeboten für Verbrauchsartikel. Suche neben Essen und Getränken gezielt auch Drogerie, Beauty, Haushalt und kostenlose Produktaktionen. Nur Angebote aufnehmen, die in Wien in einer Filiale oder vor Ort nutzbar sind und deren Originalpost in den letzten 7 Tagen veröffentlicht wurde; Tag, Monat und Jahr ausdrücklich prüfen. Zukünftig beginnende Angebote sind erwünscht, wenn der Post selbst höchstens 7 Tage alt ist. Erfasse Gültigkeitszeitraum, Produkt oder Leistung, exakten Wien-Bezug, direkten /p/...- oder /reel/...-Link, Account-Handle und Veröffentlichungszeitpunkt. Veröffentlichungsdatum und Angebotszeitraum niemals verwechseln. Alte Posts, Gewinnspiele, Empfehlungen, reine Onlinecodes, Gratis-Versand und Posts ohne konkreten Vorteil weglassen. Bei eindeutig frischem Originalpost darf ein unlesbares Detail leer bleiben, damit Graph API und Validator nachprüfen können.`;
-if (!FIRECRAWL_API_KEY) {
+const savedOnly = process.argv.includes('--review-saved');
+if (!savedOnly && !FIRECRAWL_API_KEY) {
   const error = new Error('FIRECRAWL_API_KEY3 oder FIRECRAWL_API_KEY nicht gesetzt');
   writeFailedPipelineRunReport({
     sourceKey: SOURCE_KEY,
@@ -79,7 +80,7 @@ if (!FIRECRAWL_API_KEY) {
   process.exit(1);
 }
 
-const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY, maxRetries: 1 });
+const firecrawl = savedOnly ? null : new Firecrawl({ apiKey: FIRECRAWL_API_KEY, maxRetries: 1 });
 
 const key3Schema = z.object({
   posts: z.array(z.object({
@@ -232,6 +233,30 @@ function normalizeCandidate(raw,target,kind) {
   }};
 }
 
+// Finish only inputs durably stored before an interrupted run. No search,
+// agent start, polling, public feed edits, or new network verification.
+// The next normal run still has to recheck any staged handoff.
+async function reviewStored() {
+  const {loadDiscoveryState}=await import('./discovery-work-state.js');
+  const previous=loadDiscoveryState(SOURCE_KEY);
+  if (!previous || previous.activeAgentJob || previous.activeAgentInput || previous.searchRetryAt>+RUN_STARTED_AT)
+    throw Error('Stored job requires ordinary recovery');
+  const work=openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT,required:true});
+  const {deals,rejected,inspected}=work.drain(normalizeCandidate,[],{receivedOnly:true});
+  const verified=deals.length?await verifyFirecrawlDeals(deals,{
+    ...work.verification,sourceKey:'firecrawl-key3-consumables',now:RUN_STARTED_AT,
+    maxNetworkVerifications:0,inspectDealUrlHealth(){throw Error('Network disabled');},
+  }):[];
+  const eligible=verified.filter(deal=>{
+    if(matchesRetailPost(deal,RETAIL))return true;
+    work.verification.onVerification(deal,'unconfirmed-retail-owner',false);
+    return false;
+  });
+  if(inspected)work.finish(eligible);
+  console.log('Stored checks',JSON.stringify({inspected,excluded:rejected.length,
+    normalized:deals.length,verified:eligible.length}));
+}
+
 async function main() {
   console.log('🔥 FIRECRAWL KEY 3 - VERIFIED INSTAGRAM FREEBIES');
   console.log('='.repeat(52));
@@ -293,6 +318,7 @@ async function main() {
         model: 'spark-1-mini',
       }, {
         onJob: work.onJob,
+        jobTarget: {url:targetUrl},
         timeoutSeconds: AGENT_TIMEOUT_SECONDS,
         maxCredits: MAX_CREDITS_PER_TARGET,
       });
@@ -300,7 +326,6 @@ async function main() {
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetPosts = Array.isArray(resultData?.posts) ? resultData.posts : [];
-      work.agent(targetPosts, {url:targetUrl});
       rawPosts += targetPosts.length;
       stat.status = 'completed';
       stat.rawCandidates = targetPosts.length;
@@ -388,10 +413,10 @@ async function main() {
   console.log(`💾 ${verifiedDeals.length} Deals → ${OUTPUT_PATH}`);
 }
 
-main()
+(savedOnly ? reviewStored() : main())
   .then(() => process.exit(0))
   .catch((err) => {
-    writeFailedPipelineRunReport({
+    if (!savedOnly) writeFailedPipelineRunReport({
       sourceKey: SOURCE_KEY,
       sourceLabel: SOURCE_LABEL,
       startedAt: RUN_STARTED_AT,

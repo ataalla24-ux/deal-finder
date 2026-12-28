@@ -316,3 +316,153 @@ test('rate-limit and uncertain job survive restart in the private checkpoint onl
   await assert.rejects(x.open({now:new Date(retryAt-1)}).resume(client),e=>e.retryAt===retryAt);
   await x.open({now:new Date(retryAt)}).resume(client);
 });
+
+test('paid boundaries flush earlier searches and commit completed posts with the terminal receipt',async t=>{
+  const {runBoundedFirecrawlAgent}=await import('../scraper/firecrawl-agent-utils.js');
+  const source='firecrawl2', x=fixture(t,source);
+  // Simulate the publisher's one-minute coalescing interval with no Git or
+  // provider transport. The encrypted reader checks exactly what survived.
+  const saved=[];
+  const oldKey=process.env.DISCOVERY_STATE_KEY,oldRequired=process.env.DISCOVERY_STATE_REQUIRED;
+  delete process.env.DISCOVERY_STATE_KEY;
+  delete process.env.DISCOVERY_STATE_REQUIRED;
+  let work;
+  try {
+    work=openFirecrawlWork(source,{now,graph:new Map(),save(state,{force}) {
+      saved.push(force);
+      if(force || saved.length===1) saveDiscoveryState(source,state,x.options);
+    }});
+  } finally {
+    if(oldKey!=null) process.env.DISCOVERY_STATE_KEY=oldKey;
+    if(oldRequired!=null) process.env.DISCOVERY_STATE_REQUIRED=oldRequired;
+  }
+  for(const id of ['one','two','three']) work.index()([{url:ig+'p/'+id+'/'}],'instagram',target,false);
+  assert.equal(x.read().queue.length,1);
+  const post={original_post_url:ig+'p/four/',item_or_service:'Gratis Kaffee'};
+  const calls=[];
+  await runBoundedFirecrawlAgent({
+    async startAgent(request){
+      calls.push('start');
+      assert.deepEqual(request,{maxCredits:300,urls:[target]});
+      return {id:'private-bounded-job'};
+    },
+    async getAgentStatus(id){
+      calls.push('status');
+      const active=x.read();
+      assert.equal(active.activeAgentJob,id);
+      assert.equal(active.activeAgentInput.jobId,id);
+      assert.deepEqual(active.activeAgentInput.target,{url:target});
+      assert.equal(active.queue.length,3);
+      return {status:'completed',data:JSON.stringify({posts:[post]})};
+    }
+  },{urls:[target]},{onJob:work.onJob,jobTarget:{url:target},maxCredits:300});
+  assert.deepEqual(calls,['start','status']);
+  assert.deepEqual(saved,[false,false,false,true,true]);
+  const final=x.read();
+  assert.equal(final.queue.length,4);
+  assert.equal(final.activeAgentJob,undefined);
+  assert.equal(final.activeAgentInput,undefined);
+  assert.deepEqual(final.queue.at(-1).item,{kind:'agent',target:{url:target},raw:post});
+  assert.equal(final.outbox.length,0);
+  for(const name of readdirSync(x.dir))
+    assert.doesNotMatch(readFileSync(join(x.dir,name),'utf8'),/private-bounded-job|Gratis Kaffee|ciosgrill/);
+});
+
+test('one reconciliation poll restores a bound result with original timestamp and no agent resubmission',async t=>{
+  for(const [source,field] of [['gastro2','deals'],['food3','offers'],['firecrawl2','posts'],
+      ['firecrawl4','deals'],['firecrawl5','offers']]) {
+    const x=fixture(t,source);
+    const input=source==='gastro2'?{id:'broad-agent:1',kind:'broad-agent',label:'Fixture'}:{url:target};
+    const post={post_url:ig+'p/missed/',item_given_away:'Gratis Kaffee'};
+    x.open().onJob('known-job',{target:input});
+    const client={polls:0,async getAgentStatus(id){
+      this.polls++;
+      assert.equal(id,'known-job');
+      return {status:'completed',success:true,data:{[field]:[post]}};
+    }};
+    await x.open({now:new Date(+now+86400000)}).resume(client);
+    await x.open({now:new Date(+now+86400001)}).resume(client);
+    const state=x.read();
+    assert.equal(client.polls,1);
+    assert.equal(state.queue.length,1);
+    assert.equal(state.queue[0].reason,'received');
+    assert.equal(state.queue[0].firstSeenAt,now.toISOString());
+    assert.deepEqual(state.queue[0].item,{kind:'agent',target:input,raw:post});
+    assert.equal(state.outbox.length,0);
+    assert.equal(state.activeAgentJob,undefined);
+  }
+});
+
+test('mismatched and unbound completions never acquire a merchant or delivery receipt',async t=>{
+  const x=fixture(t,'firecrawl2');
+  const data={posts:[{original_post_url:ig+'p/legacy/'}]};
+  x.open().onJob('legacy');
+  await assert.rejects(x.open().resume({getAgentStatus:async()=>({status:'completed',id:'other',data})}),
+    error=>error.checkpointFailed===true);
+  assert.equal(x.read().activeAgentJob,'legacy');
+  await x.open().resume({getAgentStatus:async()=>({status:'completed',id:'legacy',data})});
+  const state=x.read();
+  assert.deepEqual(state.heldAgentResults,[{jobId:'legacy',data}]);
+  assert.equal(state.activeAgentJob,undefined);
+  assert.deepEqual(x.open().drain(normalize).deals,[]);
+  for(const status of ['cancelled','failed']) {
+    x.open().onJob('retry-'+status,{target:{url:target}});
+    await x.open().resume({getAgentStatus:async()=>({status,data,partial:data})});
+    assert.equal(x.read().activeAgentJob,undefined);
+    assert.equal(x.read().heldAgentResults.length,1);
+    assert.equal(x.read().queue.length+x.read().outbox.length,0);
+  }
+});
+
+test('failed terminal save keeps the authenticated active receipt for recovery without a second paid start',async t=>{
+  const {runBoundedFirecrawlAgent}=await import('../scraper/firecrawl-agent-utils.js');
+  const x=fixture(t,'firecrawl2');
+  const starts=[],polls=[],cancels=[];
+  const raw={original_post_url:ig+'p/large/',item_or_service:'Gratis Kaffee',description:'x'.repeat(8192)};
+  const client={
+    async startAgent(){starts.push(1);return {id:'active-original'};},
+    async getAgentStatus(id){polls.push(id);return {success:true,status:'completed',data:{posts:[raw]}};},
+    async cancelAgent(id){cancels.push(id);return true;},
+  };
+  // Only shrink the test fixture's capacity. The job fits, the final result does not.
+  await assert.rejects(runBoundedFirecrawlAgent(client,{},{onJob:x.open({maxStateBytes:4096}).onJob,
+    jobTarget:{url:target}}),e=>e.checkpointFailed && e.cause?.code==='DISCOVERY_STATE_CAPACITY');
+  assert.equal(x.read().activeAgentJob,'active-original');
+  assert.equal(x.read().queue.length,0);
+  await x.open().resume(client);
+  const state=x.read();
+  assert.equal(state.activeAgentJob,undefined);
+  assert.deepEqual(state.queue.map(r=>r.item.raw),[raw]);
+  assert.equal(state.outbox.length,0);
+  assert.deepEqual(starts,[1]);
+  assert.deepEqual(polls,['active-original','active-original']);
+  assert.deepEqual(cancels,[]);
+});
+
+test('stored-only recovery consumes raw input once without keys, searches or changes to pending output',t=>{
+  const {options,open,read}=fixture(t,'firecrawl2');
+  const root=options.root,code=fileURLToPath(new URL('../',import.meta.url));
+  cpSync(join(code,'scraper'),join(root,'scraper'),{recursive:true});
+  for(const name of ['scripts','sentry','node_modules','package.json'])symlinkSync(join(code,name),join(root,name));
+  mkdirSync(join(root,'docs'));
+  const output=join(root,'docs/deals-pending-firecrawl2.json');
+  writeFileSync(output,'{"deals":[]}');
+  const work=open();
+  work.index()([{url:ig+'p/Example/',title:'@ciosgrill',description:'Speisekarte für Wien'}],'instagram',target,false);
+  const command=`
+    import {Socket} from 'node:net';
+    Socket.prototype.connect=globalThis.fetch=()=>process.exit(92);
+    await import('./scraper/firecrawl-consumables.js');
+  `;
+  const run=()=>execFileSync(process.execPath,['--input-type=module','-e',command,'--','--review-saved'],{
+    cwd:root,env:{PATH:process.env.PATH,SENTRY_DISABLED:'1',DISCOVERY_STATE_REQUIRED:'1',
+      DISCOVERY_STATE_KEY:options.key,DISCOVERY_STATE_DURABLE:'0'},encoding:'utf8',stdio:'pipe',timeout:20000});
+  assert.equal(read().queue[0].reason,'received');
+  assert.match(run(),/"inspected":1/);
+  const once=read();
+  assert.equal(once.queue[0].reason,'original-evidence-required');
+  assert.match(run(),/"inspected":0/);
+  assert.deepEqual(read(),once);
+  assert.equal(readFileSync(output,'utf8'),'{"deals":[]}');
+  assert.equal(once.outbox.length,0);
+});

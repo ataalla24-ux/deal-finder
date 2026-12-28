@@ -289,6 +289,7 @@ async function main() {
         model: 'spark-1-mini',
       }, {
         onJob: work.onJob,
+        jobTarget: {url:targetUrl},
         timeoutSeconds: AGENT_TIMEOUT_SECONDS,
         maxCredits: MAX_CREDITS_PER_TARGET,
       });
@@ -296,7 +297,6 @@ async function main() {
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetOffers = Array.isArray(resultData?.offers) ? resultData.offers : [];
-      work.agent(targetOffers, {url:targetUrl});
       rawOffers += targetOffers.length;
       stat.status = 'completed';
       stat.rawCandidates = targetOffers.length;

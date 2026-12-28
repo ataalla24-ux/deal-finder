@@ -345,9 +345,10 @@ async function main() {
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
   const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   await work.resume(firecrawl);
-  async function runAgent(payload) {
+  async function runAgent(payload, jobTarget) {
     return runBoundedFirecrawlAgent(firecrawl, payload, {
       onJob: work.onJob,
+      jobTarget,
       timeoutSeconds: AGENT_TIMEOUT_SECONDS,
       maxCredits: MAX_CREDITS_PER_TARGET,
     });
@@ -427,7 +428,7 @@ async function main() {
         prompt: buildTargetPrompt(target),
         schema: gastroSchema,
         model: target.kind === 'web-deal-list' ? 'spark-1-pro' : 'spark-1-mini',
-      });
+      }, target);
 
       totalCreditsUsed += accountAgentUsage(stat, result);
 
@@ -452,8 +453,6 @@ async function main() {
           stat.status = 'completed';
           stat.rawCandidates = data.deals.length;
           console.log(`      → ${data.deals.length} Deals gefunden`);
-
-          work.agent(data.deals,target);
         } else {
           stat.status = 'no-data';
           console.log('      → Keine strukturierte Deal-Liste erhalten');
@@ -508,7 +507,7 @@ async function main() {
           prompt: `${GASTRO2_BASE_PROMPT}\n\nSchwerpunkt dieses Durchlaufs: ${focus}\nDiese Suche ist absichtlich offen und nicht auf eine einzelne Start-URL beschränkt.`,
           schema: gastroSchema,
           model: 'spark-1-pro',
-        });
+        }, {id:stat.id,kind:stat.kind,label:stat.label});
         totalCreditsUsed += accountAgentUsage(stat, result);
 
         let data = result?.data;
@@ -526,8 +525,6 @@ async function main() {
           stat.status = 'completed-agent';
           stat.rawCandidates = data.deals.length;
           console.log(`      → ${data.deals.length} Deals gefunden`);
-
-          work.agent(data.deals,{id:stat.id,kind:stat.kind,label:stat.label});
         } else {
           stat.status = 'no-data';
           console.log('      → Keine strukturierte Deal-Liste erhalten');

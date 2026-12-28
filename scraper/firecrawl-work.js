@@ -13,6 +13,7 @@ const object = value => Boolean(value && typeof value === 'object' && !Array.isA
 const blocked = /^(?:wrong-host|wrong-owner|invalid-original-source|excluded-downstream-source:.*|instagram-target-returned-web-result|web-target-returned-other-domain|vienna-vorteilsclub|non-guaranteed-prize)$/;
 const urlOf = raw => raw?.original_post_url || raw?.post_url || raw?.url || raw?.metadata?.sourceURL || raw?.metadata?.url;
 const targetId = target => target.id || target.url;
+const agentFields = {gastro2:'deals',food3:'offers',firecrawl2:'posts',firecrawl4:'deals',firecrawl5:'offers'};
 
 // Parse each original result again, including deferred ones. Keep snippets
 // distinct from the original page and never turn a discovery time into a date.
@@ -22,8 +23,8 @@ export function openFirecrawlWork(source,options={}) {
   const seen=new Set();
   const graph=options.graph || loadInstagramGraphEvidence(options.graphEvidencePath).byKey;
   let observed=0;
-  function checkpoint() {
-    try { return work.checkpoint({observed}); }
+  function checkpoint(force=false) {
+    try { return work.checkpoint({observed},{force}); }
     catch (cause) { throw Object.assign(Error('firecrawl-checkpoint-failed',{cause}),{checkpointFailed:true}); }
   }
   function pauseSearch(retryAt) {
@@ -31,10 +32,43 @@ export function openFirecrawlWork(source,options={}) {
     work.store.searchRetryAt = Math.max(retryAt,work.store.searchRetryAt || 0);
     checkpoint();
   }
-  function onJob(jobId) {
-    if (jobId) work.store.activeAgentJob = jobId;
-    else delete work.store.activeAgentJob;
-    checkpoint();
+  function saveCompletion(finished,input,completion) {
+    if(String(completion?.status).trim().toLowerCase()!=='completed' || completion.success===false) return;
+    if(completion.id!=null && completion.id!==finished) throw Error('firecrawl-job-mismatch');
+    let data=completion.data;
+    if(typeof data==='string') {
+      try { data=JSON.parse(data); } catch { data=null; }
+    }
+    const rows=data?.[agentFields[source]];
+    if(input && Array.isArray(rows)) {
+      register('agent',rows,input.target,input.at);
+    } else if(completion.data!=null) {
+      // Old job IDs lack a trusted target. Keep unbound or malformed results
+      // private, outside evaluation and handoff. Never guess a rotated target.
+      (work.store.heldAgentResults??=[]).push({jobId:finished,input,data:completion.data});
+    }
+  }
+  function onJob(jobId,{target,finished,completion}={}) {
+    const store=work.store;
+    try {
+      if(jobId) {
+        if(store.activeAgentJob || store.activeAgentInput) throw Error('firecrawl-job-already-open');
+        store.activeAgentJob=jobId;
+        if(target) store.activeAgentInput={jobId,target:structuredClone(target),at:now.toISOString()};
+      } else {
+        const input=store.activeAgentInput;
+        if(!finished || finished!==store.activeAgentJob || (input && input.jobId!==finished))
+          throw Error('firecrawl-job-mismatch');
+        saveCompletion(finished,input,completion);
+        delete store.activeAgentJob;
+        delete store.activeAgentInput;
+      }
+    } catch (cause) {
+      throw Object.assign(Error('firecrawl-agent-receipt-failed',{cause}),{checkpointFailed:true});
+    }
+    // Flush preceding search batches with the job before the first poll.
+    // Success writes the rows and clears the job in the same encrypted state.
+    checkpoint(true);
   }
   async function resume(client) {
     if (work.store.searchRetryAt > +now) throw Object.assign(Error('Firecrawl Search rate limit – Warteschlange pausiert'), {
@@ -42,12 +76,18 @@ export function openFirecrawlWork(source,options={}) {
     });
     delete work.store.searchRetryAt;
     if (work.store.activeAgentJob) {
-      await resolvePreviousAgent(client, work.store.activeAgentJob);
-      onJob(null);
+      const finished=work.store.activeAgentJob;
+      const completion=await resolvePreviousAgent(client,finished);
+      onJob(null,{finished,completion});
     }
   }
-  function register(kind, rows, target) {
-    if (!rows.length) return;
+  function register(kind, rows, target, startedAt) {
+    // A restart is not a newer discovery of the same original.
+    function mark(row) {
+      if(!row) return;
+      if(Date.parse(startedAt)<Date.parse(row.firstSeenAt)) row.firstSeenAt=startedAt;
+      if(!row.children) seen.add(row);
+    }
     observed+=rows.length;
     const groups=new Map();
     for (const raw of rows) {
@@ -66,7 +106,7 @@ export function openFirecrawlWork(source,options={}) {
       if (unique.size===1) {
         for(const child of children) {
           const row=work.receive(child.key,child.item,child.material);
-          if(row) seen.add(row);
+          mark(row);
         }
         continue;
       }
@@ -74,13 +114,19 @@ export function openFirecrawlWork(source,options={}) {
       // Keep each distinct result independently addressable, in stable order.
       const variants=[...unique].sort(([a],[b])=>a.localeCompare(b)).map(([,child])=>child);
       const parent=work.receive(key+':group',{kind:'group',target,raw:rowsFor(children)},variants.map(v=>v.material));
-      if(parent) for(const row of work.split(parent,variants)) if(row) seen.add(row);
+      if(parent) {
+        mark(parent);
+        for(const row of work.split(parent,variants)) mark(row);
+      }
     }
-    checkpoint();
   }
   function rowsFor(children) {return children.map(c=>c.item.raw);}
-  function record(...args) {
-    try { register(...args); }
+  function record(kind, rows, target) {
+    try {
+      if (!rows.length) return;
+      register(kind,rows,target);
+      checkpoint();
+    }
     catch (cause) { throw Object.assign(Error('firecrawl-input-not-saved',{cause}),{checkpointFailed:true}); }
   }
   const index = (target={}) => (rows,kind,url,requireOwner) => record(kind,rows,{...target,url,requireOwner});
@@ -119,10 +165,11 @@ export function openFirecrawlWork(source,options={}) {
     }
     return normalize(candidate,target,kind);
   }
-  function drain(normalize, stats=[]) {
+  function drain(normalize, stats=[], {receivedOnly=false}={}) {
     const deals=[],rejected=[];
-    const queue=work.pending().filter(row=>!row.children && !row.parked);
-    for(const row of [...queue,...work.outgoing()]) {
+    const queue=work.pending().filter(row=>!row.children && !row.parked
+      && (!receivedOnly || (row.reason==='received' && !row.deal && !row.model)));
+    for(const row of receivedOnly ? queue : [...queue,...work.outgoing()]) {
       const outgoing=Boolean(row.deal);
       let result;
       try { result=evaluate(row,normalize); }
@@ -145,8 +192,8 @@ export function openFirecrawlWork(source,options={}) {
       if(stat) stat.normalizedCandidates=(stat.normalizedCandidates||0)+1;
       deals.push({...deal,discoveredAt:row.firstSeenAt,[reference]:row});
     }
-    checkpoint();
-    return {deals,rejected};
+    if(!receivedOnly||queue.length)checkpoint();
+    return {deals,rejected,...(receivedOnly && {inspected:queue.length})};
   }
   const verification={
     requireOriginal:true,
@@ -186,7 +233,7 @@ export function openFirecrawlWork(source,options={}) {
     for(const row of work.pending()) {
       pendingByReason[row.reason]=(pendingByReason[row.reason]||0)+1;
     }
-    return {...counts,observed,pendingByReason};
+    return {...counts,observed,pendingByReason,heldAgentResults:work.store.heldAgentResults?.length||0};
   }
   return {agent,index,drain,verification,finish,pauseSearch,onJob,resume};
 }

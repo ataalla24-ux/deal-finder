@@ -4,13 +4,47 @@ on:
   schedule:
     - cron: '0 3 * * *' # Start stagger 3: 04:00 Vienna winter / 05:00 summer
   workflow_dispatch:
+    inputs:
+      review_saved:
+        description: Review saved unprocessed inputs without starting a search
+        type: boolean
+        default: false
 
 concurrency:
   group: firecrawl-consumables-key3
   cancel-in-progress: false
 
 jobs:
+  review-saved:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.review_saved == true && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Test offline recovery and encrypted storage
+        env:
+          SENTRY_DISABLED: '1'
+        run: node --test scripts/test-firecrawl-work.mjs scripts/test-discovery-registry.mjs scripts/test-discovery-work-state.mjs
+      - name: Recheck only previously saved raw results
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/firecrawl-consumables.js --review-saved
+          node scripts/discovery-work-publish.mjs --force firecrawl2
   source-admission:
+    if: github.event_name != 'workflow_dispatch' || inputs.review_saved != true
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
