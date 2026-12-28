@@ -1,17 +1,25 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T15:34:27.802Z",
+  "checkedAt": "2026-12-28T15:58:39.667Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
     "original": 47,
-    "partial": 22,
+    "partial": 23,
     "conflict": 0,
     "information": 5,
-    "open": 74,
-    "missingEvidence": 22,
+    "open": 75,
+    "missingEvidence": 23,
     "informationReview": 5,
     "rows": [
+      {
+        "id": "power-ddb79ed3095f",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "c8bc060a43c1cf1bea592699946a59f7e9fd4770a949d6606049f051ebc305ba",
+        "verifiedAt": null
+      },
       {
         "id": "meta-ig-18248203090316503",
         "level": "original",
@@ -679,7 +687,7 @@
       {
         "id": "top-6",
         "details": {
-          "pageIdentityVerified": true,
+          "pageIdentityVerified": false,
           "lastPageRead": "2026-12-27T15:36:16.589Z",
           "listed": 15,
           "originalSiteReferences": 12,
@@ -703,65 +711,66 @@
       {
         "id": "hillsong-vienna-kirche",
         "details": {
-          "pageIdentityVerified": true,
+          "pageIdentityVerified": false,
           "lastPageRead": "2026-12-27T15:36:16.130Z",
           "currentAddress": false,
           "scheduleVerified": false
         },
         "level": "information",
         "kind": "official-venue",
-        "reason": "venue-address-and-schedule-need-review",
+        "reason": "venue-page-needs-review",
         "receipt": "3a35fbe5baadec4716587a2f2d31793c90c86ae996d6300420f1e12edd018398",
         "verifiedAt": "2026-12-01T08:35:06.808Z"
       },
       {
         "id": "cig-wien-kirche",
         "details": {
-          "pageIdentityVerified": true,
+          "pageIdentityVerified": false,
           "lastPageRead": "2026-12-27T15:36:16.976Z",
           "currentAddress": false,
           "scheduleVerified": false
         },
         "level": "information",
         "kind": "official-venue",
-        "reason": "venue-address-and-schedule-need-review",
+        "reason": "venue-page-needs-review",
         "receipt": "f189527e22e206388aa80a91d3c2ce71deb3231100dc24b64c1d501f9cc2367b",
         "verifiedAt": "2026-12-01T08:35:06.808Z"
       },
       {
         "id": "icf-wien-kirche",
         "details": {
-          "pageIdentityVerified": true,
+          "pageIdentityVerified": false,
           "lastPageRead": "2026-12-27T15:36:17.780Z",
           "currentAddress": false,
           "scheduleVerified": false
         },
         "level": "information",
         "kind": "official-venue",
-        "reason": "venue-address-and-schedule-need-review",
+        "reason": "venue-page-needs-review",
         "receipt": "b514301044705fbc9214a9bceb54447a6e47ca7221ba755e79fcbb359359b079",
         "verifiedAt": "2026-12-01T08:35:06.808Z"
       },
       {
         "id": "jesuszentrum-events",
         "details": {
-          "pageIdentityVerified": true,
+          "pageIdentityVerified": false,
           "lastPageRead": "2026-12-27T15:36:16.723Z",
           "currentAddress": false,
           "scheduleVerified": false
         },
         "level": "information",
         "kind": "official-venue",
-        "reason": "venue-address-and-schedule-need-review",
+        "reason": "venue-page-needs-review",
         "receipt": "386c61cb285362704620e4590194993ca35483ce44446ef214b9b831499c2e54",
         "verifiedAt": "2026-12-01T08:35:06.808Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-b2805a467e13313a5bc4",
-  "assessedCount": 87,
-  "finalCount": 87,
+  "inputFeedVersion": "ff1-4c3a4a7cc7453e740e83",
+  "assessedCount": 88,
+  "finalCount": 88,
   "assessedIds": [
+    "power-ddb79ed3095f",
     "meta-ig-18248203090316503",
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -851,6 +860,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "power-ddb79ed3095f",
     "meta-ig-18248203090316503",
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -939,8 +949,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "029db8084d5df6019a6c79053150c6673db14f1ade8c64d658abf7e32c3fae76",
+  "finalAssessedCoreHash": "658524d2d633999e5bcc6ca9cfd0e2d9890c833e485d800c778707f27ad66ffb",
   "source": [
+    {
+      "id": "power-ddb79ed3095f",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "meta-ig-18248203090316503",
       "status": "consistent",
@@ -2339,14 +2364,19 @@
     "version": 1,
     "decisions": [
       {
+        "id": "power-ddb79ed3095f",
+        "action": "review",
+        "reason": "manual-protection"
+      },
+      {
         "id": "meta-ig-18248203090316503",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
       {
         "id": "power-729bbd101e30",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
+        "action": "review",
+        "reason": "manual-protection"
       },
       {
         "id": "flight-nh7ogf",
@@ -2825,18 +2855,29 @@
         "leftId": "g2-1gkjf0g",
         "rightId": "fc4g-vqsqje",
         "reason": "manual-protection"
+      },
+      {
+        "leftId": "power-729bbd101e30",
+        "rightId": "power-ddb79ed3095f",
+        "reason": "manual-protection"
       }
     ]
   },
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 87,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 87,
+      "keptCount": 88,
       "assessments": [
+        {
+          "id": "power-ddb79ed3095f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "meta-ig-18248203090316503",
           "eligible": false,
@@ -3363,12 +3404,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 87,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 87,
+      "keptCount": 88,
       "assessments": [
+        {
+          "id": "power-ddb79ed3095f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "meta-ig-18248203090316503",
           "eligible": false,
@@ -3914,7 +3961,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-28T15:34:27.802Z",
+      "at": "2026-12-28T15:58:39.667Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -3961,6 +4008,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "power-ddb79ed3095f",
     "power-729bbd101e30",
     "flight-nh7ogf",
     "flight-176gkbq",
