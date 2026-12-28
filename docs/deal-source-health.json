@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T15:55:10.717Z",
+  "generatedAt": "2026-12-28T16:05:42.291Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,19 +594,19 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T15:34:18.268Z",
+      "feedbackUpdatedAt": "2026-12-28T15:58:33.531Z",
       "lastPublicCheck": "2026-12-28T00:59:16.029Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
-        "confirmedApproved": 1,
+        "confirmedApproved": 2,
         "observedPublic": 1
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
     "totalCandidates": 338,
-    "uniqueCandidates": 328,
-    "distinctCandidates": 333,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 332,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -634,10 +634,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 6,
-        "totalDeals": 1
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 25,
+        "totalDeals": 5
       }
     ],
     "topMissionSources": [
@@ -838,7 +838,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "gastro2",
         "instagram-apify2",
         "joe",
         "power",
@@ -1330,7 +1329,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 31,
+        "confirmedSlack": 28,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -2125,41 +2124,41 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 5,
-      "uniqueDeals": 3,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 3,
+      "fresh7dCount": 4,
       "viennaCount": 0,
-      "foodDrinkCount": 2,
+      "foodDrinkCount": 1,
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ...",
+        "Wrapstars: 1+1 gratis Hauptspeise❤️ Endlich wieder Wrapliebe für ...",
         "Weihnachtsgeschenk: Weihnachtsgeschenk",
         "Wrapstars: 1+1 gratis Hauptspeise❤️ Endlich wieder Wrapliebe für ..."
       ],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-25T13:40:11.517Z",
-        "finishedAt": "2026-12-25T13:51:08.643Z",
-        "observedAt": "2026-12-25T13:51:08.643Z",
-        "evidenceFreshness": "stale",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-28T15:55:28.410Z",
+        "finishedAt": "2026-12-28T16:04:13.924Z",
+        "observedAt": "2026-12-28T16:04:13.924Z",
+        "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "rawCandidates": 35,
-          "normalizedCandidates": 143,
-          "verifiedCandidates": 17,
-          "previousDeals": 14,
-          "acceptedDeals": 17,
+          "rawCandidates": 32,
+          "normalizedCandidates": 170,
+          "verifiedCandidates": 5,
+          "previousDeals": 5,
+          "acceptedDeals": 5,
           "rejectedDeals": 0,
-          "retained": 5
+          "retained": 1
         },
-        "durationMs": 657126,
+        "durationMs": 525514,
         "rejectedByReason": {},
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-23T11:48:55.342Z"
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-28T16:04:13.924Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -2174,23 +2173,23 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.6,
+      "fresh7dRate": 0.8,
       "viennaRate": 0,
-      "foodDrinkRate": 0.4,
+      "foodDrinkRate": 0.2,
       "promoRate": 0.4,
       "missingUrlRate": 0,
       "averageQualityScore": 60,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 3
+          "count": 4
         },
         {
           "value": "supermarkt",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
@@ -2200,26 +2199,20 @@
         },
         {
           "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 25,
-      "missionFitScore": 25,
-      "coverageScore": 8,
-      "precisionScore": 29,
-      "sourceWeightScore": 22
+      "missionFitScore": 18,
+      "coverageScore": 7,
+      "precisionScore": 23,
+      "sourceWeightScore": 19
     },
     {
       "sourceKey": "wien-combined",
