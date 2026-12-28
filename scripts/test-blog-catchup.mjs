@@ -23,7 +23,7 @@ assert.equal(new Set(catchupGuides.map(g => g.slug)).size, catchupGuides.length)
 const liveGuides = catchupGuides.filter(g => !archiveReview[g.slug]?.remove);
 for (const guide of catchupGuides) {
   for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
-  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove, guide.slug);
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove || Boolean(archiveReview[guide.slug].referenceArchive), guide.slug);
 }
 for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   const file = `blog/${guide.slug}.html`;

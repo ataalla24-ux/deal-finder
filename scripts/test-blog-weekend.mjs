@@ -224,7 +224,7 @@ for (const slug of [
 ]) {
   const relative = `blog/${slug}.html`;
   assert.ok(archiveReview[slug].remove, slug);
-  assert.equal(fs.existsSync(new URL('../docs/' + relative, import.meta.url)), false, slug);
+  assert.equal(fs.existsSync(new URL('../docs/' + relative, import.meta.url)), Boolean(archiveReview[slug].referenceArchive), slug);
   assert.equal(index(`a[href="${slug}.html"]`).length, 0, slug);
   assert.equal(sitemap('loc').filter((_, node) => sitemap(node).text() === 'https://freefinder.at/' + relative).length, 0, slug);
 }

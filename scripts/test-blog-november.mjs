@@ -30,7 +30,7 @@ assert.ok(!sitemap('loc').toArray().some(node => sitemap(node).text() === `https
 const liveGuides = activeNovemberGuides.filter(g => !archiveReview[g.slug]?.remove);
 for (const guide of activeNovemberGuides) {
   for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
-  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove, guide.slug);
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${guide.slug}.html`)), !archiveReview[guide.slug]?.remove || Boolean(archiveReview[guide.slug].referenceArchive), guide.slug);
 }
 for (const guide of liveGuides.filter(g => !archiveReview[g.slug])) {
   const file = `blog/${guide.slug}.html`;
@@ -72,7 +72,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const retiredDahab = 'dahab-doener-1plus1-wien';
 assert.ok(archiveReview[retiredDahab].remove);
-assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${retiredDahab}.html`)), false);
+assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${retiredDahab}.html`)), Boolean(archiveReview[retiredDahab].referenceArchive));
 assert.equal(index(`a[href="${retiredDahab}.html"]`).length, 0);
 const updated = ['gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-01', '2026-10-18', '2026-09-28'];

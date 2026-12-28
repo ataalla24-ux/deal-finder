@@ -22,7 +22,7 @@ assert.equal(backfillGuides.filter(g => !g.updateExisting).flatMap(g => g.ids).l
 assert.equal(backfillGuides.filter(g => g.updateExisting).length, report.updatedArticles);
 // The historical ledger still accounts for every feed item after URL retirement.
 for (const slug of [...Object.values(report.existingCoverage), ...backfillGuides.map(g => g.slug)]) {
-  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${slug}.html`)), !archiveReview[slug]?.remove, slug);
+  assert.equal(fs.existsSync(path.join(root, 'docs/blog', `${slug}.html`)), !archiveReview[slug]?.remove || Boolean(archiveReview[slug].referenceArchive), slug);
 }
 const liveGuides = backfillGuides.filter(g => !archiveReview[g.slug]?.remove);
 

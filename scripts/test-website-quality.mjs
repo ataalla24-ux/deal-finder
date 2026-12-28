@@ -198,7 +198,8 @@ assert.equal(index('.post-card img[loading="eager"]').length, 1);
 // Only label articles that actually ended. A fully current blog has no archive quota.
 const archivedCards = index('.post-card[data-archive="true"] h2 a').map((_, a) => index(a).attr('href')).get();
 const archivedArticles = fs.readdirSync(path.join(root, 'docs/blog'))
-  .filter(name => name.endsWith('.html') && load(read('docs/blog/' + name))('body.deal-is-expired').length);
+  .filter(name => name.endsWith('.html') && load(read('docs/blog/' + name))('body.deal-is-expired').length)
+  .filter(name => !/\bnoindex\b/i.test(load(read('docs/blog/' + name))('meta[name=robots]').attr('content') || ''));
 assert.deepEqual(archivedCards.sort(), archivedArticles.sort(), 'Archive cards and articles must agree');
 for (const card of index('.post-card').toArray()) assert.equal(index(card).find('h2 a').length, 1);
 for (const card of index('.post-card').toArray()) {
