@@ -1,0 +1,48 @@
+name: Review outstanding Meta evidence with saved inputs
+on:
+  push:
+    branches: [codex/meta-verification-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /package-lock.json
+            /sentry/
+            /reviews/
+            /docs/*.json
+            /source-state/instagram-media-report.json
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: 44b683a82b831b71c6dded8066c586e9415454ee
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = de48433e2cbd4ce09b810f815d90d8b3b800c849
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/meta-verification-20261228.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/meta-verification-20261228.mjs
