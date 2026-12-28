@@ -1,0 +1,94 @@
+name: Verify historical media admission
+on:
+  push:
+    branches: [codex/six-history-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /package-lock.json
+            /sentry/
+            /reviews/
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: 7d25387e67b26a5a903909b1fe54a17a3bc6e108
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job52345947203
+          ref: 3742f45e3fe374a00610da7615ac809bca7e4d5a
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job52337896979
+          ref: a205895551f88cfccf283a2bc53826d3adb66cf3
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job52127439375
+          ref: cd368bb5b7e21549b37e383461d5237b11386893
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job52104792179
+          ref: e59a330998d4984cbaace9c6826fab1111adeed7
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job52096881819
+          ref: aa093766a5ee701be444a31e826249fcdbe9de8e
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: job51950432414
+          ref: f71b437bad6936e730b572b382911939a02dc812
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 44b683a82b831b71c6dded8066c586e9415454ee
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/six-history-20261228.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --expose-gc --max-old-space-size=4400 scripts/six-history-20261228.mjs
