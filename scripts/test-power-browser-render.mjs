@@ -8,6 +8,9 @@ import { crawlFoodSource } from '../scraper/power-food-crawler.js';
 import { POWER_FOOD_SOURCES } from '../scraper/power-food-sources.js';
 
 const source = POWER_FOOD_SOURCES.find(row => row.name === 'Burger King');
+// Chromium shares a runner with other browser suites. Allow the offline
+// navigation to finish so a failure must come from the content check.
+const fixtureTimeoutMs = 1800;
 const ready = 'main [data-testid="static-page"]';
 const readiness = { renderReadySelector: ready, renderReadyHeading: 'BURGER KING App', renderReadySection: 'Rewards & Coupons' };
 const actual = fs.readFileSync(new URL('./fixtures/power-bkapp-rendered.html', import.meta.url), 'utf8');
@@ -30,7 +33,7 @@ async function fixture(t, body, status = 200) {
 
 test('waits for delayed actual BK main content in the same navigation', async t => {
   const { page, requests } = await fixture(t, shell + '<script>setTimeout(() => document.querySelector("#root").innerHTML = ' + JSON.stringify(actual) + ', 160)</script>');
-  const result = await readPowerBrowserPage(page, source.url, { ...readiness, timeoutMs: 1800 });
+  const result = await readPowerBrowserPage(page, source.url, { ...readiness, timeoutMs: fixtureTimeoutMs });
   const $ = load(result.html);
   assert.equal($(ready).find('h1').length, 1, 'the DOM must contain the rendered offer area, not only a script template');
   assert.match($(ready).text(), /Rewards & Coupons/);
@@ -53,7 +56,7 @@ for (const [name, html] of [
     const result = await crawlFoodSource(source, {
       maxPages: 1,
       fetchPage: async () => ({ html: shell, finalUrl: source.url }),
-      renderPage: url => readPowerBrowserPage(page, url, { ...readiness, timeoutMs: 220 }),
+      renderPage: url => readPowerBrowserPage(page, url, { ...readiness, timeoutMs: fixtureTimeoutMs }),
     });
     assert.equal(result.status, 'error');
     assert.equal(result.operationalStatus, 'degraded');
@@ -68,7 +71,7 @@ test('actual readable BK app copy has zero concrete offers and does not invent o
   const result = await crawlFoodSource(source, {
     maxPages: 1,
     fetchPage: async () => ({ html: shell, finalUrl: source.url }),
-    renderPage: url => readPowerBrowserPage(page, url, { ...readiness, timeoutMs: 1000 }),
+    renderPage: url => readPowerBrowserPage(page, url, { ...readiness, timeoutMs: fixtureTimeoutMs }),
   });
   assert.equal(result.status, 'ok');
   assert.equal(result.operationalStatus, 'no-offers');
@@ -79,7 +82,7 @@ test('actual readable BK app copy has zero concrete offers and does not invent o
 for (const status of [401, 403, 429]) {
   test(`HTTP ${status} still stops before waiting or following another URL`, async t => {
     const { page, requests } = await fixture(t, actual, status);
-    await assert.rejects(readPowerBrowserPage(page, source.url, { ...readiness, timeoutMs: 500 }), error => error.httpStatus === status);
+    await assert.rejects(readPowerBrowserPage(page, source.url, { ...readiness, timeoutMs: fixtureTimeoutMs }), error => error.httpStatus === status);
     assert.deepEqual(requests, [source.url]);
   });
 }
@@ -96,7 +99,7 @@ test('an already refused initial fetch never invokes the renderer', async () => 
 
 test('unconfigured browser fallbacks retain their existing read behavior and byte cap', async t => {
   const { page } = await fixture(t, '<main>Normal server-rendered page</main>');
-  const result = await readPowerBrowserPage(page, source.url, { maxBytes: 30, timeoutMs: 500 });
+  const result = await readPowerBrowserPage(page, source.url, { maxBytes: 30, timeoutMs: fixtureTimeoutMs });
   assert.equal(result.bytes, 30);
 });
 
