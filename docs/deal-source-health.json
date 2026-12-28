@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T06:48:08.611Z",
+  "generatedAt": "2026-12-28T07:00:33.018Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T06:26:35.888Z",
+      "feedbackUpdatedAt": "2026-12-28T06:56:37.766Z",
       "lastPublicCheck": "2026-12-28T00:59:16.029Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 330,
-    "distinctCandidates": 334,
+    "totalCandidates": 341,
+    "uniqueCandidates": 333,
+    "distinctCandidates": 337,
     "duplicateClusters": 4,
     "topHealthySources": [
       {
@@ -620,12 +620,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 66,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 62,
-        "totalDeals": 55
       },
       {
         "sourceKey": "wien-combined",
@@ -676,35 +670,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 77,
-        "totalDeals": 55,
-        "fresh1dCount": 10
+        "coverageScore": 78,
+        "totalDeals": 58,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 67,
+        "coverageScore": 65,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 45,
+        "coverageScore": 43,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 43,
+        "coverageScore": 41,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 42,
+        "coverageScore": 40,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -745,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 55
+        "sourceWeightScore": 56,
+        "totalDeals": 58
       },
       {
         "sourceKey": "tiktok",
@@ -842,6 +836,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -1023,110 +1018,6 @@
       "sourceWeightScore": 47
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 55,
-      "uniqueDeals": 52,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 10,
-      "fresh7dCount": 50,
-      "viennaCount": 40,
-      "foodDrinkCount": 22,
-      "promoCount": 34,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "2-Gänge-Mittagsmenü (Suppe + Hauptspeise) für 12,90 €, auch zum Mitnehmen.",
-        "And this week with a special tasting to celebrate Silvester with you all",
-        "03:15 · Vienna · A400M Atlas 07:30 · Salzburg · Twin Otter 08:35 · Lindau · DHC-2 Beaver Luftpost is free for MSFS 2024 on PC"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-28T06:20:51.784Z",
-        "finishedAt": "2026-12-28T06:45:44.746Z",
-        "observedAt": "2026-12-28T06:45:44.746Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3465,
-          "freshlyVerified": 6,
-          "retained": 49,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-28T06:45:44.746Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 51,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.7,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 24
-        },
-        {
-          "value": "essen",
-          "count": 21
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "technik",
-          "count": 2
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 30
-        },
-        {
-          "value": "rabatt",
-          "count": 25
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 62,
-      "missionFitScore": 46,
-      "coverageScore": 77,
-      "precisionScore": 58,
-      "sourceWeightScore": 59
-    },
-    {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
@@ -1232,6 +1123,111 @@
       "sourceWeightScore": 46
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 58,
+      "uniqueDeals": 55,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 12,
+      "fresh7dCount": 51,
+      "viennaCount": 43,
+      "foodDrinkCount": 22,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Kostenlos",
+        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Speicher dir den Post für deine nächste Reise",
+        "60 min Länge 🗺️ Magic World Vienna 🎟️ 20 € pro Kind + 1 Begleitperson gratis Empfohlen für Kinder zwischen 2-8 Jahren Tickets gibts auf ma"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-28T06:50:10.738Z",
+        "finishedAt": "2026-12-28T06:58:15.490Z",
+        "observedAt": "2026-12-28T06:58:15.490Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1012,
+          "freshlyVerified": 5,
+          "retained": 53,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-28T06:45:44.746Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 51,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.7,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.7,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "essen",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 33
+        },
+        {
+          "value": "rabatt",
+          "count": 25
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 46,
+      "coverageScore": 78,
+      "precisionScore": 58,
+      "sourceWeightScore": 56
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1326,7 +1322,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1575,7 +1571,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 67,
+      "coverageScore": 65,
       "precisionScore": 28,
       "sourceWeightScore": 34
     },
@@ -1647,7 +1643,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 43,
       "precisionScore": 35,
       "sourceWeightScore": 32
     },
@@ -1715,9 +1711,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 41,
       "precisionScore": 36,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "freikirchen",
@@ -1783,9 +1779,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 42,
+      "coverageScore": 40,
       "precisionScore": 36,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gottesdienste",
@@ -1851,7 +1847,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 37,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1954,7 +1950,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 34,
       "sourceWeightScore": 29
     },
@@ -2065,9 +2061,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 36,
-      "coverageScore": 31,
+      "coverageScore": 29,
       "precisionScore": 45,
-      "sourceWeightScore": 34
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "gastro2",
@@ -2482,7 +2478,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2549,7 +2545,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },
@@ -2616,7 +2612,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 42,
       "sourceWeightScore": 22
     },

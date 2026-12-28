@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T06:49:14.392Z",
+  "generatedAt": "2026-12-28T07:01:47.613Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 28,
-    "allowed": 0,
+    "total": 30,
+    "allowed": 2,
     "blocked": 28,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "nicht eindeutig in Wien": 17,
       "kein konkretes Angebot erkennbar": 2,
@@ -94,10 +94,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 2,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -107,7 +107,43 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18037609475879464",
+      "title": "Kostenlos",
+      "brand": "Mandala",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/Dhe3vQujIMO/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-28T06:34:58.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-03T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18107785178646982",
+      "title": "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Speicher dir den Post für deine nächste Reise",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/Dhe3UvujFds/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet",
+        "startet am 2027-02-05"
+      ],
+      "sourceDate": "2026-12-28T06:31:20.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-02-13",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -652,8 +688,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-28",
-    "input": 160,
-    "selected": 28,
+    "input": 162,
+    "selected": 30,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -680,23 +716,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52242146995",
-    "headSha": "fc36ce2178ab088172e37358db0c3056b2f49439",
-    "checkoutSha": "fc36ce2178ab088172e37358db0c3056b2f49439",
+    "runId": "52243868232",
+    "headSha": "12385cd238bc2147084d0b3d90c1b91e1408f3ce",
+    "checkoutSha": "0e8ce436f3e43c1af6d92efdf0c79a7edd67b35a",
     "triggeringRun": {
-      "runId": "52237039365",
-      "headSha": "b9a6ce766318196f86694882fe08ac3f0e745cdd",
-      "event": "workflow_dispatch",
+      "runId": "52240206255",
+      "headSha": "be3242810380edbf3b5ba3e89ce64c0be3c541ed",
+      "event": "schedule",
       "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-28T06:08:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52237039365"
+      "startedAt": "2026-12-28T06:32:19.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52240206255"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52242146995"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52243868232"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-28T06:49:14.417Z",
+    "checkedAt": "2026-12-28T07:01:49.219Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -719,7 +755,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-28T06:49:14.417Z",
+    "checkedAt": "2026-12-28T07:01:49.220Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
