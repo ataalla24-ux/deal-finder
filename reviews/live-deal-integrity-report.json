@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T18:44:06.197Z",
+  "checkedAt": "2026-12-28T18:53:25.301Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
@@ -27,14 +27,6 @@
         "reason": "flight-historical-fare",
         "receipt": "b5f1db41cbb2c9545531b25030c55016001bd27489c256945a6ac7391759bcb6",
         "verifiedAt": "2026-12-28T17:26:02.724Z"
-      },
-      {
-        "id": "flight-1w5zsv",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "83d0ff73ff4b5507a51f5c3432fdc247f8de77674362a483b61bb5eae6e672c4",
-        "verifiedAt": "2026-12-20T13:15:16.386Z"
       },
       {
         "id": "gs-646218",
@@ -107,6 +99,14 @@
         "reason": "instagram-creator-not-merchant",
         "receipt": "15fd18fa49a9c062c48858e1f3185444261ad3bf720a5ce9dd6d0a61040be3dc",
         "verifiedAt": null
+      },
+      {
+        "id": "flight-1w5zsv",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "83d0ff73ff4b5507a51f5c3432fdc247f8de77674362a483b61bb5eae6e672c4",
+        "verifiedAt": "2026-12-20T13:15:16.386Z"
       },
       {
         "id": "flight-1yqshk1",
@@ -800,13 +800,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-621d953649941ef2d0ab",
+  "inputFeedVersion": "ff1-e60ea53bc987f71b8fec",
   "assessedCount": 93,
   "finalCount": 93,
   "assessedIds": [
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
-    "flight-1w5zsv",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -816,6 +815,7 @@
     "flight-nh7ogf",
     "flight-176gkbq",
     "meta-ig-18092703281322808",
+    "flight-1w5zsv",
     "flight-1yqshk1",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -901,7 +901,6 @@
   "finalIds": [
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
-    "flight-1w5zsv",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -911,6 +910,7 @@
     "flight-nh7ogf",
     "flight-176gkbq",
     "meta-ig-18092703281322808",
+    "flight-1w5zsv",
     "flight-1yqshk1",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -993,7 +993,7 @@
     "jesuszentrum-events",
     "gs-648929"
   ],
-  "finalAssessedCoreHash": "3deac70176f5179794863a0204df60eec55ffc7e5c2382d935d2428c8a02b8e0",
+  "finalAssessedCoreHash": "ca2701922b16bfa1d10cf8a404521913993d5916e0e531ef7656cb770676a2c3",
   "source": [
     {
       "id": "flight-edb97cf1902cf8dd42ce",
@@ -1012,21 +1012,6 @@
     },
     {
       "id": "flight-3c0d21cf575f6a2b4d0c",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-1w5zsv",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1181,6 +1166,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "source-blocked-or-repost"
+    },
+    {
+      "id": "flight-1w5zsv",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "flight-1yqshk1",
@@ -2493,11 +2493,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "flight-1w5zsv",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "gs-646218",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2539,6 +2534,11 @@
       },
       {
         "id": "meta-ig-18092703281322808",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "flight-1w5zsv",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -3029,12 +3029,6 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
-          "id": "flight-1w5zsv",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "gs-646218",
           "eligible": false,
           "action": "retained",
@@ -3087,6 +3081,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "flight-1w5zsv",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "flight-1yqshk1",
@@ -3597,12 +3597,6 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
-          "id": "flight-1w5zsv",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "gs-646218",
           "eligible": false,
           "action": "retained",
@@ -3655,6 +3649,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "flight-1w5zsv",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "flight-1yqshk1",
@@ -4146,14 +4146,41 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-28T17:58:05.592Z",
+        "checkedAt": "2026-12-28T17:58:05.592Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2026-12-28T18:53:25.301Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -4163,6 +4190,9 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -4184,7 +4214,6 @@
   "reviewIds": [
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
-    "flight-1w5zsv",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -4193,6 +4222,7 @@
     "flight-nh7ogf",
     "flight-176gkbq",
     "meta-ig-18092703281322808",
+    "flight-1w5zsv",
     "flight-1yqshk1",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
