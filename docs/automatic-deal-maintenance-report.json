@@ -1,14 +1,21 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-28T00:59:12.356Z",
-  "beforeCount": 87,
-  "afterCount": 87,
+  "checkedAt": "2026-12-28T17:19:21.575Z",
+  "beforeCount": 88,
+  "afterCount": 88,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "power-ddb79ed3095f",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
     },
     {
       "id": "power-729bbd101e30",
@@ -53,12 +60,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 87,
+    "assessedCount": 88,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 87,
+    "keptCount": 88,
     "assessments": [
+      {
+        "id": "power-ddb79ed3095f",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
       {
         "id": "meta-ig-18248203090316503",
         "eligible": false,
@@ -636,6 +649,15 @@
       "lastAttemptAt": null
     },
     {
+      "id": "power-ddb79ed3095f",
+      "fields": [
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
       "id": "g2-1hlgnly",
       "fields": [
         "title"
@@ -646,8 +668,8 @@
     }
   ],
   "titleAudit": {
-    "checked": 87,
-    "clear": 82,
+    "checked": 88,
+    "clear": 83,
     "flagged": 5,
     "protected": 1,
     "issues": [
