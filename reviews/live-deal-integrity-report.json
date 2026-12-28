@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T18:18:13.954Z",
+  "checkedAt": "2026-12-28T18:19:25.712Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
     "original": 47,
-    "partial": 26,
+    "partial": 27,
     "conflict": 0,
     "information": 4,
-    "open": 77,
-    "missingEvidence": 26,
+    "open": 78,
+    "missingEvidence": 27,
     "informationReview": 4,
     "rows": [
       {
@@ -773,12 +773,20 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
+      },
+      {
+        "id": "gs-648929",
+        "level": "partial",
+        "kind": "voucher",
+        "reason": "coupon-terms-unconfirmed",
+        "receipt": "d60cdc125096447fc2cae8949286f37e9b86071cdb9287cf5ad3fd6a5fb04ebe",
+        "verifiedAt": null
       }
     ]
   },
-  "inputFeedVersion": "ff1-15333e59fdeedbbf3a34",
-  "assessedCount": 90,
-  "finalCount": 90,
+  "inputFeedVersion": "ff1-85f88b32c16714c34ff1",
+  "assessedCount": 91,
+  "finalCount": 91,
   "assessedIds": [
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -869,7 +877,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "gs-648929"
   ],
   "finalIds": [
     "power-ddb79ed3095f",
@@ -961,9 +970,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "gs-648929"
   ],
-  "finalAssessedCoreHash": "9ea1202a86819225b52b86885bab53438a101638803a099f1a2ba59e2e886ef3",
+  "finalAssessedCoreHash": "efe1fc4840426638f8a3811c21109c36a414d85a801d9649f179560e8e470918",
   "source": [
     {
       "id": "power-ddb79ed3095f",
@@ -2402,6 +2412,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "gs-648929",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -2856,6 +2881,11 @@
         "id": "jesuszentrum-events",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "gs-648929",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       }
     ],
     "removals": [],
@@ -2920,11 +2950,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 90,
+      "assessedCount": 91,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 90,
+      "keptCount": 91,
       "assessments": [
         {
           "id": "power-ddb79ed3095f",
@@ -3465,16 +3495,22 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "gs-648929",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         }
       ]
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 90,
+      "assessedCount": 91,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 90,
+      "keptCount": 91,
       "assessments": [
         {
           "id": "power-ddb79ed3095f",
@@ -4015,6 +4051,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "gs-648929",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         }
       ]
     }
@@ -4039,7 +4081,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-28T18:18:13.954Z",
+      "at": "2026-12-28T18:19:25.712Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -4169,6 +4211,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "gs-648929",
     "power-food-84e29363984e"
   ],
   "providerRequests": 0,
