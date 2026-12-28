@@ -1,0 +1,100 @@
+name: Inspect late discovery outcomes
+on:
+  push:
+    branches: [codex/late-drycheck-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deal-review-feedback.json
+            /package.json
+            /scraper/
+            /scripts/
+            /source-state/discovery-work/firecrawl2/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: a2aa2ea58548bac831e919c0e32a5b78c866c36e
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: early
+          ref: da919290bc5595e0e57cec520b6fde9948ead615
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: a
+          ref: 8de346848f4aebfe7f98a4ae1d047913ff4aea59
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: b
+          ref: 8c7d74828ccaecee4848722b438a0f0092fb4928
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: c
+          ref: fef7ac65453ee8e87e5d1167affba2ab2e24a04d
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: beforeMeta
+          ref: 71d793107e4bcb136c2f0db441026d9e56aaeae5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: afterMeta
+          ref: a87bca622e1dbf429b4ed06a2fb67fe5961eb1fd
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 10be37ef6d6b34bafc4fee4accc552c37a6abee0
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/late-drycheck-20261228.mjs
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/late-drycheck-20261228.mjs
