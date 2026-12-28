@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T17:40:26.790Z",
+  "generatedAt": "2026-12-28T18:10:52.928Z",
   "source": "github-live-deal-llm-review",
   "model": "gpt-6.2-sol",
   "newGenerationExecutionProfile": null,
@@ -12,21 +12,51 @@
   "llmLiveRemovalsAllowed": false,
   "removalsPaused": true,
   "minRemoveConfidence": 0.86,
-  "totalDealsBefore": 88,
-  "selectedDeals": 88,
-  "status": "degraded",
-  "freshnessMet": false,
+  "totalDealsBefore": 90,
+  "selectedDeals": 90,
+  "status": "complete",
+  "freshnessMet": true,
   "attemptedDeals": 0,
   "completedDeals": 0,
   "failedDeals": 0,
-  "deferredDeals": 23,
-  "cachedDeals": 65,
-  "reviewedDeals": 65,
-  "totalDealsAfter": 88,
+  "deferredDeals": 0,
+  "cachedDeals": 90,
+  "reviewedDeals": 90,
+  "totalDealsAfter": 90,
   "removedCount": 0,
-  "wouldRemoveCount": 9,
-  "flaggedCount": 47,
+  "wouldRemoveCount": 15,
+  "flaggedCount": 60,
   "policyOverrides": [
+    {
+      "dealID": "meta-ad-1211412704780665",
+      "from": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.99,
+        "message": "Die Zielseite der Meta-Anzeige ist wegen HTTP 403 nicht prüfbar."
+      },
+      "to": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.8,
+        "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen."
+      }
+    },
+    {
+      "dealID": "meta-ad-1179146878096387",
+      "from": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.99,
+        "message": "Die Meta-Anzeige ist wegen HTTP 403 nicht prüfbar."
+      },
+      "to": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.8,
+        "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen."
+      }
+    },
     {
       "dealID": "benefit-centre-detail-0bfb226965abddc0",
       "from": {
@@ -49,21 +79,6 @@
         "reason": "weak_evidence",
         "confidence": 0.99,
         "message": "Die Zielseite ist blockiert; das Kaffeeangebot lässt sich derzeit nicht prüfen."
-      },
-      "to": {
-        "decision": "flag",
-        "reason": "weak_evidence",
-        "confidence": 0.8,
-        "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen."
-      }
-    },
-    {
-      "dealID": "merchant-web-49c8059038b53973f768",
-      "from": {
-        "decision": "flag",
-        "reason": "weak_evidence",
-        "confidence": 0.99,
-        "message": "Die offizielle Aktionsseite ist vorübergehend nicht abrufbar."
       },
       "to": {
         "decision": "flag",
@@ -101,30 +116,40 @@
         "confidence": 0.8,
         "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen."
       }
+    },
+    {
+      "dealID": "benefit-magenta-moments-oz9vs",
+      "from": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.99,
+        "message": "Die Magenta-Zielseite ist blockiert und kann nicht geprüft werden."
+      },
+      "to": {
+        "decision": "flag",
+        "reason": "weak_evidence",
+        "confidence": 0.8,
+        "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen."
+      }
     }
   ],
   "targetEvidenceSummary": {
     "enabled": true,
-    "checkedDeals": 84,
+    "checkedDeals": 90,
     "urlConcurrency": 8,
     "timeoutMs": 7000,
     "maxTextChars": 900,
     "statusCounts": {
-      "ok": 78,
-      "blocked": 4,
-      "transient": 2
+      "ok": 83,
+      "transient": 3,
+      "blocked": 4
     },
-    "withPageText": 77,
-    "withPublicationDate": 24,
-    "withValidityDate": 23,
+    "withPageText": 82,
+    "withPublicationDate": 26,
+    "withValidityDate": 26,
     "fetchedNow": false
   },
-  "targetEvidenceErrors": [
-    "power-ddb79ed3095f: staged-source-evidence-unavailable-or-changed",
-    "meta-ad-1211412704780665: staged-source-evidence-unavailable-or-changed",
-    "joe-omv-current-5044fa7c7e98-299871f8c80c: staged-source-evidence-unavailable-or-changed",
-    "g2-sfff19: staged-source-evidence-unavailable-or-changed"
-  ],
+  "targetEvidenceErrors": [],
   "errors": [],
   "usage": {
     "prompt_tokens": 0,
@@ -136,8 +161,8 @@
     "attemptedDeals": 0,
     "aiReviewedDeals": 0,
     "failedDeals": 0,
-    "deferredDeals": 23,
-    "cachedDeals": 65,
+    "deferredDeals": 0,
+    "cachedDeals": 90,
     "cachedGroups": 0,
     "uncachedIncompleteGroups": 0,
     "failures": [],
@@ -147,9 +172,57 @@
     "reusedReviews": [
       {
         "dealIDs": [
+          "power-ddb79ed3095f"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "meta-ad-1211412704780665"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "meta-ad-1179146878096387"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
           "meta-ig-18248203090316503"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "power-729bbd101e30"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -281,7 +354,7 @@
         "dealIDs": [
           "meta-ig-18026012570956740"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -317,7 +390,7 @@
         "dealIDs": [
           "merchant-web-c56b9973b478dae84a34"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -485,7 +558,7 @@
         "dealIDs": [
           "merchant-web-49c8059038b53973f768"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -627,6 +700,18 @@
       },
       {
         "dealIDs": [
+          "meta-ig-17957451630296459"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
           "fc4g-1f2mc3"
         ],
         "reviewedAt": "2026-12-27T15:36:08.953Z",
@@ -701,7 +786,7 @@
         "dealIDs": [
           "fc4g-vqsqje"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -737,7 +822,7 @@
         "dealIDs": [
           "g2-1gkjf0g"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -762,6 +847,42 @@
           "meta-ig-18190492012418024"
         ],
         "reviewedAt": "2026-12-27T15:36:08.953Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "joe-omv-current-5044fa7c7e98-299871f8c80c"
+        ],
+        "reviewedAt": "2026-12-27T15:36:08.953Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "joe-omv-current-5044fa7c7e98-60064851e04f"
+        ],
+        "reviewedAt": "2026-12-26T15:11:48.757Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "joe-omv-current-5044fa7c7e98-e11d8dffaa96"
+        ],
+        "reviewedAt": "2026-12-26T15:11:48.757Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -797,7 +918,19 @@
         "dealIDs": [
           "g2-awsiz4"
         ],
-        "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "igap-jppeps"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -879,6 +1012,18 @@
       },
       {
         "dealIDs": [
+          "g2-sfff19"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
           "g2-171hxsm"
         ],
         "reviewedAt": "2026-12-28T17:34:30.216Z",
@@ -891,9 +1036,93 @@
       },
       {
         "dealIDs": [
+          "gs-17514"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "benefit-magenta-moments-oz9vs"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "gs-91769"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "g2-31pd49"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
           "g2-1gbztrr"
         ],
         "reviewedAt": "2026-12-28T17:34:30.216Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "benefit-drei-plus-1m300u0"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "benefit-drei-plus-1g2bha9"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "benefit-drei-plus-aekytk"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
         "execution": {
           "model": "gpt-6.2-sol",
           "executionProfile": "live-deal-review",
@@ -924,12 +1153,108 @@
           "reasoningEffort": "medium",
           "reasoningMode": "standard"
         }
+      },
+      {
+        "dealIDs": [
+          "benefit-drei-plus-1fwwa4y"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "b1-s5vhj5"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "top-6"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "joe-omv-xlrh16"
+        ],
+        "reviewedAt": "2026-12-27T15:36:08.953Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "hillsong-vienna-kirche"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "cig-wien-kirche"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "icf-wien-kirche"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
+      },
+      {
+        "dealIDs": [
+          "jesuszentrum-events"
+        ],
+        "reviewedAt": "2026-12-28T18:07:40.042Z",
+        "execution": {
+          "model": "gpt-6.2-sol",
+          "executionProfile": "live-deal-review",
+          "reasoningEffort": "medium",
+          "reasoningMode": "standard"
+        }
       }
     ],
     "completedReviewExecutions": [],
     "retryDeferredDeals": 0,
     "nextRetryAt": null,
-    "requestLimitReached": true,
+    "requestLimitReached": false,
     "runtimeLimitReached": false,
     "startBudgetDeferred": false,
     "largestCompletedBatchMs": 0,
@@ -940,52 +1265,23 @@
     "deferredRefreshDeals": 0,
     "calendarRefreshDeferredDeals": 0,
     "priorPendingEligible": 0,
-    "pendingDealIDs": [
-      "g2-sfff19",
-      "power-ddb79ed3095f",
-      "meta-ad-1211412704780665",
-      "power-729bbd101e30",
-      "joe-omv-current-5044fa7c7e98-299871f8c80c",
-      "joe-omv-current-5044fa7c7e98-60064851e04f",
-      "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
-      "igap-jppeps",
-      "gs-17514",
-      "benefit-magenta-moments-oz9vs",
-      "gs-91769",
-      "g2-31pd49",
-      "benefit-drei-plus-1m300u0",
-      "benefit-drei-plus-1g2bha9",
-      "benefit-drei-plus-aekytk",
-      "benefit-drei-plus-1fwwa4y",
-      "b1-s5vhj5",
-      "top-6",
-      "joe-omv-xlrh16",
-      "hillsong-vienna-kirche",
-      "cig-wien-kirche",
-      "icf-wien-kirche",
-      "jesuszentrum-events"
-    ],
-    "freshnessMet": false,
-    "status": "degraded"
+    "pendingDealIDs": [],
+    "freshnessMet": true,
+    "status": "complete"
   },
   "freshTargetEvidenceChecks": 0,
-  "reusedTargetEvidenceChecks": 84,
+  "reusedTargetEvidenceChecks": 90,
   "reconciliation": {
-    "stageId": "aae7ca49741f4e77520eddae82cb27b9a81248df4789c2221a550fc721050205",
-    "currentFeedHash": "ffcbf4c8a5cf87ffe223dc9aa2c3f44f25698fa50201b3a93791db950dd75ddc",
-    "checkedAt": "2026-12-28T17:40:26.790Z",
+    "stageId": "a9c73610249fb70bc0cb16ee3ac213d1f8cbddab3ff5a45254e054a2f88eaaa1",
+    "currentFeedHash": "a0eb43bc32351e7cfa3d399aea96db0be5445b67abba6182ca2700b505aafc85",
+    "checkedAt": "2026-12-28T18:10:52.928Z",
     "modelRequests": 0,
     "sourceRequests": 0,
-    "excludedDealIds": [
-      "power-ddb79ed3095f",
-      "meta-ad-1211412704780665",
-      "joe-omv-current-5044fa7c7e98-299871f8c80c",
-      "g2-sfff19"
-    ]
+    "excludedDealIds": []
   },
   "producerSummary": {
-    "generatedAt": "2026-12-28T17:34:30.216Z",
-    "status": "degraded",
+    "generatedAt": "2026-12-28T18:07:40.042Z",
+    "status": "complete",
     "newGenerationExecutionProfile": {
       "model": "gpt-6.2-sol",
       "executionProfile": "live-deal-review",
@@ -994,12 +1290,12 @@
     },
     "inProgress": false,
     "reviewCache": {
-      "aiCalls": 6,
-      "attemptedDeals": 48,
-      "aiReviewedDeals": 48,
+      "aiCalls": 4,
+      "attemptedDeals": 28,
+      "aiReviewedDeals": 28,
       "failedDeals": 0,
-      "deferredDeals": 15,
-      "cachedDeals": 24,
+      "deferredDeals": 0,
+      "cachedDeals": 62,
       "cachedGroups": 0,
       "uncachedIncompleteGroups": 0,
       "failures": [],
@@ -1007,6 +1303,210 @@
       "maxReviewAgeHours": 72,
       "requiresMatchingInputEvidence": true,
       "reusedReviews": [
+        {
+          "dealIDs": [
+            "flight-nh7ogf"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-176gkbq"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18092703281322808"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-1w5zsv"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-1yqshk1"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-fea2efd7d1c2"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-95f20390bfdc"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-84e29363984e"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18162029128518334"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18100814795657882"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-17971980297233407"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-9b26ff9591c7"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-nb7oc3"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-1m15q8a"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-14wv8or"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-xp92gu"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "flight-1r30hsh"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
         {
           "dealIDs": [
             "benefit-centre-detail-0bfb226965abddc0"
@@ -1033,9 +1533,33 @@
         },
         {
           "dealIDs": [
+            "instagram-ai-63a9e99b112b"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
             "merchant-web-fdedf59144b1a8e65648"
           ],
           "reviewedAt": "2026-12-26T15:11:48.757Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
           "execution": {
             "model": "gpt-6.2-sol",
             "executionProfile": "live-deal-review",
@@ -1093,9 +1617,33 @@
         },
         {
           "dealIDs": [
+            "community:21c5859c-3c61-40c7-9dce-20d7c6c64610"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
             "meta-ig-18116992763200443"
           ],
           "reviewedAt": "2026-12-26T15:11:48.757Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "instagram-ai-d0f02774b0df"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
           "execution": {
             "model": "gpt-6.2-sol",
             "executionProfile": "live-deal-review",
@@ -1117,9 +1665,57 @@
         },
         {
           "dealIDs": [
+            "meta-ig-18135640468834453"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-eca409ce31f3"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18379885654240780"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
             "meta-ig-18059054681584811"
           ],
           "reviewedAt": "2026-12-26T15:11:48.757Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-17951877888349508"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
           "execution": {
             "model": "gpt-6.2-sol",
             "executionProfile": "live-deal-review",
@@ -1225,6 +1821,30 @@
         },
         {
           "dealIDs": [
+            "meta-ig-18101671448672416"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-18b3d86d8172"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
             "meta-ig-18190492012418024"
           ],
           "reviewedAt": "2026-12-27T15:36:08.953Z",
@@ -1239,7 +1859,7 @@
           "dealIDs": [
             "joe-omv-current-5044fa7c7e98-299871f8c80c"
           ],
-          "reviewedAt": "2026-12-26T15:11:48.757Z",
+          "reviewedAt": "2026-12-27T15:36:08.953Z",
           "execution": {
             "model": "gpt-6.2-sol",
             "executionProfile": "live-deal-review",
@@ -1264,6 +1884,138 @@
             "joe-omv-current-5044fa7c7e98-e11d8dffaa96"
           ],
           "reviewedAt": "2026-12-26T15:11:48.757Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "benefit-drei-plus-b23e1ae26ce0bac1"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "benefit-drei-plus-1c1f9cab861670a1"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18144789436596678"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-15kbyb4"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "power-food-59969e313103"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-a1l0vd"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-3cen4"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-1lfynn6"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-171hxsm"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "g2-1gbztrr"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          }
+        },
+        {
+          "dealIDs": [
+            "benefit-drei-plus-1ivo36q"
+          ],
+          "reviewedAt": "2026-12-28T17:34:30.216Z",
           "execution": {
             "model": "gpt-6.2-sol",
             "executionProfile": "live-deal-review",
@@ -1299,139 +2051,7 @@
       "completedReviewExecutions": [
         {
           "dealIDs": [
-            "benefit-drei-plus-1c1f9cab861670a1"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-awsiz4"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "meta-ig-18144789436596678"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-15kbyb4"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "power-food-59969e313103"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-a1l0vd"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-3cen4"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-1lfynn6"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
             "g2-sfff19"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-171hxsm"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "g2-1gbztrr"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "benefit-drei-plus-1ivo36q"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1455,7 +2075,7 @@
         },
         {
           "dealIDs": [
-            "meta-ig-18248203090316503"
+            "meta-ad-1211412704780665"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1479,7 +2099,7 @@
         },
         {
           "dealIDs": [
-            "flight-nh7ogf"
+            "igap-jppeps"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1491,7 +2111,7 @@
         },
         {
           "dealIDs": [
-            "flight-176gkbq"
+            "gs-17514"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1503,7 +2123,7 @@
         },
         {
           "dealIDs": [
-            "meta-ig-18092703281322808"
+            "benefit-magenta-moments-oz9vs"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1515,7 +2135,7 @@
         },
         {
           "dealIDs": [
-            "flight-1w5zsv"
+            "gs-91769"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1527,7 +2147,7 @@
         },
         {
           "dealIDs": [
-            "flight-1yqshk1"
+            "g2-31pd49"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1539,7 +2159,7 @@
         },
         {
           "dealIDs": [
-            "power-food-fea2efd7d1c2"
+            "benefit-drei-plus-1m300u0"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1551,7 +2171,7 @@
         },
         {
           "dealIDs": [
-            "power-food-95f20390bfdc"
+            "benefit-drei-plus-1g2bha9"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1563,7 +2183,7 @@
         },
         {
           "dealIDs": [
-            "power-food-84e29363984e"
+            "benefit-drei-plus-aekytk"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1575,7 +2195,7 @@
         },
         {
           "dealIDs": [
-            "meta-ig-18162029128518334"
+            "benefit-drei-plus-1fwwa4y"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1587,7 +2207,91 @@
         },
         {
           "dealIDs": [
-            "meta-ig-18100814795657882"
+            "b1-s5vhj5"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "top-6"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "hillsong-vienna-kirche"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "cig-wien-kirche"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "icf-wien-kirche"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "jesuszentrum-events"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "meta-ad-1179146878096387"
+          ],
+          "execution": {
+            "model": "gpt-6.2-sol",
+            "executionProfile": "live-deal-review",
+            "reasoningEffort": "medium",
+            "reasoningMode": "standard"
+          },
+          "stored": true
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18248203090316503"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1611,115 +2315,7 @@
         },
         {
           "dealIDs": [
-            "meta-ig-17971980297233407"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "power-food-9b26ff9591c7"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
             "merchant-web-c56b9973b478dae84a34"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "flight-nb7oc3"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "flight-1m15q8a"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "flight-14wv8or"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "flight-xp92gu"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "flight-1r30hsh"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "instagram-ai-63a9e99b112b"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1743,67 +2339,7 @@
         },
         {
           "dealIDs": [
-            "community:21c5859c-3c61-40c7-9dce-20d7c6c64610"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "instagram-ai-d0f02774b0df"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "meta-ig-18135640468834453"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "power-food-eca409ce31f3"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "meta-ig-18379885654240780"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "meta-ig-17951877888349508"
+            "meta-ig-17957451630296459"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1827,18 +2363,6 @@
         },
         {
           "dealIDs": [
-            "meta-ig-18101671448672416"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
             "g2-1gkjf0g"
           ],
           "execution": {
@@ -1851,19 +2375,7 @@
         },
         {
           "dealIDs": [
-            "power-food-18b3d86d8172"
-          ],
-          "execution": {
-            "model": "gpt-6.2-sol",
-            "executionProfile": "live-deal-review",
-            "reasoningEffort": "medium",
-            "reasoningMode": "standard"
-          },
-          "stored": true
-        },
-        {
-          "dealIDs": [
-            "benefit-drei-plus-b23e1ae26ce0bac1"
+            "g2-awsiz4"
           ],
           "execution": {
             "model": "gpt-6.2-sol",
@@ -1876,55 +2388,96 @@
       ],
       "retryDeferredDeals": 0,
       "nextRetryAt": null,
-      "requestLimitReached": true,
+      "requestLimitReached": false,
       "runtimeLimitReached": false,
       "startBudgetDeferred": false,
-      "largestCompletedBatchMs": 37207,
+      "largestCompletedBatchMs": 38110,
       "requiredBatchRunMs": null,
       "remainingRunMs": null,
       "incompleteRefreshGroups": 0,
       "refreshedDeals": 0,
-      "deferredRefreshDeals": 24,
+      "deferredRefreshDeals": 0,
       "calendarRefreshDeferredDeals": 0,
-      "priorPendingEligible": 12,
-      "pendingDealIDs": [
-        "igap-jppeps",
-        "gs-17514",
-        "benefit-magenta-moments-oz9vs",
-        "gs-91769",
-        "g2-31pd49",
-        "benefit-drei-plus-1m300u0",
-        "benefit-drei-plus-1g2bha9",
-        "benefit-drei-plus-aekytk",
-        "benefit-drei-plus-1fwwa4y",
-        "b1-s5vhj5",
-        "top-6",
-        "hillsong-vienna-kirche",
-        "cig-wien-kirche",
-        "icf-wien-kirche",
-        "jesuszentrum-events"
-      ],
-      "freshnessMet": false,
-      "status": "degraded"
+      "priorPendingEligible": 19,
+      "pendingDealIDs": [],
+      "freshnessMet": true,
+      "status": "complete"
     },
-    "attemptedDeals": 48,
-    "completedDeals": 48,
+    "attemptedDeals": 28,
+    "completedDeals": 28,
     "failedDeals": 0,
-    "deferredDeals": 15,
-    "cachedDeals": 24,
+    "deferredDeals": 0,
+    "cachedDeals": 62,
     "usage": {
-      "prompt_tokens": 60026,
-      "completion_tokens": 8736,
-      "total_tokens": 68762
+      "prompt_tokens": 27852,
+      "completion_tokens": 5371,
+      "total_tokens": 33223
     },
     "errors": []
   },
   "patchSanitization": {
-    "rawFieldCount": 11,
-    "acceptedFieldCount": 0,
-    "droppedFieldCount": 11
+    "rawFieldCount": 17,
+    "acceptedFieldCount": 2,
+    "droppedFieldCount": 15
   },
   "reviewCandidates": [
+    {
+      "id": "power-ddb79ed3095f",
+      "title": "Hisense Soundbar HS2100 gratis zum Aktions-TV",
+      "brand": "MediaMarkt",
+      "description": "Kaufe vom 1. Oktober bis 31. Dezember 2026 bei MediaMarkt Österreich einen teilnehmenden Hisense-Fernseher. Registriere den Kauf innerhalb eines Monats bei Hisense und lade die Rechnung hoch. Die Soundbar wird nach erfolgreicher Registrierung kostenlos zugeschickt, solange der Vorrat reicht.",
+      "category": "technik",
+      "type": "gratis",
+      "distance": "Wien · Standort folgt",
+      "url": "https://www.mediamarkt.at/de/campaign/hisense-soundbar",
+      "pubDate": "2026-12-28T14:41:12.986Z",
+      "expires": "2026-12-31T23:59:59.999Z",
+      "reason": "ok",
+      "confidence": 0.97,
+      "message": "Die Zielseite beschränkt die Aktion auf ausgewählte Hisense RGB MiniLED-Fernseher.",
+      "suggestion": "Die teilnehmende TV-Baureihe in der Beschreibung nennen.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "meta-ad-1211412704780665",
+      "title": "20 % auf Hotelaufenthalte 2027 in Wien",
+      "brand": "Palais Rudolf",
+      "description": "Bis 31. Januar 2027 buchen und 20 % auf Hotelaufenthalte in Wien im Jahr 2027 sparen. Bei Direktbuchung gibt es zusätzlich ein Guthaben für das Restaurant.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Rudolfsplatz 11, 1010 Wien",
+      "url": "https://www.facebook.com/ads/library/?id=1211412704780665",
+      "pubDate": "2026-12-28T00:00:00.000Z",
+      "expires": "2027-01-31T23:59:59.999Z",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "meta-ad-1179146878096387",
+      "title": "20 % auf Hotelaufenthalte 2027 in Wien",
+      "brand": "Hotel Spittelberg",
+      "description": "Bis 31. Januar 2027 buchen und 20 % auf Hotelaufenthalte in Wien im Jahr 2027 sparen. Bei Direktbuchung gibt es zusätzlich ein Guthaben für das Restaurant.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Wien",
+      "url": "https://www.facebook.com/ads/library/?id=1179146878096387",
+      "pubDate": "2026-12-28T00:00:00.000Z",
+      "expires": "2027-01-31T23:59:59.999Z",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
     {
       "id": "meta-ig-18248203090316503",
       "title": "Jede Pizza mit Pepsi für 8 € – nur bei Abholung",
@@ -1936,11 +2489,34 @@
       "url": "https://www.instagram.com/p/DhdbwD5oUcY/",
       "pubDate": "2026-12-27T17:11:10.000Z",
       "expires": "2027-01-03T23:59:59.999Z",
-      "reason": "unclear",
+      "reason": "ok",
       "confidence": 0.99,
-      "message": "Der Instagram-Post nennt den 28.12.2026 als Start und den 03.01.2027 als Ende; das extrahierte Enddatum widerspricht dem Post.",
-      "suggestion": "Die Datumsextraktion prüfen und den 28.12. nicht als Ablaufdatum übernehmen.",
-      "proposedPatch": {},
+      "message": "Der sichtbare Beitrag bestätigt 8 € für Pizza mit Pepsi bei Abholung in Wien bis 3. Jänner 2027.",
+      "suggestion": "",
+      "proposedPatch": {
+        "validUntil": "2026-12-28"
+      },
+      "decision": "keep",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "power-729bbd101e30",
+      "title": "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!",
+      "brand": "MediaMarkt",
+      "description": "Details werden ergänzt.",
+      "category": "technik",
+      "type": "gratis",
+      "distance": "Wien · Standort folgt",
+      "url": "https://www.mediamarkt.at/de/campaign/peaq",
+      "pubDate": "2026-12-23T06:10:52.319Z",
+      "expires": "",
+      "reason": "ok",
+      "confidence": 0.99,
+      "message": "Die Zielseite bestätigt die Gratis-Kopfhörer zu drei ausgewählten Partyboxen und nennt das Aktionsende.",
+      "suggestion": "Die bestätigten Konditionen und das Enddatum ergänzen.",
+      "proposedPatch": {
+        "validUntil": "2026-12-31"
+      },
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
     },
@@ -2127,9 +2703,9 @@
       "pubDate": "2026-12-16T10:37:30.000Z",
       "expires": "",
       "reason": "ok",
-      "confidence": 0.98,
-      "message": "Der Beitrag bestätigt den Tastingpreis und nennt griessinger.official als Anbieter statt Mahnoor.",
-      "suggestion": "Setze den im Beitrag verlinkten Anbieter als Marke ein.",
+      "confidence": 0.99,
+      "message": "Das Reel bestätigt das Tasting für 9,90 € bei @griessinger.official; Mahnoor empfiehlt das Lokal.",
+      "suggestion": "Die Marke im Eintrag auf @griessinger.official ändern.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -2170,6 +2746,25 @@
       "suggestion": "Verlinke den konkreten Garnelen-Box-Gutschein.",
       "proposedPatch": {},
       "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "merchant-web-c56b9973b478dae84a34",
+      "title": "Die günstigste Pizza ist gratis.",
+      "brand": "Pizzeria Conte",
+      "description": "2 + 1 gratis – jedes Wochenende Samstag und Sonntag bis 18:00 Uhr: zwei Pizzen abholen, die dritte gibt es gratis. Die günstigste Pizza ist gratis. Gilt bei Abholung, nicht für Lieferung.",
+      "category": "essen",
+      "type": "gratis",
+      "distance": "Wien · Standort folgt",
+      "url": "https://conte.pizza/",
+      "pubDate": "2026-12-15T04:25:13.750Z",
+      "expires": "",
+      "reason": "ok",
+      "confidence": 0.99,
+      "message": "Die Lokalwebsite bestätigt die Wochenendaktion und nennt die Adresse, die im Eintrag noch fehlt.",
+      "suggestion": "Den Standortplatzhalter durch Linzer Straße 95, 1140 Wien ersetzen.",
+      "proposedPatch": {},
+      "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -2401,25 +2996,6 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
-      "id": "merchant-web-49c8059038b53973f768",
-      "title": "1/2 Backhuhn mit Salat um 9,90 € (Mo–Sa ab 16 Uhr)",
-      "brand": "Schmankerl-Bräu",
-      "description": "Ein halbes Backhuhn mit Salat kostet von Montag bis Samstag jeweils ab 16 Uhr 9,90 €.",
-      "category": "essen",
-      "type": "rabatt",
-      "distance": "Landwehrstraße 6, 1110 Wien",
-      "url": "https://schmankerlbraeu.at/pages/himmlisch-guat_aktionen.html",
-      "pubDate": "2026-12-05T03:24:33.257Z",
-      "expires": "",
-      "reason": "weak_evidence",
-      "confidence": 0.8,
-      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
-      "suggestion": "Die offizielle Aktionsseite später erneut prüfen.",
-      "proposedPatch": {},
-      "decision": "flag",
-      "sourceSystem": "llm-live-review-candidate"
-    },
-    {
       "id": "meta-ig-17917596060560167",
       "title": "20 % Rabatt BEI VAMOS DÖNER",
       "brand": "Franz-Josefs-Kai 27",
@@ -2572,6 +3148,25 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "meta-ig-17957451630296459",
+      "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+      "brand": "Cios Grill",
+      "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+      "category": "essen",
+      "type": "rabatt",
+      "distance": "Franz-Josefs-Kai 15, 1010 Wien",
+      "url": "https://www.instagram.com/reel/Df6-pVox_B_/",
+      "pubDate": "2026-11-19T11:31:16.000Z",
+      "expires": "",
+      "reason": "expired",
+      "confidence": 0.89,
+      "message": "Der Instagram-Beitrag ist über fünf Wochen alt und belegt keinen aktuell gültigen Rabatt.",
+      "suggestion": "",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "fc4g-1f2mc3",
       "title": "EVO Fitness: bis zu 2 Monate gratis zur Eröffnung",
       "brand": "EVO Fitness",
@@ -2697,9 +3292,9 @@
       "pubDate": "2026-11-11T15:21:47.074Z",
       "expires": "2027-01-02T09:30:00.000Z",
       "reason": "bad_source",
-      "confidence": 0.96,
-      "message": "Die IKEA-Seite für Wien Nord zeigt ein Late-Night-Angebot mit Hotdog statt des gelisteten 1-€-Frühstücks.",
-      "suggestion": "Verlinke eine IKEA-Seite, die das 1-€-Frühstück konkret bestätigt.",
+      "confidence": 0.97,
+      "message": "Die Standortseite zeigt einen 1-€-Hotdog am Abend, belegt aber nicht das 1-€-Frühstück.",
+      "suggestion": "Verlinke einen direkten IKEA-Nachweis für die Frühstücksaktion.",
       "proposedPatch": {},
       "decision": "remove",
       "sourceSystem": "llm-live-review-candidate"
@@ -2735,9 +3330,9 @@
       "pubDate": "2026-11-05T08:02:53.000Z",
       "expires": "2026-12-31T23:59:59.999Z",
       "reason": "bad_source",
-      "confidence": 0.91,
-      "message": "Die IKEA-Angebotsseite zeigt einen anderen 10-€-Gutschein und belegt die gelisteten Mindestbeträge nicht.",
-      "suggestion": "Verlinke den Gutschein mit den Schwellen von 10 € im Restaurant und 50 € beim Einkauf.",
+      "confidence": 0.94,
+      "message": "Die Angebotsseite zeigt einen 10-€-Gutschein zur Hotdog-Aktion, nicht den Gutschein mit den angegebenen Mindestbeträgen.",
+      "suggestion": "Verlinke den konkreten IKEA-Nachweis für die Mindestbeträge und die Einlösung am selben Tag.",
       "proposedPatch": {},
       "decision": "remove",
       "sourceSystem": "llm-live-review-candidate"
@@ -2757,6 +3352,63 @@
       "confidence": 0.94,
       "message": "Der sichtbare Seitenausschnitt bestätigt die Baguette-Aktion nicht, und die App-Beschreibung bricht ab.",
       "suggestion": "Prüfe die vollständigen Bedingungen der Baguette-Aktion auf der offiziellen Seite.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+      "title": "Gratis Cherry Cream Latte mit jö",
+      "brand": "OMV VIVA",
+      "description": "Cherry Cream Latte mit der jö App einmal gratis testen. Laut OMV können jö-Mitglieder vom 2. November 2026 bis 31. Jänner 2027 jede der drei neuen Wintersorten je einmal kostenlos probieren. Einlösung und Verfügbarkeit in der jö App prüfen.",
+      "category": "kaffee",
+      "type": "gratis",
+      "distance": "Österreich – teilnehmende OMV/VIVA-Stationen (Wien in der App prüfen)",
+      "url": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
+      "pubDate": "2026-11-02T23:59:59.999Z",
+      "expires": "2027-01-31T23:59:59.999Z",
+      "reason": "weak_evidence",
+      "confidence": 0.93,
+      "message": "Die sichtbare Pressemitteilung kündigt drei Winterdrinks an, belegt aber weder den Gratisvorteil mit jö noch dessen Laufzeit.",
+      "suggestion": "Prüfe den Gratisvorteil und seine Laufzeit direkt in der jö App.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+      "title": "Gratis Double Caramel Latte mit jö",
+      "brand": "OMV VIVA",
+      "description": "Double Caramel Latte mit der jö App einmal gratis testen. Laut OMV können jö-Mitglieder vom 2. November 2026 bis 31. Jänner 2027 jede der drei neuen Wintersorten je einmal kostenlos probieren. Einlösung und Verfügbarkeit in der jö App prüfen.",
+      "category": "kaffee",
+      "type": "gratis",
+      "distance": "Österreich – teilnehmende OMV/VIVA-Stationen (Wien in der App prüfen)",
+      "url": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
+      "pubDate": "2026-11-02T23:59:59.999Z",
+      "expires": "2027-01-31T23:59:59.999Z",
+      "reason": "weak_evidence",
+      "confidence": 0.97,
+      "message": "Der sichtbare Pressetext belegt weder den Gratis-Coupon für den Double Caramel Latte noch dessen Laufzeit.",
+      "suggestion": "Gratis-Einlösung und Laufzeit in der jö App prüfen.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
+      "title": "Gratis Ube Coconut Latte mit jö",
+      "brand": "OMV VIVA",
+      "description": "Ube Coconut Latte mit der jö App einmal gratis testen. Laut OMV können jö-Mitglieder vom 2. November 2026 bis 31. Jänner 2027 jede der drei neuen Wintersorten je einmal kostenlos probieren. Einlösung und Verfügbarkeit in der jö App prüfen.",
+      "category": "kaffee",
+      "type": "gratis",
+      "distance": "Österreich – teilnehmende OMV/VIVA-Stationen (Wien in der App prüfen)",
+      "url": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
+      "pubDate": "2026-11-02T23:59:59.999Z",
+      "expires": "2027-01-31T23:59:59.999Z",
+      "reason": "weak_evidence",
+      "confidence": 0.97,
+      "message": "Der sichtbare Pressetext belegt weder den Gratis-Coupon für den Ube Coconut Latte noch dessen Laufzeit.",
+      "suggestion": "Gratis-Einlösung und Laufzeit in der jö App prüfen.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -2811,11 +3463,30 @@
       "pubDate": "2026-10-31T07:00:32.000Z",
       "expires": "",
       "reason": "weak_evidence",
-      "confidence": 0.96,
-      "message": "Die Wolt-Seite zeigt AIDA Neubaugasse, bestätigt aber den Neukundenrabatt von 7 € ab 16 € nicht.",
-      "suggestion": "Verlinke einen Wolt-Nachweis für den Neukundenrabatt bei AIDA Neubaugasse.",
+      "confidence": 0.93,
+      "message": "Die Wolt-Seite bestätigt AIDA Neubaugasse in Wien, zeigt aber keinen Neukundenrabatt von 7 € ab 16 €.",
+      "suggestion": "Ergänze einen Wolt-Nachweis für 7 € Neukundenrabatt ab 16 € bei AIDA Neubaugasse.",
       "proposedPatch": {},
       "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "igap-jppeps",
+      "title": "Kaffee & Kuchen für 6 € an Werktagen",
+      "brand": "Blumen Café Vienna • All Day Brunch",
+      "description": "Im Blumencafé (Gersthofer Straße 30, 1180 Wien) kosten Kaffee und Kuchen an Werktagen zusammen 6 € statt 12 €. Genaue Auswahl, Angebotszeiten und Aktionsende sind nicht genannt; Teilnahme an Samstagen und Feiertagen vor dem Besuch prüfen.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "distance": "",
+      "url": "https://www.instagram.com/p/DfHUvy6NQRn/",
+      "pubDate": "2026-10-30T10:03:53.000Z",
+      "expires": "",
+      "reason": "expired",
+      "confidence": 0.87,
+      "message": "Der Instagram-Post ist knapp zwei Monate alt und belegt keine aktuelle Gültigkeit.",
+      "suggestion": "",
+      "proposedPatch": {},
+      "decision": "remove",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -2914,6 +3585,25 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "g2-sfff19",
+      "title": "1+1 Schnitzel gratis mit Gutschein",
+      "brand": "Alleewirt",
+      "description": "Zwei Schnitzelportionen zum Preis einer beim Alleewirt, Weingartenallee 22, 1220 Wien. Nur im Restaurant bis 31.12.2026; warme Küche bis 19:30 Uhr. Keine Kombination mit anderen Aktionen, keine Barauszahlung. Fleischsorte, Beilagen und fixer Preis nicht näher ausgewiesen. Original-Gutschein vor Bestellung zeigen, Smartphone auf Gutschein.at authentifizieren, Personalcode dort eingeben und Bestätigung vorzeigen. Kein öffentlicher Rabattcode.",
+      "category": "essen",
+      "type": "bogo",
+      "distance": "Alleewirt, Weingartenallee 22, 1220 Wien",
+      "url": "https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis",
+      "pubDate": "2026-09-26T06:09:44.475Z",
+      "expires": "2026-12-31T23:59:59.999Z",
+      "reason": "ok",
+      "confidence": 0.98,
+      "message": "Die Zielseite bestätigt das 1+1-Angebot; die App-Beschreibung bricht am Ende ab.",
+      "suggestion": "Die abgeschnittene Beschreibung vervollständigen.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "g2-171hxsm",
       "title": "1+1 Fahrt mit dem Riesenrad",
       "brand": "Wiener Riesenrad",
@@ -2933,6 +3623,82 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "gs-17514",
+      "title": "15 % Rabatt bei Matratzen Discount",
+      "brand": "Matratzen Discount",
+      "description": "15 % Rabatt bei Matratzen Discount laut öffentlich angezeigtem Gutschein auf Gutscheine.at: für alle Kunden und das gesamte Sortiment. Code im Onlineshop eingeben und den tatsächlichen Rabatt vor dem Kauf kontrollieren. Ein Enddatum oder weitere Einschränkungen sind in dieser Gutscheinansicht nicht genannt.",
+      "category": "shopping",
+      "type": "rabatt",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/matratzen-discount",
+      "pubDate": "2026-08-22T12:00:00.000Z",
+      "expires": "",
+      "reason": "bad_source",
+      "confidence": 0.91,
+      "message": "Die Gutscheinübersicht nennt 15 %, belegt aber keinen einlösbaren Gutschein fürs gesamte Sortiment.",
+      "suggestion": "",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "benefit-magenta-moments-oz9vs",
+      "title": "1+1 Kinotickets am Dienstag für Magenta-Kunden",
+      "brand": "Hollywood Megaplex",
+      "description": "Mit Magenta Moments dienstags ein Kinoticket zum Vollpreis kaufen und ein zweites gratis erhalten. Das Angebot gilt bei Hollywood Megaplex und im Metropol Kino. Den QR-Code aus der Mein Magenta App vor dem Bezahlen an der Kinokassa zeigen. Sondervorstellungen sind ausgenommen; nicht mit anderen Rabatten kombinierbar. Gültig bis auf Widerruf. Die konkreten Teilnahmebedingungen stehen in der Mein Magenta App.",
+      "category": "kultur",
+      "type": "bogo",
+      "distance": "Österreich",
+      "url": "https://www.magenta.at/magenta-moments",
+      "pubDate": "2026-08-17T10:31:13.943Z",
+      "expires": "",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "gs-91769",
+      "title": "30 % Rabatt ab 29 € für SHEIN-Neukunden",
+      "brand": "SHEIN",
+      "description": "Für Neukunden: 30 % Rabatt bei SHEIN ab 29 € Bestellwert, laut öffentlich angezeigtem Gutschein auf Gutscheine.at. Code bei der Bestellung eingeben und den tatsächlichen Abzug vor dem Kauf kontrollieren. Ein Enddatum und weitere Ausschlüsse sind in dieser Gutscheinansicht nicht angegeben. Dies ist nicht das separate Newsletter-Angebot.",
+      "category": "shopping",
+      "type": "rabatt",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/shein",
+      "pubDate": "2026-08-11T07:46:27.473Z",
+      "expires": "",
+      "reason": "bad_source",
+      "confidence": 0.96,
+      "message": "Die Gutscheinübersicht nennt 30 %, belegt aber weder den Mindestbestellwert von 29 € noch die Neukundenbedingung.",
+      "suggestion": "",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "g2-31pd49",
+      "title": "Gratis Pizza Margherita ab 20 € Bestellwert",
+      "brand": "Wiener Laziz Food",
+      "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr",
+      "category": "essen",
+      "type": "gratis",
+      "distance": "Wien (Lieferservice)",
+      "url": "https://wienerlazizfood.com/",
+      "pubDate": "2026-08-04T12:02:40.485Z",
+      "expires": "",
+      "reason": "bad_source",
+      "confidence": 0.97,
+      "message": "Die Startseite belegt keine Gratis-Margherita ab 20 €.",
+      "suggestion": "Verlinke die konkrete Angebotsseite mit der Gratispizza und dem Mindestbestellwert.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "g2-1gbztrr",
       "title": "1+1 Crispy Chicken gratis mit Gutschein",
       "brand": "Burger King",
@@ -2947,6 +3713,44 @@
       "confidence": 0.96,
       "message": "Der 1+1-Vorteil ist bestätigt, aber die Wiener Filialliste ist im Seitenauszug nicht sichtbar und der Einlösehinweis bricht ab.",
       "suggestion": "Teilnehmende Wiener Filialen und Einlöseschritte auf der Gutscheinseite prüfen.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "benefit-drei-plus-1m300u0",
+      "title": "Drei-Kunden: donnerstags 2+1 Pizza gratis",
+      "brand": "Pizzamann",
+      "description": "Für Drei-Kunden: donnerstags 2+1 Pizza, die günstigste oder gleich teure Pizza gratis. Code: SMS PIZZA an 5353, bei Bestellung nennen. Telefonisch, auf pizzamann.at und in Filialen, nicht per App. Ausgenommen Family Pizza, Pizza der Woche und Feiertage; keine Zustellung mit Aktion nach 1210, 1220 oder 6020. Ein Code pro Bestellung, nicht kombinierbar. Kein Mindestbestellwert; Zustellgebühr 3,90 €. Gültig bis auf Widerruf.",
+      "category": "essen",
+      "type": "gratis",
+      "distance": "Österreich",
+      "url": "https://www.drei.at/de/dreiplus/ersparnisse/pizza-mann/",
+      "pubDate": "2026-07-22T11:47:18.252Z",
+      "expires": "",
+      "reason": "unclear",
+      "confidence": 0.97,
+      "message": "Drei bestätigt 2+1 Pizza am Donnerstag; die letzte Einlösebedingung in der App ist abgeschnitten.",
+      "suggestion": "Prüfe die vollständigen Einlösebedingungen auf der Drei-Angebotsseite.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "benefit-drei-plus-1g2bha9",
+      "title": "Drei-Kunden: 1+1 Kinotickets am Donnerstag",
+      "brand": "Cineplexx / Constantin Film",
+      "description": "Bei teilnehmenden Cineplexx-/Constantin-Film-Kinos donnerstags 2 Tickets zum Preis von 1. Für Drei-Handyverträge, außer up-Abo, Wertkarte und Internet-Tarifen. Code per SMS KINO an 2121 holen, an der Kinokassa zeigen; pro Person und Donnerstag ein nicht übertragbarer Code. Sondervorstellungen, Suiten und MX4D ausgenommen. Bei Überlänge, bestimmten Formaten und Sitzkategorien Zuschläge, auch für Ticket 2. Gültig bis auf Widerruf.",
+      "category": "kultur",
+      "type": "bogo",
+      "distance": "Österreich",
+      "url": "https://www.drei.at/de/dreiplus/ersparnisse/kinodonnerstag/",
+      "pubDate": "2026-07-22T11:47:06.413Z",
+      "expires": "",
+      "reason": "unclear",
+      "confidence": 0.98,
+      "message": "Drei bestätigt den KinoDonnerstag, aber die App-Beschreibung bricht bei den Bedingungen zu Überlänge und Formaten ab.",
+      "suggestion": "Prüfe die vollständigen Bedingungen zu Überlänge und Sonderformaten auf der Drei-Angebotsseite.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -2985,6 +3789,82 @@
       "confidence": 0.97,
       "message": "Die Wiener Wolt-Seite zeigt einen Ladefehler; der Neukundenrabatt ist dort derzeit nicht prüfbar.",
       "suggestion": "Prüfe den Neukundenrabatt erneut, sobald das Wolt-Menü fehlerfrei lädt.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "benefit-drei-plus-1fwwa4y",
+      "title": "Drei-Kunden: 1+1 Eintritt bei Madame Tussauds",
+      "brand": "Madame Tussauds Wien",
+      "description": "Mit Drei erhältst du beim Kauf eines Standardtickets zum Vollpreis ein zweites gratis. Sende Wachsfigur gratis per SMS an 5353 und zeige die persönliche Bestätigungs-SMS an der Kassa. Täglich bis auf Widerruf, ein Gutschein pro Person und Tag. Paar-, Familien-, Kombi- und Eventtickets sind ausgenommen. Keine Kombination mit anderen Angeboten oder Rabatten, keine Barauszahlung. Weiterverkauf und Kopieren verboten. FreeFinder Pro ersetzt die Drei-Berechtigung nicht.",
+      "category": "kultur",
+      "type": "bogo",
+      "distance": "Österreich",
+      "url": "https://www.drei.at/de/dreiplus/ersparnisse/madame-tussauds/",
+      "pubDate": "2026-05-10T08:52:55.000Z",
+      "expires": "",
+      "reason": "unclear",
+      "confidence": 0.97,
+      "message": "Drei bestätigt 1+1 Eintritt bei Madame Tussauds Wien, aber der letzte Satz zu den Gutscheinbedingungen ist abgeschnitten.",
+      "suggestion": "Gleiche den letzten Satz der App-Beschreibung mit den Gutscheinbedingungen von Drei ab.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "top-6",
+      "title": "Lebensmittel kostenlos bei Foodsharing abholen",
+      "brand": "Foodsharing",
+      "description": "Bei öffentlichen Fairteilern von foodsharing kannst du übrig gebliebene Lebensmittel kostenlos teilen und mitnehmen, soweit etwas vorhanden ist. Kein garantierter Warenbestand. Die Karte zeigt 15 öffentliche Wiener Standorte aus der aktuell geprüften foodsharing-Übersicht. Zugangszeiten, Hausregeln und Schließhinweise auf der jeweiligen Standortseite vor dem Besuch prüfen. In der Ahornergasse und in der Seestadt gibt es keinen Kühlschrank; dort nur ungekühlt geeignete Lebensmittel teilen.",
+      "category": "essen",
+      "type": "gratis",
+      "distance": "Ganz Wien",
+      "url": "https://foodsharing.at/",
+      "pubDate": "2026-04-17T07:23:42.467Z",
+      "expires": "",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Die Foodsharing-Startseite erklärt das Teilen von Lebensmitteln, belegt aber keine konkreten Wiener Abholstellen.",
+      "suggestion": "Verlinke die offizielle Übersicht der öffentlichen Fairteiler in Wien.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "joe-omv-xlrh16",
+      "title": "30 % auf TopWash Top/Sensation für 150 Ös",
+      "brand": "OMV VIVA",
+      "description": "Löse 150 Ös aus dem jö Bonus Club an einer teilnehmenden OMV-TopWash-Station ein und spare 30 % auf TopWash Top oder Sensation. Zeige deine jö-App oder jö-Karte zu Beginn des Bezahlvorgangs an der Kassa. Gilt nicht bei Zahlung mit ROUTEX oder anderen Tankkarten. Nicht mit Gutscheinen oder Aktionen kombinierbar. OMV führt den Vorteil als dauerhaft ohne festes Enddatum. Prüfe vorab, ob die Station teilnimmt. FreeFinder Pro ersetzt weder die jö-Mitgliedschaft noch die 150 Ös.",
+      "category": "supermarkt",
+      "type": "rabatt",
+      "distance": "OMV TopWash Wien",
+      "url": "https://www.omv.at/downloads/2025/04/3e98f81c-c63e-7803-4053-5be3fee42d1d/Joe-Liste-Standorte-2504.pdf",
+      "pubDate": "2026-03-11T10:37:43.000Z",
+      "expires": "",
+      "reason": "weak_evidence",
+      "confidence": 0.98,
+      "message": "Aus dem OMV-PDF liegt kein lesbarer Inhalt vor; Rabatt und Wiener Geltung sind nicht prüfbar.",
+      "suggestion": "Eine offizielle Angebotsseite mit Rabattbedingungen und Wiener Teilnahmestellen hinterlegen.",
+      "proposedPatch": {},
+      "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "jesuszentrum-events",
+      "title": "VCC JesusZentrum: Veranstaltungen in Wien",
+      "brand": "VCC JesusZentrum",
+      "description": "🎉 VCC JesusZentrum 📍 Guglgasse 11, 1110 Wien 📝 Events und Termine • connecten kannst • Community Treffen",
+      "category": "events",
+      "type": "event",
+      "distance": "Guglgasse 11, 1110 Wien",
+      "url": "https://www.jesuszentrum.at/connect",
+      "pubDate": "2026-12-28T17:25:26.177965",
+      "expires": "",
+      "reason": "ok",
+      "confidence": 0.96,
+      "message": "Die verlinkte Connect-Seite zeigt regelmäßige Community-Treffen und Lifegruppen, keinen allgemeinen Veranstaltungskalender.",
+      "suggestion": "Titel und Beschreibung auf die belegten Community-Treffen und Lifegruppen zuschneiden.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -3177,6 +4057,43 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "meta-ig-17957451630296459",
+      "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+      "brand": "Cios Grill",
+      "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+      "category": "essen",
+      "type": "rabatt",
+      "logo": "🍽️",
+      "distance": "Franz-Josefs-Kai 15, 1010 Wien",
+      "url": "https://www.instagram.com/reel/Df6-pVox_B_/",
+      "source": "Instagram",
+      "originSource": "Meta Instagram Business Discovery",
+      "pubDate": "2026-11-19T11:31:16.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 78,
+      "votes": 1,
+      "priority": 9,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1795094923.541889",
+      "slackThreadTs": "1795094923.476439",
+      "approvedAt": "2026-11-19T14:49:43.789Z",
+      "removedAutomatically": false,
+      "reason": "expired",
+      "confidence": 0.89,
+      "message": "Der Instagram-Beitrag ist über fünf Wochen alt und belegt keinen aktuell gültigen Rabatt.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "fc4g-vqsqje",
       "title": "Frühstück für 1 € (Fr–Sa bis 10:30 Uhr)",
       "brand": "IKEA",
@@ -3209,8 +4126,8 @@
       "approvedAt": "2026-11-11T23:18:22.803Z",
       "removedAutomatically": false,
       "reason": "bad_source",
-      "confidence": 0.96,
-      "message": "Die IKEA-Seite für Wien Nord zeigt ein Late-Night-Angebot mit Hotdog statt des gelisteten 1-€-Frühstücks.",
+      "confidence": 0.97,
+      "message": "Die Standortseite zeigt einen 1-€-Hotdog am Abend, belegt aber nicht das 1-€-Frühstück.",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -3246,8 +4163,45 @@
       "approvedAt": "2026-11-05T09:35:05.487Z",
       "removedAutomatically": false,
       "reason": "bad_source",
-      "confidence": 0.91,
-      "message": "Die IKEA-Angebotsseite zeigt einen anderen 10-€-Gutschein und belegt die gelisteten Mindestbeträge nicht.",
+      "confidence": 0.94,
+      "message": "Die Angebotsseite zeigt einen 10-€-Gutschein zur Hotdog-Aktion, nicht den Gutschein mit den angegebenen Mindestbeträgen.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "igap-jppeps",
+      "title": "Kaffee & Kuchen für 6 € an Werktagen",
+      "brand": "Blumen Café Vienna • All Day Brunch",
+      "description": "Im Blumencafé (Gersthofer Straße 30, 1180 Wien) kosten Kaffee und Kuchen an Werktagen zusammen 6 € statt 12 €. Genaue Auswahl, Angebotszeiten und Aktionsende sind nicht genannt; Teilnahme an Samstagen und Feiertagen vor dem Besuch prüfen.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "logo": "☕",
+      "distance": "",
+      "url": "https://www.instagram.com/p/DfHUvy6NQRn/",
+      "source": "Instagram",
+      "originSource": "Apify 2 Vienna Food Discovery",
+      "pubDate": "2026-10-30T10:03:53.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "manual",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "Aktionsende nicht angegeben",
+      "qualityScore": 70,
+      "votes": 1,
+      "priority": 8,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1793360255.655329",
+      "slackThreadTs": "1793360255.510519",
+      "approvedAt": "2026-10-30T11:42:05.536Z",
+      "removedAutomatically": false,
+      "reason": "expired",
+      "confidence": 0.87,
+      "message": "Der Instagram-Post ist knapp zwei Monate alt und belegt keine aktuelle Gültigkeit.",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -3322,6 +4276,154 @@
       "reason": "bad_source",
       "confidence": 0.97,
       "message": "Die verlinkte Startseite belegt die Kaffeeaktion für 2,50 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "gs-17514",
+      "title": "15 % Rabatt bei Matratzen Discount",
+      "brand": "Matratzen Discount",
+      "description": "15 % Rabatt bei Matratzen Discount laut öffentlich angezeigtem Gutschein auf Gutscheine.at: für alle Kunden und das gesamte Sortiment. Code im Onlineshop eingeben und den tatsächlichen Rabatt vor dem Kauf kontrollieren. Ein Enddatum oder weitere Einschränkungen sind in dieser Gutscheinansicht nicht genannt.",
+      "category": "shopping",
+      "type": "rabatt",
+      "logo": "🏷️",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/matratzen-discount",
+      "source": "Slack Digest",
+      "originSource": "Slack Digest",
+      "pubDate": "2026-08-22T12:00:00.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1787394571.767159",
+      "slackThreadTs": "1787394550.975989",
+      "approvedAt": "2026-08-24T23:57:35.226Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.91,
+      "message": "Die Gutscheinübersicht nennt 15 %, belegt aber keinen einlösbaren Gutschein fürs gesamte Sortiment.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "gs-91769",
+      "title": "30 % Rabatt ab 29 € für SHEIN-Neukunden",
+      "brand": "SHEIN",
+      "description": "Für Neukunden: 30 % Rabatt bei SHEIN ab 29 € Bestellwert, laut öffentlich angezeigtem Gutschein auf Gutscheine.at. Code bei der Bestellung eingeben und den tatsächlichen Abzug vor dem Kauf kontrollieren. Ein Enddatum und weitere Ausschlüsse sind in dieser Gutscheinansicht nicht angegeben. Dies ist nicht das separate Newsletter-Angebot.",
+      "category": "shopping",
+      "type": "rabatt",
+      "logo": "🏷️",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/shein",
+      "source": "Slack Digest",
+      "originSource": "Slack Digest",
+      "pubDate": "2026-08-11T07:46:27.473Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1786445421.601809",
+      "slackThreadTs": "1786445402.773069",
+      "approvedAt": "2026-08-11T14:54:05.936Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.96,
+      "message": "Die Gutscheinübersicht nennt 30 %, belegt aber weder den Mindestbestellwert von 29 € noch die Neukundenbedingung.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "g2-31pd49",
+      "title": "Gratis Pizza Margherita ab 20 € Bestellwert",
+      "brand": "Wiener Laziz Food",
+      "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr",
+      "category": "essen",
+      "type": "gratis",
+      "logo": "🍽️",
+      "distance": "Wien (Lieferservice)",
+      "url": "https://wienerlazizfood.com/",
+      "source": "Slack Digest",
+      "originSource": "Firecrawl Gastro #2",
+      "pubDate": "2026-08-04T12:02:40.485Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1785844960.485499",
+      "slackThreadTs": "1785844944.637929",
+      "approvedAt": "2026-08-11T11:31:06.904Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.97,
+      "message": "Die Startseite belegt keine Gratis-Margherita ab 20 €.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "top-6",
+      "title": "Lebensmittel kostenlos bei Foodsharing abholen",
+      "brand": "Foodsharing",
+      "description": "Bei öffentlichen Fairteilern von foodsharing kannst du übrig gebliebene Lebensmittel kostenlos teilen und mitnehmen, soweit etwas vorhanden ist. Kein garantierter Warenbestand. Die Karte zeigt 15 öffentliche Wiener Standorte aus der aktuell geprüften foodsharing-Übersicht. Zugangszeiten, Hausregeln und Schließhinweise auf der jeweiligen Standortseite vor dem Besuch prüfen. In der Ahornergasse und in der Seestadt gibt es keinen Kühlschrank; dort nur ungekühlt geeignete Lebensmittel teilen.",
+      "category": "essen",
+      "type": "gratis",
+      "logo": "🍴",
+      "distance": "Ganz Wien",
+      "url": "https://foodsharing.at/",
+      "source": "Slack Digest",
+      "originSource": "Foodsharing",
+      "pubDate": "2026-04-17T07:23:42.467Z",
+      "expires": "",
+      "expiresOriginal": "Dauerhaft",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "recurring",
+      "expiryDisplayText": "Dauerhaft",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1776410622.467199",
+      "slackThreadTs": "1776410307.987489",
+      "approvedAt": "2026-04-18T06:01:18.328Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Die Foodsharing-Startseite erklärt das Teilen von Lebensmitteln, belegt aber keine konkreten Wiener Abholstellen.",
       "sourceSystem": "llm-live-review-candidate"
     }
   ],
@@ -3512,6 +4614,43 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "meta-ig-17957451630296459",
+      "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+      "brand": "Cios Grill",
+      "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+      "category": "essen",
+      "type": "rabatt",
+      "logo": "🍽️",
+      "distance": "Franz-Josefs-Kai 15, 1010 Wien",
+      "url": "https://www.instagram.com/reel/Df6-pVox_B_/",
+      "source": "Instagram",
+      "originSource": "Meta Instagram Business Discovery",
+      "pubDate": "2026-11-19T11:31:16.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 78,
+      "votes": 1,
+      "priority": 9,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1795094923.541889",
+      "slackThreadTs": "1795094923.476439",
+      "approvedAt": "2026-11-19T14:49:43.789Z",
+      "removedAutomatically": false,
+      "reason": "expired",
+      "confidence": 0.89,
+      "message": "Der Instagram-Beitrag ist über fünf Wochen alt und belegt keinen aktuell gültigen Rabatt.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "fc4g-vqsqje",
       "title": "Frühstück für 1 € (Fr–Sa bis 10:30 Uhr)",
       "brand": "IKEA",
@@ -3544,8 +4683,8 @@
       "approvedAt": "2026-11-11T23:18:22.803Z",
       "removedAutomatically": false,
       "reason": "bad_source",
-      "confidence": 0.96,
-      "message": "Die IKEA-Seite für Wien Nord zeigt ein Late-Night-Angebot mit Hotdog statt des gelisteten 1-€-Frühstücks.",
+      "confidence": 0.97,
+      "message": "Die Standortseite zeigt einen 1-€-Hotdog am Abend, belegt aber nicht das 1-€-Frühstück.",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -3581,8 +4720,45 @@
       "approvedAt": "2026-11-05T09:35:05.487Z",
       "removedAutomatically": false,
       "reason": "bad_source",
-      "confidence": 0.91,
-      "message": "Die IKEA-Angebotsseite zeigt einen anderen 10-€-Gutschein und belegt die gelisteten Mindestbeträge nicht.",
+      "confidence": 0.94,
+      "message": "Die Angebotsseite zeigt einen 10-€-Gutschein zur Hotdog-Aktion, nicht den Gutschein mit den angegebenen Mindestbeträgen.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "igap-jppeps",
+      "title": "Kaffee & Kuchen für 6 € an Werktagen",
+      "brand": "Blumen Café Vienna • All Day Brunch",
+      "description": "Im Blumencafé (Gersthofer Straße 30, 1180 Wien) kosten Kaffee und Kuchen an Werktagen zusammen 6 € statt 12 €. Genaue Auswahl, Angebotszeiten und Aktionsende sind nicht genannt; Teilnahme an Samstagen und Feiertagen vor dem Besuch prüfen.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "logo": "☕",
+      "distance": "",
+      "url": "https://www.instagram.com/p/DfHUvy6NQRn/",
+      "source": "Instagram",
+      "originSource": "Apify 2 Vienna Food Discovery",
+      "pubDate": "2026-10-30T10:03:53.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "manual",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "Aktionsende nicht angegeben",
+      "qualityScore": 70,
+      "votes": 1,
+      "priority": 8,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1793360255.655329",
+      "slackThreadTs": "1793360255.510519",
+      "approvedAt": "2026-10-30T11:42:05.536Z",
+      "removedAutomatically": false,
+      "reason": "expired",
+      "confidence": 0.87,
+      "message": "Der Instagram-Post ist knapp zwei Monate alt und belegt keine aktuelle Gültigkeit.",
       "sourceSystem": "llm-live-review-candidate"
     },
     {
@@ -3658,18 +4834,210 @@
       "confidence": 0.97,
       "message": "Die verlinkte Startseite belegt die Kaffeeaktion für 2,50 € nicht.",
       "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "gs-17514",
+      "title": "15 % Rabatt bei Matratzen Discount",
+      "brand": "Matratzen Discount",
+      "description": "15 % Rabatt bei Matratzen Discount laut öffentlich angezeigtem Gutschein auf Gutscheine.at: für alle Kunden und das gesamte Sortiment. Code im Onlineshop eingeben und den tatsächlichen Rabatt vor dem Kauf kontrollieren. Ein Enddatum oder weitere Einschränkungen sind in dieser Gutscheinansicht nicht genannt.",
+      "category": "shopping",
+      "type": "rabatt",
+      "logo": "🏷️",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/matratzen-discount",
+      "source": "Slack Digest",
+      "originSource": "Slack Digest",
+      "pubDate": "2026-08-22T12:00:00.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1787394571.767159",
+      "slackThreadTs": "1787394550.975989",
+      "approvedAt": "2026-08-24T23:57:35.226Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.91,
+      "message": "Die Gutscheinübersicht nennt 15 %, belegt aber keinen einlösbaren Gutschein fürs gesamte Sortiment.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "gs-91769",
+      "title": "30 % Rabatt ab 29 € für SHEIN-Neukunden",
+      "brand": "SHEIN",
+      "description": "Für Neukunden: 30 % Rabatt bei SHEIN ab 29 € Bestellwert, laut öffentlich angezeigtem Gutschein auf Gutscheine.at. Code bei der Bestellung eingeben und den tatsächlichen Abzug vor dem Kauf kontrollieren. Ein Enddatum und weitere Ausschlüsse sind in dieser Gutscheinansicht nicht angegeben. Dies ist nicht das separate Newsletter-Angebot.",
+      "category": "shopping",
+      "type": "rabatt",
+      "logo": "🏷️",
+      "distance": "Online / Österreich",
+      "url": "https://www.gutscheine.at/shein",
+      "source": "Slack Digest",
+      "originSource": "Slack Digest",
+      "pubDate": "2026-08-11T07:46:27.473Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1786445421.601809",
+      "slackThreadTs": "1786445402.773069",
+      "approvedAt": "2026-08-11T14:54:05.936Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.96,
+      "message": "Die Gutscheinübersicht nennt 30 %, belegt aber weder den Mindestbestellwert von 29 € noch die Neukundenbedingung.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "g2-31pd49",
+      "title": "Gratis Pizza Margherita ab 20 € Bestellwert",
+      "brand": "Wiener Laziz Food",
+      "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr",
+      "category": "essen",
+      "type": "gratis",
+      "logo": "🍽️",
+      "distance": "Wien (Lieferservice)",
+      "url": "https://wienerlazizfood.com/",
+      "source": "Slack Digest",
+      "originSource": "Firecrawl Gastro #2",
+      "pubDate": "2026-08-04T12:02:40.485Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1785844960.485499",
+      "slackThreadTs": "1785844944.637929",
+      "approvedAt": "2026-08-11T11:31:06.904Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.97,
+      "message": "Die Startseite belegt keine Gratis-Margherita ab 20 €.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "top-6",
+      "title": "Lebensmittel kostenlos bei Foodsharing abholen",
+      "brand": "Foodsharing",
+      "description": "Bei öffentlichen Fairteilern von foodsharing kannst du übrig gebliebene Lebensmittel kostenlos teilen und mitnehmen, soweit etwas vorhanden ist. Kein garantierter Warenbestand. Die Karte zeigt 15 öffentliche Wiener Standorte aus der aktuell geprüften foodsharing-Übersicht. Zugangszeiten, Hausregeln und Schließhinweise auf der jeweiligen Standortseite vor dem Besuch prüfen. In der Ahornergasse und in der Seestadt gibt es keinen Kühlschrank; dort nur ungekühlt geeignete Lebensmittel teilen.",
+      "category": "essen",
+      "type": "gratis",
+      "logo": "🍴",
+      "distance": "Ganz Wien",
+      "url": "https://foodsharing.at/",
+      "source": "Slack Digest",
+      "originSource": "Foodsharing",
+      "pubDate": "2026-04-17T07:23:42.467Z",
+      "expires": "",
+      "expiresOriginal": "Dauerhaft",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "recurring",
+      "expiryDisplayText": "Dauerhaft",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1776410622.467199",
+      "slackThreadTs": "1776410307.987489",
+      "approvedAt": "2026-04-18T06:01:18.328Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Die Foodsharing-Startseite erklärt das Teilen von Lebensmitteln, belegt aber keine konkreten Wiener Abholstellen.",
+      "sourceSystem": "llm-live-review-candidate"
     }
   ],
   "reviews": [
     {
+      "id": "llm-power-ddb79ed3095f",
+      "dealID": "power-ddb79ed3095f",
+      "decision": "flag",
+      "reason": "ok",
+      "confidence": 0.97,
+      "message": "Die Zielseite beschränkt die Aktion auf ausgewählte Hisense RGB MiniLED-Fernseher.",
+      "suggestion": "Die teilnehmende TV-Baureihe in der Beschreibung nennen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-meta-ad-1211412704780665",
+      "dealID": "meta-ad-1211412704780665",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-meta-ad-1179146878096387",
+      "dealID": "meta-ad-1179146878096387",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {}
+    },
+    {
       "id": "llm-meta-ig-18248203090316503",
       "dealID": "meta-ig-18248203090316503",
-      "decision": "flag",
-      "reason": "unclear",
+      "decision": "keep",
+      "reason": "ok",
       "confidence": 0.99,
-      "message": "Der Instagram-Post nennt den 28.12.2026 als Start und den 03.01.2027 als Ende; das extrahierte Enddatum widerspricht dem Post.",
-      "suggestion": "Die Datumsextraktion prüfen und den 28.12. nicht als Ablaufdatum übernehmen.",
-      "proposedPatch": {}
+      "message": "Der sichtbare Beitrag bestätigt 8 € für Pizza mit Pepsi bei Abholung in Wien bis 3. Jänner 2027.",
+      "suggestion": "",
+      "proposedPatch": {
+        "validUntil": "2026-12-28"
+      }
+    },
+    {
+      "id": "llm-power-729bbd101e30",
+      "dealID": "power-729bbd101e30",
+      "decision": "flag",
+      "reason": "ok",
+      "confidence": 0.99,
+      "message": "Die Zielseite bestätigt die Gratis-Kopfhörer zu drei ausgewählten Partyboxen und nennt das Aktionsende.",
+      "suggestion": "Die bestätigten Konditionen und das Enddatum ergänzen.",
+      "proposedPatch": {
+        "validUntil": "2026-12-31"
+      }
     },
     {
       "id": "llm-flight-nh7ogf",
@@ -3776,9 +5144,9 @@
       "dealID": "meta-ig-18026012570956740",
       "decision": "flag",
       "reason": "ok",
-      "confidence": 0.98,
-      "message": "Der Beitrag bestätigt den Tastingpreis und nennt griessinger.official als Anbieter statt Mahnoor.",
-      "suggestion": "Setze den im Beitrag verlinkten Anbieter als Marke ein.",
+      "confidence": 0.99,
+      "message": "Das Reel bestätigt das Tasting für 9,90 € bei @griessinger.official; Mahnoor empfiehlt das Lokal.",
+      "suggestion": "Die Marke im Eintrag auf @griessinger.official ändern.",
       "proposedPatch": {}
     },
     {
@@ -3804,11 +5172,11 @@
     {
       "id": "llm-merchant-web-c56b9973b478dae84a34",
       "dealID": "merchant-web-c56b9973b478dae84a34",
-      "decision": "keep",
+      "decision": "flag",
       "reason": "ok",
       "confidence": 0.99,
-      "message": "Die Lokalwebsite bestätigt das Wiener 2+1-Angebot für Abholung samstags und sonntags bis 18 Uhr.",
-      "suggestion": "",
+      "message": "Die Lokalwebsite bestätigt die Wochenendaktion und nennt die Adresse, die im Eintrag noch fehlt.",
+      "suggestion": "Den Standortplatzhalter durch Linzer Straße 95, 1140 Wien ersetzen.",
       "proposedPatch": {}
     },
     {
@@ -3944,11 +5312,11 @@
     {
       "id": "llm-merchant-web-49c8059038b53973f768",
       "dealID": "merchant-web-49c8059038b53973f768",
-      "decision": "flag",
-      "reason": "weak_evidence",
-      "confidence": 0.8,
-      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
-      "suggestion": "Die offizielle Aktionsseite später erneut prüfen.",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.99,
+      "message": "Die Aktionsseite bestätigt das halbe Backhuhn mit Salat für 9,90 € von Montag bis Samstag ab 16 Uhr.",
+      "suggestion": "",
       "proposedPatch": {}
     },
     {
@@ -4062,6 +5430,16 @@
       "proposedPatch": {}
     },
     {
+      "id": "llm-meta-ig-17957451630296459",
+      "dealID": "meta-ig-17957451630296459",
+      "decision": "remove",
+      "reason": "expired",
+      "confidence": 0.89,
+      "message": "Der Instagram-Beitrag ist über fünf Wochen alt und belegt keinen aktuell gültigen Rabatt.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
       "id": "llm-fc4g-1f2mc3",
       "dealID": "fc4g-1f2mc3",
       "decision": "flag",
@@ -4126,9 +5504,9 @@
       "dealID": "fc4g-vqsqje",
       "decision": "remove",
       "reason": "bad_source",
-      "confidence": 0.96,
-      "message": "Die IKEA-Seite für Wien Nord zeigt ein Late-Night-Angebot mit Hotdog statt des gelisteten 1-€-Frühstücks.",
-      "suggestion": "Verlinke eine IKEA-Seite, die das 1-€-Frühstück konkret bestätigt.",
+      "confidence": 0.97,
+      "message": "Die Standortseite zeigt einen 1-€-Hotdog am Abend, belegt aber nicht das 1-€-Frühstück.",
+      "suggestion": "Verlinke einen direkten IKEA-Nachweis für die Frühstücksaktion.",
       "proposedPatch": {}
     },
     {
@@ -4156,9 +5534,9 @@
       "dealID": "g2-1gkjf0g",
       "decision": "remove",
       "reason": "bad_source",
-      "confidence": 0.91,
-      "message": "Die IKEA-Angebotsseite zeigt einen anderen 10-€-Gutschein und belegt die gelisteten Mindestbeträge nicht.",
-      "suggestion": "Verlinke den Gutschein mit den Schwellen von 10 € im Restaurant und 50 € beim Einkauf.",
+      "confidence": 0.94,
+      "message": "Die Angebotsseite zeigt einen 10-€-Gutschein zur Hotdog-Aktion, nicht den Gutschein mit den angegebenen Mindestbeträgen.",
+      "suggestion": "Verlinke den konkreten IKEA-Nachweis für die Mindestbeträge und die Einlösung am selben Tag.",
       "proposedPatch": {}
     },
     {
@@ -4179,6 +5557,36 @@
       "confidence": 0.99,
       "message": "Der Beitrag bestätigt den Doppel-Smashburger für 9,90 € in Wien bis zum 31.12.2026.",
       "suggestion": "Kürze die Ortsangabe auf „ABBY Restaurant – Wien“.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-joe-omv-current-5044fa7c7e98-299871f8c80c",
+      "dealID": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.93,
+      "message": "Die sichtbare Pressemitteilung kündigt drei Winterdrinks an, belegt aber weder den Gratisvorteil mit jö noch dessen Laufzeit.",
+      "suggestion": "Prüfe den Gratisvorteil und seine Laufzeit direkt in der jö App.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-joe-omv-current-5044fa7c7e98-60064851e04f",
+      "dealID": "joe-omv-current-5044fa7c7e98-60064851e04f",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.97,
+      "message": "Der sichtbare Pressetext belegt weder den Gratis-Coupon für den Double Caramel Latte noch dessen Laufzeit.",
+      "suggestion": "Gratis-Einlösung und Laufzeit in der jö App prüfen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-joe-omv-current-5044fa7c7e98-e11d8dffaa96",
+      "dealID": "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.97,
+      "message": "Der sichtbare Pressetext belegt weder den Gratis-Coupon für den Ube Coconut Latte noch dessen Laufzeit.",
+      "suggestion": "Gratis-Einlösung und Laufzeit in der jö App prüfen.",
       "proposedPatch": {}
     },
     {
@@ -4206,9 +5614,19 @@
       "dealID": "g2-awsiz4",
       "decision": "flag",
       "reason": "weak_evidence",
-      "confidence": 0.96,
-      "message": "Die Wolt-Seite zeigt AIDA Neubaugasse, bestätigt aber den Neukundenrabatt von 7 € ab 16 € nicht.",
-      "suggestion": "Verlinke einen Wolt-Nachweis für den Neukundenrabatt bei AIDA Neubaugasse.",
+      "confidence": 0.93,
+      "message": "Die Wolt-Seite bestätigt AIDA Neubaugasse in Wien, zeigt aber keinen Neukundenrabatt von 7 € ab 16 €.",
+      "suggestion": "Ergänze einen Wolt-Nachweis für 7 € Neukundenrabatt ab 16 € bei AIDA Neubaugasse.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-igap-jppeps",
+      "dealID": "igap-jppeps",
+      "decision": "remove",
+      "reason": "expired",
+      "confidence": 0.87,
+      "message": "Der Instagram-Post ist knapp zwei Monate alt und belegt keine aktuelle Gültigkeit.",
+      "suggestion": "",
       "proposedPatch": {}
     },
     {
@@ -4272,6 +5690,16 @@
       "proposedPatch": {}
     },
     {
+      "id": "llm-g2-sfff19",
+      "dealID": "g2-sfff19",
+      "decision": "flag",
+      "reason": "ok",
+      "confidence": 0.98,
+      "message": "Die Zielseite bestätigt das 1+1-Angebot; die App-Beschreibung bricht am Ende ab.",
+      "suggestion": "Die abgeschnittene Beschreibung vervollständigen.",
+      "proposedPatch": {}
+    },
+    {
       "id": "llm-g2-171hxsm",
       "dealID": "g2-171hxsm",
       "decision": "flag",
@@ -4282,6 +5710,46 @@
       "proposedPatch": {}
     },
     {
+      "id": "llm-gs-17514",
+      "dealID": "gs-17514",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.91,
+      "message": "Die Gutscheinübersicht nennt 15 %, belegt aber keinen einlösbaren Gutschein fürs gesamte Sortiment.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-benefit-magenta-moments-oz9vs",
+      "dealID": "benefit-magenta-moments-oz9vs",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.8,
+      "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
+      "suggestion": "Automatisch durch Zielseiten-Policy korrigiert.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-gs-91769",
+      "dealID": "gs-91769",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.96,
+      "message": "Die Gutscheinübersicht nennt 30 %, belegt aber weder den Mindestbestellwert von 29 € noch die Neukundenbedingung.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-g2-31pd49",
+      "dealID": "g2-31pd49",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.97,
+      "message": "Die Startseite belegt keine Gratis-Margherita ab 20 €.",
+      "suggestion": "Verlinke die konkrete Angebotsseite mit der Gratispizza und dem Mindestbestellwert.",
+      "proposedPatch": {}
+    },
+    {
       "id": "llm-g2-1gbztrr",
       "dealID": "g2-1gbztrr",
       "decision": "flag",
@@ -4289,6 +5757,36 @@
       "confidence": 0.96,
       "message": "Der 1+1-Vorteil ist bestätigt, aber die Wiener Filialliste ist im Seitenauszug nicht sichtbar und der Einlösehinweis bricht ab.",
       "suggestion": "Teilnehmende Wiener Filialen und Einlöseschritte auf der Gutscheinseite prüfen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-benefit-drei-plus-1m300u0",
+      "dealID": "benefit-drei-plus-1m300u0",
+      "decision": "flag",
+      "reason": "unclear",
+      "confidence": 0.97,
+      "message": "Drei bestätigt 2+1 Pizza am Donnerstag; die letzte Einlösebedingung in der App ist abgeschnitten.",
+      "suggestion": "Prüfe die vollständigen Einlösebedingungen auf der Drei-Angebotsseite.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-benefit-drei-plus-1g2bha9",
+      "dealID": "benefit-drei-plus-1g2bha9",
+      "decision": "flag",
+      "reason": "unclear",
+      "confidence": 0.98,
+      "message": "Drei bestätigt den KinoDonnerstag, aber die App-Beschreibung bricht bei den Bedingungen zu Überlänge und Formaten ab.",
+      "suggestion": "Prüfe die vollständigen Bedingungen zu Überlänge und Sonderformaten auf der Drei-Angebotsseite.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-benefit-drei-plus-aekytk",
+      "dealID": "benefit-drei-plus-aekytk",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.94,
+      "message": "Drei bestätigt den 1+1-Wrap-Vorteil; das belegte Enddatum 03.01.2027 ist noch nicht erreicht.",
+      "suggestion": "",
       "proposedPatch": {}
     },
     {
@@ -4310,9 +5808,209 @@
       "message": "Die Wiener Wolt-Seite zeigt einen Ladefehler; der Neukundenrabatt ist dort derzeit nicht prüfbar.",
       "suggestion": "Prüfe den Neukundenrabatt erneut, sobald das Wolt-Menü fehlerfrei lädt.",
       "proposedPatch": {}
+    },
+    {
+      "id": "llm-benefit-drei-plus-1fwwa4y",
+      "dealID": "benefit-drei-plus-1fwwa4y",
+      "decision": "flag",
+      "reason": "unclear",
+      "confidence": 0.97,
+      "message": "Drei bestätigt 1+1 Eintritt bei Madame Tussauds Wien, aber der letzte Satz zu den Gutscheinbedingungen ist abgeschnitten.",
+      "suggestion": "Gleiche den letzten Satz der App-Beschreibung mit den Gutscheinbedingungen von Drei ab.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-b1-s5vhj5",
+      "dealID": "b1-s5vhj5",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.95,
+      "message": "IKEA Österreich bestätigt das Gratis-Heißgetränk als IKEA Family Vorteil.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-top-6",
+      "dealID": "top-6",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Die Foodsharing-Startseite erklärt das Teilen von Lebensmitteln, belegt aber keine konkreten Wiener Abholstellen.",
+      "suggestion": "Verlinke die offizielle Übersicht der öffentlichen Fairteiler in Wien.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-joe-omv-xlrh16",
+      "dealID": "joe-omv-xlrh16",
+      "decision": "flag",
+      "reason": "weak_evidence",
+      "confidence": 0.98,
+      "message": "Aus dem OMV-PDF liegt kein lesbarer Inhalt vor; Rabatt und Wiener Geltung sind nicht prüfbar.",
+      "suggestion": "Eine offizielle Angebotsseite mit Rabattbedingungen und Wiener Teilnahmestellen hinterlegen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-hillsong-vienna-kirche",
+      "dealID": "hillsong-vienna-kirche",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.98,
+      "message": "Die offizielle Wiener Kirchenseite nennt Sonntagsgottesdienste und Community-Angebote ohne Ablaufdatum.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-cig-wien-kirche",
+      "dealID": "cig-wien-kirche",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.98,
+      "message": "Die offizielle Gemeindeseite bestätigt regelmäßige zweisprachige Gottesdienste in Wien.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-icf-wien-kirche",
+      "dealID": "icf-wien-kirche",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.98,
+      "message": "Die offizielle ICF-Wien-Seite bestätigt die wöchentlichen Sonntagsgottesdienste.",
+      "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-jesuszentrum-events",
+      "dealID": "jesuszentrum-events",
+      "decision": "flag",
+      "reason": "ok",
+      "confidence": 0.96,
+      "message": "Die verlinkte Connect-Seite zeigt regelmäßige Community-Treffen und Lifegruppen, keinen allgemeinen Veranstaltungskalender.",
+      "suggestion": "Titel und Beschreibung auf die belegten Community-Treffen und Lifegruppen zuschneiden.",
+      "proposedPatch": {}
     }
   ],
   "targetEvidence": [
+    {
+      "dealID": "power-ddb79ed3095f",
+      "sourceUrl": "https://www.mediamarkt.at/de/campaign/hisense-soundbar",
+      "finalUrl": "https://www.mediamarkt.at/de/campaign/hisense-soundbar",
+      "finalHost": "www.mediamarkt.at",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-28T18:07:41.996Z",
+      "page": {
+        "title": "Hisense Soundbar HS2100 gratis sichern",
+        "description": "Beim Kauf eines ausgewählten Hisense RGB MiniLED-Fernsehers sicherst du dir jetzt eine Hisense Soundbar HS2100 gratis dazu. Bis",
+        "heading": "Jetzt gratis Soundbar sichern!",
+        "headings": [
+          "Jetzt gratis Soundbar sichern!",
+          "Hisense RGB MiniLED-TVs",
+          "HISENSE 75UR9S (2026) 75 Zoll RGB MiniLED Smart TV 4K 180 Hz",
+          "HISENSE 65UR9S (2026) 65 Zoll RGB Mini LED Smart TV",
+          "HISENSE 85UR8S (2026) 85 Zoll RGB MiniLED Smart TV 4K 180 Hz"
+        ],
+        "textSnippet": "Hisense Soundbar HS2100 gratis sichern | MediaMarkt Zum Hauptinhalt wechseln Alle Kategorien Was suchst du? KI-Suche Mein Markt Kein Markt ausgewählt Menü Aktionen Digitalcodes myMediaMarkt App Vorteile Service MediaMagazin Termin buchen Eigenmarken Marketplace Geschäftskunden Hilfe % SALE % Gratis Paketversand für myMediaMarkt ab 49,-³ Kaufe jetzt, bezahle nächstes Jahr! Verlängerter Umtausch bis 10.01.2027 Dein TV-Erlebnis auf Next-Level: Jetzt gratis Soundbar sichern! Hisense RGB MiniLED-TVs Jetzt Aktionsmodell kaufen & Soundbar gratis sichern. gratis Soundbar sichern in Aktion 3 Basierend auf 3 Bewertungen HISENSE 75UR9S (2026) 75 Zoll RGB MiniLED Smart TV 4K 180 Hz Produktdatenblatt UVP € 2999,– €2999,00 € 1899,– €1899,00 inkl. MwSt. zzgl. Versand Online verfügbar Bitte wähle einen Markt aus Markt auswählen Versandkostenfrei gratis Soundbar sichern 3 Basierend auf 3 Bewertungen HIS"
+      },
+      "dates": {
+        "publicationDate": "",
+        "publicationDateSource": "",
+        "targetDateSource": "url",
+        "targetDateRaw": "Kaufe im Aktionszeitraum vom 1.10.2026 bis 31.12.2026 einen teilnehmenden Hisense Fernseher bei einem MediaMarkt in Österreich",
+        "targetDateKind": "range",
+        "validOn": "",
+        "validFrom": "2026-10-01",
+        "validUntil": "2026-12-31"
+      },
+      "signals": {
+        "mentionsVienna": false,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": false,
+        "hasValidityDate": true
+      }
+    },
+    {
+      "dealID": "meta-ad-1211412704780665",
+      "sourceUrl": "https://www.facebook.com/ads/library/?id=1211412704780665",
+      "finalUrl": "https://www.facebook.com/ads/library/?id=1211412704780665",
+      "finalHost": "www.facebook.com",
+      "status": "transient",
+      "httpStatus": 403,
+      "invalid": false,
+      "transientError": true,
+      "blockedByProtection": false,
+      "reason": "HTTP 403",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
+      "page": {
+        "title": "",
+        "description": "",
+        "heading": "",
+        "headings": [],
+        "textSnippet": ""
+      },
+      "dates": {
+        "publicationDate": "",
+        "publicationDateSource": "",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": false,
+        "mentionsBrand": false,
+        "mentionsDealTitle": false,
+        "mentionsDealTerms": false,
+        "hasPublicationDate": false,
+        "hasValidityDate": false
+      }
+    },
+    {
+      "dealID": "meta-ad-1179146878096387",
+      "sourceUrl": "https://www.facebook.com/ads/library/?id=1179146878096387",
+      "finalUrl": "https://www.facebook.com/ads/library/?id=1179146878096387",
+      "finalHost": "www.facebook.com",
+      "status": "transient",
+      "httpStatus": 403,
+      "invalid": false,
+      "transientError": true,
+      "blockedByProtection": false,
+      "reason": "HTTP 403",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
+      "page": {
+        "title": "",
+        "description": "",
+        "heading": "",
+        "headings": [],
+        "textSnippet": ""
+      },
+      "dates": {
+        "publicationDate": "",
+        "publicationDateSource": "",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": false,
+        "mentionsBrand": false,
+        "mentionsDealTitle": false,
+        "mentionsDealTerms": false,
+        "hasPublicationDate": false,
+        "hasValidityDate": false
+      }
+    },
     {
       "dealID": "meta-ig-18248203090316503",
       "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
@@ -4324,7 +6022,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.275Z",
+      "checkedAt": "2026-12-28T18:07:40.740Z",
       "page": {
         "title": "zum M&R Bistro on Instagram: \"🍕 Pizza-Fans aufgepasst! Vom 28.12.2026 bis zum 03.01.2027 gibt’s bei uns alle Pizzasorten um nur 8 € + Pepsi! 🥤 👉 Aktion nur bei Abholung. 📍 Baudißgasse 1–3, 1110 Wien – Motorcity 📞 +4",
         "description": "11 likes, 0 comments - zum_m.r_bistro on December 27, 2026: \"🍕 Pizza-Fans aufgepasst! Vom 28.12.2026 bis zum 03.01.2027 gibt’s bei uns alle Pizzasorten um nur 8 € + Pepsi! 🥤 👉 Aktion nur bei Abholung. 📍 Baudißgasse 1–3, 1110 Wien – Motorcity 📞 +43 660 4029258 Holt euch eure Lieblingspizza und lasst es euch schmecken! 😋 #ZumMRBistro #PizzaAktion #PizzaWien #Simmering #Wien1110 Pizzaliebe\".",
@@ -4332,7 +6030,7 @@
         "headings": [
           "No comments yet."
         ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from zum_m.r_bistro Sign up for Instagram to stay in the loop. Sign up Log in zum_m.r_bistro • Follow Simmering (Vienna) zum_m.r_bistro 1d 🍕 Pizza-Fans aufgepasst! Vom 28.12.2026 bis zum 03.01.2027 gibt’s bei uns alle Pizzasorten um nur 8 € + Pepsi! 🥤 👉 Aktion nur bei Abholung. 📍 Baudißgasse 1–3, 1110 Wien – Motorcity 📞 +43 660 4029258 Holt euch eure Lieblingspizza und lasst es euch schmecken! 😋 #ZumMRBistro #PizzaAktion #PizzaWien #Simmering #Wien1110 Pizzaliebe No comments yet. Start the conversation. 13 1 day ago Log in to like or comment. More posts from zum_m.r_bistro See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (Esp"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from zum_m.r_bistro Sign up for Instagram to stay in the loop. Sign up Log in zum_m.r_bistro • Follow Simmering (Vienna) zum_m.r_bistro 1d 🍕 Pizza-Fans aufgepasst! Vom 28.12.2026 bis zum 03.01.2027 gibt’s bei uns alle Pizzasorten um nur 8 € + Pepsi! 🥤 👉 Aktion nur bei Abholung. 📍 Baudißgasse 1–3, 1110 Wien – Motorcity 📞 +43 660 4029258 Holt euch eure Lieblingspizza und lasst es euch schmecken! 😋 #ZumMRBistro #PizzaAktion #PizzaWien #Simmering #Wien1110 Pizzaliebe No comments yet. Start the conversation. 14 1 day ago Log in to like or comment. More posts from zum_m.r_bistro See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (Esp"
       },
       "dates": {
         "publicationDate": "2026-12-27T23:59:59.999Z",
@@ -4364,7 +6062,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.981Z",
+      "checkedAt": "2026-12-28T18:07:42.995Z",
       "page": {
         "title": "PEAQ Partybox Aktion",
         "description": "Kauf bis 31.12.2026 eine von drei ausgewählten PEAQ Sound by Vieta Partyboxen und erhalte einen PEAQ Rolling Kopfhörer gratis",
@@ -4408,7 +6106,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:30.702Z",
+      "checkedAt": "2026-12-28T18:07:41.431Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -4446,7 +6144,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:30.701Z",
+      "checkedAt": "2026-12-28T18:07:41.444Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -4484,7 +6182,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.058Z",
+      "checkedAt": "2026-12-28T18:07:42.040Z",
       "page": {
         "title": "Helden der Freizeit on Instagram: \"3 neue Musik-/Lichtshow Highlights, die du innerhalb von nur 10 Minuten erreichst. Folge @heldenderfreizeit für noch hunderte geniale Freizeittipps für Wien und Umgebung. 1️⃣ Klanglicht",
         "description": "1 likes, 0 comments - heldenderfreizeit on December 20, 2026: \"3 neue Musik-/Lichtshow Highlights, die du innerhalb von nur 10 Minuten erreichst. Folge @heldenderfreizeit für noch hunderte geniale Freizeittipps für Wien und Umgebung. 1️⃣ Klanglicht im Park 📍Schwarzenberggarten am Belvedere, Prinz Eugen Straße 25, 1040 Wien 🕖 noch bis 10. 1. 2027, täglich 16:30 Uhr – 22 Uhr, am 24. und 25. 12. geschlossen 💰 Mo - Do",
@@ -4524,7 +6222,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:30.696Z",
+      "checkedAt": "2026-12-28T18:07:41.428Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -4562,7 +6260,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:30.686Z",
+      "checkedAt": "2026-12-28T18:07:41.441Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -4600,7 +6298,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.634Z",
+      "checkedAt": "2026-12-28T18:07:42.019Z",
       "page": {
         "title": "Rabattcoupons & App - Nordsee",
         "description": "Mit unseren beliebten Coupons & exklusiven Angeboten kannst Du richtig sparen! Jetzt bei NORDSEE entdecken & in der nächsten Filiale einlösen!",
@@ -4638,7 +6336,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.634Z",
+      "checkedAt": "2026-12-28T18:07:42.019Z",
       "page": {
         "title": "Rabattcoupons & App - Nordsee",
         "description": "Mit unseren beliebten Coupons & exklusiven Angeboten kannst Du richtig sparen! Jetzt bei NORDSEE entdecken & in der nächsten Filiale einlösen!",
@@ -4676,7 +6374,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.634Z",
+      "checkedAt": "2026-12-28T18:07:42.019Z",
       "page": {
         "title": "Rabattcoupons & App - Nordsee",
         "description": "Mit unseren beliebten Coupons & exklusiven Angeboten kannst Du richtig sparen! Jetzt bei NORDSEE entdecken & in der nächsten Filiale einlösen!",
@@ -4714,7 +6412,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.364Z",
+      "checkedAt": "2026-12-28T18:07:42.178Z",
       "page": {
         "title": "Hello World Restaurant on Instagram: \"New Year, good food, better deals! 🎉 Sichert euch 20 % Rabatt auf Speisen & Getränke: gilt bei Online-Reservierungen für 28.12.2026 bis 09.01.2027 über helloworld-restaurant.at. Gül",
         "description": "9 likes, 0 comments - helloworld.restaurant on December 16, 2026: \"New Year, good food, better deals! 🎉 Sichert euch 20 % Rabatt auf Speisen & Getränke: gilt bei Online-Reservierungen für 28.12.2026 bis 09.01.2027 über helloworld-restaurant.at. Gültig ausschließlich auf À-la-carte-Speisen und Getränke, ausgenommen Mittagsmenüs. Wir freuen uns auf euch im Helloworld im Alsergrund! 💛🥢 #HelloworldWien #WienEssen #Asi",
@@ -4754,7 +6452,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.793Z",
+      "checkedAt": "2026-12-28T18:07:42.411Z",
       "page": {
         "title": "Ali‘s GemüseKebap on Instagram: \"Weihnachtsaktion für Schüler und Schülerinnen!🎄🎅🥙 🔥Hühner Döner nur 4,95€ 🔥Steak Döner nur 5,95€ 🕖 Ab 14:00 📍Währinger Str. 9, 1090 Wien 👉Nur für unsere Follower! #döner #FoodLove",
         "description": "46 likes, 3 comments - alisgemusekebap on December 16, 2026: \"Weihnachtsaktion für Schüler und Schülerinnen!🎄🎅🥙 🔥Hühner Döner nur 4,95€ 🔥Steak Döner nur 5,95€ 🕖 Ab 14:00 📍Währinger Str. 9, 1090 Wien 👉Nur für unsere Follower! #döner #FoodLover #viennafood #deal #studentdiscount\".",
@@ -4792,13 +6490,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.979Z",
+      "checkedAt": "2026-12-28T18:07:42.763Z",
       "page": {
         "title": "Mahnoor on Instagram: \"Österreichs erster Grießbrei Spot - @griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dess",
-        "description": "6,743 likes, 225 comments - foodiewien on December 16, 2026: \"Österreichs erster Grießbrei Spot - @griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dessert #chocolate\".",
+        "description": "6,745 likes, 225 comments - foodiewien on December 16, 2026: \"Österreichs erster Grießbrei Spot - @griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dessert #chocolate\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from foodiewien Sign up for Instagram to stay in the loop. Sign up Log in foodiewien and griessinger.official Original audio foodiewien 1w Österreichs erster Grießbrei Spot - @griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dessert #chocolate grislfisl 2h Leider hasse ich Grießbrei. Allein das Wort. Like Reply lunablume1 1d Leute macht euch das selbst ist zu 100% billiger !! Like Reply v.e.o.1030 1d Unsere Pädagogin ist wieder da😂😂😂 Like Reply laural1nnea 2d ich mach mir das für unter 1€ zuhause. die preise sind ein witz😂 Like Reply zytrone_ 2d was redest du ganz österreich kommt nach wien für so eine plastik bächer für 7,90 das hat wer t von 1,90 leute Like Reply estherschwester6666 3d 😂😂😂😂😂😂😂😂 unpackbar Like Reply keshsia_ 4d"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from foodiewien Sign up for Instagram to stay in the loop. Sign up Log in foodiewien and griessinger.official Original audio foodiewien 1w Österreichs erster Grießbrei Spot - @griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dessert #chocolate grislfisl 3h Leider hasse ich Grießbrei. Allein das Wort. Like Reply lunablume1 1d Leute macht euch das selbst ist zu 100% billiger !! Like Reply v.e.o.1030 1d Unsere Pädagogin ist wieder da😂😂😂 Like Reply laural1nnea 2d ich mach mir das für unter 1€ zuhause. die preise sind ein witz😂 Like Reply zytrone_ 2d was redest du ganz österreich kommt nach wien für so eine plastik bächer für 7,90 das hat wer t von 1,90 leute Like Reply estherschwester6666 3d 😂😂😂😂😂😂😂😂 unpackbar Like Reply keshsia_ 4d"
       },
       "dates": {
         "publicationDate": "2026-12-16T23:59:59.999Z",
@@ -4830,7 +6528,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.441Z",
+      "checkedAt": "2026-12-28T18:07:42.661Z",
       "page": {
         "title": "Pizzeria da Luigi · Wien 1090 on Instagram: \"Nimm groß, zahl klein: jede Pizza in 33 cm zum Preis der 26er. Sieben Zentimeter mehr Durchmesser, dieselbe Zahl auf dem Bon. Gilt nur bei Abholung — wer selbst vorbeikommt, s",
         "description": "8 likes, 0 comments - da_luigi_wienn on December 15, 2026: \"Nimm groß, zahl klein: jede Pizza in 33 cm zum Preis der 26er. Sieben Zentimeter mehr Durchmesser, dieselbe Zahl auf dem Bon. Gilt nur bei Abholung — wer selbst vorbeikommt, spart sich den Lieferweg und wir die Fahrerkosten. Den Unterschied geben wir weiter. Von 7.Dezember bis 29. Jänner, Montag bis Donnerstag. Die ganze Karte steht auf da-luigi.at/speisekar",
@@ -4870,7 +6568,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.634Z",
+      "checkedAt": "2026-12-28T18:07:42.019Z",
       "page": {
         "title": "Rabattcoupons & App - Nordsee",
         "description": "Mit unseren beliebten Coupons & exklusiven Angeboten kannst Du richtig sparen! Jetzt bei NORDSEE entdecken & in der nächsten Filiale einlösen!",
@@ -4908,7 +6606,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.641Z",
+      "checkedAt": "2026-12-28T18:07:42.740Z",
       "page": {
         "title": "Pizzeria Conte | Neapolitanische Pizza in 1140 Wien",
         "description": "Authentische neapolitanische Pizza in Wien. Di–Fr ab 17:30, Sa–So ab 11:30 geöffnet. Linzer Straße 95, 1140 Wien.",
@@ -4917,10 +6615,9 @@
           "Neapolitanische Pizza in Wien",
           "So entsteht unsere Pizza",
           "Kontakt",
-          "Galerie",
           "Häufige Fragen"
         ],
-        "textSnippet": "Pizzeria Conte | Neapolitanische Pizza in 1140 Wien Kontakt Galerie Jetzt anrufen Online bestellen Neapolitanische Pizza in Wien Handgeknetet, im Steinofen gebacken – mit Fiordilatte di Agerola und Pecorino Romano DOP. Online bestellen Anrufen Linzer Straße 95, 1140 Wien Adresse Linzer Straße 95 1140 Wien Öffnungszeiten Di – Fr: 17:30 – 22:00 Sa – So: 11:30 – 22:00 Vorbestellung +43 670 400 52 46 2+1 2 + 1 gratis – jedes Wochenende Samstag und Sonntag bis 18:00 Uhr: zwei Pizzen abholen, die dritte gibt es gratis. Die günstigste Pizza ist gratis. Gilt bei Abholung, nicht für Lieferung. Jetzt anrufen & vorbestellen Jetzt auch mit Lieferung Wir bringen Ihnen die Pizza ab sofort selbst nach Hause. Einfach online oder telefonisch bestellen. Liefergebiet: 3 km Umkreis (Luftlinie) um die Linzer Straße 95. Mindestbestellwert 25 €. Geliefert wird zu den Öffnungszeiten. Online bestellen Telefonisc"
+        "textSnippet": "Pizzeria Conte | Neapolitanische Pizza in 1140 Wien Kontakt Jetzt anrufen Online bestellen Neapolitanische Pizza in Wien Handgeknetet, im Steinofen gebacken – mit Fiordilatte di Agerola und Pecorino Romano DOP. Online bestellen Anrufen Linzer Straße 95, 1140 Wien Adresse Linzer Straße 95 1140 Wien Öffnungszeiten Di – Fr: 17:30 – 22:00 Sa – So: 11:30 – 22:00 Vorbestellung +43 670 400 52 46 2+1 2 + 1 gratis – jedes Wochenende Samstag und Sonntag bis 18:00 Uhr: zwei Pizzen abholen, die dritte gibt es gratis. Die günstigste Pizza ist gratis. Gilt bei Abholung, nicht für Lieferung. Jetzt anrufen & vorbestellen Jetzt auch mit Lieferung Wir bringen Ihnen die Pizza ab sofort selbst nach Hause. Einfach online oder telefonisch bestellen. Liefergebiet: 3 km Umkreis (Luftlinie) um die Linzer Straße 95. Mindestbestellwert 25 €. Geliefert wird zu den Öffnungszeiten. Online bestellen Telefonisch bestel"
       },
       "dates": {
         "publicationDate": "",
@@ -4952,7 +6649,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.062Z",
+      "checkedAt": "2026-12-28T18:07:42.155Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -4990,7 +6687,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.146Z",
+      "checkedAt": "2026-12-28T18:07:42.222Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5028,7 +6725,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.145Z",
+      "checkedAt": "2026-12-28T18:07:42.336Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5066,7 +6763,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.226Z",
+      "checkedAt": "2026-12-28T18:07:42.310Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5104,7 +6801,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.227Z",
+      "checkedAt": "2026-12-28T18:07:42.422Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5142,7 +6839,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "wienmitte-themall.at",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
       "page": {
         "title": "",
         "description": "",
@@ -5180,7 +6877,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.347Z",
+      "checkedAt": "2026-12-28T18:07:43.229Z",
       "page": {
         "title": "Burger King – King des Monats: Clubhouse King für 3 € / King Deals ab 5 €",
         "description": "Burger King hat wieder neue Angebote für den Dezember. King Des Monats Als King des Monats im Dezember 2026 bekommt ihr den Clubhouse King um 3 €. King Deal Der King Deal hat ein Facelifting bekommen und ist nun in 3 Varianten verfügbar: King Deal Small um 5 €: Beef - oder Chickenburger + small…",
@@ -5224,7 +6921,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.578Z",
+      "checkedAt": "2026-12-28T18:07:42.977Z",
       "page": {
         "title": "Munchos - Peri Peri Chicken on Instagram: \"Advent-Shopping, Hände voller Sackerl – und der Magen knurrt? 🛍️ Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes. 🔥 Kurz durchschnaufen, aufwärmen",
         "description": "1 likes, 0 comments - munchosat on December 13, 2026: \"Advent-Shopping, Hände voller Sackerl – und der Magen knurrt? 🛍️ Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes. 🔥 Kurz durchschnaufen, aufwärmen, weiter geht's. 📍 Reinprechtsdorfer Straße 74, 1050 Wien · täglich 11–22 Uhr #munchos #schnitzelbox #schnitzel #samstag #adventshopping #periperi #periperichicken #halalwien #wien #1050w",
@@ -5264,7 +6961,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.napoleon.wien",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
       "page": {
         "title": "",
         "description": "",
@@ -5302,7 +6999,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.417Z",
+      "checkedAt": "2026-12-28T18:07:44.610Z",
       "page": {
         "title": "WESTFIELD CLUB: Bis -40%*",
         "description": "Angebot 1 : Lord Bacon + Steak Pommes + Getränk um nur 14,90 €* Angebot 2: 2 CHEESEBURGER’ISTA + Steak Pommes + Getränk um nur 14,40 € (A4)* *Nur für Westfield Club Mitglieder. Nicht mit anderen Gutscheinen und Aktionen einlösbar.",
@@ -5343,7 +7040,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.884Z",
+      "checkedAt": "2026-12-28T18:07:42.869Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5381,7 +7078,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:32.981Z",
+      "checkedAt": "2026-12-28T18:07:42.944Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5419,7 +7116,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.291Z",
+      "checkedAt": "2026-12-28T18:07:43.204Z",
       "page": {
         "title": "Homepage | Haveli Express",
         "description": "",
@@ -5457,19 +7154,25 @@
       "sourceUrl": "https://schmankerlbraeu.at/pages/himmlisch-guat_aktionen.html",
       "finalUrl": "https://schmankerlbraeu.at/pages/himmlisch-guat_aktionen.html",
       "finalHost": "schmankerlbraeu.at",
-      "status": "transient",
-      "httpStatus": null,
+      "status": "ok",
+      "httpStatus": 200,
       "invalid": false,
-      "transientError": true,
+      "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:43.528Z",
       "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
+        "title": "Aktionen: &bull; Schmankerlbräu im huma eleven",
+        "description": "Jeden 11. des Monats -11% auf alle Speisen und Getränke im Schmankerl-Bräu, huma eleven. Ausgenommen Mittagsmenü und andere bereits reduzierte Artikel und Aktionen.",
+        "heading": "Menüpass",
+        "headings": [
+          "Menüpass",
+          "Aktionen:",
+          "Montag- Samstag",
+          "ab 16 Uhr",
+          "1/2 Backhuhn mit Salat"
+        ],
+        "textSnippet": "Aktionen: &bull; Schmankerlbräu im huma eleven Diese Website verwendet Cookies, um die Benutzerfreundlichkeit zu erhöhen, kontinuierliche Verbesserungen zu ermöglichen und Besucherzugriffe zu analysieren. Durch Klicken auf „Zustimmen“ willigen Sie der Verwendung von Tracking Cookies für die Besucherstatistik ein. Ihre Entscheidung wird in den Browsereinstellungen gespeichert. Hier finden Sie weitere Informationen: Datenschutzerklärung aufrufen Ablehnen Zustimmen Fr&uuml;hst&uuml;cken | Speisen | Wochenschmankerl | Men&uuml; | Getr&auml;nke | Wein | Braufrisch Home Events Aktionen Galerie/Fotos Kontakt / Reservieren Menüpass Jedes 11. Menü gratis! Treue, die sich bezahlt macht ... [mehr] Aktionen: Montag- Samstag ab 16 Uhr 1/2 Backhuhn mit Salat nur &euro; 9,90 Menüpass Jedes 11. Menü gratis! Treue, die sich bezahlt macht ... [mehr] Schmankerl-Br&auml;u Landwehrstra&szlig;e 6 (huma eleven"
       },
       "dates": {
         "publicationDate": "",
@@ -5482,10 +7185,10 @@
         "validUntil": ""
       },
       "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
         "hasPublicationDate": false,
         "hasValidityDate": false
       }
@@ -5501,7 +7204,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.822Z",
+      "checkedAt": "2026-12-28T18:07:43.742Z",
       "page": {
         "title": "VAMOS KEBAP on Instagram: \"🎉 20 % RABATT BEI VAMOS DÖNER! 🌯🔥 Gute Nachrichten für alle! 😍 Ob Mitarbeiter, Studenten oder Gäste – bei uns profitieren ALLE von 20 % Rabatt auf euren Besuch! 🥙 📅 Angebot gültig bis End",
         "description": "25 likes, 0 comments - vamoskebap on December 4, 2026: \"🎉 20 % RABATT BEI VAMOS DÖNER! 🌯🔥 Gute Nachrichten für alle! 😍 Ob Mitarbeiter, Studenten oder Gäste – bei uns profitieren ALLE von 20 % Rabatt auf euren Besuch! 🥙 📅 Angebot gültig bis Ende Jänner! Kommt vorbei und genießt euren Lieblingsdöner zum Vorteilspreis! ❤️ 📍 Franz-Josefs-Kai 27, 1010 Wien VAMOS DÖNER – Wir freuen uns auf euch! #vienna #viennafood ",
@@ -5541,7 +7244,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.103Z",
+      "checkedAt": "2026-12-28T18:07:44.193Z",
       "page": {
         "title": "Jetzt anmelden und Kaffee um € 1,– genießen",
         "description": "Ab sofort gibt es für alle, die sich neu zu unserem Newsletter anmelden, ein kleines Dankeschön: einen Gutschein für ein kleines Kaffeegetränk um nur € 1,–.",
@@ -5585,7 +7288,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.489Z",
+      "checkedAt": "2026-12-28T18:07:43.851Z",
       "page": {
         "title": "Jennifer Yang on Instagram: \"Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon",
         "description": "99 likes, 13 comments - thejenniferyang on December 2, 2026: \"Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon Rolle -20% 🐔 Chili Chicken -20% 📍Rechte Wienzeile 1B, 1040 Wien #wien #österreich #asianfood #cheapeats #viennafood\".",
@@ -5623,7 +7326,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.639Z",
+      "checkedAt": "2026-12-28T18:07:43.870Z",
       "page": {
         "title": "DCIP BISTRO on Instagram: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or",
         "description": "17 likes, 0 comments - dcip.bistro on December 1, 2026: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or lesser value)_ completely for free! Airy, crisp crust, rich toppings, and double the pleasure from the very first slice. How it works: • Call to order: +43 676 5912424 •",
@@ -5663,7 +7366,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:33.519Z",
+      "checkedAt": "2026-12-28T18:07:43.544Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -5701,7 +7404,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.810Z",
+      "checkedAt": "2026-12-28T18:07:44.216Z",
       "page": {
         "title": "AbraKebapRa on Instagram: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vo",
         "description": "2 likes, 1 comments - abrakebapra on November 29, 2026: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen\".",
@@ -5739,7 +7442,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:31.634Z",
+      "checkedAt": "2026-12-28T18:07:42.019Z",
       "page": {
         "title": "Rabattcoupons & App - Nordsee",
         "description": "Mit unseren beliebten Coupons & exklusiven Angeboten kannst Du richtig sparen! Jetzt bei NORDSEE entdecken & in der nächsten Filiale einlösen!",
@@ -5777,7 +7480,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.118Z",
+      "checkedAt": "2026-12-28T18:07:44.528Z",
       "page": {
         "title": "M2 La Romana on Instagram: \"Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen",
         "description": "「Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ」 - 2026年11月26日、m2_laromana",
@@ -5817,7 +7520,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.363Z",
+      "checkedAt": "2026-12-28T18:07:43.753Z",
       "page": {
         "title": "Instagram",
         "description": "",
@@ -5855,7 +7558,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.268Z",
+      "checkedAt": "2026-12-28T18:07:44.410Z",
       "page": {
         "title": "EatinVienna – Genuss in Wien on Instagram: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfe",
         "description": "eatinvienna_ on November 25, 2026: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfekt fürs Schülerbudget 👀 @smashking_burger Auch den Trüffelburger und die Trüffelpommes hab ich richtig gefeiert 🤤 Seid ihr Team Burger oder Smash Dürüm? 👇 📍 Viktor Adler Markt 53/54, 1100 Wien #eatinvienn",
@@ -5893,7 +7596,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.230Z",
+      "checkedAt": "2026-12-28T18:07:44.498Z",
       "page": {
         "title": "Aktuelle Angebote | Vienna Sweets & Gifts",
         "description": "Kostproben, Sonderpreise und ein Blick in unser Geschäft am Neuer Markt.",
@@ -5927,6 +7630,44 @@
       }
     },
     {
+      "dealID": "meta-ig-17957451630296459",
+      "sourceUrl": "https://www.instagram.com/reel/Df6-pVox_B_/",
+      "finalUrl": "https://www.instagram.com/reel/Df6-pVox_B_/",
+      "finalHost": "www.instagram.com",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-28T18:07:44.574Z",
+      "page": {
+        "title": "Lisa entdeckt 🇦🇹 on Instagram: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\"",
+        "description": "70 likes, 13 comments - lisa.maria.b on November 19, 2026: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\".",
+        "heading": "",
+        "headings": [],
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from lisa.maria.b Sign up for Instagram to stay in the loop. Sign up Log in lisa.maria.b and 2 others Original audio lisa.maria.b 5w anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien keshsia_ 4w 🔥🔥 Like Reply doganaydin81 4w Sie können den besten Döner bei Cio's finden🫵 2 likes Reply sumandenis 5w 🔥🔥🔥 1 like Reply talkingholistic 5w 😍😍 1 like Reply sanela.suman 5w 😍😍😍 Like Reply cihanozcelik 5w 🔥🔥 2 likes Reply viennas_joy 5w yes ich liebs😍🔥 Like Reply protein.denis 5w 🔥🔥🔥 Like Reply lisabackt 5w 👏 Like Reply amelievibez 5w Mega 😍 2 likes Reply natalieinvienna 5w 😍😍😍 1 like Reply 70 13 November 19 Log in to like or comment. More posts from lisa.maria.b See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locati"
+      },
+      "dates": {
+        "publicationDate": "2026-11-19T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": true,
+        "hasValidityDate": false
+      }
+    },
+    {
       "dealID": "fc4g-1f2mc3",
       "sourceUrl": "https://join.evofitness.at/eroffnungen/",
       "finalUrl": "https://join.evofitness.at/eroffnungen/",
@@ -5937,7 +7678,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.919Z",
+      "checkedAt": "2026-12-28T18:07:45.033Z",
       "page": {
         "title": "EVO Fitness Österreich | Eröffnung im Februar",
         "description": "Get early access to the opening offer of EVO Fitness in Vienna. Offer available for the first 500 members only.",
@@ -5975,7 +7716,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.721Z",
+      "checkedAt": "2026-12-28T18:07:44.421Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -6013,7 +7754,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.845Z",
+      "checkedAt": "2026-12-28T18:07:44.451Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -6051,7 +7792,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.905Z",
+      "checkedAt": "2026-12-28T18:07:44.685Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -6089,7 +7830,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.926Z",
+      "checkedAt": "2026-12-28T18:07:44.660Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -6127,7 +7868,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:34.925Z",
+      "checkedAt": "2026-12-28T18:07:44.646Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair",
@@ -6165,7 +7906,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.419Z",
+      "checkedAt": "2026-12-28T18:07:45.135Z",
       "page": {
         "title": "IKEA Wien Nord: Freitags länger offen",
         "description": "Hier findest du alle Informationen und Aktionen zum IKEA Einrichtungshaus Wien Nord. Ab 4.9.2026 kannst du jeden Freitag bis 21:00 Uhr shoppen.",
@@ -6177,7 +7918,7 @@
           "\"Mach's Knut\" - unser Smårt Sale* nur im Einrichtungshaus",
           "Scan & Pay nutzen & extra -10 % auf reduzierte KNUT Artikel sichern*"
         ],
-        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Remote Shopping Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Late Night Angebot Nutze unser Late Night Angebot vom 28.12. bis 30.12.2026 und vom 4.1. bis 5.1.2027 , jeweils von 19:00 bis 21:00 Uhr ! Freu dich auf einen köstlichen Hot Dog für nur €1,- und sichere dir einen €10,- Gutschein für deinen nächsten Einkauf . So macht dein IKEA Besuch gleich doppelt Freude! Erfahre mehr zum Angebot Sorry, your browser doesn’t support em"
+        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Jetzt IKEA App herunterladen! ★ ★ ★ ★ ★ Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Late Night Angebot Nutze unser Late Night Angebot vom 28.12. bis 30.12.2026 und vom 4.1. bis 5.1.2027 , jeweils von 19:00 bis 21:00 Uhr ! Freu dich auf einen köstlichen Hot Dog für nur €1,- und sichere dir einen €10,- Gutschein für deinen nächsten Einkauf . So macht dein IKEA Besuch gleich doppelt Freude! Erfahre mehr zum Angebot Sorry, your br"
       },
       "dates": {
         "publicationDate": "",
@@ -6209,7 +7950,7 @@
       "transientError": true,
       "blockedByProtection": false,
       "reason": "HTTP 403",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
       "page": {
         "title": "",
         "description": "",
@@ -6247,7 +7988,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:36.751Z",
+      "checkedAt": "2026-12-28T18:07:45.153Z",
       "page": {
         "title": "Napoleon Wien on Instagram: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob ",
         "description": "napoleon.wien on November 6, 2026: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob nach der Schule, dem Kindergarten oder einem Ausflug - bei uns im Gasthaus Napoleon könnt ihr mit der ganzen Familie stressfrei essen und genießen. Für unsere kleinen Gäste gibt’s eine eigene K",
@@ -6287,7 +8028,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.340Z",
+      "checkedAt": "2026-12-28T18:07:45.219Z",
       "page": {
         "title": "IKEA Wien Westbahnhof Angebote",
         "description": "Hier findest du alle Angebote im IKEA Einrichtungshaus Wien Westbahnhof.",
@@ -6299,7 +8040,7 @@
           "Scan & Pay nutzen & extra -10 % auf reduzierte KNUT Artikel sichern*",
           "Entdecke Angebote nur im IKEA Einrichtungshaus"
         ],
-        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Jetzt IKEA App herunterladen! ★ ★ ★ ★ ★ Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Late Night Angebot Nutze unser Late Night Angebot vom 28.12. bis 30.12.2026 und vom 4.1. bis 5.1.2027 , jeweils von 19:00 bis 21:00 Uhr ! Freu dich auf einen köstlichen Hot Dog für nur €1,- und sichere dir einen €10,- Gutschein für deinen nächsten Einkauf . So macht dein IKEA Besuch gleich doppelt Freude! Erfahre mehr zum Angebot Sorry, your browser doesn’t support embedded videos. Video pausieren Transkript anzeigen \"Mach's Knut\" - unser Smårt Sale* nur im Einrichtungsha"
+        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Late Night Shopping & Angebote zwischen den Feiertagen Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Late Night Angebot Nutze unser Late Night Angebot vom 28.12. bis 30.12.2026 und vom 4.1. bis 5.1.2027 , jeweils von 19:00 bis 21:00 Uhr ! Freu dich auf einen köstlichen Hot Dog für nur €1,- und sichere dir einen €10,- Gutschein für deinen nächsten Einkauf . So macht dein IKEA Besuch gleich doppelt Freude! Erfahre mehr zum Angebot Sorry, your browser doesn’t support embedded videos. Video pausieren Transkript anzeigen \"Mach's Knut\" - unser Smårt Sale* nur im"
       },
       "dates": {
         "publicationDate": "",
@@ -6331,7 +8072,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:35.537Z",
+      "checkedAt": "2026-12-28T18:07:44.883Z",
       "page": {
         "title": "Aktionen | Bäckerei Schwarz",
         "description": "",
@@ -6371,7 +8112,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:36.699Z",
+      "checkedAt": "2026-12-28T18:07:45.385Z",
       "page": {
         "title": "Restaurant Abby am Rochusmarkt on Instagram: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Ges",
         "description": "42 likes, 6 comments - abby.am.rochusmarkt on November 3, 2026: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Geschmack dort, wo er hingehört. 🤤 Diese Qualität zu diesem Preis? Eigentlich kaum möglich. Aber für unsere Kunden machen wir es möglich! ❤️ 🔥 2x saftiges Beef 🍔 Frisch gesmasht 💥 ",
@@ -6399,6 +8140,50 @@
       }
     },
     {
+      "dealID": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+      "sourceUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
+      "finalUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
+      "finalHost": "presse.ikp.at",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-28T18:07:46.483Z",
+      "page": {
+        "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit",
+        "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort …",
+        "heading": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit",
+        "headings": [
+          "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit",
+          "Kontakt",
+          "Alle Inhalte dieser Meldung als .zip:",
+          "Pressetext 3552 Zeichen",
+          "Bilder 4"
+        ],
+        "textSnippet": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit Agentur Wien Salzburg Vorarlberg Graz Leistungen Strategie Content Kanäle Cases Blog Karriere Pressecenter Impressum Datenschutzerklärung Zum Hauptinhalt springen Zum Footer springen 0 Anmelden zum Presseverteiler Mediathek ACO Amazon Web Services Artweger Blaguss Bundesverband Sonnenschutztechnik Bühl Center Cineplexx Colmobil Austria Darbo Essity (SCA) EY FVEK Gardena Gas Connect Austria GBV - Verband gemeinnütziger Bauvereinigungen Getzner Hornbach ikp Salzburg ikp Wien Janssen LAT Nitrogen Libro McArthurGlen MTH Retail Group PAGRO Primark Salesforce sebamed SeneCura SERVICE&MORE Somfy Sony DADC SPIEGLTEC STIHL Tirol Trend Micro VALETTA WKS Fachgruppe Fahrzeughandel und Fahrzeugtechnik WKS Fachgruppe Finanzdienstleister WK UBIT PHH Rechtsanwält:innen AustroCel Hallein AustroCel Hallein Meldungen AKTUELLES "
+      },
+      "dates": {
+        "publicationDate": "2026-11-02T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "focusedContext",
+        "targetDateRaw": "am 2. November 2026",
+        "targetDateKind": "single",
+        "validOn": "2026-11-02",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": false,
+        "mentionsDealTerms": false,
+        "hasPublicationDate": true,
+        "hasValidityDate": true
+      }
+    },
+    {
       "dealID": "joe-omv-current-5044fa7c7e98-60064851e04f",
       "sourceUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
       "finalUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
@@ -6409,7 +8194,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:37.338Z",
+      "checkedAt": "2026-12-28T18:07:46.483Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort …",
@@ -6453,7 +8238,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:37.338Z",
+      "checkedAt": "2026-12-28T18:07:46.483Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für die kalte Jahreszeit",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort …",
@@ -6497,7 +8282,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:36.433Z",
+      "checkedAt": "2026-12-28T18:07:46.457Z",
       "page": {
         "title": "PADELZONE: Vorteil f&uuml;r alle bei Drei | Drei.at",
         "description": "Dein Plus auf dem Padel-Court. Jetzt bis zu 50 % Rabatt auf eine Doppelstunde Padel-Tennis sichern.",
@@ -6540,7 +8325,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:36.444Z",
+      "checkedAt": "2026-12-28T18:07:46.470Z",
       "page": {
         "title": "Ihr Plus beim Fitbleiben | Drei.at",
         "description": "Kr&auml;ftige +Ersparnisse im Fitnessstudio clever fit.",
@@ -6583,19 +8368,19 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:37.403Z",
+      "checkedAt": "2026-12-28T18:07:47.291Z",
       "page": {
         "title": "AIDA Neubaugasse | Wolt | Delivery | Vienna",
         "description": "Check out the store and order now | We bake the world a better place",
         "heading": "AIDA Neubaugasse",
         "headings": [
           "AIDA Neubaugasse",
-          "Most ordered",
-          "San Sebastian Cheesecake Stück",
-          "Tiramisu-Schnitte",
-          "Honey Cake"
+          "Torte des Monats",
+          "Torte des Monats \"Marokkanertorte\"",
+          "See similar stores",
+          "Address"
         ],
-        "textSnippet": "AIDA Neubaugasse | Wolt | Delivery | Vienna 0 View order €0.00 AIDA Neubaugasse We bake the world a better place Discover Most ordered Torte des Monats Aktionen und Specials Plunder & Strudel Tortenschnitten Ganze Strudel Ganze Torten Glückwunschtorten Wiener Kaffespezialitäten Italienische Kaffespezialitäten Snacks Frühstück Tee & Heiße Schokolade Smoothies Alkoholfreie Getränke Alkoholische Getränke Geschenke Krapfen Weihnachten This product offering is in German. Would you like to view a machine translation in another language? Translate Not now Most ordered See all €7.80 San Sebastian Cheesecake Stück 1 pc €7.80/pc €5.90 Tiramisu-Schnitte 1 pc €5.90/pc €6.60 Honey Cake 1 pc €6.60/pc €6.60 Maronitorte Stück 1 pc €6.60/pc €9.50 Apfelstrudel Vanillesauce Gezogen 1 pc €9.50/pc Shop by category Torte des Monats Aktionen und Specials Plunder & Strudel Tortenschnitten Ganze Strudel Ganze To"
+        "textSnippet": "AIDA Neubaugasse | Wolt | Delivery | Vienna 0 View order €0.00 AIDA Neubaugasse We bake the world a better place Torte des Monats Aktionen und Specials Plunder & Strudel Tortenschnitten Ganze Strudel Ganze Torten Glückwunschtorten Wiener Kaffespezialitäten Italienische Kaffespezialitäten Snacks Frühstück Tee & Heiße Schokolade Smoothies Alkoholfreie Getränke Alkoholische Getränke Geschenke Krapfen Weihnachten This product offering is in German. Would you like to view a machine translation in another language? Translate Not now Torte des Monats €69.00 Torte des Monats \"Marokkanertorte\" 1 pc €69.00/pc Aktionen und Specials We bake the world a better place See similar stores Bakery , Coffee & tea , Aida Address Neubaugasse 64, wien 1070 Vienna See map Delivery times Monday 09:00–17:30 Tuesday 09:00–17:30 Wednesday 09:00–17:30 Thursday 09:00–18:00 Friday 10:00–18:00 Saturday 09:00–17:30 Sund"
       },
       "dates": {
         "publicationDate": "",
@@ -6627,7 +8412,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:37.357Z",
+      "checkedAt": "2026-12-28T18:07:46.103Z",
       "page": {
         "title": "Blumen Café Vienna • All Day Brunch on Instagram: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedi",
         "description": "54 likes, 3 comments - blumencafe.wien on October 30, 2026: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedingt eine Kaffeepause im Blumencafé einlegen musst! ✨ 📍 Gersthofer Str. 30, 1180 Wien, Austria 📞 Reservierungen unter: +43 676 4725979\".",
@@ -6665,7 +8450,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.023Z",
+      "checkedAt": "2026-12-28T18:07:46.124Z",
       "page": {
         "title": "Papa Duck Vienna on Instagram: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestauran",
         "description": "27 likes, 0 comments - papa.duck.at on October 26, 2026: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood\".",
@@ -6705,7 +8490,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:37.752Z",
+      "checkedAt": "2026-12-28T18:07:46.894Z",
       "page": {
         "title": "1+1 gratis Pasta mit VAPIANO Studentenrabatt genießen!",
         "description": "Für extra viel Amore: Hol dir diesen verführenden VAPIANO Studentenrabatt aus dem neuen Gutscheinheft mit 1+1 gratis Pasta über die VAPIANO Lovers Ap...",
@@ -6749,7 +8534,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.436Z",
+      "checkedAt": "2026-12-28T18:07:47.434Z",
       "page": {
         "title": "Startseite",
         "description": "Genießen Sie Ihren Kaffee mit sämtlichen in- und ausländischen Tageszeitungen, Bundesländer-Blättern und Journalen Ihrer Wahl. Probieren Sie unsere Kaffeehaus-Schmankerl, verbringen Sie mit Freunden einen gemütlichen Abend mit diversen Schach- und Kartenspielen in unserem Club- und Fernsehraum oder",
@@ -6793,7 +8578,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.632Z",
+      "checkedAt": "2026-12-28T18:07:47.342Z",
       "page": {
         "title": "Ganesha Restaurant 10 EUR Gutschein - Gutschein.at",
         "description": "10 EUR Gutschein für eine kulinarische Reise durch Indien. Jetzt entdecken und sparen!",
@@ -6837,7 +8622,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.417Z",
+      "checkedAt": "2026-12-28T18:07:47.505Z",
       "page": {
         "title": "HITOMI - 10 EUR Gutschein",
         "description": "10 EUR Gutschein für feine asiatische Küche, frisch zubereitet am Wok & Grill. Jetzt schlemmen und sparen!",
@@ -6881,7 +8666,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
       "page": {
         "title": "",
         "description": "",
@@ -6909,6 +8694,50 @@
       }
     },
     {
+      "dealID": "g2-sfff19",
+      "sourceUrl": "https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis",
+      "finalUrl": "https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis",
+      "finalHost": "www.gutschein.at",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-28T18:07:47.777Z",
+      "page": {
+        "title": "Alleewirt 1+1 Schnitzel GRATIS - Gutschein.at",
+        "description": "1+1 Schnitzel GRATIS beim Alleewirt im 22. Bezirk. Jetzt geniesen und sparen!",
+        "heading": "1+1 Schnitzel GRATIS!",
+        "headings": [
+          "1+1 Schnitzel GRATIS!",
+          "Ähnliche Gutscheine",
+          "Mr.Liao",
+          "10 EUR Gutschein!",
+          "Dorfgasthaus Seyring"
+        ],
+        "textSnippet": "Alleewirt 1+1 Schnitzel GRATIS - Gutschein.at Gutscheine Online Gutscheine Geschenkgutscheine Mobile Gutscheine Gutscheinhefte Kategorien Essen / Trinken Urlaub / Reisen Beauty / Wellness Tickets / Unterhaltung Sport / Freizeit Mode / Accessoires Multimedia / Elektronik Bücher / Medien Medizin / Gesundheit Social Facebook Instagram App Firmen Kontakt Suche Open menu Close menu Gutscheine Online Gutscheine Geschenkgutscheine Mobile Gutscheine Gutscheinhefte Kategorien Essen / Trinken Urlaub / Reisen Beauty / Wellness Tickets / Unterhaltung Sport / Freizeit Mode / Accessoires Multimedia / Elektronik Bücher / Medien Medizin / Gesundheit Social Facebook Instagram App Firmen Kontakt Suche Details Karte Funktion Beschreibung Mit diesem Gutschein erhältst Du zwei Portionen Schnitzel zum Preis von einer Portion. Info Erlebe kulinarischen Genuss in entspannter Atmosphäre, direkt am idyllischen Go"
+      },
+      "dates": {
+        "publicationDate": "",
+        "publicationDateSource": "",
+        "targetDateSource": "url",
+        "targetDateRaw": "gültig bis 31.12.2026",
+        "targetDateKind": "end",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": "2026-12-31"
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": false,
+        "hasValidityDate": true
+      }
+    },
+    {
       "dealID": "g2-171hxsm",
       "sourceUrl": "https://www.gutschein.at/11-fahrt-gratis-16",
       "finalUrl": "https://www.gutschein.at/wiener-riesenrad/1-plus-1-fahrt-gratis",
@@ -6919,7 +8748,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.602Z",
+      "checkedAt": "2026-12-28T18:07:48.393Z",
       "page": {
         "title": "Wiener Riesenrad Gutschein: 1+1 Fahrt GRATIS mit dem Wiener Riesenrad - Gutschein.at",
         "description": "Jetzt im Wiener Prater sparen: 1+1 Fahrt mit dem Wiener Riesenrad GRATIS. Gutschein gleich unterwegs mit dem Smartphone einlösen!",
@@ -6963,7 +8792,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.497Z",
+      "checkedAt": "2026-12-28T18:07:48.021Z",
       "page": {
         "title": "Matratzen Discount Gutscheine ▷ Exklusiv 15% Rabatt + 50% Gutschein!",
         "description": "Aktuelle Top Matratzen Discount Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -7007,7 +8836,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.magenta.at",
-      "checkedAt": "2026-12-28T17:34:30.216Z",
+      "checkedAt": "2026-12-28T18:07:40.042Z",
       "page": {
         "title": "",
         "description": "",
@@ -7045,7 +8874,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.565Z",
+      "checkedAt": "2026-12-28T18:07:48.708Z",
       "page": {
         "title": "SHEIN Rabattcode ▷ 30% Rabatt + 70% Gutschein!",
         "description": "Aktuelle Top SHEIN Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -7089,7 +8918,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.562Z",
+      "checkedAt": "2026-12-28T18:07:47.697Z",
       "page": {
         "title": "Wiener Laziz Food — Echte Geschmäcker",
         "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr.",
@@ -7133,7 +8962,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.677Z",
+      "checkedAt": "2026-12-28T18:07:48.778Z",
       "page": {
         "title": "Burger King Gutschein: 1+1 Crispy Chicken GRATIS - Gutschein.at",
         "description": "Jetzt bei Burger King Österreich sparen: 2 Crispy Chicken zum Preis von einem. Gutschein online einlösen – gültig bis 31.12.2026. Jetzt sichern!",
@@ -7177,7 +9006,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.821Z",
+      "checkedAt": "2026-12-28T18:07:47.729Z",
       "page": {
         "title": "Vorteil Pizzamann: Donnerstags 2 + 1 Pizza gratis | Drei.at",
         "description": "Jeden Donnerstag bekommen alle bei Drei bei PIZZAMANN beim Kauf von 2 Pizzen die g&uuml;nstigere gratis dazu. >> Mehr erfahren",
@@ -7220,7 +9049,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:38.868Z",
+      "checkedAt": "2026-12-28T18:07:47.956Z",
       "page": {
         "title": "Drei KinoDonnerstag: 2 Tickets zum Preis von 1 | Drei.at",
         "description": "F&uuml;r alle bei Drei: Zwei Kinotickets zum Preis von einem bekommen - jeden Donnerstag in jedem Cineplexx-Kino oder Constantin-Film Kino. >> Mehr erfahren",
@@ -7263,7 +9092,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.407Z",
+      "checkedAt": "2026-12-28T18:07:47.967Z",
       "page": {
         "title": "Nordsee: 1+1 Wrap | Drei.at",
         "description": "Hier erf&auml;hrst du mehr &uuml;ber deinen Vorteil bei Nordsee >> Jetzt informieren.",
@@ -7306,7 +9135,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.079Z",
+      "checkedAt": "2026-12-28T18:07:48.540Z",
       "page": {
         "title": "Dein Plus bei der reinsten Entspannung | Drei.at",
         "description": "50 % +Ersparnis f&uuml;r die 2. Eintrittskarte in der Therme Wien.",
@@ -7349,7 +9178,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:40.369Z",
+      "checkedAt": "2026-12-28T18:07:48.899Z",
       "page": {
         "title": "Honu Tiki Bowls - Schultergasse | Wolt | Delivery | Vienna",
         "description": "Order now online from the menu | The Tiki makes the difference!",
@@ -7393,7 +9222,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.345Z",
+      "checkedAt": "2026-12-28T18:07:48.176Z",
       "page": {
         "title": "Madame Tussauds Wien: 2 Karten zum Preis von 1 | Drei.at",
         "description": "Ihr Vorteil bei Drei: Hol dir deinen Gutschein f&uuml;r Madame Tussauds Wien: Mit Kaiserin Sisi ein Foto machen, mit David Alaba 11er schie&szlig;en & mit Conchita auf der B&uuml;hne stehen.",
@@ -7436,7 +9265,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.672Z",
+      "checkedAt": "2026-12-28T18:07:48.696Z",
       "page": {
         "title": "IKEA Family Vorteile",
         "description": "Als IKEA Family Mitglied erwarten dich viele exklusive Vorteile. Werde gleich kostenlos Mitglied und profitiere von den tollen Vorteilen.",
@@ -7480,7 +9309,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:40.187Z",
+      "checkedAt": "2026-12-28T18:07:48.699Z",
       "page": {
         "title": "Lebensmittel teilen statt wegwerfen – foodsharing",
         "description": "Auf foodsharing.de kannst du deine Lebensmittel vor dem Verfall an soziale Einrichtungen oder andere Personen abgeben",
@@ -7518,7 +9347,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.645Z",
+      "checkedAt": "2026-12-28T18:07:48.387Z",
       "page": {
         "title": "",
         "description": "",
@@ -7556,7 +9385,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:39.794Z",
+      "checkedAt": "2026-12-28T18:07:48.566Z",
       "page": {
         "title": "Hillsong Wien - Austria",
         "description": "",
@@ -7600,7 +9429,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:40.559Z",
+      "checkedAt": "2026-12-28T18:07:49.145Z",
       "page": {
         "title": "CIG Wien · Internationale Kirche in Wien – Come as you are",
         "description": "Zweisprachige Gottesdienste auf Deutsch & Englisch, jeden Sonntag um 10:30 und 17:00 in Wien-Favoriten. Menschen aus 30+ Nationen. Komm, wie du bist.",
@@ -7644,7 +9473,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:41.267Z",
+      "checkedAt": "2026-12-28T18:07:50.150Z",
       "page": {
         "title": "ICF Wien - Kirche erleben",
         "description": "ICF Wien ist eine christliche Freikirche auf biblischer Grundlage ✓ Jeden Sonntag Gottesdienste ✓ authentisch & relevant ► Mehr erfahren!",
@@ -7688,7 +9517,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-28T17:34:40.400Z",
+      "checkedAt": "2026-12-28T18:07:49.164Z",
       "page": {
         "title": "Connect - VCC JesusZentrum",
         "description": "Im VCC Jesus Zentrum erwartet dich eine starke Community! Nimm an unseren Treffen und Lifegruppen teil, um gemeinsam den Glauben zu vertiefen und echte Freundschaften zu schließen. Sei dabei und entdecke, wie du aktiv mitmachen und Teil unserer Gemeinschaft werden kannst.",
