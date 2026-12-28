@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T21:58:11.953Z",
+  "checkedAt": "2026-12-28T22:29:53.132Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 13,
-    "original": 39,
+    "current": 12,
+    "original": 40,
     "partial": 35,
     "conflict": 0,
     "information": 4,
-    "open": 78,
+    "open": 79,
     "missingEvidence": 35,
     "informationReview": 4,
     "rows": [
@@ -543,11 +543,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "current",
+        "level": "original",
         "kind": "current-approved-source-page",
-        "reason": "source-read-within-24h",
+        "reason": "source-older-than-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-27T22:28:39.986Z"
+        "verifiedAt": "2026-12-14T11:05:08.493Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -683,7 +683,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "448bfe8b73a324423b8e8104b4df0e09e1ea812a646a54180899fe37bcf28b43",
-        "verifiedAt": "2026-12-28T14:21:02.414Z"
+        "verifiedAt": "2026-12-28T22:29:42.044Z"
       },
       {
         "id": "b1-s5vhj5",
@@ -769,7 +769,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-c00687d0c417db5884de",
+  "inputFeedVersion": "ff1-d04b6de19d950c4705d3",
   "assessedCount": 91,
   "finalCount": 91,
   "assessedIds": [
@@ -1987,7 +1987,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1998,14 +1998,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
-        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
-        "verifiedAt": "2026-12-27T22:28:39.986Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "power-food-59969e313103",
@@ -4014,41 +4007,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-28T17:58:05.592Z",
-        "checkedAt": "2026-12-28T17:58:05.592Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2026-12-28T21:58:11.953Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -4058,9 +4024,6 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -4141,6 +4104,7 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
+    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
