@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:32:42.846Z",
+  "generatedAt": "2026-12-28T10:36:22.243Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 342,
-    "uniqueCandidates": 330,
-    "distinctCandidates": 336,
+    "totalCandidates": 341,
+    "uniqueCandidates": 329,
+    "distinctCandidates": 335,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -620,6 +620,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 66,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 62,
+        "totalDeals": 57
       },
       {
         "sourceKey": "food3",
@@ -670,35 +676,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 78,
-        "totalDeals": 58,
-        "fresh1dCount": 11
+        "coverageScore": 79,
+        "totalDeals": 57,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 65,
+        "coverageScore": 66,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 43,
+        "coverageScore": 44,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 41,
+        "coverageScore": 42,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 40,
+        "coverageScore": 41,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 58
+        "sourceWeightScore": 59,
+        "totalDeals": 57
       },
       {
         "sourceKey": "tiktok",
@@ -836,7 +842,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -1022,44 +1027,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 58,
-      "uniqueDeals": 54,
+      "totalDeals": 57,
+      "uniqueDeals": 53,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 11,
+      "fresh1dCount": 14,
       "fresh7dCount": 50,
-      "viennaCount": 43,
-      "foodDrinkCount": 23,
-      "promoCount": 38,
+      "viennaCount": 41,
+      "foodDrinkCount": 24,
+      "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🥂 Letzte Chance – Silvester-Aktion bei Sibel’s!",
-        "Genießt unser festliches 5-Gänge Early-Bird-Menü um 119 € pro Person (zzgl",
-        "Say hola to our Lunch Deal"
+        "20% OFF ALL TICKETS",
+        "1 Liter jetzt nur 0,99 € statt 1,79 €",
+        "The app is free with ads"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-28T08:57:34.314Z",
-        "finishedAt": "2026-12-28T09:05:49.340Z",
-        "observedAt": "2026-12-28T09:05:49.340Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-28T10:12:29.374Z",
+        "finishedAt": "2026-12-28T10:34:19.370Z",
+        "observedAt": "2026-12-28T10:34:19.370Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1410,
-          "freshlyVerified": 1,
-          "retained": 57,
-          "newCollectorIds": 0
+          "freshPostsFetched": 3530,
+          "freshlyVerified": 15,
+          "retained": 42,
+          "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-28T06:45:44.746Z"
+        "lastSuccessfulAt": "2026-12-28T10:34:19.370Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 3,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 52,
@@ -1072,13 +1077,13 @@
       "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
-      "promoRate": 0.7,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.7,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 25
+          "count": 23
         },
         {
           "value": "essen",
@@ -1108,19 +1113,18 @@
         },
         {
           "value": "rabatt",
-          "count": 26
+          "count": 25
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 50,
-      "missionFitScore": 48,
-      "coverageScore": 78,
-      "precisionScore": 60,
-      "sourceWeightScore": 57
+      "healthScore": 62,
+      "missionFitScore": 46,
+      "coverageScore": 79,
+      "precisionScore": 58,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
@@ -1217,7 +1221,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 18,
+      "coverageScore": 19,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1467,7 +1471,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 65,
+      "coverageScore": 66,
       "precisionScore": 28,
       "sourceWeightScore": 34
     },
@@ -1539,7 +1543,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 44,
       "precisionScore": 35,
       "sourceWeightScore": 32
     },
@@ -1607,9 +1611,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 42,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "freikirchen",
@@ -1675,7 +1679,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 41,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
