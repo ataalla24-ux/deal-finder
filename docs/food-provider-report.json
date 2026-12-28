@@ -1,15 +1,138 @@
 {
-  "runId": "52301628639",
+  "runId": "52354802627",
   "mode": "scan",
-  "createdAt": "2026-12-28T13:09:55.115Z",
-  "usage": {},
-  "tasks": [],
-  "skipped": [
+  "createdAt": "2026-12-28T18:10:01.817Z",
+  "usage": {
+    "scrapingbee": {
+      "provider": "scrapingbee",
+      "status": "authenticated",
+      "maximum": 1000,
+      "used": 95,
+      "concurrency": 0
+    },
+    "zyte": {
+      "provider": "zyte",
+      "credentialPresent": true,
+      "credentialFingerprint": "0781603e834b27f27dbaefdcdc9b2a4117ac9fdbe1509d4a657c8b51e52ae60d",
+      "trialKeyBound": true,
+      "status": "provider-blocking-limit-not-live-usage"
+    },
+    "scraperapi": {
+      "provider": "scraperapi",
+      "status": "authenticated",
+      "maximum": 1000,
+      "used": 0,
+      "concurrency": 0,
+      "payAsYouGoEnabled": false,
+      "autoUpgradeEnabled": false,
+      "plan": null,
+      "fields": [
+        "planName",
+        "burst",
+        "concurrencyLimit",
+        "concurrentRequests",
+        "failedRequestCount",
+        "requestCount",
+        "requestLimit",
+        "creditsLeft",
+        "payAsYouGoEnabled",
+        "autoUpgradeEnabled",
+        "subscriptionDate",
+        "lastBillingDate",
+        "nextBillingDate"
+      ],
+      "planFields": []
+    }
+  },
+  "tasks": [
     {
-      "reason": "no-eligible-pages"
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13308121/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733559/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13740375/",
+      "provider": "scraperapi",
+      "cap": 10
     }
   ],
-  "eligiblePages": 0,
+  "skipped": [
+    {
+      "provider": "scrapingbee",
+      "reason": "scrapingbee-trial-unverified-or-expired"
+    },
+    {
+      "provider": "zyte",
+      "reason": "zyte-trial-guard-unverified-or-expired"
+    }
+  ],
+  "eligiblePages": 3,
   "deferredTargets": [],
-  "status": "skipped"
+  "finishedAt": "2026-12-28T18:10:21.567Z",
+  "status": "completed",
+  "results": [
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13308121/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 1777,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    },
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733559/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 2019,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    },
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13740375/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 793,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    }
+  ],
+  "funnel": {
+    "pagesBySource": {
+      "IKEA Food": 3
+    },
+    "statuses": {
+      "direct-no-offer": 3
+    },
+    "rejectionReasons": {},
+    "verificationReasons": {},
+    "directCandidates": 0,
+    "renderedCandidates": 0,
+    "verifiedCandidates": 0
+  },
+  "uniqueVerifiedCandidates": 0,
+  "alreadyKnown": 0,
+  "newPendingCandidates": 0,
+  "pendingCandidates": 0,
+  "slackMessagesSent": 0,
+  "note": "New pending candidates still require central Slack validation and human approval."
 }
