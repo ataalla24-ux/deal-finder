@@ -1,14 +1,21 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-28T17:58:08.686Z",
-  "beforeCount": 88,
-  "afterCount": 88,
+  "checkedAt": "2026-12-28T20:14:08.871Z",
+  "beforeCount": 93,
+  "afterCount": 93,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "gs-646218",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
     },
     {
       "id": "power-729bbd101e30",
@@ -47,18 +54,44 @@
       "fields": [
         "title"
       ]
+    },
+    {
+      "id": "gs-648929",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 88,
+    "assessedCount": 93,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 88,
+    "keptCount": 93,
     "assessments": [
+      {
+        "id": "flight-edb97cf1902cf8dd42ce",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "flight-3c0d21cf575f6a2b4d0c",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "gs-646218",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
       {
         "id": "power-ddb79ed3095f",
         "eligible": false,
@@ -67,6 +100,12 @@
       },
       {
         "id": "meta-ad-1211412704780665",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "meta-ad-1179146878096387",
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
@@ -228,12 +267,6 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "flight-1f0nx10",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "flight-1khuw79",
         "eligible": false,
         "action": "retained",
@@ -313,6 +346,12 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -586,6 +625,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "gs-648929",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       }
     ]
   },
@@ -595,8 +640,8 @@
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -642,6 +687,15 @@
       "lastAttemptAt": null
     },
     {
+      "id": "gs-646218",
+      "fields": [
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
       "id": "g2-1hlgnly",
       "fields": [
         "title"
@@ -649,12 +703,22 @@
       "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-02T06:03:40.306Z"
+    },
+    {
+      "id": "gs-648929",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     }
   ],
   "titleAudit": {
-    "checked": 88,
-    "clear": 83,
-    "flagged": 5,
+    "checked": 93,
+    "clear": 87,
+    "flagged": 6,
     "protected": 1,
     "issues": [
       {
@@ -679,6 +743,11 @@
       },
       {
         "id": "g2-1hlgnly",
+        "issue": "needs-grounded-title-review",
+        "status": "source-unavailable"
+      },
+      {
+        "id": "gs-648929",
         "issue": "needs-grounded-title-review",
         "status": "source-unavailable"
       }
