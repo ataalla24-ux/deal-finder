@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T14:25:34.823Z",
+  "generatedAt": "2026-12-28T14:46:34.223Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 23,
-    "allowed": 0,
-    "blocked": 23,
-    "warnings": 0,
+    "total": 27,
+    "allowed": 1,
+    "blocked": 26,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 11,
@@ -19,7 +19,8 @@
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
-      "kein konkretes Angebot erkennbar": 1
+      "kein konkretes Angebot erkennbar": 2,
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -27,9 +28,9 @@
       "abgelaufen": 8,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
-      "sonstiges": 2,
+      "sonstiges": 4,
       "ausgeschlossene Quelle": 1,
-      "kein konkreter Deal": 1
+      "kein konkreter Deal": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -53,6 +54,15 @@
           "Gewinnspiel": 6,
           "älter als 7 Tage": 6,
           "abgelaufen": 6
+        }
+      },
+      "MediaMarkt": {
+        "total": 2,
+        "allowed": 1,
+        "blocked": 1,
+        "warnings": 1,
+        "reasonCategoryCounts": {
+          "kein konkreter Deal": 1
         }
       },
       "member-benefits-scraper": {
@@ -95,10 +105,37 @@
           "nicht Wien": 1,
           "kein konkreter Deal": 1
         }
+      },
+      "power-official-food": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "sonstiges": 2
+        }
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-ddb79ed3095f",
+      "title": "Jetzt gratis Soundbar sichern",
+      "brand": "MediaMarkt",
+      "source": "MediaMarkt",
+      "url": "https://www.mediamarkt.at/de/campaign/hisense-soundbar",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-28T14:41:12.986Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -537,12 +574,65 @@
       "expiryDate": "2026-12-31",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "power-food-2d650a15e949",
+      "title": "King Deal Small – 5€ Klein im Preis, groß im Geschmack!",
+      "brand": "Burger King",
+      "source": "power-official-food",
+      "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
+      "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-28T14:41:39.294Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "power-food-b7782a93bd32",
+      "title": "Burger King: Angebot – Details ansehen",
+      "brand": "Burger King",
+      "source": "power-official-food",
+      "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
+      "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-28T14:41:39.294Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "power-c251638a3a3a",
+      "title": "10% in der App",
+      "brand": "MediaMarkt",
+      "source": "MediaMarkt",
+      "url": "https://www.mediamarkt.at/de/campaign/abverkauf-restposten",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-28T14:41:12.986Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
     }
   ],
   "discoveryScreen": {
     "day": "2026-12-28",
-    "input": 155,
-    "selected": 23,
+    "input": 159,
+    "selected": 27,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -560,7 +650,7 @@
       "price-without-offer": 9,
       "ticket-price-without-saving": 1,
       "matching-service-without-offer": 1,
-      "promotion-without-saving": 2,
+      "promotion-without-saving": 3,
       "housing-notification-service": 1,
       "business-card-prototype": 1,
       "free-viewing-reference": 1
@@ -568,30 +658,30 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52314454391",
-    "headSha": "63e2f9f735a272dcdbbdbb2d87d8fcf5e9658d72",
-    "checkoutSha": "63e2f9f735a272dcdbbdbb2d87d8fcf5e9658d72",
+    "runId": "52317995446",
+    "headSha": "9760b7e9f744d20ce4168576db11f388b7aa9450",
+    "checkoutSha": "9760b7e9f744d20ce4168576db11f388b7aa9450",
     "triggeringRun": {
-      "runId": "52313905345",
-      "headSha": "c2014b1f9f53571e2b8a2a2a026e8f71b860694b",
-      "event": "schedule",
-      "name": "Member Benefits Scraper",
-      "startedAt": "2026-12-28T14:20:19.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52313905345"
+      "runId": "52317234248",
+      "headSha": "d18899b2f5eeb225474ead1c4308404358f50f50",
+      "event": "workflow_dispatch",
+      "name": "Power Scraper",
+      "startedAt": "2026-12-28T14:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52317234248"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52314454391"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52317995446"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-28T14:25:34.840Z",
+    "checkedAt": "2026-12-28T14:46:47.597Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 0,
     "counts": {},
     "rows": []
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-28T14:25:34.840Z",
+    "checkedAt": "2026-12-28T14:46:47.597Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

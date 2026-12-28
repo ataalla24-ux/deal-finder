@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T14:24:36.960Z",
+  "generatedAt": "2026-12-28T14:45:31.465Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T14:03:09.656Z",
+      "feedbackUpdatedAt": "2026-12-28T14:28:05.686Z",
       "lastPublicCheck": "2026-12-28T00:59:16.029Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 3,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 336,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 331,
+    "totalCandidates": 338,
+    "uniqueCandidates": 328,
+    "distinctCandidates": 333,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -1772,40 +1772,40 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 21,
-      "uniqueDeals": 21,
+      "totalDeals": 23,
+      "uniqueDeals": 23,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 7,
-      "foodDrinkCount": 11,
-      "promoCount": 11,
+      "foodDrinkCount": 13,
+      "promoCount": 14,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
-        "PEAQ Partybox kaufen & gratis Rolling Kopfhörer abstauben!"
+        "Jetzt gratis Soundbar sichern",
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-28T06:25:50.995Z",
-        "finishedAt": "2026-12-28T06:27:39.601Z",
-        "observedAt": "2026-12-28T06:27:39.601Z",
+        "startedAt": "2026-12-28T14:41:12.986Z",
+        "finishedAt": "2026-12-28T14:43:09.293Z",
+        "observedAt": "2026-12-28T14:43:09.293Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 21,
-          "normalizedCandidates": 21,
+          "rawCandidates": 23,
+          "normalizedCandidates": 23,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 21,
+          "acceptedDeals": 23,
           "rejectedDeals": 0
         },
-        "durationMs": 108606,
+        "durationMs": 116307,
         "rejectedByReason": {},
-        "errorCount": 21,
+        "errorCount": 23,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
@@ -1826,36 +1826,32 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0.3,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 57.7,
+      "averageQualityScore": 57.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 7
+          "count": 11
         },
         {
           "value": "technik",
-          "count": 7
+          "count": 8
         },
         {
           "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "sport",
           "count": 2
         },
         {
-          "value": "trinken",
+          "value": "sport",
           "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 14
+          "count": 15
         },
         {
           "value": "gratis",
@@ -1863,7 +1859,7 @@
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
@@ -1873,10 +1869,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 36,
-      "coverageScore": 29,
-      "precisionScore": 45,
-      "sourceWeightScore": 33
+      "missionFitScore": 42,
+      "coverageScore": 32,
+      "precisionScore": 50,
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "vienna-websites",
