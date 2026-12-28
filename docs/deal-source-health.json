@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T07:51:08.123Z",
+  "generatedAt": "2026-12-28T07:58:42.117Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-28T01:41:55.129Z",
+        "observedAt": "2026-12-28T07:56:56.139Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-28T19:10:40.478Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-28T01:41:55.129Z",
+        "observedAt": "2026-12-28T07:56:56.139Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-28T01:41:55.129Z",
+        "observedAt": "2026-12-28T07:56:56.139Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T07:32:51.237Z",
+      "feedbackUpdatedAt": "2026-12-28T07:57:28.907Z",
       "lastPublicCheck": "2026-12-28T00:59:16.029Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 342,
-    "uniqueCandidates": 334,
+    "totalCandidates": 343,
+    "uniqueCandidates": 333,
     "distinctCandidates": 338,
-    "duplicateClusters": 4,
+    "duplicateClusters": 5,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl2",
@@ -648,16 +648,16 @@
         "totalDeals": 11
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 61,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 50,
-        "totalDeals": 60
       }
     ],
     "topCoverageSources": [
@@ -707,8 +707,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 66,
-        "totalDeals": 1
+        "precisionScore": 68,
+        "totalDeals": 2
       },
       {
         "sourceKey": "vienna-websites",
@@ -743,6 +743,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 50,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "sourceWeightScore": 47,
@@ -753,12 +759,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 47,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 46,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -1017,9 +1017,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 60,
-      "uniqueDeals": 57,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "uniqueDeals": 56,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 13,
       "fresh7dCount": 54,
       "viennaCount": 45,
@@ -1060,7 +1060,7 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 1,
+      "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
@@ -1219,30 +1219,31 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 1,
+      "totalDeals": 2,
       "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 1,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "5-Gänge-Silvestermenü zum Early-Bird-Termin für 119 € plus 4 € Gedeck"
+        "Silvester-Aktionsmenü bei Sibel’s",
+        "5-Gänge-Early-Bird-Silvestermenü im BOLENA"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-28T01:41:55.129Z",
-        "observedAt": "2026-12-28T01:41:55.129Z",
+        "finishedAt": "2026-12-28T07:56:56.139Z",
+        "observedAt": "2026-12-28T07:56:56.139Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 31,
-          "acceptedDeals": 1
+          "discoveredCandidates": 33,
+          "acceptedDeals": 2
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1259,37 +1260,37 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.5,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 96,
+      "averageQualityScore": 98.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 50,
-      "coverageScore": 11,
-      "precisionScore": 66,
-      "sourceWeightScore": 45
+      "missionFitScore": 61,
+      "coverageScore": 12,
+      "precisionScore": 68,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "food3",
