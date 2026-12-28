@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SOURCE_RECOVERY_LANES as lanes, claimScheduledSourceRun } from '../src/scheduled-source-recovery.js';
+import { createHash } from 'node:crypto';
+import { SOURCE_RECOVERY_LANES as lanes, claimScheduledSourceRun, recoverScheduledSources } from '../src/scheduled-source-recovery.js';
 import { claimSourceAdmission } from '../../scripts/claim-scheduled-source.mjs';
 import worker from '../src/index.js';
 const now = new Date('2026-12-03T05:10:00Z');
@@ -196,7 +197,14 @@ async function admissionOnly(workflow, conclusion = 'failure') {
   const f = fixture();
   const yaml = await readFile(new URL(`../../.github/workflows/${workflow}`, import.meta.url), 'utf8');
   const names = [...yaml.split('\njobs:\n')[1].matchAll(/^  ([a-z0-9-]+):\s*$/gm)].map(match => match[1]);
+  // Only the reviewed Key 3 shape may have a job before admission.
+  const key3 = workflow === 'firecrawl-consumables-key3.yml';
+  if (key3) {
+    assert.deepEqual(names, ['review-saved', 'source-admission', 'consumables']);
+    names.shift();
+  }
   assert.equal(names.shift(), 'source-admission');
+  if (key3) names.unshift('review-saved');
   assert.ok(names.length);
   const admission = yaml.split('\n  source-admission:')[1].split(/\n  \S/)[0];
   const actions = [...admission.matchAll(/^ +(?:- )?(?:uses|run): (.+)$/gm)].map(match => match[1]);
@@ -325,4 +333,142 @@ test('unrecognized diagnostics are neither logged nor used as authorization', as
     apiBase: 'https://worker.example', token: 'test', fetchImpl: async () => new Response('private failure details',
       { status: 503, headers: { 'X-Source-Admission-Phase': 'claim-write private message' } }),
   }), { message: 'Source admission unavailable (HTTP 503)' });
+});
+
+test('Key 3 requires complete proof that both other jobs were skipped', async () => {
+  const workflow = 'firecrawl-consumables-key3.yml';
+  for (const change of [
+    job => { job.conclusion = 'success'; },
+    job => { job.conclusion = 'failure'; },
+    job => { job.steps.push({ name:'Unverified step', status:'completed' }); },
+    job => { job.name = 'unexpected'; },
+    job => { job.head_sha = 'b'.repeat(40); },
+    (_, proof) => { proof.jobs.splice(1,1); proof.total_count--; },
+    (_, proof) => { proof.jobs.splice(2,1); proof.total_count--; },
+    (_, proof) => { proof.jobs[2].conclusion = 'success'; },
+    (_, proof) => { proof.jobs[2].name = 'review-saved'; },
+  ]) {
+    const f = await admissionOnly(workflow);
+    const review = f.jobs.jobs.find(job=>job.name === 'review-saved');
+    change(review, f.jobs);
+    assert.equal((await f.claim('100', now, workflow)).reason, 'recent-source-attempt', String(change));
+    assert.equal(f.data.has('watchdog:scheduled-source:admission:' + workflow), false);
+  }
+});
+
+const key3 = 'firecrawl-consumables-key3.yml';
+const key3Claim = 'watchdog:scheduled-source:admission:' + key3;
+
+async function savedReview() {
+  const f = await admissionOnly(key3, 'success');
+  Object.assign(f.history[0], { workflow_id:236403355, event:'workflow_dispatch',
+    display_title:'Firecrawl Key 3 - Consumables' });
+  const [gate, review] = f.jobs.jobs;
+  Object.assign(gate, { conclusion:'skipped', steps:[] });
+  const names = ['Set up job','Run actions/checkout@v4','Run actions/setup-node@v4','Run npm ci',
+    'Test offline recovery and encrypted storage','Recheck only previously saved raw results',
+    'Post Run actions/setup-node@v4','Post Run actions/checkout@v4','Complete job'];
+  Object.assign(review, { conclusion:'success', steps:names.map((name,i)=>({
+    number:i<6 ? i+1 : i+5, name, status:'completed', conclusion:'success',
+  })) });
+  return f;
+}
+
+test('the audited saved-only job still uses no Firecrawl client or network verification',async()=>{
+  const yaml = await readFile(new URL('../../.github/workflows/'+key3, import.meta.url),'utf8');
+  // Named steps cannot reveal a changed command. Require review of any change
+  // to the job that issues this receipt, including its inputs and permissions.
+  const body = yaml.replaceAll('\r\n','\n').split('  review-saved:\n')[1].split('  source-admission:\n')[0];
+  assert.equal(createHash('sha256').update(body).digest('hex'),
+    '266ef794b117f967e9def83f34fd40a00b7062ef8cb718c0c9f7af94ec33a84d');
+  const code = await readFile(new URL('../../scraper/firecrawl-consumables.js', import.meta.url),'utf8');
+  assert.ok(code.includes("const savedOnly = process.argv.includes('--review-saved')"));
+  assert.ok(code.includes('const firecrawl = savedOnly ? null : new Firecrawl'));
+  assert.ok(code.includes('savedOnly ? reviewStored() : main()'));
+  const saved = code.split('async function reviewStored()')[1].split('async function main()')[0];
+  assert.match(saved,/maxNetworkVerifications:\s*0\b/);
+  assert.doesNotMatch(saved,/\bfetch\s*\(|\bfirecrawl\.|\.resume\(/);
+});
+
+test('a complete saved-only review can be followed by one regular admission within the existing GET budget',async()=>{
+  const f=await savedReview();
+  f.jobs.jobs.reverse();
+  assert.equal((await f.claim('100',now,key3)).allowed,true);
+  assert.equal(f.fetchCalls,3);
+  assert.equal(f.data.get(key3Claim).runId,'100');
+  assert.equal((await f.claim('101',now,key3)).reason,'source-cadence');
+  assert.equal(f.fetchCalls,3);
+});
+
+test('a saved-only review never masks partial, altered, failed, or actual provider work',async()=>{
+  for(const change of [
+    r=>r.workflow_id++, r=>r.event='schedule', r=>r.event='push', r=>r.event='unknown',
+    r=>r.display_title='TikTok browser candidate import', r=>r.display_title='other',
+    r=>r.head_branch='other', r=>r.head_sha='b'.repeat(40), r=>r.run_attempt=2,
+    r=>r.conclusion='failure', r=>r.path='.github/workflows/other.yml', r=>r.updated_at='bad',
+    (_,g)=>g.steps.push({name:'claim'}), (_,g)=>g.conclusion='success',
+    (_,g,r)=>r.steps.pop(), (_,g,r)=>r.steps[5].name='Run search', (_,g,r)=>r.steps[4].number++,
+    (_,g,r)=>r.steps[4].conclusion='failure', (_,g,r)=>r.steps[6].status='in_progress',
+    (_,g,r)=>r.steps.push(r.steps[0]), (_,g,r)=>r.id=g.id, (_,g,r)=>r.run_id++,
+    (_,g,r)=>r.conclusion='failure', (_,g,r)=>r.run_attempt++, (_,g,r)=>r.status='queued',
+    (_,g,r)=>r.head_branch='other', (_,g,r)=>r.head_sha='c'.repeat(40),
+    (_,g,r,c)=>c.conclusion='success', (_,g,r,c)=>c.steps.push({name:'provider'}),
+    (_,g,r,c)=>c.name='review-saved', (_,g,r,c,p)=>p.total_count++,
+    (_,g,r,c,p)=>{p.total_count--;p.jobs.pop();},
+    (_,g,r,c,p)=>{p.total_count++;p.jobs.push({...g,id:4,name:'other'});},
+  ]){
+    const f=await savedReview();
+    change(f.history[0],...f.jobs.jobs,f.jobs);
+    assert.equal((await f.claim('100',now,key3)).reason,'recent-source-attempt',String(change));
+    assert.equal(f.data.has(key3Claim),false);
+    assert.ok(f.fetchCalls<=3);
+  }
+  const f=await savedReview();
+  f.jobError=true;
+  await assert.rejects(f.claim('100',now,key3),/503/);
+  assert.equal(f.data.size,0);
+});
+
+test('a previous Key 3 search or claim, or three recent attempts, always retain the original protection',async()=>{
+  const recent = new Date(+now-86400000+1).toISOString();
+  for (const n of [1,2]) {
+    const f=await savedReview();
+    for(let i=0;i<n;i++) f.history.push({...f.history[0],id:98-i,event:'schedule',
+      created_at:recent,run_started_at:recent,updated_at:recent});
+    assert.equal((await f.claim('100',now,key3)).reason,'recent-source-attempt');
+    assert.equal(f.fetchCalls,n===1?4:2);
+    assert.equal(f.data.has(key3Claim),false);
+  }
+  const f=await savedReview();
+  f.data.set(key3Claim,{runId:'98',claimedAt:recent});
+  assert.equal((await f.claim('100',now,key3)).reason,'source-cadence');
+  assert.equal(f.fetchCalls,0);
+  assert.equal((await f.claim('101',new Date(+now+1),key3)).allowed,true);
+});
+
+test('the watchdog recovers only proven skipped provider work and writes one intent',async()=>{
+  for(const ran of [false,true]) {
+    const f=await savedReview();
+    if(ran) f.jobs.jobs[2].conclusion='success';
+    const prefix='watchdog:scheduled-source:';
+    const request = async()=>{
+      f.data.set(prefix+'cursor',{next:lanes.findIndex(l=>l.workflow===key3)});
+      const result = await recoverScheduledSources(f.env,{now,maxChecks:1,fetchImpl:async(url,init)=>{
+        if(url.endsWith('/dispatches')) {
+          assert.equal(init.method,'POST');
+          assert.deepEqual(JSON.parse(init.body),{ref:'main'});
+          posts++; return new Response(null,{status:204});
+        }
+        if(url.includes('/runs?')){ f.fetchCalls++; return Response.json({workflow_runs:f.history}); }
+        return f.fetchImpl(url);
+      }});
+      return result[0].action;
+    };
+    let posts=0;
+    assert.equal(await request(),ran?'recent':'requested');
+    assert.equal(f.fetchCalls,3);
+    if(!ran)assert.equal(await request(),'cooldown');
+    assert.equal(posts,ran?0:1);
+    assert.equal(f.data.has(prefix+key3),!ran);
+  }
 });

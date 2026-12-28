@@ -20,6 +20,7 @@ const PREFIX = 'watchdog:scheduled-source:';
 const GRACE_MS = 15 * 60_000;
 // Deliberately exhaustive. A changed workflow shape needs review before its
 // runs can qualify as proof of *no* provider work.
+const KEY3 = 'firecrawl-consumables-key3.yml';
 const SOURCE_JOBS = {
   'tiktok-deals.yml': ['scan-deals', 'import-browser-posts'],
   'apify-discovery.yml': ['discover'],
@@ -30,7 +31,7 @@ const SOURCE_JOBS = {
   'firecrawl-gastro-key1.yml': ['gastro'],
   'vienna-merchant-discovery.yml': ['discover'],
   'firecrawl-food-key2.yml': ['food'],
-  'firecrawl-consumables-key3.yml': ['consumables'],
+  [KEY3]: ['review-saved', 'consumables'],
   'firecrawl-instagram-key4.yml': ['gastro'],
   'firecrawl-instagram-key5.yml': ['instagram-gastro'],
   'firecrawl-daily-sync.yml': ['scrape-and-prepare'],
@@ -51,7 +52,28 @@ function canCheckAdmission(run, workflow, now, admission) {
     && run.path === `.github/workflows/${workflow}` && /^[a-f0-9]{40}$/.test(run.head_sha)
     && updated >= timestamp(run.run_started_at) && updated <= +now;
 }
-async function onlyAdmissionRan(run, workflow, read) {
+// The manual Key 3 replay reads encrypted results without starting a
+// provider search. Recognize it only from the complete GitHub job record.
+// Names alone (including display_title) never exempt a Key 3 run.
+const SAVED_REVIEW_STEPS = [
+  [1, 'Set up job'], [2, 'Run actions/checkout@v4'], [3, 'Run actions/setup-node@v4'],
+  [4, 'Run npm ci'], [5, 'Test offline recovery and encrypted storage'],
+  [6, 'Recheck only previously saved raw results'], [11, 'Post Run actions/setup-node@v4'],
+  [12, 'Post Run actions/checkout@v4'], [13, 'Complete job'],
+];
+function savedReviewOnly(run, jobs) {
+  if (run.workflow_id !== 236403355 || run.display_title !== 'Firecrawl Key 3 - Consumables'
+    || run.event !== 'workflow_dispatch' || run.conclusion !== 'success') return false;
+  const review = jobs.find(job => job.name === 'review-saved');
+  return review?.conclusion === 'success' && review.steps.length === SAVED_REVIEW_STEPS.length
+    && SAVED_REVIEW_STEPS.every(([number, name], i) => {
+      const step = review.steps[i];
+      return step?.number === number && step.name === name && step.status === 'completed' && step.conclusion === 'success';
+    }) && ['source-admission', 'consumables'].every(name =>
+      jobs.some(job => job.name === name && job.conclusion === 'skipped' && job.steps.length === 0));
+}
+
+async function provenNoSourceWork(run, workflow, read) {
   const expected = SOURCE_JOBS[workflow];
   if (!expected) return false;
   const payload = await read(`/actions/runs/${run.id}/attempts/1/jobs?per_page=10`);
@@ -62,6 +84,7 @@ async function onlyAdmissionRan(run, workflow, read) {
       && job.head_branch === run.head_branch && Array.isArray(job.steps))
     || new Set(jobs.map(job => job.id)).size !== jobs.length) return false;
   const gate = jobs.find(job => job.name === 'source-admission');
+  if (workflow === KEY3 && gate?.conclusion === 'skipped') return savedReviewOnly(run, jobs);
   if (!gate || gate.conclusion !== run.conclusion) return false;
   const audit = ['apify-discovery.yml', 'food-provider-discovery.yml'].includes(workflow);
   const expectedSteps = ['Set up job', ...(audit ? [`Run echo 'allowed=true' >> "$GITHUB_OUTPUT"`] : []),
@@ -84,7 +107,7 @@ async function sourceRuns(payload, now, { lane, read, admission, slot = Infinity
     return !(excludeRunId && ['queued', 'pending'].includes(run.status) && /^[1-9]\d{0,19}$/.test(id) && BigInt(id) > BigInt(excludeRunId));
   });
   const active = others.some(run => run.status !== 'completed');
-  const scans = others.filter(run => !['TikTok browser candidate import', 'Apify 2 credential audit', 'Food provider credential audit'].includes(run.display_title)
+  const scans = lane.workflow === KEY3 ? others : others.filter(run => !['TikTok browser candidate import', 'Apify 2 credential audit', 'Food provider credential audit'].includes(run.display_title)
     && ['schedule', 'workflow_dispatch', 'push'].includes(run.event));
   const times = scans.map(run => {
     const created = timestamp(run.created_at);
@@ -101,7 +124,7 @@ async function sourceRuns(payload, now, { lane, read, admission, slot = Infinity
   if (active || !recent.length || recent.length > 2
     || recent.some(({ run }) => !canCheckAdmission(run, lane.workflow, now, admission))) return { active, newest };
   for (const { run } of recent) {
-    if (!await onlyAdmissionRan(run, lane.workflow, read)) return { active, newest };
+    if (!await provenNoSourceWork(run, lane.workflow, read)) return { active, newest };
   }
   return { active, newest: Math.max(0, ...times.filter(row => !blocks(row.at)).map(row => row.at)) };
 }
