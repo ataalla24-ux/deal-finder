@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-28T20:37:40.997Z",
+  "generatedAt": "2026-12-28T20:45:53.060Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-28T14:11:11.273Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-28T19:10:40.478Z",
-        "attempted": 0,
+        "observedAt": "2026-12-28T20:40:41.149Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-29T20:40:37.516Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-28T14:11:11.273Z",
+        "observedAt": "2026-12-28T20:40:41.149Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-28T14:11:11.273Z",
+        "observedAt": "2026-12-28T20:40:41.149Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-28T20:18:08.287Z",
+      "lastPublicCheck": "2026-12-28T20:40:41.396Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T20:11:30.381Z",
-      "lastPublicCheck": "2026-12-28T20:18:08.287Z",
+      "feedbackUpdatedAt": "2026-12-28T20:44:37.048Z",
+      "lastPublicCheck": "2026-12-28T20:40:41.396Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
         "confirmedApproved": 2,
@@ -1366,7 +1366,7 @@
       "topCategories": [
         {
           "value": "shopping",
-          "count": 53
+          "count": 54
         },
         {
           "value": "beauty",
@@ -1379,10 +1379,6 @@
         {
           "value": "technik",
           "count": 2
-        },
-        {
-          "value": "kirche",
-          "count": 1
         },
         {
           "value": "reisen",
@@ -3043,12 +3039,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-28T14:11:11.273Z",
-        "observedAt": "2026-12-28T14:11:11.273Z",
+        "finishedAt": "2026-12-28T20:40:41.149Z",
+        "observedAt": "2026-12-28T20:40:41.149Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 33,
+          "discoveredCandidates": 1,
           "acceptedDeals": 0
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
