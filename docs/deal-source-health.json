@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:28:02.326Z",
+  "generatedAt": "2026-12-28T10:32:42.846Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 341,
-    "uniqueCandidates": 331,
+    "totalCandidates": 342,
+    "uniqueCandidates": 330,
     "distinctCandidates": 336,
-    "duplicateClusters": 5,
+    "duplicateClusters": 6,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl2",
@@ -625,6 +625,12 @@
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 42,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 6,
         "totalDeals": 1
       }
     ],
@@ -763,16 +769,6 @@
     ],
     "topSourcesToFix": [
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 0,
-        "issues": [
-          "Collector-Bericht älter als 36 Stunden",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
         "sourceKey": "food-providers",
         "sourceLabel": "food-providers",
         "healthScore": 0,
@@ -817,6 +813,16 @@
         "healthScore": 0,
         "issues": [
           "Collector-Bericht älter als 36 Stunden",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "vienna-promo-radar",
+        "sourceLabel": "Vienna Promo Radar",
+        "healthScore": 0,
+        "issues": [
+          "kein datierter Collector-Lauf belegt",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -1961,9 +1967,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 11,
-      "uniqueDeals": 10,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 9,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 0,
@@ -2010,8 +2016,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0,
       "fresh7dRate": 0.3,
       "viennaRate": 0,
@@ -2055,7 +2061,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 45,
       "sourceWeightScore": 34
     },
@@ -2844,41 +2850,42 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 0,
+      "totalDeals": 1,
       "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 0,
+      "fresh7dCount": 1,
       "viennaCount": 0,
       "foodDrinkCount": 0,
       "promoCount": 0,
       "missingUrlCount": 0,
-      "sampleTitles": [],
+      "sampleTitles": [
+        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ..."
+      ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-26T08:55:00.638Z",
-        "finishedAt": "2026-12-26T09:02:17.207Z",
-        "observedAt": "2026-12-26T09:02:17.207Z",
-        "evidenceFreshness": "stale",
+        "startedAt": "2026-12-28T10:24:57.429Z",
+        "finishedAt": "2026-12-28T10:31:12.174Z",
+        "observedAt": "2026-12-28T10:31:12.174Z",
+        "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 29,
-          "normalizedCandidates": 122,
-          "verifiedCandidates": 4,
-          "previousDeals": 3,
-          "acceptedDeals": 4,
-          "rejectedDeals": 3,
-          "retained": 1
+          "rawCandidates": 28,
+          "normalizedCandidates": 163,
+          "verifiedCandidates": 3,
+          "previousDeals": 0,
+          "acceptedDeals": 3,
+          "rejectedDeals": 1,
+          "retained": 0
         },
-        "durationMs": 436569,
+        "durationMs": 374745,
         "rejectedByReason": {
-          "excluded-downstream-source:NeoTaste": 1,
-          "non-guaranteed-prize": 2
+          "non-guaranteed-prize": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-26T09:02:17.207Z"
+        "lastSuccessfulAt": "2026-12-28T10:31:12.174Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -2894,25 +2901,38 @@
         "observedPublic": 0
       },
       "uniqueRate": 0,
-      "duplicateRate": 0,
+      "duplicateRate": 1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0,
+      "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "liefert aktuell 0 Deals"
+      "averageQualityScore": 60,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 1
+        }
       ],
-      "healthScore": 0,
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 6,
       "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
+      "coverageScore": 1,
+      "precisionScore": 6,
+      "sourceWeightScore": 3
     },
     {
       "sourceKey": "food-providers",
