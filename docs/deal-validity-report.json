@@ -1,21 +1,22 @@
 {
-  "generatedAt": "2026-12-28T22:50:58.228Z",
+  "generatedAt": "2026-12-28T23:01:19.113Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 24,
+    "total": 25,
     "allowed": 0,
-    "blocked": 24,
+    "blocked": 25,
     "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "kein konkretes Angebot erkennbar": 3,
+      "abgelaufen (2026-12-28)": 1,
       "nicht eindeutig in Wien": 10,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 1,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 2,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1,
@@ -24,11 +25,11 @@
     "reasonCategoryCounts": {
       "ungültige URL": 6,
       "kein konkreter Deal": 3,
+      "abgelaufen": 8,
       "nicht Wien": 10,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
-      "abgelaufen": 7,
-      "sonstiges": 3,
+      "sonstiges": 4,
       "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
@@ -39,7 +40,8 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "ungültige URL": 6,
-          "kein konkreter Deal": 1
+          "kein konkreter Deal": 1,
+          "abgelaufen": 1
         }
       },
       "Instagram Daily Sync v2": {
@@ -82,11 +84,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 2,
+        "total": 3,
         "allowed": 0,
-        "blocked": 2,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "sonstiges": 1,
           "nicht Wien": 2
         }
       },
@@ -158,7 +161,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/babymarkt",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-28)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-28T17:08:25.099Z",
@@ -357,6 +361,26 @@
       "sourceAgeDays": null,
       "expiryDate": "2027-01-06",
       "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18408254605165414",
+      "title": "10 % auf DDSG-Gutscheine sparen",
+      "brand": "Winter",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhU2INHI3-J/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-24T09:08:29.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 4,
+      "expiryDate": "",
+      "expirySource": "",
       "urlStatus": "HTTP 200"
     },
     {
@@ -572,9 +596,9 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-28",
-    "input": 159,
-    "selected": 24,
+    "day": "2026-12-29",
+    "input": 160,
+    "selected": 25,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -589,7 +613,7 @@
     },
     "held": {
       "sale-without-saving": 3,
-      "price-without-offer": 9,
+      "price-without-offer": 8,
       "ticket-price-without-saving": 1,
       "matching-service-without-offer": 1,
       "promotion-without-saving": 3,
@@ -600,30 +624,30 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52402205126",
-    "headSha": "f1dca25b3636946ccb9dac7d701cd6f44d1516ec",
-    "checkoutSha": "54df716577788223c3cd73739765b3e4dae972a0",
+    "runId": "52403811909",
+    "headSha": "0613d3cd52a1cc59025020b3d69b21d170ed6766",
+    "checkoutSha": "0613d3cd52a1cc59025020b3d69b21d170ed6766",
     "triggeringRun": {
-      "runId": "52400803074",
-      "headSha": "f881ecaf4b0feda4fb2b02f59b80dde646bac809",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-28T22:38:23.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52400803074"
+      "runId": "52403750082",
+      "headSha": "0613d3cd52a1cc59025020b3d69b21d170ed6766",
+      "event": "schedule",
+      "name": "Apify Instagram Fresh Scan",
+      "startedAt": "2026-12-28T22:57:35.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52403750082"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52402205126"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52403811909"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-28T22:50:58.251Z",
+    "checkedAt": "2026-12-28T23:01:19.139Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 0,
     "counts": {},
     "rows": []
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-28T22:50:58.252Z",
+    "checkedAt": "2026-12-28T23:01:19.140Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
