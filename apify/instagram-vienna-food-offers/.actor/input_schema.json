@@ -1,6 +1,6 @@
 {
   "title": "Instagram Vienna food offers input",
-  "description": "Find active or upcoming free food, free drink, and BOGO offers on Instagram posts in Vienna.",
+  "description": "Find active free food, free drink, BOGO offers, and concrete discounts on Instagram posts in Vienna.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
@@ -46,6 +46,13 @@
         "freefoodvienna",
         "freedrinkvienna"
       ],
+      "editor": "stringList"
+    },
+    "seedPostUrls": {
+      "title": "Seed post URLs",
+      "type": "array",
+      "description": "Direct Instagram post/reel URLs to inspect even when account or hashtag pages are rate-limited.",
+      "prefill": [],
       "editor": "stringList"
     },
     "maxPostsPerSource": {

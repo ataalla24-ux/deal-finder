@@ -1,12 +1,57 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export function uniquePostUrl(value) {
+  const raw = String(value || '').trim();
+  if (!/^(?:https?:\/\/|\/)/i.test(raw) || /[\\\s]/.test(raw)) return '';
+  try {
+    const url = new URL(raw, 'https://www.instagram.com/');
+    if (!/(^|\.)instagram\.com$/i.test(url.hostname) || url.username || url.password || url.port) return '';
+    const match = url.pathname.match(/^\/(?:([a-z0-9._]{1,30})\/)?(p|reels?|tv)\/([a-z0-9_-]+)\/?$/i);
+    if (!match || /^(?:accounts|challenge|login|signup|explore|stories|direct|p|reels?|tv)$/i.test(match[1])) return '';
+    const type = /^reels?$/i.test(match[2]) ? 'reel' : match[2].toLowerCase();
+    return `https://www.instagram.com/${type}/${match[3]}/`;
+  } catch {
+    return '';
+  }
+}
+
+export function resolvePostUrl(snapshot, requestUrl) {
+  const requested = uniquePostUrl(requestUrl);
+  const loaded = uniquePostUrl(snapshot.url);
+  const canonical = uniquePostUrl(snapshot.canonical);
+  // A login wall, challenge or unrelated redirect must never inherit the seed's URL.
+  if ((requestUrl && !requested) || (snapshot.url && !loaded)) return '';
+  // Instagram may switch /p/ to /reel/ but the case-sensitive shortcode must match.
+  const codes = [requested, loaded, canonical].filter(Boolean).map(url => url.split('/')[4]);
+  if (new Set(codes).size !== 1) return '';
+  if (canonical || loaded) return canonical || loaded;
+  return !snapshot.canonical && snapshot.postPublishedAt && snapshot.caption ? requested : '';
+}
+
+const INSTAGRAM_BYLINE = /(?:\blikes?\b|\bcomments?\b|\bgefällt mir\b|\bkommentare?\b|\bon instagram\b|\bauf instagram\b)/i;
+
 export function stripInstagramMetaDescriptionPrefix(value) {
   const text = String(value || '').replace(/\s+/g, ' ').trim();
   const colonIndex = text.indexOf(':');
   if (colonIndex < 0) return text;
   const prefix = text.slice(0, colonIndex);
-  if (!/(?:\blikes?\b|\bcomments?\b|\bon\s+instagram\b|\bauf\s+instagram\b)/i.test(prefix)) return text;
+  if (!INSTAGRAM_BYLINE.test(prefix)) return text;
   return text.slice(colonIndex + 1).trim().replace(/^['"]|['"]$/g, '').trim();
+}
+
+export function extractPostDateFromMeta(value) {
+  // Only the byline describes publication. A date in the caption may be an offer deadline.
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  const colonIndex = text.indexOf(':');
+  if (colonIndex < 0) return null;
+  const prefix = text.slice(0, colonIndex);
+  if (!INSTAGRAM_BYLINE.test(prefix)) return null;
+  const en = prefix.match(/\bon\s+(\p{L}+)\s+(\d{1,2}),?\s+(\d{4})\s*$/iu);
+  const de = prefix.match(/\bam\s+(\d{1,2})\.\s*(\p{L}+)\s+(\d{4})\s*$/iu);
+  if (!en && !de) return null;
+  const monthIndex = MONTHS.get((en ? en[1] : de[2]).toLowerCase());
+  if (monthIndex === undefined) return null;
+  return validUtcDate((en || de)[3], monthIndex + 1, en ? en[2] : de[1]);
 }
 
 export function inferCaptionDateYear(monthIndex, day, now = new Date(), preferredYear = null) {

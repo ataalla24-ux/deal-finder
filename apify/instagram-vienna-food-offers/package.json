@@ -1,12 +1,12 @@
 {
   "name": "instagram-vienna-food-offers",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Apify Actor for Instagram freebies and BOGOs in Vienna focused on food and drinks",
   "type": "module",
   "main": "src/main.js",
   "scripts": {
     "start": "node src/main.js",
-    "check": "node --check src/main.js"
+    "check": "node --check src/main.js && node --check src/validity-utils.js"
   },
   "dependencies": {
     "apify": "^3.5.0",
