@@ -397,3 +397,56 @@ test('approved card must revalidate the exact observed menu item at the same pri
   assert.ok(held.results[0].decision.reasons.some(r=>r.includes('Gericht und Aktionspreis')));
   assert.equal(calls,2);
 });
+
+import { currentMenuPrices } from '../scraper/menu-photo-evidence.js';
+import { reviewedPhotoHash } from '../scraper/deal-image-subject.js';
+
+test('approved selection summary requires both exact discounts on this branch and the same reviewed preview',async t=>{
+  const second='11111111-2222-3333-4444-000000000003';
+  let html=discountedPage(({group,rest,product})=>{
+    group.itemIds.push(second);
+    rest.menu.menu.offerProductIds.push(second);
+    product.name='Cappuccino';
+    product.description='';
+    const extra=structuredClone(product);
+    extra.name='Melange';extra.id=second;extra.variations[0].id=second;
+    rest.cdn.items[second]=extra;
+  }).replace('>Pizza Salami</span>','>Cappuccino</span>').replace('<span>mit Putensalami</span>','');
+  html=html.replace(/<li data-item-id=.*?<\/li>/s,itemHtml=>itemHtml+itemHtml.replace(item,second).replace('Cappuccino','Melange'));
+  const current= new Date(), at=n=>new Date(+current-n).toISOString();
+  const prices=['Cappuccino','Melange'].map(product=>({product,priceCents:990,regularPriceCents:1650,percent:40}));
+  const title='40 % auf ausgewählte Produkte, z. B. Cappuccino 9,90 € statt 16,50 € sowie Melange 9,90 € statt 16,50 €';
+  const d={...blocked,title,description:title+' – '+blocked.distance,originSource:'Firecrawl Gastro #2',
+    sourcePublishedAt:at(30000),imagePreparationState:undefined,slackThreadTs:'1234.97',
+    pipelineLifecycle:{manualDecision:'approved',stage:'manually-approved',manualDecisionUser:'test',manualDecisionAt:at(5000)}};
+  const sha='1'.repeat(64);
+  d.pendingDealImage={version:2,sourceKind:'owned-catalog',kind:'editorial-illustration',catalogVersion:2,selectionVersion:4,
+    key:'coffee',offerId:d.id,sourceURL:url,slackMessageTs:d.slackTs,sha256:sha,preparedAt:at(20000),sentAt:at(10000),
+    previewURL:'https://freefinder.at/assets/deal-image-pilot/coffee-'+sha+'.jpg',subjectHash:reviewedPhotoHash(d,'coffee',{selectionVersion:4})};
+  const e=readMenuPhotoEvidence(html,meta);
+  const check=(input,expected=prices,record=e)=>currentMenuPrices(input,record,expected,now,now);
+  assert.ok(check(d));
+  assert.equal(check(d,prices,structuredClone(e)),false);
+  assert.equal(check({...d,distance:'Teststraße 3, 1120 Wien'}),false);
+  for(const key of ['regularPriceCents','priceCents','percent','product'])
+    assert.equal(check(d,[prices[0],{...prices[1],[key]:'changed'}]),false);
+  let count=0;
+  t.mock.method(globalThis,'fetch',async input=>{
+    count++;
+    assert.equal(input,url);
+    return Object.defineProperty(new Response(html,{status:200,headers:{'content-type':'text/html','date':new Date().toUTCString()}}),'url',{value:url});
+  });
+  const approve=async draft=>validateApprovalCandidates([draft],{requireMap:false,existingDeals:[]});
+  const result=await approve(d);
+  assert.equal(result.allowedDeals.length,1,JSON.stringify(result.results[0].decision.reasons));
+  const [accepted]=result.allowedDeals;
+  assert.equal(accepted.title,'40 % auf ausgewählte Produkte wie Cappuccino');
+  assert.equal(accepted.description,d.description);
+  assert.equal(accepted.slackTs,d.slackTs);
+  assert.deepEqual(accepted.pendingDealImage,d.pendingDealImage);
+  assert.equal((await approve({...d,pendingDealImage:{...d.pendingDealImage,subjectHash:'0'.repeat(64)}})).allowedDeals.length,0);
+  assert.equal((await approve({...d,minimumOrder:30})).allowedDeals.length,0);
+  html=html.replace('9,90 €','8,90 €');
+  assert.equal((await approve(accepted)).allowedDeals.length,0,'old title is not reusable proof');
+  assert.equal(count,4);
+});

@@ -306,3 +306,23 @@ test('merchant booking mailbox is not sent to either model, while the receipt bi
   }
   assert.equal(calls.length,3);
 }));
+test('a tasting brief requiring a person stops before generation, without retry or a new ID',fixture(async root=>{
+  const draft={...deal,title:'Gratis Teeverkostung',description:'Verkostung von Tee am Samstag'};
+  const calls=[];
+  const request=async(url,init)=>{
+    const body=JSON.parse(init.body);
+    calls.push({url,body});
+    assert.equal(body.response_format.json_schema.name,'deal_photo_brief');
+    return Response.json({model:body.model,choices:[{finish_reason:'stop',message:{content:JSON.stringify({
+      eligible:true,visualSubject:'A participant sampling brewed tea from a plain tasting cup',
+      requiredFeatures:['Cup raised for a sip'],avoidFeatures:['Brand names']})}}]});
+  };
+  const opts={...options(root),unlabelled:true,request};
+  for(let i=0;i<2;i++)
+    assert.equal((await prepareGeneratedDealImagePreview(draft,opts)).imagePreparationState,'review-held');
+  assert.equal(calls.length,1);
+  assert.match(calls[0].body.messages[0].content,/product-only still life/);
+  assert.match(calls[0].body.messages[0].content,/brewed tea in plain unbranded tasting ware/);
+  assert.equal(read(root).entries[generatedDealImageKey(draft,{unlabelled:true})].reason,'subject-unproven');
+  await validatePreparedGeneratedImages({root});
+}));

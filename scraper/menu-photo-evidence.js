@@ -275,3 +275,20 @@ export function menuPhotoProduct(deal, evidence, now, previous) {
   }
   return null;
 }
+
+// A process-local proof for a headline only, never an image authorization.
+// Both prices for both examples must have been observed on the current,
+// unrestricted delivery menu of the exact approved branch in this attempt.
+export function currentMenuPrices(deal,evidence,prices,start,now) {
+  const snapshot=freshMenus.get(evidence);
+  if(!snapshot || snapshot.digest!==digest(evidence) || evidence.url!==deal?.url || !matchesMenuPlace(deal,evidence)
+    || !Array.isArray(prices) || prices.length!==2 || !prices.every(row=>row?.product)
+    || prices[0].product===prices[1].product || snapshot.discounts.length!==evidence.items.length
+    || !(Date.parse(evidence.observedAt)>=+start && Date.parse(evidence.observedAt)<=+now
+      && Date.parse(evidence.sourceAt)>+now-maxAge)) return false;
+  return prices.every(({product,percent,priceCents,regularPriceCents})=>{
+    const rows=snapshot.discounts.filter(row=>row.product===product);
+    return rows.length===1 && rows[0].percent===percent && rows[0].priceCents===priceCents
+      && rows[0].regularPriceCents===regularPriceCents && !rows[0].description;
+  });
+}

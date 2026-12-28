@@ -1,5 +1,5 @@
 import {isDeepStrictEqual} from 'node:util';
-import {readMenuPhotoEvidence,menuPhotoSuggestion,menuPhotoProduct} from './menu-photo-evidence.js';
+import {readMenuPhotoEvidence,menuPhotoSuggestion,menuPhotoProduct,currentMenuPrices} from './menu-photo-evidence.js';
 import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
@@ -36,7 +36,7 @@ import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
 import { approvedFlyerTitle, FLYER_EDIT, retainFlyerSourceTime } from './approved-flyer-title.js';
-import { compactApprovedPickupTitle, preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
+import { compactApprovedPickupTitle, menuTitleReview, preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
 import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar,reviewedFleischmarktOpening} from './owner-gallery-offers.js';
@@ -881,6 +881,17 @@ async function validateApprovalCandidates(deals, options = {}) {
   const approvedPeriods = [];
   const inputs = ensureArray(deals).map((deal, index) => {
     const input = { ...reviewedFleischmarktOpening(reviewedGenusszeitCalendar(reviewedBakeryCalendarDay(deal),now),now) };
+    // A prior editorial pass with a downstream photo hold is not a
+    // permanent price receipt. Reconstruct the approved draft for a fresh read.
+    if (!existingIds.has(input.id) && input.prePublicationTitleEdit?.method==='current-menu-prices'
+      && input.title===input.prePublicationTitleEdit.title && !input.editedInSlack && !input.liveEditedAt
+      && !input.slackEditedFields?.length && !input.liveEditedFields?.length) {
+      const prior={...input,title:input.prePublicationTitleEdit.originalTitle};
+      if (menuTitleReview(prior,existingIds)?.title===input.title) {
+        input.title=prior.title;
+        delete input.prePublicationTitleEdit;
+      }
+    }
     repairObservationExpiry(input, { now });
     if (approvedSocialReplay(input, existingById.get(input.id), now)) approvedPeriods[index] = input;
     else repairStartOnlyExpiry(input, { now });
@@ -915,7 +926,8 @@ async function validateApprovalCandidates(deals, options = {}) {
   let currentOrder = false;
   const orderReader = recoveredOrder && (await import('./delivery-menu-evidence.js')).extractDeliveryOffer;
   const photoMenus = new Set(candidates.filter(d=>humanApproved(d) && !isCommunitySubmission(d)
-    && (d.pendingDealImage?.selectionVersion===10 || d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage)
+    && (d.pendingDealImage?.selectionVersion===10 || d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage
+      || d.pendingDealImage?.selectionVersion===4 && menuTitleReview(d,existingIds)?.prices)
     && !existingIds.has(d.id) && typeof d.url==='string' && d.url.startsWith('https://www.lieferando.at/')).map(d=>d.url));
   const inspect = async (url, settings) => {
     if (!healthCache.has(url)) {
@@ -1155,7 +1167,49 @@ async function validateApprovalCandidates(deals, options = {}) {
   // and any ordinary copy review. Do not suppress intake or re-block an
   // existing feed entry when replaying an older Slack decision.
   if (!options.preflight) for (const { deal, decision } of validation.results) {
-    if (!decision.allowed || !humanApproved(deal) || existingIds.has(deal.id)) continue;
+    if (!humanApproved(deal) || existingIds.has(deal.id)) continue;
+    const original=originals.get(deal.id);
+    const draft=menuTitleReview(original,existingIds);
+    if (draft) {
+      const question='Angebotsbeleg ausstehend: '+draft.question+' Titelvorschlag bei Bestätigung – '+draft.title;
+      if (!decision.allowed) {
+        if (decision.reasons.some(reason=>reason.includes('westfield-authorized-source-required')))
+          decision.reasons.push(question);
+        continue;
+      }
+      // Never let an editor or stale receipt turn a draft into price proof.
+      // Only a freshly observed selection with the same product-only preview
+      // can be abbreviated. Club and Plus conditions need separate proof.
+      const card=deal.pendingDealImage, health=await healthCache.get(deal.url);
+      const unchanged=['brand','url','description','distance','slackTs','slackThreadTs']
+        .every(field=>deal[field]===original[field]) && deal.title===original.title;
+      const separateTerms=['memberOnly','membershipRequired','minimumOrder','minOrder','maxDiscount','coupon',
+        'couponCode','code','promoCode','conditions','terms','redemption','restrictions','price','originalPrice',
+        'discount','discountPercent','deliveryFee','serviceFee','pickupOnly'];
+      const verified=unchanged && !!draft.prices && deal.imageApprovalRequired===true
+        && !separateTerms.some(field=>original[field] || deal[field])
+        && !deal.generatedDealImage && !deal.imageApprovalContextHash && !deal.communityPhotoRefresh
+        && !deal.approvalCopyReview?.deferred && !deal.approvalCopyReview?.waitingForSlot
+        && card?.sourceKind==='owned-catalog' && card.selectionVersion===4 && card.version===2
+        && card.slackMessageTs===deal.slackTs && !!deal.slackTs && !!deal.slackThreadTs
+        && deal.pipelineLifecycle?.stage==='manually-approved' && !!deal.pipelineLifecycle.manualDecisionUser
+        && Date.parse(card.preparedAt)<=Date.parse(card.sentAt)
+        && Date.parse(card.sentAt)<=Date.parse(deal.pipelineLifecycle.manualDecisionAt)
+        && Date.parse(deal.pipelineLifecycle.manualDecisionAt)<=+now
+        && health?.status===200 && health.finalUrl===deal.url && !health.invalid && !health.transientError
+        && !health.blockedByProtection && currentMenuPrices(deal,menus.get(deal.url),draft.prices,now,new Date())
+        && dealImagePreviewBlock(deal,{enabled:true,now})
+        && dealImagePreviewBlock({...deal,title:draft.title},{enabled:true,now});
+      if (!verified) {
+        decision.allowed=false;
+        decision.reasons.push(question);
+        addedBlock=true;
+        continue;
+      }
+      deal.prePublicationTitleEdit={version:1,method:'current-menu-prices',originalTitle:deal.title,title:draft.title};
+      deal.title=draft.title;
+    }
+    if (!decision.allowed) continue;
     const grant = options.photoGrants?.get(deal.slackTs);
     if (grant?.expectedImage && grant.shortTitle && !existingIds.has(deal.id)
       && deal.id===grant.id && deal.title===grant.originalTitle && publicationTitleIssue(deal)==='title-too-long'

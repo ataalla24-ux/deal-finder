@@ -428,6 +428,11 @@ export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache
     // A caller-supplied cache must not stand in for an authorized detail.
     return verifyCentreOffer(deal,{now,fetchPage:get,cache:!fetchPage && offerKey(deal.url) ? new Map() : cache});
   }
+  // Legacy Firecrawl links can point at exactly the restricted centre
+  // detail without a benefit-centre ID. Never probe that URL as an
+  // ordinary merchant or accept its saved dates as current proof.
+  if (offerKey(deal.url) && /^Firecrawl Gastro #\d+$/.test(deal.originSource || deal.source))
+    return {ok:false,reason:WESTFIELD_SOURCE_REQUIRED};
   if (deal.evidence?.type !== 'official-carrier-benefit' && !deal.carrierProvider) return null;
   const source=CARRIER_SOURCES.find(s=>s.key===deal.carrierProvider);
   if(!source || !isCarrierUrl(deal.url)) return {ok:false,reason:'untrusted-carrier-evidence'};

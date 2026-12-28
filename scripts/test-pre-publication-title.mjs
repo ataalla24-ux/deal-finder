@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { preparePublicationTitle, verifiedSelectionList } from '../scraper/pre-publication-title.js';
-import { validateApprovalCandidates } from '../scraper/slack-approve.js';
+import { menuTitleReview, preparePublicationTitle, verifiedSelectionList } from '../scraper/pre-publication-title.js';
+import { retainBlockedApproval, validateApprovalCandidates } from '../scraper/slack-approve.js';
 import { advanceDealLifecycle } from '../scraper/deal-lifecycle.js';
 import { publicationTitleIssue, isBenefitOnlyTitle, isConditionOnlyOfferTitle, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
 import { inspectSourceBackedQuality } from '../scraper/source-backed-quality.js';
@@ -158,3 +158,83 @@ try {
   assert.equal(expired.allowedDeals.length, 0, 'title editing never bypasses validity checks');
 } finally { globalThis.fetch = fetchBefore; }
 console.log('PASS: local pre-publication titles, factual/manual protection, idempotence and actual approval boundary');
+
+// A shorter title cannot settle a conditional menu discount or a restricted
+// centre offer. Neither a generic HTTP 200 nor a previous date is evidence.
+const menuDraft=(title,url,distance)=>({
+  id:'fixture-'+distance,brand:'Fixture',title,description:title+' – '+distance,url,distance,
+  category:'essen',type:'rabatt',originSource:'Firecrawl Gastro #2',source:'Firecrawl Gastro #2',
+  pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'},
+});
+const menuCards=[
+  menuDraft('Burger Bundle (Burger, Beilage und Dip nach Wahl) um 6,60 € statt 10,99 € – 40 % Rabatt; laut Seite bis zu 50 % mit Lieferando+.',
+    'https://www.lieferando.at/speisekarte/fixture-a','Beispielgasse 2, 1110 Wien'),
+  menuDraft('40 % auf ausgewählte Produkte, z. B. Pizza Diavola 8,40 € statt 14,00 € sowie Pizza Margherita + Coca-Cola 9,00 € statt 15,00 €',
+    'https://www.lieferando.at/speisekarte/fixture-b','Beispielgasse 3, 1050 Wien'),
+  menuDraft('WESTFIELD CLUB-Angebot: Lord Bacon + Steak Pommes + Getränk um 14,90 € oder 2 CHEESEBURGER’ISTA + Steak Pommes + Getränk um 14,40 € (bis zu 40 % Rabatt)',
+    'https://www.westfield.com/en/austria/donauzentrum/restaurants/offers/westfield-club-bis-40percent/174849','Donau Zentrum, Wien'),
+];
+const proposed=menuCards.map(d=>menuTitleReview(d));
+assert.deepEqual(proposed.map(d=>d.title),[
+  'Burger-Bundle für 6,60 € statt 10,99 €','40 % auf ausgewählte Produkte wie Pizza Diavola',
+  'Westfield Club – bis zu 40 % auf ausgewählte Menüs',
+]);
+for(const d of menuCards) {
+  assert.equal(menuTitleReview(d,new Set([d.id])),null);
+  for(const patch of [{slackEditedFields:['title']},{liveEditedAt:'yesterday'},{isBusiness:true},
+    {pipelineLifecycle:{manualDecision:'rejected'}},{originSource:'community-submission'},
+    {description:d.description+' ab 40 €'},{title:d.title+' nur bei Abholung'}])
+    assert.equal(menuTitleReview({...d,...patch}),null);
+}
+for(const [d,from,to] of [[menuCards[0],'40 %','30 %'],[menuCards[1],'8,40','9,40']])
+  assert.equal(menuTitleReview(menuDraft(d.title.replace(from,to),d.url,d.distance)),null);
+const originalMenus=structuredClone(menuCards);
+const requested=[];
+const menuChecks=await validateApprovalCandidates(menuCards,{now,existingDeals:[],requireMap:false,
+  inspectDealUrlHealth:async url=>{
+    requested.push(url);
+    return {checkedAt:now.toISOString(),status:200,finalUrl:url,dateHints:{},contentHints:{}};
+  }});
+assert.deepEqual(requested.sort(),menuCards.slice(0,2).map(d=>d.url));
+assert.equal(menuChecks.allowedDeals.length,0);
+for (const [i,row] of menuChecks.results.entries()) {
+  assert.equal(row.deal.title,originalMenus[i].title);
+  assert.equal(row.deal.description,originalMenus[i].description);
+  assert.equal(row.deal.pipelineLifecycle.manualDecision,'approved');
+  assert.ok(row.decision.reasons.some(reason=>reason.includes(proposed[i].question) && reason.endsWith(proposed[i].title)));
+}
+assert.ok(menuChecks.results[2].decision.reasons.some(reason=>reason.includes('westfield-authorized-source-required')));
+console.log('PASS: three bounded menu title drafts, original approvals intact, no unverified offers or restricted requests');
+const unseen=menuCards.map(d=>{
+  const title=d.title.replaceAll('Burger','Bowl').replace('Pizza Diavola','Suppe mit Brot')
+    .replace('Pizza Margherita','Vollkornsemmel').replace('Lord Bacon','Hummus Wrap')
+    .replace('CHEESEBURGER’ISTA','Mini Falafel').replaceAll('Steak Pommes','Salat');
+  return menuDraft(title,d.url,d.distance);
+});
+assert.equal(menuTitleReview(unseen[0]).title,'Bowl-Bundle für 6,60 € statt 10,99 €');
+assert.equal(menuTitleReview(unseen[1]),null,'a conditional label is not summarized');
+const pasta=menuDraft(unseen[1].title.replace('Suppe mit Brot','Pasta Verdura'),unseen[1].url,unseen[1].distance);
+assert.equal(menuTitleReview(pasta).title,'40 % auf ausgewählte Produkte wie Pasta Verdura');
+assert.equal(menuTitleReview(unseen[2]).title,'Westfield Club – bis zu 40 % auf ausgewählte Menüs');
+for (const label of ['nur ab 15 €','Abholung ab','Bestellung nur','ohne Beilage','gratis Fritten','Bier','@Account']) {
+  assert.equal(menuTitleReview(menuDraft(pasta.title.replace('Pasta Verdura',label),pasta.url,pasta.distance)),null);
+}
+
+// Update the existing notice at most once when the question first changes.
+// No additional message or reaction is needed on a subsequent identical check.
+try {
+  const calls=[];
+  globalThis.fetch=async (url,options)=>{
+    calls.push({url,body:JSON.parse(options.body)});
+    return Response.json({ok:true,ts:'1.234567'});
+  };
+  const draft={...menuCards[0],approvalBlock:{noticeTs:'1.234567',notifiedSignature:'old'}};
+  const reasons=menuChecks.results[0].decision.reasons;
+  const notified=await retainBlockedApproval(draft,reasons);
+  await retainBlockedApproval(notified,reasons);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url,'https://slack.com/api/chat.update');
+  assert.equal(calls[0].body.ts,'1.234567');
+  assert.ok(calls[0].body.text.includes(proposed[0].question));
+  assert.equal(notified.pipelineLifecycle.manualDecision,'approved');
+} finally { globalThis.fetch=fetchBefore; }

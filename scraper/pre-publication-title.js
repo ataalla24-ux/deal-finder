@@ -148,3 +148,65 @@ export function verifiedSelectionList(deal, original, now) {
   const proof = clean(deal.evidence.textSample);
   return Boolean(list && proof.includes(list[1]) && proof.includes(list[2]));
 }
+
+// A headline for review, not a change to the card. Never treat a shortened
+// headline or an old menu as confirmation of eligibility or current prices.
+// Require the full commercial terms in the description, with no omitted rider.
+export function menuTitleReview(deal, existingIds = new Set()) {
+  if (!deal || deal.category !== 'essen' || deal.type !== 'rabatt'
+    || !/^Firecrawl Gastro #\d+$/.test(deal.originSource) || deal.pipelineLifecycle?.manualDecision !== 'approved'
+    || protectedTitle(deal, existingIds) || deal.lastSlackEditTs || deal.slackEditedFields?.length
+    || deal.liveEditedFields?.length || deal.approvedDealImage || deal.photoUrl || deal.submissionId
+    || deal.isBusinessAdvertisement || deal.publishedAt || deal.pipelineLifecycle?.publishedAt
+    || deal.communitySingleApproval || deal.forceKeep || deal.liveForceKeep
+    || publicationTitleIssue(deal) !== 'title-too-long') return null;
+  const title = clean(deal.title);
+  const description = clean(deal.description);
+  const terms = title.replace(/^(\d+ %) Rabatt auf /, '$1 auf ');
+  if (!deal.distance || description.replace(/^(\d+ %) Rabatt auf /, '$1 auf ') !== terms+' – '+clean(deal.distance)) return null;
+  const proposed = (title,question) => publicationTitleIssue({...deal,title}) ? null : { title, question };
+  // Delimit labels before checking their spelling. Do not copy arbitrary
+  // captions, conditions, customer groups, links or account IDs to a title.
+  const label = name => typeof name==='string' && name.length<=36
+    && /^[\p{L}][\p{L}’'-]*(?: [\p{L}][\p{L}’'-]*){0,4}$/u.test(name)
+    && !/\b(?:ab|bis|nur|bei|für|mit|ohne|statt|gilt|nicht|oder|kein\w*|kauf\w*|gratis|mindest\w*|neukund\w*|mitglied\w*|coupon\w*|code|alkohol|bier|wein|cocktail\w*)\b/iu.test(name);
+  if (terms.length>350) return null;
+  if (/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/(?:donauzentrum|scs)\/restaurants\/offers\/[a-z\d-]+\/\d+$/.test(deal.url)) {
+    const club=terms.match(/^WESTFIELD CLUB-Angebot: (.+) \(bis zu ([1-9]\d?) % Rabatt\)$/u);
+    const choices=club?.[1].split(' oder ') || [];
+    const menu = entry => {
+      const offer=entry.match(/^(?:[1-9] )?(.+) um ([1-9]\d{0,2},\d{2}) €$/u);
+      const parts=offer?.[1].split(' + ') || [];
+      return parts.length===3 && parts.every(label);
+    };
+    return choices.length===2 && choices.every(menu) && choices[0]!==choices[1]
+      ? proposed('Westfield Club – bis zu '+club[2]+' % auf ausgewählte Menüs',
+        'Bestätigt ein aktueller Club-Beleg beide Menüpreise für diese Filiale?') : null;
+  }
+  if (!/^https:\/\/www\.lieferando\.at\/(?:speisekarte|en\/menu)\/[a-z\d-]+(?:\?c_id=[\da-f-]{36})?$/.test(deal.url)) return null;
+  const amount = text => Number(text.replace(',',''));
+  const selection=terms.match(/^([1-9]\d?) % auf ausgewählte Produkte, z\. B\. (.+)$/u);
+  if (selection) {
+    const prices=selection[2].split(' sowie ').map(item=>{
+      const pair=item.match(/^(.+) (\d{1,3},\d{2}) € statt (\d{1,3},\d{2}) €$/u);
+      const products=pair?.[1].split(' + ') || [];
+      if (!products.length || products.length>2 || !products.every(label)) return null;
+      const priceCents=amount(pair[2]), regularPriceCents=amount(pair[3]), percent=Number(selection[1]);
+      return priceCents>0 && priceCents*100===regularPriceCents*(100-percent)
+        ? {product:pair[1],priceCents,regularPriceCents,percent} : null;
+    });
+    if (prices.length!==2 || prices.some(x=>!x) || prices[0].product===prices[1].product) return null;
+    const draft=proposed(selection[1]+' % auf ausgewählte Produkte wie '+prices[0].product,
+      'Bestätigt das aktuelle Liefermenü beide Angebote samt Aktions- und Vergleichspreisen?');
+    return draft && {...draft,prices};
+  }
+  const bundle=terms.match(/^(.+) Bundle \((.+), (.+) und (.+) nach Wahl\) um (\d{1,3},\d{2}) € statt (\d{1,3},\d{2}) € – ([1-9]\d?) % Rabatt; laut Seite bis zu ([1-9]\d?) % mit Lieferando\+\.$/u);
+  // A rounded discount is only a plausibility check. The draft repeats
+  // both amounts and does not advertise an exact percentage or a Plus rate.
+  if (bundle && bundle[1]===bundle[2] && bundle.slice(1,5).every(label)
+    && amount(bundle[5])>0 && amount(bundle[6])>amount(bundle[5]) && Number(bundle[8])>Number(bundle[7])
+    && Math.round((amount(bundle[6])-amount(bundle[5]))*100/amount(bundle[6]))===Number(bundle[7]))
+    return proposed(bundle[1]+'-Bundle für '+bundle[5]+' € statt '+bundle[6]+' €',
+      'Bestätigt das aktuelle Liefermenü den Bundle-Preis ohne Mitgliedschaft und den gesonderten Lieferando+-Rabatt?');
+  return null;
+}
