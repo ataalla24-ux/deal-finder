@@ -2,74 +2,99 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52125956706",
-    "headSha": "f8d8201d8353819a176fdc2c9675135e537dbbeb",
-    "checkoutSha": "57dc1127d701ebe0f65d09f8e33dada67d99909c",
+    "runId": "52220178137",
+    "headSha": "4b8cc2fdc359679e9bfa1e31bd6cc00229b0c2d0",
+    "checkoutSha": "c19e842581712ecaf0657658f185c76bb6eb274f",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52125956706"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52220178137"
   },
-  "runId": "instagram-apify2-2026-12-27T14:55:37.543Z",
+  "runId": "instagram-apify2-2026-12-28T03:55:53.568Z",
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
   "status": "completed-with-errors",
-  "startedAt": "2026-12-27T14:55:17.621Z",
-  "finishedAt": "2026-12-27T14:55:37.543Z",
-  "durationMs": 19922,
+  "startedAt": "2026-12-28T03:55:18.392Z",
+  "finishedAt": "2026-12-28T03:55:53.568Z",
+  "durationMs": 35176,
   "outputFile": "docs/deals-pending-instagram-apify2.json",
   "counts": {
-    "rawCandidates": 4,
-    "normalizedCandidates": 61,
+    "rawCandidates": 5,
+    "normalizedCandidates": 64,
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 0
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "giveaway": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "giveaway",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/DhSDxYAojhg/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "pendingDeals": 0,
     "unchangedPosts": 0,
     "providerErrors": 0,
     "emptySourceRecords": 0,
     "batchErrors": [],
-    "ocrCalls": 3,
+    "ocrCalls": 0,
     "sources": [
       {
-        "key": "hashtag:neueroeffnungwien",
-        "lastAttemptAt": "2026-12-27T14:55:17.621Z",
-        "postsReturned": 1,
-        "status": "stale-results",
-        "consecutiveFailures": 0,
-        "consecutiveEmpty": 2,
-        "retryAt": "2026-12-31T14:55:17.621Z"
-      },
-      {
-        "key": "hashtag:viennafood",
-        "lastAttemptAt": "2026-12-27T14:55:17.621Z",
+        "key": "profile:radatzwien",
+        "lastAttemptAt": "2026-12-28T03:55:18.392Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
-        "retryAt": "",
-        "consecutiveEmpty": 0
+        "consecutiveEmpty": 0,
+        "retryAt": ""
       },
       {
-        "key": "hashtag:wienisst",
-        "lastAttemptAt": "2026-12-27T14:55:17.621Z",
+        "key": "hashtag:esseninwien",
+        "lastAttemptAt": "2026-12-28T03:55:18.392Z",
+        "status": "stale-results",
+        "postsReturned": 1,
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 2,
+        "retryAt": "2027-01-01T03:55:18.392Z"
+      },
+      {
+        "key": "hashtag:gratiswien",
+        "lastAttemptAt": "2026-12-28T03:55:18.392Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "hashtag:wienfood",
+        "lastAttemptAt": "2026-12-28T03:55:18.392Z",
         "postsReturned": 1,
         "status": "stale-results",
         "consecutiveFailures": 0,
-        "retryAt": "2026-12-31T14:55:17.621Z",
+        "retryAt": "2027-01-01T03:55:18.392Z",
         "consecutiveEmpty": 2
       },
       {
-        "key": "hashtag:wienkaffee",
-        "lastAttemptAt": "2026-12-27T14:55:17.621Z",
+        "key": "hashtag:wienpizza",
+        "lastAttemptAt": "2026-12-28T03:55:18.392Z",
         "postsReturned": 1,
         "status": "stale-results",
         "consecutiveEmpty": 2,
-        "retryAt": "2026-12-31T14:55:17.621Z",
+        "retryAt": "2027-01-01T03:55:18.392Z",
         "consecutiveFailures": 0
       }
     ]
