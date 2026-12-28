@@ -1,17 +1,25 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T18:23:08.335Z",
+  "checkedAt": "2026-12-28T18:26:05.113Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
-    "original": 47,
+    "original": 48,
     "partial": 28,
     "conflict": 0,
     "information": 4,
-    "open": 79,
+    "open": 80,
     "missingEvidence": 28,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "flight-edb97cf1902cf8dd42ce",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "3725f53e04684352a2ca490f6d7c156ebe958cce6492db0c3dd951eb1864b323",
+        "verifiedAt": "2026-12-28T17:26:02.724Z"
+      },
       {
         "id": "gs-646218",
         "level": "partial",
@@ -792,10 +800,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-ee4214435569ed4ea292",
-  "assessedCount": 92,
-  "finalCount": 92,
+  "inputFeedVersion": "ff1-4054bbd516706f9b6e45",
+  "assessedCount": 93,
+  "finalCount": 93,
   "assessedIds": [
+    "flight-edb97cf1902cf8dd42ce",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -890,6 +899,7 @@
     "gs-648929"
   ],
   "finalIds": [
+    "flight-edb97cf1902cf8dd42ce",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
@@ -983,8 +993,23 @@
     "jesuszentrum-events",
     "gs-648929"
   ],
-  "finalAssessedCoreHash": "ac88aab7deba804ad7fe6f48bf8525583646d1a35f9ab416687e503c5351a029",
+  "finalAssessedCoreHash": "d5c9eaf43767401fc435b59fd959e3cc430bb422cd9a86ba0fc861f1743b061a",
   "source": [
+    {
+      "id": "flight-edb97cf1902cf8dd42ce",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "gs-646218",
       "status": "review",
@@ -2458,6 +2483,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-edb97cf1902cf8dd42ce",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "gs-646218",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2980,12 +3010,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 92,
+      "assessedCount": 93,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 92,
+      "keptCount": 93,
       "assessments": [
+        {
+          "id": "flight-edb97cf1902cf8dd42ce",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "gs-646218",
           "eligible": false,
@@ -3542,12 +3578,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 92,
+      "assessedCount": 93,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 92,
+      "keptCount": 93,
       "assessments": [
+        {
+          "id": "flight-edb97cf1902cf8dd42ce",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "gs-646218",
           "eligible": false,
@@ -4123,7 +4165,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-28T18:23:08.335Z",
+      "at": "2026-12-28T18:26:05.113Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -4170,6 +4212,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-edb97cf1902cf8dd42ce",
     "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
