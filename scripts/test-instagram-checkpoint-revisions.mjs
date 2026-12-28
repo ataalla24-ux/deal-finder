@@ -131,6 +131,38 @@ test('only an exact earlier unedited draft and matching receipt can bind a repea
   assert.equal(waiting.bindDeliveredDraft(post,fresh,original),fresh);
 });
 
+test('a concurrent exact delivery predating the media run closes exactly one outbox entry in either order',()=>{
+  const base=graph(null,[[post,original]],first);
+  const central=delivered(base);
+  const worker=graph(base,[],later);
+  assert.equal(worker.outbox.length,1);
+  for(const [remote,local] of [[central,worker],[worker,central]]){
+    const saved=mergeDiscoveryPublication(base,remote,local);
+    assert.deepEqual(saved.receipts,central.receipts);
+    assert.equal(saved.counts.closed,worker.counts.closed+1);
+    assert.equal(saved.counts.awaitingDelivery,0);
+    assert.deepEqual(saved.outbox,[]);
+    assert.deepEqual(saved.queue,worker.queue);
+    const summary=discoveryProcessingSummary('meta-instagram',saved,later);
+    assert.equal(summary.counts.invalidRecords,0);
+    assert.equal(summary.balanceStatus,'balanced');
+    assert.deepEqual(mergeDiscoveryPublication(saved,saved,saved),saved);
+  }
+  const broken=structuredClone(worker);
+  broken.counts.awaitingDelivery++;
+  const invalid=mergeDiscoveryPublication(base,central,broken);
+  assert.deepEqual(invalid.counts,broken.counts);
+  assert.equal(discoveryProcessingSummary('meta-instagram',invalid,later).status,'inconsistent');
+  const wrong=structuredClone(central);
+  Object.values(wrong.receipts)[0].candidateHash='a'.repeat(64);
+  assert.throws(()=>mergeDiscoveryPublication(base,wrong,worker),/conflicting-discovery-candidate/);
+  const duplicate=structuredClone(worker);
+  duplicate.outbox.push(structuredClone(worker.outbox[0]));
+  duplicate.counts.opening++;
+  duplicate.counts.awaitingDelivery++;
+  assert.throws(()=>mergeDiscoveryPublication(base,central,duplicate),/conflicting-discovery-candidate/);
+});
+
 test('Central may finish the preceding draft while the collector is already preparing its replacement',()=>{
   const base=graph(null,[[post,original]],first);
   const remote=delivered(base);
@@ -146,6 +178,7 @@ test('Central may finish the preceding draft while the collector is already prep
   assert.deepEqual(next.queue[0].revisedCandidate.deal,update);
   assert.equal(next.counts.awaitingDelivery,0);
   assert.equal(next.counts.pending,1);
+  assert.equal(next.counts.closed,local.counts.closed);
   assert.equal(discoveryProcessingSummary('meta-instagram',next,later).balanceStatus,'balanced');
   const stale=structuredClone(local);
   stale.outbox[0].previousHash='e'.repeat(64);

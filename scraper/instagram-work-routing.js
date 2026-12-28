@@ -26,7 +26,7 @@ function signal(row,now) {
 }
 
 export function metaWorkSummary(rows,now,waitingReceipt) {
-  const groups={awaitingVienna:0,awaitingMedia:0,awaitingOriginal:0,awaitingModelResponse:0,
+  const groups={awaitingVienna:0,awaitingAdCreative:0,awaitingMedia:0,awaitingOriginal:0,awaitingModelResponse:0,
     retryLater:0,candidateFollowUp:0,review:0};
   const withOfferSignal={...groups};
   for(const row of rows) {
@@ -39,6 +39,11 @@ export function metaWorkSummary(rows,now,waitingReceipt) {
     else if(row?.reason==='candidate-handoff-pending' || row?.deal || row?.retainedCandidate
         || row?.revisedCandidate || row?.parkedCandidateHash) key='candidateFollowUp';
     else if(awaitingVienna(row)) key='awaitingVienna';
+    // The collector cannot exclude an ad based on missing copy. Keep
+    // intact creatives, compressed bodies and interrupted intake separate.
+    else if(row?.kind==='ad' && row.reason==='non-food-ad' && !row.item?.creativeArchive
+        && !row.item?.ad_creative_bodies?.length && !row.item?.ad_creative_link_titles?.length)
+      key='awaitingAdCreative';
     else if(mediaRetryDeferred(row,now) || Date.parse(row?.evidence?.mediaRetryAt)>+now
         || Date.parse(row?.evidence?.aiFailure?.retryAt)>+now) key='retryLater';
     else if(missingOriginal(row)) key='awaitingOriginal';

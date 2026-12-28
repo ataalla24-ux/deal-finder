@@ -39,7 +39,7 @@ test('104 open revisions stay counted with separate holds and no duplicate model
   assert.equal(summary.counts.over24HoursOperational,0);
   assert.equal(summary.counts.pendingModelReceipts,6);
   assert.equal(summary.metaWork.total,104);
-  assert.deepEqual(summary.metaWork.groups,{awaitingVienna:66,awaitingMedia:31,awaitingOriginal:0,
+  assert.deepEqual(summary.metaWork.groups,{awaitingVienna:66,awaitingAdCreative:0,awaitingMedia:31,awaitingOriginal:0,
     awaitingModelResponse:6,retryLater:0,candidateFollowUp:0,review:1});
   assert.equal(summary.metaWork.withOfferSignal.awaitingModelResponse,6);
   assert.equal(summary.allCollectedResultsEvaluated,false);
@@ -47,6 +47,18 @@ test('104 open revisions stay counted with separate holds and no duplicate model
   assert.equal(summary.complete,false);
   assert.deepEqual(f.state.outbox,[]);
   assert.doesNotMatch(JSON.stringify(summary),/Kaffee|instagram\.com|secret-key|#wien/);
+});
+
+test('a missing ad creative stays open until a fresh poll, not excluded or listed for OCR',()=>{
+  const f=fixture(),cp=f.start(),blank=ad(321);
+  delete blank.ad_creative_bodies;
+  cp.ads([blank]);
+  cp.resolve(media,[],new Map(),new Map([[cp.adVersion(blank),{rejection:'non-food-ad'}]]),review);
+  const summary=discoveryProcessingSummary('meta-instagram',f.state,now);
+  assert.equal(summary.metaWork.groups.awaitingAdCreative,1);
+  assert.equal(summary.metaWork.groups.review,0);
+  assert.equal(summary.counts.openOperational,1);
+  assert.deepEqual(f.state.decisions,{});
 });
 
 test('same saved ad waits without repeated normalization, new evidence re-enters normal handoff',()=>{
@@ -120,7 +132,7 @@ test('historical, blocked, unresolved responses and missing originals are disjoi
   const summary=discoveryProcessingSummary('meta-instagram',f.state,now);
   assert.equal(summary.counts.open,7);
   assert.equal(summary.counts.openOperational,5);
-  assert.deepEqual(summary.metaWork.groups,{awaitingVienna:0,awaitingMedia:0,awaitingOriginal:1,
+  assert.deepEqual(summary.metaWork.groups,{awaitingVienna:0,awaitingAdCreative:0,awaitingMedia:0,awaitingOriginal:1,
     awaitingModelResponse:2,retryLater:1,candidateFollowUp:1,review:0});
   assert.equal(discoveryProcessingSummary('meta-instagram',f.state,new Date(at(3))).metaWork.groups.review,1);
 });

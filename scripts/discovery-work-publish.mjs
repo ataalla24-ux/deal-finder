@@ -54,11 +54,19 @@ function addAcks(payload,receipts) {
       throw Error('conflicting-discovery-receipt');
     if(!merged[key] || (!terminal(merged[key]) && terminal(row))) merged[key]=row;
   }
+  const consumed=new Set();
+  const consume=token=>{
+    if(payload.source!=='meta-instagram')return;
+    if(consumed.has(token))throw Error('conflicting-discovery-candidate');
+    consumed.add(token);
+  };
   const retain=r=>{
-    const receipt=merged[discoveryReceiptKey(r.key,r.version)];
+    const token=discoveryReceiptKey(r.key,r.version);
+    const receipt=merged[token];
     if(!terminal(receipt)) return true;
     const hash=r.deal?discoveryCandidateHash(r.deal):r.parkedCandidateHash;
     if(receipt.candidateHash!==hash) throw Error('conflicting-discovery-candidate');
+    consume(token);
     return false;
   };
   const revisions=[];
@@ -72,6 +80,7 @@ function addAcks(payload,receipts) {
         && row.previousHash===delivery.candidateHash && discoveryCandidateHash(row.deal)!==row.previousHash) {
       if(!Array.isArray(payload.queue) || payload.queue.some(q=>discoveryReceiptKey(q.key,q.version)===token))
         throw Error('conflicting-discovery-candidate');
+      consume(token);
       const {previousHash,observation,deal,...record}=row;
       revisions.push({...observation,...record,status:'open',reason:'candidate-handoff-pending',
         revisedCandidate:{deal,candidateHash:discoveryCandidateHash(deal),at:row.at}});
@@ -94,18 +103,35 @@ function addAcks(payload,receipts) {
     && Object.keys(merged).every(key=>merged[key]===payload.receipts[key])) return payload;
   return result;
 }
+// A producer may start *after* Central acknowledged an entry but work from
+// an earlier checkout. The receipt correctly predates the new run. Close
+// only exact drafts removed during this merge, not a revised draft moved
+// back to the queue. Never repair unexplained differences from lengths.
+function publishWithAcks(payload,receipts) {
+  const result=addAcks(payload,receipts);
+  if(payload.source!=='meta-instagram' || result===payload || !payload.counts
+      || !Array.isArray(payload.queue) || !Array.isArray(payload.outbox)) return result;
+  const c=payload.counts, merged=c.merged===undefined?0:c.merged;
+  const dropped=payload.queue.length+payload.outbox.length-result.queue.length-result.outbox.length;
+  if(dropped<=0 || c.pending!==payload.queue.length || c.awaitingDelivery!==payload.outbox.length
+      || ![c.opening,c.added,c.received,c.repeated,c.closed,merged].every(n=>Number.isSafeInteger(n)&&n>=0)
+      || !Number.isSafeInteger(c.opening+c.added)
+      || c.opening+c.added!==c.pending+c.awaitingDelivery+c.closed+merged) return result;
+  result.counts={...c,closed:c.closed+dropped,pending:result.queue.length,awaitingDelivery:result.outbox.length};
+  return result;
+}
 export function mergeDiscoveryPublication(base,remote,local) {
   if(base&&!remote) throw Error('missing-remote-discovery-checkpoint');
-  if(remote===base||json(remote)===json(base)) return addAcks(local,remote?.receipts);
-  if(json(local)===json(base)) return addAcks(remote,local?.receipts);
+  if(remote===base||json(remote)===json(base)) return publishWithAcks(local,remote?.receipts);
+  if(json(local)===json(base)) return publishWithAcks(remote,local?.receipts);
   // Only the producer owns working state. Central can acknowledge a delivered
   // exact version; it cannot overwrite a concurrently advanced collector.
   const compare=(a,b)=>{
     const aReceipts={...(a?.receipts||{}),...(b?.receipts||{})};
     return json(withoutAcks(a?addAcks(a,aReceipts):null))===json(withoutAcks(b?addAcks(b,aReceipts):null));
   };
-  if(compare(remote,base)) return addAcks(local,remote?.receipts);
-  if(compare(local,base)) return addAcks(remote,local?.receipts);
+  if(compare(remote,base)) return publishWithAcks(local,remote?.receipts);
+  if(compare(local,base)) return publishWithAcks(remote,local?.receipts);
   throw Error('concurrent-discovery-producer-change');
 }
 // Central may have checked out an older tree than the website collector.
