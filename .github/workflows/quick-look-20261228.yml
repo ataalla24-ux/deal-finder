@@ -1,0 +1,46 @@
+name: FreeFinder December inventory
+on:
+  push:
+    branches: [codex/quick-sweep-20261228]
+permissions:
+  contents: read
+jobs:
+  classify:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/discovery-work-state.js
+            /scraper/discovery-archive.js
+            /scraper/discovery-quick-look.js
+            /scripts/quick-sweep-20261228.mjs
+            /scripts/test-quick-sweep.mjs
+            /scripts/test-discovery-quick-look.mjs
+            /source-state/discovery-work/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm exact snapshot and offline behavior
+        run: |
+          test "$(git rev-parse HEAD^)" = 78c330ad21c4ed42e388cad05a7125f983b42d12
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/discovery-work-state.js package.json
+          node --test scripts/test-quick-sweep.mjs scripts/test-discovery-quick-look.mjs
+      - name: Count exact revisions without writing to live storage
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/quick-sweep-20261228.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quick-look-proof
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            sweep-proof/report.json
+            sweep-proof/tags.json
