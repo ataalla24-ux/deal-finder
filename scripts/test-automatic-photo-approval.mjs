@@ -110,3 +110,35 @@ test('overflow and interrupted jobs recover automatically without crowding activ
   save({status:'ready'});
   assert.equal(await candidate(1),true);
 });
+
+test('stay with direct-booking credit preserves the price, date and fresh Meta identity and cannot use a meal or gift',async()=>{
+  const {reviewedStay,hotelStayAd}=await import('../scraper/meta-ad-review.js');
+  const {normalizePendingDeal}=await import('../scraper/slack-approve.js');
+  const {catalogKey}=await import('../scraper/automatic-photo-approval.js');
+  const part='Ein Jahr, das sich lohnt. Buchen Sie bis zum 31. Januar und sparen Sie 20 % auf Ihre Auszeit in Wien im Jahr 2027. Bei Direktbuchung erhalten Sie zusätzlich ein Guthaben für unser Restaurant. Ihr zukünftiges Ich wird es Ihnen danken. Jetzt buchen. ';
+  const date=new Date('2026-12-28T15:40:00Z');
+  for(const [metaAdId,pageId,brand,name,postcode] of [
+    ['1179146878096387','184022755643','Hotel Spittelberg','Spittelberg','1070'],
+    ['1211412704780665','86675789039','Palais Rudolf','Palais Rudolf','1010']]) {
+    const d={...base,id:'meta-ad-'+metaAdId,brand,source:'Meta Anzeige',type:'rabatt',
+      originSource:'Meta Ad Library API',url:'https://www.facebook.com/ads/library/?id='+metaAdId,
+      pubDate:'2026-12-28T00:00:00Z',pubDateSource:'meta-ad-delivery-start',city:'Wien',viennaVerified:true,
+      evidence:{metaAdId,pageId,platforms:['instagram'],foodBenefitRequired:true,activeAdStatus:'ACTIVE',activeAdCheckedAt:'2026-12-28T14:00:00Z'},
+      title:'20 % auf Ihre Auszeit in Wien im Jahr 2027',expirySource:'deal.caption.offer-window',
+      expires:'2027-01-31',validUntil:'2027-01-31',description:part.repeat(3)+'20% Off Vienna Stays Your Year Well Spent Miiro '+name+' miirohotels.com'};
+    assert.ok(hotelStayAd(d.description));
+    const fixed=reviewedStay(d,date);
+    assert.equal(fixed.postalCode,postcode);
+    assert.equal(fixed.expires,d.expires);
+    assert.equal(normalizePendingDeal(fixed).category,'reisen');
+    assert.equal(catalogKey(fixed),'');
+    assert.ok(mayGenerate(fixed));
+    assert.equal(reviewedStay(fixed,date),null);
+    for(const delta of [{url:d.url+'1'},{brand:'Other'},{expires:'2027-02-01'},{slackEditedFields:['title']},
+      {address:'Other'},{evidence:{...d.evidence,pageId:'0'}},{description:d.description+' später 30 %'},
+      {description:d.description.replace('20 %','30 %')},{approvedDealImage:{}},{photoUrl:'file'}])
+      assert.equal(reviewedStay({...d,...delta},date),null);
+    assert.equal(reviewedStay(d,new Date(+date+86400000)),null);
+  }
+  assert.ok(!hotelStayAd('20 % auf das Frühstück im Hotel Wien'));
+});

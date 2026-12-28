@@ -888,6 +888,19 @@ async function validateApprovalCandidates(deals, options = {}) {
   });
   let candidates = inputs.map(deal => prepareCommunityApproval(deal, now));
   const humanApproved = deal => deal.pipelineLifecycle?.manualDecision === 'approved' && !isVorteilsclubDeal(deal);
+  if (!options.preflight && options.instagramChecks?.size && candidates.some(d=>d.originSource==='Meta Ad Library API')) {
+    const {reviewedStay}=await import('./meta-ad-review.js');
+    const {acceptsTextPhotoGrant}=await import('./automatic-photo-approval.js');
+    candidates=candidates.map(deal=>{
+      const card=options.instagramChecks.get(deal.slackTs)?.message;
+      const grant=options.photoGrants?.get(deal.slackTs);
+      if (!humanApproved(deal) || existingIds.has(deal.id) || !card || card.edited || !grant || grant.expectedImage
+        || !acceptsTextPhotoGrant(deal,grant,now) || !card.text?.includes(deal.title+'*')
+        || !card.text.includes(deal.brand) || !card.text.includes('<'+deal.url+'|Zum Angebot>')
+        || !card.text.includes('31.1.2027')) return deal;
+      return reviewedStay(deal,now) || deal;
+    });
+  }
   if (options.instagramChecks?.size && candidates.some(d=>d.brand==='Instagram' && d.metaGraphVerified)) {
     const {resolveApprovedInstagramMerchant}=await import('./approved-instagram-merchant.js');
     candidates=candidates.map(d=>humanApproved(d) && !existingIds.has(d.id) && !isCommunitySubmission(d)

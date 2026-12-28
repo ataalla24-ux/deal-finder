@@ -250,6 +250,8 @@ function normalizeCategoryForScraper(rawCategory, parts = [], deal = {}) {
   }
 
   if (WEAK_CATEGORIES.has(category) && inferred) return inferred;
+  // The secondary benefit does not turn a discounted stay into a meal.
+  if (category==='reisen' && /\b\d{1,2}\s*%\s*(?:off (?:vienna |hotel )?stays|auf (?:den |deinen |ihren )?(?:hotelaufenthalt\w*|übernachtung\w*))\b/iu.test(parts.join(' '))) return 'reisen';
   if (['shopping', 'beauty', 'kultur', 'reisen'].includes(category) && (inferred === 'essen' || inferred === 'kaffee')) return inferred;
   if (category === 'shopping' && inferred && inferred !== 'shopping') return inferred;
 

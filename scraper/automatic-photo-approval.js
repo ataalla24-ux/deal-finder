@@ -124,6 +124,16 @@ export async function automaticPhotoCandidates(deals,root,now=new Date()) {
     const queued=block.automaticPhoto && !row && +now-wasChecked>=22*60000;
     const due=block.automaticPhoto && ['new','brief-ready','generated'].includes(row?.status)
       && Date.parse(row.nextAttemptAt)<=+now && +now-wasChecked>=22*60000;
+    // A genuinely corrected category can schedule a fresh read of the
+    // existing card. Never reopen or overwrite a failed generation.
+    if (row?.status==='held' && ['subject-unproven','visual-review-failed'].includes(row.reason)
+      && d.originSource==='Meta Ad Library API' && block.automaticPhoto===jobFingerprint(d)
+      && +now-wasChecked>=22*60000) {
+      const {reviewedStay}=await import('./meta-ad-review.js');
+      const corrected=reviewedStay(d,now);
+      if (corrected && mayGenerate(corrected) && !rows[generatedDealImageKey(corrected,{unlabelled:true})])
+        keys.add(d.slackTs);
+    }
     if (row?.status==='ready' || queued || due
       || !row && block.notifiedSignature===JSON.stringify([2,missing])) keys.add(d.slackTs);
   }

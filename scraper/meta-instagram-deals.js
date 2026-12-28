@@ -1,4 +1,4 @@
-import {ticketDrinkTitle} from './meta-ad-review.js';
+import {hotelStayAd,ticketDrinkTitle} from './meta-ad-review.js';
 import {delegateMedia,mediaState,instagramMediaCoverage} from './instagram-media-worker.js';
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
@@ -1210,12 +1210,12 @@ function buildDealBase({ id, brand, title, description, type, category, url, pub
 }
 
 export function normalizeAdLibraryItem(raw, config, now = new Date()) {
-  const text = [
+  const text = [...new Set([
     ...(Array.isArray(raw?.ad_creative_bodies) ? raw.ad_creative_bodies : []),
     ...(Array.isArray(raw?.ad_creative_link_titles) ? raw.ad_creative_link_titles : []),
     ...(Array.isArray(raw?.ad_creative_link_descriptions) ? raw.ad_creative_link_descriptions : []),
     ...(Array.isArray(raw?.ad_creative_link_captions) ? raw.ad_creative_link_captions : []),
-  ].map((part) => cleanText(part, 1800)).filter(Boolean).join('\n');
+  ].map((part) => cleanText(part, 1800)).filter(Boolean))].join('\n');
   if (isVorteilsclubDeal({ title: raw?.page_name, description: text })) {
     return { deal: null, rejection: VORTEILSCLUB_REJECTION };
   }
@@ -1261,7 +1261,7 @@ export function normalizeAdLibraryItem(raw, config, now = new Date()) {
   const expiry = expiryFromText(text, now, raw?.ad_delivery_stop_time, config.unknownExpiryTtlHours, deliveryStart);
   const expiryRejection = explicitExpiryRejection(expiry, now);
   if (expiryRejection) return { deal: null, rejection: expiryRejection };
-  const category = inferCategory(text);
+  const category = hotelStayAd(text) ? 'reisen' : inferCategory(text);
   const title = ticketDrinkTitle(text) || inferTitle(text, brand, promotion);
   const deal = buildDealBase({
     id: `meta-ad-${adId || stableHash(url)}`,

@@ -66,3 +66,47 @@ export function ticketDrinkTitle(text) {
   if (!match || /\b(?:kein\w*|nur|nicht|ausgenommen|mindest\w*|abgelaufen|beendet|verlosung|gewinnspiel)\b/iu.test(text))return '';
   return 'Kaffee oder Tee gratis zum '+match[1]+'-€-Winterticket (Sa/So)';
 }
+
+// Use the advertised stay, not the incidental restaurant credit, for routing.
+// The food-only intake, redemption evidence and expiry checks still apply.
+export function hotelStayAd(text) {
+  return /\b\d{1,2}\s*%\s*(?:off (?:Vienna |hotel )?stays|auf (?:den |deinen |Ihren )?(?:Hotelaufenthalt\w*|Übernachtung\w*))\b/iu.test(text)
+    && /\b(?:buchen|Direktbuchung|Übernachtung\w*|book direct|hotels?)\b/iu.test(text);
+}
+
+// The two previously delivered cards predate the routing fix. Match every
+// creative fragment, the exact page and booking deadline. Addresses verified
+// at https://www.miirohotels.com/{spittelberg,palaisrudolf}/offers/your-year-well-spent
+// No revised price, extra benefit amount, date or replacement approval.
+const stays = new Map([
+  ['1179146878096387',['184022755643','Hotel Spittelberg','Spittelberg','Kirchberggasse 6, 1070 Wien']],
+  ['1211412704780665',['86675789039','Palais Rudolf','Palais Rudolf','Rudolfsplatz 11, 1010 Wien']],
+]);
+export function reviewedStay(d,now) {
+  const match=stays.get(d.evidence?.metaAdId);
+  if (!match || !hasFreshActiveAdEvidence(d,now)) return null;
+  const [page,brand,name,address]=match;
+  if (d.evidence.pageId!==page || d.brand!==brand || d.category!=='essen' || d.type!=='rabatt'
+      || d.source!=='Meta Anzeige' || d.url!=='https://www.facebook.com/ads/library/?id='+d.evidence.metaAdId
+      || d.title!=='20 % auf Ihre Auszeit in Wien im Jahr 2027' || !d.viennaVerified || d.city!=='Wien'
+      || d.expirySource!=='deal.caption.offer-window' || d.expires!=='2027-01-31' || d.validUntil!==d.expires
+      || d.validOn || d.validFrom || d.address || d.postalCode || d.liveEditedAt || d.liveEditedFields?.length
+      || d.slackFormEditTs || d.editedInSlack || d.lastSlackEditTs || d.slackEditedFields?.length || d.slackEditedAt
+      || d.pendingDealImage || d.approvedDealImage || d.photoUrl || d.generatedDealImage || d.submissionId
+      || d.isBusiness || d.isBusinessAdvertisement || d.forceKeep || d.liveForceKeep || d.publishedAt
+      || d.imagePreparationState!=='product-image-missing' || d.pipelineLifecycle?.manualDecision!=='approved'
+      || !(now.getTime()<Date.parse('2027-02-01T00:00:00+01:00'))) return null;
+  let rest=String(d.description).replace(/\s+/gu,' ').trim();
+  for (const fragment of ['Ein Jahr, das sich lohnt. Buchen Sie bis zum 31. Januar und sparen Sie 20 % auf Ihre Auszeit in Wien im Jahr 2027. Bei Direktbuchung erhalten Sie zusätzlich ein Guthaben für unser Restaurant. Ihr zukünftiges Ich wird es Ihnen danken. Jetzt buchen.',
+    '20% Off Vienna Stays','Miiro '+name]) {
+    if (!rest.startsWith(fragment+' ')) return null;
+    do {
+      rest=rest.slice(fragment.length+1);
+      if (fragment==='20% Off Vienna Stays') rest=rest.replace(/^(?:Your Year Well Spent )+/u,'');
+    } while (rest.startsWith(fragment+' '));
+  }
+  if (rest!=='miirohotels.com') return null;
+  return {...d,category:'reisen',logo:'🏨',address,location:address,postalCode:address.match(/\d{4}/u)[0],
+    title:'20 % auf Hotelaufenthalte 2027 in Wien',
+    description:'Bis 31. Januar 2027 buchen und 20 % auf Hotelaufenthalte in Wien im Jahr 2027 sparen. Bei Direktbuchung gibt es zusätzlich ein Guthaben für das Restaurant.'};
+}

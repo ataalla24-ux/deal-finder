@@ -1520,3 +1520,12 @@ assert.equal(rotationThird.payload.deals.length, 2);
 fs.rmSync(tempDir, { recursive: true, force: true });
 
 console.log('meta instagram collector tests passed');
+
+{
+  const body='Bei Direktbuchung erhalten Sie zusätzlich ein Guthaben für unser Restaurant. Buchen Sie jetzt und sparen Sie 20 % auf Ihre Auszeit in Wien.';
+  const item=normalizeAdLibraryItem({id:'12734',page_name:'Hotel Wien',ad_delivery_start_time:'2026-07-16T07:00:00.000Z',
+    ad_creative_bodies:[body,body],ad_creative_link_titles:['20% Off Vienna Stays','20% Off Vienna Stays'],
+    ad_snapshot_url:'https://www.facebook.com/ads/archive/render_ad/?id=12734',publisher_platforms:['instagram']},config,now);
+  assert.equal(item.deal?.category,'reisen',item.rejection);
+  assert.equal(item.deal.description.split('Direktbuchung').length,2);
+}
