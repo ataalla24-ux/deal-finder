@@ -8,6 +8,7 @@ import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-stat
 import { archiveCut, archivedVersion, isArchived, needsSettlement } from './discovery-archive.js';
 import {mediaReviewGap} from './instagram-media-evidence.js';
 import { storedItem, storedContext } from './instagram-media-backlog.js';
+import { absentMedia, awaitingVienna } from './instagram-work-routing.js';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const keyOf = row => discoveryReceiptKey(row.key,row.version);
@@ -374,6 +375,18 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       }).map(id);
     },
     historical(entry) {return historicalIds.has(id(entry));},
+    // Exclude only unchanged, already text-screened, assetless copies
+    // from a saved-media replay. A new Graph observation is always seen.
+    // Let aged copies reach the normal history transition.
+    waitingForSource(entry) {
+      const token=keyOf(identity(entry)), row=queue.get(token);
+      if(!absentMedia(row) || !absentMedia({...entry,reason:row.reason})
+          || this.protectsCandidate(entry) || needsSettlement(row) || receiptPending.has(token)
+          || row.evidence || entry.item._mediaEvidence || mediaCache[id(entry)] || row.mediaRetry
+          || entry.mediaRetry || row.parked || row.parkedCandidateHash || row.model) return false;
+      const age=+now-Date.parse(row.item.timestamp);
+      return age>=0 && age<=config.maxOrganicAgeWithExpiryDays*86400000;
+    },
     // A repeat observation is not a new extraction when the existing draft
     // and the new normalisation both match the original delivery exactly
     // after restoring just the original extraction clock. Never copy a
@@ -489,7 +502,10 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
           // decision. Re-run only on the ordinary Ad Library path. A stored
           // snapshot flag cannot establish freshness, identity or a handoff.
           const token=keyOf(row);
-          if (!review.ad || !['ad-received','missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason)
+          // A stored creative cannot acquire a Vienna redemption location by
+          // replay. Only a fresh poll can provide new proof. A fresh outcome
+          // above is never suppressed, even for the same ad ID.
+          if (!review.ad || row.reason!=='ad-received'
               || row.deal || row.retainedCandidate || row.revisedCandidate || row.historicalMedia
               || offered.has(token) || receipts[token] || receiptPending.has(token)
               || (inFlight && keyOf(inFlight)===token)) continue;
@@ -501,6 +517,8 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
           if (check && !check.deal && adExclusions.has(check.rejection)) {
             finish(row,check.rejection,'excluded');
             reconciliation.adExclusions++;
+          } else if (check && !check.deal && awaitingVienna({kind:'ad',reason:check.rejection})) {
+            row.reason=check.rejection;
           }
           continue;
         }
@@ -611,14 +629,13 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         if (archived(row)) { archivedCount++; continue; }
         if (receiptRows.has(keyOf(row))) continue;
         if (row.kind==='ad') {
-          if (['missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason))
+          if (awaitingVienna(row))
             reconciliation.openAdsMissingVienna++;
           continue;
         }
         const hash = createHash('sha256').update(id(row)).digest('hex');
         if (aged.has(hash) && !observed.has(keyOf(row))) row.reason = 'age-window-unreviewed';
-        if (row.reason==='media-or-evidence-missing' && !row.item?.media_url && !row.item?.thumbnail_url
-            && !row.item?.children?.data?.some(child=>child.media_url || child.thumbnail_url))
+        if (absentMedia(row))
           reconciliation.openPostsWithoutAsset++;
       }
       // Complete receipts are reusable only under the caller's ordinary

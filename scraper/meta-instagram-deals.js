@@ -1,4 +1,5 @@
 import {hotelStayAd,ticketDrinkTitle} from './meta-ad-review.js';
+import {prioritySources,prioritizePlanned} from './instagram-work-routing.js';
 import {delegateMedia,mediaState,instagramMediaCoverage} from './instagram-media-worker.js';
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
@@ -1571,6 +1572,9 @@ async function fetchMetaJson(url, config, fetchImpl = fetch) {
       const error = new Error(`Meta API ${response.status}: ${cleanText(payload?.error?.message || payload?.raw || 'request failed', 300)} for ${safeUrl(url)}`);
       error.status = response.status;
       error.code = payload?.error?.code;
+      // Parse only the provider's message. The URL in error.message names
+      // *every* requested field even when Meta rejected just one of them.
+      if (Number(error.code) === 100) error.hashtagFieldMode = hashtagFallbackMode(payload?.error?.message);
       error.retryAfter = response.headers.get('retry-after') || '';
       lastError = error;
       if (isAdPayloadTooLarge(error)) throw error;
@@ -1789,10 +1793,29 @@ function instagramHashtagSearchUrl(config, tag) {
 const BASIC_INSTAGRAM_MEDIA_FIELDS = 'id,caption,media_type,permalink,timestamp,like_count,comments_count';
 const OCR_INSTAGRAM_MEDIA_FIELDS = `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`;
 
-function instagramHashtagMediaUrl(config, hashtagId, includeMedia = true, after = '') {
+const HASHTAG_FIELDS = {
+  full: OCR_INSTAGRAM_MEDIA_FIELDS,
+  withoutProductType: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`,
+  withoutChildren: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,thumbnail_url`,
+  withoutThumbnail: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,children{media_type,media_url}`,
+  basic: BASIC_INSTAGRAM_MEDIA_FIELDS,
+};
+
+function hashtagFallbackMode(message) {
+  const reason = cleanText(message, 300);
+  if (!/\bfield\b/i.test(reason) || /permission|access token|private|authorization|unsupported get request/i.test(reason)) return 'basic';
+  const names = new Set(reason.match(/\b(?:media_product_type|children|thumbnail_url|media_url)\b/g));
+  if (names.size !== 1) return 'basic';
+  if (names.has('media_product_type')) return 'withoutProductType';
+  if (names.has('children')) return 'withoutChildren';
+  if (names.has('thumbnail_url')) return 'withoutThumbnail';
+  return 'basic';
+}
+
+function instagramHashtagMediaUrl(config, hashtagId, mode, after = '') {
   const url = new URL(`https://graph.facebook.com/${config.graphVersion}/${hashtagId}/recent_media`);
   url.searchParams.set('user_id', config.instagramUserId);
-  url.searchParams.set('fields', includeMedia ? OCR_INSTAGRAM_MEDIA_FIELDS : BASIC_INSTAGRAM_MEDIA_FIELDS);
+  url.searchParams.set('fields', HASHTAG_FIELDS[mode]);
   url.searchParams.set('limit', String(config.mediaPerHashtag));
   if (after) url.searchParams.set('after', graphCursor(after));
   url.searchParams.set('access_token', config.instagramAccessToken);
@@ -1948,6 +1971,10 @@ async function fetchGraphMediaWithFallback(primaryUrl, fallbackUrl, config, fetc
     return await fetchMetaJson(primaryUrl, config, fetchImpl);
   } catch (error) {
     if (Number(error?.code || 0) !== 100) throw error;
+    if (typeof fallbackUrl === 'function') {
+      if (error.retryAfter || isGlobalMetaGraphError(error)) throw error;
+      fallbackUrl = fallbackUrl(Object.hasOwn(HASHTAG_FIELDS, error.hashtagFieldMode) ? error.hashtagFieldMode : 'basic');
+    }
     return fetchMetaJson(fallbackUrl, config, fetchImpl);
   }
 }
@@ -2055,13 +2082,16 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       .filter((account) => !initialAccounts.some((selected) => selected.username === account.username))
       .slice(0, baselineReserve.length)
     : baselineReserve;
-  const accountQueue = [...initialAccounts, ...reserveAccounts];
+  const accountQueue = [...prioritizePlanned(initialAccounts,config.originalPriority?.accounts,a=>a.username),
+    ...prioritizePlanned(reserveAccounts,config.originalPriority?.accounts,a=>a.username)];
   const receipts = new Map();
   const profileTime = () => config.dailyCoverage ? config.profileNow() : now;
   const selectedAccounts = [];
   const availableHashtags = config.hashtags.filter((tag) => !sourceOnCooldown(sourceFailures.hashtags[tag], now));
-  const plannedHashtags = selectHashtagShard(availableHashtags, config, state, now);
+  const plannedHashtags = prioritizePlanned(selectHashtagShard(availableHashtags, config, state, now),
+    config.originalPriority?.tags,t=>t,config.tagProgress?.retry);
   const selectedHashtags = [];
+  const hashtagFieldPages = {};
   const slotDeferred = [];
   const hashtagRequestReserve = config.coverageMode ? Math.min(40, plannedHashtags.length * (config.maxPagesPerSource + 1)) : 0;
   const accountRequestCeiling = Math.max(0, config.maxGraphRequests - hashtagRequestReserve - Number(config.taggedMediaEnabled));
@@ -2181,12 +2211,28 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         cacheMinutes: config.scanCacheMinutes, maxPages: config.maxPagesPerSource,
         refreshHours: config.scanRefreshHours,
         fetchPage: async (after) => {
+          // Reuse the single #100 fallback slot and the same quota-bound
+          // transport. A successful but assetless page never triggers a retry.
+          let mode = 'full';
           const page = await fetchGraphMediaWithFallback(
-            instagramHashtagMediaUrl(config, hashtagId, true, after),
-            instagramHashtagMediaUrl(config, hashtagId, false, after), config, tagFetch,
+            instagramHashtagMediaUrl(config, hashtagId, mode, after),
+            fallback => {
+              mode = fallback;
+              return instagramHashtagMediaUrl(config, hashtagId, mode, after);
+            }, config, tagFetch,
           );
           usage.push(page.usage);
           if (!Array.isArray(page.payload?.data)) throw new Error('Meta hashtag returned no media collection');
+          const stats = hashtagFieldPages[mode] ??= { pages: 0, rows: 0, withMediaUrl: 0, previewOnly: 0, noAsset: 0 };
+          stats.pages++;
+          for (const rawItem of page.payload.data) {
+            const item = storedItem(rawItem);
+            const media = [item, ...(item.children?.data || [])];
+            stats.rows++;
+            if (media.some(row => row.media_url)) stats.withMediaUrl++;
+            else if (media.some(row => row.thumbnail_url)) stats.previewOnly++;
+            else stats.noAsset++;
+          }
           return page.payload;
         },
       });
@@ -2283,6 +2329,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     receipts,
     backfillAttempts: Math.max(0, selectedAccounts.length - initialAccounts.length),
     selectedHashtags,
+    hashtagFieldPages,
     slotDeferred,
     plannedHashtags,
     hashtagRequestReserve,
@@ -2868,6 +2915,17 @@ export async function runMetaInstagramCollector(options = {}) {
   const intakeSafety=instagramIntakeSafety({previous:state.intakePublicationSafety,backlog:archivedRetries,
     modelHold:resumed?.hold,mediaHoldUntil:resumed?.mediaHoldUntil,now});
   activeBacklog=applyInstagramIntakeSafety(activeBacklog,intakeSafety,now);
+  let awaitingSource=0;
+  if(checkpoint && config.mediaProcessAll) {
+    if(!backlogOnly) config.originalPriority=prioritySources(activeBacklog,resumed.cache,now,checkpoint);
+    // Keep actual incoming observations on their regular processing path.
+    // Skip only unproductive repeats from the private saved queue.
+    activeBacklog=activeBacklog.filter(entry=>{
+      if(!checkpoint.waitingForSource?.(entry) || state.mediaEvidence?.[entry.item.id]) return true;
+      awaitingSource++;
+      return false;
+    });
+  }
   let mediaWork;
   const previousSeenIds = pruneSeenIds(state?.seenIds || {}, now, config.seenTtlDays);
   const previousAcceptedSeenIds = pruneSeenIds({
@@ -3113,6 +3171,7 @@ export async function runMetaInstagramCollector(options = {}) {
     // Keep actual fetch and quota counters. A repeated archived revision is
     // not a new text or media candidate, even on a fresh page or hashtag.
     const activeRaw=result.raw.filter(activePost);
+    if(awaitingSource) report.sources.instagramGraph.savedAwaitingMedia=awaitingSource;
     await options.onGraphIntake?.({entries:activeRaw,now});
     const finished = fullPlan && config.profileNow();
     const after = fullPlan && progress(result.sourceFailures.hashtags,
@@ -3131,6 +3190,7 @@ export async function runMetaInstagramCollector(options = {}) {
     }
     receipts = result.receipts;
     report.sources.instagramGraph.coverage = result.coverage;
+    if (result.hashtagFieldPages) report.sources.instagramGraph.hashtagFieldPages = result.hashtagFieldPages;
     report.sources.instagramGraph.requestBudget = result.requestBudget;
     report.sources.instagramGraph.sharedQuota = fetchImpl.quotaStats || null;
     nextState.hashtagIds = result.hashtagIds;
@@ -3206,7 +3266,9 @@ export async function runMetaInstagramCollector(options = {}) {
         if (blockedReplay(entry.item)) return false;
         if (entry.context?.account?.graphRotationReplacement || isSocialRepost(entry.item)) return false;
         const decision = normalizeGraphMediaItem(entry.item, entry.context, config, now);
-        return !decision.deal && ['missing-text', 'no-concrete-offer', 'general-recommendation', 'missing-vienna-evidence', 'media-ai-required-for-ocr-offer', 'media-ai-required-for-combined-offer'].includes(decision.rejection);
+        // A regular buffet price or a loyalty reference can accompany an
+        // actual offer on the asset. This only admits the media check.
+        return !decision.deal && ['missing-text', 'no-concrete-offer', 'general-recommendation', 'weak-food-offer', 'missing-vienna-evidence', 'media-ai-required-for-ocr-offer', 'media-ai-required-for-combined-offer'].includes(decision.rejection);
       },
     });
     refreshRetryAt = refresh.stopped?.mediaRetryAt || '';

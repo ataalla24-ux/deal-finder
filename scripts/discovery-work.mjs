@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {archivedVersion, isArchived} from '../scraper/discovery-archive.js';
+import {metaWorkSummary} from '../scraper/instagram-work-routing.js';
 import {reservationGroups} from '../scraper/vienna-reservation-status.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,6 +28,7 @@ const publicReasons=new Set([
   'pending','interpreted','media-retry','candidate-handoff-pending','uncertain-model','partial-original',
   'carousel-incomplete','missing-original','video-or-audio-unsampled','carousel-visual-coverage',
   'truncated-text','visual-coverage','video-next','audio-unavailable','carousel-next','unreadable',
+  'missing-vienna-redemption-evidence','missing-vienna-evidence','weak-food-offer',
 ]);
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
 const validTime=v=>typeof v==='string' && Number.isFinite(Date.parse(v));
@@ -39,6 +41,7 @@ function backlogCounts(queue,outbox,now,source,pendingReceipts,receipts) {
     over24HoursOperational:0,over24HoursHistorical:0,over24HoursBlocked:0,over24HoursDelivery:0,
     over24Hours:0,withoutAge:0};
   let oldest=null, archivedOnce=0, protectedOnce=0;
+  const operational=source==='meta-instagram'?[]:null;
   function observe(row,group) {
     if(group!=='Delivery') counts['open'+group]++;
     if(!validTime(row?.firstSeenAt)) {counts.withoutAge++;return;}
@@ -58,10 +61,13 @@ function backlogCounts(queue,outbox,now,source,pendingReceipts,receipts) {
         archivedOnce++;
       } else protectedOnce++;
     }
+    if(group==='Operational') operational?.push(row);
     observe(row,group);
   }
   for(const row of outbox) observe(row,'Delivery');
-  return {counts,oldest,archivedOnce,protectedOnce};
+  const metaWork=operational && metaWorkSummary(operational,now,
+    row=>pendingReceipts.has(discoveryReceiptKey(row?.key,row?.version)));
+  return {counts,oldest,archivedOnce,protectedOnce,metaWork};
 }
 function backlogAlerts(counts) {
   return {operational:counts.over24HoursOperational>0,blocked:counts.over24HoursBlocked>0,
@@ -145,7 +151,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     if(isToday(row.firstSeenAt))daily.newVersions++;
     if(row.parent)children++;
   }
-  const {counts:backlog,oldest,archivedOnce,protectedOnce}=backlogCounts(queue,outbox,now,source,pendingReceipts,state.receipts);
+  const {counts:backlog,oldest,archivedOnce,protectedOnce,metaWork}=backlogCounts(queue,outbox,now,source,pendingReceipts,state.receipts);
   // The static manual catalog has no automatic collection cadence. Open
   // work still fails the daily target; completed receipts do not expire.
   const snapshotMaxAge=source==='freikirchen'?null:['flights','churches'].includes(source)?8*DAY:DAY;
@@ -194,7 +200,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
       ...(archivedOnce||protectedOnce?{archivedOnce,protectedOnce}:{})},
     backlogAlerts:backlogAlerts(backlog),
     oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,
-    ...(instagram&&{instagram}),
+    ...(instagram&&{instagram,metaWork}),
     ageCoverageComplete:backlog.withoutAge===0,balanceStatus:knownBalance?'balanced':'unknown',
     reportedRun:knownBalance?Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])):null};
 }

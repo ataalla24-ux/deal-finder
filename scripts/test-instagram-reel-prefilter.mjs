@@ -106,6 +106,16 @@ test('preview signals and sample read video, audio and model, once each',async()
     assert.ok(entry.item._mediaEvidence.videoFrameCount>0);
   }
 });
+test('a hashtag result missing media_product_type cannot use a preview to close a video',async()=>{
+  for (const product of [undefined, 'FEED', 'REELS']) {
+    const entry=row();
+    entry.context={sourceType:'hashtag',sourceName:'#wien'};
+    if(product) entry.item.media_product_type=product;
+    const result=await run([entry]);
+    assert.equal(result.stats.filtered,Number(product==='REELS'));
+    assert.equal(result.videos,Number(product!=='REELS'));
+  }
+});
 test('a deal visible on the preview is kept alongside a frame within the two-image vision limit',async()=>{
   let input;
   const r=await run([row()],{preview:'1+1 Kaffee gratis',classifyOcr:async v=>{input=v;return negative;}});

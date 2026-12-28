@@ -40,6 +40,13 @@ function finiteDateMs(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+// A reduced hashtag field set can omit media_product_type. A Reel-like
+// permalink alone must not enable a preview-only decision on these rows.
+function eligibleReelSource(entry) {
+  return (entry.context?.sourceType !== 'hashtag' || entry.item?.media_product_type === 'REELS')
+    && standaloneReel(entry.item);
+}
+
 function mediaId(item) {
   return cleanText(item?.id, 160);
 }
@@ -1362,7 +1369,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const filterReels=all && screen && config.mediaReelPrefilter===true && config.mediaOcrEnabled;
   const routes=new Map(),filtered=new Set(),savedFiltered=new Set(),protectedReels=new Set();
   const eligibleReel=entry=>filterReels && !entry.context?.account?.graphRotationReplacement
-    && standaloneReel(entry.item)
+    && eligibleReelSource(entry)
     && !screen.conflicts.has(mediaId(entry.item)) && !protectedReels.has(mediaId(entry.item))
     && !entry.mediaRetry && !options.checkpoint?.protectsCandidate?.(entry)
     && !options.checkpoint?.unconfirmed(entry) && !options.checkpoint?.historical?.(entry);
@@ -1596,6 +1603,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
 
   // Calculate scores once. Classification and parsing inside the sort
   // comparator previously repeated the same work thousands of times.
+  const potentialOffers = new Set();
   const scores = new Map(uncached.map(entry => {
     const id = mediaId(entry.item);
     const cached = cache[id];
@@ -1603,6 +1611,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const rank = prioritize ? offerRank(entry, hint, now) : 0;
     const cue = screen?.decisions.get(id);
     const signalBoost = cue === 'offer-hint' ? 100 : cue === 'possible-offer' ? 45 : 0;
+    // Rank live benefit signals before generic copy in the offer lane.
+    // The first-read, aging and expiring lanes still get their turns.
+    if (all && prioritize && signalBoost && rank >= 0) potentialOffers.add(entry);
     const retry = hint?.aiPending && !reusableOcr.has(id) && rank < 6;
     // Previously tried, no longer cached and no concrete offer: prefer
     // unseen peers. The independent oldest-first share still retries them.
@@ -1616,7 +1627,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     return [entry, entryMediaPriority(entry, now) + reuseBonus + Math.min(20, Math.max(0, age))
       + signalBoost + rank * 40 - (prioritize && retry ? 90 : recheck ? 35 : 0)];
   }));
-  const ranked = uncached.sort((left, right) => scores.get(right) - scores.get(left));
+  const ranked = uncached.sort((left, right) =>
+    Number(potentialOffers.has(right)) - Number(potentialOffers.has(left)) || scores.get(right) - scores.get(left));
   const { planned, standbyOrder, prioritySlots, oldest } = all ? {
     planned: fairMediaPackets(ranked, now, config.maxOrganicAgeWithExpiryDays, verificationReads),
     standbyOrder: [], prioritySlots: ranked.length, oldest: [],
@@ -1788,6 +1800,18 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (evidence.errors.length) report.errors.push(...evidence.errors);
     if (evidence.warnings.length) report.warnings.push(...evidence.warnings);
 
+    // A weak caption plus an uneventful thumbnail is not a negative
+    // video review. Save this exact read and wait for an original. Any
+    // concrete OCR evidence still follows the ordinary verification path.
+    if (all && report.ocrAvailable && !entry.item.media_url && !entry.item.mediaUrl
+        && entry.item.thumbnail_url && !entry.item.children && ['VIDEO','REELS'].includes(entry.item.media_type)
+        && cleanPreview(evidence) && !result.visionDeferred && !result.runtimeDeferred
+        && !options.checkpoint?.protectsCandidate?.(entry) && !screen?.conflicts.has(id)
+        && options.evidenceReason?.(entry,{})==='weak-food-offer'
+        && options.evidenceReason(entry,evidence)==='weak-food-offer') {
+      entry.item._mediaEvidence={...evidence,reviewGap:'missing-original'};
+      return;
+    }
     if (result.reelFiltered && routes.get(id)==='filtered' && cleanPreview(evidence)
         && eligibleReel(entry) && !evidence.truncatedText) {
       filtered.add(id);
@@ -1828,7 +1852,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     if (filterReels && options.checkpoint && result.previewFile && report.ocrAvailable
         && visionConfigured && passesCollectorGate && !entry.item.media_url && !entry.item.mediaUrl
-        && standaloneReel(entry.item) && !entry.mediaRetry && !screen.conflicts.has(id)
+        && eligibleReelSource(entry) && !entry.mediaRetry && !screen.conflicts.has(id)
         && !options.checkpoint.protectsCandidate?.(entry) && !options.checkpoint.unconfirmed(entry)
         && !options.checkpoint.historical?.(entry) && cleanPreview(evidence)) {
       const prior=previousEvidence.get(id);
