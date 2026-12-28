@@ -400,9 +400,9 @@ function renderPage(feed, deals, now) {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: 'Aktuelle Angebote Wien heute: Gratis, 1+1 & Gutscheine',
+        name: 'Aktuelle Angebote in Wien: Gratis, 1+1 & Gutscheine',
         url: 'https://freefinder.at/angebote-wien-heute.html',
-        description: 'Freigegebene Gratis-Angebote, Restaurant-Gutscheine, 1+1-Aktionen und Rabatte in Wien mit sichtbaren Hinweisen zu fehlenden Angaben.',
+        description: 'Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.',
         inLanguage: 'de-AT',
         dateModified: modified,
         mainEntity: { '@type': 'ItemList', numberOfItems: deals.length, itemListElement: itemList },
@@ -438,12 +438,12 @@ function renderPage(feed, deals, now) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aktuelle Angebote Wien heute: Gratis, 1+1 &amp; Gutscheine | FreeFinder</title>
-  <meta name="description" content="Gratis-Angebote, 1+1-Essen und Restaurant-Gutscheine in Wien. Filtere nach Bezirk und finde Tipps für dein Grätzl, das Wochenende und den Geburtstag.">
+  <title>Aktuelle Angebote in Wien: Gratis, 1+1 &amp; Gutscheine | FreeFinder</title>
+  <meta name="description" content="Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <link rel="canonical" href="https://freefinder.at/angebote-wien-heute.html">
-  <meta property="og:title" content="Aktuelle Angebote Wien heute: Gratis, 1+1 &amp; Gutscheine">
-  <meta property="og:description" content="Gratis-Angebote, 1+1-Essen und Restaurant-Gutscheine in Wien. Filtere nach Bezirk und finde Tipps für dein Grätzl, das Wochenende und den Geburtstag.">
+  <meta property="og:title" content="Aktuelle Angebote in Wien: Gratis, 1+1 &amp; Gutscheine">
+  <meta property="og:description" content="Gratis-Angebote, 1+1 und Gutscheine in Wien. Nach Bezirk filtern und Einlösetage, Fristen sowie Bedingungen direkt beim Anbieter prüfen.">
   <meta property="og:image" content="https://freefinder.at/og-preview-stores.png">
   <meta property="og:url" content="https://freefinder.at/angebote-wien-heute.html">
   <meta property="og:type" content="website">

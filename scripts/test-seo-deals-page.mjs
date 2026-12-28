@@ -78,6 +78,9 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');
+  assert.doesNotMatch($('title').text(), /\bheute\b/i, 'The selection also contains offers limited to other weekdays');
+  assert.equal(schema['@graph'][0].name, $('meta[property="og:title"]').attr('content'), 'Schema and social title describe the same selection');
+  assert.equal(schema['@graph'][0].description, $('meta[name="description"]').attr('content'), 'Structured and search descriptions agree on redemption conditions');
   return { html, ids, $: load(html) };
 }
 
