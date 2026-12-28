@@ -13,7 +13,7 @@ const URL_CHECK_UA = 'Mozilla/5.0 (compatible; FreeFinderBot/1.0; +https://freef
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const MONTH_MAP = {
-  'jänner': 0, 'januar': 0, 'january': 0, 'jan': 0,
+  'jänner': 0, 'jaenner': 0, 'januar': 0, 'january': 0, 'jan': 0,
   'februar': 1, 'february': 1, 'feb': 1,
   'märz': 2, 'maerz': 2, 'march': 2, 'mar': 2, 'mär': 2,
   'april': 3, 'apr': 3,
@@ -26,6 +26,13 @@ const MONTH_MAP = {
   'november': 10, 'nov': 10,
   'dezember': 11, 'december': 11, 'dez': 11, 'dec': 11,
 };
+
+const MONTH_NAMES = '(?:' + Object.keys(MONTH_MAP).sort((a,b) => b.length - a.length).join('|') + ')';
+const MONTH_PATTERN = '(' + MONTH_NAMES + ')';
+const namedRange = new RegExp(
+  '(?<![\\d./])(\\d{1,2})\\.?(?:\\s+' + MONTH_PATTERN + '(?:\\s+(\\d{4}))?)?'
+  + '\\s*(?:[-–—]|bis|to)\\s*(\\d{1,2})\\.?\\s+' + MONTH_PATTERN + '(?:\\s+(\\d{4}))?\\b', 'i',
+);
 
 const RUSSIAN_MONTH_MAP = {
   'января': 0,
@@ -162,8 +169,8 @@ function hasExplicitCalendarDate(value) {
     || /\b\d{1,2}[./-]\d{1,2}[./-](?:\d{2}|\d{4})\b/.test(text)
     || /\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\b/.test(text)
     || /\b\d{1,2}\.\s*[-–]\s*\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\b/.test(text)
-    || /\b(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december)\s+\d{4}\b/.test(text)
-    || /\b\d{1,2}(?:st|nd|rd|th)?\.?\s+(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december)\b/.test(text)
+    || new RegExp('\\b' + MONTH_NAMES + '\\s+\\d{4}\\b').test(text)
+    || new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\.?\\s+' + MONTH_NAMES + '\\b').test(text)
     || /(?:^|[^\p{L}\p{N}])\d{1,2}\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+20\d{2})?(?=$|[^\p{L}\p{N}])/u.test(text);
 }
 
@@ -289,85 +296,33 @@ function parseIsoLike(text) {
   return null;
 }
 
+// Resolve both endpoints once for the display fields and the expiry instant.
+// A malformed pair is not evidence that the first day is an end date.
 function parseDmyRange(text, now) {
-  let m = text.match(/\b\d{1,2}\.\d{1,2}\.\d{4}\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
-  if (m) {
-    return {
-      date: endOfUtcDay(Number(m[3]), Number(m[2]) - 1, Number(m[1])),
-      precision: 'day',
-      source: 'text',
-    };
-  }
-
-  m = text.match(/\b\d{1,2}\.\d{1,2}\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
-  if (m) {
-    return {
-      date: endOfUtcDay(Number(m[3]), Number(m[2]) - 1, Number(m[1])),
-      precision: 'day',
-      source: 'text',
-    };
-  }
-
-  m = text.match(/\b\d{1,2}\.-(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
-  if (m) {
-    return {
-      date: endOfUtcDay(Number(m[3]), Number(m[2]) - 1, Number(m[1])),
-      precision: 'day',
-      source: 'text',
-    };
-  }
-
-  // Fully written yearless range, e.g. "12.07.–25.07.".
-  m = text.match(/\b(\d{1,2})\.(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.?(?!\d|\.\d)/);
-  if (m) {
-    const startMonth = Number(m[2]);
-    const endMonth = Number(m[4]);
-    const endYear = inferYearlessEndYear(endMonth, m[3], now, {
-      crossesYear: startMonth > endMonth,
-      startMonth,
-      startDay: Number(m[1]),
-    });
-    return {
-      date: endOfUtcDay(endYear, Number(m[4]) - 1, Number(m[3])),
-      precision: 'day',
-      source: 'text',
-    };
-  }
-
-  // Compact social-caption notation: "12.–25.07.". The first number is the
-  // start day, so this must be parsed before a generic single-date matcher.
-  m = text.match(/\b(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.?(?!\d|\.\d)/);
-  if (m) {
-    const endMonth = Number(m[3]);
-    const crossesMonth = Number(m[1]) > Number(m[2]);
-    const startMonth = crossesMonth ? (endMonth === 1 ? 12 : endMonth - 1) : endMonth;
-    const endYear = inferYearlessEndYear(endMonth, m[2], now, {
-      crossesYear: crossesMonth && endMonth === 1,
-      startMonth,
-      startDay: Number(m[1]),
-    });
-    return {
-      date: endOfUtcDay(endYear, Number(m[3]) - 1, Number(m[2])),
-      precision: 'day',
-      source: 'text',
-    };
-  }
-
-  return null;
-}
-
-function parseMonthNameRange(text) {
-  const monthPattern = '(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|april|may|june|july|august|september|october|november|december)';
-  const regex = new RegExp(`\\b\\d{1,2}\\.?\\s*[-–]\\s*(\\d{1,2})\\.?\\s+${monthPattern}\\s*(\\d{4})\\b`, 'i');
-  const m = text.match(regex);
-  if (!m) return null;
-  const month = MONTH_MAP[m[2].toLowerCase()];
-  if (month === undefined) return null;
-  return {
-    date: endOfUtcDay(Number(m[3]), month, Number(m[1])),
-    precision: 'day',
-    source: 'text',
-  };
+  const full = text.match(/(?<![\d./])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?\s*(?:[-–—]|bis)\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2})|\.?)\b(?!\.\d)/i)
+    || text.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\s*(?:[-–—]|bis)\s*(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/i)
+    || text.match(/(?<![\d./])(\d{1,2})\.(\d{1,2})()\s+bis\s+(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?\b(?!\.\d|\s*(?:uhr|€|eur))/i);
+  const compact = !full && text.match(/(?<![\d./])(\d{1,2})\.\s*(?:[-–—]|bis)\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2})|\.?)\b(?!\.\d)/i);
+  const named = !full && !compact && text.match(namedRange);
+  if (!full && !compact && !named) return null;
+  const year = v => !v ? undefined : Number(v.length === 2 ? '20' + v : v);
+  const [ , first, month1, year1, last, month2, year2 ] = full || named
+    || [null, compact[1], null, null, compact[2], compact[3], compact[4]];
+  const startDay = Number(first);
+  const endDay = Number(last);
+  const monthNumber = value => named ? MONTH_MAP[value.toLowerCase()] + 1 : Number(value);
+  const endMonth = monthNumber(month2);
+  const startMonth = month1 ? monthNumber(month1) : startDay > endDay ? (endMonth === 1 ? 12 : endMonth - 1) : endMonth;
+  const crossesYear = startMonth > endMonth;
+  const explicitStart = year(year1);
+  const endYear = year(year2) ?? (explicitStart
+    ? explicitStart + Number(crossesYear)
+    : inferYearlessEndYear(endMonth, endDay, now, { crossesYear, startMonth, startDay }));
+  const startYear = explicitStart ?? endYear - Number(crossesYear);
+  const start = endOfUtcDay(startYear, startMonth - 1, startDay);
+  const end = endOfUtcDay(endYear, endMonth - 1, endDay);
+  if (!(start <= end)) return { error: 'Ungültiger oder rückwärts laufender Aktionszeitraum' };
+  return { validFrom: isoDateFromMs(+start), validUntil: isoDateFromMs(+end), date: end };
 }
 
 function parseDmy(text, now) {
@@ -405,7 +360,7 @@ function parseDmy(text, now) {
 }
 
 function parseNamedDate(text, now) {
-  const monthPattern = '(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|april|may|june|july|august|september|october|november|december)';
+  const monthPattern = MONTH_PATTERN;
   let m = text.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\.?\\s+${monthPattern}\\s*(\\d{4})?\\b`, 'i'));
   if (m) {
     const month = MONTH_MAP[m[2].toLowerCase()];
@@ -449,7 +404,7 @@ function parseRussianNamedDate(text, now) {
 }
 
 function parseMonthOnly(text, now) {
-  const monthPattern = '(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|april|may|june|july|august|september|october|november|december)';
+  const monthPattern = MONTH_PATTERN;
   const m = text.match(new RegExp(`\\b(?:im\\s+|bis\\s+ende\\s+)?${monthPattern}\\s*(\\d{4})\\b`, 'i'));
   if (!m) return null;
   const month = MONTH_MAP[m[1].toLowerCase()];
@@ -478,10 +433,10 @@ function isolateLeadingExpiryToken(text) {
     /^(\d{1,2}\.\d{1,2}\.\s*[-–]\s*\d{1,2}\.\d{1,2}\.\d{4})\b/i,
     /^(\d{1,2}\.\d{1,2}\.\s*[-–]\s*\d{1,2}\.\d{1,2}\.)/i,
     /^(\d{1,2}\.\s*[-–]\s*\d{1,2}\.\d{1,2}\.)/i,
-    /^((?:j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+\d{4})\b/i,
+    new RegExp('^(' + MONTH_NAMES + '\\s+\\d{4})\\b', 'i'),
     /^(\d{1,2}\.\d{1,2}\.\d{2,4})\b/i,
     /^(\d{1,2}\.\d{1,2}\.)\b/i,
-    /^(\d{1,2}\.?\s+(?:j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)(?:\s+\d{4})?)\b/i,
+    new RegExp('^(\\d{1,2}\\.?\\s+' + MONTH_NAMES + '(?:\\s+\\d{4})?)\\b', 'i'),
   ];
 
   for (const pattern of patterns) {
@@ -492,7 +447,7 @@ function isolateLeadingExpiryToken(text) {
   return normalized;
 }
 
-const observationMonth = '(?:januar|jänner|jaenner|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)';
+const observationMonth = MONTH_NAMES;
 const observationDate = `(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}[./]\\d{1,2}(?:[./]20\\d{2}|\\.?)|\\d{1,2}\\.?\\s+${observationMonth}(?:\\s+20\\d{2})?)`;
 const observationPrefix = `\\b(?:(?:aktuell\\s+bei\\s+)?abruf|abgerufen|(?:zuletzt\\s+)?geprüft|(?:zuletzt\\s+)?geprueft|(?:preis)?stand)\\s*(?:am\\s*|vom\\s*|:)?\\s*(${observationDate})(?!\\d)`;
 const observationSuffix = `\\bam\\s+(${observationDate})\\s+(?:(?:auf\\s+der\\s+(?:speisekarte|webseite|website)|im\\s+(?:menü|angebot|shop))\\s+)?(?:sichtbar|gesehen|gesichtet|abgerufen|geprüft|geprueft|beobachtet)\\b`;
@@ -542,18 +497,20 @@ export function parseExpiryDetails(value, options = {}) {
 
   if (isVagueExpiry(text)) return null;
 
+  const range = parseDmyRange(text, now);
+  if (range) return range.error ? null : { date: range.date, precision: 'day', source: 'text' };
+
   const withoutPrefixes = isolateLeadingExpiryToken(
     text.replace(/^(gültig\s*bis|einlösbar\s*bis|aktion\s*bis|angebot\s*bis|läuft\s*bis|nur\s*bis|endet\s*am|gültig\s*am|nur\s*am|am|bis)\s*[:\-]?\s*/i, '')
   );
 
+  const named = parseNamedDate(withoutPrefixes, now);
   const candidates = [
     parseIsoLike(withoutPrefixes),
-    parseDmyRange(withoutPrefixes, now),
-    parseMonthNameRange(withoutPrefixes),
     parseDmy(withoutPrefixes, now),
-    parseNamedDate(withoutPrefixes, now),
+    named,
     parseRussianNamedDate(withoutPrefixes, now),
-    parseMonthOnly(withoutPrefixes, now),
+    named ? null : parseMonthOnly(withoutPrefixes, now),
   ];
   return candidates.find((candidate) => (
     candidate?.date instanceof Date && Number.isFinite(candidate.date.getTime())
@@ -584,7 +541,7 @@ export function parseExpiryShape(value, options = {}) {
   const contextText = cleanText(options.contextText || '');
   const text = raw.toLowerCase();
   const signalText = [raw, contextText].filter(Boolean).join(' ').toLowerCase();
-  const monthPattern = '(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december)';
+  const monthPattern = MONTH_PATTERN;
   const explicitDateMatches = text.match(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}(?:[./-]\d{2,4})?|\d{1,2}-\d{1,2}-\d{2,4})\b/g) || [];
   explicitDateMatches.push(...(text.match(new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\.?\\s+${monthPattern}\\b`, 'gi')) || []));
   explicitDateMatches.push(...(text.match(/(?:^|[^\p{L}\p{N}])\d{1,2}\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+20\d{2})?(?=$|[^\p{L}\p{N}])/giu) || []));
@@ -601,13 +558,8 @@ export function parseExpiryShape(value, options = {}) {
   const hasSingleDaySignal =
     /\b(gültig am|gueltig am|nur heute|heute|morgen)\b/.test(signalText) ||
     /\bam\s+\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?\b/.test(signalText) ||
-    /\bam\s+\d{1,2}\.?\s+(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b/.test(signalText) ||
+    new RegExp('\\bam\\s+\\d{1,2}\\.?\\s+' + MONTH_NAMES + '\\b').test(signalText) ||
     /\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(signalText);
-  const monthMap = {
-    januar: 1, februar: 2, 'märz': 3, maerz: 3, april: 4, mai: 5, juni: 6,
-    juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12,
-  };
-
   const buildIso = (year, month, day) => toIsoDateString(Number(year), Number(month), Number(day));
   const referenceParts = (() => {
     if (Number.isNaN(referenceDate.getTime())) return null;
@@ -668,102 +620,14 @@ export function parseExpiryShape(value, options = {}) {
     return { kind: 'recurring', raw, confidence: 'low' };
   }
 
-  let m = text.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*(?:[-–]|bis)\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
-  if (m) {
-    const startYear = m[3].length === 2 ? `20${m[3]}` : m[3];
-    const endYear = m[6].length === 2 ? `20${m[6]}` : m[6];
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, m[2], m[1]),
-      validUntil: buildIso(endYear, m[5], m[4]),
-      confidence: 'high',
-    };
-  }
+  const period = parseDmyRange(text, dateInferenceNow);
+  if (period) return period.error ? { kind: 'unknown', raw, error: period.error, confidence: 'low' }
+    : { kind: 'range', raw, validFrom: period.validFrom, validUntil: period.validUntil, confidence: 'high' };
 
-  m = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*[-–]\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-  if (m) {
-    const startYear = m[3].length === 2 ? `20${m[3]}` : m[3];
-    const endYear = m[6].length === 2 ? `20${m[6]}` : m[6];
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, m[2], m[1]),
-      validUntil: buildIso(endYear, m[5], m[4]),
-      confidence: 'high',
-    };
-  }
-
-  m = text.match(/(\d{1,2})\.(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
-  if (m) {
-    const endYear = Number(m[5].length === 2 ? `20${m[5]}` : m[5]);
-    const startMonth = Number(m[2]);
-    const endMonth = Number(m[4]);
-    const startYear = startMonth > endMonth || (startMonth === endMonth && Number(m[1]) > Number(m[3]))
-      ? endYear - 1
-      : endYear;
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, startMonth, m[1]),
-      validUntil: buildIso(endYear, endMonth, m[3]),
-      confidence: 'high',
-    };
-  }
-
-  m = text.match(/(\d{1,2})\.(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.?(?!\d|\.\d)/);
-  if (m) {
-    const startMonth = Number(m[2]);
-    const endMonth = Number(m[4]);
-    const crossesYear = startMonth > endMonth;
-    const endYear = inferYearlessEndYear(endMonth, m[3], dateInferenceNow, { crossesYear, startMonth, startDay: Number(m[1]) });
-    const startYear = crossesYear ? endYear - 1 : endYear;
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, m[2], m[1]),
-      validUntil: buildIso(endYear, m[4], m[3]),
-      confidence: 'high',
-    };
-  }
-
-  m = text.match(/(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.?(?!\d|\.\d)/);
-  if (m) {
-    const crossesMonth = Number(m[1]) > Number(m[2]);
-    const endMonth = Number(m[3]);
-    const startMonth = crossesMonth ? (endMonth === 1 ? 12 : endMonth - 1) : endMonth;
-    const crossesYear = crossesMonth && endMonth === 1;
-    const endYear = inferYearlessEndYear(endMonth, m[2], dateInferenceNow, { crossesYear, startMonth, startDay: Number(m[1]) });
-    const startYear = crossesMonth && endMonth === 1 ? endYear - 1 : endYear;
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, startMonth, m[1]),
-      validUntil: buildIso(endYear, endMonth, m[2]),
-      confidence: 'high',
-    };
-  }
-
-  m = text.match(/(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
-  if (m) {
-    const endYear = Number(m[4].length === 2 ? `20${m[4]}` : m[4]);
-    const endMonth = Number(m[3]);
-    const crossesMonth = Number(m[1]) > Number(m[2]);
-    const startMonth = crossesMonth ? (endMonth === 1 ? 12 : endMonth - 1) : endMonth;
-    const startYear = crossesMonth && endMonth === 1 ? endYear - 1 : endYear;
-    return {
-      kind: 'range',
-      raw,
-      validFrom: buildIso(startYear, startMonth, m[1]),
-      validUntil: buildIso(endYear, endMonth, m[2]),
-      confidence: 'high',
-    };
-  }
-
-  m = text.match(/(anfang|mitte|ende)\s+(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+(\d{4})/i);
+  let m = text.match(new RegExp(`(anfang|mitte|ende)\\s+${monthPattern}\\s+(\\d{4})\\b`, 'i'));
   if (m) {
     const year = Number(m[3]);
-    const month = monthMap[m[2]];
+    const month = MONTH_MAP[m[2]] + 1;
     const startDay = m[1] === 'anfang' ? 1 : m[1] === 'mitte' ? 10 : 20;
     const endDay = m[1] === 'anfang' ? 10 : m[1] === 'mitte' ? 20 : new Date(year, month, 0).getDate();
     return {
@@ -783,7 +647,7 @@ export function parseExpiryShape(value, options = {}) {
   }
   if (m) {
     const year = Number(m[2]);
-    const month = monthMap[m[1]];
+    const month = MONTH_MAP[m[1]] + 1;
     return {
       kind: 'month',
       raw,
@@ -944,7 +808,7 @@ export function extractExpiryDateFromHtml(html, options = {}) {
     return null;
   }
 
-  const explicitMonth = '(?:j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|november|december)';
+  const explicitMonth = MONTH_NAMES;
   const explicitDateToken = String.raw`(?:\d{4}-\d{1,2}-\d{1,2}(?:\s*(?:-|bis|to|through|until)\s*\d{4}-\d{1,2}-\d{1,2})?|\d{1,2}[./]\d{1,2}[./]\d{2,4}(?:\s*(?:-|bis|to|through|until)\s*\d{1,2}[./]\d{1,2}[./]\d{2,4})?|\d{1,2}[./]\d{1,2}\.?(?!\d)|\d{1,2}\.?\s+${explicitMonth}(?:\s+\d{4})?|(?:ende\s+|end\s+of\s+)?${explicitMonth}(?:\s+\d{4})?)`;
   const phrasePatterns = [
     {
@@ -981,7 +845,8 @@ export function extractExpiryDateFromHtml(html, options = {}) {
     }
   }
 
-  const broadMatches = text.match(/\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{1,2}\.\s*(?:j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s*\d{0,4}\b|\b(?:j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+\d{4}\b/gi) || [];
+  const broadMatches = text.match(new RegExp('\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b'
+    + '|\\b\\d{1,2}\\.\\s*' + MONTH_NAMES + '\\s*\\d{0,4}\\b|\\b' + MONTH_NAMES + '\\s+\\d{4}\\b', 'gi')) || [];
   for (const token of broadMatches.slice(0, 25)) {
     const parsed = parseExpiryDetails(token, { now });
     if (parsed?.date) {
@@ -1307,7 +1172,7 @@ function detectFocusedDateContextHint(text, options = {}) {
   const raw = cleanText(text);
   if (!raw) return null;
   const now = options.now instanceof Date ? options.now : new Date();
-  const monthPattern = '(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|april|may|june|july|august|september|october|november|december)';
+  const monthPattern = MONTH_PATTERN;
 
   let match = raw.match(new RegExp(`\\b(?:von|from)\\s+(\\d{1,2})\\.?\\s*(?:bis|to|[-–])\\s*(\\d{1,2})\\.?\\s+${monthPattern}\\s*(\\d{4})?\\b`, 'i'));
   if (match) {
@@ -1347,7 +1212,7 @@ function extractContextPublicationDate(text, options = {}) {
   const raw = cleanText(text);
   if (!raw) return null;
   const now = options.now instanceof Date ? options.now : new Date();
-  const monthPattern = '(j[aä]nner|januar|februar|m[aä]rz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|april|may|june|july|august|september|october|november|december)';
+  const monthPattern = MONTH_PATTERN;
   const patterns = [
     new RegExp(`\\b(?:on|am|posted\\s+on)\\s+(${monthPattern}\\s+\\d{1,2},?\\s*\\d{4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}|\\d{1,2}\\.?\\s+${monthPattern}\\s*\\d{4})\\b`, 'i'),
   ];

@@ -7,6 +7,7 @@ import '../sentry/instrument.mjs';
 // ============================================
 
 import https from 'https';
+import { load } from 'cheerio';
 import fs from 'fs';
 import path from 'node:path';
 import { pathToFileURL } from 'url';
@@ -26,6 +27,7 @@ const PAGES_TO_SCRAPE = [
 const RELEVANT_CATEGORIES = {
   // Essen & Trinken
   'hellofresh': { category: 'essen', logo: '🥗' },
+  'foodora': { category: 'essen', logo: '🍔' },
   'mjam': { category: 'essen', logo: '🍕' },
   'wolt': { category: 'essen', logo: '🍔' },
   'lieferando': { category: 'essen', logo: '🍕' },
@@ -192,9 +194,12 @@ function fetchPage(url,hops=0) {
         catch(error){return reject(error);}
       }
       if (res.statusCode !== 200) {
+        res.resume();
         return reject(new Error(`HTTP ${res.statusCode}`));
       }
       let data = '';
+      res.setEncoding('utf8');
+      res.on('error', reject);
       res.on('data', chunk => data += chunk);
       res.on('end', () => resolve(data));
     });
@@ -321,7 +326,9 @@ function safeGutscheineUrl(rawHref) {
   try {
     const url = new URL(decodeHtml(rawHref), 'https://www.gutscheine.at/');
     const hostname = url.hostname.toLowerCase().replace(/^www\./, '');
-    if (!['http:', 'https:'].includes(url.protocol) || hostname !== 'gutscheine.at') return '';
+    if (!['http:', 'https:'].includes(url.protocol) || hostname !== 'gutscheine.at' || url.username || url.password || url.port) return '';
+    if (url.searchParams.getAll('code').length > 1) return '';
+    url.protocol = 'https:';
     return url.toString();
   } catch {
     return '';
@@ -343,23 +350,28 @@ function buildVoucherHrefMap(html) {
 
 function resolveVoucherUrl(cardHtml, voucherId, brand, hrefsByVoucherId) {
   const anchors = cardHtml.match(/<a\b[^>]*\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)[^>]*>/gi) || [];
+  let generic;
   for (const anchor of anchors) {
     const safeUrl = safeGutscheineUrl(getAttribute(anchor, 'href'));
     if (!safeUrl) continue;
     const code = new URL(safeUrl).searchParams.get('code');
-    if (!code || code === voucherId) return safeUrl;
+    if (code === voucherId) return safeUrl;
+    if (!code && !generic) generic = safeUrl;
   }
   if (hrefsByVoucherId.has(voucherId)) return hrefsByVoucherId.get(voucherId);
 
+  if (generic) return generic;
   const slug = slugifyBrand(brand);
   return slug ? `https://www.gutscheine.at/${slug}` : 'https://www.gutscheine.at/';
 }
 
 function getCategory(brand) {
   const brandLower = brand.toLocaleLowerCase('de-AT');
-  for (const [key, value] of Object.entries(RELEVANT_CATEGORIES)) {
-    if (brandLower === key || brandLower.includes(key)) return value;
-  }
+  if (Object.hasOwn(RELEVANT_CATEGORIES,brandLower)) return RELEVANT_CATEGORIES[brandLower];
+  const match=Object.keys(RELEVANT_CATEGORIES)
+    .filter(key=>key.length>=3 && brandLower.includes(key))
+    .sort((a,b)=>b.length-a.length)[0];
+  if (match) return RELEVANT_CATEGORIES[match];
   return { category: 'shopping', logo: '🏷️' };
 }
 
@@ -397,7 +409,7 @@ function parseDeals(html, options = {}) {
   const hrefsByVoucherId = buildVoucherHrefMap(html);
   const pubDate = (options.now instanceof Date ? options.now : new Date()).toISOString();
 
-  for (const card of extractVoucherCards(html)) {
+  for (const card of options.cards ?? extractVoucherCards(html)) {
     if (seenVoucherIds.has(card.voucherId)) continue;
     const brand = extractBrand(card.html);
     const titleMatch = card.html.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i);
@@ -444,40 +456,90 @@ function parseDeals(html, options = {}) {
 // ============================================
 
 
-async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gutscheine',{root})}={}) {
+const viennaDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
+function currentVoucher(deal,day) {
+  const match=/^Bis (\d{1,2})\.(\d{1,2})\.(\d{4})$/i.exec(deal.expires||'');
+  if(!match) return true;
+  const end=match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
+  return end>=day && Number.isFinite(Date.parse(end)) && new Date(end).toISOString().slice(0,10)===end;
+}
+function explicitlyEmpty(html) {
+  if (/data-voucher-id|captcha|access denied|just a moment/i.test(html)) return false;
+  const $ = load(html);
+  $('script,style,noscript,template,[hidden],[aria-hidden=true],[style*="display:none"],[style*="display: none"]').remove();
+  return $('h1,h2,h3,h4,p,div').toArray().some(element =>
+    /^(?:aktuell |derzeit )?keine (?:neuen |aktuellen )?gutscheine (?:gefunden|verfügbar|vorhanden)[.!]?$/i
+      .test($(element).text().trim().replace(/\s+/g,' ')));
+}
+
+async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gutscheine',{root}),now=new Date()}={}) {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('🏷️  GUTSCHEINE.AT SCRAPER');
   console.log(`📅 ${new Date().toLocaleString('de-AT')}`);
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
-  const allDeals = [];
-  const seenVoucherIds = new Set();
-
+  const outputPath = path.join(root,'docs/deals-pending-gutscheine.json');
+  const today=viennaDay.format(now);
+  const allDeals=[], pages=[], observed=new Set();
   for (const page of PAGES_TO_SCRAPE) {
     try {
-      console.log(`🔍 Scrape: ${page.name} (${page.url})`);
       const html = await get(page.url);
       const receipt=intake.capture(page.url,html,{url:page.url});
-      console.log(`   📄 ${(html.length / 1024).toFixed(0)} KB geladen`);
-
+      const cards=extractVoucherCards(html);
       const observedAt=intake.capturedAt(page.url);
-      const deals = parseDeals(html, { seenVoucherIds, sourceUrl: page.url,
-        ...(observedAt&&{now:new Date(observedAt)}) });
-      const cards=new Set(extractVoucherCards(html).map(card=>card.voucherId));
-      const incomplete=[...cards].some(id=>!seenVoucherIds.has(id));
-      intake.parsed(receipt,deals,{retry:'media-or-evidence-missing',
-        ...(incomplete&&{incomplete:'media-or-evidence-missing'})});
+      const parsed=parseDeals(html,{cards,sourceUrl:page.url,now:observedAt?new Date(observedAt):now});
+      const ids=new Set(parsed.map(d=>d.voucherId));
+      const incomplete=cards.some(c=>!ids.has(c.voucherId));
+      const empty=!cards.length && explicitlyEmpty(html);
+      const eligible=parsed.filter(d=>currentVoucher(d,today));
+      const distinct=eligible.filter(d=>!observed.has(d.voucherId));
+      intake.parsed(receipt,distinct,{
+        ...(incomplete||(!cards.length&&!empty)?{incomplete:'media-or-evidence-missing'}:{}),
+        empty:empty?'parsed-no-concrete-offer':eligible.length?'duplicate-voucher':'expired',
+      });
       intake.checkpoint();
-      console.log(`   ✅ ${deals.length} Deals extrahiert`);
-
-      for (const d of deals) {
-        console.log(`      ${d.logo} ${d.title} (Score: ${d.qualityScore})`);
+      if(!parsed.length && !empty) throw Error('Kein verlässliches Gutscheinformat erkannt');
+      pages.push({url:page.url,status:incomplete?'partial':'ok',ids:[...ids]});
+      for (const d of distinct) {
+        observed.add(d.voucherId);
+        allDeals.push(d);
       }
-
-      allDeals.push(...deals);
     } catch (error) {
       intake.check();
-      console.log(`   ❌ Fehler: ${error.message}`);
+      pages.push({url:page.url,status:'failed',ids:[]});
+      console.warn('Gutscheine.at – '+page.name+' fehlgeschlagen',error.message);
+    }
+  }
+
+  const readable=pages.filter(page=>page.status!=='failed').length;
+  if(!readable) {
+    const warning='Gutscheine.at – 0 von '+pages.length+' Seiten lesbar, letzter Bestand unverändert und ungeprüft';
+    if(process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,warning+'\n');
+    throw Error(warning);
+  }
+  // Never restamp or stage retained candidates as new. Snapshot membership
+  // is metadata on the envelope, outside the immutable offer evidence.
+  const fresh=[...allDeals], retainedVoucherIds=[];
+  const unavailable=pages.filter(page=>page.status!=='ok');
+  if (unavailable.length && fs.existsSync(outputPath)) {
+    const previous=JSON.parse(fs.readFileSync(outputPath,'utf8'));
+    if(!Array.isArray(previous.deals)) throw Error('Ungültiger Gutscheinbestand');
+    const seen=new Set(pages.flatMap(p=>p.ids));
+    for(const old of previous.deals) {
+      const id=old.voucherId;
+      if(!id||seen.has(id)||old.id!=='gs-'+id||!currentVoucher(old,today)) continue;
+      const owners=(previous.pages||[]).filter(p=>p.ids.includes(id)).map(p=>p.url);
+      if(!owners.length && old.evidence?.couponOfferPeriod?.sourceUrl)owners.push(old.evidence.couponOfferPeriod.sourceUrl);
+      const missed=unavailable.filter(p=>owners.includes(p.url));
+      if(owners.length && !missed.length) continue;
+      const age=+now-Date.parse(old.pubDate);
+      // A dated voucher may remain as a reference through its stated end.
+      // Limit undated evidence to three daily runs. Neither is deliverable.
+      if (!(age >= 0) || (age > 72*3600000 && !/^Bis \d{1,2}\.\d{1,2}\.\d{4}$/i.test(old.expires || ''))) continue;
+      retainedVoucherIds.push(id);
+      allDeals.push(old);
+      seen.add(id);
+      for(const page of missed)page.ids.push(id);
     }
   }
 
@@ -488,8 +550,8 @@ async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gut
 
   console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('📊 ERGEBNIS:');
-  console.log(`   🔍 Seiten gescraped:   ${PAGES_TO_SCRAPE.length}`);
-  console.log(`   📦 Deals extrahiert:   ${allDeals.length}`);
+  console.log(`   🔍 Seiten lesbar:   ${readable}/${PAGES_TO_SCRAPE.length}`);
+  console.log(`   📦 Deals extrahiert:   ${fresh.length}`);
   console.log(`   ✅ Eindeutige Voucher: ${finalDeals.length}`);
   if (finalDeals.length > 0) {
     console.log(`   🏆 Bester Deal:        ${finalDeals[0].title}`);
@@ -497,16 +559,23 @@ async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gut
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   // Write to pending file for Slack approval
-  const outputPath = path.join(root,'docs/deals-pending-gutscheine.json');
   const output = {
-    lastUpdated: new Date().toISOString(),
+    lastUpdated: now.toISOString(),
+    status: unavailable.length ? 'partial' : 'completed',
+    pages,
+    retainedUnverified: retainedVoucherIds.length,
+    retainedVoucherIds,
     source: 'gutscheine.at',
     totalDeals: finalDeals.length,
     deals: finalDeals,
   };
 
-  intake.finish(finalDeals);
-  fs.writeFileSync(outputPath, JSON.stringify(output, null, 2));
+  intake.finish(fresh);
+  const temporary=outputPath+'.'+process.pid+'.tmp';
+  try {
+    fs.writeFileSync(temporary,JSON.stringify(output,null,2),{flag:'wx'});
+    fs.renameSync(temporary,outputPath);
+  } finally { fs.rmSync(temporary,{force:true}); }
   console.log(`💾 ${finalDeals.length} Deals → ${outputPath}`);
   console.log('📱 Warten auf Slack-Approval...\n');
 }

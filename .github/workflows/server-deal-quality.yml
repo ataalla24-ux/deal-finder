@@ -183,6 +183,7 @@ jobs:
         if: steps.slot.outputs.run == 'true'
         env:
           FREEFINDER_ASTRA_ENRICHMENT: ${{ github.event_name != 'push' && '1' || '0' }}
+          AI_DAILY_WARNING_USD: ${{ vars.AI_DAILY_WARNING_USD }}
           GH_TOKEN: ${{ github.token }}
           QUALITY_SLOT: ${{ steps.slot.outputs.slot }}
           APIFY_2_DISCOVERY_ENABLED: ${{ vars.APIFY_2_DISCOVERY_ENABLED }}

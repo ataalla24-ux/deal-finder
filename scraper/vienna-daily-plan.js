@@ -1,3 +1,4 @@
+import { reservationGroups } from './vienna-reservation-status.js';
 import { cityPages } from './vienna-official-categories.js';
 import { fillSpare,completeQueue } from './vienna-subpage-queue.js';
 import { sitemapPlan,isMap,mapRefused } from './vienna-yield-map-state.js';
@@ -388,69 +389,140 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
   return {tasks,report,slot,localDay,subpageQueue};
 }
 
+const dailyLane=task=>task.sitemap?'sitemaps':task.merchant?'offers':'websites';
+const dailyTaskKey=(url,lane)=>hash(JSON.stringify([url,lane]));
+const taskKey=task=>dailyTaskKey(task.url,dailyLane(task));
+
+// Keep only hashes in the public ledger. A later hourly claim must not
+// destroy the binding between an interrupted slot and its private receipt.
+function activeManifest(ledger) {
+  const r=ledger.reservation;
+  if(ledger.report?.status!=='reserved'||r?.version!==1||r.slot!==ledger.lastSlot)return;
+  // Version 1 appended each reserved host in task order.
+  const hosts=r.hosts??ledger.unconfirmed.slice(ledger.unconfirmed.length-r.targets.length);
+  if(!Array.isArray(hosts)||hosts.length!==r.targets.length||new Set(hosts).size!==hosts.length
+      ||new Set(r.targets).size!==r.targets.length||hosts.some(h=>!ledger.unconfirmed.includes(h)))
+    throw Error('Invalid Vienna reservation manifest');
+  return {slot:r.slot,claim:discoveryContentHash(ledger),day:ledger.report.day,reservedAt:ledger.reservedAt,
+    targets:r.targets,hosts,resolved:{}};
+}
+function claimBinding({slot,day,reservedAt,targets,hosts}) {
+  return discoveryContentHash({slot,day,reservedAt,targets,hosts});
+}
+function heldClaims(ledger) {
+  const claims=ledger.heldReservations||[];
+  const active=activeManifest(ledger);
+  return active?[...claims,active]:claims;
+}
+function reservationSummary(out) {
+  Object.assign(out.report,reservationGroups(out).counts);
+}
+
 export function reserveDaily(ledger,plan,now) {
   const {slot,tasks,report,localDay}=plan;
   const history=ledger.report?.day===localDay ? ledger.previousDay : ledger.report;
   const totals=ledger.report?.day===localDay ? ledger.report.totals : {};
   const recoveryTotals=ledger.report?.day===localDay ? ledger.report.recoveryTotals : undefined;
-  const targets=tasks.map(task=>dailyTaskKey(task.url,dailyLane(task)));
+  const targets=tasks.map(taskKey),hosts=tasks.map(task=>hash(siteHost(task.url)));
+  const unconfirmed=[...(ledger.unconfirmed||[]),...hosts];
+  if(new Set(hosts).size!==hosts.length||hosts.some(host=>ledger.unconfirmed?.includes(host)))
+    throw Error('Repeated Vienna host reservation');
   return {...ledger,subpageQueue:plan.subpageQueue,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
-    reservation:{version:1,slot,targets,owner:process.env.GITHUB_RUN_ID||'local',
+    heldReservations:heldClaims(ledger),
+    reservation:{version:1,slot,targets,hosts,owner:process.env.GITHUB_RUN_ID||'local',
       attempt:process.env.GITHUB_RUN_ATTEMPT||'1'},
-    unconfirmed:[...(ledger.unconfirmed||[]),...tasks.map(task=>hash(siteHost(task.url)))],
+    unconfirmed,
     report:{...report,status:'reserved',totals,recoveryTotals:recoveryTotals||{attempted:0,successful:0}}};
 }
-
-const dailyLane=task=>task.sitemap?'sitemaps':task.merchant?'offers':'websites';
-const dailyTaskKey=(url,lane)=>hash(JSON.stringify([url,lane]));
 
 // This journal is persisted by the authenticated private state writer. Never
 // import completion evidence from the public pending file or merchant cache.
 export function dailyCompletion(reservation) {
-  return {version:1,slot:reservation.lastSlot,claim:discoveryContentHash(reservation),completed:{}};
+  const manifest=activeManifest(reservation);
+  return {version:1,slot:manifest.slot,claim:manifest.claim,binding:claimBinding(manifest),started:{},completed:{}};
+}
+
+export function recordDailyStart(proof,task,now) {
+  const key=taskKey(task);
+  if(Object.hasOwn(proof.started,key))throw Error('Repeated Vienna daily task start');
+  proof.started[key]=now.toISOString();
 }
 
 export function recordDailyCompletion(proof,task,row,policies) {
   const lane=dailyLane(task),url=task.url;
-  const key=dailyTaskKey(url,lane);
+  const key=taskKey(task);
   if(Object.hasOwn(proof.completed,key)) throw Error('Repeated Vienna daily task completion');
   proof.completed[key]={url,lane,row:structuredClone(row),
     ...(task.dailyRetry && {dailyRetry:true}),denials:structuredClone(policies?.[new URL(url).origin]??null)};
 }
 
+// Only a cleanly joined worker pool can attest that a request never began.
+// A missing callback or a stale start marker by itself proves nothing.
+export function sealDailyCompletion(proof,reservation,notStarted) {
+  const targets=reservation.targets;
+  if(!Number.isSafeInteger(notStarted)||notStarted<0||targets.length!==Object.keys(proof.completed).length+notStarted
+      ||Object.keys(proof.started).length!==Object.keys(proof.completed).length
+      ||Object.keys(proof.started).some(key=>!targets.includes(key)||!Object.hasOwn(proof.completed,key)))
+    throw Error('Incomplete Vienna daily completion');
+  proof.neverStarted=targets.filter(key=>!Object.hasOwn(proof.started,key));
+}
+
 export function recoverDailyCompletion(ledger,proof,now) {
-  if(!proof || proof.version!==1 || ledger.report?.status!=='reserved' || ledger.reservation?.version!==1
-      || proof.slot!==ledger.lastSlot || proof.slot!==ledger.reservation.slot
-      || proof.claim!==discoveryContentHash(ledger)) return ledger;
-  const targets=new Set(ledger.reservation.targets);
-  if(!object(proof.completed) || targets.size!==ledger.reservation.targets.length) throw Error('Invalid Vienna completion manifest');
+  if(!proof||proof.version!==1)return ledger;
+  const claims=heldClaims(ledger);
+  const original=claims.find(c=>proof.slot===c.slot&&proof.claim===c.claim);
+  if(!original)return ledger;
+  // Old journals have no secondary binding, so accept those only while
+  // the exact original reservation is still the active public document.
+  const active=ledger.report?.status==='reserved'&&ledger.lastSlot===proof.slot;
+  if(proof.binding?proof.binding!==claimBinding(original):!active)return ledger;
+  const {targets,hosts}=original;
+  const started=proof.started||{}, skipped=proof.neverStarted||[];
+  if(!object(proof.completed)||!object(started)||!Array.isArray(skipped)
+      ||new Set(skipped).size!==skipped.length||targets.length!==hosts.length
+      ||new Set(targets).size!==targets.length||new Set(hosts).size!==hosts.length
+      ||(skipped.length&&(!proof.binding||targets.length!==Object.keys(proof.completed).length+skipped.length
+          ||skipped.some(k=>!targets.includes(k)||Object.hasOwn(started,k)||Object.hasOwn(proof.completed,k))
+          ||Object.keys(proof.completed).some(k=>!Object.hasOwn(started,k)))))
+    throw Error('Invalid Vienna completion manifest');
   const out=structuredClone(ledger);
+  const recovered={...original,resolved:{...original.resolved}};
   const complete=new Set();
-  for(const [key,{url,lane,row,denials,dailyRetry}] of Object.entries(proof.completed)) {
-    const host=hash(siteHost(url));
-    if(!['offers','websites','sitemaps'].includes(lane) || !targets.has(key) || key!==dailyTaskKey(url,lane)
-        || !out.unconfirmed.includes(host) || complete.has(host)
-        || !['ok','deferred'].includes(row?.status) || !(Date.parse(row.checkedAt)>=Date.parse(ledger.reservedAt))
-        || !(Date.parse(row.checkedAt)<=+now)
-        || (row.status==='deferred' && !(Date.parse(row.retryAt)>=Date.parse(row.checkedAt)))
-        || (out[lane]?.[url] && !(Date.parse(out[lane][url].checkedAt)<Date.parse(row.checkedAt)))) {
-      throw Error('Invalid Vienna completion evidence');
+  for(const [key,value] of [...Object.entries(proof.completed),...skipped.map(key=>[key,null])]) {
+    const index=targets.indexOf(key),host=hosts[index];
+    const digest=discoveryContentHash(value);
+    if(Object.hasOwn(recovered.resolved,key)) {
+      if(recovered.resolved[key]!==digest)throw Error('Invalid Vienna replacement evidence');
+      continue;
     }
+    if(index<0||!out.unconfirmed.includes(host)||complete.has(host))throw Error('Invalid Vienna completion target');
+    complete.add(host);
+    recovered.resolved[key]=digest;
+    if(value===null&&skipped.includes(key))continue;
+    const {url,lane,row,denials,dailyRetry}=value||{};
+    if(!['offers','websites','sitemaps'].includes(lane)||key!==dailyTaskKey(url,lane)||host!==hash(siteHost(url))
+        ||!['ok','deferred'].includes(row?.status)||!(Date.parse(row.checkedAt)>=Date.parse(original.reservedAt))
+        ||!(Date.parse(row.checkedAt)<=+now)
+        ||(row.status==='deferred'&&!(Date.parse(row.retryAt)>=Date.parse(row.checkedAt)))
+        ||(out[lane]?.[url]&&!(Date.parse(out[lane][url].checkedAt)<Date.parse(row.checkedAt))))
+      throw Error('Invalid Vienna completion evidence');
     out[lane]??={};
-    out[lane][url]={...row,...(dailyRetry && row.status==='deferred' && {dailyRetryDay:ledger.report.day})};
+    out[lane][url]={...row,...(dailyRetry&&row.status==='deferred'&&{dailyRetryDay:original.day})};
     if(denials) {
       out.robotsDenials??={};
-      out.robotsDenials[new URL(url).origin]=denials;
+      const origin=new URL(url).origin;
+      out.robotsDenials[origin]=[...new Set([...(out.robotsDenials[origin]||[]),...denials])];
     }
-    complete.add(host);
   }
-  if(!complete.size) return ledger;
-  // An unrelated legacy claim, a never-started task or a missing callback is
-  // not proof of permission to visit a host again.
+  if(!complete.size)return ledger;
   out.unconfirmed=out.unconfirmed.filter(host=>!complete.has(host));
-  out.report={...out.report,status:'recovered',recoveredHosts:complete.size,unconfirmedHosts:out.unconfirmed.length};
-  out.lastRecovery={slot:proof.slot,recovered:complete.size,uncertain:targets.size-complete.size};
+  out.heldReservations=claims.map(c=>c===original?recovered:c)
+    .filter(c=>Object.keys(c.resolved).length<c.targets.length);
+  if(out.report.status==='reserved')out.report.status='recovered';
+  out.report.recoveredHosts=complete.size;
+  out.lastRecovery={slot:proof.slot,recovered:complete.size,uncertain:targets.length-Object.keys(recovered.resolved).length};
   delete out.reservation;
+  reservationSummary(out);
   mergeDaily(out,{}, {},now);
   return out;
 }
@@ -530,7 +602,7 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
   report.failureTotals={...(ledger.report?.day===report.day?ledger.report.failureTotals:{})};
   for(const [code,n] of Object.entries(failures))
     report.failureTotals[code]=(report.failureTotals[code]||0)+n;
-  report.unconfirmedHosts=out.unconfirmed.length;
+  reservationSummary(out);
   report.totals=Object.fromEntries(Object.entries(run).map(([k,n])=>[k,n+(report.totals?.[k]||0)]));
   report.recoveryTotals=Object.fromEntries(['attempted','successful'].map(k=>[k,report.recovery[k]+(report.recoveryTotals?.[k]||0)]));
   return out;

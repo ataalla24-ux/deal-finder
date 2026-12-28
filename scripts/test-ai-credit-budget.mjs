@@ -1800,3 +1800,22 @@ test('ambiguous reservation followed by an unrelated commit must never append th
   assert.equal(store.state.reservations[0].status,'reserved');
   assert.equal(store.state.concurrent,true);
 });
+
+import { reconcileUsageReceipts } from './reconcile-credit-receipts.mjs';
+
+test('late usage is reconciled once against the original reservation without releasing ambiguous holds', () => {
+  const ledger = { version: 1, creditPeriod: configured.periodId, pausedUntil: now,
+    reservations: ['a','b'].map(id => ({ id, model:'gpt-6.2-sol', at: now - 86400000, count:1, usd:1,
+      creditPeriod: configured.periodId, status:'reserved' })) };
+  const entry = { reservationId:'a', model:'gpt-6.2-sol', reservedAt: now - 86400000, creditPeriod: configured.periodId,
+    providerReceiptId:'test_receipt', usage: receipt };
+  const provider = {...configured, mode:'provider-enforced'};
+  const after = reconcileUsageReceipts(ledger, [entry], provider);
+  assert.equal(ledger.reservations[0].status,'reserved');
+  assert.equal(after.reservations[0].status,'settled');
+  assert.equal(after.reservations[0].usd,meteredUsageUsd(entry.model,20,5));
+  assert.equal(after.pausedUntil,now);
+  assert.deepEqual(reconcileUsageReceipts(after, [entry], provider),after);
+  for (const patch of [{reservationId:'b'}, {reservedAt:0}, {usage:{}}, {providerReceiptId:'new-id'}])
+    assert.throws(()=>reconcileUsageReceipts(after,[{...entry,...patch}],provider),/receipt/);
+});

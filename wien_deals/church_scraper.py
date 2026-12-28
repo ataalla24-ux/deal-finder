@@ -69,7 +69,7 @@ CHURCH_PATTERNS = [
 
 EXCLUDED_TERMS = {
     "kathol",
-    "advent",
+    "adventist",
     "mennonit",
     "orthodox",
     "synagoge",
@@ -247,8 +247,11 @@ def extract_link_candidates(source: Source, raw_html: str) -> list[str]:
     for path in source.extra_paths:
         candidates.add(absolutize(source.homepage, path))
     filtered = []
+    origin = urllib.parse.urlparse(source.homepage)
     for url in sorted(candidates):
-        if urllib.parse.urlparse(url).netloc and urllib.parse.urlparse(url).netloc not in urllib.parse.urlparse(source.homepage).netloc:
+        target = urllib.parse.urlparse(url)
+        if (target.scheme != origin.scheme or target.username or target.password
+                or target.netloc.lower().removeprefix("www.") != origin.netloc.lower().removeprefix("www.")):
             continue
         filtered.append(url)
     return filtered[:6]
@@ -291,29 +294,31 @@ def build_deal(
     }
 
 
-def looks_like_supported_free_church(source: Source, title: str, meta_description: str | None, text: str) -> bool:
-    haystack = " ".join(
-        part for part in [title, meta_description or "", text[:4000], " ".join(source.aliases), source.name] if part
-    ).lower()
-    if any(term in haystack for term in EXCLUDED_TERMS):
+def unavailable_page(text: str) -> bool:
+    return bool(re.search(
+        r"\b(?:site under maintenance|under construction|wartungsarbeiten|wartungsmodus|"
+        r"temporarily unavailable|access denied|just a moment|seite im aufbau)\b",
+        text[:1000], re.IGNORECASE,
+    ) or re.fullmatch(r".{0,80}\bcoming soon[.!\s]*", text.strip(), re.IGNORECASE | re.DOTALL))
+
+
+def looks_like_supported_free_church(source: Source, title: str | None, meta_description: str | None, text: str) -> bool:
+    # Configured names are lookup terms, never evidence supplied by the page.
+    haystack = " ".join((title or "", meta_description or "", text[:4000])).casefold()
+    if unavailable_page(text) or any(term in haystack for term in EXCLUDED_TERMS):
         return False
-    positive_markers = [
-        source.name.lower(),
-        *[alias.lower() for alias in source.aliases],
-        "freikirche",
-        "gottesdienst",
-        "celebration",
-        "community",
-        "kirche",
-    ]
-    return sum(marker in haystack for marker in positive_markers) >= 2
+    identity = any(re.search(r"(?<!\w)" + re.escape(name.casefold()) + r"(?!\w)", haystack)
+                   for name in [source.name, *source.aliases] if len(name.strip()) >= 3)
+    denomination = bool(re.search(r"\b(?:freikirch\w*|evangelikal\w*|free church)\b", haystack))
+    service = bool(re.search(r"\b(?:gottesdienst\w*|celebrations?|worship|church services?|gebet\w*)\b", haystack))
+    return (identity and (denomination or service)) or (denomination and service)
 
 
 def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dict], list[dict]]:
     def record(url, raw):
         if checkpoint:
             checkpoint.save("page", source.slug, item={"url": url, "html": raw,
-                            "partial": bool(raw and len(raw) >= MAX_TEXT_CHARS)})
+                            "partial": bool(raw and (len(raw) >= MAX_TEXT_CHARS or unavailable_page(strip_html(raw))))})
 
     log(f"🔎 {source.name} ({source.homepage})")
     try:
@@ -328,7 +333,7 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
         return [], [], []
 
     record(source.homepage, homepage_html)
-    title = extract_title(homepage_html) or source.name
+    title = extract_title(homepage_html)
     meta_description = extract_meta_description(homepage_html)
     homepage_text = strip_html(homepage_html)
 
@@ -355,7 +360,7 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
             continue
         record(url, linked_html)
         linked_text = strip_html(linked_html)
-        if not linked_text:
+        if not linked_text or unavailable_page(linked_text):
             continue
         linked_texts.append((url, linked_text))
 
@@ -397,7 +402,7 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
         kind="kirche",
         title=source.name,
         description=(
-            f"⛪ {title}\n"
+            f"⛪ {title or source.name}\n"
             f"📍 {source.known_address or source.known_location}\n"
             f"📝 {' | '.join(description_lines[:3])}"
         ),
@@ -411,8 +416,8 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
         gottesdienst_url = next(
             (
                 url
-                for url in linked_urls
-                if any(term in url.lower() for term in ("gottes", "celebration", "service", "services"))
+                for url, text in linked_texts
+                if collect_matches(text, SERVICE_PATTERNS + SERVICE_HINT_PATTERNS, limit=1)
             ),
             source.homepage,
         )
@@ -438,8 +443,8 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
         event_url = next(
             (
                 url
-                for url in linked_urls
-                if any(term in url.lower() for term in ("event", "events2", "veranstaltung"))
+                for url, text in linked_texts
+                if collect_matches(text, EVENT_PATTERNS, limit=1)
             ),
             source.homepage,
         )
@@ -494,6 +499,9 @@ def main() -> int:
     finally:
         checkpoint.close()
 
+    if not all_churches:
+        log("Keine bestätigte Gemeinde. Bisherige Dateien bleiben unverändert.")
+        return 1
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     save_payload("deals-pending-church-gemeinde.json", "freikirchen-wien", all_churches)
     save_payload("deals-pending-church-gottesdienste.json", "freikirchen-wien", all_services)

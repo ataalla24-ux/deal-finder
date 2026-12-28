@@ -9,6 +9,7 @@ export async function runAdLibraryAccessCheck(options = {}) {
   const now = options.now || new Date();
   const config = {
     ...buildConfig(env, now),
+    adPlatforms: ['INSTAGRAM'],
     adSearchTerms: ['Wien gratis Kaffee'],
     maxAdTermsPerRun: 1,
     maxAdPagesPerTerm: 1,

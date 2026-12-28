@@ -234,3 +234,32 @@ assert.equal(explicitExpiryBeforeReviewTtl.expirySource, 'deal.expires');
 assert.match(explicitExpiryBeforeReviewTtl.reasons.join(' | '), /abgelaufen \(2026-06-26\)/);
 
 console.log('Expiry normalization regression tests passed.');
+
+{
+  const clock = new Date('2026-12-27T13:00:00Z');
+  const parse = literal => normalizeDealExpiry({title:'Kaffee gratis', expires:literal, expiresOriginal:literal},
+    {now:clock, allowUrlLookup:false});
+  for (const month of ['Jänner','Jaenner','Januar','January']) {
+    const deal=await parse('ab 2. '+month+' 2027');
+    assert.equal(deal.expiryKind,'start');
+    assert.equal(deal.validFrom,'2027-01-02');
+    assert.ok(!deal.validUntil && !deal.expires);
+    assert.equal((await parse('am 2. '+month+' 2027')).validOn,'2027-01-02');
+    const window=await parse(month+' 2027');
+    assert.equal(window.validFrom,'2027-01-01');
+    assert.equal(window.validUntil,'2027-01-31');
+  }
+  for(const text of ['27.12.–06.01.', '27.12. bis 06.01.', '27.12. bis 06.01.2027','ab 27.12. bis 06.01.',
+    '27.12.2026 bis 06.01.2027', '27/12/26 - 06/01/27','27. bis 06.01.', '27.12 bis 06.01',
+    '27. Dezember bis 6. Jänner 2027', '27.12.2026—06.01.2027','27. bis 6. Jänner 2027']) {
+    const deal=await parse(text);
+    assert.deepEqual([deal.validFrom,deal.validUntil,deal.expires],['2026-12-27','2027-01-06','2027-01-06T23:59:59.999Z'],text);
+  }
+  for(const text of ['31.02.2027 - 14.03.2027','02.01.2027 - 01.01.2027','01.02. bis 31.02.',
+    '31. Februar 2027', '31. Februar 2027 bis 15. März 2027','29.–31. Februar 2027']) {
+    const deal=await parse(text);
+    assert.equal(parseExpiryDetails(text,{now:clock}),null);
+    assert.equal(deal.expiryKind,'unknown',text);
+    assert.ok(!deal.validFrom&&!deal.validUntil&&!deal.expires);
+  }
+}

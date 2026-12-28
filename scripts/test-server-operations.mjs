@@ -527,3 +527,18 @@ test('operations reads legacy and compressed credit snapshots with one bounded r
     assert.equal(reads,1);
   }
 });
+
+test('open amounts remain visible across day boundaries and the optional alert never enforces a limit',()=>{
+  const policy={mode:'provider-enforced',periodId:'fixture',periodLimitUsd:null,requestLimitUsd:null,rollingDayLimitUsd:null};
+  const reservations=[0,1,7,9].map(age=>({at:+now-age*86400000,usd:2,status:age===9?'settled':'reserved'}));
+  const ledger={creditPeriod:'fixture',reservations};
+  const report=creditSnapshot(ledger,policy,now,'2');
+  const audit=report.reconciliation;
+  assert.equal(report.unsettledReservations,3);
+  assert.equal(audit.oldestAt,new Date(+now-7*86400000).toISOString());
+  for(const key of ['last24h','oneToSevenDays','sevenDaysOrMore'])assert.deepEqual(audit[key],{count:1,usd:2});
+  assert.equal(audit.dailyWarningReached,true);
+  assert.equal(creditSnapshot(ledger,policy,now,'').reconciliation.dailyWarningReached,null);
+  assert.match(formatCreditSummary(report),/Warnwert/);
+  assert.equal(report.localMonetaryLimitsEnforced,false);
+});

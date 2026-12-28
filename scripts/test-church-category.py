@@ -1,8 +1,11 @@
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from wien_deals import church_scraper as churches
 from wien_deals.church_scraper import Source, build_deal
 
 
@@ -19,6 +22,40 @@ class ChurchCategoryTests(unittest.TestCase):
                 self.assertTrue(deal["id"].startswith(f"icf-{kind}-"))
                 self.assertEqual(deal["title"], "Test title")
                 self.assertEqual(deal["description"], "Test description")
+
+
+    def test_only_observed_evidence_counts_and_advent_is_not_a_denomination(self):
+        for source in churches.SOURCES:
+            with self.subTest(source=source.slug):
+                check = churches.looks_like_supported_free_church
+                self.assertFalse(check(source, None, None, "Site under maintenance / Coming soon"))
+                self.assertFalse(check(source, source.name, "Gottesdienst", "Wartungsarbeiten"))
+                self.assertFalse(check(source, None, None, "Community und Connect"))
+                self.assertFalse(check(source, source.name, None, "Adventisten mit Gottesdienst"))
+                self.assertTrue(check(source, None, None, "Freikirche mit Gottesdienst im Advent"))
+                self.assertTrue(check(source, source.aliases[0], None, "Celebration am Sonntag"))
+                with patch.object(churches, "fetch_url", return_value="<p>Site under maintenance</p>") as fetch:
+                    self.assertEqual(churches.scrape_source(source), ([], [], []))
+                    self.assertEqual(fetch.call_count, 1)
+
+    def test_unavailable_link_is_not_used_and_total_outage_preserves_files(self):
+        source = Source("test", "Gemeinde Wien", "https://www.church.example", extra_paths=["/events"])
+        def fixture(url):
+            if url != source.homepage:
+                raise RuntimeError("unavailable")
+            return ('<p>Freikirche mit Gottesdienst im Advent. Events am Sonntag</p>'
+                    '<a href="https://example/events">Extern</a>')
+        with patch.object(churches, "fetch_url", side_effect=fixture) as fetch:
+            entries, services, events = churches.scrape_source(source)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual([row["url"] for row in entries + services + events], [source.homepage] * 3)
+        with TemporaryDirectory() as root, patch.object(churches, "OUTPUT_DIR", root), \
+                patch.object(churches, "DiscoveryCheckpoint"), patch.object(churches, "fetch_url", return_value="Coming soon"):
+            path = Path(root) / "deals-pending-church-gemeinde.json"
+            path.write_text("unchanged")
+            self.assertNotEqual(churches.main(), 0)
+            self.assertEqual(path.read_text(), "unchanged")
+            self.assertEqual(list(Path(root).iterdir()), [path])
 
 
 if __name__ == "__main__":

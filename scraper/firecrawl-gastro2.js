@@ -20,6 +20,7 @@ import {
 import {
   isFirecrawlRateOrCreditError,
   positiveInteger,
+  accountAgentUsage,
   runBoundedFirecrawlAgent,
 } from './firecrawl-agent-utils.js';
 import {
@@ -62,14 +63,8 @@ if (!FIRECRAWL_API_KEY) {
   process.exit(1);
 }
 
-const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY });
+const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY, maxRetries: 1 });
 
-async function runAgent(payload) {
-  return runBoundedFirecrawlAgent(firecrawl, payload, {
-    timeoutSeconds: AGENT_TIMEOUT_SECONDS,
-    maxCredits: MAX_CREDITS_PER_AGENT,
-  });
-}
 
 // ============================================
 // SEITEN
@@ -263,6 +258,14 @@ async function main() {
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
   const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
+  await work.resume(firecrawl);
+  async function runAgent(payload) {
+    return runBoundedFirecrawlAgent(firecrawl, payload, {
+      onJob: work.onJob,
+      timeoutSeconds: AGENT_TIMEOUT_SECONDS,
+      maxCredits: MAX_CREDITS_PER_AGENT,
+    });
+  }
   const centreUrls = [];
   const runErrors = [];
   const sourceStats = [];
@@ -275,6 +278,7 @@ async function main() {
   let rawCandidateCount = 0;
   let completedSources = 0;
   let totalCreditsUsed = 0;
+  let searchPaused = false;
   
   console.log(`🔎 Ergänzende Fresh Search über ${SCRAPE_URLS.length} Ziele...`);
 
@@ -285,11 +289,13 @@ async function main() {
       const stat={id:'search:'+(i+1),kind:'venue-research',rawCandidates:0,normalizedCandidates:0,creditsUsed:0};
       try {
         Object.assign(stat,await venueSlots.get(i)(firecrawl),{status:'completed-search'});
-      } catch {
+      } catch (error) {
+        if (error?.retryAt) { work.pauseSearch(error.retryAt); stat.retryAt = error.retryAt; searchPaused = true; }
         stat.status='failed-search';
         runErrors.push('Venue search incomplete');
       }
       sourceStats.push(stat);
+      if (searchPaused) break;
       continue;
     }
     const url = gastroWebTarget(SCRAPE_URLS[i],RUN_STARTED_AT);
@@ -333,18 +339,20 @@ async function main() {
       if (error.checkpointFailed) throw error;
       stat.status = 'failed-search';
       stat.searchError = error.message;
+      if (error.retryAt) { work.pauseSearch(error.retryAt); stat.retryAt = error.retryAt; searchPaused = true; }
       runErrors.push(`${source} Search: ${error.message}`);
       console.log(`      → Search-Warnung: ${error.message}`);
     }
 
     sourceStats.push(stat);
+    if (searchPaused) break;
   }
 
   console.log();
   console.log(`🌐 ${ACTIVE_BROAD_DISCOVERY_FOCUSES.length} breite Agent-Suchen wie im erfolgreichen August-Setup...`);
   console.log(`💳 Maximal ${MAX_CREDITS_PER_AGENT} Credits und ${AGENT_TIMEOUT_SECONDS}s pro Agent-Suche`);
 
-  for (let i = 0; i < ACTIVE_BROAD_DISCOVERY_FOCUSES.length; i++) {
+  for (let i = 0; !searchPaused && i < ACTIVE_BROAD_DISCOVERY_FOCUSES.length; i++) {
     const focus = ACTIVE_BROAD_DISCOVERY_FOCUSES[i];
     const stat = {
       id: `broad-agent:${i + 1}`,
@@ -365,8 +373,7 @@ async function main() {
         schema: gastroSchema,
         model: 'spark-1-pro',
       });
-      stat.creditsUsed = Number(result?.creditsUsed || result?.credits_used || 0);
-      totalCreditsUsed += stat.creditsUsed;
+      totalCreditsUsed += accountAgentUsage(stat, result);
       
       if (result && result.data) {
         let data = result.data;
@@ -392,11 +399,10 @@ async function main() {
       console.log(`      → Error: ${e.message}`);
       stat.status = 'failed';
       stat.error = e.message;
-      stat.creditsUsed = Number(e?.creditsUsed || 0);
-      totalCreditsUsed += stat.creditsUsed;
+      totalCreditsUsed += accountAgentUsage(stat, e);
       runErrors.push(`${stat.label}: ${e.message}`);
-      if (isFirecrawlRateOrCreditError(e.message)) {
-        console.log('      → Stoppe Run frühzeitig wegen API-Limit/Credits');
+      if (e.cancelled === false || isFirecrawlRateOrCreditError(e.message)) {
+        console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
         stopAfterPass = true;
       }
     }
@@ -473,6 +479,7 @@ async function main() {
       excludedPreviousDeals,
       duplicateCandidatesMerged: history.duplicateCount,
       sourceStats,
+      uncertainAgentCharges: sourceStats.filter(stat => stat.creditsFinal === false).length,
       verifier: summarizeVerifiedDeals(finalDeals),
     },
     errors: runErrors,

@@ -94,3 +94,29 @@ assert.deepEqual(capture.evidence.couponOfferPeriod, {
   voucherId: capture.voucherId, brand: capture.brand, sourceUrl, offerUrl: capture.url,
   title: capture.title, quote: 'Gültig bis: 31.07.2026', capturedAt: now.toISOString(),
 });
+
+const hofer = parseDeals(woltCard.replaceAll('Wolt','Hofer Reisen').replace('<h3',
+  '<a href="/hofer-reisen">Startseite</a><a href="/hofer-reisen?code=217530">Details</a><h3'))[0];
+assert.equal(hofer.category,'reisen');
+assert.equal(hofer.url,'https://www.gutscheine.at/hofer-reisen?code=217530');
+const {filterDuplicateDealsInRun,filterRecentlySeenDeals,addSeenDealsFromThread,buildSlackMessage,normalizeDeal}=await import('../scraper/slack-notify.js');
+const shop = parseDeals(woltCard + woltCard.replace('217530','217531') +
+  woltCard.replace('217530','217532').replace('4€','5€'));
+assert.equal(new Set(shop.map(d=>d.url)).size,1);
+assert.deepEqual(filterDuplicateDealsInRun([...shop,shop[0]]).deals.map(d=>d.id),shop.map(d=>d.id));
+const seen=new Set();
+addSeenDealsFromThread(seen,[{...shop[0],voucherId:undefined}]);
+assert.deepEqual(filterRecentlySeenDeals(shop,seen).deals,shop.slice(1));
+
+const codes = parseDeals(woltCard.replace('217530','W-V_1')+woltCard.replace('217530','W-V_2'));
+assert.equal(filterDuplicateDealsInRun(codes).deals.length,2);
+assert.equal(filterRecentlySeenDeals([{...shop[0],title:shop[0].title.replace('4€','4 €')}],seen).removed,1);
+assert.equal(filterRecentlySeenDeals([{...shop[0],title:shop[0].title.replace('4€','5 €')}],seen).removed,0);
+assert.equal(safeGutscheineUrl('/wolt?code=217530&code=217531'),'');
+
+const {extractDealsFromThreadMessages}=await import('../scraper/slack-digest-utils.js');
+const preview=buildSlackMessage(normalizeDeal(shop[0],'gutscheine'),1);
+const [restored]=extractDealsFromThreadMessages([{text:preview,ts:'1800000000.000001'}],{pendingQueue:[]});
+const restoredKeys=new Set();
+addSeenDealsFromThread(restoredKeys,[restored]);
+assert.deepEqual(filterRecentlySeenDeals(shop,restoredKeys).deals,shop.slice(1));

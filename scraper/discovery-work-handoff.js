@@ -58,6 +58,15 @@ export function discoveryDeliveryReceipt(token,row) {
     && typeof row.candidateHash==='string' && hex.test(row.candidateHash)
     && typeof row.slackTs==='string' && /^\d{10}\.\d{6}$/.test(row.slackTs);
 }
+// A partial voucher snapshot retains old rows for comparison only. The
+// collector, central delivery and receipt reuse must select the same rows.
+export function selectedVoucherDeals(content) {
+  if (content.status !== 'partial') return content.deals;
+  if (!Array.isArray(content.retainedVoucherIds)) return [];
+  const retained = new Set(content.retainedVoucherIds);
+  if (retained.size !== content.retainedUnverified) return [];
+  return content.deals.filter(deal => deal?.voucherId && !retained.has(deal.voucherId));
+}
 function pendingHashes(source,options) {
   const name=discoveryPendingSources[source];
   if(!name||!Object.hasOwn(discoveryPendingSources,source)) return new Set();
@@ -70,7 +79,8 @@ function pendingHashes(source,options) {
     content=JSON.parse(fs.readFileSync(file,'utf8'));
   } catch(e) {if(e.code==='ENOENT') continue;throw e;}
   if(!Array.isArray(content?.deals)) throw Error('invalid-discovery-candidate-input');
-  for(const deal of content.deals.filter(identifiable))hashes.add(discoveryCandidateHash(deal));
+  const selected=source==='gutscheine'?selectedVoucherDeals(content):content.deals;
+  for(const deal of selected.filter(identifiable))hashes.add(discoveryCandidateHash(deal));
   }
   return hashes;
 }

@@ -11,7 +11,7 @@ import {
   collectSocialFoodObservations,
 } from '../scraper/social-food-audit.js';
 import {
-  buildStratifiedAuditSample,
+  buildStratifiedAuditSample, buildSocialFoodFunnel,
   buildSocialFoodReviewDeal,
   dedupeAuditRows,
   normalizeLossReason,
@@ -442,3 +442,16 @@ assert.equal(deal.pipelineLifecycle.manualDecision, 'approved');
 assert.equal(deal.pipelineLifecycle.manualDecisionUser, 'U123');
 
 console.log('social food audit tests passed');
+
+const socialRows = ['one','two'].map(key => ({ key, platform: 'instagram', source: 'meta', pubDate: now.toISOString(),
+  status: 'collector-accepted', foodDrinkRelevant: true }));
+const outcome = { category: 'essen', postKey: 'one', slackSentAt: now.toISOString(), decision: 'approved', publicationStatus: 'published' };
+const cohort = buildSocialFoodFunnel([...socialRows, socialRows[0]], [
+  outcome, { ...outcome }, { ...outcome, postKey: 'old', slackSentAt: '2021-01-01' },
+  { ...outcome, postKey: 'other' },
+], now);
+assert.equal(cohort.counts.discovered, 2);
+assert.equal(cohort.counts.published, 1);
+assert.equal(cohort.counts.slackSent, 1);
+assert.equal(cohort.publishedPostWindow.byPlatform.instagram.manuallyApproved, 1);
+assert.deepEqual(cohort.feedbackCoverage, { events: 4, matchedPosts: 1, repeatedEvents: 1, olderOutsideSnapshot: 1, unmatched: 1 });

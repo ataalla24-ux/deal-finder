@@ -1,3 +1,4 @@
+import { selectedVoucherDeals } from './discovery-work-handoff.js';
 import { screenFoodAds } from './meta-ad-review.js';
 import { foodReviewPriority, foodReviewQuestion } from './social-food-signals.js';
 import { screenDiscoveryRows } from './discovery-admission.js';
@@ -9,7 +10,7 @@ import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOffer
 import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } from './centre-offers.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
-import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
+import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, voucherOfferKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
 import { automaticSlackOfferAssessment, consumerOfferAssessment, filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
@@ -208,7 +209,7 @@ function normalizeUrl(url) {
 }
 
 function dealPostKey(deal) {
-  return officialFoodOfferKey(deal) || carrierBenefitPostKey(deal) || officialOmvVariantKey(deal) || canonicalPostKey(deal?.url);
+  return voucherOfferKey(deal) || officialFoodOfferKey(deal) || carrierBenefitPostKey(deal) || officialOmvVariantKey(deal) || canonicalPostKey(deal?.url);
 }
 
 function canonicalPostKey(url) {
@@ -591,7 +592,8 @@ function loadPendingDeals(files, graphEvidence = new Map()) {
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
       const privateIntake = file === 'deals-pending-community.json' && process.env.COMMUNITY_QUEUE_PATH;
       if (privateIntake && !Array.isArray(parsed?.deals)) throw new Error('Invalid private Community intake schema');
-      const items = ensureArray(parsed.deals || parsed);
+      const items = sourceKey === 'gutscheine' && Array.isArray(parsed.deals)
+        ? selectedVoucherDeals(parsed) : ensureArray(parsed.deals || parsed);
       const normalized = items.map((deal) => privateIntake
         ? normalizePrivateCommunityIntake(deal, sourceKey, graphEvidence)
         : normalizeDealWithGraphEvidence(enrichCommunityCard(deal, graphEvidence), sourceKey, graphEvidence));
@@ -1567,6 +1569,8 @@ function creatorCouponKey(deal) {
 }
 
 function buildDealDuplicateKeys(deal) {
+  const voucher = voucherOfferKey(deal);
+  if (voucher) return [voucher];
   const keys = [];
   const exact = exactCampaignKey(deal);
   if (exact) keys.push(exact);

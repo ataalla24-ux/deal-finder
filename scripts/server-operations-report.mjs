@@ -247,7 +247,7 @@ export function nativeImageSummary(native) {
   return `\n## Native Bilder\n\n- Auswahlpruefung: ${native.status}; ${native.observedDeals||0} aktuelle Angebote.\n- ${native.reviewedPlatformImages||0} Plattformbilder inhaltlich geprueft (einschliesslich Cache).\n- ${count('lowResolutionDeals')} Angebote mit zu kleinen gebuendelten Fallback-Motiven.\n- ${count('reviewedPrimaryPhotoDeals')} Angebote mit aktuell gebundenem, dokumentiertem primaerem Bild; ${count('effectiveLowResolutionDeals')} verbleibende primaere Aufloesungsluecken.\n- ${count('sharedAssignments')} mehrfach verwendete Fallback-Plattformmotive. Ein neues primaeres Bild vergroessert nicht die alte Fallback-Datei.\n- Kein Nachweis der installierten App-Version oder der Darstellung beim Empfaenger.\n`;
 }
 
-export function creditSnapshot(ledger, policy, now = new Date()) {
+export function creditSnapshot(ledger, policy, now = new Date(), dailyWarningUsd = process.env.AI_DAILY_WARNING_USD) {
   const providerEnforced = policy.mode === 'provider-enforced';
   const providerMode = providerEnforced ? { mode: policy.mode, localMonetaryLimitsEnforced: false,
     periodLimitUsd: null, rollingDayLimitUsd: null, requestLimitUsd: null, expiresAt: null, expired: null,
@@ -266,6 +266,27 @@ export function creditSnapshot(ledger, policy, now = new Date()) {
   const exposed = creditPeriodExposure(all, policy.periodId);
   const settled = rows => rows.filter(row => row.status === 'settled');
   const unsettled = rows => rows.filter(row => row.status !== 'settled');
+  const open = unsettled(exposed).sort((a,b) => a.at - b.at);
+  const summarize = rows => ({ count: rows.length, usd: sum(rows) });
+  const day = 86400000;
+  const warningUsd = Number(dailyWarningUsd);
+  const validWarning = Number.isFinite(warningUsd) && warningUsd > 0;
+  const openByProfile = new Map();
+  for (const row of open) {
+    const key = row.profile || row.executionProfile || 'unknown';
+    if (!openByProfile.has(key)) openByProfile.set(key, []);
+    openByProfile.get(key).push(row);
+  }
+  const reconciliation = {
+    oldestAt: open.length ? new Date(open[0].at).toISOString() : null,
+    last24h: summarize(open.filter(row => +now - row.at < day)),
+    oneToSevenDays: summarize(open.filter(row => +now - row.at >= day && +now - row.at < 7 * day)),
+    sevenDaysOrMore: summarize(open.filter(row => +now - row.at >= 7 * day)),
+    byProfile: Object.fromEntries([...openByProfile].map(([key, rows]) => [key, summarize(rows)])),
+    dailyWarningUsd: validWarning ? warningUsd : null,
+    dailyWarningReached: validWarning ? sum(recent, dayAmount) >= warningUsd : null,
+    needsReview: open.length > 0 && +now - open[0].at >= day,
+  };
   const astra = exposed.filter(r => r.profile === 'astra-deal-enrichment');
   const pausedUntil = ledger.pausedUntil;
   const pauseKnown = Number.isFinite(pausedUntil) && Number.isFinite(+new Date(pausedUntil));
@@ -284,7 +305,7 @@ export function creditSnapshot(ledger, policy, now = new Date()) {
     periodId: policy.periodId, periodLimitUsd: policy.periodLimitUsd, rollingDayLimitUsd: policy.rollingDayLimitUsd,
     periodReservedOrSettledUsd: sum(exposed), rollingDayReservedOrSettledUsd: sum(recent, dayAmount),
     ...(pauseKnown ? { sharedPauseUntil } : {}),
-    unsettledReservations: unsettled(exposed).length,
+    unsettledReservations: open.length, reconciliation,
     ...(policy.astraEnrichment ? { astraEnrichment: { active: astraOpen,
       rollingDayLimitUsd: policy.astraEnrichment.rollingDayLimitUsd,
       reservedOrSettledUsd: sum(astra), settledCalls: astra.filter(r => r.status === 'settled').length,
@@ -307,7 +328,10 @@ export function formatCreditSummary(credits) {
     ? `In 24 Stunden sind intern ${credits.rollingDaySettledUsd} USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf ${credits.rollingDayUnsettledLedgerUsd} USD.`
     : 'Interne Nutzungsdaten sind derzeit nicht verfügbar.';
   const modelPauses = Object.entries(credits.modelPausedUntil || {}).map(([model, at]) => ` ${model} pausiert bis ${at}.`).join('');
-  return `Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. ${usage} Anbieter-Kontostand unbekannt.${pause}${modelPauses}`;
+  const audit = credits.reconciliation;
+  const older = audit?.needsReview ? ` Abgleich offen seit ${audit.oldestAt}. Mindestens einen Tag alt sind ${audit.oneToSevenDays.count + audit.sevenDaysOrMore.count} Reservierungen, davon ${audit.sevenDaysOrMore.count} seit mindestens sieben Tagen.` : '';
+  const warning = audit?.dailyWarningReached ? ` Der interne 24-Stunden-Warnwert von ${audit.dailyWarningUsd} USD ist erreicht.` : '';
+  return `Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. ${usage}${older}${warning} Anbieter-Kontostand unbekannt.${pause}${modelPauses}`;
 }
 
 export async function readCreditLedger(request, env = process.env) {

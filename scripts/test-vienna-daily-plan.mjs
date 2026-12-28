@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyPlan, reserveDaily, finishDaily, mergeDaily, stableDeals,
-  dailyCompletion,recordDailyCompletion,recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
+  dailyCompletion,recordDailyStart,recordDailyCompletion,sealDailyCompletion,recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 
 const hour=3600000;
 const start=new Date('2026-12-14T23:10:00Z'); // 00:10 in Vienna
@@ -368,4 +368,75 @@ test('first ordinary slot spans 23 verified districts within the same share, nev
   assert.equal(held.tasks[0].homepageMerchant.rotationDistrict,11);
   const recent=prepare(data,blank(),at(1),{[firstUrl]:ok(stamp(0))}).plan;
   assert.equal(recent.tasks[0].homepageMerchant.rotationDistrict,22);
+});
+
+test('late authenticated completions reconcile an interrupted older slot after a later slot finished',()=>{
+  const legacy='a'.repeat(64),initial={...blank(),unconfirmed:[legacy]};
+  const {plan}=prepare(base(sites(160)),initial,start);
+  const a=reserveDaily(initial,plan,start);
+  const proof=dailyCompletion(a);
+  const [good,blocked,open]=plan.tasks;
+  const b=run(base([home(999)]),a,at(1)).done;
+  assert.equal(b.report.unboundHostsForReview,1);
+  assert.equal(b.report.awaitingCompletionHosts,plan.tasks.length);
+  assert.equal(b.heldReservations.length,1);
+  assert.doesNotMatch(JSON.stringify(b.heldReservations),/restaurant-|https:/);
+  recordDailyStart(proof,good,start);
+  recordDailyCompletion(proof,good,ok(stamp(0)),{});
+  recordDailyStart(proof,open,start);
+  const changed=structuredClone(b);
+  changed.heldReservations[0].hosts.reverse();
+  assert.equal(recoverDailyCompletion(changed,proof,at(2)),changed);
+  const recovered=recoverDailyCompletion(b,proof,at(2));
+  assert.equal(recovered.lastSlot,b.lastSlot);
+  assert.equal(recovered.report.status,'completed');
+  assert.equal(mergeDaily(recovered,{},{},at(2))(good.url),true);
+  assert.equal(mergeDaily(recovered,{},{},at(2))(open.url),false);
+  assert.equal(recoverDailyCompletion(recovered,proof,at(2)),recovered);
+  recordDailyStart(proof,blocked,start);
+  recordDailyCompletion(proof,blocked,{checkedAt:stamp(0),status:'deferred',httpStatus:429,
+    retryAt:stamp(72),dailyHostUntil:stamp(72)},{});
+  const next=recoverDailyCompletion(recovered,proof,at(2));
+  assert.equal(mergeDaily(next,{},{},at(2))(blocked.url),false);
+  assert.equal(mergeDaily(next,{},{},at(73))(blocked.url),false,'the host-wide 429 pause still applies');
+  assert.equal(mergeDaily(next,{},{},at(14*24+1))(blocked.url),true);
+  assert.equal(mergeDaily(next,{},{},at(73))(open.url),false);
+  assert.equal(next.unconfirmed.includes(legacy),true);
+  const conflict=structuredClone(proof);
+  Object.values(conflict.completed)[0].row.status='deferred';
+  assert.throws(()=>recoverDailyCompletion(next,conflict,at(3)),/Invalid Vienna/);
+});
+
+test('only a joined pool with a sealed journal can release explicitly unstarted work',()=>{
+  const {plan}=prepare(base(sites(160)),blank(),start);
+  const claim=reserveDaily(blank(),plan,start),proof=dailyCompletion(claim);
+  recordDailyStart(proof,plan.tasks[0],start);
+  assert.throws(()=>sealDailyCompletion(proof,claim.reservation,plan.tasks.length),/Incomplete/);
+  assert.equal(recoverDailyCompletion(claim,proof,at(1)),claim);
+  recordDailyCompletion(proof,plan.tasks[0],ok(stamp(0)),{});
+  sealDailyCompletion(proof,claim.reservation,plan.tasks.length-1);
+  const done=recoverDailyCompletion(claim,proof,at(1));
+  assert.deepEqual(done.unconfirmed,[]);
+  assert.deepEqual(done.heldReservations,[]);
+  assert.equal(Object.keys(done.websites).length,1);
+  const broken=structuredClone(proof);
+  broken.neverStarted.pop();
+  assert.throws(()=>recoverDailyCompletion(claim,broken,at(1)),/Invalid Vienna/);
+});
+
+test('local reservation review lists hosts only, without URLs, credentials, query strings or hashes',async()=>{
+  const {listHeldHosts,asCsv}=await import('./vienna-held-hosts.mjs');
+  const {createHash}=await import('node:crypto');
+  const key=host=>createHash('sha256').update(host).digest('hex');
+  const unconfirmed=['merchant.at','other.at','city.at','private.at','missing.at'].map(key);
+  const ledger={version:1,unconfirmed,websites:{'https://other.at/menu?token=hidden':{}},
+    heldReservations:[{hosts:[key('other.at')],targets:['key'],resolved:{}}]};
+  const raw=JSON.stringify(ledger);
+  const merchants=['https://www.merchant.at/secret','https://user:pass@private.at/','https://merchant.at/a'].map(website=>({website}));
+  const {counts,rows}=listHeldHosts(ledger,merchants,[{url:'https://city.at/path'}]);
+  assert.deepEqual(counts,{distinctHosts:5,unconfirmedHosts:5,awaitingCompletionHosts:1,unboundHostsForReview:4,mapped:3,unknown:2});
+  assert.deepEqual(rows.map(r=>r.host),['city.at','merchant.at','other.at']);
+  assert.equal(rows[2].bound,true);
+  assert.doesNotMatch(asCsv(rows),/hidden|https|secret|private|pass|path|[a-f0-9]{64}/);
+  assert.equal(JSON.stringify(ledger),raw);
 });

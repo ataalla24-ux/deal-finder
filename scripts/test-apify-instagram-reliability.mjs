@@ -432,3 +432,26 @@ const genericDiscoveryDate = normalizeApifyItem({
 assert.equal(genericDiscoveryDate.rejectReason, 'missingRealPostTimestamp');
 
 console.log('apify instagram reliability tests passed');
+
+{
+  const { extractValidity, captionStillValid }=await import('../apify/instagram-vienna-food-offers/src/validity-utils.js');
+  const current=new Date('2026-12-27T13:00:00Z');
+  const published=new Date('2026-12-27T08:00:00Z');
+  const read=text=>extractValidity(text,current,published.toISOString(),120);
+  const live=text=>captionStillValid(read(text),current,published,3);
+  for (const text of ['Kaffee gratis in Wien um 10.00 Uhr','ab 10.05 – 12.30 Uhr','€ 10.01 statt 20.00 EUR','Dezember 2026']) {
+    assert.equal(read(text).explicit,false,text);
+    assert.ok(live(text),text);
+  }
+  for (const text of ['bis 31.02.2027','bis 29. Februar 2027','bis February 30, 2027','31.02.2027–04.03.2027','30.12.2026 bis 29.12.2026']) {
+    assert.equal(read(text).validUntil,null,text);
+    assert.equal(live(text),false,text);
+  }
+  const repeated='am 24.12.2026 am 24.12.2026 am 24. Dezember 2026';
+  assert.equal(read(repeated).validUntil,'2026-12-24T23:59:59.999Z');
+  assert.equal(live(repeated),false);
+  assert.equal(read('ab 2. Jänner 2027').validFrom,'2027-01-02T00:00:00.000Z');
+  assert.equal(live('ab 2. Jänner 2027'),false);
+  assert.equal(read('bis January 5, 2027').validUntil,'2027-01-05T23:59:59.999Z');
+  assert.equal(read('27.12. bis 06.01.').validUntil,'2027-01-06T23:59:59.999Z');
+}

@@ -290,3 +290,29 @@ test('all five command entry points checkpoint private inputs before filtering w
     assert.doesNotMatch(JSON.stringify(report),/Unclear|AgentOnly|Fixture|_discoveryWork/);
   }
 });
+
+test('rate-limit and uncertain job survive restart in the private checkpoint only',async t=>{
+  const {runBoundedFirecrawlAgent}=await import('../scraper/firecrawl-agent-utils.js');
+  const x=fixture(t,'gastro2');
+  const work=x.open();
+  const starts=[],polls=[],cancels=[];
+  const client={
+    async startAgent(){starts.push(1);return {id:'private-test-job'};},
+    async getAgentStatus(id){polls.push(id);throw Error('network');},
+    async cancelAgent(id){cancels.push(id);return false;},
+  };
+  await assert.rejects(runBoundedFirecrawlAgent(client,{},{onJob:work.onJob}),e=>e.cancelled===false);
+  assert.equal(x.read().activeAgentJob,'private-test-job');
+  await assert.rejects(x.open().resume(client),e=>e.code==='firecrawl-agent-unresolved');
+  assert.equal(x.read().activeAgentJob,'private-test-job');
+  client.getAgentStatus=async id=>{polls.push(id);return {status:'cancelled'};};
+  await x.open().resume(client);
+  assert.equal(x.read().activeAgentJob,undefined);
+  assert.deepEqual(starts,[1]);
+  assert.deepEqual(cancels,['private-test-job','private-test-job']);
+  assert.deepEqual(polls,Array(3).fill('private-test-job'));
+  const retryAt=+now+121000;
+  x.open().pauseSearch(retryAt);
+  await assert.rejects(x.open({now:new Date(retryAt-1)}).resume(client),e=>e.retryAt===retryAt);
+  await x.open({now:new Date(retryAt)}).resume(client);
+});

@@ -318,7 +318,7 @@ export function buildSocialFoodArtifacts(options = {}) {
       technicalAcceptanceIsHumanApproval: false,
       sampleSize: auditSample.length,
     },
-    funnel: buildSocialFoodFunnel(uniqueRows, feedbackEvents),
+    funnel: buildSocialFoodFunnel(uniqueRows, feedbackEvents, now),
     manualOutcomeMetrics: manualMetrics,
     costMetrics: {
       mediaTokensThisSnapshot: totalTokens,
