@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T21:02:51.314Z",
+  "generatedAt": "2026-12-28T21:19:28.181Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 0,
+    "total": 27,
+    "allowed": 2,
     "blocked": 25,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "kein konkretes Angebot erkennbar": 3,
@@ -92,10 +92,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 2,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "sonstiges": 1,
           "älter als 7 Tage": 1,
@@ -115,7 +115,42 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18106695722434755",
+      "title": "📌 INFO UTILI 📍 Prunksaal, Josefsplatz 1 🚇 U3 Herrengasse 🎟️ 12 € a persona, gratis sotto i 19 anni 📅 Da ottobre a maggio è chiusa il lu",
+      "brand": "Prunksaal",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhgbGqzuTCy/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-28T21:03:14.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31T21:12:31.883Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18035876165688466",
+      "title": "Wir schauen uns Ihren Onlineauftritt kostenlos an und zeigen Ihnen, wo Verbesserungspotenzial besteht",
+      "brand": "@www.retastudios.at",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhganimoalE/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-28T20:58:59.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31T21:12:31.883Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-16701",
@@ -594,8 +629,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-28",
-    "input": 160,
-    "selected": 25,
+    "input": 162,
+    "selected": 27,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -621,23 +656,30 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52384658784",
-    "headSha": "7d25387e67b26a5a903909b1fe54a17a3bc6e108",
-    "checkoutSha": "7d25387e67b26a5a903909b1fe54a17a3bc6e108",
-    "triggeringRun": null,
-    "event": "schedule",
+    "runId": "52387380639",
+    "headSha": "36697861a0958194854e3255a35cccc92b39e836",
+    "checkoutSha": "36697861a0958194854e3255a35cccc92b39e836",
+    "triggeringRun": {
+      "runId": "52386045606",
+      "headSha": "d2b00bd474838d6a62d79c8549b142b486281d6f",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-28T21:08:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52386045606"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52384658784"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52387380639"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-28T21:02:51.332Z",
+    "checkedAt": "2026-12-28T21:19:29.805Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 0,
     "counts": {},
     "rows": []
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-28T21:02:51.333Z",
+    "checkedAt": "2026-12-28T21:19:29.806Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
