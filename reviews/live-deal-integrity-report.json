@@ -1,17 +1,25 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T18:21:47.004Z",
+  "checkedAt": "2026-12-28T18:23:08.335Z",
   "sourceAssessment": {
     "version": 1,
     "current": 13,
     "original": 47,
-    "partial": 27,
+    "partial": 28,
     "conflict": 0,
     "information": 4,
-    "open": 78,
-    "missingEvidence": 27,
+    "open": 79,
+    "missingEvidence": 28,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "gs-646218",
+        "level": "partial",
+        "kind": "voucher",
+        "reason": "coupon-terms-unconfirmed",
+        "receipt": "1a5f12c0ae0c922995f71de7c50963adbb53eec7e1a8eaf0051214cc03b82d40",
+        "verifiedAt": null
+      },
       {
         "id": "power-ddb79ed3095f",
         "level": "partial",
@@ -784,10 +792,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-5219c5771077ffac7097",
-  "assessedCount": 91,
-  "finalCount": 91,
+  "inputFeedVersion": "ff1-ee4214435569ed4ea292",
+  "assessedCount": 92,
+  "finalCount": 92,
   "assessedIds": [
+    "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
     "meta-ad-1179146878096387",
@@ -881,6 +890,7 @@
     "gs-648929"
   ],
   "finalIds": [
+    "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
     "meta-ad-1179146878096387",
@@ -973,8 +983,23 @@
     "jesuszentrum-events",
     "gs-648929"
   ],
-  "finalAssessedCoreHash": "efe1fc4840426638f8a3811c21109c36a414d85a801d9649f179560e8e470918",
+  "finalAssessedCoreHash": "ac88aab7deba804ad7fe6f48bf8525583646d1a35f9ab416687e503c5351a029",
   "source": [
+    {
+      "id": "gs-646218",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "power-ddb79ed3095f",
       "status": "review",
@@ -2433,6 +2458,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "gs-646218",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "power-ddb79ed3095f",
         "action": "review",
         "reason": "manual-protection"
@@ -2950,12 +2980,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 91,
+      "assessedCount": 92,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 91,
+      "keptCount": 92,
       "assessments": [
+        {
+          "id": "gs-646218",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "power-ddb79ed3095f",
           "eligible": false,
@@ -3506,12 +3542,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 91,
+      "assessedCount": 92,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 91,
+      "keptCount": 92,
       "assessments": [
+        {
+          "id": "gs-646218",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "power-ddb79ed3095f",
           "eligible": false,
@@ -4081,7 +4123,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-28T18:21:47.004Z",
+      "at": "2026-12-28T18:23:08.335Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -4128,6 +4170,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "gs-646218",
     "power-ddb79ed3095f",
     "meta-ad-1211412704780665",
     "meta-ad-1179146878096387",
