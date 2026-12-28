@@ -1,0 +1,57 @@
+name: Reconcile December 28 Instagram card copies
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: instagram-ai-scan
+  cancel-in-progress: false
+  queue: max
+jobs:
+  reconcile:
+    if: >-
+      github.repository == 'ataalla24-ux/deal-finder' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: work
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0613d3cd52a1cc59025020b3d69b21d170ed6766
+          path: proof/frozen
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e3b9376790569ed5a27e082459ad78db30ac323
+          path: proof/intake
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals.json
+            /docs/deals-pending-all.json
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: work
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the original input and negative cases offline
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test scripts/test-ig-repeats.mjs scripts/test-instagram-archive-receipts.mjs
+      - name: Reconcile exact internal imports and authenticate the checkpoint
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+          SENTRY_DISABLED: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node --max-old-space-size=4096 scripts/reconcile-instagram-repeats.mjs --apply
