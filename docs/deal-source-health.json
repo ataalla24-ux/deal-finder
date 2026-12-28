@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T20:07:56.065Z",
+  "generatedAt": "2026-12-28T20:37:40.997Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-28T17:58:11.743Z",
+      "lastPublicCheck": "2026-12-28T20:18:08.287Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -65,16 +65,32 @@
       "windows": [
         {
           "days": 7,
-          "publicCampaigns": 5,
-          "fallbackIds": 3,
-          "observedIds": 5,
+          "publicCampaigns": 10,
+          "fallbackIds": 8,
+          "observedIds": 10,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
+              "publicCampaigns": 3,
+              "observedIds": 3,
+              "fallbackIds": 2,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "flights",
+              "mapped": true,
               "publicCampaigns": 2,
               "observedIds": 2,
-              "fallbackIds": 1,
+              "fallbackIds": 2,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "gutscheine",
+              "mapped": true,
+              "publicCampaigns": 2,
+              "observedIds": 2,
+              "fallbackIds": 2,
               "secondaryIds": 0
             },
             {
@@ -110,14 +126,6 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "flights",
-              "mapped": true,
-              "publicCampaigns": 0,
-              "observedIds": 0,
-              "fallbackIds": 0,
-              "secondaryIds": 0
-            },
-            {
               "sourceKey": "food3",
               "mapped": true,
               "publicCampaigns": 0,
@@ -127,14 +135,6 @@
             },
             {
               "sourceKey": "gastro2",
-              "mapped": true,
-              "publicCampaigns": 0,
-              "observedIds": 0,
-              "fallbackIds": 0,
-              "secondaryIds": 0
-            },
-            {
-              "sourceKey": "gutscheine",
               "mapped": true,
               "publicCampaigns": 0,
               "observedIds": 0,
@@ -329,24 +329,24 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 56,
-          "fallbackIds": 43,
-          "observedIds": 56,
+          "publicCampaigns": 61,
+          "fallbackIds": 48,
+          "observedIds": 61,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
               "mapped": true,
-              "publicCampaigns": 22,
-              "observedIds": 22,
-              "fallbackIds": 12,
+              "publicCampaigns": 23,
+              "observedIds": 23,
+              "fallbackIds": 13,
               "secondaryIds": 0
             },
             {
               "sourceKey": "flights",
               "mapped": true,
-              "publicCampaigns": 19,
-              "observedIds": 19,
-              "fallbackIds": 19,
+              "publicCampaigns": 21,
+              "observedIds": 21,
+              "fallbackIds": 21,
               "secondaryIds": 0
             },
             {
@@ -379,6 +379,14 @@
               "publicCampaigns": 3,
               "observedIds": 3,
               "fallbackIds": 3,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "gutscheine",
+              "mapped": true,
+              "publicCampaigns": 2,
+              "observedIds": 2,
+              "fallbackIds": 2,
               "secondaryIds": 0
             },
             {
@@ -415,14 +423,6 @@
             },
             {
               "sourceKey": "food3",
-              "mapped": true,
-              "publicCampaigns": 0,
-              "observedIds": 0,
-              "fallbackIds": 0,
-              "secondaryIds": 0
-            },
-            {
-              "sourceKey": "gutscheine",
               "mapped": true,
               "publicCampaigns": 0,
               "observedIds": 0,
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T19:45:47.393Z",
-      "lastPublicCheck": "2026-12-28T17:58:11.743Z",
+      "feedbackUpdatedAt": "2026-12-28T20:11:30.381Z",
+      "lastPublicCheck": "2026-12-28T20:18:08.287Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
         "confirmedApproved": 2,
@@ -983,7 +983,7 @@
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 60,
         "confirmedApproved": 3,
-        "observedPublic": 2
+        "observedPublic": 3
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
@@ -1352,7 +1352,7 @@
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 49,
         "confirmedApproved": 5,
-        "observedPublic": 0
+        "observedPublic": 2
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
@@ -2027,7 +2027,7 @@
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 4,
         "confirmedApproved": 4,
-        "observedPublic": 0
+        "observedPublic": 2
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
