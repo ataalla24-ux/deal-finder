@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T17:38:10.377Z",
+  "checkedAt": "2026-12-28T17:39:47.658Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
     "original": 47,
-    "partial": 24,
+    "partial": 25,
     "conflict": 0,
     "information": 4,
-    "open": 75,
-    "missingEvidence": 24,
+    "open": 76,
+    "missingEvidence": 25,
     "informationReview": 4,
     "rows": [
       {
@@ -18,6 +18,14 @@
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
         "receipt": "19a1681deafd9358cd7c93e39d597986bec02de3b654888f49e578ee99a5205b",
+        "verifiedAt": null
+      },
+      {
+        "id": "meta-ad-1211412704780665",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "96acc0174925c7a0d14220473e29358159b6d031c0944ba5f3ffd85561ef9c30",
         "verifiedAt": null
       },
       {
@@ -752,11 +760,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-d8652f2bcbee20622cf5",
-  "assessedCount": 87,
-  "finalCount": 87,
+  "inputFeedVersion": "ff1-1c89d2326459566f0aa5",
+  "assessedCount": 88,
+  "finalCount": 88,
   "assessedIds": [
     "power-ddb79ed3095f",
+    "meta-ad-1211412704780665",
     "meta-ig-18248203090316503",
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -846,6 +855,7 @@
   ],
   "finalIds": [
     "power-ddb79ed3095f",
+    "meta-ad-1211412704780665",
     "meta-ig-18248203090316503",
     "power-729bbd101e30",
     "flight-nh7ogf",
@@ -933,10 +943,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "ffbf8f6e3f67867372e3739c566b147439497ac8715503c3fc3eb73fb0e6cf3b",
+  "finalAssessedCoreHash": "d27da7b407c17b8eb9d0aa1575fb825fb291727b27f1ba89d8f09c63416ad7b9",
   "source": [
     {
       "id": "power-ddb79ed3095f",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ad-1211412704780665",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2338,6 +2363,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "meta-ad-1211412704780665",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18248203090316503",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2830,14 +2860,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 87,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 87,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "power-ddb79ed3095f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ad-1211412704780665",
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
@@ -3362,14 +3398,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 87,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 87,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "power-ddb79ed3095f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ad-1211412704780665",
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
@@ -3903,6 +3945,7 @@
   },
   "reviewIds": [
     "power-ddb79ed3095f",
+    "meta-ad-1211412704780665",
     "power-729bbd101e30",
     "flight-nh7ogf",
     "flight-176gkbq",
