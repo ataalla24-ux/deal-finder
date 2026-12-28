@@ -441,10 +441,27 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     beforeModel(entry,evidence) {
       if (publicationFailed || skipMedia(entry)) return false;
       if (inFlight) throw new Error('Concurrent Instagram model submission');
-      inFlight = {...identity(entry),at,owner};
-      submittedHere.add(keyOf(inFlight));
+      const reservation={...identity(entry),at,owner}, token=keyOf(reservation);
+      if (receiptPending.has(token) || evidence?.aiFailure?.needsReceipt
+          || queue.get(token)?.evidence?.aiFailure?.needsReceipt) return false;
+      const firstAttempt=!submittedHere.has(token);
+      inFlight=reservation;
+      submittedHere.add(token);
       capture(entry,{...evidence,aiPending:true},'model-submitted');
-      return commit('before-model');
+      const row=queue.get(token);
+      if (commit('before-model')) return true;
+      // The caller cannot POST until this synchronous gate returns true.
+      // Undo only this unsent reservation. A remote copy may still exist:
+      // publicationFailed stays latched, so commit saves locally only and
+      // the normal guarded final publisher must reconcile any remote change.
+      if (firstAttempt && inFlight===reservation && queue.get(token)===row
+          && row.reason==='model-submitted' && !receiptPending.has(token)) {
+        inFlight=null;
+        submittedHere.delete(token);
+        queue.set(token,{...row,reason:'pending'});
+        commit();
+      }
+      return false;
     },
     afterModel(entry,evidence) {
       if (!inFlight || keyOf(inFlight)!==keyOf(identity(entry))) throw Error('Mismatched Instagram model receipt');
@@ -554,15 +571,24 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         } else {
           open = ambiguousReasons.has(reason) ? 'media-or-evidence-missing' : (reason || 'unresolved');
           const age=+now-Date.parse(row.item.timestamp);
-          const textOnly=review.post && !privateHistory && !this.historical(entry)
+          const unclaimedText=review.post && !privateHistory && !this.historical(entry)
             && copies.get(id(entry))===1 && !pending.has(id(entry)) && !this.protectsCandidate(entry)
             && !entry.mediaRetry && !row.mediaRetry && !row.evidence && !evidence && !media.cache[id(entry)]
-            && !published.has('meta-ig-'+id(entry)) && !entry.context?.account?.graphRotationReplacement;
+            && !published.has('meta-ig-'+id(entry));
+          const textOnly=unclaimedText && !entry.context?.account?.graphRotationReplacement;
+          const ageReason=captionExclusions.has(reason) || ambiguousReasons.has(reason);
+          // A rotated account or another low-signal label cannot turn the
+          // very same aged version back into media work. Keep it open in
+          // history only. A changed revision, fresh evidence, or a genuine
+          // offer (handled above) must still follow the ordinary checks.
+          const keepAged=unclaimedText && row.reason==='age-window-unreviewed'
+            && !needsSettlement(row) && !row.parked && !row.parkedCandidateHash && !row.model
+            && (ageReason || reason==='weak-food-offer' || reason==='conditional-game-prize');
           // A profile may return months-old posts on every read. Keep these
           // open under the same media window used by mergeMediaBacklog, rather
           // than putting them back on the next worker's active list each time.
           if (row.reason==='candidate-handoff-pending') open=row.reason;
-          else if (textOnly && ageMs>0 && age>ageMs && (captionExclusions.has(reason) || ambiguousReasons.has(reason))) {
+          else if (ageMs>0 && age>ageMs && ((textOnly && ageReason) || keepAged)) {
             open='age-window-unreviewed';
             reconciliation.outsideMediaWindow++;
           } else if (textOnly && captionExclusions.has(reason)

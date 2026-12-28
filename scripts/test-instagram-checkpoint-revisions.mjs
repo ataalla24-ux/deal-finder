@@ -256,3 +256,80 @@ test('a later non-selected context cannot reopen the exact selected draft of the
   assert.deepEqual(state.outbox[0].deal,original);
   assert.equal(discoveryProcessingSummary('meta-instagram',state,later).counts.duplicateOpen,0);
 });
+
+const pastWindow=new Date(Date.parse(post.item.timestamp)+7*86400000+1);
+const aged=() => {
+  let state;
+  const cp=createGraphCheckpoint({owner:'initial',now:first,save:s=>state=structuredClone(s)});
+  cp.intake([post]);
+  state.queue[0].reason='age-window-unreviewed';
+  return state;
+};
+function rescan({state=aged(),entry=post,now=pastWindow,rejection='weak-food-offer',deal=null,
+  work=media,published=new Map(),privateHistory=false,duplicate=false}={}) {
+  let saved;
+  const config={maxOrganicAgeWithExpiryDays:7};
+  const cp=createGraphCheckpoint({owner:'rescan',config,now,previous:state,save:s=>saved=structuredClone(s)});
+  const observations=[{entry,outcome:{deal,rejection},privateHistory}];
+  if(duplicate) observations.push(structuredClone(observations[0]));
+  cp.intake(observations.map(x=>x.entry));
+  const result=cp.resolve(work,observations,published,new Map(),{post:()=>({deal,rejection})});
+  const resumed=createGraphCheckpoint({owner:'next',config,now,previous:saved,save:()=>{}}).resume();
+  return {saved,result,resumed};
+}
+test('out-of-window replays preserve history without an exclusion, media request or handoff',()=>{
+  for(const rejection of ['no-concrete-offer','weak-food-offer','conditional-game-prize','offer-expired']) {
+    for(const graphRotationReplacement of [true,false]){
+      const entry={...post,context:{...post.context,account:{graphRotationReplacement}}};
+      const {saved,result,resumed}=rescan({entry,rejection});
+      assert.equal(saved.queue[0].status,'open');
+      assert.equal(saved.queue[0].reason,'age-window-unreviewed');
+      assert.equal(result.reconciliation.outsideMediaWindow,1);
+      assert.equal(result.reconciliation.captionExclusions,0);
+      assert.deepEqual(resumed.backlog,[]);
+      assert.deepEqual(saved.receipts,{});
+      assert.deepEqual(saved.decisions,{});
+      assert.deepEqual(saved.outbox,[]);
+      const report=discoveryProcessingSummary('meta-instagram',saved,pastWindow);
+      assert.equal(report.counts.openHistorical,1);
+      assert.equal(report.counts.openOperational,0);
+      assert.equal(report.balanceStatus,'balanced');
+      assert.equal(rescan({state:saved,entry,rejection}).saved.queue[0].reason,'age-window-unreviewed');
+    }
+  }
+});
+test('replay guard never hides a fresh revision or an eligible offer on a historical post',()=>{
+  const changed={...post,item:{...post.item,caption:post.item.caption+' Neue Aktion.'}};
+  const revision=rescan({entry:changed}).saved;
+  assert.equal(revision.queue.length,2);
+  assert.equal(revision.queue[0].reason,'version-changed');
+  assert.equal(revision.queue[1].reason,'weak-food-offer');
+  assert.notEqual(revision.queue[0].version,revision.queue[1].version);
+  const {saved}=rescan({deal:original,rejection:'',published:new Map([[original.id,original]])});
+  assert.equal(saved.queue.length,0);
+  assert.deepEqual(saved.outbox.map(r=>r.deal),[original]);
+  assert.equal(rescan({deal:original,rejection:''}).saved.queue[0].reason,'candidate-handoff-pending');
+  assert.equal(rescan({state:null}).saved.queue[0].reason,'weak-food-offer');
+});
+test('historical replay honors the exact media boundary, obligations, ambiguity and pending work',()=>{
+  for(const options of [
+    {now:new Date(+pastWindow-1)}, {now:later}, {duplicate:true}, {privateHistory:true}, {rejection:'other'},
+    {entry:{...post,mediaRetry:{attempts:1,until:new Date(+pastWindow+3600000).toISOString()}}},
+    {work:{...media,cache:{[post.item.id]:{ai:{isDeal:true}}}}},
+    {work:{...media,backlog:[post]}}, {published:new Map([[original.id,original]])},
+    ...[{historicalMedia:true},{evidence:{reviewGap:'pending'}},{parked:true},{model:{status:'uncertain'}},
+      {revisedCandidate:{deal:original,candidateHash:discoveryCandidateHash(original)}}].map(fields=>{
+      const state=aged();Object.assign(state.queue[0],fields);return {state};
+    }),
+  ]){
+    const {saved,result}=rescan(options);
+    assert.equal(result.reconciliation.outsideMediaWindow,0);
+    assert.notEqual(saved.queue[0].reason,'age-window-unreviewed');
+    assert.deepEqual(saved.decisions,{});
+  }
+  const state=aged(),[{key,version}]=state.queue;
+  state.receiptPending=[discoveryReceiptKey(key,version)];
+  const {saved}=rescan({state});
+  assert.equal(saved.queue[0].reason,'model-receipt-pending');
+  assert.deepEqual(saved.receiptPending,state.receiptPending);
+});

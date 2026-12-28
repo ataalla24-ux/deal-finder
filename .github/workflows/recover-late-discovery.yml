@@ -1,0 +1,130 @@
+name: Reconcile December 28 discovery evidence
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Frozen source cohort to reconcile
+        required: true
+        type: choice
+        options: [instagram-ai, meta-instagram]
+permissions:
+  contents: write
+concurrency:
+  group: ${{ inputs.source == 'meta-instagram' && 'meta-instagram-scan' || 'instagram-ai-scan' }}
+  cancel-in-progress: false
+  queue: max
+jobs:
+  reconcile:
+    if: >-
+      github.repository == 'ataalla24-ux/deal-finder' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 && (inputs.source == 'meta-instagram' || inputs.source == 'instagram-ai')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: work
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a2aa2ea58548bac831e919c0e32a5b78c866c36e
+          path: proof/frozen
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        if: inputs.source == 'instagram-ai'
+        with:
+          ref: 1b4e201c550a02983c91e6737b6a64f301306ccd
+          path: proof/pre22
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        if: inputs.source == 'instagram-ai'
+        with:
+          ref: 673cd1192b31ecaffb356a5e987f46e402b384e3
+          path: proof/post22
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        if: inputs.source == 'instagram-ai'
+        with:
+          ref: 0d50f5bf5a4fd71a7aa64e1ed6cd2fc6116d6036
+          path: proof/pre27
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        if: inputs.source == 'instagram-ai'
+        with:
+          ref: 5c23798295ad6a247dbf456634cbcca3b06e55b6
+          path: proof/post27
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        if: inputs.source == 'meta-instagram'
+        with:
+          ref: 8de346848f4aebfe7f98a4ae1d047913ff4aea59
+          path: proof/a
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        if: inputs.source == 'meta-instagram'
+        with:
+          ref: 8c7d74828ccaecee4848722b438a0f0092fb4928
+          path: proof/b
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        if: inputs.source == 'meta-instagram'
+        with:
+          ref: fef7ac65453ee8e87e5d1167affba2ab2e24a04d
+          path: proof/c
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          path: work
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check negative cases and immutable proof
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          node --check scripts/recover-late-discovery.mjs
+          node --test scripts/test-late-unsent-proof.mjs
+          if [ "$SOURCE" = meta-instagram ]; then
+            PROOF_ROOT="$GITHUB_WORKSPACE/proof" node --test scripts/test-late-delivery-proof.mjs
+          fi
+      - name: Authenticate private state and reconcile only the frozen cohort
+        env:
+          PROOF_ROOT: ${{ github.workspace }}/proof
+          SOURCE: ${{ inputs.source }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node --max-old-space-size=4096 scripts/recover-late-discovery.mjs "$SOURCE"

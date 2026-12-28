@@ -819,8 +819,10 @@ test('model reservation and result bypass the local checkpoint interval, includi
 
 test('a failed source guard or skipped force write stops model admission but retains the entire local queue',async()=>{
   for (const fail of ['before-model','after-model','interval']) {
-    const local=memory(),replica=memory(),entries=rows(4);
+    const local=memory(),replica=memory(),interrupted=memory(),entries=rows(4),forced=[];
     const cp=createGraphCheckpoint({owner:'fixture',now,save:local.save,onSaved:({phase,force})=>{
+      if (force) forced.push(phase);
+      if (phase==='before-model') interrupted.save(local.load());
       if (fail==='interval' && force) return {published:false,reason:'checkpoint-interval'};
       if (fail===phase) throw Error('private remote source failure');
       replica.save(local.load());
@@ -838,6 +840,7 @@ test('a failed source guard or skipped force write stops model admission but ret
     const summary=cp.resolve(r,outcomes(r),new Map());
     assert.equal(summary.publicationFailed,true);
     assert.equal(local.load().queue.length,4-calls);
+    assert.deepEqual(forced,calls?['before-model','after-model']:['before-model']);
     if (fail==='after-model') {
       // Simulate a runner disappearing before the workflow's always step.
       // Only the remote reservation survives, not the local model outcome.
@@ -850,10 +853,98 @@ test('a failed source guard or skipped force write stops model admission but ret
       assert.equal(replica.load().queue.length,1);
       assert.equal(replica.load().queue[0].reason,'model-receipt-pending');
     } else {
-      assert.ok(local.load().inFlight);
-      assert.equal(local.load().inFlight.owner,'fixture');
-      assert.equal(local.load().queue.filter(x=>x.reason==='model-receipt-pending').length,1);
+      // If the runner died during publication, the saved reservation still
+      // protects this exact request, even without acknowledgement of a POST.
+      assert.ok(interrupted.load().inFlight);
+      assert.equal(interrupted.load().inFlight.owner,'fixture');
+      const restored=interrupted.start();
+      const blocked=await run([],{...restored.resume(),checkpoint:restored});
+      assert.equal(blocked.report.unconfirmedRequests,1);
+      assert.equal(blocked.report.aiCalls,3);
+      restored.resolve(blocked,outcomes(blocked),new Map());
+      assert.equal(interrupted.load().queue.filter(x=>x.reason==='model-receipt-pending').length,1);
+      // A runner that completed the failed pre-POST guard knows it never sent.
+      assert.equal(summary.receiptPending,0);
+      assert.equal(local.load().inFlight,null);
+      assert.deepEqual(local.load().receiptPending,[]);
+      assert.equal(local.load().queue.filter(x=>x.reason==='model-receipt-pending').length,0);
+      assert.equal(cp.beforeModel(entries[0],sample()),false);
+      assert.deepEqual(forced,['before-model']);
+      const fresh=local.start();
+      const resumed=await run([],{...fresh.resume(),checkpoint:fresh});
+      assert.equal(resumed.report.aiCalls,4);
+      assert.equal(resumed.backlog.length,0);
     }
+  }
+});
+
+test('a failed pre-POST write saves only the unsent change locally and keeps earlier reservations',()=>{
+  const [held,pending]=rows(2),local=memory(),initial=local.start();
+  initial.intake([held,pending]);
+  assert.equal(initial.beforeModel(held,sample()),true);
+  const original=structuredClone(local.load().queue[0]);
+  const key=discoveryReceiptKey(original.key,original.version);
+  let published=0,writes=0;
+  const cp=createGraphCheckpoint({owner:'fixture',now,previous:local.load(),
+    save:payload=>{writes++;local.save(payload);},onSaved:()=>{published++;return false;}});
+  assert.equal(cp.beforeModel(held,sample()),false);
+  assert.deepEqual([writes,published],[0,0]);
+  assert.equal(cp.beforeModel(pending,sample()),false);
+  assert.equal(cp.publicationFailed,true);
+  assert.deepEqual([writes,published],[2,1]);
+  assert.equal(local.load().inFlight,null);
+  assert.deepEqual(local.load().receiptPending,[key]);
+  assert.deepEqual(local.load().queue[0],original);
+  assert.equal(local.load().queue[1].reason,'pending');
+  assert.equal(local.load().queue[1].evidence.aiPending,true);
+  const restarted=local.start();
+  assert.equal(restarted.unconfirmed(held),true);
+  assert.equal(restarted.unconfirmed(pending),false);
+});
+
+test('a failed local rollback leaves the durable reservation intact and cannot dispatch',async()=>{
+  const local=memory(),entries=rows(1);
+  let published=0,calls=0;
+  const cp=createGraphCheckpoint({owner:'fixture',now,save:payload=>{
+    if(published) throw Error('local rollback failed');
+    local.save(payload);
+  },onSaved:({force})=>{
+    if(force){published++;return false;}
+    return {published:true};
+  }});
+  cp.intake(entries);
+  await assert.rejects(run(entries,{checkpoint:cp,openAiFetchImpl:async()=>{calls++;return reply();}}),
+    /local rollback failed/);
+  assert.equal(cp.publicationFailed,true);
+  assert.deepEqual([published,calls],[1,0]);
+  assert.equal(local.load().inFlight.owner,'fixture');
+  assert.equal(local.start().unconfirmed(entries[0]),true);
+});
+
+test('transport timeout and lost result publication both preserve an ambiguous submission',async()=>{
+  const local=memory(),replica=memory(),entries=rows(1);
+  let calls=0;
+  const cp=createGraphCheckpoint({owner:'fixture',now,save:local.save,onSaved:({phase})=>{
+    if (phase==='after-model') throw Error('lost acknowledgement');
+    replica.save(local.load());
+    return {published:true};
+  }});
+  cp.intake(entries);
+  const r=await run(entries,{checkpoint:cp,openAiFetchImpl:async()=>{
+    calls++;
+    throw new DOMException('timeout','TimeoutError');
+  }});
+  assert.equal(calls,1);
+  assert.equal(r.report.modelHold,'checkpoint-publication-failed');
+  assert.equal(cp.resolve(r,outcomes(r),new Map()).receiptPending,1);
+  assert.ok(replica.load().inFlight);
+  assert.equal(local.load().receiptPending.length,1);
+  for(const copy of [local,replica]){
+    const resumed=copy.start();
+    assert.equal(resumed.unconfirmed(entries[0]),true);
+    const held=await run([],{...resumed.resume(),checkpoint:resumed,openAiFetchImpl:assert.fail});
+    assert.equal(held.report.aiCalls,0);
+    assert.equal(held.report.unconfirmedRequests,1);
   }
 });
 
