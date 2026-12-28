@@ -187,9 +187,17 @@ function isChristianEvent(text) {
   return hasAnyTerm(text, CHRISTIAN_EVENT_KEYWORDS);
 }
 
+// The jeweller and the religious keyword share a name. Require a retail
+// signal so genuine church listings continue to use the usual classifier.
+function isChristVoucher(text) {
+  return /\bchrist[-\s]+(?:rabattcodes?|gutscheincodes?|gutscheine?|onlineshop)\b/i.test(text)
+    || /\b(?:gutscheine\.at\/christ|christ\.at)\b/i.test(text) && /\b(?:gutscheine?|rabatt(?:codes?)?|accessoires)\b/i.test(text);
+}
+
 function inferCategoryFromText(parts = []) {
   const text = buildSignalText(parts);
   if (!text) return null;
+  if (isChristVoucher(text)) return 'shopping';
   if (isKitchenApplianceOffer(text)) return 'shopping';
   if (/\bsupermarkt\b/i.test(text) && !hasAnyTerm(text, CATEGORY_HINTS.kaffee)) return 'supermarkt';
   if (/\bcentimeter\b/i.test(text) && /\b(?:lokale?|speisenplatte|\d+\s*meter\s+österreich)\b/i.test(text)) return 'essen';
@@ -234,6 +242,7 @@ function normalizeCategoryForScraper(rawCategory, parts = [], deal = {}) {
   const category = CATEGORY_ALIASES[original] || original;
   const inferred = inferCategoryFromText(parts);
   const text = buildSignalText([category, ...parts]);
+  if (isChristVoucher(text)) return 'shopping';
   if (isKitchenApplianceOffer(buildSignalText(parts))) return 'shopping';
   if (category === 'technik' && ['essen', 'kaffee'].includes(inferred)
       && !/\b(?:iphone|ipad|macbook|airpods|samsung|playstation|xbox|smartphone|tablet|laptop)\b/i.test(text)) return inferred;

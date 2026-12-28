@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { normalizeCategoryForScraper } from '../scraper/category-utils.js';
+import { inferCategoryFromText, normalizeCategoryForScraper } from '../scraper/category-utils.js';
 import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { buildSlackMessage, normalizeDeal } from '../scraper/slack-notify.js';
 
@@ -191,6 +191,10 @@ assert.equal(normalizeCategoryForScraper('gottesdienste', ['ICF Wien']), 'kirche
 assert.equal(normalizeCategoryForScraper('shopping', ['ICF Wien Gottesdienst am Sonntag']), 'kirche');
 assert.equal(normalizeCategoryForScraper('', ['Gottesdienst am Sonntag']), 'kirche');
 assert.equal(normalizeCategoryForScraper('kirche', ['CIG Wien Gottesdienste']), 'kirche');
+assert.equal(inferCategoryFromText(['Mit 27 € CHRIST Rabattcode ins neue Jahr!']), 'shopping');
+assert.equal(normalizeCategoryForScraper('kirche', ['CHRIST', '27 € Rabatt auf ausgewählte Accessoires', 'Im CHRIST-Onlineshop einlösen']), 'shopping');
+assert.equal(normalizeCategoryForScraper('shopping', ['CHRIST', 'Gutschein', 'https://www.gutscheine.at/christ']), 'shopping');
+assert.equal(inferCategoryFromText(['Christ ist geboren', 'Gottesdienst am Sonntag']), 'kirche');
 assert.equal(normalizeCategoryForScraper('essen', ['Burger King: zum Preis von einem, jetzt sparen']), 'essen');
 assert.equal(normalizeCategoryForScraper('shopping', ['NORDSEE Menue und Schnitzel']), 'essen');
 assert.equal(normalizeCategoryForScraper('gewinnspiel', ['Gutschein gewinnen']), 'gewinnspiel');
