@@ -87,8 +87,8 @@ const DISCOUNT_KEYWORDS = [
 ];
 
 const CONCRETE_DISCOUNT_PATTERNS = [
-  /\b\d{1,2}\s*%\s*(?:rabatt|off|discount)?\b/i,
-  /\b(?:nur|only|um|ab|f(?:ü|u|ue)r)\s+\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|eur|euro)\b/i,
+  /\b[1-9]\d?\s*%(?!\d)/i,
+  /\b(?:nur|only|um|ab|f(?:ü|u|ue)r)\s+\d{1,3}(?:[,.]\d{1,2})?\s*(?:€(?!\d)|eur(?:o)?\b)/i,
   /\b(?:happy\s*hour|halber\s+preis|half\s+price)\b/i,
   /\b(?:mit\s+)?(?:code|codewort|promo(?:code)?)\s*[:\-]?\s*[a-z0-9]{3,}\b/i,
   /\b\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|eur|euro)\s*(?:rabatt|gutschein|bonus)\b/i,
@@ -400,7 +400,10 @@ function buildItem(post, validity, input, request, now = new Date()) {
   const locationEvidenceText = normalizeText([description, post.locationText].join(' '));
 
   const offerKind = classifyOffer(combinedText);
-  const foodOrDrinkMatch = containsAny(combinedText, FOOD_DRINK_KEYWORDS);
+  // Food compounds such as Pizza-Fans are common. Keep strict hyphen
+  // boundaries for promotional signals so "sugar-free" does not mean "free".
+  const foodText = combinedText.replace(/[-‐‑‒–—]/gu, ' ');
+  const foodOrDrinkMatch = containsAny(foodText, FOOD_DRINK_KEYWORDS);
   const explicitViennaSignal = containsAny(locationEvidenceText, VIENNA_KEYWORDS);
   const seedHandle = normalizeHandle(request.userData?.seedValue);
   const trustedViennaAccount = request.userData?.sourceType === 'account'
@@ -438,7 +441,7 @@ function buildItem(post, validity, input, request, now = new Date()) {
       bogo: collectMatchedKeywords(combinedText, BOGO_KEYWORDS),
       discount: collectMatchedKeywords(combinedText, DISCOUNT_KEYWORDS),
       vienna: collectMatchedKeywords(locationEvidenceText, VIENNA_KEYWORDS),
-      foodDrink: collectMatchedKeywords(combinedText, FOOD_DRINK_KEYWORDS),
+      foodDrink: collectMatchedKeywords(foodText, FOOD_DRINK_KEYWORDS),
     },
     sourcePage: request.userData?.sourcePage || null,
     sourceType: request.userData?.sourceType || null,
@@ -518,15 +521,18 @@ async function getContextCookieDiagnostics(page) {
 
 await Actor.main(async () => {
   const rawInput = await Actor.getInput() || {};
+  // The Console form removes empty lists. Explicit post targets must not
+  // silently enable a full scan if the other source lists are omitted.
+  const targeted = Array.isArray(rawInput.seedPostUrls) && rawInput.seedPostUrls.length > 0;
   const input = {
     ...DEFAULT_INPUT,
     ...rawInput,
-    seedAccounts: (rawInput.seedAccounts || DEFAULT_INPUT.seedAccounts).map(normalizeHandle).filter(Boolean),
+    seedAccounts: (rawInput.seedAccounts || (targeted ? [] : DEFAULT_INPUT.seedAccounts)).map(normalizeHandle).filter(Boolean),
     verifiedViennaAccounts: (rawInput.verifiedViennaAccounts || DEFAULT_INPUT.verifiedViennaAccounts).map(normalizeHandle).filter(Boolean),
     seedPostUrls: [...new Set(
       (rawInput.seedPostUrls || DEFAULT_INPUT.seedPostUrls).map(uniquePostUrl).filter(Boolean),
     )],
-    seedHashtags: (rawInput.seedHashtags || DEFAULT_INPUT.seedHashtags).map((tag) => normalizeText(tag).replace(/^#/, '')).filter(Boolean),
+    seedHashtags: (rawInput.seedHashtags || (targeted ? [] : DEFAULT_INPUT.seedHashtags)).map((tag) => normalizeText(tag).replace(/^#/, '')).filter(Boolean),
     maxPostsPerSource: boundedInt(rawInput.maxPostsPerSource, DEFAULT_INPUT.maxPostsPerSource, 1, 12),
     maxPostsToInspect: boundedInt(rawInput.maxPostsToInspect, DEFAULT_INPUT.maxPostsToInspect, 1, 500),
     maxPostAgeDays: boundedInt(rawInput.maxPostAgeDays, DEFAULT_INPUT.maxPostAgeDays, 1, 30),
@@ -624,7 +630,10 @@ await Actor.main(async () => {
       },
     },
     preNavigationHooks: [
-      async ({ page, request }) => {
+      async ({ page, request }, gotoOptions) => {
+        // Embedded videos can stall the load event well after the metadata
+        // is ready. Wait for the DOM, then look for the actual post fields.
+        gotoOptions.waitUntil = 'domcontentloaded';
         // Direct post checks deliberately use a clean public context. An
         // expired session cookie can hide an otherwise readable public post.
         if (cookieObjects.length && request.userData?.sourceType !== 'direct') {
@@ -682,6 +691,12 @@ await Actor.main(async () => {
         return;
       }
 
+      await page.waitForSelector(
+        'meta[property="article:published_time"], meta[property="og:description"], meta[name="description"], script[type="application/ld+json"], time[datetime]',
+        { state: 'attached', timeout: 4000 },
+      ).catch(error => {
+        if (error.name !== 'TimeoutError') throw error;
+      });
       const post = await extractPostData(page, request.url);
       // An abbreviated caption may omit a deadline present in another field.
       // Strip each byline before combining the evidence so the publication

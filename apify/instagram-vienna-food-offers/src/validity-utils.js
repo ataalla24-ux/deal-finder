@@ -98,7 +98,7 @@ function inferCrossYearEnd(startMonth, startDay, endMonth, endDay, now) {
 
 export function extractCaptionDateRange(text, now = new Date(), maxFutureValidityDays = 120, referenceDate = now) {
   const normalized = String(text || '');
-  let match = normalized.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?\s*(?:[-–—]|bis|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
+  let match = normalized.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?\s*(?:[-–—]|bis(?:\s+zum)?|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
   let startDay;
   let startMonth;
   let startYear;
@@ -114,7 +114,7 @@ export function extractCaptionDateRange(text, now = new Date(), maxFutureValidit
     endMonth = Number(match[5]);
     endYear = normalizeYear(match[6]);
   } else {
-    match = normalized.match(/\b(\d{1,2})\.\s*(?:[-–—]|bis|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
+    match = normalized.match(/\b(\d{1,2})\.\s*(?:[-–—]|bis(?:\s+zum)?|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
     if (!match) return null;
     startDay = Number(match[1]);
     endDay = Number(match[2]);
@@ -273,12 +273,12 @@ export function extractValidity(text, now = new Date(), postPublishedAt = '', ma
   if (until - now > maxFutureValidityDays * DAY_MS) return invalidCaptionDate();
   if (last) {
     const between = cleaned.slice(first.end, last.start);
-    if (date > until || !/^\.?\s*(?:bis|to|[-–—])\s*$/i.test(between)) return invalidCaptionDate();
+    if (date > until || !/^\.?\s*(?:bis(?:\s+zum)?|to|[-–—])\s*$/i.test(between)) return invalidCaptionDate();
     return { explicit: true, validFrom: date.toISOString(), validUntil: endOfUtcCalendarDay(until), isFuture: date > now };
   }
   const before = cleaned.slice(0, first.start);
   const start = /\b(?:ab|from|starting)\s*$/i.test(before);
-  const end = /\b(?:bis|until)\s*$/i.test(before);
+  const end = /\b(?:bis(?:\s+zum)?|until)\s*$/i.test(before);
   return {
     explicit: true,
     validFrom: start || (!end && date > now) ? date.toISOString() : null,

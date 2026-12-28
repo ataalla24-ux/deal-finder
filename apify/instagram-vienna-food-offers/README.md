@@ -10,7 +10,7 @@ Apify Actor that crawls Instagram account pages and hashtag pages, opens candida
 
 ## Targeted runs
 
-Pass public post URLs in `seedPostUrls` and set both `seedAccounts` and `seedHashtags` to empty arrays for a direct-only run. Omitting either list enables its defaults. The Actor checks direct posts first, without adding the supplied login cookies. The `SUMMARY` record reports queued and inspected posts, sources and rejection counts.
+Pass public post URLs in `seedPostUrls` and set both `seedAccounts` and `seedHashtags` to empty arrays for a direct-only run. With direct post targets, omitted source lists remain empty. With no targets, omitted lists use the default accounts and hashtags. The Actor checks direct posts first, without adding the supplied login cookies. The `SUMMARY` record reports queued and inspected posts, sources and rejection counts.
 
 ## What it returns
 

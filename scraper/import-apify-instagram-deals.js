@@ -394,8 +394,8 @@ function hasConcreteOfferSignal(item) {
   if (['free', 'bogo', 'discount'].includes(kind)) return true;
   const text = `${item.caption || ''} ${item.description || ''}`;
   return /\b(?:gratis|kostenlos|free|1\s*\+\s*1|2\s*(?:for|f(?:ü|u|ue)r)\s*1|bogo|geschenkt|umsonst)\b/i.test(text)
-    || /\b\d{1,2}\s*%\s*(?:rabatt|off|discount)?\b/i.test(text)
-    || /\b(?:nur|only|um|ab|f(?:ü|u|ue)r)\s+\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|eur|euro)\b/i.test(text)
+    || /\b[1-9]\d?\s*%(?!\d)/i.test(text)
+    || /\b(?:nur|only|um|ab|f(?:ü|u|ue)r)\s+\d{1,3}(?:[,.]\d{1,2})?\s*(?:€(?!\d)|eur(?:o)?\b)/i.test(text)
     || /\b(?:happy\s*hour|halber\s+preis)\b/i.test(text)
     || /\b(?:mit\s+)?(?:code|codewort|promo(?:code)?)\s*[:\-]?\s*[a-z0-9]{3,}\b/i.test(text);
 }

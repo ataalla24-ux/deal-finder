@@ -205,6 +205,16 @@ const discountWithCustomerParking = normalizeApifyItem({
 }, { now });
 assert.ok(discountWithCustomerParking.deal, 'a real discount must survive an additional parking amenity');
 
+for (const price of ['nur 8 € + Pepsi', 'nur 8 €', 'heute 20 %']) {
+  const discount = normalizeApifyItem({
+    ...currentItem,
+    offerKind: '',
+    description: 'Pizza-Fans in 1110 Wien: ' + price,
+    caption: '',
+  }, { now });
+  assert.ok(discount.deal, price + ' should survive the text-only fallback');
+}
+
 const missingTimestamp = normalizeApifyItem({ ...currentItem, postPublishedAt: '' }, { now });
 assert.equal(missingTimestamp.deal, null);
 assert.equal(missingTimestamp.rejectReason, 'missingRealPostTimestamp');
