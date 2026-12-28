@@ -9,14 +9,12 @@
     "pending": 405,
     "awaitingDelivery": 9,
     "observed": 0,
-    "restored": 397
+    "restored": 0
   },
-  "generatedAt": "2026-12-28T07:16:58.805Z",
+  "generatedAt": "2026-12-28T22:55:11.445Z",
   "status": "deferred",
-  "message": "Graph hashtag collection deferred by quota. 5 still-valid prior deal(s) retained.",
-  "hashtags": [
-    "wienisst"
-  ],
+  "message": "No configured hashtag is currently eligible. 3 still-valid prior deal(s) retained.",
+  "hashtags": [],
   "pausedHashtags": [
     "viennarestaurants",
     "wienkaffee",
@@ -25,26 +23,19 @@
     "essenwien",
     "viennaeats",
     "viennafood",
-    "wienfood"
+    "wienfood",
+    "wienisst"
   ],
-  "windowDeferred": false,
+  "windowDeferred": true,
   "fetchedPosts": 0,
   "cachedGraphPosts": 0,
   "totalDeals": 0,
-  "retainedPreviousDeals": 5,
-  "sources": [
-    {
-      "hashtag": "wienisst",
-      "status": "deferred",
-      "fetched": 0,
-      "accepted": 0,
-      "error": "Instagram shared quota paused: rolling-hour budget exhausted"
-    }
-  ],
+  "retainedPreviousDeals": 3,
+  "sources": [],
   "rejectionReasons": {},
-  "budgetDeferred": true,
+  "budgetDeferred": false,
   "requestBudget": {
-    "requests": 1,
+    "requests": 0,
     "maxRequests": 30,
     "highestUsagePercent": 0,
     "stopped": false,
@@ -55,15 +46,15 @@
     "usageThreshold": 95,
     "requests": 0,
     "reserved": 0,
-    "stopped": true,
-    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
+    "stopped": false,
+    "reason": "",
     "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-28T07:33:37.472Z",
+    "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "budget"
+    "stopKind": ""
   }
 }
