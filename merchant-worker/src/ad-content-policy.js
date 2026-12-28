@@ -41,22 +41,29 @@ export async function validateAdRequest(request) {
     || !['restaurantName', 'dealTitle', 'description', 'address'].every(k => typeof payload[k] === 'string' && payload[k].trim())) {
     return { status: 400, body: { ok: false, error: 'Bitte Anbieter, Titel, Details und Adresse ausfüllen.' } };
   }
+  const error = adFieldError(payload);
+  if (error) return { status: 400, body: { ok: false, error } };
+  const violation = adContentViolation(payload);
+  return { status: violation ? 422 : 200, body: violation
+    ? { ok: false, error: AD_POLICY_MESSAGE, reason: violation }
+    : { ok: true, policyVersion: AD_POLICY_VERSION } };
+}
+
+// The preview and paid submission must accept exactly the same field sizes.
+export function adFieldError(payload) {
   const limits = { restaurantName: 90, dealTitle: 110, description: 360, address: 140,
     ctaURL: 1000, offerValidityText: 160, oldPrice: 40, dealPrice: 40 };
   for (const [key, max] of Object.entries(limits)) {
     if (payload[key] != null && (typeof payload[key] !== 'string' || payload[key].trim().length > max
       || /[\u0000-\u0008\u000b-\u001f]/u.test(payload[key]))) {
-      return { status: 400, body: { ok: false, error: 'Eine Angabe ist ungültig oder zu lang. Bitte prüfe deine Anzeige.' } };
+      return 'Eine Angabe ist ungültig oder zu lang. Bitte prüfe deine Anzeige.';
     }
   }
   if (payload.ctaURL?.trim()) try {
     const url = new URL(payload.ctaURL);
     if (!['https:', 'http:'].includes(url.protocol) || !url.hostname.includes('.') || url.username || url.password) throw new Error();
   } catch {
-    return { status: 400, body: { ok: false, error: 'Bitte einen gültigen https://-Link angeben.' } };
+    return 'Bitte einen gültigen https://-Link angeben.';
   }
-  const violation = adContentViolation(payload);
-  return { status: violation ? 422 : 200, body: violation
-    ? { ok: false, error: AD_POLICY_MESSAGE, reason: violation }
-    : { ok: true, policyVersion: AD_POLICY_VERSION } };
+  return null;
 }

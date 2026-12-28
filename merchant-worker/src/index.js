@@ -1,6 +1,7 @@
+import { publicCampaign, purchaseIdentity } from './campaign-ledger.js';
 import { queueMerchantSlackNotification, retryMerchantSlackNotifications } from "./merchant-slack-outbox.js";
 import { handlePromoRequest, promoLedger } from './merchant-promos.js';
-import { adContentViolation, AD_POLICY_MESSAGE, validateAdRequest } from './ad-content-policy.js';
+import { adContentViolation, adFieldError, AD_POLICY_MESSAGE, validateAdRequest } from './ad-content-policy.js';
 import { publicInteractionCache } from './public-interaction-cache.js';
 import { handleTrialStatus } from './subscription-trial.js';
 import { handleReferralMonths, ReferralMonthsLedger } from './referral-months.js';
@@ -249,8 +250,6 @@ const TRANSACTION_PREFIX = "transaction:";
 const DEAL_INTERACTION_PREFIX = "deal-interaction:";
 const DEAL_INTERACTION_COMMUNITY_PREFIX = "deal-interaction-community:";
 const DEAL_INTERACTION_RATINGS_PREFIX = "deal-interaction-ratings:";
-const INDEX_KEY = "campaign:index";
-const MAX_CAMPAIGNS = 50;
 const MAX_INTERACTION_DEAL_IDS = 90;
 const MAX_INTERACTION_DEVICES = 5000;
 const MAX_COMMUNITY_ENTRIES = 80;
@@ -1757,10 +1756,12 @@ function dealIssue(deal, severity, message, suggestion) {
 
 async function createCampaign(request, env) {
   const payload = await readPayload(request);
-  const offerValidityText = payload.offerValidityText == null ? '' : payload.offerValidityText;
-  if (typeof offerValidityText !== 'string' || offerValidityText.length > 160 || /[\u0000-\u0008\u000b-\u001f]/.test(offerValidityText)) {
-    return json({ ok: false, error: "Angebotszeitraum ist ungültig oder zu lang." }, 400);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return json({ ok: false, error: "Ungültige Anfrage." }, 400);
   }
+  const validationError = adFieldError(payload);
+  if (validationError) return json({ ok: false, error: validationError }, 400);
+  const offerValidityText = payload.offerValidityText?.trim() || '';
   const packageId = cleanText(payload.packageId, 32);
   const config = PACKAGE_CONFIG[packageId];
   const paymentProvider = normalize(payload.paymentProvider);
@@ -1774,7 +1775,7 @@ async function createCampaign(request, env) {
     }
   }
 
-  if (!config) {
+  if (!Object.hasOwn(PACKAGE_CONFIG, packageId)) {
     return json({ ok: false, error: "Unknown package" }, 400);
   }
 
@@ -1797,26 +1798,12 @@ async function createCampaign(request, env) {
     return json({ ok: false, error: verification.error }, verification.status || 400);
   }
 
-  const duplicateId = await env.MERCHANT_CAMPAIGNS.get(TRANSACTION_PREFIX + transactionId);
-  if (duplicateId) {
-    const existing = await env.MERCHANT_CAMPAIGNS.get(CAMPAIGN_PREFIX + duplicateId, "json");
-    if (existing) {
-      await rememberCampaignId(env, existing.id);
-      if (existing.slackNotificationRequired === true) await notifySlackCampaign(env, existing);
-      return json({ ok: true, campaign: merchantPublicCampaign(existing), duplicate: true });
-    }
-  }
-
   const restaurantName = cleanText(payload.restaurantName, 90);
   const dealTitle = cleanText(payload.dealTitle, 110);
   const address = cleanText(payload.address, 140);
   if (!restaurantName || !dealTitle || !address) {
     return json({ ok: false, error: "Restaurant, deal title and address are required" }, 400);
   }
-  if (payload.ctaURL != null && (typeof payload.ctaURL !== 'string' || (payload.ctaURL.trim() && !cleanURL(payload.ctaURL)))) {
-    return json({ ok: false, error: "Invalid optional link" }, 400);
-  }
-
   if (adContentViolation(payload)) return json({ ok: false, error: AD_POLICY_MESSAGE }, 422);
 
   const now = Date.now();
@@ -1826,49 +1813,48 @@ async function createCampaign(request, env) {
     status: "paid",
     packageId,
     packageName: config.name,
-    productId: verification.transaction.productId || config.productId,
-    transactionId,
-    platform,
-    paymentProvider: isStripePayment ? "stripe" : platform,
-    originalTransactionId: verification.transaction.originalTransactionId,
-    appStoreEnvironment: verification.transaction.environment,
-    appStoreSignedDate: verification.transaction.signedDate,
-    appStorePurchaseDate: verification.transaction.purchaseDate,
-    googlePlayOrderId: verification.transaction.googlePlayOrderId,
-    googlePlayPurchaseToken: verification.transaction.googlePlayPurchaseToken,
-    googlePlayPurchaseState: verification.transaction.googlePlayPurchaseState,
-    googlePlayConsumptionState: verification.transaction.googlePlayConsumptionState,
-    stripeSessionId: verification.transaction.stripeSessionId,
-    stripePaymentIntentId: verification.transaction.stripePaymentIntentId,
-    stripeCustomerId: verification.transaction.stripeCustomerId,
-    stripeAmountTotal: verification.transaction.stripeAmountTotal,
-    stripeCurrency: verification.transaction.stripeCurrency,
     restaurantName,
     dealTitle,
     description: cleanText(payload.description, 360),
-    ...(offerValidityText.trim() ? { offerValidityText: offerValidityText.trim() } : {}),
+    ...(offerValidityText ? { offerValidityText } : {}),
     oldPrice: cleanText(payload.oldPrice, 40),
     dealPrice: cleanText(payload.dealPrice, 40),
     address,
-    ctaURL: cleanURL(payload.ctaURL),
-    contactEmail: cleanText(payload.contactEmail, 120),
+    ctaURL: payload.ctaURL?.trim() ? new URL(payload.ctaURL.trim()).toString() : "",
     category: cleanText(payload.category, 40),
     createdAt: now,
     startsAt: now,
     endsAt: now + durationMs,
   };
 
-  const ttl = Math.ceil(durationMs / 1000) + 7 * 24 * 60 * 60;
-  await env.MERCHANT_CAMPAIGNS.put(CAMPAIGN_PREFIX + campaign.id, JSON.stringify({ ...campaign, slackNotificationRequired: true }), {
-    expirationTtl: ttl,
-  });
-  await env.MERCHANT_CAMPAIGNS.put(TRANSACTION_PREFIX + transactionId, campaign.id, {
-    expirationTtl: ttl,
-  });
-  await rememberCampaignId(env, campaign.id);
-  await notifySlackCampaign(env, campaign);
-
-  return json({ ok: true, campaign }, 201);
+  const ledger = promoLedger(env);
+  if (!ledger) return json({ ok:false, error:'Buchung vorübergehend nicht verfügbar.' }, 503);
+  const provider = isStripePayment ? 'stripe' : platform === 'android' ? 'android' : 'ios';
+  const receiptKey = await purchaseIdentity(provider, verification.transaction);
+  // Import a surviving transaction even if its old list entry was lost.
+  let legacy;
+  const legacyIds = new Set([verification.transaction.transactionId, verification.transaction.stripeSessionId, transactionId]);
+  for (const id of legacyIds) {
+    if (!id || !env.MERCHANT_CAMPAIGNS) continue;
+    const previous = await env.MERCHANT_CAMPAIGNS.get(TRANSACTION_PREFIX + id);
+    if (!previous) continue;
+    const row = await env.MERCHANT_CAMPAIGNS.get(CAMPAIGN_PREFIX + previous, 'json');
+    if (!row || row.status !== 'paid' || row.appStoreEnvironment === 'Sandbox') continue;
+    const source = row.stripeSessionId ? 'stripe' : row.googlePlayPurchaseToken ? 'android' : 'ios';
+    if (source === provider && await purchaseIdentity(source, row) === receiptKey) {
+      legacy = publicCampaign(row);
+      break;
+    }
+  }
+  const response = await ledger.fetch(new Request('https://promo.internal/paid', {
+    method:'POST', body:JSON.stringify({ receiptKey, campaign, provider, legacy, purchasedAt:verification.transaction.purchaseDate }),
+  }));
+  const result = await response.json();
+  if (response.ok && result.ok && !result.duplicate) {
+    await notifySlackCampaign(env, { ...result.campaign, paymentProvider:provider, platform:provider === 'stripe' ? 'web' : provider },
+      { existingOnly:true });
+  }
+  return json({ ...result, ...(result.campaign ? { campaign:publicCampaign(result.campaign) } : {}) }, response.status);
 }
 
 async function verifyStripePayment(payload, config, env, packageId) {
@@ -1958,15 +1944,10 @@ async function fetchStripeCheckoutSession(sessionId, secretKey) {
   return { ok: true, session: body };
 }
 
-function merchantPublicCampaign(campaign) {
-  const {slackNotificationRequired, ...publicCampaign} = campaign;
-  return publicCampaign;
-}
-
 async function notifySlackCampaign(env, campaign, options) {
   try { return await queueMerchantSlackNotification(env, campaign, options); }
   catch {
-    // The saved paid marker or atomic promo outbox remains retryable. A Slack
+    // The atomic campaign outbox remains retryable. A Slack
     // outage must not undo a verified purchase or consume its receipt twice.
     console.warn('merchant_slack_notification_pending');
     return {status: 'pending'};
@@ -1985,6 +1966,9 @@ async function verifyAppStoreTransaction(payload, config, env) {
     return { ok: false, status: 502, error: "App Store returned an unreadable transaction" };
   }
 
+  if (appStore.environment !== 'Production' || transaction.environment !== 'Production') {
+    return { ok:false, status:400, error:'Only production App Store purchases can publish a campaign' };
+  }
   const bundleId = cleanText(transaction.bundleId, 180);
   const productId = cleanText(transaction.productId, 180);
   const verifiedTransactionId = cleanText(transaction.transactionId, 120);
@@ -2003,7 +1987,7 @@ async function verifyAppStoreTransaction(payload, config, env) {
   if (transaction.revocationDate || transaction.revocationReason) {
     return { ok: false, status: 400, error: "Transaction has been revoked" };
   }
-  if (!purchaseDate || Date.now() - purchaseDate > 30 * 24 * 60 * 60 * 1000) {
+  if (!Number.isFinite(purchaseDate) || purchaseDate <= 0 || purchaseDate > Date.now() + 60000 || Date.now() - purchaseDate > 30 * 24 * 60 * 60 * 1000) {
     return { ok: false, status: 400, error: "Transaction is too old for a new campaign" };
   }
 
@@ -2060,8 +2044,8 @@ async function verifyGooglePlayPurchase(payload, config, env) {
     return { ok: false, status: 400, error: "Google Play purchase is not completed" };
   }
 
-  const purchaseTime = Number(body.purchaseTimeMillis || payload.purchaseTime || 0);
-  if (!purchaseTime || Date.now() - purchaseTime > 30 * 24 * 60 * 60 * 1000) {
+  const purchaseTime = Number(body.purchaseTimeMillis || 0);
+  if (!Number.isFinite(purchaseTime) || purchaseTime <= 0 || purchaseTime > Date.now() + 60000 || Date.now() - purchaseTime > 30 * 24 * 60 * 60 * 1000) {
     return { ok: false, status: 400, error: "Google Play purchase is too old for a new campaign" };
   }
 
@@ -2285,47 +2269,15 @@ function pemToArrayBuffer(pem) {
 }
 
 async function listCampaigns(env) {
-  const ids = await campaignIndex(env);
-  const now = Date.now();
-  const campaigns = [];
-
-  await Promise.all(
-    ids.map(async (id) => {
-      const campaign = await env.MERCHANT_CAMPAIGNS.get(CAMPAIGN_PREFIX + id, "json");
-      if (!campaign || campaign.status !== "paid") return;
-      if (campaign.endsAt && campaign.endsAt <= now) return;
-      campaigns.push(merchantPublicCampaign(campaign));
-    })
-  );
-
-  campaigns.sort((a, b) => packageRank(b.packageId) - packageRank(a.packageId) || (b.createdAt || 0) - (a.createdAt || 0));
-  // Preserve the paid selection while ensuring gifts cannot be silently hidden
-  // by that selection's historical twelve-campaign cap.
-  campaigns.splice(12);
   const ledger = promoLedger(env);
-  if (ledger) {
-    try {
-      const response = await ledger.fetch(new Request('https://promo.internal/active'));
-      if (response.ok) campaigns.push(...(await response.json()).campaigns);
-    } catch {
-      // A promotion outage must not remove existing paid campaigns.
-      console.error('Promo campaign feed temporarily unavailable');
-    }
-  }
-  campaigns.sort((a, b) => packageRank(b.packageId) - packageRank(a.packageId) || (b.createdAt || 0) - (a.createdAt || 0));
-  return json({ ok: true, campaigns, packages: publicPackages() });
-}
-
-async function campaignIndex(env) {
-  const ids = await env.MERCHANT_CAMPAIGNS.get(INDEX_KEY, "json");
-  return Array.isArray(ids) ? ids.filter(Boolean).slice(0, MAX_CAMPAIGNS) : [];
-}
-
-async function rememberCampaignId(env, id) {
-  if (!id) return;
-  const ids = await campaignIndex(env);
-  const next = [id].concat(ids.filter((existing) => existing !== id)).slice(0, MAX_CAMPAIGNS);
-  await env.MERCHANT_CAMPAIGNS.put(INDEX_KEY, JSON.stringify(next));
+  if (!ledger) return json({ ok:false, error:'Anzeigen vorübergehend nicht verfügbar.' }, 503);
+  const response = await ledger.fetch(new Request('https://promo.internal/active'));
+  if (!response.ok) return json({ ok:false, error:'Anzeigen vorübergehend nicht verfügbar.' }, 503);
+  const visible = (await response.json()).campaigns.map(publicCampaign);
+  const order = (a,b) => packageRank(b.packageId) - packageRank(a.packageId) || (b.createdAt || 0) - (a.createdAt || 0);
+  const campaigns = visible.filter(c => c.status === 'paid').sort(order).slice(0,12);
+  campaigns.push(...visible.filter(c => c.status === 'sponsored'));
+  return json({ ok:true, campaigns:campaigns.sort(order), packages:publicPackages() });
 }
 
 async function readPayload(request) {

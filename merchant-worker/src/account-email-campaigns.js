@@ -60,13 +60,18 @@ export async function scheduledAccountEmail(env, now = Date.now()) {
     } catch { /* No verified feed means no deal email. Reward notices are independent. */ }
   }
   const ledger = env.REFERRAL_MONTHS.get(env.REFERRAL_MONTHS.idFromName('referral-months-v1'));
-  // Each send owns a separate bounded DO request, never multiple 10s transports under one concurrency lock.
-  for (let i = 0; i < 5; i++) {
-    const response = await ledger.fetch('https://referrals.internal/email-tick', {
-      method: 'POST', body: JSON.stringify({ digest }),
-    });
-    if (!response.ok) break;
-    const result = await response.json();
-    if (result.complete || result.state === 'quota') break;
+  // Four cron runs in the Vienna digest hour. Reserve up to 30 single-send
+  // requests per run so we can reach the daily quota with room for page turns.
+  // Keep the five regular reward ticks and their independent cursor.
+  for (const [message, limit] of (digest ? [[digest, 30], [null, 5]] : [[null, 5]])) {
+    for (let i = 0; i < limit; i++) {
+      const response = await ledger.fetch('https://referrals.internal/email-tick', {
+        method: 'POST', body: JSON.stringify({ digest: message }),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (result.state === 'quota') return;
+      if (result.complete) break;
+    }
   }
 }

@@ -70,7 +70,7 @@ export function appleRewardClaims(Base) {
       if (this.env.REFERRAL_APPLE_ATTESTED_CLAIMS_ENABLED !== '1') fail('Die sichere Apple-Einlösung ist noch nicht verfügbar.', 503);
       if (body.platform !== 'ios' || !keyID(body.keyId) || !uuid(body.rewardId)) fail('Ungültige Apple-Anfrage.', 400);
       const reward = account.rewards.find(r => r.id === body.rewardId);
-      if (!reward || !['earned', 'store_confirmation', 'redeemed'].includes(reward.state) ||
+      if (!reward || !['earned', 'store_confirmation', 'store_review', 'redeemed'].includes(reward.state) ||
           reward.redemptionPlatform && reward.redemptionPlatform !== 'ios') fail('Keine passende Apple-Gutschrift.');
       const deviceKey = 'apple-device:' + await referralHash(body.keyId);
       const enrolled = await this.storage.get(deviceKey);
@@ -92,7 +92,7 @@ export function appleRewardClaims(Base) {
         if (purpose === 'enroll') {
           requireRecentAuth(body.principal.authTime, now / 1000);
           if ((await this.storage.get(indexKey) || []).length >= 10) fail('Bitte kontaktiere den Support, um ein weiteres Gerät zu verbinden.');
-        } else if (!enrolled || !legacy && reward.state !== 'store_confirmation') fail('Bitte zuerst das Gerät und die Gutschrift bestätigen.');
+        } else if (!enrolled || !legacy && !['store_confirmation', 'store_review'].includes(reward.state)) fail('Bitte zuerst das Gerät und die Gutschrift bestätigen.');
         const challenge = { purpose, accountId: account.id, keyId: body.keyId, rewardId: reward.id,
           transactionId: purpose !== 'enroll' ? body.transactionId : '', nonce: crypto.randomUUID(), expiresAt: now + TTL,
           ...(legacy ? { legacyAccountId: body.legacyAccountId } : {}) };
@@ -124,7 +124,7 @@ export function appleRewardClaims(Base) {
         });
         return { ok: true, enrolled: true };
       }
-      if (!enrolled || !legacy && reward.state !== 'store_confirmation') fail('Keine offene Apple-Bestätigung.');
+      if (!enrolled || !legacy && !['store_confirmation', 'store_review'].includes(reward.state)) fail('Keine offene Apple-Bestätigung.');
       const signCount = this.verifyAppleDeviceAssertion(body, payload, enrolled);
       // Consume replay protection before network I/O. A timeout requires a fresh assertion, never another purchase.
       await this.storage.transaction(async tx => {

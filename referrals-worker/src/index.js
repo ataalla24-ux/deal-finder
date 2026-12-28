@@ -1,3 +1,4 @@
+export { ReferralClaims } from './referral-claims.js';
 import { isFoodOrDrinkDeal } from '../../scraper/native-weekly-utils.js';
 import { isApprovedChristmasConcert } from '../../scraper/manual-weekly-event.js';
 import { readPublicDealRecords, invalidatePublicDealRecords } from './public-deal-state-cache.js';
@@ -17,7 +18,6 @@ const JSON_HEADERS = {
   'cache-control': 'no-store'
 };
 
-const MIN_CONFIRM_DELAY_MS = 15 * 1000;
 const textEncoder = new TextEncoder();
 const APP_STORE_APP_ID = '6758958213';
 const WEBSITE_HOME_URL = 'https://freefinder.at/';
@@ -42,18 +42,12 @@ const STRIPE_CHECKOUT_PLANS = {
   pro: {
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_PRO',
-    lookupKey: 'freefinder_pro_monthly_eur',
     label: 'FreeFinder PRO',
-    unitAmount: 399,
-    recurringInterval: 'month',
   },
   plus: {
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_PLUS',
-    lookupKey: 'freefinder_plus_monthly_eur',
     label: 'FreeFinder PLUS',
-    unitAmount: 1299,
-    recurringInterval: 'month',
   },
   businessStarter: {
     mode: 'payment',
@@ -142,18 +136,6 @@ function normalizeDealId(value) {
 function normalizePushToken(value) {
   const token = String(value || '').trim().toLowerCase();
   return /^[a-f0-9]{32,256}$/.test(token) ? token : '';
-}
-
-function codeKey(code) {
-  return `referral:code:${code}`;
-}
-
-function claimKey(token) {
-  return `referral:claim:${token}`;
-}
-
-function pendingKey(code, visitorId) {
-  return `referral:pending:${code}:${visitorId}`;
 }
 
 function promotionClaimKey(code, deviceId) {
@@ -618,11 +600,28 @@ function normalizeBusinessCategory(value) {
 
 function normalizeBusinessCampaignInput(body) {
   const input = body && typeof body === 'object' ? body : {};
-  const restaurantName = cleanShortText(input.restaurantName || input.providerName || input.provider, 120);
-  const dealTitle = cleanShortText(input.dealTitle || input.title, 160);
-  const address = cleanShortText(input.address || input.location || input.dealLocation, 220);
-  const description = cleanLongText(input.description || input.details || input.dealDetails, 1200);
-  const ctaURL = normalizeSubmissionUrl(input.ctaURL || input.link || input.dealURL || input.url);
+  const values = {
+    restaurantName: input.restaurantName || input.providerName || input.provider,
+    dealTitle: input.dealTitle || input.title,
+    address: input.address || input.location || input.dealLocation,
+    description: input.description || input.details || input.dealDetails,
+    ctaURL: input.ctaURL || input.link || input.dealURL || input.url,
+    oldPrice: input.oldPrice ?? '', dealPrice: input.dealPrice ?? '',
+    offerValidityText: input.offerValidityText ?? '',
+  };
+  // Match merchant-worker/src/ad-content-policy.js before taking payment.
+  const limits = { restaurantName: 90, dealTitle: 110, description: 360, address: 140,
+    ctaURL: 1000, offerValidityText: 160, oldPrice: 40, dealPrice: 40 };
+  for (const [field, max] of Object.entries(limits)) {
+    const value = values[field];
+    if (typeof value !== 'string' || value.trim().length > max || /[\u0000-\u0008\u000b-\u001f]/u.test(value)) return null;
+    values[field] = value.trim();
+  }
+  const {restaurantName,dealTitle,address,description,ctaURL,offerValidityText,oldPrice,dealPrice} = values;
+  try {
+    const link = new URL(ctaURL);
+    if (!['https:', 'http:'].includes(link.protocol) || !link.hostname.includes('.') || link.username || link.password) return null;
+  } catch { return null; }
   const contactEmail = normalizeEmail(input.contactEmail || input.email);
 
   if (!restaurantName || !dealTitle || !address || !description || !ctaURL || !contactEmail) {
@@ -635,10 +634,11 @@ function normalizeBusinessCampaignInput(body) {
     address,
     description,
     ctaURL,
+    ...(offerValidityText ? { offerValidityText } : {}),
     contactEmail,
     category: normalizeBusinessCategory(input.category),
-    oldPrice: cleanShortText(input.oldPrice, 80),
-    dealPrice: cleanShortText(input.dealPrice, 80),
+    oldPrice,
+    dealPrice,
   };
 }
 
@@ -772,28 +772,23 @@ function normalizeDealOverrideInput(body, existing = null) {
   return next;
 }
 
-function normalizeRecord(record, code, inviterDeviceId) {
-  return {
-    code,
-    inviterDeviceId,
-    createdAt: record?.createdAt || Date.now(),
-    installs: Array.isArray(record?.installs) ? record.installs : [],
-    lastUpdatedAt: Date.now()
-  };
-}
-
-function sanitizeInstallSummary(record) {
-  const installs = Array.isArray(record?.installs) ? record.installs : [];
-  const installsCount = installs.length;
-  const eligibleForPro = installsCount >= 2;
-  return {
-    code: record?.code || '',
-    installs: installsCount,
-    installsCount,
-    isEligible: eligibleForPro,
-    eligibleForPro,
-    latestInstallAt: installs.length ? installs[installs.length - 1].completedAt : null
-  };
+async function handleInvitationClaim(request, env, action) {
+  if (!env.REFERRAL_CLAIMS) return invalid('Einladungen sind vorübergehend nicht verfügbar.',503);
+  const body = action === 'status' ? { code:new URL(request.url).searchParams.get('code') } : await readBody(request);
+  const code = normalizeCode(body?.code);
+  const visitorId = normalizeId(body?.visitorId);
+  const inviterDeviceId = normalizeId(body?.inviterDeviceId);
+  const appDeviceId = normalizeId(body?.appDeviceId);
+  const claimToken = String(body?.claimToken || '').trim();
+  const installSource = String(body?.installSource || '').slice(0,128);
+  if (!code) return invalid('Invalid referral code');
+  if (action === 'register' && !inviterDeviceId) return invalid('Invalid inviter device id');
+  if (action.startsWith('claim/') && !visitorId) return invalid('Invalid visitor id');
+  if (action === 'claim/complete' && !/^[0-9a-f-]{36}$/i.test(claimToken)) return invalid('Invalid claim token');
+  const stub = env.REFERRAL_CLAIMS.get(env.REFERRAL_CLAIMS.idFromName('ff:'+code));
+  const response = await stub.fetch('https://claims.internal/action',{ method:'POST',
+    body:JSON.stringify({action,code,visitorId,inviterDeviceId,claimToken,installSource,appDeviceId}) });
+  return json(await response.json(),response.status);
 }
 
 async function readBody(request) {
@@ -2760,7 +2755,7 @@ function liveDealRemovalsEnabled(env) {
 
 function normalizeCheckoutPlan(value) {
   const plan = String(value || '').trim();
-  return STRIPE_CHECKOUT_PLANS[plan] ? plan : '';
+  return Object.hasOwn(STRIPE_CHECKOUT_PLANS,plan) ? plan : '';
 }
 
 function checkoutReturnUrl(env, kind) {
@@ -2892,6 +2887,8 @@ async function createStripePrice(secretKey, plan, planConfig) {
 async function resolveStripePriceId(env, secretKey, plan, planConfig) {
   const configuredPrice = envString(env, planConfig.priceEnv);
   if (configuredPrice) return configuredPrice;
+  // No implicit subscription creation against obsolete product defaults.
+  if (!isBusinessCheckoutPlan(plan)) return '';
 
   const existingPrice = await findStripePriceByLookupKey(secretKey, planConfig.lookupKey);
   if (existingPrice?.id) return existingPrice.id;
@@ -2909,9 +2906,12 @@ async function createStripeCheckoutSession(request, env) {
   const isBusinessPlan = isBusinessCheckoutPlan(plan);
   const businessCampaign = isBusinessPlan ? normalizeBusinessCampaignInput(body?.campaign) : null;
   if (isBusinessPlan && !businessCampaign) {
-    return invalid('Bitte Anbieter, Deal-Titel, Ort, Link, Details und Kontakt-E-Mail ausfüllen.');
+    return invalid('Bitte Anbieter, Deal-Titel, Ort, Link, Details, Kontakt-E-Mail und die Länge der Angaben prüfen.');
   }
-  if (isBusinessPlan && !env.REFERRAL_KV) {
+  if (!isBusinessPlan && !envString(env,planConfig.priceEnv)) {
+    return invalid('Dieses Abo ist nur über den jeweiligen App Store erhältlich.',410);
+  }
+  if (isBusinessPlan && !env.BUSINESS_CHECKOUT) {
     return invalid('Business checkout storage is not configured', 500);
   }
 
@@ -2993,10 +2993,11 @@ async function createStripeCheckoutSession(request, env) {
       checkoutStartedAt: Date.now(),
       updatedAt: Date.now(),
     };
-    await putJsonKV(env, checkoutCampaignKey(campaignId), nextRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-    if (sessionId) {
-      await env.REFERRAL_KV.put(checkoutSessionKey(sessionId), campaignId, { expirationTtl: 90 * 24 * 60 * 60 });
-    }
+    if (!sessionId) return invalid('Zahlungssitzung konnte nicht zugeordnet werden.',502);
+    const saved = await checkoutObject(env,sessionId).fetch('https://checkout.internal/start', {
+      method:'POST', body:JSON.stringify({sessionId,record:nextRecord}),
+    });
+    if (!saved.ok) return invalid('Die Buchung konnte nicht gespeichert werden.',503);
   }
 
   return json({
@@ -3009,30 +3010,18 @@ async function createStripeCheckoutSession(request, env) {
   });
 }
 
+function checkoutObject(env,sessionId) {
+  return env.BUSINESS_CHECKOUT.get(env.BUSINESS_CHECKOUT.idFromName('stripe:'+sessionId));
+}
+
 async function getCheckoutStatus(request, env) {
-  if (!env.REFERRAL_KV) return invalid('Checkout storage is not configured', 500);
-  const url = new URL(request.url);
-  const sessionId = cleanShortText(url.searchParams.get('session_id'), 160);
+  if (!env.BUSINESS_CHECKOUT) return invalid('Checkout storage is not configured', 503);
+  const sessionId = cleanShortText(new URL(request.url).searchParams.get('session_id'),160);
   if (!sessionId) return invalid('Missing session_id');
-
-  const campaignId = await env.REFERRAL_KV.get(checkoutSessionKey(sessionId));
-  if (!campaignId) {
-    return json({
-      ok: true,
-      type: 'checkout',
-      status: 'unknown',
-      message: 'Zahlung wurde zurückgemeldet. Für Business-Anzeigen ist noch kein Campaign-Draft verknüpft.',
-    });
-  }
-
-  const record = await getJsonKV(env, checkoutCampaignKey(campaignId));
-  if (!record) return invalid('Campaign draft not found', 404);
-
-  return json({
-    ok: true,
-    type: 'business',
-    campaign: sanitizePublicCheckoutCampaign(record),
+  const response = await checkoutObject(env,sessionId).fetch('https://checkout.internal/status',{
+    method:'POST', body:JSON.stringify({sessionId}),
   });
+  return json(await response.json(),response.status);
 }
 
 async function submitMerchantCampaign(env, record, session) {
@@ -3055,6 +3044,7 @@ async function submitMerchantCampaign(env, record, session) {
     dealPrice: campaign.dealPrice || '',
     address: campaign.address || '',
     ctaURL: campaign.ctaURL || '',
+    offerValidityText: campaign.offerValidityText || '',
     contactEmail: campaign.contactEmail || '',
     category: campaign.category || 'restaurant',
     paymentProvider: 'stripe',
@@ -3070,7 +3060,7 @@ async function submitMerchantCampaign(env, record, session) {
   }
 
   const response = await fetch(endpoint, {
-    method: 'POST',
+    method: 'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
     headers,
     body: JSON.stringify(payload),
   });
@@ -3083,7 +3073,7 @@ async function submitMerchantCampaign(env, record, session) {
     responsePayload = null;
   }
 
-  if (!response.ok || responsePayload?.ok === false) {
+  if (!response.ok || responsePayload?.ok !== true || !responsePayload.campaign?.id) {
     const message = responsePayload?.error || responseText || 'Merchant campaign submit failed';
     throw new Error(message.slice(0, 500));
   }
@@ -3091,83 +3081,80 @@ async function submitMerchantCampaign(env, record, session) {
   return responsePayload;
 }
 
-async function processPaidBusinessCheckout(env, session, event) {
-  const metadata = session?.metadata || {};
-  const plan = normalizeCheckoutPlan(metadata.plan);
-  if (!isBusinessCheckoutPlan(plan)) return { ignored: true, reason: 'not-business-plan' };
-
-  const sessionId = cleanShortText(session?.id, 160);
-  const campaignId = cleanShortText(metadata.campaign_id || session?.client_reference_id, 160)
-    || (sessionId ? await env.REFERRAL_KV.get(checkoutSessionKey(sessionId)) : '');
-  if (!campaignId) throw new Error('Business campaign id missing from Stripe session');
-
-  const record = await getJsonKV(env, checkoutCampaignKey(campaignId));
-  if (!record) throw new Error('Business campaign draft not found');
-
-  if (event.type === 'checkout.session.async_payment_failed') {
-    const failedRecord = {
-      ...record,
-      status: 'payment_failed',
-      error: 'Stripe async payment failed',
-      updatedAt: Date.now(),
-    };
-    await putJsonKV(env, checkoutCampaignKey(campaignId), failedRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-    return { campaignId, status: failedRecord.status };
+// Stripe can deliver status changes in any order. One object owns each
+// session, including its initial draft, terminal submission and event receipts.
+// A lost merchant response can be retried against the same paid ledger key.
+export class BusinessCheckout {
+  constructor(ctx, env) { this.ctx=ctx; this.storage=ctx.storage; this.env=env; }
+  async alarm() { await this.storage.deleteAll(); }
+  async fetch(request) {
+    const action = new URL(request.url).pathname;
+    const input = await request.json();
+    return this.ctx.blockConcurrencyWhile(async () => {
+      try { return await this.handle(action,input); }
+      catch { return invalid('Checkout vorübergehend nicht verfügbar.',503); }
+    });
   }
-
-  const paymentStatus = String(session?.payment_status || '').toLowerCase();
-  if (event.type === 'checkout.session.completed' && paymentStatus && paymentStatus !== 'paid') {
-    const waitingRecord = {
-      ...record,
-      status: 'awaiting_payment',
-      stripePaymentStatus: paymentStatus,
-      updatedAt: Date.now(),
+  async handle(action,{sessionId, record, session, eventId, type}) {
+    let current = await this.storage.get('checkout');
+    if (!current) {
+      if (action === '/start') current = record;
+      else {
+        const kv = this.env.REFERRAL_KV;
+        const id = await kv?.get(checkoutSessionKey(sessionId)) || session?.metadata?.campaign_id;
+        current = id && await kv?.get(checkoutCampaignKey(id),'json');
+      }
+      if (!current) return action === '/status' ? json({ok:true,type:'checkout',status:'unknown'})
+        : invalid('Buchung noch nicht zugeordnet.',503);
+      if (current.stripeSessionId !== sessionId) return invalid('Unpassende Buchung.',409);
+      // Repair records already regressed by a delayed webhook under the KV implementation.
+      if (current.merchantSubmittedAt) current={...current,status:'merchant_submitted',error:''};
+      delete current.merchantResponse;
+      await this.storage.transaction(async tx=>{
+        await tx.put('checkout',current);
+        await tx.setAlarm(Date.now()+90*86400000);
+      });
+    }
+    const campaignId=current.id;
+    if (action === '/start') return record.id === campaignId ? json({ok:true}) : invalid('Buchung bereits verwendet.',409);
+    if (action === '/status') return json({ok:true,type:'business',campaign:sanitizePublicCheckoutCampaign(current)});
+    if (action !== '/event' || session.id !== current.stripeSessionId || session.metadata?.plan !== current.plan ||
+        (session.metadata?.campaign_id && session.metadata.campaign_id !== campaignId) ||
+        (session.client_reference_id && session.client_reference_id !== campaignId)) return invalid('Unpassende Zahlung.',409);
+    const eventKey=checkoutEventKey(eventId);
+    if (current.merchantSubmittedAt || await this.storage.get(eventKey)) {
+      return json({ok:true,eventId,duplicate:true,result:{campaignId,status:current.status}});
+    }
+    const finish = async next => {
+      await this.storage.transaction(async tx=>{
+        await tx.put('checkout',next);
+        await tx.put(eventKey,true);
+      });
+      return json({ok:true,eventId,result:{campaignId,status:next.status}});
     };
-    await putJsonKV(env, checkoutCampaignKey(campaignId), waitingRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-    return { campaignId, status: waitingRecord.status };
-  }
-
-  if (record.merchantSubmittedAt) {
-    return { campaignId, status: record.status || 'merchant_submitted', duplicate: true };
-  }
-
-  const paidRecord = {
-    ...record,
-    status: 'paid',
-    stripePaymentStatus: paymentStatus || 'paid',
-    stripePaymentIntentId: cleanShortText(session?.payment_intent, 160),
-    stripeCustomerId: cleanShortText(session?.customer, 160),
-    paidAt: record.paidAt || Date.now(),
-    updatedAt: Date.now(),
-  };
-  await putJsonKV(env, checkoutCampaignKey(campaignId), paidRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-
-  try {
-    const merchantResponse = await submitMerchantCampaign(env, paidRecord, session);
-    const submittedRecord = {
-      ...paidRecord,
-      status: 'merchant_submitted',
-      merchantSubmittedAt: Date.now(),
-      merchantResponse,
-      error: '',
-      updatedAt: Date.now(),
-    };
-    await putJsonKV(env, checkoutCampaignKey(campaignId), submittedRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-    return { campaignId, status: submittedRecord.status };
-  } catch (error) {
-    const failedRecord = {
-      ...paidRecord,
-      status: 'merchant_submit_failed',
-      error: error?.message || 'Merchant campaign submit failed',
-      updatedAt: Date.now(),
-    };
-    await putJsonKV(env, checkoutCampaignKey(campaignId), failedRecord, { expirationTtl: 90 * 24 * 60 * 60 });
-    throw error;
+    const paymentStatus=String(session.payment_status || '').toLowerCase();
+    const failed=type === 'checkout.session.async_payment_failed';
+    if (failed || paymentStatus !== 'paid') {
+      if (current.paidAt || current.status === 'payment_failed') return finish(current);
+      return finish({...current,status:failed?'payment_failed':'awaiting_payment',stripePaymentStatus:paymentStatus,
+        error:failed?'Stripe async payment failed':'',updatedAt:Date.now()});
+    }
+    const paid={...current,status:'paid',stripePaymentStatus:'paid',paidAt:current.paidAt || Date.now(),
+      error:'',updatedAt:Date.now()};
+    await this.storage.put('checkout',paid);
+    try {
+      const merchant=await submitMerchantCampaign(this.env,paid,session);
+      return await finish({...paid,status:'merchant_submitted',merchantSubmittedAt:Date.now(),
+        merchantCampaignId:merchant.campaign.id,updatedAt:Date.now()});
+    } catch {
+      await this.storage.put('checkout',{...paid,status:'merchant_submit_failed',
+        error:'Automatische Einreichung noch offen.',updatedAt:Date.now()});
+      return invalid('Merchant campaign submission pending',502);
+    }
   }
 }
 
 async function handleStripeWebhook(request, env) {
-  if (!env.REFERRAL_KV) return invalid('Checkout storage is not configured', 500);
 
   let event = null;
   try {
@@ -3179,41 +3166,19 @@ async function handleStripeWebhook(request, env) {
   const eventId = cleanShortText(event?.id, 160);
   if (!eventId) return invalid('Invalid Stripe event');
 
-  const eventKey = checkoutEventKey(eventId);
-  const existingEvent = await getJsonKV(env, eventKey);
-  if (existingEvent?.processedAt) {
-    return json({ ok: true, duplicate: true, eventId });
+  const session = event?.data?.object;
+  const type = event.type;
+  if (!['checkout.session.completed','checkout.session.async_payment_succeeded',
+    'checkout.session.async_payment_failed'].includes(type) || !isBusinessCheckoutPlan(session?.metadata?.plan)) {
+    return json({ok:true,ignored:true,eventId});
   }
-
-  const handledTypes = new Set([
-    'checkout.session.completed',
-    'checkout.session.async_payment_succeeded',
-    'checkout.session.async_payment_failed',
-  ]);
-  if (!handledTypes.has(event.type)) {
-    await putJsonKV(env, eventKey, {
-      id: eventId,
-      type: cleanShortText(event.type, 120),
-      ignoredAt: Date.now(),
-    }, { expirationTtl: 30 * 24 * 60 * 60 });
-    return json({ ok: true, ignored: true, eventId });
-  }
-
-  let result = null;
-  try {
-    result = await processPaidBusinessCheckout(env, event?.data?.object, event);
-  } catch (error) {
-    return invalid(error?.message || 'Stripe webhook processing failed', 502);
-  }
-
-  await putJsonKV(env, eventKey, {
-    id: eventId,
-    type: cleanShortText(event.type, 120),
-    processedAt: Date.now(),
-    result,
-  }, { expirationTtl: 30 * 24 * 60 * 60 });
-
-  return json({ ok: true, eventId, result });
+  const sessionId=cleanShortText(session?.id,160);
+  if (!sessionId) return invalid('Missing Stripe session ID');
+  if (!env.BUSINESS_CHECKOUT) return invalid('Checkout storage is not configured',503);
+  const response=await checkoutObject(env,sessionId).fetch('https://checkout.internal/event',{
+    method:'POST',body:JSON.stringify({sessionId,session,eventId,type}),
+  });
+  return json(await response.json(),response.status);
 }
 
 function decodeHtmlEntities(value) {
@@ -3805,397 +3770,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function renderReferralLanding(code, requestUrl) {
-  const dealIdRaw = requestUrl.searchParams.get('deal');
-  const dealId = normalizeDealId(dealIdRaw);
-  const safeCode = escapeHtml(code);
-  const appStoreUrl = `https://apps.apple.com/at/app/id${APP_STORE_APP_ID}?ct=${encodeURIComponent(`ref_${code}`)}&mt=8`;
-  const minDelaySeconds = Math.ceil(MIN_CONFIRM_DELAY_MS / 1000);
-  const continueUrl = dealId
-    ? `https://freefinder.at/?deal=${encodeURIComponent(dealId)}`
-    : 'https://freefinder.at/';
-  const safeDealHint = dealId ? '<p>Dein Freund hat dir einen konkreten Deal geschickt. Nach der Bestaetigung kannst du ihn direkt in FreeFinder ansehen.</p>' : '';
-  const continueButtonHtml = dealId
-    ? '<button id="continueBtn" class="button secondary" style="display:none">Zum geteilten Deal</button>'
-    : '';
-
-  const html = `<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FreeFinder im App Store oeffnen</title>
-  <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 34%),
-        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.14), transparent 30%),
-        linear-gradient(180deg, #f8fafc 0%, #eef6ff 100%);
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(255,255,255,0.9);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 30px;
-      padding: 26px 22px 22px;
-      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
-      backdrop-filter: blur(16px);
-    }
-    .eyebrow {
-      display: inline-flex;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.06);
-      color: #0f172a;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 16px 0 10px;
-      font-size: 32px;
-      line-height: 1.02;
-      letter-spacing: -0.04em;
-    }
-    p { margin: 0 0 14px; color: #475569; line-height: 1.5; }
-    .hero {
-      margin: 18px 0 20px;
-      padding: 18px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(241,245,249,0.9));
-      border: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      border: 2px solid rgba(14, 165, 233, 0.18);
-      border-top-color: #0ea5e9;
-      animation: spin 0.8s linear infinite;
-      flex-shrink: 0;
-    }
-    .hero-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      color: #0369a1;
-      font-weight: 700;
-    }
-    .hero strong {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 17px;
-      color: #0f172a;
-    }
-    .hero p {
-      margin: 0;
-      color: #475569;
-      font-size: 14px;
-    }
-    .button {
-      width: 100%;
-      border: 0;
-      border-radius: 18px;
-      padding: 16px 18px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-    .button:active { transform: scale(0.98); }
-    .button.primary {
-      background: linear-gradient(135deg, #0ea5e9, #22c55e);
-      color: white;
-      box-shadow: 0 14px 34px rgba(14, 165, 233, 0.24);
-    }
-    .button.secondary {
-      margin-top: 10px;
-      background: rgba(255,255,255,0.72);
-      color: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-    .button[disabled] { opacity: 0.65; cursor: wait; }
-    .status {
-      margin-top: 16px;
-      min-height: 48px;
-      border-radius: 18px;
-      padding: 14px;
-      font-size: 14px;
-      line-height: 1.5;
-      background: rgba(255,255,255,0.72);
-      color: #334155;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-    }
-    .status.success { background: rgba(16,185,129,0.12); color: #166534; }
-    .status.error { background: rgba(239,68,68,0.12); color: #991b1b; }
-    .fineprint {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #64748b;
-      text-align: center;
-    }
-    .code {
-      color: #0369a1;
-      font-weight: 800;
-      word-break: break-word;
-    }
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <div class="eyebrow">FreeFinder</div>
-    <h1>FreeFinder im App Store oeffnen</h1>
-    <p>Du wirst automatisch weitergeleitet. Falls nichts passiert, tippe einfach auf den Button.</p>
-    <div class="hero">
-      <div class="hero-row">
-        <div class="spinner" aria-hidden="true"></div>
-        <span>Weiterleitung wird vorbereitet</span>
-      </div>
-      <strong>Kostenlos laden und danach einmal starten.</strong>
-      <p>Die Einladung wird im Hintergrund fuer deinen Freund gutgeschrieben.</p>
-    </div>
-    ${safeDealHint}
-    <button id="downloadBtn" class="button primary">Im App Store oeffnen</button>
-    <button id="confirmBtn" class="button secondary">Ich habe die App installiert</button>
-    ${continueButtonHtml}
-    <div id="status" class="status">Einladungscode: <span class="code">${safeCode}</span></div>
-    <div class="fineprint">Falls du nach dem Download nicht automatisch zurueckkommst, oeffne FreeFinder einmal und tippe hier spaeter auf "Ich habe die App installiert".</div>
-  </main>
-  <script>
-    const code = ${JSON.stringify(code)};
-    const appStoreUrl = ${JSON.stringify(appStoreUrl)};
-    const minConfirmDelayMs = ${JSON.stringify(MIN_CONFIRM_DELAY_MS)};
-    const continueUrl = ${JSON.stringify(continueUrl)};
-    const clipboardPrefix = 'FREEFINDER_REFERRAL:';
-    const claimKey = 'ff_referral_claim_' + code;
-    const visitorIdKey = 'ff_referral_visitor_id';
-    const statusEl = document.getElementById('status');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const confirmBtn = document.getElementById('confirmBtn');
-    const continueBtn = document.getElementById('continueBtn');
-    let autoOpenTriggered = false;
-
-    function setStatus(message, kind) {
-      statusEl.textContent = message;
-      statusEl.className = 'status' + (kind ? ' ' + kind : '');
-    }
-
-    function showContinueButton() {
-      if (!continueBtn) return;
-      continueBtn.style.display = 'block';
-    }
-
-    function getVisitorId() {
-      let value = localStorage.getItem(visitorIdKey);
-      if (!value) {
-        value = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-        localStorage.setItem(visitorIdKey, value);
-      }
-      return value;
-    }
-
-    function getStoredClaim() {
-      try {
-        return JSON.parse(localStorage.getItem(claimKey) || 'null');
-      } catch {
-        return null;
-      }
-    }
-
-    function setStoredClaim(payload) {
-      localStorage.setItem(claimKey, JSON.stringify(payload));
-    }
-
-    function clearStoredClaim() {
-      localStorage.removeItem(claimKey);
-    }
-
-    async function api(path, options) {
-      const res = await fetch(path, {
-        headers: { 'Content-Type': 'application/json' },
-        ...options
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(body && body.error ? body.error : 'Request failed');
-      }
-      return body;
-    }
-
-    async function startClaim() {
-      const existing = getStoredClaim();
-      if (existing && existing.claimToken) return existing;
-      const result = await api('/api/referrals/claim/start', {
-        method: 'POST',
-        body: JSON.stringify({
-          code,
-          visitorId: getVisitorId(),
-          userAgent: navigator.userAgent || '',
-          source: 'worker-landing'
-        })
-      });
-      if (result.alreadyClaimed) {
-        setStatus('Diese Einladung wurde auf diesem Geraet bereits bestaetigt.', 'success');
-        return result;
-      }
-      if (result.claimToken) {
-        const payload = {
-          claimToken: result.claimToken,
-          startedAt: result.startedAt || Date.now(),
-          visitorId: getVisitorId(),
-          code,
-          dealId: ${JSON.stringify(dealId || '')}
-        };
-        setStoredClaim(payload);
-        return payload;
-      }
-      return result;
-    }
-
-    async function writeReferralPayloadToClipboard(payload) {
-      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
-        return false;
-      }
-      const serialized = clipboardPrefix + JSON.stringify({
-        code: payload.code || code,
-        claimToken: payload.claimToken,
-        visitorId: payload.visitorId || getVisitorId(),
-        startedAt: payload.startedAt || Date.now(),
-        dealId: payload.dealId || ${JSON.stringify(dealId || '')}
-      });
-      try {
-        await navigator.clipboard.writeText(serialized);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    async function completeClaim(source) {
-      const claim = getStoredClaim();
-      if (!claim || !claim.claimToken) {
-        setStatus('Bitte zuerst auf "Im App Store oeffnen" tippen.', 'error');
-        return null;
-      }
-      const elapsed = Date.now() - Number(claim.startedAt || 0);
-      if (elapsed < minConfirmDelayMs) {
-        const waitSeconds = Math.ceil((minConfirmDelayMs - elapsed) / 1000);
-        setStatus('Bitte noch ' + waitSeconds + ' Sek. warten und dann erneut bestaetigen.', 'error');
-        return null;
-      }
-      const result = await api('/api/referrals/claim/complete', {
-        method: 'POST',
-        body: JSON.stringify({
-          code,
-          claimToken: claim.claimToken,
-          visitorId: getVisitorId(),
-          userAgent: navigator.userAgent || '',
-          installSource: source
-        })
-      });
-      if (result.completed || result.alreadyClaimed || typeof result.installs === 'number') {
-        clearStoredClaim();
-        const installs = typeof result.installs === 'number' ? result.installs : 0;
-        setStatus('Danke! Die Einladung wurde bestaetigt. Aktueller Stand: ' + installs + ' bestaetigte Einladung(en).', 'success');
-        showContinueButton();
-      }
-      return result;
-    }
-
-    async function handleDownload() {
-      if (downloadBtn.disabled) return;
-      downloadBtn.disabled = true;
-      try {
-        const claim = await startClaim();
-        const clipboardReady = claim && claim.claimToken ? await writeReferralPayloadToClipboard(claim) : false;
-        if (clipboardReady) {
-          setStatus('App Store wird geoeffnet. FreeFinder kann die Einladung beim ersten Start automatisch bestaetigen.', '');
-        } else {
-          setStatus('App Store wird geoeffnet. Falls die automatische Erkennung nicht klappt, kannst du spaeter hier bestaetigen.', '');
-        }
-        window.location.href = appStoreUrl;
-      } catch (error) {
-        setStatus(error.message || 'Einladung konnte nicht gestartet werden.', 'error');
-      } finally {
-        window.setTimeout(() => {
-          downloadBtn.disabled = false;
-        }, 1200);
-      }
-    }
-
-    async function tryAutoComplete() {
-      const claim = getStoredClaim();
-      if (!claim || !claim.claimToken) return;
-      if (Date.now() - Number(claim.startedAt || 0) < minConfirmDelayMs) return;
-      try {
-        await completeClaim('auto-return');
-      } catch (error) {
-        setStatus(error.message || 'Automatische Bestaetigung fehlgeschlagen.', 'error');
-      }
-    }
-
-    downloadBtn.addEventListener('click', handleDownload);
-    confirmBtn.addEventListener('click', async () => {
-      confirmBtn.disabled = true;
-      try {
-        await completeClaim('manual-confirm');
-      } catch (error) {
-        setStatus(error.message || 'Bestaetigung fehlgeschlagen.', 'error');
-      } finally {
-        window.setTimeout(() => {
-          confirmBtn.disabled = false;
-        }, 800);
-      }
-    });
-    if (continueBtn) {
-      continueBtn.addEventListener('click', () => {
-        window.location.href = continueUrl;
-      });
-    }
-
-    window.setTimeout(() => {
-      if (autoOpenTriggered) return;
-      autoOpenTriggered = true;
-      handleDownload();
-    }, 850);
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') tryAutoComplete();
-    });
-    window.addEventListener('pageshow', () => { tryAutoComplete(); });
-    window.addEventListener('focus', () => { tryAutoComplete(); });
-    tryAutoComplete();
-  </script>
-</body>
-</html>`;
-
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store'
-    }
-  });
-}
-
 function redirectReferralToWebsite(code, requestUrl) {
   const dealId = normalizeDealId(requestUrl.searchParams.get('deal'));
   const destination = new URL('https://freefinder.at/');
@@ -4465,21 +4039,9 @@ export default {
       });
     }
 
-    if (path === '/api/referrals/register' && request.method === 'POST') {
-      const body = await readBody(request);
-      const code = normalizeCode(body?.code);
-      const inviterDeviceId = normalizeId(body?.inviterDeviceId);
-      if (!code) return invalid('Invalid referral code');
-      if (!inviterDeviceId) return invalid('Invalid inviter device id');
-
-      const existing = await getJsonKV(env, codeKey(code));
-      if (existing && existing.inviterDeviceId && existing.inviterDeviceId !== inviterDeviceId) {
-        return invalid('Referral code already belongs to another device', 409);
-      }
-
-      const record = normalizeRecord(existing, code, inviterDeviceId);
-      await putJsonKV(env, codeKey(code), record);
-      return json({ ok: true, ...sanitizeInstallSummary(record) });
+    const claimRoute = path.match(/^\/api\/referrals\/(register|status|claim\/start|claim\/complete)$/);
+    if (claimRoute && request.method === (claimRoute[1] === 'status' ? 'GET' : 'POST')) {
+      return handleInvitationClaim(request, env, claimRoute[1]);
     }
 
     if (/^\/api\/push\/(apns|fcm)\/(register|unregister)$/.test(path) && request.method === 'POST') {
@@ -4838,121 +4400,6 @@ export default {
 
       await putJsonKV(env, dealDailyKey(), record);
       return json({ ok: true, dailyDeal: sanitizePublicDailyDeal(record) });
-    }
-
-    if (path === '/api/referrals/status' && request.method === 'GET') {
-      const code = normalizeCode(url.searchParams.get('code'));
-      if (!code) return invalid('Invalid referral code');
-      const record = await getJsonKV(env, codeKey(code));
-      if (!record) return invalid('Referral code not found', 404);
-      return json({ ok: true, ...sanitizeInstallSummary(record) });
-    }
-
-    if (path === '/api/referrals/claim/start' && request.method === 'POST') {
-      const body = await readBody(request);
-      const code = normalizeCode(body?.code);
-      const visitorId = normalizeId(body?.visitorId);
-      if (!code) return invalid('Invalid referral code');
-      if (!visitorId) return invalid('Invalid visitor id');
-
-      const record = await getJsonKV(env, codeKey(code));
-      if (!record) return invalid('Referral code not found', 404);
-      if (record.inviterDeviceId === visitorId) {
-        return invalid('Inviter cannot claim own referral', 403);
-      }
-
-      const installs = Array.isArray(record.installs) ? record.installs : [];
-      if (installs.some((entry) => entry.visitorId === visitorId)) {
-        return json({ ok: true, alreadyClaimed: true, ...sanitizeInstallSummary(record) });
-      }
-
-      const existingToken = await env.REFERRAL_KV.get(pendingKey(code, visitorId));
-      if (existingToken) {
-        const existingClaim = await getJsonKV(env, claimKey(existingToken));
-        if (existingClaim && existingClaim.status === 'pending') {
-          return json({
-            ok: true,
-            code,
-            claimToken: existingToken,
-            alreadyPending: true,
-            startedAt: existingClaim.startedAt
-          });
-        }
-      }
-
-      const claimToken = crypto.randomUUID();
-      const claim = {
-        code,
-        visitorId,
-        status: 'pending',
-        startedAt: Date.now(),
-        userAgent: String(body?.userAgent || '').slice(0, 512),
-        source: String(body?.source || '').slice(0, 128)
-      };
-
-      await putJsonKV(env, claimKey(claimToken), claim);
-      await env.REFERRAL_KV.put(pendingKey(code, visitorId), claimToken, { expirationTtl: 7 * 24 * 60 * 60 });
-
-      return json({ ok: true, code, claimToken, startedAt: claim.startedAt });
-    }
-
-    if (path === '/api/referrals/claim/complete' && request.method === 'POST') {
-      const body = await readBody(request);
-      const code = normalizeCode(body?.code);
-      const visitorId = normalizeId(body?.visitorId);
-      const claimToken = String(body?.claimToken || '').trim();
-      const installSource = String(body?.installSource || 'app-store').slice(0, 128);
-      const canConfirmImmediately = [
-        'app-store-click',
-        'deal-share-download',
-        'referral-download-click',
-        'whatsapp-app-store-click'
-      ].includes(installSource);
-      if (!code) return invalid('Invalid referral code');
-      if (!visitorId) return invalid('Invalid visitor id');
-      if (!claimToken) return invalid('Missing claim token');
-
-      const claim = await getJsonKV(env, claimKey(claimToken));
-      if (!claim) return invalid('Claim not found', 404);
-      if (claim.code !== code || claim.visitorId !== visitorId) {
-        return invalid('Claim does not match referral request', 403);
-      }
-      if (claim.status === 'completed') {
-        const record = await getJsonKV(env, codeKey(code));
-        if (!record) return invalid('Referral code not found', 404);
-        return json({ ok: true, alreadyClaimed: true, ...sanitizeInstallSummary(record) });
-      }
-      if (!canConfirmImmediately && Date.now() - claim.startedAt < MIN_CONFIRM_DELAY_MS) {
-        return invalid('Confirm too early after opening the referral link', 429);
-      }
-
-      const record = await getJsonKV(env, codeKey(code));
-      if (!record) return invalid('Referral code not found', 404);
-      if (record.inviterDeviceId === visitorId) {
-        return invalid('Inviter cannot claim own referral', 403);
-      }
-
-      const installs = Array.isArray(record.installs) ? record.installs : [];
-      if (!installs.some((entry) => entry.visitorId === visitorId)) {
-        installs.push({
-          visitorId,
-          completedAt: Date.now(),
-          userAgent: String(body?.userAgent || '').slice(0, 512),
-          installSource,
-          source: String(claim.source || '').slice(0, 128)
-        });
-      }
-
-      const nextRecord = normalizeRecord({ ...record, installs }, code, record.inviterDeviceId);
-      await putJsonKV(env, codeKey(code), nextRecord);
-      await putJsonKV(env, claimKey(claimToken), {
-        ...claim,
-        status: 'completed',
-        completedAt: Date.now()
-      });
-      await env.REFERRAL_KV.delete(pendingKey(code, visitorId));
-
-      return json({ ok: true, completed: true, ...sanitizeInstallSummary(nextRecord) });
     }
 
     return invalid('Not found', 404);

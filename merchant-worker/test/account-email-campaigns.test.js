@@ -54,10 +54,10 @@ test('disabled schedules never call storage or feed; enabled schedule reads fixe
   };
   const env = { ACCOUNT_EMAIL_ENABLED: '1', ACCOUNT_EMAIL_TRANSPORT_ENABLED: '1', RESEND_WEBHOOK_SECRET: 'fixture',
     REFERRAL_MONTHS: { idFromName: () => 'id', get: () => ({ fetch: async (_url, options) => {
-      calls++; assert.equal(JSON.parse(options.body).digest.preference, 'dealEmails');
+      calls++; assert.equal(JSON.parse(options.body).digest?.preference, calls <= 30 ? 'dealEmails' : undefined);
       return Response.json({ ok: true, complete: false });
     } }) } };
   await scheduledAccountEmail({ ...env, ACCOUNT_EMAIL_ENABLED: '0' }, now);
   assert.equal(reads, 0); assert.equal(calls, 0);
-  await scheduledAccountEmail(env, now); assert.equal(reads, 2); assert.equal(calls, 5);
+  await scheduledAccountEmail(env, now); assert.equal(reads, 2); assert.equal(calls, 35);
 });

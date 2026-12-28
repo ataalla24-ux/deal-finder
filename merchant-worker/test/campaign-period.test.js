@@ -73,7 +73,8 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
   assert.equal(slack.length, 1);
   assert.equal(outbox.has(`slack:receipt:${campaign.id}`), true);
   assert.equal(outbox.has(`slack:pending:${campaign.id}`), false);
-  assert.equal(JSON.parse(records.get(`campaign:${campaign.id}`)).slackNotificationRequired, true);
+  assert.equal([...outbox.keys()].filter(k => k.startsWith('paid:receipt:')).length, 1);
+  assert.equal(records.size, 0, 'paid writes belong to the transaction, not legacy KV');
   assert.equal(Object.hasOwn(campaign, 'slackNotificationRequired'), false, 'outbox marker stays internal');
   assert.ok(JSON.stringify(slack[0]).includes(payload.offerValidityText));
   assert.equal(campaign.status, 'paid');
@@ -100,7 +101,7 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
   const expandedPayload = { ...payload, transactionId: 'pi_long_fields', stripeSessionId: 'cs_long_fields',
     restaurantName: 'Test & '.repeat(12), dealTitle: 'Pizza um 5 EUR ' + '&'.repeat(90),
     description: 'Pizza vor Ort. ' + '&'.repeat(340), address: 'Testgasse 1, Wien ' + '&'.repeat(110),
-    ctaURL: 'https://example.com/menu?a=' + '&'.repeat(200),
+    ctaURL: 'https://example.com/menu?a=' + '&'.repeat(965),
   };
   const expanded = await call(expandedPayload);
   assert.equal(expanded.status, 201);
@@ -111,6 +112,6 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
   const combined = sections.map(block => block.text.text).join('\n');
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   assert.ok(combined.includes(escape(expandedCampaign.description)));
-  assert.ok(combined.includes(escape(expandedCampaign.ctaURL)));
+  assert.ok(combined.replaceAll('\n','').includes(escape(expandedCampaign.ctaURL)));
 });
 }

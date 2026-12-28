@@ -9,6 +9,32 @@ export async function dealToken(id) {
   return btoa(String.fromCharCode(...hash.slice(0, 9))).replaceAll('+', '-').replaceAll('/', '_');
 }
 
+// Cache only token positions for the latest ordered ID list in this isolate.
+// Campaign text, destinations and availability always come from the current feed.
+let lastIndex;
+async function tokenPositions(ids) {
+  const positions = new Map();
+  for (let start = 0; start < ids.length; start += 32) {
+    const tokens = await Promise.all(ids.slice(start, start + 32).map(dealToken));
+    tokens.forEach((value, i) => {
+      if (value) positions.set(value, positions.has(value) ? -1 : start + i);
+    });
+  }
+  return positions;
+}
+async function indexFor(deals) {
+  const ids = deals.map(deal => typeof deal?.id === 'string' ? deal.id : null);
+  const version = JSON.stringify(ids);
+  if (lastIndex?.version === version) return lastIndex.ready;
+  const entry = { version, ready: tokenPositions(ids) };
+  lastIndex = entry;
+  try { return await entry.ready; }
+  catch (error) {
+    if (lastIndex === entry) lastIndex = undefined;
+    throw error;
+  }
+}
+
 async function readDeals() {
   const result = await fetch(FEED, {
     headers: { accept: 'application/json' },
@@ -48,13 +74,10 @@ export async function resolveDealLink(request, invitationCode, respond, loadDeal
   }
   try {
     const deals = await loadDeals();
-    const matches = [];
-    for (const deal of deals) {
-      if (deal && await dealToken(deal.id) === token) matches.push(deal);
-    }
-    if (!matches.length) return respond(request, 'Dieses Angebot ist nicht mehr verfuegbar.', 410, { 'X-Robots-Tag': 'noindex' });
-    if (matches.length !== 1) throw new Error('Ambiguous deal');
-    const deal = matches[0];
+    const position = (await indexFor(deals)).get(token);
+    if (position === undefined) return respond(request, 'Dieses Angebot ist nicht mehr verfuegbar.', 410, { 'X-Robots-Tag': 'noindex' });
+    if (position < 0) throw new Error('Ambiguous deal');
+    const deal = deals[position];
     const target = new URL(invitation ? 'https://freefinder.at/invite.html' : 'https://freefinder.at/');
     target.searchParams.set('deal', deal.id);
     if (invitation) target.searchParams.set('invite', invitationCode(invitation));

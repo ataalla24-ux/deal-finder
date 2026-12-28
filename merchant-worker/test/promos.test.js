@@ -29,13 +29,17 @@ test('promo ledger integration with real SQLite Durable Object', async t => {
             if (new URL(request.url).pathname === '/__test_patch') {
               const {id, patch} = await request.json();
               const key = 'code:' + id;
-              await this.storage.put(key, {...await this.storage.get(key), ...patch});
+              const old = await this.storage.get(key);
+              if (patch.campaign && old.campaign) {
+                await this.storage.delete('active:' + String(old.campaign.endsAt).padStart(15,'0') + ':' + old.campaign.id);
+              }
+              await this.storage.put(key, {...old, ...patch});
               return Response.json({ok:true});
             }
             return super.fetch(request);
           }
         }` },
-      ...await Promise.all(['index.js', 'creator-program.js', 'subscription-lifecycle.js', 'invitation-push.js', 'hot-data-storage.js', 'referral-months.js', 'ad-content-policy.js', 'merchant-promos.js', 'merchant-slack-outbox.js', 'public-interaction-cache.js', 'storage-usage.js', 'subscription-trial.js', 'store-catalog.js', 'store-test-receipt.js'].map(async name => ({ type: 'ESModule', path: `src/${name}`, contents: await readFile(new URL(`../src/${name}`, import.meta.url), 'utf8') }))),
+      ...await Promise.all(['index.js', 'creator-program.js', 'subscription-lifecycle.js', 'invitation-push.js', 'hot-data-storage.js', 'referral-months.js', 'ad-content-policy.js', 'campaign-ledger.js', 'merchant-promos.js', 'merchant-slack-outbox.js', 'public-interaction-cache.js', 'storage-usage.js', 'subscription-trial.js', 'store-catalog.js', 'store-test-receipt.js'].map(async name => ({ type: 'ESModule', path: `src/${name}`, contents: await readFile(new URL(`../src/${name}`, import.meta.url), 'utf8') }))),
       await bundledAuth(),
       await bundledEmail(),
       await bundledAppleClaims(),
@@ -175,7 +179,11 @@ test('promo ledger integration with real SQLite Durable Object', async t => {
     for (const id of ids) await kv.put(`campaign:${id}`, JSON.stringify({ id, status: 'paid', packageId: 'city', createdAt: Date.now(), endsAt: Date.now() + DAY }));
     const feed = await campaigns();
     assert.equal(feed.filter(item => item.status === 'paid').length, 12);
-    assert.ok(feed.some(item => item.status === 'sponsored'));
+    const sponsored = feed.find(item => item.status === 'sponsored');
+    assert.ok(sponsored);
+    assert.deepEqual(Object.keys(sponsored).sort(), ['id','status','packageId','packageName','restaurantName',
+      'dealTitle','description','oldPrice','dealPrice','address','ctaURL','category','createdAt','startsAt','endsAt',
+      ...(sponsored.offerValidityText ? ['offerValidityText'] : [])].sort());
     assert.ok(feed.length > 12);
     assert.equal(JSON.parse(await kv.get('campaign:index')).length, 13);
   });
@@ -217,7 +225,9 @@ test('promo ledger integration with real SQLite Durable Object', async t => {
       assert.deepEqual(repeated.body, hidden.body);
       const retry = await call('/redeem', payload);
       assert.equal(retry.status, 200);
-      assert.deepEqual(retry.body.campaign, hidden.body.campaign);
+      assert.deepEqual(retry.body.campaign, receipt);
+      assert.equal('hiddenReason' in retry.body.campaign, false);
+      assert.equal('hiddenAt' in retry.body.campaign, false);
       assert.equal((await call('/redeem', { ...payload, requestId: crypto.randomUUID() })).status, 409);
       assert.ok(!(await campaigns()).some(item => item.id === campaign.id));
       assert.equal((await call('/check', { code: code.code })).status, kind === 'shared' ? 200 : 409);

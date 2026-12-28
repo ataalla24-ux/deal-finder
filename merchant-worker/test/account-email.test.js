@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Miniflare, convertV4MiniflareOptions, Log, LogLevel } from 'miniflare';
 import { Webhook } from 'svix';
+import { scheduledAccountEmail } from '../src/account-email-campaigns.js';
 import { bundledEmail } from './bundled-email.js';
 import { bundledAuth } from './bundled-auth.js';
 
@@ -23,9 +24,10 @@ async function runtime(t, bindings = {}) {
       import { accountEmailLedger, handleAccountEmail } from './src/account-email.js';
       import { ReferralMonthsLedger } from './src/referral-months.js';
       export class Ledger extends accountEmailLedger(ReferralMonthsLedger) {
-        emailNow() { return this.env.TEST_NOW ? Number(this.env.TEST_NOW) : Date.now(); }
+        emailNow() { if (this.clock) return this.clock; return this.env.TEST_NOW ? Number(this.env.TEST_NOW) : Date.now(); }
         emailTransport(delivery) { return super.emailTransport({...delivery, createdAt:Date.now()}); }
         async perform(action, body) {
+          if (action === 'clock') { this.clock = body.at; return {ok:true}; }
           if (action === 'seed') { await this.storage.put(body); return {ok:true}; }
           if (action === 'rows') return Object.fromEntries(await this.storage.list());
           if (action === 'send') return this.sendAccountEmail(body.accountId, body.logicalId, body.preference, body.content);
@@ -296,4 +298,39 @@ test('multiple earned reward notices progress past previously sent rewards witho
   for (let i = 0; i < 6; i++) await r.call('email-tick', {});
   assert.equal(r.sent.length, 2);
   assert.equal(JSON.stringify(r.sent).includes('private-friend'), false);
+});
+
+test('four digest runs reach 25 and 90/91 distinct accounts with a persistent quota stop', async t => {
+  const start = Date.parse('2026-10-14T16:05:00Z');
+  const deal = { id: 'example-pizza', title: '1+1 Pizza gratis', brand: 'Pizzeria', dateConfidence: 'high',
+    expiryKind: 'range', validFrom: '2026-10-01', validUntil: '2026-10-31',
+    pipelineLifecycle: { manualDecision: 'approved', publishedAt: '2026-10-12T10:00:00Z' } };
+  let at;
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url === 'https://freefinder.at/deals.json') return Response.json({lastUpdated:new Date(at).toISOString(),deals:[deal]});
+    assert.ok(url.endsWith('/api/deals/state'));
+    return Response.json({ok:true,overrides:[]});
+  });
+  for (const count of [25,91]) {
+    const r = await runtime(t, {TEST_NOW:String(start)});
+    const records = {'mail:cursor':'account:zzzzz'};
+    for (let i = 1; i < count; i++) {
+      const id = crypto.randomUUID();
+      records['account:'+id] = {...account,id,email:'user'+i+'@example.test'};
+    }
+    await r.call('seed', records);
+    const namespace = await r.mf.getDurableObjectNamespace('REFERRAL_MONTHS');
+    for (let tick = 0; tick <= 4; tick++) {
+      at = start + tick * 900000;
+      await r.call('clock',{at});
+      await scheduledAccountEmail({...env,REFERRAL_MONTHS:namespace},at);
+      assert.equal(r.sent.length,Math.min(count,90,30*(tick+1)));
+    }
+    assert.equal(new Set(r.sent.map(s=>s.body.to[0])).size,Math.min(count,90));
+    const rows = (await r.call('rows')).body;
+    assert.equal(rows['mail:quota'].daily,Math.min(count,90));
+    const progress = rows['mail:digest-progress'];
+    assert.equal(progress.complete,count===25);
+    if (count===91) assert.equal(progress.state,'quota');
+  }
 });
