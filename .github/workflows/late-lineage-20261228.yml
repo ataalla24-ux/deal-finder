@@ -1,0 +1,116 @@
+name: Inspect late discovery outcomes
+on:
+  push:
+    branches: [codex/late-lineage-20261228]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deal-review-feedback.json
+            /package.json
+            /scraper/
+            /scripts/
+            /source-state/discovery-work/firecrawl2/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: a2aa2ea58548bac831e919c0e32a5b78c866c36e
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: early
+          ref: da919290bc5595e0e57cec520b6fde9948ead615
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: a
+          ref: 8de346848f4aebfe7f98a4ae1d047913ff4aea59
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: b
+          ref: 8c7d74828ccaecee4848722b438a0f0092fb4928
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: c
+          ref: fef7ac65453ee8e87e5d1167affba2ab2e24a04d
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals-pending-meta-instagram.json
+            /docs/deals-pending-all.json
+            /docs/deal-review-feedback.json
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: pre27
+          ref: 0d50f5bf5a4fd71a7aa64e1ed6cd2fc6116d6036
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: post27
+          ref: 5c23798295ad6a247dbf456634cbcca3b06e55b6
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: pre22
+          ref: 1b4e201c550a02983c91e6737b6a64f301306ccd
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: post22
+          ref: 673cd1192b31ecaffb356a5e987f46e402b384e3
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 604dbd4864f89f05f3c8fc26afe30fb5309f02f1
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/late-lineage-20261228.mjs
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/late-lineage-20261228.mjs
