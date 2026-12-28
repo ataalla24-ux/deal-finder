@@ -228,3 +228,32 @@ test('private receipt follows the normalized selected row, never serializes and 
     assert.equal(Object.values(state.receipts)[0].stage,'review-delivered');
   }
 });
+
+test('compare fixed rebates with mandatory fees on one assertion, never across items',()=>{
+  const cost={...card,title:'5 € Rabatt auf Pizza',metaGraphOcrText:'Pizza mit 5 € Rabatt zzgl. 5 € Servicegebühr'};
+  assert.equal(assess(cost).status,'pass');
+  assert.equal(forSlack(cost).reason,'mandatory-fee-cancels-saving');
+  const held=filterDiscoveryDeals([cost],{automatic:true});
+  assert.equal(held.deals.length,0);
+  assert.equal(held.heldCounts['mandatory-fee-cancels-saving'],1);
+  assert.deepEqual(filterDiscoveryDeals([cost]).deals,[cost]);
+  for(const field of [{originSource:'community-submission'},{businessSubmissionId:'s'},{id:'merchant:test'}])
+    assert.equal(forSlack({...cost,...field}).status,'pass');
+  for(const metaGraphOcrText of ['Pizza mit 5 € Rabatt zzgl. 4,90 € Servicegebühr',
+    'Pizza mit 5 € Rabatt. Burger zzgl. 6 € Servicegebühr','Pizza mit 5 € Rabatt zzgl. 6 € Servicegebühr nur bei Lieferung',
+    'Pizza mit 5 € Rabatt zzgl. 5 € Servicegebühr oder gratis Abholung']) {
+    assert.equal(forSlack({...cost,metaGraphOcrText}).reason,'net-food-benefit');
+  }
+  assert.equal(forSlack({...cost,description:'Dazu gratis Kaffee'}).status,'review');
+});
+
+test('one question for uncertain net benefit, retain ordinary review and human approval',()=>{
+  const d={...card,title:'Gratis Kaffee',redemptionConditions:'Ab 25 € Mindestbestellwert'};
+  assert.equal(forSlack(d).status,'review');
+  assert.equal(forSlack(d).reason,'net-food-benefit');
+  assert.equal(filterDiscoveryDeals([d],{automatic:true}).deals.length,1);
+  assert.equal(buildSlackMessage(d,1,{},[]).split('Welcher Preisvorteil bleibt').length,2);
+  assert.equal(forSlack({...d,redemptionConditions:'Ohne Mindestbestellwert'}).status,'pass');
+  assert.equal(forSlack({...d,expiryKind:'review-ttl'}).reason,'unknown-period');
+  assert.equal(forSlack({...d,metaGraphOcrText:'Gewinnspiel: Gewinne eine Pizza!'}).status,'exclude');
+});

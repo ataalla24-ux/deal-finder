@@ -67,3 +67,28 @@ test('all-eligible counters exclude batching from individual work and omit price
   assert.ok(!result.flags.includes('review-unused-vision-capacity'));
   assert.doesNotMatch(JSON.stringify(result),/do-not-show/);
 });
+
+test('operational intake, worker and account reads are independent, safe counts',()=>{
+  const at=new Date(end-360000).toISOString();
+  const worker={version:1,generatedAt:at,finishedAt:at,backlogPending:1,unconfirmedRequests:6,secret:'private-note'};
+  const row={source:'meta-instagram',updatedAt:at,balanceStatus:'balanced',counts:{openOperational:20,
+    invalidRecords:0,duplicateOpen:0,openHistorical:100},metaWork:{version:1,total:20,groups:{awaitingVienna:7,
+    awaitingMedia:5,awaitingOriginal:1,awaitingAdCreative:1,awaitingModelResponse:6,retryLater:0,candidateFollowUp:0,review:0}}};
+  const processing={generatedAt:at,sources:[row]};
+  const meta={generatedAt:at,sources:{instagramGraph:{accountTiming:{version:1,control:{reads:2},timed:{reads:1,names:'private-note'}}}}};
+  const read=(offset=0)=>gastroOperations({processing,worker,meta,now:new Date(end+offset)}).instagram;
+  assert.equal(read().intake.groups.awaitingMedia,5);
+  assert.equal(read().intake.openOperational,20);
+  assert.equal(read().media.backlogPending,1);
+  assert.equal(read().repeatReads.timed.reads,1);
+  assert.equal(read().repeatReads.control.reads,2);
+  assert.equal(read().repeatReads.control.shifted,null);
+  assert.equal(read(4*3600000).intake.stale,true);
+  assert.ok(!JSON.stringify(read()).includes('private-note'));
+  row.metaWork.total=21;
+  assert.equal(read().intake.groups,null);
+  row.metaWork.total=20;row.counts.invalidRecords=1;
+  assert.equal(read().intake.groups,null);
+  assert.equal(read(-720000).intake,null);
+  assert.equal(read(-720000).media,null);
+});

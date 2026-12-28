@@ -16,6 +16,8 @@ import { COMBINED_FOOD_HASHTAGS, foodGraphHashtags, isDedicatedFoodHashtag } fro
 import { activeViennaTags, isViennaRotationActive } from './instagram-vienna-hashtags.js';
 import {
   buildConfig,
+  HASHTAG_FIELDS,
+  hashtagFallbackMode,
   normalizeGraphMediaItem,
   pruneSourceFailures,
 } from './meta-instagram-deals.js';
@@ -42,18 +44,10 @@ const SOURCE_LABEL = 'Wien Deals Combined';
 const GRAPH_ORIGIN = 'Wien Deals Combined Graph';
 const HOUR_MS = 3_600_000;
 const RUN_STARTED_AT = new Date();
-const BASIC_HASHTAG_MEDIA_FIELDS = 'id,caption,media_type,permalink,timestamp,like_count,comments_count';
 const HASHTAG_MEDIA_FIELD_VARIANTS = [
-  {
-    mode: 'full-media-with-owner',
-    fields: `${BASIC_HASHTAG_MEDIA_FIELDS},username,media_product_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`,
-  },
-  {
-    mode: 'supported-media',
-    fields: `${BASIC_HASHTAG_MEDIA_FIELDS},media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`,
-  },
-  { mode: 'media-url', fields: `${BASIC_HASHTAG_MEDIA_FIELDS},media_url,thumbnail_url` },
-  { mode: 'basic', fields: BASIC_HASHTAG_MEDIA_FIELDS },
+  { mode: 'originals', fields: HASHTAG_FIELDS.originals },
+  { mode: 'media-url', fields: HASHTAG_FIELDS.rootOriginal },
+  { mode: 'basic', fields: HASHTAG_FIELDS.basic },
 ];
 const RESCUABLE_REJECTIONS = new Set([
   'missing-text',
@@ -184,6 +178,7 @@ async function graphRequest(pathname, params, options) {
     const error = new Error(`Meta Graph ${code}: ${message}`);
     error.code = code;
     error.status = response.status;
+    error.retryAfter = response.headers.has('retry-after');
     throw error;
   }
   return payload;
@@ -191,12 +186,14 @@ async function graphRequest(pathname, params, options) {
 
 async function graphHashtagMediaRequest(pathname, params, options) {
   let lastUnsupportedFieldError = null;
+  let fieldReduction = true;
   for (const variant of HASHTAG_MEDIA_FIELD_VARIANTS) {
     try {
       const payload = await graphRequest(pathname, { ...params, fields: variant.fields }, options);
-      return { payload, fieldMode: variant.mode };
+      return { payload, fieldMode: variant.mode, fieldReduction: !!lastUnsupportedFieldError && fieldReduction };
     } catch (error) {
-      if (Number(error?.code || 0) !== 100) throw error;
+      if (Number(error?.code || 0) !== 100 || error.retryAfter || error.status !== 400) throw error;
+      fieldReduction &&= !!hashtagFallbackMode(error.message);
       lastUnsupportedFieldError = error;
     }
   }
@@ -222,14 +219,14 @@ async function graphHashtagMediaRequestWithAdaptiveLimit(pathname, params, optio
       const result = await graphHashtagMediaRequest(pathname, { ...params, limit }, options);
       return { ...result, requestedLimit, appliedLimit: limit };
     } catch (error) {
-      if (!isReducibleGraphLoadError(error)) throw error;
+      if (error?.retryAfter || [401,403,429].includes(error?.status) || !isReducibleGraphLoadError(error)) throw error;
     }
   }
   const basicLimit = limits.at(-1) || requestedLimit;
   const payload = await graphRequest(pathname, {
     ...params,
     limit: basicLimit,
-    fields: BASIC_HASHTAG_MEDIA_FIELDS,
+    fields: HASHTAG_FIELDS.basic,
   }, options);
   return {
     payload,
@@ -250,7 +247,7 @@ function rejectionCounts(rejected) {
 
 function isQuotaDeferral(error) {
   return (error?.code === 'SCAN_BUDGET' && error.quotaReason !== 'unavailable')
-    || error?.status === 429 || [4, 17, 32, 613, 80002].includes(error?.code);
+    || error?.retryAfter || error?.status === 429 || [4, 17, 32, 613, 80002].includes(error?.code);
 }
 
 export async function runWienDealsCombined(options = {}) {
@@ -354,7 +351,7 @@ export async function runWienDealsCombined(options = {}) {
           }, requestOptions);
           if (!Array.isArray(response.payload?.data)) throw new Error('Meta hashtag returned no media collection');
           work.record(response.payload.data,hashtag);
-          return { ...response.payload, fieldMode: response.fieldMode, appliedLimit: response.appliedLimit };
+          return { ...response.payload, fieldMode: response.fieldMode, fieldReduction: response.fieldReduction, appliedLimit: response.appliedLimit };
         },
       });
       const mediaResponse = scan.lastResponse;

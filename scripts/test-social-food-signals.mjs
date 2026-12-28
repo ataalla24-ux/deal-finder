@@ -145,3 +145,21 @@ test('urgent and attractive offers rank up, weak signals cannot skip approval',(
   assert.match(foodReviewQuestion({expiryKind:'review-ttl'}),/Einlösezeitraum/);
   assert.match(foodReviewQuestion({scoutUsername:'test'}),/Lokal/);
 });
+
+test('food review orders independent evidence after OCR without joining unrelated products',()=>{
+  const score=foodReviewPriority;
+  const neutral={title:'Unser Angebot'};
+  const photo=ocrText=>({...neutral,evidence:{mediaEvidence:{ocrText}}});
+  assert.ok(score(photo('Nur heute: Kaffee gratis'))>score(photo('Kaffee gratis')));
+  assert.ok(score(photo('1+1 Waffel'))>=4);
+  assert.ok(score(photo('Pizza 6,00 € statt 10,00 €'))>=4);
+  assert.equal(score(photo('Pizza 8,00 € statt 10,00 €')),0);
+  assert.equal(score({title:'Pizza',metaGraphOcrText:'1+1 auf Schuhe'}),0);
+  assert.equal(score(photo('Kaffee 2 €')),0);
+  assert.equal(score(photo('50 % auf Software')),0);
+  assert.equal(score(photo('Pizza gratis Lieferung')),0);
+  assert.equal(score({...photo('Gratis Döner'),metaGraphIsRepost:true}),0);
+  for(const terms of ['Mindestbestellwert 20 €','2 € Liefergebühr','Bis zu 50 %','Nur für Mitglieder'])
+    assert.ok(score({...photo('Kaffee gratis'),terms})<4);
+  assert.ok(score({...photo('Kaffee gratis'),terms:'Ohne Mindestbestellwert'})>=4);
+});

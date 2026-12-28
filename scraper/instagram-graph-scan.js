@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { storedItem } from './instagram-media-backlog.js';
 import { readMetaRateUsage, inheritGraphRequestTimeout } from './instagram-shared-quota.js';
 
 const HOUR = 3600000;
@@ -36,10 +37,31 @@ export function createGraphRequestBudget(fetchImpl, { maxRequests = 120, usageTh
   };
 }
 
+// A later recent_media page may use the reduced #100 projection and
+// overlap a page fetched moments earlier. Retain the intact original row
+// only from this same scan if its image fields were not requested again.
+// A missing URL in a full response is authoritative. Never restore video
+// links, import another owner's media or combine versions of an album.
+function keepHashtagImage(prior, row, mode) {
+  if (!prior || !['basic', 'rootOriginal', 'media-url'].includes(mode)
+      || typeof row.id !== 'string' || !/^\d+$/.test(row.id)
+      || !Number.isFinite(Date.parse(row.timestamp))
+      || !/^https:\/\/(?:www\.)?instagram\.com\/p\/[a-zA-Z0-9_-]+\/?$/.test(row.permalink)
+      || ['id', 'media_type', 'caption', 'timestamp', 'permalink'].some(key => prior[key] !== row[key])
+      || [prior, row].some(value => value.username || value.media_product_type || value.thumbnail_url
+        || value.is_repost || value.isRepost || value.metaGraphIsRepost)
+      || Object.hasOwn(row, 'media_url') || Object.hasOwn(row, 'children')) return false;
+  const safe = storedItem(prior);
+  if (row.media_type === 'IMAGE') return mode === 'basic' && !prior.children && !!safe.media_url;
+  const panels = safe.children;
+  return row.media_type === 'CAROUSEL_ALBUM' && !prior.media_url && !panels?.incomplete
+    && panels?.data?.length > 0 && panels.data.every(part => part.media_type === 'IMAGE' && part.media_url);
+}
+
 /** Always read the head. Resume bounded backfill separately so busy feeds cannot
  * starve older unseen pages. Two wholly known pages allow an incremental stop;
  * a periodic sweep ignores this heuristic because Meta does not promise order. */
-export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(), maxPages = 3, refreshHours = 6, observationClock }) {
+export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(), maxPages = 3, refreshHours = 6, observationClock, recentHashtag = false }) {
   const limit = boundedInteger(maxPages, 3, 1, 3);
   const previousIds = new Set(Array.isArray(previous.seenIds) ? previous.seenIds : []);
   const sweepAt = Date.parse(previous.lastSweepAt || '');
@@ -76,9 +98,12 @@ export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(
     pages += 1;
     const data = Array.isArray(response.data) ? response.data : [];
     let allKnown = data.length > 0;
+    let newHashtagId = false;
     for (const row of data) {
       const id = String(row?.id || row?.permalink || '');
       if (!id || !previousIds.has(id)) allKnown = false;
+      if (recentHashtag && typeof row?.id === 'string' && /^\d+$/.test(id) && !rows.has(id)) newHashtagId = true;
+      if (recentHashtag && response.fieldReduction === true && keepHashtagImage(rows.get(id), row, response.fieldMode)) continue;
       if (id) rows.set(id, row);
     }
     knownPages = allKnown ? knownPages + 1 : 0;
@@ -96,7 +121,11 @@ export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(
     if (oldPages >= 2) { stopReason = 'age-window'; break; }
     if (!fullSweep && !resume && knownPages >= 2) { stopReason = 'known-pages'; break; }
     if (pages === 1 && resume && limit > 1) nextCursor = resume;
-    if (cursors.has(nextCursor) || nextCursor === after) {
+    // On recent_media the provider documents a constant after cursor.
+    // Continue only if this page introduced an actual new media ID into
+    // this scan. Account cursors, other cycles and all page caps stand.
+    const progressing = recentHashtag && nextCursor === after && newHashtagId;
+    if (!progressing && (cursors.has(nextCursor) || nextCursor === after)) {
       incomplete = true;
       stopReason = 'cursor-loop';
       nextCursor = '';
@@ -163,7 +192,7 @@ export async function scanGraphSource({ key, store, now, cacheMinutes = 30, ...o
   if (!previous.report?.incomplete && Array.isArray(previous.rows) && age >= 0 && age < cacheMinutes * 60000) {
     return { rows: previous.rows, report: { ...previous.report, pages: 0, cacheHit: true }, lastResponse: previous.metadata || {} };
   }
-  const result = await scanGraphPages({ ...options, previous: previous.checkpoint, now });
+  const result = await scanGraphPages({ ...options, previous: previous.checkpoint, now, recentHashtag: key.startsWith('hashtag:') });
   // Child paging URLs can contain Graph credentials. Persist media fields only.
   const cleanMedia = (row) => {
     const clean = Object.fromEntries(['id', 'caption', 'timestamp', 'username', 'name', 'media_type', 'media_product_type', 'permalink', 'media_url', 'thumbnail_url', 'like_count', 'comments_count']

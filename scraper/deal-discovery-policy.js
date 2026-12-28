@@ -333,6 +333,35 @@ function mandatorySpend(text) {
   return false;
 }
 
+// Only compare a saving and a mandatory cost in one assertion. A minimum
+// order is a condition, not a fee. Never infer prices across products.
+function guestCostQuestion(deal, texts) {
+  if (!texts.some(foodProduct) && !/^(?:essen|kaffee|trinken|food|gastro)$/i.test(deal.category||'')) return;
+  const spend = /\b(?:mindest[ -]?(?:bestellwert|bestellmenge|umsatz|konsum(?:ation)?|verzehr|einkauf\w*)|minimum (?:order|spend)|mbw)\b/;
+  const charge = /\b(?:liefer|service|bearbeitungs|bestell|buchungs|verpackungs)[ -]?(?:kosten|gebuehr(?:en)?)\b|\b(?:service|delivery) fee\b/;
+  const required = texts.map(t=>t.replace(/\b(?:ohne|keine?n?|kein|no|entfaellt)\s+(?:\d+(?:[.,]\d+)?\s*€\s*)?(?:mindest\w+|lieferkosten|(?:service|liefer)gebuehr|mbw|minimum (?:order|spend)|(?:service|delivery) fee)\b/g,' '));
+  const terms = required.some(t=>spend.test(t) || charge.test(t));
+  if (!terms) return;
+  // Ambiguous or optional fees can only prompt review, never a rejection.
+  const rebate = /(?:^|[^\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)\s*(?:rabatt|ersparnis|nachlass|gutschein|off)\b/gu;
+  const mandatory = /\b(?:zzgl\.?|zuzueglich|plus|verpflichtend\w*|obligatorisch\w*)\s+(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)\s*(?:(?:liefer|service|bearbeitungs|bestell|buchungs|verpackungs)[ -]?gebuehr|service fee)\b/gu;
+  const cents = match => Math.round(Number(match[1].replace(',','.'))*100);
+  const benefits = new Set(), zero = new Set();
+  for (const t of required) {
+    const savings = [...t.matchAll(rebate)];
+    for (const s of savings) benefits.add(cents(s));
+    const fees = [...t.matchAll(mandatory)];
+    if (savings.length!==1 || fees.length!==1 || !cents(savings[0]) || cents(fees[0])<cents(savings[0])) continue;
+    const between=t.slice(savings[0].index+savings[0][0].length,fees[0].index);
+    if (/^[\s,;()+:–-]*$/.test(between) && !/\b(?:optional|alternativ|oder|entfaellt|abholung|ausgenommen|nur bei|gratis|kostenlos|weitere|falls|sofern|statt|keine?|nicht)\b|%|1\s*\+\s*1/.test(t))
+      zero.add(cents(savings[0]));
+  }
+  if (benefits.size===1 && zero.has([...benefits][0]) && !texts.some(t=>directAdvantage.test(t) || /%|\b(?:oder|optional|entfaellt|abholung|ausgenommen|statt|bei lieferung|nur bei|zusaetzlich|zweite\w*)\b/.test(t)))
+    return verdict('hold','mandatory-fee-cancels-saving');
+  if (texts.some(t=>directAdvantage.test(t) || /\b(?:rabatt|nachlass|ersparnis|statt|gutschein)\b|[-−]\s*\d+\s*%/.test(t)))
+    return verdict('review','net-food-benefit','Welcher Preisvorteil bleibt beim erforderlichen Bestellwert nach allen Pflichtgebühren tatsächlich übrig?');
+}
+
 export function automaticSlackOfferAssessment(deal = {}) {
   const base = consumerOfferAssessment(deal);
   if (base.status==='exclude'||base.status==='hold'
@@ -369,7 +398,9 @@ export function automaticSlackOfferAssessment(deal = {}) {
   const saving = benefits.some(t=>directAdvantage.test(t)
     || /\b(?:ohne\s+aufpreis|zum\s+gleichen\s+preis|halber\s+preis|halbpreis|half\s+price|[1-9]\s*\+\s*[1-9]|[1-9]\s*=\s*[1-9])\b|[-−]\s*[1-9]\d?\s*%/u.test(t)
     || /\b(?:statt|ersparnis|spar\w*|rabatt|discount|save|bonus)\s+(?:von\s+)?€?\s*[1-9]\d*|\b[1-9]\d*(?:[.,]\d+)?\s*(?:€|eur(?:o)?\b|%)\s*(?:rabatt|cashback|bonus|sparen|guenstiger|weniger|off|discount)\b/u.test(t));
-  if (saving) return base;
+  const cost = guestCostQuestion(deal,texts);
+  if (cost?.status==='hold') return cost;
+  if (saving) return base.status==='review' ? base : cost || base;
   if (texts.some(t=>/\bfree[\s\p{Pd}]+flow(?:ing)?\b/u.test(t)))
     return verdict('hold','free-flow-without-saving');
   if (!reward && texts.some(t=>/\b(?:mitspieler\w*|spielpartner\w*|trainingspartner\w*|matchmaking|find (?:a |your )?partner)\b/.test(t))

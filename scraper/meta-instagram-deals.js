@@ -1,4 +1,5 @@
 import {hotelStayAd,ticketDrinkTitle} from './meta-ad-review.js';
+import {planAccountTiming} from './instagram-account-timing.js';
 import {prioritySources,prioritizePlanned} from './instagram-work-routing.js';
 import {delegateMedia,mediaState,instagramMediaCoverage} from './instagram-media-worker.js';
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
@@ -1575,7 +1576,8 @@ async function fetchMetaJson(url, config, fetchImpl = fetch) {
       // Parse only the provider's message. The URL in error.message names
       // *every* requested field even when Meta rejected just one of them.
       if (Number(error.code) === 100) error.hashtagFieldMode = hashtagFallbackMode(payload?.error?.message);
-      error.retryAfter = response.headers.get('retry-after') || '';
+      error.retryAfter = response.headers.get('retry-after') ?? '';
+      error.receivedRetryAfter = response.headers.has('retry-after');
       lastError = error;
       if (isAdPayloadTooLarge(error)) throw error;
       if (![429, 500, 502, 503, 504].includes(response.status) || attempt >= config.maxRetries) throw error;
@@ -1793,15 +1795,15 @@ function instagramHashtagSearchUrl(config, tag) {
 const BASIC_INSTAGRAM_MEDIA_FIELDS = 'id,caption,media_type,permalink,timestamp,like_count,comments_count';
 const OCR_INSTAGRAM_MEDIA_FIELDS = `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`;
 
-const HASHTAG_FIELDS = {
-  full: OCR_INSTAGRAM_MEDIA_FIELDS,
+// The recent_media edge has a smaller field allowlist than Business
+// Discovery. Both hashtag collectors share snapshots, so use the same
+// projection even on first contact. The album itself has no media_url.
+// https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-hashtag/recent-media
+export const HASHTAG_FIELDS = Object.freeze({
   originals: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url,children{media_type,media_url}`,
   rootOriginal: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url`,
-  withoutProductType: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}`,
-  withoutChildren: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,thumbnail_url`,
-  withoutThumbnail: `${BASIC_INSTAGRAM_MEDIA_FIELDS},media_product_type,media_url,children{media_type,media_url}`,
   basic: BASIC_INSTAGRAM_MEDIA_FIELDS,
-};
+});
 function hashtagAssetMode(raw) {
   const item=storedItem(raw);
   const media=[item,...(item.children?.data||[])];
@@ -1809,15 +1811,16 @@ function hashtagAssetMode(raw) {
   return media.some(row=>row.thumbnail_url) ? 'previewOnly' : 'noAsset';
 }
 
-function hashtagFallbackMode(message) {
+// Empty means the cause is ambiguous. A metadata-only fallback remains
+// possible but is never evidence that a previous image may be retained.
+export function hashtagFallbackMode(message) {
   const reason = cleanText(message, 300);
-  if (!/\bfield\b/i.test(reason) || /permission|access token|private|authorization|unsupported get request/i.test(reason)) return 'basic';
-  const names = new Set(reason.match(/\b(?:media_product_type|children|thumbnail_url|media_url)\b/g));
-  if (names.size !== 1) return 'basic';
-  if (names.has('media_product_type')) return 'withoutProductType';
-  if (names.has('children')) return 'withoutChildren';
-  if (names.has('thumbnail_url')) return 'withoutThumbnail';
-  return 'basic';
+  if (!/\bfields?\b/i.test(reason) || /permission|access token|private|authorization|unsupported get request/i.test(reason))
+    return '';
+  if (/\bmedia_url\b/i.test(reason)) return 'basic';
+  // Meta can report the rejected expansion with a generic "#100 Please
+  // read documentation for supported fields". Keep the allowed root URL.
+  return /\bchildren\b|\bsupported fields\b/i.test(reason) ? 'rootOriginal' : '';
 }
 
 function instagramHashtagMediaUrl(config, hashtagId, mode, after = '') {
@@ -1980,8 +1983,8 @@ async function fetchGraphMediaWithFallback(primaryUrl, fallbackUrl, config, fetc
   } catch (error) {
     if (Number(error?.code || 0) !== 100) throw error;
     if (typeof fallbackUrl === 'function') {
-      if (error.retryAfter || isGlobalMetaGraphError(error)) throw error;
-      fallbackUrl = fallbackUrl(Object.hasOwn(HASHTAG_FIELDS, error.hashtagFieldMode) ? error.hashtagFieldMode : 'basic');
+      if (error.receivedRetryAfter || isGlobalMetaGraphError(error)) throw error;
+      fallbackUrl = fallbackUrl(error.hashtagFieldMode);
     }
     return fetchMetaJson(fallbackUrl, config, fetchImpl);
   }
@@ -2090,7 +2093,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       .filter((account) => !initialAccounts.some((selected) => selected.username === account.username))
       .slice(0, baselineReserve.length)
     : baselineReserve;
-  const accountQueue = [...prioritizePlanned(initialAccounts,config.originalPriority?.accounts,a=>a.username),
+  const timing = planAccountTiming(initialAccounts, reserveAccounts, config, state, now);
+  const accountQueue = [...prioritizePlanned(timing.accounts,config.originalPriority?.accounts,a=>a.username),
     ...prioritizePlanned(reserveAccounts,config.originalPriority?.accounts,a=>a.username)];
   const receipts = new Map();
   const profileTime = () => config.dailyCoverage ? config.profileNow() : now;
@@ -2215,13 +2219,6 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         continue;
       }
       const sourceKey=`hashtag:${tag}`;
-      const previousRows=config.scanStore.get(sourceKey)?.rows;
-      // Some nonempty hashtag pages reject the larger field set without
-      // identifying one unsupported field. On the next *due* scan ask for
-      // originals without optional preview/product fields. Do not retry a
-      // successful page or change the scan cache, source admission or limits.
-      const originalsFirst=Array.isArray(previousRows) && previousRows.length>0
-        && previousRows.every(row=>hashtagAssetMode(row)==='noAsset');
       const response = await scanGraphSource({
         key: sourceKey, store: config.scanStore, now, observationClock: config.profileNow,
         cacheMinutes: config.scanCacheMinutes, maxPages: config.maxPagesPerSource,
@@ -2229,11 +2226,12 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         fetchPage: async (after) => {
           // Reuse the single #100 fallback slot and the same quota-bound
           // transport. A successful but assetless page never triggers a retry.
-          let mode = originalsFirst ? 'originals' : 'full';
+          let mode = 'originals', reduced = false;
           const page = await fetchGraphMediaWithFallback(
             instagramHashtagMediaUrl(config, hashtagId, mode, after),
             fallback => {
-              mode = originalsFirst ? (fallback==='withoutChildren'?'rootOriginal':'basic') : fallback;
+              reduced = !!fallback;
+              mode = fallback || 'basic';
               return instagramHashtagMediaUrl(config, hashtagId, mode, after);
             }, config, tagFetch,
           );
@@ -2245,7 +2243,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
             stats.rows++;
             stats[hashtagAssetMode(rawItem)]++;
           }
-          return page.payload;
+          return { ...page.payload, fieldMode: mode, fieldReduction: reduced };
         },
       });
       coverage.push({ source: `#${tag}`, ...response.report });
@@ -2337,6 +2335,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     usage,
     hashtagIds,
     selectedAccounts,
+    accountTiming: timing.report(selectedAccounts, coverage, receipts, raw),
     successfulAccounts,
     receipts,
     backfillAttempts: Math.max(0, selectedAccounts.length - initialAccounts.length),
@@ -3202,6 +3201,7 @@ export async function runMetaInstagramCollector(options = {}) {
     }
     receipts = result.receipts;
     report.sources.instagramGraph.coverage = result.coverage;
+    if (result.accountTiming) report.sources.instagramGraph.accountTiming = result.accountTiming;
     if (result.hashtagFieldPages) report.sources.instagramGraph.hashtagFieldPages = result.hashtagFieldPages;
     report.sources.instagramGraph.requestBudget = result.requestBudget;
     report.sources.instagramGraph.sharedQuota = fetchImpl.quotaStats || null;

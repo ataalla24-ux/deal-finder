@@ -67,17 +67,39 @@ export function socialFoodDraft(caption) {
 
 // Only for ordering existing manual review candidates within their budget.
 // Untrusted wording never creates a date, an approval or a new candidate.
+// Rank only after the available media were processed. A title, caption
+// and OCR line can each contain an offer, but must never complete one another.
 export function foodReviewPriority(row) {
-  const text = [row.title,row.description,row.textSample,row.originalOcrText].filter(Boolean).join(' ').slice(0,8000);
-  const intent = foodOfferIntent(text);
-  if (intent < 0 || /(?:happy\s*hour|vorteilsclub|alkohol|cocktails?|spritzer|\bbier\b|\bwine\b)/iu.test(text)) return 0;
-  const launch = /(?:neu|wieder)?eröffnung|(?:re|grand )?opening|jubiläum|açılış|otvorenje/iu.test(text);
-  const short = /(?:nur heute|heute nur|today only|only today|sadece bugün|nur am \d{1,2}\.)/iu.test(text);
-  const low = /\b(?:keba[bp]|döner|burger|kaffee|pizza|coffee)\b[^.!?\n\d]{0,20}(?:[012](?:[.,]00)?\s*(?:€|euro\b)|€\s*[012](?![\d.,]))/iu.test(text);
-  const high = /(?:^|[^\d.,])[4-9]\d\s*%\s*(?:auf|off|rabatt|günstiger)/iu.test(text);
-  const benefit = intent > 0 || high || low;
-  return (benefit ? 4 : 0) + (benefit && short ? 2 : 0) + Number(launch && (benefit || hasDiscountHint(text)));
+  const sources = [...new Set([row.title,row.description,row.textSample,row.originalOcrText,
+    row.metaGraphCaption,row.metaGraphOcrText,row.caption,row.postCaption,row.originalCaption,
+    row.evidence?.mediaEvidence?.ocrText,row.evidence?.originalOcrText,row.evidence?.textSample,
+    row.terms,row.redemptionConditions].filter(v=>typeof v==='string' && v.trim()).map(v=>v.slice(0,8000)))];
+  if (isSocialRepost(row) || sources.some(text=>foodOfferIntent(text)<0
+    || /(?:happy\s*hour|vorteilsclub|alkohol|cocktails?|spritzer|\bbier\b|\bwine\b)/iu.test(text))) return 0;
+  // Conditions require review. Do not rank gross discounts as unconditional.
+  const conditional = sources.some(t=>/\b(?:mindest\w*|mbw|minimum (?:order|spend)|\w*gebühr\w*|lieferkosten|service fee|delivery fee|bis zu|up to|neukunden\w*|mitglied\w*|mit punkten|ab \d+\s*€)/iu.test(
+    t.replace(/\b(?:ohne|kein\w*|no)\s+(?:mindest\w+|\w*gebühr\w*|lieferkosten|minimum (?:order|spend))\b/giu,' ')));
+  let best=0;
+  for (const source of sources) {
+    const launch = /(?:neu|wieder)?eröffnung|(?:re|grand )?opening|jubiläum|açılış|otvorenje/iu.test(source);
+    const short = /(?:nur heute|heute nur|today only|only today|sadece bugün|nur am \d{1,2}\.)/iu.test(source);
+    for(const text of source.split(/[!?;\n•]|\.(?=\s|$)/u)) {
+      if(!text.trim()) continue;
+      const food = /(?<!\p{L})(?:keba[bp]|döner|doener|d[üu]r[üu]m|burger|kaffee|pizza|coffee|sushi|falafel|ramen|bubble tea|espresso|croissant|waffel|eis|gelato|krapfen|schnitzel|bagel|bowls?|menü|speisen|essen|getränke?)s?(?!\p{L})/iu.test(text);
+      const low = /\b(?:keba[bp]|döner|burger|kaffee|pizza|coffee)\b[^.!?\n\d]{0,20}(?:[012](?:[.,]00)?\s*(?:€|euro\b)|€\s*[012](?![\d.,]))/iu.test(text);
+      const high = /(?:^|[^\d.,])[4-9]\d\s*%\s*(?:auf|off|rabatt|günstiger)/iu.test(text);
+      const pair = text.match(/(?:^|[^\d.,])(\d{1,3}(?:[.,]\d\d?)?)\s*(?:€|eur(?:o)?\b)\s+statt\s+(\d{1,3}(?:[.,]\d\d?)?)\s*(?:€|eur(?:o)?\b)/iu);
+      const prices = pair && (text.match(/€|\beur(?:o)?\b/giu)||[]).length===2
+        && Number(pair[1].replace(',','.'))>0 && Number(pair[1].replace(',','.'))<=0.6*Number(pair[2].replace(',','.'));
+      const extra = /\b(?:1\s*\+\s*1|bogo|gratis|kostenlos\w*|free)\b(?!\s*(?:versand|lieferung|delivery|shipping|wifi|wlan|download|flow)\b)/iu.test(text.replace(/\b(?:gluten|sugar|alcohol|nut|dairy|fat)[- ]free\b/giu,''));
+      const benefit = foodOfferIntent(text)>0 || (food && (high || prices || extra)) || (low && (launch || short || hasDiscountHint(text)));
+      if(benefit) best=Math.max(best,4+2*Number(short)+Number(launch));
+      else if(launch && hasDiscountHint(text)) best=Math.max(best,1);
+    }
+  }
+  return conditional ? Math.min(best,2) : best;
 }
+
 export function foodReviewQuestion(deal) {
   const kind = deal.evidence?.socialFoodAudit?.lossCategory || deal.socialFoodReviewReason;
   if (kind === 'weak-merchant-evidence' || (!deal.merchantUsername && deal.scoutUsername))

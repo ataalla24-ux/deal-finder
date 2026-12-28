@@ -89,7 +89,38 @@ export function gastroWindow({feedback,candidateIndex,feed,start,end,now=end}) {
     confirmedIncremental:null,independentMisses:null,falseAlarms:null,sourceCostUsd:null};
 }
 
-export function gastroOperations({feedback,feed,candidateIndex,validity,sourceHealth,meta,state,web,now=new Date()}={}){
+// Public aggregate only. The detached media worker, collector and ingestion
+// ledger measure different populations. Never add them together.
+export function instagramProgress({processing,worker,meta,now}) {
+  const valid = value=>ts(value)<=+now && ts(value)>0;
+  const snapshot = (at,details)=>({asOf:new Date(ts(at)).toISOString(),stale:+now-ts(at)>3*hour,...details});
+  const fields=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,n(obj?.[k])]));
+  let intake=null, media=null, repeatReads=null;
+  const matches=rows(processing?.sources).filter(s=>s?.source==='meta-instagram');
+  if(matches.length===1 && valid(processing?.generatedAt)){
+    const row=matches[0], k=row.counts, work=row.metaWork;
+    const groups=fields(work?.groups,['awaitingVienna','awaitingMedia','awaitingOriginal','awaitingAdCreative',
+      'awaitingModelResponse','retryLater','candidateFollowUp','review']);
+    const balanced=row.balanceStatus==='balanced' && k?.duplicateOpen===0 && k.invalidRecords===0;
+    const covered=work?.version===1 && n(k?.openOperational)!==null && k.openOperational===work.total
+      && Object.values(groups).every(v=>v!==null) && Object.values(groups).reduce((a,b)=>a+b,0)===work.total;
+    if(valid(row.updatedAt) && ts(row.updatedAt)<=ts(processing.generatedAt))
+      intake=snapshot(row.updatedAt,{balanced,...fields(k,['openOperational','openHistorical','openBlocked',
+        'over24HoursOperational','awaitingDelivery','archivedOnce']),groups:balanced&&covered?groups:null});
+  }
+  if(valid(worker?.finishedAt) && ts(worker.generatedAt)<=ts(worker.finishedAt) && worker.version===1)
+    media=snapshot(worker.finishedAt,{...fields(worker,['analyzed','withOcrText','modelCalls','unconfirmedRequests',
+      'backlogPending','totalTokens','accepted']),missingOriginal:n(worker.coverageGaps?.['missing-original'])});
+  const timing=meta?.sources?.instagramGraph?.accountTiming;
+  if(valid(meta?.generatedAt) && timing?.version===1) {
+    const keys=['profiles','scouts','exactWeekday','approaching','shifted','attempts','reads','nearTarget',
+      'newerPosts','withinHour','lagMinutes'];
+    repeatReads=snapshot(meta.generatedAt,{control:fields(timing.control,keys),timed:fields(timing.timed,keys)});
+  }
+  return {intake,media,repeatReads};
+}
+
+export function gastroOperations({processing,worker,feedback,feed,candidateIndex,validity,sourceHealth,meta,state,web,now=new Date()}={}){
   const at=+now, flags=[], pool=state?.mediaBacklog, budget=meta?.mediaClassificationBudget;
   const media=meta?.sources?.instagramGraph?.mediaEvidence;
   const allEligible=budget?.mode==='all-eligible';
@@ -122,7 +153,7 @@ export function gastroOperations({feedback,feed,candidateIndex,validity,sourceHe
   if(allEligible&&fresh&&budget.limitReason==='instagram-provider-limit-invalid')flags.push('instagram-provider-limit-invalid');
   if(!allEligible&&fresh&&budget?.allowedThisRun>budget?.callsThisRun&&media?.aiRetryBudgetDeferred>0)
     flags.push('review-unused-vision-capacity');
-  return {version:1,daily,fortnight,flags,sourceChecks:metrics,elapsedEndDates:ended,
+  return {version:1,daily,fortnight,flags,instagram:instagramProgress({processing,worker,meta,now}),sourceChecks:metrics,elapsedEndDates:ended,
     media:{open:n(pool?.length),over24h:age,fresh,postsFetched:n(meta?.freshPostsFetched),analyzed:n(media?.analyzed),
       ocr:n(media?.withOcrText),cached:n(media?.cached),aiCalls:n(allEligible?media?.aiCalls:budget?.callsThisRun),
       aiAllowed:n(budget?.allowedThisRun),

@@ -1004,7 +1004,7 @@ function photoApprovalNotice(deal) {
 
 function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals, crossSource) {
   const validity = ensureObject(deal.validity);
-  const question = isCommunitySubmission(deal) ? '' : consumerOfferAssessment(deal).question;
+  const question = isCommunitySubmission(deal) ? '' : automaticSlackOfferAssessment(deal).question;
   const source = deal.metaGraphCaption || deal.caption;
   const clockMismatch = originalDailyClockMismatch(deal);
   const sourceProduct = bogoTitleMismatch(deal.title, source);
@@ -1100,7 +1100,7 @@ function pendingDealGroups(deals) {
 }
 
 function buildSocialFoodReviewMessage(deal, index, mapContext) {
-  const note = consumerOfferAssessment(deal).question ? '' : '*'+foodReviewQuestion(deal)+'*\n';
+  const note = automaticSlackOfferAssessment(deal).question ? '' : '*'+foodReviewQuestion(deal)+'*\n';
   return buildSlackMessage(deal, index, mapContext).replace(
     '_Mit ✅ freigeben_',
     note+'_Food-Review: Originalpost prüfen, bei Bedarf mit `edit` korrigieren, dann ✅ freigeben oder mit ❌ als unpassend markieren._',
@@ -1709,6 +1709,13 @@ function compareSlackDeals(left, right) {
   if (validityDifference) return validityDifference;
   const directUrlDifference = directOfferUrlRank(right) - directOfferUrlRank(left);
   if (directUrlDifference) return directUrlDifference;
+  // Keep the existing source and validity order. Break ties between
+  // automated food cards by what the source says customers can redeem.
+  if (foodDiscoveryPriority(left)) {
+    const rank = d => isCommunitySubmission(d) || d.businessSubmissionId ? 0 : foodReviewPriority(d);
+    const benefit = rank(right) - rank(left);
+    if (benefit) return benefit;
+  }
   const qualityDifference = Number(right.qualityScore || 0) - Number(left.qualityScore || 0);
   if (qualityDifference) return qualityDifference;
   const rightDate = parseDealDate(right.pubDate)?.getTime() || 0;
