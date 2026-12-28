@@ -283,7 +283,11 @@ await check('large indexes fail before any Slack post; labels cannot inject ment
 
 await check('workflow persists only Slack identities, uses public confirmation, and keeps secrets out of tests', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/slack-live-deal-list.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /pages-build-deployment/);
+  assert.match(workflow, /workflow_call:/);
+  assert.match(workflow, /schedule:/);
+  const caller = fs.readFileSync(new URL('../.github/workflows/pages-publication.yml', import.meta.url), 'utf8');
+  assert.ok(caller.includes('uses: ./.github/workflows/slack-live-deal-list.yml'));
+  assert.match(caller, /needs\.deploy\.outputs\.published == 'true'/);
   assert.match(workflow, /head_repository\.full_name == github\.repository/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /if: always\(\)/);

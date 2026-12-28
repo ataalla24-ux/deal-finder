@@ -10,6 +10,8 @@ import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,disc
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const busy=new Set();
+const checkpointProgress=Symbol('checkpoint-progress');
+const batchRemote=Symbol('batch-remote');
 const json=canonicalDiscoveryJSON;
 const terminal=r=>['slack-delivered','review-delivered'].includes(r?.stage);
 export function discoverySourceChanged(names,root) {
@@ -148,6 +150,8 @@ export function publishDiscoveryCheckpoint(source,options={}) {
 }
 function publishOnce(source,options,rejected,firstAttempt) {
   if(typeof source!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(source)) throw Error('invalid-discovery-source');
+  const progress=options[checkpointProgress]||{};
+  progress.phase='local-receipt';
   const root=options.root||ROOT,now=(options.clock||Date.now)();
   if(process.env.DISCOVERY_STATE_DURABLE!=='1' && !options.allowPublish) return {published:false,reason:'local-only'};
   if(busy.has(source)) throw Error('discovery-publication-reentered');
@@ -162,6 +166,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     receipt=JSON.parse(fs.readFileSync(receiptPath,'utf8'));
     if(!/^[a-f0-9]{40}$/.test(receipt?.head)|| !Number.isSafeInteger(receipt.at)) throw Error('invalid-discovery-local-receipt');
   }catch(e){if(e.code!=='ENOENT') throw e;}
+  if(receipt) progress.lastConfirmedHead=receipt.head;
   if(!options.force && receipt?.at<=now && receipt.at>now-60000) return {published:false,reason:'checkpoint-interval'};
   busy.add(source);
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'discovery-publish-'));
@@ -188,6 +193,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
   };
   let pushParent;
   try {
+    progress.phase='load-local';
     const instagram=source==='meta-instagram',vienna=source==='vienna-websites';
     const snapshot=instagram && readInstagramPublicationState({root,key:options.key,mediaSession:options.mediaSession});
     let latestDigest;
@@ -241,6 +247,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
       latestDigest=read.digest;
       return read.state;
     }
+    progress.phase='verify-base';
     const prior=stateAt(base,'base');
     // Authenticating all page originals can take longer than the interval
     // between other writers' commits. Stage immutable objects first so the
@@ -255,8 +262,20 @@ function publishOnce(source,options,rejected,firstAttempt) {
       const active=discoveryStateFiles(source,{root,key:options.key});
       prepared={active,hashes:hashFiles(active)};
     }
-    git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
-    const remote=git(['rev-parse','origin/main']).trim();
+    progress.phase='fetch';
+    // Share a verified remote *read* only within this batch, only if both
+    // local and upstream still match the authenticated base for this source.
+    // Re-fetch for any write, receipt merge, retry or media transaction.
+    const snapshotRef=options[batchRemote];
+    let remote=snapshotRef?.head;
+    if(!remote || instagram || rejected || !prior || json(local)!==json(prior)
+        || json(addAcks(local,prior.receipts))!==json(prior)
+        || git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/'])) {
+      git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
+      remote=git(['rev-parse','origin/main']).trim();
+      if(snapshotRef) snapshotRef.head=remote;
+    }
+    progress.phase='verify-remote';
     if(rejected) {
       if(remote===rejected.head) throw Error('discovery-main-race');
       git(['merge-base','--is-ancestor',rejected.head,remote]);
@@ -269,6 +288,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const sameTree=base===remote || ((source==='meta-instagram'||source==='vienna-websites')
       && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
     const latest=sameTree?prior:stateAt(remote,'remote');
+    progress.phase='merge';
     const merged=mergeDiscoveryPublication(prior,latest,local);
     // A concurrent receipt changes the canonical payload. In that case
     // discard the staged list, seal the actual merge and verify it again.
@@ -278,6 +298,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
     else if(!prepared) digest=saveDiscoveryState(source,merged,{root,key:options.key,now}).digest;
     const active=prepared?.active??discoveryStateFiles(source,{root,key:options.key});
     const remember=head=>{
+      progress.phase='receipt';
+      if(snapshotRef) snapshotRef.head=head;
       const tempReceipt=receiptPath+'.'+process.pid+'.tmp';
       fs.writeFileSync(tempReceipt,JSON.stringify({head,at:now}),{mode:0o600,flag:'wx'});
       fs.renameSync(tempReceipt,receiptPath);
@@ -286,6 +308,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     // Same authenticated data can have a different IV on the remote. Do not
     // churn its ciphertext or initiate an unrelated write from Central.
     if((!instagram||digest===latestDigest) && json(merged)===json(latest)) return remember(remote);
+    progress.phase='stage';
     const index=path.join(tmp,'index');const env={GIT_INDEX_FILE:index};
     git(['read-tree',remote],{env});
     const previousFiles=git(['ls-tree','-r','--name-only',remote,'--','source-state/discovery-work/'+source+'/']).trim().split('\n').filter(Boolean);
@@ -300,6 +323,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
       pushParent={head:remote,digest};
       const push=['push',...(instagram||vienna?['--porcelain']:[]),'origin',head+':refs/heads/main'];
+      progress.phase='push';
       try {git(push);}
       catch(error) {
         // A dropped connection can hide a successful atomic update. Confirm
@@ -324,13 +348,21 @@ function publishOnce(source,options,rejected,firstAttempt) {
 export function publishDiscoverySources(sources,options={},publish=publishDiscoveryCheckpoint) {
   const results=[];
   let failures=0;
+  const shared={};
   for(const source of new Set(sources)) {
-    try {results.push(publish(source,options));}
+    const progress={phase:'checkpoint'};
+    const label=typeof source==='string' && /^[a-z][a-z0-9-]{0,63}$/.test(source)?source:'invalid-source';
+    try {
+      const row=publish(source,{...options,[checkpointProgress]:progress,[batchRemote]:shared});
+      results.push({...row,source:label});
+    }
     catch (error) {
       // Separate source states share no transaction. A single conflicting
       // producer must not suppress the other independent checkpoints.
       failures++;
-      results.push({published:false,reason:discoveryFailureCode(error)});
+      delete shared.head;
+      results.push({published:false,source:label,phase:progress.phase,reason:discoveryFailureCode(error),
+        lastConfirmedHead:progress.lastConfirmedHead||null,pending:true});
     }
   }
   return {results,failures};

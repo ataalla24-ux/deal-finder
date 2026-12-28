@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'fs';
+import { isPublishedTwoStage, offerStart, reviewedOffer } from './public-offer-window.mjs';
 import { polishHtml } from './polish-website.mjs';
 import { dealPhoto } from './deal-photos.mjs';
 import { websiteDealArticle } from './website-deal-articles.mjs';
@@ -107,15 +108,6 @@ function calendarDate(value) {
   return date && date.toISOString().slice(0, 10) === match[1] ? match[1] : '';
 }
 
-function isPublishedTwoStage(deal, now) {
-  const lifecycle = deal.pipelineLifecycle;
-  const published = parseDate(lifecycle?.publishedAt || deal.publishedAt);
-  return deal.approvalPublicationMode === 'two-stage-v1'
-    && lifecycle?.manualDecision === 'approved' && lifecycle.stage === 'published'
-    && ['ok', 'warning'].includes(deal.validity?.status)
-    && published && published.getTime() <= now.getTime();
-}
-
 function currentValidity(deal, now) {
   const publishedTwoStage = isPublishedTwoStage(deal, now);
   if (deal.approvalPublicationMode === 'two-stage-v1' && !publishedTwoStage) return null;
@@ -130,7 +122,7 @@ function currentValidity(deal, now) {
       expiryDay: end ? '' : today, expiryLabel: schedule.literal, schedule: true };
   }
   const validOn = calendarDate(deal.validOn);
-  const validFrom = calendarDate(deal.validFrom);
+  const validFrom = calendarDate(offerStart(deal));
   const validUntil = calendarDate(deal.validUntil);
   // Invalid explicit dates cannot establish a current offer or its end date.
   if ([['validOn', validOn], ['validFrom', validFrom], ['validUntil', validUntil]]
@@ -145,6 +137,17 @@ function currentValidity(deal, now) {
     });
     if (starts.some(start => start > today)) return null;
   }
+  // Day-only sentinels must keep the Vienna calendar day. An explicit
+  // earlier time on that same day wins, even for legacy recurring records.
+  const day = validOn || validUntil;
+  const end = parseDate(deal.expires);
+  if (day && end && dateOnly(end) === day && /T\d\d:\d\d/.test(deal.expires)
+    && !/T23:59:59(?:\.999)?Z$/.test(deal.expires)
+    && (['time', 'minute'].includes(deal.expiresPrecision) || deal.expiryKind === 'recurring'
+      || (!deal.expiresPrecision && !/:59:59(?:\.999)?Z$/.test(deal.expires)))) {
+    if (+now >= +end || (validOn && validOn !== today)) return null;
+    return { expiryDate: end, expiryRaw: deal.expires, expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: true };
+  }
   if (validOn) {
     if (validOn !== today) return null;
     return { expiryDate: parseDate(`${validOn}T12:00:00Z`), expiryRaw: validOn, expiryDay: validOn, expiryLabel: 'Gültig am' };
@@ -158,7 +161,7 @@ function currentValidity(deal, now) {
       && deal.validity.warnings.includes('kein Ablaufdatum gefunden'));
   const expiryDate = parseDate(deal.expires);
   if (publishedTwoStage && /^\d{4}-\d{2}-\d{2}/.test(String(deal.expires || '')) && !calendarDate(deal.expires)) return null;
-  if (expiryDate && expiryDate.getTime() < now.getTime()) return null;
+  if (expiryDate && expiryDate.getTime() <= now.getTime()) return null;
   if (expiryDate && !unknownEnd) {
     return { expiryDate, expiryRaw: String(deal.expires || ''), expiryDay: '', expiryLabel: 'Gültig bis' };
   }
@@ -238,22 +241,6 @@ const cardCopy = new Map([
   }],
 ]);
 
-// Fill missing website dates only for these exact, already published offers.
-const reviewedWebsiteOffers = new Map([
-  ['meta-ig-18092703281322808', {
-    originalUrl: 'https://www.instagram.com/reel/DhLBjK8orqd/',
-    sourceUrl: 'https://klanglichtimpark.at/faq',
-    // The organizer's homepage lists the last day; the FAQ explains ticketing.
-    validUntil: '2027-01-10',
-    description: 'Beim Klanglicht im Park im Schwarzenberggarten beim Belvedere in Wien haben Kinder bis einschließlich 5 Jahren freien Eintritt. Andere Tickets kosten je nach Termin und Altersgruppe unterschiedlich viel. Preise und Zeitfenster im offiziellen Ticketshop prüfen; an Silvester gelten Sonderzeiten.',
-  }],
-  ['power-729bbd101e30', {
-    originalUrl: 'https://www.mediamarkt.at/de/campaign/peaq',
-    validUntil: '2026-12-31',
-    description: 'Beim Kauf einer teilnehmenden PEAQ-Partybox gibt es bis 31. Dezember 2026 einen PEAQ Rolling-Kopfhörer dazu. Das ist eine Gratiszugabe, kein kostenloser Kopfhörer ohne Kauf. Teilnehmende Modelle und Verfügbarkeit auf der Aktionsseite prüfen.',
-  }],
-]);
-
 function selectDeals(feed, now, mappedAddresses) {
   return (Array.isArray(feed.deals) ? feed.deals : [])
     .filter((deal) => !isFlightDeal(deal))
@@ -261,18 +248,13 @@ function selectDeals(feed, now, mappedAddresses) {
       let validity = currentValidity(deal, now);
       if (!validity) return [];
       const sourceUrl = safeUrl(deal.url);
-      const review = reviewedWebsiteOffers.get(deal.id);
-      const appliedReview = validity.expiryUnknown && review?.originalUrl === sourceUrl ? review : null;
-      if (appliedReview) validity = currentValidity({ ...deal, validUntil: appliedReview.validUntil }, now);
+      const appliedReview = validity.expiryUnknown ? reviewedOffer(deal, now) : null;
+      if (appliedReview) validity = currentValidity({ ...deal, ...appliedReview.fields }, now);
       if (!validity) return [];
       return [{
         ...deal,
         ...validity,
-        ...(appliedReview ? {
-          description: appliedReview.description,
-          enrichmentFields: Array.isArray(deal.enrichmentFields)
-            ? deal.enrichmentFields.filter(field => field !== 'description') : deal.enrichmentFields,
-        } : {}),
+        ...appliedReview?.fields,
         publishedTwoStage: Boolean(isPublishedTwoStage(deal, now)),
         sourceUrl: appliedReview?.sourceUrl || sourceUrl,
         displayTitle: cleanTitle(deal.title, deal.brand),
@@ -379,6 +361,8 @@ function renderDealCard(deal, index, now) {
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"'
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
   const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel)
+    : deal.exactEnd
+      ? `Gültig bis <time datetime="${deal.expiryDate.toISOString()}">${formatDate(deal.expiryDate)}, ${deal.expiryDate.toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit' })} Uhr</time>`
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
         <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute}>
@@ -473,7 +457,7 @@ function renderPage(feed, deals, now) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=7">
-  <script defer src="/deals.js?v=5"></script>
+  <script defer src="/deals.js?v=6"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData)}</script>

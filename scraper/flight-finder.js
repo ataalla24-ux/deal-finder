@@ -66,18 +66,7 @@ async function searchRyanairRoundTrips(search, work) {
 
   const url = `${RYANAIR_ORIGIN}/api/farfnd/v4/roundTripFares?${params.toString()}`;
   const payload = await fetchJson(url);
-  const note = work?.receive('Ryanair', payload?.fares, search);
-  const fares = Array.isArray(payload?.fares) ? payload.fares : [];
-
-  return fares
-    .map((fare, index) => {
-      const result = mapRyanairFare(fare, search, url);
-      note?.(index, result);
-      return result;
-    })
-    .filter(Boolean)
-    .filter((fare) => fare.tripDurationDays >= search.minNights && fare.tripDurationDays <= search.maxNights)
-    .filter((fare) => (search.maxPrice !== null ? fare.price.value <= search.maxPrice : true));
+  return mapFares('Ryanair', payload, payload?.fares, search, work, fare => mapRyanairFare(fare, search, url));
 }
 
 async function searchKiwiRoundTrips(search, work) {
@@ -106,18 +95,37 @@ async function searchKiwiRoundTrips(search, work) {
     apikey: KIWI_API_KEY,
     accept: 'application/json',
   });
-  const note = work?.receive('Kiwi', payload?.data, search);
-  const fares = Array.isArray(payload?.data) ? payload.data : [];
+  return mapFares('Kiwi', payload, payload?.data, search, work, fare => mapKiwiFare(fare, search, url, payload.currency));
+}
 
-  return fares
-    .map((fare, index) => {
-      const result = mapKiwiFare(fare, search, url);
-      note?.(index, result);
-      return result;
-    })
-    .filter(Boolean)
-    .filter((fare) => fare.tripDurationDays >= search.minNights && fare.tripDurationDays <= search.maxNights)
-    .filter((fare) => (search.maxPrice !== null ? fare.price.value <= search.maxPrice : true));
+function mapFares(provider, payload, fares, search, work, map) {
+  if (!Array.isArray(fares) || payload.success === false || payload.error || payload.errors?.length) {
+    throw new Error(provider + ' lieferte keine auswertbare Preisliste.');
+  }
+  const note = work?.receive(provider, fares, search);
+  const mapped = fares.map((fare, index) => {
+    const result = map(fare);
+    note?.(index, result);
+    return result;
+  }).filter(Boolean);
+  if (fares.length && !mapped.length) throw new Error(provider + ' lieferte ausschließlich ungültige Flugdaten.');
+  return mapped
+    .filter(fare => fare.tripDurationDays >= search.minNights && fare.tripDurationDays <= search.maxNights)
+    .filter(fare => search.maxPrice === null || fare.price.value <= search.maxPrice);
+}
+
+function euroPrice(value) {
+  if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d{1,2})?$/.test(value.trim()))) return null;
+  const amount = Number(value);
+  return amount > 0 && Number.isSafeInteger(Math.round(amount * 100)) && Math.round(amount * 100) / 100 === amount
+    ? amount : null;
+}
+
+function validRoute(search, airport, outbound, inbound) {
+  const dates = [outbound.departureDate, inbound.departureDate];
+  return typeof airport === 'string' && /^[A-Z]{3}$/.test(airport) && airport !== search.originAirport
+    && dates.every(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) && isoDate(day) === day)
+    && dates[0] >= search.startDate && dates[0] <= search.endDate && dates[0] < dates[1];
 }
 
 function normalizeSearchOptions(options) {
@@ -159,9 +167,14 @@ function mapRyanairFare(fare, search, sourceUrl) {
   const arrivalAirport = fare.outbound.arrivalAirport || {};
   const city = arrivalAirport.city || {};
   const price = fare.summary.price;
-  const priceValue = Number(price.value);
+  const priceValue = euroPrice(price.value);
+  const currency = price.currencyCode ?? (price.currencySymbol === '€' ? 'EUR' : null);
 
-  if (!Number.isFinite(priceValue)) {
+  if (priceValue === null || currency !== 'EUR' || (price.currencySymbol && !['€', 'EUR'].includes(price.currencySymbol))
+    || !validRoute(search, arrivalAirport.iataCode, outbound, inbound)
+    || (fare.outbound.departureAirport?.iataCode && fare.outbound.departureAirport.iataCode !== search.originAirport)
+    || (fare.inbound.arrivalAirport?.iataCode && fare.inbound.arrivalAirport.iataCode !== search.originAirport)
+    || (fare.inbound.departureAirport?.iataCode && fare.inbound.departureAirport.iataCode !== arrivalAirport.iataCode)) {
     return null;
   }
 
@@ -169,16 +182,16 @@ function mapRyanairFare(fare, search, sourceUrl) {
     provider: 'Ryanair',
     sourceUrl,
     destination: {
-      city: city.name || arrivalAirport.name || arrivalAirport.iataCode,
+      city: String(city.name || arrivalAirport.name || arrivalAirport.iataCode),
       airportName: arrivalAirport.name || arrivalAirport.iataCode,
       airportCode: arrivalAirport.iataCode,
       country: arrivalAirport.countryName || '',
     },
-    tripDurationDays: fare.summary.tripDurationDays || diffDays(outbound.departureDate, inbound.departureDate),
+    tripDurationDays: diffDays(outbound.departureDate, inbound.departureDate),
     price: {
       value: priceValue,
-      formatted: `${price.currencySymbol || '€'}${priceValue.toFixed(2)}`,
-      currencyCode: price.currencyCode || 'EUR',
+      formatted: `€${priceValue.toFixed(2)}`,
+      currencyCode: 'EUR',
     },
     outbound,
     inbound,
@@ -192,13 +205,13 @@ function mapRyanairFare(fare, search, sourceUrl) {
   };
 }
 
-function mapKiwiFare(fare, search, sourceUrl) {
+function mapKiwiFare(fare, search, sourceUrl, currency) {
   if (!fare || !Array.isArray(fare.route) || fare.route.length < 2) {
     return null;
   }
 
-  const outboundRoute = fare.route.filter((segment) => segment.return === 0);
-  const inboundRoute = fare.route.filter((segment) => segment.return === 1);
+  const outboundRoute = fare.route.filter((segment) => segment?.return === 0);
+  const inboundRoute = fare.route.filter((segment) => segment?.return === 1);
 
   if (outboundRoute.length !== 1 || inboundRoute.length !== 1) {
     return null;
@@ -208,9 +221,11 @@ function mapKiwiFare(fare, search, sourceUrl) {
   const inbound = mapKiwiLeg(inboundRoute[0]);
   const cityTo = fare.cityTo || fare.flyTo || '';
   const countryTo = fare.countryTo?.name || '';
-  const priceValue = Number(fare.price);
-
-  if (!Number.isFinite(priceValue)) {
+  const priceValue = euroPrice(fare.price);
+  const currencies = [currency, fare.currency, fare.currencyCode].filter(code => code != null);
+  if (priceValue === null || !currencies.length || currencies.some(code => code !== 'EUR')
+    || !validRoute(search, fare.flyTo, outbound, inbound)
+    || (fare.flyFrom && fare.flyFrom !== search.originAirport)) {
     return null;
   }
 
@@ -218,7 +233,7 @@ function mapKiwiFare(fare, search, sourceUrl) {
     provider: 'Kiwi',
     sourceUrl,
     destination: {
-      city: cityTo,
+      city: String(cityTo),
       airportName: fare.flyTo || cityTo,
       airportCode: fare.flyTo || '',
       country: countryTo,
@@ -236,18 +251,18 @@ function mapKiwiFare(fare, search, sourceUrl) {
   };
 }
 
+export function flightIdentity(result) {
+  return [result.provider, DEFAULT_ORIGIN, result.destination.airportCode,
+    result.outbound.departureDate, result.inbound.departureDate].join('|');
+}
+
 function dedupeAndSortResults(results) {
   const map = new Map();
 
   results.forEach((result) => {
-    const key = [
-      result.destination.airportCode,
-      result.outbound.departureDate,
-      result.inbound.departureDate,
-      result.price.value,
-    ].join('|');
+    const key = flightIdentity(result);
     const existing = map.get(key);
-    if (!existing || providerPriority(result.provider) < providerPriority(existing.provider)) {
+    if (!existing || result.price.value < existing.price.value) {
       map.set(key, result);
     }
   });
@@ -255,7 +270,9 @@ function dedupeAndSortResults(results) {
   return Array.from(map.values()).sort((left, right) => {
     if (left.price.value !== right.price.value) return left.price.value - right.price.value;
     if (left.tripDurationDays !== right.tripDurationDays) return left.tripDurationDays - right.tripDurationDays;
-    return left.destination.city.localeCompare(right.destination.city);
+    return left.destination.city.localeCompare(right.destination.city)
+      || providerPriority(left.provider) - providerPriority(right.provider)
+      || flightIdentity(left).localeCompare(flightIdentity(right));
   });
 }
 
@@ -271,7 +288,7 @@ function mapRyanairLeg(leg) {
 }
 
 function mapKiwiLeg(segment) {
-  const local = segment.local_departure || segment.utc_departure || '';
+  const local = String(segment.local_departure || segment.utc_departure || '');
   const date = local.slice(0, 10);
   const time = normalizeTime(local.slice(11, 16));
   return {
@@ -308,6 +325,7 @@ function buildBadges(provider, priceValue) {
 
 async function fetchJson(url, headers = {}) {
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(30000),
     headers: {
       accept: 'application/json',
       ...headers,

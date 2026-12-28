@@ -17,6 +17,7 @@ import {
 import {
   isFirecrawlRateOrCreditError,
   positiveInteger,
+  accountAgentUsage,
   runBoundedFirecrawlAgent,
 } from './firecrawl-agent-utils.js';
 import {
@@ -70,14 +71,8 @@ if (!FIRECRAWL_API_KEY) {
   process.exit(1);
 }
 
-const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY });
+const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY, maxRetries: 1 });
 
-async function runAgent(payload) {
-  return runBoundedFirecrawlAgent(firecrawl, payload, {
-    timeoutSeconds: AGENT_TIMEOUT_SECONDS,
-    maxCredits: MAX_CREDITS_PER_TARGET,
-  });
-}
 
 function isInstagramUrl(url) {
   return (url || '').includes('instagram.com');
@@ -349,6 +344,14 @@ async function main() {
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
   const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
+  await work.resume(firecrawl);
+  async function runAgent(payload) {
+    return runBoundedFirecrawlAgent(firecrawl, payload, {
+      onJob: work.onJob,
+      timeoutSeconds: AGENT_TIMEOUT_SECONDS,
+      maxCredits: MAX_CREDITS_PER_TARGET,
+    });
+  }
   const runErrors = [];
   const sourceStats = [];
   let rawCandidateCount = 0;
@@ -398,6 +401,15 @@ async function main() {
     } catch (error) {
       if (error.checkpointFailed) throw error;
       stat.searchError = error.message;
+      if (error.retryAt) {
+        work.pauseSearch(error.retryAt);
+        stat.retryAt = error.retryAt;
+        stat.status = 'failed-search';
+        runErrors.push(error.message);
+        sourceStats.push(stat);
+        creditLimitReached = true;
+        break;
+      }
       console.log(`      → Search-Warnung: ${error.message}`);
     }
 
@@ -417,10 +429,7 @@ async function main() {
         model: target.kind === 'web-deal-list' ? 'spark-1-pro' : 'spark-1-mini',
       });
 
-      if (Number.isFinite(Number(result?.creditsUsed))) {
-        stat.creditsUsed = Number(result.creditsUsed);
-        totalCreditsUsed += stat.creditsUsed;
-      }
+      totalCreditsUsed += accountAgentUsage(stat, result);
 
       if (result?.status === 'failed' || result?.success === false) {
         throw new Error(result?.error || 'Firecrawl Agent fehlgeschlagen');
@@ -458,10 +467,10 @@ async function main() {
       console.log(`      → Error: ${e.message}`);
       stat.status = 'failed';
       stat.error = e.message;
-      totalCreditsUsed += Number(e?.creditsUsed || 0);
+      totalCreditsUsed += accountAgentUsage(stat, e);
       runErrors.push(`${target.label}: ${e.message}`);
-      if (isFirecrawlRateOrCreditError(e.message)) {
-        console.log('      → Stoppe Run frühzeitig wegen API-Limit/Credits');
+      if (e.cancelled === false || isFirecrawlRateOrCreditError(e.message)) {
+        console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
         stopAfterTarget = true;
         creditLimitReached = true;
       }
@@ -500,8 +509,7 @@ async function main() {
           schema: gastroSchema,
           model: 'spark-1-pro',
         });
-        stat.creditsUsed = Number(result?.creditsUsed || result?.credits_used || 0);
-        totalCreditsUsed += stat.creditsUsed;
+        totalCreditsUsed += accountAgentUsage(stat, result);
 
         let data = result?.data;
         if (typeof data === 'string') {
@@ -529,11 +537,10 @@ async function main() {
         console.log(`      → Error: ${error.message}`);
         stat.status = 'failed';
         stat.error = error.message;
-        stat.creditsUsed = Number(error?.creditsUsed || 0);
-        totalCreditsUsed += stat.creditsUsed;
+        totalCreditsUsed += accountAgentUsage(stat, error);
         runErrors.push(`${stat.label}: ${error.message}`);
-        if (isFirecrawlRateOrCreditError(error.message)) {
-          console.log('      → Stoppe Run frühzeitig wegen API-Limit/Credits');
+        if (error.cancelled === false || isFirecrawlRateOrCreditError(error.message)) {
+          console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
           stopAfterPass = true;
         }
       }
@@ -599,6 +606,7 @@ async function main() {
       prunedPreviousDeals: history.prunedPreviousDeals,
       duplicateCandidatesMerged: history.duplicateCount,
       sourceStats,
+      uncertainAgentCharges: sourceStats.filter(stat => stat.creditsFinal === false).length,
       verifier: summarizeVerifiedDeals(outputDeals),
     },
     errors: runErrors,

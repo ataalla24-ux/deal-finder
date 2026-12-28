@@ -54,7 +54,18 @@ function merchantSlackPayload(campaign) {
     `Quelle: ${campaign.paymentProvider || campaign.platform || 'unknown'}`,
   ].filter(Boolean);
   const sections = [];
-  for (const line of lines.map(value => `* ${escape(value)}`)) {
+  for (const value of lines) {
+    // A long CTA can expand to over 3000 characters after escaping.
+    // Split only at Unicode character boundaries, never inside an entity.
+    let line = '* ';
+    for (const char of value) {
+      const encoded = escape(char);
+      if (line.length + encoded.length > 2800) {
+        sections.push(line);
+        line = '';
+      }
+      line += encoded;
+    }
     const previous = sections.at(-1);
     if (previous && previous.length + line.length + 1 <= 2800) sections[sections.length - 1] += '\n' + line;
     else sections.push(line);
@@ -70,7 +81,7 @@ function merchantSlackPayload(campaign) {
 async function merchantSlackReconcileBot(row, env, request) {
   const headers = {authorization: `Bearer ${merchantSlackText(env.SLACK_BOT_TOKEN)}`};
   const get = async url => {
-    const response = await request(url, {method: 'GET', redirect: 'error', headers, signal: AbortSignal.timeout(7000)});
+    const response = await request(url, {method: 'GET', redirect: 'manual', headers, signal: AbortSignal.timeout(7000)});
     const body = await response.json();
     if (!response.ok || body?.ok !== true) throw Error('Slack reconciliation unavailable');
     return body;
@@ -173,7 +184,7 @@ export async function deliverMerchantSlackEntry(storage, env, id, {now = Date.no
   if (!validClaim) return {status: 'inflight'};
   try {
     const response = await request(row.transport === 'bot' ? 'https://slack.com/api/chat.postMessage' : merchantSlackText(env.SLACK_WEBHOOK_URL), {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10_000),
       headers: {'content-type': 'application/json', ...(row.transport === 'bot' ? {authorization: `Bearer ${merchantSlackText(env.SLACK_BOT_TOKEN)}`} : {})},
       body: JSON.stringify({...merchantSlackPayload(row.campaign), ...(row.transport === 'bot'
         ? {channel: merchantSlackText(env.SLACK_CHANNEL_ID), client_msg_id: row.id,
@@ -220,7 +231,7 @@ export async function deliverMerchantSlackEntry(storage, env, id, {now = Date.no
   });
 }
 
-async function merchantSlackRecoverPaidCampaigns(storage, env) {
+async function merchantSlackRecoverPaidCampaigns(storage, env, importPaid) {
   if (!env.MERCHANT_CAMPAIGNS?.list) return 0;
   const cursor = await storage.get('slack:paid-scan-cursor');
   const page = await env.MERCHANT_CAMPAIGNS.list({prefix: 'campaign:', limit: 25, ...(cursor ? {cursor} : {})});
@@ -228,6 +239,8 @@ async function merchantSlackRecoverPaidCampaigns(storage, env) {
   for (const key of page.keys || []) {
     try {
       const campaign = await env.MERCHANT_CAMPAIGNS.get(key.name, 'json');
+      if (campaign?.appStoreEnvironment === 'Sandbox') continue;
+      if (importPaid) await importPaid(storage, campaign);
       if (campaign?.slackNotificationRequired === true) await ensureMerchantSlackEntry(storage, campaign);
     } catch { failed++; }
   }
@@ -236,7 +249,7 @@ async function merchantSlackRecoverPaidCampaigns(storage, env) {
   return failed;
 }
 
-export async function handleMerchantSlackOutbox(request, storage, env) {
+export async function handleMerchantSlackOutbox(request, storage, env, importPaid) {
   const route = new URL(request.url).pathname;
   if (request.method !== 'POST') return merchantSlackJson({ok: false}, 405);
   if (route === '/slack/notify') {
@@ -249,7 +262,7 @@ export async function handleMerchantSlackOutbox(request, storage, env) {
   // Reconstruct a paid save/enqueue interruption from its original saved row;
   // legacy campaigns without the marker are never retroactively announced.
   let recoveryFailed = false;
-  try { recoveryFailed = await merchantSlackRecoverPaidCampaigns(storage, env) > 0; } catch { recoveryFailed = true; }
+  try { recoveryFailed = await merchantSlackRecoverPaidCampaigns(storage, env, importPaid) > 0; } catch { recoveryFailed = true; }
   const cursor = await storage.get('slack:pending-scan-cursor');
   const entries = await storage.list({prefix: MERCHANT_SLACK_PENDING_PREFIX, limit: 100, ...(cursor ? {startAfter: cursor} : {})});
   const counts = {}; let attempted = 0, last = '';

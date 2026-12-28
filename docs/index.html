@@ -1039,7 +1039,7 @@
       box-shadow: var(--soft-shadow);
     }
 
-    .checkout-return-banner[hidden] {
+    .checkout-return-banner[hidden], #checkoutRetry[hidden] {
       display: none;
     }
 
@@ -2079,11 +2079,12 @@
       <a class="button button-warm" id="deepLinkButton" href="https://apps.apple.com/app/id6758958213">App öffnen</a>
     </div>
 
-    <div class="checkout-return-banner" id="checkoutReturnBanner" hidden>
+    <div class="checkout-return-banner" id="checkoutReturnBanner" role="status" aria-live="polite" hidden>
       <div>
         <strong id="checkoutReturnTitle">Zahlung wird geprüft</strong>
         <span id="checkoutReturnText">Wir prüfen den Stripe-Status und reichen Business-Anzeigen automatisch ein.</span>
       </div>
+      <button type="button" class="button button-ghost" id="checkoutRetry" hidden>Status erneut prüfen</button>
       <a class="button button-ghost" href="#business">Business ansehen</a>
     </div>
 
@@ -2443,7 +2444,7 @@
             <div class="business-form-grid">
               <div class="business-field">
                 <label for="businessRestaurantName">Anbieter</label>
-                <input id="businessRestaurantName" name="restaurantName" type="text" autocomplete="organization" placeholder="z.B. Café Am Park" required>
+                <input id="businessRestaurantName" maxlength="90" name="restaurantName" type="text" autocomplete="organization" placeholder="z.B. Café Am Park" required>
               </div>
               <div class="business-field">
                 <label for="businessContactEmail">Kontakt-E-Mail</label>
@@ -2451,7 +2452,7 @@
               </div>
               <div class="business-field">
                 <label for="businessAddress">Ort</label>
-                <input id="businessAddress" name="address" type="text" autocomplete="address-line1" placeholder="Adresse, Bezirk oder Standort" required>
+                <input id="businessAddress" maxlength="140" name="address" type="text" autocomplete="address-line1" placeholder="Adresse, Bezirk oder Standort" required>
               </div>
               <div class="business-field">
                 <label for="businessCategory">Kategorie</label>
@@ -2468,23 +2469,23 @@
               </div>
               <div class="business-field full">
                 <label for="businessDealTitle">Deal-Titel</label>
-                <input id="businessDealTitle" name="dealTitle" type="text" placeholder="z.B. Gratis Iced Matcha Latte" required>
+                <input id="businessDealTitle" maxlength="110" name="dealTitle" type="text" placeholder="z.B. Gratis Iced Matcha Latte" required>
               </div>
               <div class="business-field">
                 <label for="businessOldPrice">Normalpreis</label>
-                <input id="businessOldPrice" name="oldPrice" type="text" inputmode="decimal" placeholder="z.B. 6,90 €">
+                <input id="businessOldPrice" maxlength="40" name="oldPrice" type="text" inputmode="decimal" placeholder="z.B. 6,90 €">
               </div>
               <div class="business-field">
                 <label for="businessDealPrice">Dealpreis</label>
-                <input id="businessDealPrice" name="dealPrice" type="text" inputmode="decimal" placeholder="z.B. gratis">
+                <input id="businessDealPrice" maxlength="40" name="dealPrice" type="text" inputmode="decimal" placeholder="z.B. gratis">
               </div>
               <div class="business-field full">
                 <label for="businessCtaURL">Link</label>
-                <input id="businessCtaURL" name="ctaURL" type="url" inputmode="url" autocomplete="url" placeholder="https://..." required>
+                <input id="businessCtaURL" name="ctaURL" type="url" maxlength="1000" inputmode="url" autocomplete="url" placeholder="https://..." required>
               </div>
               <div class="business-field full">
                 <label for="businessDescription">Details</label>
-                <textarea id="businessDescription" name="description" placeholder="Was bekommen FreeFinder-Nutzer? Bedingungen, Zeitraum, Einlösung." required></textarea>
+                <textarea id="businessDescription" maxlength="360" name="description" placeholder="Was bekommen FreeFinder-Nutzer? Bedingungen, Zeitraum, Einlösung." required></textarea>
               </div>
             </div>
             <p>Keine Alkoholwerbung und keine obszönen, pornografischen oder sexuell expliziten Inhalte. Verstöße werden entfernt. <a href="anzeigenrichtlinien.html" target="_blank" rel="noopener">Anzeigenrichtlinien lesen</a></p>
@@ -2525,6 +2526,7 @@
     const dealId = params.get("deal");
     const appStoreUrl = getAppStoreDownloadUrl(refCode);
 
+    document.getElementById("checkoutRetry")?.addEventListener("click", handleCheckoutReturn);
     loadCheckoutConfig().then(handleCheckoutReturn);
 
     navToggle?.addEventListener("click", () => {
@@ -2706,18 +2708,12 @@
         await navigator.clipboard?.writeText("FREEFINDER_REFERRAL:" + JSON.stringify(clipboardPayload));
       } catch {}
 
-      await referralRequest("/api/referrals/claim/complete", {
-        code: refCode,
-        visitorId: visitor,
-        claimToken: claim.claimToken,
-        userAgent: navigator.userAgent || "",
-        installSource: dealId ? "deal-share-download" : "referral-download-click"
-      });
+      // Only a subsequent activation in the app can complete a claim.
     }
 
     async function loadCheckoutConfig() {
       try {
-        const response = await fetch("checkout-config.json?t=" + Date.now());
+        const response = await fetch("checkout-config.json?t=" + Date.now(), { signal: AbortSignal.timeout(6000) });
         if (!response.ok) return;
         const config = await response.json();
         checkoutConfig = { ...checkoutConfig, ...config };
@@ -2776,9 +2772,14 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campaign.contactEmail)) {
         throw new Error("Bitte eine gültige Kontakt-E-Mail eingeben.");
       }
+      const limits = { restaurantName: 90, address: 140, dealTitle: 110, oldPrice: 40, dealPrice: 40, description: 360 };
+      for (const [name, max] of Object.entries(limits)) {
+        if (campaign[name].length > max) throw new Error(`Bitte kürze ${form.elements.namedItem(name)?.labels?.[0]?.textContent || "die Eingabe"} auf höchstens ${max} Zeichen.`);
+      }
+      if (campaign.ctaURL.length > 1000) throw new Error("Der Link darf höchstens 1.000 Zeichen enthalten.");
       try {
         const url = new URL(campaign.ctaURL);
-        if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+        if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".") || url.username || url.password) throw new Error();
       } catch {
         throw new Error("Bitte einen gültigen Link mit https:// eingeben.");
       }
@@ -2795,13 +2796,15 @@
       }
     }
 
-    function setCheckoutReturn(title, text) {
+    function setCheckoutReturn(title, text, retryable = false) {
       const banner = document.getElementById("checkoutReturnBanner");
       const bannerTitle = document.getElementById("checkoutReturnTitle");
       const bannerText = document.getElementById("checkoutReturnText");
       if (!banner || !bannerTitle || !bannerText) return;
       bannerTitle.textContent = title;
       bannerText.textContent = text;
+      const retry = document.getElementById("checkoutRetry");
+      if (retry) retry.hidden = !retryable;
       banner.hidden = false;
     }
 
@@ -2823,34 +2826,36 @@
 
       if (checkoutState !== "success") return;
       const sessionId = String(params.get("session_id") || "").trim();
-      setCheckoutReturn("Zahlung erhalten", "Wir prüfen den Stripe-Status und reichen Business-Anzeigen automatisch ein.");
-      if (!sessionId) return;
+      if (!sessionId || sessionId.length > 160) {
+        setCheckoutReturn("Zahlungsstatus offen", "Die Sitzungskennung fehlt oder ist ungültig. Bitte prüfe deine Bestätigung oder kontaktiere den Support.");
+        return;
+      }
+      setCheckoutReturn("Zahlung wird geprüft", "Bitte warte auf die Bestätigung, bevor du erneut buchst.");
 
       try {
         const endpoint = checkoutStatusEndpoint();
         const url = new URL(endpoint);
         url.searchParams.set("session_id", sessionId);
-        const response = await fetch(url.toString(), { cache: "no-store" });
+        const response = await fetch(url.toString(), { cache: "no-store", signal: AbortSignal.timeout(10000) });
         const payload = await response.json().catch(() => null);
         const campaign = payload?.campaign;
-        if (!response.ok || !payload?.ok) {
-          throw new Error(payload?.error || "Status konnte nicht gelesen werden.");
+        if (!response.ok || payload?.ok !== true || payload.type !== "business" || !campaign) {
+          throw new Error("Status unavailable");
         }
-        if (payload.type !== "business" || !campaign) {
-          setCheckoutReturn("Zahlung abgeschlossen", "Stripe hat dich zurückgeleitet. Zu dieser Zahlung liegt keine Business-Anzeige vor.");
-          return;
-        }
-        if (campaign.status === "merchant_submitted") {
+        const confirmed = Number.isFinite(campaign.paidAt) && campaign.paidAt > 0;
+        if (confirmed && campaign.status === "merchant_submitted") {
           setCheckoutReturn("Anzeige eingereicht", `${campaign.dealTitle || "Dein Deal"} wurde bezahlt und zur Prüfung eingereicht.`);
-        } else if (campaign.status === "paid" || campaign.status === "awaiting_payment") {
-          setCheckoutReturn("Zahlung wird verarbeitet", "Stripe hat die Zahlung gemeldet. Die Anzeige wird nach Zahlungsbestätigung eingereicht.");
-        } else if (campaign.status === "merchant_submit_failed") {
-          setCheckoutReturn("Zahlung erhalten, Prüfung offen", "Die Zahlung ist da, aber die automatische Einreichung braucht noch einen erneuten Backend-Lauf.");
+        } else if (confirmed && campaign.status === "merchant_submit_failed") {
+          setCheckoutReturn("Zahlung bestätigt, Einreichung offen", "Die Einreichung ist fehlgeschlagen. Bitte kontaktiere den Support und buche nicht erneut.", true);
+        } else if (confirmed && campaign.status === "paid") {
+          setCheckoutReturn("Zahlung bestätigt", "Die Einreichung deiner Anzeige steht noch aus.", true);
+        } else if (!confirmed && campaign.status === "payment_failed") {
+          setCheckoutReturn("Zahlung fehlgeschlagen", "Die Zahlung konnte nicht abgeschlossen werden.", true);
         } else {
-          setCheckoutReturn("Checkout gestartet", "Deine Business-Anzeige ist mit dieser Stripe-Session verknüpft.");
+          setCheckoutReturn("Zahlungsstatus offen", "Die Bestätigung steht noch aus. Bitte prüfe den Status später erneut.", true);
         }
-      } catch (error) {
-        setCheckoutReturn("Zahlung erhalten", error?.message || "Der Status konnte gerade nicht geprüft werden.");
+      } catch {
+        setCheckoutReturn("Zahlungsstatus offen", "Der Status konnte gerade nicht geprüft werden. Bitte buche nicht erneut.", true);
       }
     }
 

@@ -16,6 +16,7 @@ import {
 import {
   isFirecrawlRateOrCreditError,
   positiveInteger,
+  accountAgentUsage,
   runBoundedFirecrawlAgent,
   selectRotatingFirecrawlTargets,
 } from './firecrawl-agent-utils.js';
@@ -69,7 +70,7 @@ if (!FIRECRAWL_API_KEY) {
   process.exit(1);
 }
 
-const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY });
+const firecrawl = new Firecrawl({ apiKey: FIRECRAWL_API_KEY, maxRetries: 1 });
 
 const offerSchema = z.object({
   offers: z.array(z.object({
@@ -230,6 +231,7 @@ async function main() {
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
   const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
+  await work.resume(firecrawl);
   const runErrors = [];
   let rawOffers = 0;
   const sourceStats = [];
@@ -264,6 +266,7 @@ async function main() {
     } catch (error) {
       if (error.checkpointFailed) throw error;
       stat.searchError = error.message;
+      if (error.retryAt) { work.pauseSearch(error.retryAt); stat.retryAt = error.retryAt; }
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
       const status = Number(error.statusCode || error.status || error.response?.status);
       const providerStop = [401, 402, 403, 429].includes(status)
@@ -285,11 +288,11 @@ async function main() {
         schema: offerSchema,
         model: 'spark-1-mini',
       }, {
+        onJob: work.onJob,
         timeoutSeconds: AGENT_TIMEOUT_SECONDS,
         maxCredits: MAX_CREDITS_PER_TARGET,
       });
-      stat.creditsUsed = Number(result?.creditsUsed || result?.credits_used || 0);
-      totalCreditsUsed += stat.creditsUsed;
+      totalCreditsUsed += accountAgentUsage(stat, result);
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetOffers = Array.isArray(resultData?.offers) ? resultData.offers : [];
@@ -303,11 +306,10 @@ async function main() {
       if (error.checkpointFailed) throw error;
       stat.status = 'failed';
       stat.error = error.message;
-      stat.creditsUsed = Number(error?.creditsUsed || 0);
-      totalCreditsUsed += stat.creditsUsed;
+      totalCreditsUsed += accountAgentUsage(stat, error);
       runErrors.push(`${targetUrl}: ${error.message}`);
       console.log(`   ${targetUrl} → ⚠️ ${error.message}`);
-      stopAfterTarget = isFirecrawlRateOrCreditError(error.message);
+      stopAfterTarget = error.cancelled === false || isFirecrawlRateOrCreditError(error.message);
     }
     sourceStats.push(stat);
     if (stopAfterTarget) break;
@@ -366,6 +368,7 @@ async function main() {
       agentTimeoutSeconds: AGENT_TIMEOUT_SECONDS,
       maxCreditsPerTarget: MAX_CREDITS_PER_TARGET,
       sourceStats,
+      uncertainAgentCharges: sourceStats.filter(stat => stat.creditsFinal === false).length,
       retainedPreviousDeals: history.retainedPreviousDeals,
       prunedPreviousDeals: history.prunedPreviousDeals,
       duplicateCandidatesMerged: history.duplicateCount,

@@ -207,22 +207,57 @@ export function accountEmailLedger(Base) {
       } else await this.storage.put(key, final);
       return publicStatus(final);
     }
+    async digestTick(digest, now, clock) {
+      const type = digestType(now);
+      if (!type || digest.type !== type || digest.day !== clock.day ||
+          digest.logicalId !== `digest:${type}:${clock.day}` ||
+          digest.preference !== (type === 'weekly_digest' ? 'weeklyEmails' : 'dealEmails') ||
+          !Number.isFinite(digest.createdAt) || digest.createdAt > now ||
+          now - digest.createdAt >= 300000) return { ok: true, complete: true, state: 'stale' };
+      const key = 'mail:digest-progress';
+      const last = await this.storage.get(key);
+      const progress = last?.logicalId === digest.logicalId ? last : { logicalId: digest.logicalId };
+      if (progress.complete) return { ok: true, complete: true };
+      const rows = await this.storage.list({ prefix: 'account:', limit: 20,
+        ...(progress.after ? { startAfter: progress.after } : {}) });
+      for (const [id, account] of rows) {
+        if (account.preferences?.[digest.preference] === true && account.recoverable && !account.deletedAt && account.email) {
+          const at = this.emailNow();
+          if (at - digest.createdAt >= 300000 || digestType(at) !== type) {
+            return { ok: true, complete: true, state: 'stale' };
+          }
+          // sendAccountEmail re-reads consent, suppression and the logical
+          // receipt. Persist the cursor only *after* a recorded outcome.
+          const result = await this.sendAccountEmail(account.id, digest.logicalId, digest.preference, digest.content);
+          if (result.state === 'quota') {
+            await this.storage.put(key, { ...progress, complete: false, state: 'quota' });
+            return { ...result, complete: false };
+          }
+          if (!['no_consent', 'suppressed', 'invalid', 'retained_dedupe'].includes(result.state)) {
+            await this.storage.put(key, { logicalId: digest.logicalId, after: id });
+            return { ...result, complete: false };
+          }
+        }
+        progress.after = id;
+      }
+      progress.complete = rows.size < 20;
+      await this.storage.put(key, progress);
+      return { ok: true, complete: progress.complete };
+    }
     async emailTick(digest) {
       if (this.env.ACCOUNT_EMAIL_ENABLED !== '1' || this.env.ACCOUNT_EMAIL_TRANSPORT_ENABLED !== '1' ||
           !this.env.RESEND_WEBHOOK_SECRET) return { ok: true, complete: true, state: 'disabled' };
       const now = this.emailNow(), clock = viennaClock(now);
       if (clock.hour < 9 || clock.hour > 19) return { ok: true, complete: true };
+      if (digest) return this.digestTick(digest, now, clock);
       const cursor = await this.storage.get('mail:cursor');
       const rows = await this.storage.list({ prefix: 'account:', limit: 20, ...(cursor ? { startAfter: cursor } : {}) });
       for (const [key, account] of rows) {
         await this.storage.put('mail:cursor', key);
         if (!account.recoverable || account.deletedAt || !account.email) continue;
         await this.pruneAccountEmail(account.id, now);
-        const freshDigest = digest && now - digest.createdAt >= 0 && now - digest.createdAt < 5 * 60000 &&
-          digest.day === clock.day && digest.type === digestType(now) &&
-          digest.preference === (digest.type === 'weekly_digest' ? 'weeklyEmails' : 'dealEmails');
-        const options = [...(account.rewards || []).slice(-100).map(reward => rewardEmail({ ...account, rewards: [reward] }, this.env, now)),
-          freshDigest ? digest : null].filter(Boolean);
+        const options = (account.rewards || []).slice(-100)
+          .map(reward => rewardEmail({ ...account, rewards: [reward] }, this.env, now)).filter(Boolean);
         for (const option of options) {
           if (account.preferences?.[option.preference] !== true) continue;
           if (await this.storage.get(`mail:account:${account.id}:` + await hash(option.logicalId))) continue;

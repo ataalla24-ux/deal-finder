@@ -680,6 +680,25 @@ function dedupeDeals(deals) {
 // ============================================
 // MAIN
 // ============================================
+// A partial page failure is a warning, not a second result for that source.
+export function summarizePowerSources(rows) {
+  const counts = { sourceCount: rows.length, healthySources: 0, failedSources: 0, deferredSources: 0,
+    degradedSources: 0, warningSources: 0 };
+  const affected = [];
+  for (const row of rows) {
+    if (row.status === 'ok') counts.healthySources++;
+    else if (row.status === 'error') counts.failedSources++;
+    else if (row.status === 'deferred') counts.deferredSources++;
+    else throw Error('Unknown Power source result');
+    const degraded = ['degraded','rate-limited'].includes(row.operationalStatus);
+    if (degraded) counts.degradedSources++;
+    const warning = degraded || row.operationalStatus === 'cooldown';
+    if (warning) counts.warningSources++;
+    if (warning || row.status !== 'ok') affected.push(row);
+  }
+  return { counts, affected };
+}
+
 async function main() {
   const startedAt = RUN_STARTED_AT;
   const work=powerDiscoveryWork({now:startedAt});
@@ -835,6 +854,7 @@ async function main() {
   fs.mkdirSync(outputDir, { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify(output, null, 2));
   const sourceReport = sourceResults.map(({ rows, ...result }) => result);
+  const { counts, affected } = summarizePowerSources(sourceReport);
   const report = {
     runProvenance: githubRunProvenance(),
     startedAt: startedAt.toISOString(),
@@ -849,26 +869,21 @@ async function main() {
       maxDealsPerSource: MAX_DEALS_PER_SOURCE,
     },
     summary: {
-      healthySources: sourceReport.filter((result) => result.status === 'ok').length,
-      failedSources: sourceReport.filter((result) => result.status === 'error').length,
-      deferredSources: sourceReport.filter(result => result.status === 'deferred').length,
+      ...counts,
       rawDeals: scrapedDeals.length,
       acceptedDeals: finalDeals.length,
       officialFoodSources: sourceReport.filter(result => result.sourceKind === 'official-food').length,
       officialSeedsNeedingMaintenance: sourceReport.reduce((count, row) => count + (row.seedMaintenance?.length || 0), 0),
       productiveFoodSources: sourceReport.filter(result => result.sourceKind === 'official-food' && result.deals > 0).length,
-      degradedSources: sourceReport.filter(result => ['degraded', 'rate-limited'].includes(result.operationalStatus)).length,
       note: 'Collector candidates only; publication still requires central validation and manual approval.',
     },
     sources: sourceReport,
   };
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
-  const failedSources = sourceReport.filter((result) => result.status === 'error'
-    || ['degraded', 'rate-limited', 'cooldown'].includes(result.operationalStatus));
   if (!process.env.POWER_OUTPUT_DIR) writePipelineRunReport(buildPipelineRunReport({
     sourceKey: SOURCE_KEY,
     sourceLabel: SOURCE_LABEL,
-    status: failedSources.length > 0 ? 'completed-with-errors' : 'completed',
+    status: affected.length > 0 ? 'completed-with-errors' : 'completed',
     startedAt,
     finishedAt: new Date(),
     outputFile: OUTPUT_PATH,
@@ -876,11 +891,10 @@ async function main() {
     normalizedCandidates: finalDeals.length,
     verifiedCandidates: 0,
     acceptedDeals: finalDeals.length,
-    errors: failedSources.map((result) => `${result.source}: ${result.error || `deferred until ${result.cooldown.nextRetryAt}`}`),
+    errors: affected.map(result => result.source + ': ' + (result.error
+      || (result.cooldown?.nextRetryAt ? 'deferred until ' + result.cooldown.nextRetryAt : result.operationalStatus || result.status))),
     diagnostics: {
-      healthySources: sourceReport.filter((result) => result.status === 'ok').length,
-      failedSources: failedSources.length,
-      sourceCount: ACTIVE_SOURCES.length,
+      ...counts,
       concurrency: FETCH_CONCURRENCY,
       timeoutMs: FETCH_TIMEOUT_MS,
     },

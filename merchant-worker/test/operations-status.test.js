@@ -24,11 +24,11 @@ test('operations require admin; no account authentication or writes for diagnost
   assert.equal(calls, 1);
 });
 test('inventory separates available, reserved, expired and Sandbox without exposing codes', async () => {
-  const base = { productId: product, customerType: 'existing', expiresAt: now + 1000, environment: 'Production', code: 'SECRETTEST' };
+  const base = { productId: product, customerType: 'existing', expiresAt: now + 86400001, environment: 'Production', code: 'SECRETTEST' };
   const r = await ledger([['offer:a', base], ['offer:b', { ...base, assignedTo: 'private-customer' }],
-    ['offer:c', { ...base, expiresAt: now }], ['offer:d', { ...base, environment: 'Sandbox' }]])
+    ['offer:e', { ...base, expiresAt: now + 86400000 }], ['offer:c', { ...base, expiresAt: now }], ['offer:d', { ...base, environment: 'Sandbox' }]])
     .operationsStatus({ section: 'offers' }, now);
-  for (const state of ['available', 'assigned', 'expired', 'non_production']) assert.equal(r.counts[`${product}|existing|${state}`], 1);
+  for (const state of ['available', 'assigned', 'expired', 'non_production', 'expiring']) assert.equal(r.counts[`${product}|existing|${state}`], 1);
   assert.equal(r.complete, true);
   assert.doesNotMatch(JSON.stringify(r), /SECRETTEST|private-customer/);
 });

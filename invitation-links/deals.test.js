@@ -90,3 +90,28 @@ test('upstream redirects are rejected without following them', async () => {
     assert.equal(calls, 1);
   } finally { globalThis.fetch = original; }
 });
+
+test('one token index per ordered ID list, current landing content, invalidation and collisions', async t => {
+  const deals = [{id:'pizza-1', title:'Original'}, ...Array.from({length:86}, (_,i)=>({id:'deal-'+i}))];
+  const digest = crypto.subtle.digest.bind(crypto.subtle);
+  let calls = 0;
+  t.mock.method(crypto.subtle, 'digest', (...args) => { calls++; return digest(...args); });
+  const path = '/d/UoJ7Ip8gAf8e';
+  const load = async () => structuredClone(deals);
+  const first = await Promise.all([run(path,load),run(path,load)]);
+  assert.deepEqual(first.map(r=>r.status), [302,302]);
+  assert.equal(calls,87);
+  deals[0].title = 'Current';
+  const title = await resolveDealLink(request(path), invitationCode, respond, load, (_r,_url,_respond,deal)=>deal.title);
+  assert.equal(title,'Current');
+  assert.equal(calls,87);
+  deals.reverse();
+  assert.equal(new URL((await run(path,load)).headers.get('location')).searchParams.get('deal'),'pizza-1');
+  assert.equal(calls,174);
+  deals.unshift({id:'pizza-1'});
+  assert.equal((await run(path,load)).status,503);
+  assert.equal((await run(path,load)).status,503);
+  assert.equal(calls,262);
+  deals.shift(); deals.pop();
+  assert.equal((await run(path,load)).status,410);
+});

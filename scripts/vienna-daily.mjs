@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {load} from 'cheerio';
 import {createHash} from 'node:crypto';
 import {openPageIntake} from '../scraper/discovery-page-work.js';
-import { dailyPath, dailyCompletion, recordDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
+import { dailyPath, dailyCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
 import { discoveryCandidateHash } from '../scraper/discovery-work-handoff.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
@@ -229,20 +229,22 @@ async function main(mode) {
   preflight(read,now);
   const original=read(dailyPath);
   const ledger=work ? recoverDailyCompletion(original,work.store.completion,now) : original;
-  let claimed=false;
+  let claim;
   const intake=work&&prepareDailyIntake(work);
   const result=await runDiscovery({read,centreSources:centreSources(),
     daily:{ledger,city:true,preview:mode==='--plan',intake,checkpoint:data=>{
       publish(data,true);
-      claimed=true;
+      claim=data.reservation;
       work.store.completion=dailyCompletion(data);
-    },record:(task,row,policies,count,observation)=>{
+    },start:(task,at)=>recordDailyStart(work.store.completion,task,at),
+    record:(task,row,policies,count,observation)=>{
       recordDailyCompletion(work.store.completion,task,row,policies);
       registerDailyPage(work,task,row,observation);
       if(count%32===0) intake.checkpoint();
     }}});
   if(mode==='--run' && result!==original) {
-    if(claimed) {
+    if(claim) {
+      sealDailyCompletion(work.store.completion,claim,result.report.run.notStarted);
       result.report.completion={slot:result.lastSlot,recorded:Object.keys(work.store.completion.completed).length,
         digest:discoveryVersion(work.store.completion)};
       result.report.processing=work.checkpoint();

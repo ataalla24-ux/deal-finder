@@ -811,7 +811,30 @@ export function officialOmvVariantKey(deal = {}) {
   } catch { return ''; }
 }
 
+// Shop links are shared by many distinct coupons. The gs- ID survives
+// Slack previews even if the original voucherId field is no longer available.
+export function voucherOfferKey(deal = {}) {
+  const id = /^gs-([a-z0-9_-]+)$/i.exec(cleanText(deal?.id))?.[1];
+  if (!id || (deal.voucherId != null && String(deal.voucherId) !== id)) return '';
+  try {
+    const url = new URL(deal.url);
+    if (url.protocol !== 'https:' || !/^(?:www\.)?gutscheine\.at$/.test(url.hostname)
+      || url.username || url.password || url.port || url.searchParams.getAll('code').some(code => code !== id)) return '';
+    // The preview may correct spelling, format currency, or display a
+    // localized brand name. Compare stable shop, amount and eligibility terms.
+    const merchant = (url.pathname.replace(/\/+$/, '') || cleanText(deal.brand)).toLowerCase();
+    const title = cleanText(deal.title).toLowerCase();
+    const amounts = (title.match(/\d+(?:[,.]\d+)?\s*(?:%|€|eur\b)|€\s*\d+(?:[,.]\d+)?/g) || [])
+      .map(value => value.replace(/\s+/g,'').replace(',','.').replace('eur','€'));
+    const eligibility = title.match(/neukund\w*|bestandskund\w*|newsletter|erstbestell\w*|student\w*/g) || [];
+    const terms = [merchant, amounts.length ? amounts : title, eligibility, deal.couponCode, deal.minimumSpend, deal.conditions];
+    return 'gutscheine:' + id + ':' + createHash('sha256').update(JSON.stringify(terms)).digest('hex');
+  } catch { return ''; }
+}
+
 export function duplicateDealKey(deal = {}) {
+  const voucher = voucherOfferKey(deal);
+  if (voucher) return voucher;
   const omvVariant = officialOmvVariantKey(deal);
   if (omvVariant) return omvVariant;
   const postKey = canonicalInstagramPostKey(deal.url || deal.post_url || deal.postUrl)

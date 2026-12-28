@@ -127,7 +127,9 @@ test('real SDK timeout cancels exactly one job without restarting it', async () 
     maxCredits: 5, timeoutSeconds: 2, pollIntervalSeconds: 1,
     now: () => clock, sleep: async (ms) => { clock += ms; },
   }), (error) => error.code === 'firecrawl-agent-timeout' && error.cancelled === true && error.creditsUsed === 3);
-  assert.deepEqual(calls.map(({ method }) => method), ['post', 'get', 'get', 'get', 'delete']);
+  // Poll at 0s and 1s. Cancel at the deadline without issuing a third request.
+  assert.equal(clock, 2000);
+  assert.deepEqual(calls.map(({ method }) => method), ['post', 'get', 'get', 'delete']);
   assert.equal(calls[0].body.maxCredits, 5);
   assert.equal(calls.at(-1).path, '/v2/agent/fixture-timeout');
 });
@@ -147,4 +149,19 @@ test('real SDK terminal failures preserve credit usage and are not retried', asy
   await assert.rejects(runBoundedFirecrawlAgent(client, { prompt: 'offline failure' }, { maxCredits: 5 }),
     (error) => error.code === 'firecrawl-agent-failed' && error.creditsUsed === 4);
   assert.deepEqual(calls.map(({ method }) => method), ['post', 'get']);
+});
+
+test('actual SDK search retains a header-only rate-limit pause after Axios error conversion',async()=>{
+  const {createFirecrawlSearch}=await import('../scraper/firecrawl-search-client.js');
+  const {client}=offlineClient(()=>({}));
+  let calls=0;
+  client.http.instance.defaults.adapter=async config=>{
+    calls++;
+    throw Object.assign(new Error('limited'),{isAxiosError:true,
+      response:{config,status:429,headers:{'retry-after':'120'},data:{error:'limited'}}});
+  };
+  const search=createFirecrawlSearch(client,{now:()=>1000,sleep:async()=>{throw Error('must defer');}});
+  await assert.rejects(search('offline test'),error=>error.statusCode===429&&error.retryAt===122000);
+  await assert.rejects(search('offline follow-up'),error=>error.retryAt===122000);
+  assert.equal(calls,1);
 });

@@ -812,3 +812,35 @@ transactions or an end-to-end Store redemption test.
 https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2
 https://developers.google.com/android-publisher/api-ref/rest/v3/orders
 
+
+Campaign ledger cutover and Apple reservations (2026-12-28)
+
+Keep the existing MERCHANT_PROMOS SQLite Durable Object and MERCHANT_CAMPAIGNS
+KV bindings. Stop the old KV campaign writers before cutover. Allow the last
+KV writes to propagate. Warm GET /api/merchant/campaigns until the existing
+index and all campaign: pages have been backfilled. The index originally held
+at most 50 IDs. Each warmup request also advances one 50-row scan page. Check
+migration:paid:scan in merchant-promos-v1 for done=true, and reconcile active
+IDs against the original inventory before reopening checkout. The scheduled
+recovery scan revisits KV, including lost index entries. Expired legacy rows
+that KV already erased need an independent reconciliation if available.
+
+A paid receipt is located by SHA-256(provider + ':' + verified identity)
+under paid:receipt: in merchant-promos-v1. The identities are the Apple
+transaction ID for ios, verified purchase token for android and Checkout
+Session ID for stripe. Handle identifiers privately. The ledger stores no
+raw payment tokens or email addresses. Campaign detail is compacted by cron
+after 35 days for native purchases and 90 days for web checkout. The compact
+receipt and content fingerprint remain to prevent a second publication.
+Check the separate Slack outbox for unresolved delivery attempts. Never
+reinsert a paid campaign in the old KV index to retry a notification.
+
+Only unassigned production codes with more than 24 hours left qualify.
+Check each required product and customer group in operations-status.
+New Apple offers need their actual Store metadata and verified allowlist
+entries in scripts/import-apple-offers.mjs before importing private codes.
+An expired or unresolved reservation becomes store_review on account access.
+The affected credit remains on hold, with no redeem URL. Other earned credits
+can proceed. Reconcile Store evidence first. A valid historical purchase may
+settle the original credit. Do not recycle a reserved code or release a
+replacement based only on the absence of a timely device confirmation.

@@ -283,6 +283,7 @@ export async function runDiscovery(options = {}) {
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
       const pinned = task.cityPage || task.sitemap || task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
       const clock=()=>daily && !options.now ? new Date() : now;
+      daily?.start?.(task,clock());
       const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
         {hostWait:Boolean(response.headers?.['retry-after'])});
       const targetState = task.sitemap ? metrics.maps : task.merchant ? offerState : state;

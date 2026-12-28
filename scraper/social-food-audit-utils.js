@@ -433,37 +433,77 @@ export function isFoodDrinkFeedbackEvent(event = {}) {
     || ['essen', 'kaffee', 'trinken', 'essen & trinken', 'food', 'food & drink', 'restaurant'].includes(category);
 }
 
-export function buildSocialFoodFunnel(rows, feedbackEvents = []) {
-  const sourceCounts = {};
-  const lossReasons = {};
-  const foodRows = rows.filter((row) => row.foodDrinkRelevant);
-  for (const row of rows) increment(sourceCounts, row.source);
-  for (const row of foodRows.filter((candidate) => candidate.status === 'rejected')) {
-    increment(lossReasons, row.lossCategory);
+function postCounts(rows, outcomes) {
+  const count = test => rows.filter(row => test(row, outcomes.get(row.key))).length;
+  return {
+    discovered: rows.length,
+    foodDrinkDiscovered: count(row => row.foodDrinkRelevant),
+    collectorAccepted: count(row => row.status === 'collector-accepted'),
+    collectorRejected: count(row => row.status === 'rejected'),
+    foodDrinkRejected: count(row => row.foodDrinkRelevant && row.status === 'rejected'),
+    mediaAttempted: count(row => row.media?.attempted),
+    reviewEligible: count(row => row.reviewEligible),
+    slackSent: count((_, result) => result?.slackSent),
+    manuallyApproved: count((_, result) => result?.decision === 'approved'),
+    manuallyRejected: count((_, result) => result?.decision === 'rejected'),
+    published: count((_, result) => result?.published),
+  };
+}
+
+export function buildSocialFoodFunnel(observations, feedbackEvents = [], now = new Date()) {
+  const sourceCounts = {}, lossReasons = {};
+  const rows = dedupeAuditRows(observations);
+  const keys = new Map(rows.map(row => [row.key, row]));
+  const ids = new Map();
+  for (const row of rows) {
+    increment(sourceCounts, row.source);
+    if (row.foodDrinkRelevant && row.status === 'rejected') increment(lossReasons, row.lossCategory);
+    if (row.id) ids.set(row.id, ids.has(row.id) ? null : row.key);
   }
-  const feedback = (Array.isArray(feedbackEvents) ? feedbackEvents : [])
-    .filter(isFoodDrinkFeedbackEvent);
+  const feedback = (Array.isArray(feedbackEvents) ? feedbackEvents : []).filter(isFoodDrinkFeedbackEvent);
+  const outcomes = new Map();
+  const start = +now - 7 * DAY_MS;
+  const feedbackCoverage = { events: feedback.length, matchedPosts: 0, repeatedEvents: 0, olderOutsideSnapshot: 0, unmatched: 0 };
+  for (const event of feedback) {
+    const urlKey = canonicalSocialPostKey(event.url);
+    // Never use a weaker deal ID to override a conflicting post identity.
+    const key = urlKey || event.postKey || ids.get(event.dealId);
+    const date = Date.parse(event.decidedAt || event.slackSentAt || event.updatedAt);
+    if (!keys.has(key) || (urlKey && event.postKey && urlKey !== event.postKey)) {
+      if (date < start) feedbackCoverage.olderOutsideSnapshot++;
+      else feedbackCoverage.unmatched++;
+      continue;
+    }
+    const previous = outcomes.get(key);
+    if (previous) feedbackCoverage.repeatedEvents++;
+    const time = Number.isFinite(date) ? date : -Infinity;
+    const newerDecision = ['approved', 'rejected'].includes(event.decision) && time >= (previous?.decisionAt ?? -Infinity);
+    outcomes.set(key, {
+      slackSent: Boolean(previous?.slackSent || event.slackSentAt),
+      published: previous?.published || event.publicationStatus === 'published',
+      decision: newerDecision ? event.decision : previous?.decision,
+      decisionAt: newerDecision ? time : previous?.decisionAt,
+    });
+  }
+  feedbackCoverage.matchedPosts = outcomes.size;
+  const recent = rows.filter(row => Date.parse(row.pubDate) >= start && Date.parse(row.pubDate) <= +now);
+  const platforms = [...new Set(recent.map(row => row.platform || 'unknown'))];
   return {
     definitions: {
-      discovered: 'Unique social posts present in collector evidence.',
-      collectorAccepted: 'Technically extracted by a collector; not a human quality decision.',
-      slackSent: 'Persisted only after Slack confirms the message timestamp.',
-      manuallyApproved: 'A non-bot Slack user added an approval reaction.',
-      manuallyRejected: 'A non-bot Slack user added a rejection reaction.',
-      published: 'Passed current validation and was written to the live feed.',
+      discovered: 'Unique posts in this snapshot. Each outcome is counted at most once per matching post.',
+      collectorAccepted: 'Technically extracted. Independent review can also recover a rejected post.',
+      slackSent: 'At least one confirmed Slack timestamp.',
+      manuallyApproved: 'Latest recorded decision on the matching post is approval.',
+      manuallyRejected: 'Latest recorded decision on the matching post is rejection.',
+      published: 'At least one confirmed publication of the matching post.',
     },
-    counts: {
-      discovered: rows.length,
-      foodDrinkDiscovered: foodRows.length,
-      collectorAccepted: rows.filter((row) => row.status === 'collector-accepted').length,
-      collectorRejected: rows.filter((row) => row.status === 'rejected').length,
-      foodDrinkRejected: foodRows.filter((row) => row.status === 'rejected').length,
-      mediaAttempted: rows.filter((row) => row.media.attempted).length,
-      reviewEligible: rows.filter((row) => row.reviewEligible).length,
-      slackSent: feedback.filter((event) => event.slackSentAt).length,
-      manuallyApproved: feedback.filter((event) => event.decision === 'approved').length,
-      manuallyRejected: feedback.filter((event) => event.decision === 'rejected').length,
-      published: feedback.filter((event) => event.publicationStatus === 'published').length,
+    counts: postCounts(rows, outcomes),
+    feedbackCoverage,
+    publishedPostWindow: {
+      from: new Date(start).toISOString(), through: now.toISOString(), excludedOrUndated: rows.length - recent.length,
+      counts: postCounts(recent, outcomes),
+      byPlatform: Object.fromEntries(platforms.map(platform => [platform,
+        postCounts(recent.filter(row => (row.platform || 'unknown') === platform), outcomes)])),
     },
     sourceCounts: sortedCounts(sourceCounts),
     foodLossReasons: sortedCounts(lossReasons),

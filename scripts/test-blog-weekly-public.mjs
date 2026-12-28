@@ -136,7 +136,11 @@ test('invalid input fails before making requests and the Pages check is independ
   await assert.rejects(f.verify(), /invalid-weekly-entry/);
   assert.equal(f.calls.length, 0);
   const workflow = read('.github/workflows/server-blog-publication.yml');
-  assert.match(workflow, /workflows: \['pages-build-deployment'\]/);
+  assert.match(workflow, /workflow_call:/);
+  assert.match(workflow, /schedule:/);
+  const caller = fs.readFileSync(new URL('../.github/workflows/pages-publication.yml', import.meta.url), 'utf8');
+  assert.ok(caller.includes('uses: ./.github/workflows/server-blog-publication.yml'));
+  assert.match(caller, /needs\.deploy\.outputs\.published == 'true'/);
   assert.match(workflow, /timeout-minutes: 2\s+run: node scripts\/verify-blog-weekly-public\.mjs/);
   assert.doesNotMatch(workflow, /secrets\./);
 });

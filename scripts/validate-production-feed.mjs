@@ -245,15 +245,18 @@ for (const [index, location] of (map.locations || []).entries()) {
   }
 }
 
-const localPhysicalDeals = deals.filter((deal) => {
-  const place = clean(deal.location || deal.distance).toLowerCase();
-  return place && !/\b(online|österreich|austria|ganz wien|mehrere|multiple)\b/i.test(place);
-});
-const mappedPhysicalDeals = localPhysicalDeals.filter((deal) => mapDealIds.has(clean(deal.id)));
-const mapCoverage = localPhysicalDeals.length
-  ? Math.round((mappedPhysicalDeals.length / localPhysicalDeals.length) * 100)
-  : 100;
-if (mapCoverage < 50) warnings.push(`explicit map coverage is only ${mapCoverage}% (${mappedPhysicalDeals.length}/${localPhysicalDeals.length})`);
+let mapCoverage;
+try {
+  const coverage = JSON.parse(await readFile(path.join(root, 'reviews/map-coverage.json'), 'utf8'));
+  const { liveMapCoverage } = await import('./deal-map-enrichment.mjs');
+  mapCoverage = liveMapCoverage(deals, mapDealIds, coverage);
+  if (mapCoverage.eligible && mapCoverage.percent < 50)
+    warnings.push(`map coverage is only ${mapCoverage.percent}% (${mapCoverage.mapped}/${mapCoverage.eligible})`);
+} catch (error) {
+  if (error.code !== 'ENOENT' && !/^(Stale map disposition|Duplicate or missing map dispositions)/.test(error.message)) throw error;
+  mapCoverage = { percent: null, mapped: mapDealIds.size, eligible: null, online: null, unresolved: null };
+  warnings.push('Map classification unavailable or stale. Run validate-map-coverage after enrichment.');
+}
 
 const report = {
   checkedAt: new Date().toISOString(),
@@ -261,7 +264,7 @@ const report = {
   errors: errors.length,
   warnings: warnings.length,
   validity: { ok: validOk, warning: validWarning, missing: validMissing },
-  mapCoverage: { percent: mapCoverage, mapped: mappedPhysicalDeals.length, eligible: localPhysicalDeals.length },
+  mapCoverage,
 };
 
 console.log(JSON.stringify(report, null, 2));

@@ -1,11 +1,8 @@
 import { Actor, log } from 'apify';
 import { PlaywrightCrawler, RequestQueue } from 'crawlee';
 import {
-  isCalendarDateAfter,
-  isCalendarDateBefore,
-  extractCaptionDateRange,
-  inferCaptionDateYear,
-  relativeCaptionValidity,
+  extractValidity,
+  captionStillValid,
   stripInstagramMetaDescriptionPrefix,
 } from './validity-utils.js';
 
@@ -99,10 +96,6 @@ const EXCLUDE_KEYWORDS = [
   'like & comment', 'follow und gewinne', 'ticket', 'festival', 'konzert', 'clubbing',
 ];
 
-const EXPIRED_KEYWORDS = [
-  'abgelaufen', 'expired', 'ended', 'vorbei', 'ausverkauft', 'nicht mehr gültig',
-];
-
 const COOKIE_BUTTON_TEXTS = [
   'Allow all cookies',
   'Accept all',
@@ -111,21 +104,6 @@ const COOKIE_BUTTON_TEXTS = [
   'Nur erforderliche Cookies erlauben',
   'Allow essential and optional cookies',
 ];
-
-const MONTHS = new Map([
-  ['january', 0], ['jan', 0], ['januar', 0],
-  ['february', 1], ['feb', 1], ['februar', 1],
-  ['march', 2], ['mar', 2], ['märz', 2], ['maerz', 2],
-  ['april', 3], ['apr', 3],
-  ['may', 4], ['mai', 4],
-  ['june', 5], ['jun', 5], ['juni', 5],
-  ['july', 6], ['jul', 6], ['juli', 6],
-  ['august', 7], ['aug', 7],
-  ['september', 8], ['sep', 8], ['sept', 8],
-  ['october', 9], ['oct', 9], ['oktober', 9], ['okt', 9],
-  ['november', 10], ['nov', 10],
-  ['december', 11], ['dec', 11], ['dezember', 11], ['dez', 11],
-]);
 
 function normalizeText(value) {
   return String(value || '')
@@ -191,151 +169,9 @@ function uniquePostUrl(value) {
   }
 }
 
-function toIsoEndOfDay(date) {
-  const d = new Date(date);
-  d.setHours(23, 59, 59, 999);
-  return d.toISOString();
-}
-
-function addDays(date, days) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
 function parseIsoDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function resolveYear(monthIndex, day, now, preferredYear) {
-  return inferCaptionDateYear(monthIndex, day, now, preferredYear);
-}
-
-function parseNumericDates(text, now) {
-  const results = [];
-  const regex = /\b(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?\b/g;
-  let match;
-  while ((match = regex.exec(text))) {
-    const day = Number(match[1]);
-    const monthIndex = Number(match[2]) - 1;
-    const explicitYear = match[3]
-      ? (match[3].length === 2 ? Number(`20${match[3]}`) : Number(match[3]))
-      : null;
-    const year = resolveYear(monthIndex, day, now, explicitYear);
-    const date = new Date(Date.UTC(year, monthIndex, day, 0, 0, 0, 0));
-    if (!Number.isNaN(date.getTime())) {
-      results.push({ raw: match[0], date });
-    }
-  }
-  return results;
-}
-
-function parseMonthNameDates(text, now) {
-  const results = [];
-  const regex = /\b(?:on\s+|bis\s+|until\s+|gültig bis\s+|gueltig bis\s+|ab\s+|from\s+)?([A-Za-zÄÖÜäöü]+)\s+(\d{1,2})(?:,?\s*(\d{4}))?/gi;
-  let match;
-  while ((match = regex.exec(text))) {
-    const monthIndex = MONTHS.get(match[1].toLowerCase());
-    if (monthIndex === undefined) continue;
-    const day = Number(match[2]);
-    const explicitYear = match[3] ? Number(match[3]) : null;
-    const year = resolveYear(monthIndex, day, now, explicitYear);
-    const date = new Date(Date.UTC(year, monthIndex, day, 0, 0, 0, 0));
-    if (!Number.isNaN(date.getTime())) {
-      results.push({ raw: match[0], date });
-    }
-  }
-  return results;
-}
-
-function parseDateToken(token, now) {
-  const text = normalizeText(token);
-  return [...parseNumericDates(text, now), ...parseMonthNameDates(text, now)].map((item) => item.date)[0] || null;
-}
-
-function extractValidity(text, now, postPublishedAt, maxFutureValidityDays) {
-  const cleaned = normalizeText(text);
-  const lower = cleaned.toLowerCase();
-  const dateReference = parseIsoDate(postPublishedAt) || now;
-
-  if (!cleaned) {
-    return { explicit: false, validFrom: null, validUntil: null, isFuture: false };
-  }
-
-  if (containsAny(lower, EXPIRED_KEYWORDS)) {
-    return { explicit: true, validFrom: null, validUntil: addDays(now, -1).toISOString(), isFuture: false };
-  }
-
-  const relativeValidity = relativeCaptionValidity(cleaned, now, postPublishedAt);
-  if (relativeValidity) return relativeValidity;
-
-  const numericRange = extractCaptionDateRange(cleaned, now, maxFutureValidityDays, dateReference);
-  if (numericRange) return numericRange;
-
-  const rangeRegex = /\b(?:von|ab|from)\s+([^,\n;]+?)\s*(?:-|–|bis|to)\s*([^,\n;]+)\b/i;
-  const rangeMatch = cleaned.match(rangeRegex);
-  if (rangeMatch) {
-    const startDate = parseDateToken(rangeMatch[1], dateReference);
-    const endDate = parseDateToken(rangeMatch[2], dateReference);
-    if (startDate || endDate) {
-      const safeEnd = endDate && endDate.getTime() - now.getTime() <= maxFutureValidityDays * 24 * 60 * 60 * 1000
-        ? toIsoEndOfDay(endDate)
-        : null;
-      return {
-        explicit: true,
-        validFrom: startDate ? startDate.toISOString() : null,
-        validUntil: safeEnd,
-        isFuture: Boolean(startDate && startDate > now),
-      };
-    }
-  }
-
-  const untilRegex = /\b(?:bis|until|gültig bis|gueltig bis|valid until|nur bis)\s+([^,\n;]+)/i;
-  const untilMatch = cleaned.match(untilRegex);
-  if (untilMatch) {
-    const endDate = parseDateToken(untilMatch[1], dateReference);
-    if (endDate && endDate.getTime() - now.getTime() <= maxFutureValidityDays * 24 * 60 * 60 * 1000) {
-      return {
-        explicit: true,
-        validFrom: null,
-        validUntil: toIsoEndOfDay(endDate),
-        isFuture: false,
-      };
-    }
-  }
-
-  const startRegex = /\b(?:ab|from|starting)\s+([^,\n;]+)/i;
-  const startMatch = cleaned.match(startRegex);
-  if (startMatch) {
-    const startDate = parseDateToken(startMatch[1], dateReference);
-    if (startDate) {
-      return {
-        explicit: true,
-        validFrom: startDate.toISOString(),
-        validUntil: null,
-        isFuture: startDate > now,
-      };
-    }
-  }
-
-  const allDates = [...parseNumericDates(cleaned, dateReference), ...parseMonthNameDates(cleaned, dateReference)]
-    .map((item) => item.date)
-    .sort((a, b) => a - b);
-  if (allDates.length === 1) {
-    const onlyDate = allDates[0];
-    if (onlyDate.getTime() - now.getTime() <= maxFutureValidityDays * 24 * 60 * 60 * 1000) {
-      return {
-        explicit: true,
-        validFrom: onlyDate > now ? onlyDate.toISOString() : null,
-        validUntil: toIsoEndOfDay(onlyDate),
-        isFuture: onlyDate > now,
-      };
-    }
-  }
-
-  const postDate = parseIsoDate(postPublishedAt);
-  return { explicit: false, validFrom: null, validUntil: null, isFuture: Boolean(postDate && postDate > now) };
 }
 
 function acceptCookiesIfPresent(page) {
@@ -576,27 +412,9 @@ function buildItem(post, validity, input, request, now = new Date()) {
     && input.verifiedViennaAccounts.includes(seedHandle);
   const isVienna = explicitViennaSignal || trustedViennaAccount;
   const isGiveaway = containsAny(combinedText, EXCLUDE_KEYWORDS);
-  const explicitExpired = Boolean(validity.validUntil && isCalendarDateBefore(validity.validUntil, now));
-  const explicitNotStarted = Boolean(validity.validFrom && isCalendarDateAfter(validity.validFrom, now));
   const postDate = parseIsoDate(post.postPublishedAt);
   const postAgeDays = postDate ? (now.getTime() - postDate.getTime()) / (24 * 60 * 60 * 1000) : null;
-  const explicitStartOnlyActive =
-    Boolean(validity.explicit && validity.validFrom && !validity.validUntil) &&
-    !isCalendarDateAfter(validity.validFrom, now) &&
-    Boolean(postDate && postDate >= addDays(now, -input.maxAgeDaysWithoutExplicitValidity));
-  const noExplicitValidityButFreshEnough =
-    !validity.explicit &&
-    postDate &&
-    postDate >= addDays(now, -input.maxAgeDaysWithoutExplicitValidity);
-
-  const stillValid =
-    !explicitExpired &&
-    !explicitNotStarted &&
-    (
-      explicitStartOnlyActive ||
-      Boolean(validity.validUntil && new Date(validity.validUntil) >= now) ||
-      noExplicitValidityButFreshEnough
-    );
+  const stillValid = captionStillValid(validity, now, postDate, input.maxAgeDaysWithoutExplicitValidity);
 
   return {
     postUrl: post.url,
@@ -855,7 +673,7 @@ await Actor.main(async () => {
 
       const post = await extractPostData(page);
       const validity = extractValidity(
-        [post.caption, post.metaDescription, post.ogDescription].join(' '),
+        [...new Set([post.caption, post.metaDescription, post.ogDescription].map(normalizeText))].join(' ; '),
         now,
         post.postPublishedAt,
         input.maxFutureValidityDays,

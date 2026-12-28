@@ -2,19 +2,15 @@
 
 Central referral backend for the FreeFinder PRO unlock flow.
 
-## What it solves
+## Legacy FF invitation flow
 
-The old implementation stored referral progress in `localStorage`. That only worked on the same device and could not reliably detect friends downloading the app.
+The website starts a pending claim with a visitor ID and passes its token to the native app. The download click alone leaves the claim pending. The app supplies its own device ID and either `ios-first-launch` or `android-first-launch`. The app reports this event. Neither store independently verifies it.
 
-This worker makes referral progress authoritative:
+Each FF code maps to a SQLite-backed `ReferralClaims` object. One transaction records the visitor, app device and new count. The first request imports the prior code registration from `REFERRAL_KV`. Existing eligibility is preserved while counts include only distinct recorded app launches. Pending clipboard transfers remain valid for seven days from the original start. RM credit and Store redemption use a separate ledger.
 
-- inviter registers a referral code
-- friend opens a referral landing link
-- backend creates a pending claim token
-- friend confirms the install flow later
-- backend increments the inviter's referral count
+## Migration
 
-This is still not an Apple-verified install callback. It is the strongest web-compatible flow available without native App Store attribution APIs inside the iOS app.
+Deploy the Merchant Worker before this worker. Apply the `checkout-referrals-v1` migration and its two bindings together. Keep the existing KV namespace for old sessions, invitations and unrelated features. Stop old KV writers before switching to the new objects, and allow KV replication to settle. Avoid splitting live writes across the two versions. Once the objects own new records, a rollback must retain those objects and their bindings.
 
 ## Endpoints
 
@@ -166,18 +162,11 @@ Slack Event dispatches include the reacted `message_ts`, so the approval workflo
 
 ## Stripe Checkout
 
-The website calls `POST /api/checkout/session` with one of these plans:
+The website calls `POST /api/checkout/session` with `businessStarter`, `businessSpotlight` or `businessCity` and the validated campaign draft. Subscription plans `pro` and `plus` require explicit price IDs. An unconfigured plan returns HTTP 410 without creating a product or price. Existing Stripe subscriptions are unaffected.
 
-- `pro`
-- `plus`
-- `businessStarter`
-- `businessSpotlight`
-- `businessCity`
+For Business, the worker can find or create a missing one-time price using its lookup key. It associates `campaign_id` with the Stripe session and saves the draft in a per-session SQLite-backed `BusinessCheckout` object before returning the checkout URL. Signed payment events submit the campaign through the Merchant Worker. Delayed events cannot reverse a confirmed submission. A failed submission returns a retryable error. Retries reuse the verified Stripe session identity at the Merchant Worker.
 
-The worker creates a Stripe-hosted Checkout Session and returns `{ ok: true, url }`.
-If no `STRIPE_PRICE_*` secret is set, the worker finds or creates the matching Stripe Price automatically by `lookup_key`.
-
-Business plans must include a `campaign` object from the website form. The worker stores the campaign draft in KV, attaches a `campaign_id` to Stripe Checkout metadata, and submits the campaign to the Merchant backend after Stripe confirms payment through the webhook.
+Older KV sessions are imported on first status or webhook access. A recorded submission timestamp takes precedence over an obsolete intermediate status. The checkout alarm removes private session records after 90 days. The Merchant ledger keeps its separate compact replay guard.
 
 Do not commit Stripe secret keys. Set the Stripe live secret key as a Cloudflare Worker secret:
 
@@ -203,7 +192,7 @@ Then save the endpoint secret:
 npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
-The Price IDs are optional. Set them only if you created the prices manually in Stripe and want to pin exact `price_...` ids:
+Use explicit `price_...` IDs for any enabled subscription plans. Business prices can also be pinned.
 
 ```bash
 npx wrangler secret put STRIPE_PRICE_PRO
@@ -213,10 +202,8 @@ npx wrangler secret put STRIPE_PRICE_BUSINESS_SPOTLIGHT
 npx wrangler secret put STRIPE_PRICE_BUSINESS_CITY
 ```
 
-Use Stripe **Price IDs** (`price_...`), not product IDs (`prod_...`). PRO and PLUS are subscription prices; the Business Boost products are one-time prices. If the worker auto-creates them, it uses these live prices:
+Business Boost products use one-time prices. The automatic lookup defaults are
 
-- FreeFinder PRO: 3,99 EUR monthly, lookup key `freefinder_pro_monthly_eur`
-- FreeFinder PLUS: 12,99 EUR monthly, lookup key `freefinder_plus_monthly_eur`
 - Starter Boost: 25,99 EUR one-time, lookup key `freefinder_business_starter_eur`
 - Spotlight Boost: 64,99 EUR one-time, lookup key `freefinder_business_spotlight_eur`
 - City Push: 129,99 EUR one-time, lookup key `freefinder_business_city_eur`
@@ -318,6 +305,6 @@ Recommended rollout order:
 
 ## Notes
 
-- One referral can only be completed once per visitor id.
+- Each FF code counts a visitor ID and an app device ID at most once.
 - The inviter device cannot claim its own referral.
 - Completion is blocked for the first 15 seconds after claim start to reduce trivial abuse.

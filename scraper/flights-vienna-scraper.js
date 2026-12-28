@@ -2,8 +2,9 @@ import '../sentry/instrument.mjs';
 import fs from 'fs';
 import { flightWork } from './weekly-discovery-work.js';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import { searchCheapFlightsFromVienna } from './flight-finder.js';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { createHash } from 'node:crypto';
+import { flightIdentity, searchCheapFlightsFromVienna } from './flight-finder.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +24,7 @@ async function main() {
     maxPrice: 220,
   });
 
-  const deals = payload.results.map((result, index) => toPendingDeal(result, index));
+  const deals = payload.results.map(toPendingDeal);
   work.finish(payload.results, deals);
   const output = {
     source: 'Flights Vienna',
@@ -38,7 +39,7 @@ async function main() {
   console.log(`✅ ${deals.length} Flugdeals gespeichert -> ${OUTPUT_PATH}`);
 }
 
-function toPendingDeal(result, index) {
+export function toPendingDeal(result) {
   const city = result.destination.city || result.destination.airportCode;
   const country = result.destination.country ? `, ${result.destination.country}` : '';
   const routeText = `${result.outbound.departureDate} → ${result.inbound.departureDate}`;
@@ -50,7 +51,7 @@ function toPendingDeal(result, index) {
   ].join(' · ');
 
   return {
-    id: buildDealId(result, index),
+    id: 'flight-' + createHash('sha256').update(flightIdentity(result)).digest('hex').slice(0, 20),
     brand: result.provider,
     logo: '✈️',
     title,
@@ -80,23 +81,6 @@ function toPendingDeal(result, index) {
   };
 }
 
-function buildDealId(result, index) {
-  const base = [
-    result.provider,
-    result.destination.airportCode,
-    result.outbound.departureDate,
-    result.inbound.departureDate,
-    result.price.value,
-    index,
-  ].join('|');
-  let hash = 5381;
-  for (let i = 0; i < base.length; i += 1) {
-    hash = ((hash << 5) + hash) ^ base.charCodeAt(i);
-    hash >>>= 0;
-  }
-  return `flight-${hash.toString(36)}`;
-}
-
 function seedVotes(priceValue) {
   if (priceValue <= 40) return 24;
   if (priceValue <= 80) return 16;
@@ -115,7 +99,7 @@ function scoreFlight(priceValue, tripDurationDays) {
   return Math.min(score, 95);
 }
 
-main().catch((error) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => {
   console.error('❌ flights-vienna-scraper failed:', error.message);
   process.exit(1);
 });

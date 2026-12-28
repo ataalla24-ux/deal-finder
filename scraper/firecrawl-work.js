@@ -1,3 +1,4 @@
+import {resolvePreviousAgent} from './firecrawl-agent-utils.js';
 import {openCollectorState, discoveryVersion} from './discovery-collector-state.js';
 import {isConcreteFirecrawlSearchResult, parseFirecrawlIndexRow} from './firecrawl-search-utils.js';
 import {getExcludedGastroDiscoverySource} from './firecrawl-gastro-discovery-policy.js';
@@ -24,6 +25,26 @@ export function openFirecrawlWork(source,options={}) {
   function checkpoint() {
     try { return work.checkpoint({observed}); }
     catch (cause) { throw Object.assign(Error('firecrawl-checkpoint-failed',{cause}),{checkpointFailed:true}); }
+  }
+  function pauseSearch(retryAt) {
+    if (!Number.isFinite(retryAt) || retryAt <= +now) throw Error('Invalid Firecrawl pause');
+    work.store.searchRetryAt = Math.max(retryAt,work.store.searchRetryAt || 0);
+    checkpoint();
+  }
+  function onJob(jobId) {
+    if (jobId) work.store.activeAgentJob = jobId;
+    else delete work.store.activeAgentJob;
+    checkpoint();
+  }
+  async function resume(client) {
+    if (work.store.searchRetryAt > +now) throw Object.assign(Error('Firecrawl Search rate limit – Warteschlange pausiert'), {
+      statusCode: 429, retryAt: work.store.searchRetryAt,
+    });
+    delete work.store.searchRetryAt;
+    if (work.store.activeAgentJob) {
+      await resolvePreviousAgent(client, work.store.activeAgentJob);
+      onJob(null);
+    }
   }
   function register(kind, rows, target) {
     if (!rows.length) return;
@@ -167,5 +188,5 @@ export function openFirecrawlWork(source,options={}) {
     }
     return {...counts,observed,pendingByReason};
   }
-  return {agent,index,drain,verification,finish};
+  return {agent,index,drain,verification,finish,pauseSearch,onJob,resume};
 }

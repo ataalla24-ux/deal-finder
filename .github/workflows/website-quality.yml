@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: node scripts/audit-website.mjs --summary
       - run: node scripts/test-website-quality.mjs
+      - run: node scripts/test-website-checkout.mjs
       - run: node scripts/test-blog-backfill.mjs
       - run: node scripts/test-blog-catchup.mjs
       - run: node scripts/test-blog-november.mjs

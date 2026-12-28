@@ -977,3 +977,14 @@ test('Play earned-month live and historical confirmation reject promo substituti
   assert.equal((await call('confirm-subscription', { ...owner, platform: 'android', purchaseToken: token })).redeemedMonths, 1);
   assert.equal(await (await mf.dispatchFetch('https://test/deferrals')).json(), 0);
 });
+
+test('late receipt can settle an expired reservation only for the original pre-expiry transaction', () => {
+  const time=Date.now(), day=86400000;
+  const reward={ state:'store_review', redemptionPlatform:'ios', reservedAt:time-3*day, offerExpiresAt:time-day,
+    productId:'product-test', offerId:'test-offer' };
+  const transaction={ redeemedFreeOffer:true, transactionId:'10000001', product:'product-test', offer:'test-offer',
+    purchasedAt:time-2*day, expires:time+28*day };
+  assert.equal(isMatchingAppleRedemption(transaction,reward,time),true);
+  assert.equal(isMatchingAppleRedemption({...transaction,purchasedAt:time-day+1},reward,time),false);
+  assert.equal(isMatchingAppleRedemption(transaction,{...reward,state:'redeemed'},time),false);
+});

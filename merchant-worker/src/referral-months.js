@@ -13,6 +13,9 @@ const PLAY_ACQUISITION_OFFERS = new Map([
   ['freefinder.pro.yearly', ['yearly', new Set(['yearly-month-free', 'yearly-week-free'])]],
 ]);
 const PENDING_REWARDS = ['store_pending', 'store_confirmation', 'store_subscription'];
+const REVIEWABLE_REWARDS = [...PENDING_REWARDS, 'store_review'];
+const canReserveOffer = (offer, now) => offer.environment === 'Production' && !offer.assignedTo &&
+  Number.isFinite(offer.expiresAt) && offer.expiresAt > now + DAY;
 const SUPPORT_ACTIONS = ['support-cases', 'support-case', 'support-review'];
 const json = (value, status = 200) => Response.json(value, { status, headers: {
   'cache-control': 'no-store', 'access-control-allow-origin': '*',
@@ -190,7 +193,8 @@ export function isQualifyingTrial(purchase, acceptedAt, now = Date.now()) {
 }
 export function isMatchingAppleRedemption(purchase, reward, now = Date.now()) {
   const days = (purchase.expires - purchase.purchasedAt) / DAY;
-  return purchase.redeemedFreeOffer && reward.state === 'store_confirmation' &&
+  return purchase.redeemedFreeOffer && ['store_confirmation', 'store_review'].includes(reward.state) &&
+    (!Number.isFinite(reward.offerExpiresAt) || purchase.purchasedAt <= reward.offerExpiresAt) &&
     (!reward.redemptionPlatform || reward.redemptionPlatform === 'ios') &&
     reward.offerId === purchase.offer && reward.productId === purchase.product &&
     Number.isFinite(reward.reservedAt) && Number.isFinite(purchase.purchasedAt) &&
@@ -292,7 +296,7 @@ export class ReferralMonthsLedger {
         const offset = key === scan.accountKey && Number.isInteger(scan.offset) ? Math.max(0, scan.offset) : 0;
         for (let i = offset; i < account.rewards.length; i++) {
           const reward = account.rewards[i];
-          if (!['earned', ...PENDING_REWARDS, 'redeemed'].includes(reward.state) ||
+          if (!['earned', ...REVIEWABLE_REWARDS, 'redeemed'].includes(reward.state) ||
               Number.isFinite(reward.sourceReview?.checkedAt) && reward.sourceReview.checkedAt > now - DAY) continue;
           if (targets.length === 2) { cursor = { accountKey: key, offset: i }; stopped = true; break; }
           targets.push({ key, rewardId: reward.id, evidence: reward.sourceEvidence });
@@ -394,6 +398,7 @@ export class ReferralMonthsLedger {
       if (action === 'account-delete') return { ok: true };
       fail('Dieses Konto wurde gelöscht.', 410);
     }
+    if (account?.recoverable && action !== 'account-delete') await this.refreshReservations(key, account, now);
     if (action.startsWith('account-')) return this.accountAction(action.slice(8), body, account, key, now);
     if (this.env.REFERRAL_MONTHS_ENABLED !== '1') {
       if (!['register', 'status'].includes(action)) fail('Die Einladungsaktion ist noch nicht verfügbar.', 503);
@@ -494,6 +499,9 @@ export class ReferralMonthsLedger {
       const reward = account.rewards.find(x => x.id === body.rewardId);
       if (!reward) fail('Belohnung nicht gefunden.', 404);
       if (reward.state === 'redeemed') return this.status(account);
+      if (reward.state === 'store_review') {
+        fail('Der Apple-Code ist nicht mehr verfügbar. Deine Gutschrift bleibt bis zur Klärung erhalten. Bitte kontaktiere den Support.', 409);
+      }
       if (!['earned', 'store_pending', 'store_confirmation'].includes(reward.state)) {
         fail('Diese Gutschrift kann gerade nicht eingelöst werden.', 409);
       }
@@ -531,8 +539,8 @@ export class ReferralMonthsLedger {
         // Bounded pages keep large/used inventories from hiding later codes or blocking the ledger.
         for (let page = 0; page < 10; page++) {
           const offers = await this.storage.list({ prefix: 'offer:', limit: 200, ...(after ? { startAfter: after } : {}) });
-          item = [...offers].find(([, offer]) => offer.environment === 'Production' && !offer.assignedTo &&
-            offer.productId === productId && offer.expiresAt > now + DAY && offer.customerType === customerType &&
+          item = [...offers].find(([, offer]) => canReserveOffer(offer, now) &&
+            offer.productId === productId && offer.customerType === customerType &&
             (purchase || offer.autoRenew === true && offer.combineIntroductoryOffer === false) && !previous.has(offer.offerId));
           more = offers.size === 200;
           if (item || !more) break;
@@ -548,7 +556,7 @@ export class ReferralMonthsLedger {
         if (!item) fail('Dein Monat bleibt gutgeschrieben. Ein passendes Apple-Angebot ist noch nicht verfügbar.', 409);
         const [offerKey, offer] = item;
         Object.assign(reward, { state: 'store_confirmation', redemptionPlatform: 'ios', offerId: offer.offerId,
-          reservedAt: now, productId,
+          reservedAt: now, productId, offerKey, offerExpiresAt: offer.expiresAt,
           originalPurchaseKey: purchase?.key || null,
           redemptionURL: `https://apps.apple.com/redeem?ctx=offercodes&id=6758958213&code=${offer.code}` });
         offer.assignedTo = account.id;
@@ -604,6 +612,35 @@ export class ReferralMonthsLedger {
     }
     fail('Nicht gefunden.', 404);
   }
+  // A code can have been used before its expiry, even when a device has
+  // not uploaded the receipt yet. Hold only that credit and keep its identity
+  // for historical Store reconciliation. Never recycle a code on a timeout.
+  async refreshReservations(key, account, now) {
+    let changed = false;
+    for (const reward of account.rewards || []) {
+      if (reward.state !== 'store_confirmation' || reward.redemptionPlatform === 'android') continue;
+      if (!Number.isFinite(reward.offerExpiresAt) && reward.redemptionURL) {
+        let code;
+        try { code = new URL(reward.redemptionURL).searchParams.get('code'); } catch {}
+        const offerKey = code && 'offer:' + await referralHash(code);
+        const offer = offerKey && await this.storage.get(offerKey);
+        if (offer?.assignedTo === account.id && offer.productId === reward.productId &&
+            offer.offerId === reward.offerId && offer.code === code && Number.isFinite(offer.expiresAt)) {
+          reward.offerKey = offerKey;
+          reward.offerExpiresAt = offer.expiresAt;
+        }
+        changed = true;
+      }
+      if (!reward.redemptionURL || !Number.isFinite(reward.offerExpiresAt) || reward.offerExpiresAt <= now) {
+        reward.state = 'store_review';
+        reward.reviewReason = Number.isFinite(reward.offerExpiresAt) && reward.offerExpiresAt <= now ? 'expired_code' : 'missing_inventory';
+        delete reward.redemptionURL;
+        changed = true;
+      }
+    }
+    if (changed) await this.storage.put(key, account);
+  }
+
   async operationsStatus(body, now) {
     const prefixes = { offers: 'offer:', accounts: 'account:', deliveries: 'mail:account:' };
     if (!Object.hasOwn(prefixes, body.section) || Object.keys(body).some(k =>
@@ -618,7 +655,8 @@ export class ReferralMonthsLedger {
     for (const row of rows.values()) {
       if (body.section === 'offers') {
         const state = row.environment !== 'Production' ? 'non_production' :
-          !Number.isFinite(row.expiresAt) || row.expiresAt <= now ? 'expired' : row.assignedTo ? 'assigned' : 'available';
+          !Number.isFinite(row.expiresAt) || row.expiresAt <= now ? 'expired' : row.assignedTo ? 'assigned' :
+          canReserveOffer(row, now) ? 'available' : 'expiring';
         const product = APPLE_PRODUCTS.has(row.productId) ? row.productId : 'unknown';
         const customer = ['new', 'existing', 'expired', 'new_or_expired'].includes(row.customerType) ? row.customerType : 'unknown';
         count(`${product}|${customer}|${state}`);
@@ -629,7 +667,7 @@ export class ReferralMonthsLedger {
             if (row.email && row.preferences?.[preference] === true) count(preference);
           }
           for (const reward of row.rewards || []) {
-            const state = ['earned', ...PENDING_REWARDS, 'redeemed'].includes(reward.state) ? reward.state : 'other';
+            const state = ['earned', ...REVIEWABLE_REWARDS, 'redeemed'].includes(reward.state) ? reward.state : 'other';
             count('reward:' + state);
           }
         }
@@ -714,8 +752,8 @@ export class ReferralMonthsLedger {
           if (scanned === 100) return { ok: true, cases, cursor: { accountId: account.id, offset: i } };
           scanned++;
           const reward = rewards[i];
-          if (!uuid(reward.id) || !['earned', 'redeemed', ...PENDING_REWARDS].includes(reward.state)) continue;
-          if (PENDING_REWARDS.includes(reward.state) || !validSourceEvidence(reward.sourceEvidence, now) ||
+          if (!uuid(reward.id) || !['earned', 'redeemed', ...REVIEWABLE_REWARDS].includes(reward.state)) continue;
+          if (REVIEWABLE_REWARDS.includes(reward.state) || !validSourceEvidence(reward.sourceEvidence, now) ||
               ['revoked', 'unverified'].includes(reward.sourceReview?.status)) {
             const item = await this.supportCase(account, reward);
             if (!item.resolved) cases.push(item);
@@ -775,8 +813,9 @@ export class ReferralMonthsLedger {
       earnedMonths: account.rewards.reduce((n, r) => n + r.months, 0),
       redeemedMonths: account.rewards.filter(r => r.state === 'redeemed').length,
       rewards: account.rewards.map(({ id, createdAt, state, months, redemptionURL, newExpiry, productId, offerId, reservedAt, basePlanId }) => ({
-        id, createdAt, state, months, redemptionURL, newExpiry,
-        ...(state === 'store_confirmation' ? { productId, offerId, reservedAt } : {}),
+        id, createdAt, state, months, newExpiry,
+        ...(state === 'store_confirmation' && redemptionURL ? { redemptionURL } : {}),
+        ...(['store_confirmation', 'store_review'].includes(state) ? { productId, offerId, reservedAt } : {}),
         ...(state === 'store_subscription' ? { productId, offerId, basePlanId, reservedAt } : {}),
       })) };
   }

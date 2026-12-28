@@ -65,6 +65,7 @@ export const REQUIRED_PUBLIC_FILES = ['CNAME', 'index.html', 'app/index.html', '
   'deal-map-locations.json', 'deal-of-the-day.json', 'deal-of-the-week.json',
   '.well-known/apple-app-site-association', '.well-known/assetlinks.json'];
 const publisherInputs = new Set([`.github/workflows/${PAGES_WORKFLOW}`, 'scripts/prepare-pages-publication.mjs',
+  'scripts/build-app-feed.mjs', 'scripts/public-offer-window.mjs', 'scraper/deal-enrichment-state.js',
   'scripts/repository-secret-guard.mjs', 'scripts/test-pages-public-boundary.rb']);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const validSha = value => /^[a-f0-9]{40,64}$/.test(value || '');
@@ -126,6 +127,32 @@ export function publicationPlan({ root = process.cwd(), eventName, event = {}, s
   const publicChanges = files.filter(file => isPublicChange(file, policy));
   return { publish: publicChanges.length > 0, reason: publicChanges.length ? 'public-source-changed' : 'internal-state-only',
     changedCount: files.length, publicChanges };
+}
+
+// The deployment comparison above is based on Git object identities, not
+// workflow names or the previous push. Inconclusive history means verify all.
+export function publicationConsumers(plan, root = process.cwd()) {
+  if (!plan.publish) return { blog: false, quality: false, slack: false };
+  if (!Array.isArray(plan.publicChanges)) return { blog: true, quality: true, slack: true };
+  const changed = new Set(plan.publicChanges);
+  const all = changed.has('docs/_config.yml') || changed.has('docs/CNAME');
+  const slack = all || ['docs/deals.json', 'docs/deal-of-the-day.json', 'docs/deal-of-the-week.json'].some(file => changed.has(file));
+  const quality = slack || [...changed].some(file => publisherInputs.has(file)
+    || ['docs/deal-map-locations.json', 'docs/deal-integrity-status.json'].includes(file)
+    || file.startsWith('docs/assets/approved-deal-photos/'));
+  const read = name => {
+    const file = path.join(root, 'reviews', name);
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  };
+  const report = read('server-blog-report.json');
+  const receipt = read('server-blog-public-receipt.json');
+  const pending = report.status === 'prepared-for-publication' &&
+    (receipt.published !== true || receipt.articlePath !== report.articlePath || receipt.day !== report.day
+      || !receipt.checks?.some(row => row.verified && row.file === report.articlePath && row.actual === report.articleHash)
+      || (report.indexHash && !receipt.checks?.some(row => row.verified && row.cardHash === report.indexCardHash)));
+  const blog = all || Boolean(pending) || [...changed].some(file =>
+    file.startsWith('docs/blog/') || file.startsWith('docs/assets/blog/') || file === 'docs/sitemap.xml');
+  return { blog, quality, slack };
 }
 
 export async function successfulPagesBaseline({ repository, readAPI } = {}) {
@@ -244,7 +271,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     result = publicationPlan({ eventName: process.env.GITHUB_EVENT_NAME, sha: process.env.GITHUB_SHA,
       repository: process.env.GITHUB_REPOSITORY, event: JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')),
       baseline: args.includes('--baseline') ? JSON.parse(fs.readFileSync(value('--baseline'), 'utf8')) : null });
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `publish=${result.publish}\n`);
+    const outputs = { publish: result.publish, ...publicationConsumers(result) };
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT,
+      Object.entries(outputs).map(([key, value]) => `${key}=${value}\n`).join(''));
   } else if (args.includes('--deployed-baseline')) {
     result = await successfulPagesBaseline({ repository: process.env.GITHUB_REPOSITORY, readAPI: githubRead });
     if (result && !ensureCommit(process.cwd(), result.sha)) result = null;

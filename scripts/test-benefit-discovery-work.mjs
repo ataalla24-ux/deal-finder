@@ -7,7 +7,7 @@ import {collectorState} from '../scraper/discovery-collector-state.js';
 import {openPageIntake} from '../scraper/discovery-page-work.js';
 import {main as vouchers,voucherRedirectTarget} from '../scraper/gutscheine-scraper.js';
 import {runMemberBenefitsScraper,dedupeDeals} from '../scraper/member-benefits-scraper.js';
-import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
+import {discoveryCandidateHash,selectedVoucherDeals} from '../scraper/discovery-work-handoff.js';
 import {discoveryReceiptKey} from '../scraper/discovery-work-state.js';
 function setup(t,source,payload,now=new Date('2026-12-18T07:00:00Z')){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'benefit-work-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -74,4 +74,48 @@ test('identical membership titles cannot merge branch or period differences',()=
  const a={id:'a',source:'Membership',brand:'Cafe',title:'1+1 Kaffee',url:'https://example.invalid/offer',address:'Wien 1010',validUntil:'2026-12-20'};
  assert.equal(dedupeDeals([a,{...a,address:'Wien 1220'},{...a,validUntil:'2026-12-21'}]).length,3);
  assert.equal(dedupeDeals([a,{...a,qualityScore:99}]).length,1);
+});
+
+test('voucher source outages and unknown layouts preserve the last snapshot byte for byte',async t=>{
+  for (const get of [async()=>{throw Error('HTTP 503');}, async()=>'<html>Maintenance</html>',
+    async()=>'<template><p>Keine Gutscheine vorhanden</p></template>',
+    async()=>'<p hidden>Keine Gutscheine vorhanden</p>',
+    async()=>'<div>Keine Gutscheine verfügbar</div><script src="captcha"></script>']) {
+    const x=setup(t,'gutscheine');
+    const file=path.join(x.root,'docs/deals-pending-gutscheine.json');
+    const original=JSON.stringify({lastUpdated:'2026-12-17',deals:[{id:'gs-123'}]});
+    fs.writeFileSync(file,original);
+    await assert.rejects(vouchers({...x,get}),/0 von 3 Seiten/);
+    assert.equal(fs.readFileSync(file,'utf8'),original);
+    assert.equal(x.work.outgoing().length,0);
+  }
+});
+test('partial voucher update keeps only current offers from unread pages without refreshing or delivering them',async t=>{
+  const now=new Date('2026-12-18T07:00:00Z');
+  const x=setup(t,'gutscheine',null,now);
+  const empty='<p>Derzeit keine Gutscheine verfügbar</p>';
+  const file=path.join(x.root,'docs/deals-pending-gutscheine.json');
+  const pages=[card(1001)+card(1002).replace('31.12.2099','18.12.2026'),card(1003),card(1004)];
+  await vouchers({...x,now,get:async()=>pages.shift()});
+  const first=JSON.parse(fs.readFileSync(file));
+  const later=new Date('2026-12-18T23:10:00Z');
+  const y=setup(t,'gutscheine',null,later);
+  const updates=[null,card(1005),empty];
+  await vouchers({...y,root:x.root,now:later,get:async()=>{
+    const html=updates.shift();if(!html)throw Error('HTTP 503');return html;
+  }});
+  const next=JSON.parse(fs.readFileSync(file));
+  assert.equal(next.status,'partial');
+  assert.equal(next.retainedUnverified,1);
+  assert.deepEqual(next.retainedVoucherIds,['1001']);
+  assert.deepEqual(selectedVoucherDeals(next).map(d=>d.id),['gs-1005']);
+  assert.deepEqual(selectedVoucherDeals({...next,retainedVoucherIds:[]}),[]);
+  assert.deepEqual(next.deals.map(d=>d.id).sort(),['gs-1001','gs-1005']);
+  assert.deepEqual(next.deals.find(d=>d.id==='gs-1001'),first.deals.find(d=>d.id==='gs-1001'));
+  assert.deepEqual(y.work.outgoing().map(r=>r.deal.id),['gs-1005']);
+  const z=setup(t,'gutscheine');
+  await vouchers({...z,root:x.root,now:later,get:async()=>empty});
+  const result=JSON.parse(fs.readFileSync(file));
+  assert.equal(result.status,'completed');
+  assert.deepEqual(result.deals,[]);
 });

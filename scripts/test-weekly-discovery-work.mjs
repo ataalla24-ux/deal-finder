@@ -11,7 +11,7 @@ import {flightWork,churchWork} from '../scraper/weekly-discovery-work.js';
 
 const fare=(price,days=3)=>({
   outbound:{departureDate:'2027-01-08',arrivalAirport:{iataCode:'VCE',city:{name:'Venedig'}}},
-  inbound:{departureDate:'2027-01-11'},summary:{price:{value:price},tripDurationDays:days},
+  inbound:{departureDate:'2027-01-'+String(8+days).padStart(2,'0')},summary:{price:{value:price,currencyCode:'EUR'},tripDurationDays:days},
 });
 const query={startDate:'2027-01-07',endDate:'2027-01-20',minNights:2,maxNights:6,maxPrice:220,limit:1};
 const deal={id:'flight-test',title:'VIE → VCE',url:'https://example.test/booking'};
@@ -24,7 +24,7 @@ test('both flight providers register every inbound fare before mapping, pricing,
   globalThis.fetch=async url=>{
     requests.push(url);
     if(url.includes('ryanair'))return Response.json({fares:[fare(35),fare(35),fare(401),fare(63,1),fare(40),{}]});
-    return Response.json({data:[{route:[{return:0,local_departure:'2027-01-08'},{return:1,local_departure:'2027-01-11'}],
+    return Response.json({currency:'EUR',data:[{route:[{return:0,local_departure:'2027-01-08'},{return:1,local_departure:'2027-01-11'}],
       cityTo:'Venedig',flyTo:'VCE',price:35}]});
   };
   const {searchCheapFlightsFromVienna}=await import('../scraper/flight-finder.js?offline-weekly');
@@ -106,4 +106,36 @@ f.scrape_all()
     const raw=fs.readFileSync(join(root,'source-state/discovery-work/churches',file),'utf8');
     assert.doesNotMatch(raw,/example\.test|katholische Gemeinde|Gemeinde Freikirche/);
   }
+});
+
+test('flight feeds fail closed on malformed responses, preserve valid empties and use stable trip IDs',async t=>{
+  const prior=process.env.KIWI_API_KEY;
+  delete process.env.KIWI_API_KEY;
+  t.after(()=>{if(prior!==undefined)process.env.KIWI_API_KEY=prior;});
+  const {searchCheapFlightsFromVienna:search}=await import('../scraper/flight-finder.js?offline-price');
+  const {toPendingDeal}=await import('../scraper/flights-vienna-scraper.js');
+  const source=t.mock.method(globalThis,'fetch',async()=>Response.json({fares:[]}));
+  assert.deepEqual((await search(query)).results,[]);
+  for(const payload of [{error:'maintenance'},{fares:{},success:true},{fares:[],success:false}]) {
+    source.mock.mockImplementation(async()=>Response.json(payload));
+    await assert.rejects(search(query),/Preisliste/);
+  }
+  const noCurrency=fare(20); delete noCurrency.summary.price.currencyCode;
+  const usd=fare(20); usd.summary.price.currencyCode='USD';
+  const impossible=fare(20); impossible.inbound.departureDate='2027-02-31';
+  const invalid=[null,'',false,true,' ',[],{},-1,0,'0',0.001,'10.20x','1e2'].map(v=>fare(v));
+  invalid.push(noCurrency,usd,impossible);
+  source.mock.mockImplementation(async()=>Response.json({fares:invalid}));
+  await assert.rejects(search(query),/ungültige Flugdaten/);
+  const other=fare(35); other.outbound.arrivalAirport.iataCode='BCN';
+  const run=async fares=>{
+    source.mock.mockImplementation(async()=>Response.json({fares}));
+    return (await search({...query,limit:10})).results.map(toPendingDeal);
+  };
+  const initial=await run([fare(60),other,...invalid,fare('42.10')]);
+  const next=await run([fare(30),other]);
+  assert.deepEqual(initial.map(d=>d.flight.price.value),[35,42.1]);
+  assert.equal(next[0].id,initial[1].id);
+  assert.notEqual(next[0].id,next[1].id);
+  assert.notEqual(next[0].title,initial[1].title);
 });

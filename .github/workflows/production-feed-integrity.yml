@@ -158,6 +158,7 @@ jobs:
       - name: Validate live feed contract
         run: |
           npm run test:feed-contract
+          node scripts/test-live-map-coverage.mjs
           node --test scripts/test-feed-rotation.mjs
 
       - name: Keep internal identity and submission payloads out of public output

@@ -91,3 +91,17 @@ for(const s of powerPages) {
     card.replace('<p>','<p style="display:none">'),'<a href="/">20 % Rabatt auf alles in Wien bis 18.12.2026</a>'])
     assert.deepEqual(extractDealsFromHTML(body,s,url,date),[],s.name+body);
 }
+
+const {summarizePowerSources}=await import('../scraper/power-scraper.js');
+const mixed=[
+  ...Array.from({length:31},()=>({status:'ok'})),
+  {status:'ok',operationalStatus:'degraded'},
+  {status:'ok',operationalStatus:'rate-limited'},
+  ...Array.from({length:16},()=>({status:'error',operationalStatus:'degraded'})),
+  ...Array.from({length:8},()=>({status:'deferred',operationalStatus:'cooldown'})),
+];
+const {counts,affected}=summarizePowerSources(mixed);
+assert.deepEqual(counts,{sourceCount:57,healthySources:33,failedSources:16,deferredSources:8,degradedSources:18,warningSources:26});
+assert.equal(counts.healthySources+counts.failedSources+counts.deferredSources,counts.sourceCount);
+assert.equal(affected.length,26);
+assert.throws(()=>summarizePowerSources([{status:'unexpected'}]),/Unknown Power/);

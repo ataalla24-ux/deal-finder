@@ -431,6 +431,9 @@ test('real local Git publishes twice, reads remote binary blobs and merges a rac
   const publicBytes=JSON.stringify({deals:[deal]})+'\n';
   fs.writeFileSync(path.join(producer,'docs','deals.json'),publicBytes);
   fs.writeFileSync(path.join(producer,'docs','deals-pending-power.json'),publicBytes);
+  for (const other of ['first', 'second', 'third']) {
+    saveDiscoveryState(other,{...base,source:other},{root:producer,key:sandbox.key,now});
+  }
   git(producer,['add','.']);
   git(producer,['commit','-m','Initial local fixture']);
   git(producer,['remote','add','origin',remote]);
@@ -442,6 +445,22 @@ test('real local Git publishes twice, reads remote binary blobs and merges a rac
     git(sandbox.root,['clone','--no-hardlinks','--branch','main',remote,root]);
     return {...options,root};
   };
+
+  const nativeSpawn = childProcess.spawnSync;
+  let fetches = 0, pushes = 0;
+  try {
+    childProcess.spawnSync = (command,args,options) => {
+      if(command==='git' && args[0]==='fetch') fetches++;
+      if(command==='git' && args[0]==='push') pushes++;
+      return nativeSpawn(command,args,options);
+    };
+    syncBuiltinESMExports();
+    const batch = publishDiscoverySources(['first', 'second', 'third'],options);
+    assert.equal(batch.failures,0);
+    assert.ok(batch.results.every(row=>row.head===initialHead));
+    assert.equal(fetches,1,'share one read only for unchanged, authenticated sources');
+    assert.equal(pushes,0);
+  } finally { childProcess.spawnSync=nativeSpawn;syncBuiltinESMExports(); }
 
   saveDiscoveryState(source,base,options);
   const first=publishDiscoveryCheckpoint(source,options);
@@ -511,6 +530,8 @@ test('legacy Vienna reservations are reported separately and never released by t
   assert.equal(report.allTransitionsComplete,false);
   assert.equal(report.websiteReservations.unconfirmed,935);
   assert.equal(report.websiteReservations.distinctHosts,935);
+  assert.equal(report.websiteReservations.unboundHostsForReview,935);
+  assert.equal(report.websiteReservations.awaitingCompletionHosts,0);
   assert.equal(report.totals.recordedVersions,1);
   assert.equal(fs.readFileSync(file,'utf8'),body);
 });
@@ -521,4 +542,38 @@ test('manual static sources do not invent a daily scrape but open work remains i
  assert.equal(report.complete,true);assert.equal(report.sourceSnapshotMaxAgeHours,null);
  const open=discoveryProcessingSummary('freikirchen',{...base,source:'freikirchen'},new Date(+now+60*86400000));
  assert.equal(open.complete,false);
+});
+
+test('batch identifies the failed 21st source without copying raw error data or losing adjacent results',()=>{
+  const sources=Array.from({length:22},(_,i)=>i===20?'vienna-websites':'source-'+i);
+  const batch=publishDiscoverySources(sources,{},source=>{
+    if(source==='vienna-websites') throw Error('changed-discovery-source');
+    return {published:true};
+  });
+  assert.equal(batch.failures,1);
+  assert.deepEqual(batch.results.map(row=>row.source),sources);
+  assert.deepEqual(batch.results[20],{published:false,source:'vienna-websites',phase:'checkpoint',
+    reason:'changed-discovery-source',lastConfirmedHead:null,pending:true});
+});
+
+test('operational, blocked, historic and delivery ages partition the backlog without closing unreviewed work',t=>{
+  const source='meta-instagram',opts={...fixture(t),now,expected:[source]};
+  const old=new Date(+now-86400000).toISOString();
+  const queue=['age-window-unreviewed','version-changed','pending','metadata-missing','historical-current-proof-required','pending']
+    .map((reason,i)=>({key:'post-'+i,version:'v',item:{id:String(i)},reason,firstSeenAt:i===5?at:old}));
+  const state={...base,source,queue,outbox:[{...row,firstSeenAt:old}]};
+  saveDiscoveryState(source,state,opts);
+  const report=buildDiscoveryProcessingReport(opts);
+  for(const counts of [report.totals,report.sources[0].counts]){
+    assert.equal(counts.open,6);
+    assert.deepEqual([counts.openOperational,counts.openHistorical,counts.openBlocked,counts.awaitingDelivery],[2,2,2,1]);
+    assert.deepEqual([counts.over24HoursOperational,counts.over24HoursHistorical,counts.over24HoursBlocked,counts.over24HoursDelivery],[1,2,2,1]);
+    assert.equal(counts.over24Hours,6);
+  }
+  assert.equal(report.allTransitionsComplete,false);
+  assert.deepEqual(report.backlogAlerts,{operational:true,historical:true,blocked:true,delivery:true,unknownAge:false});
+  assert.deepEqual(loadDiscoveryState(source,opts).queue,queue);
+  const history=discoveryProcessingSummary(source,{...state,queue:queue.slice(0,2),outbox:[]},now);
+  assert.deepEqual(history.backlogAlerts,{operational:false,historical:true,blocked:false,delivery:false,unknownAge:false});
+  assert.equal(history.allCollectedResultsEvaluated,false);
 });

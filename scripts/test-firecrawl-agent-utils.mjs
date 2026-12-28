@@ -141,3 +141,39 @@ const key4Source = fs.readFileSync('scraper/firecrawl-instagram-direct4.js', 'ut
 assert.match(key4Source, /searchFreshWebDeals\(/);
 
 console.log('Firecrawl bounded-agent tests passed.');
+
+const { accountAgentUsage }=await import('../scraper/firecrawl-agent-utils.js');
+for (const scenario of ['reset','hung','cancel-hung','failed','no-credits']) {
+  const jobs=[], cancellations=[];
+  let polls=0;
+  const run=runBoundedFirecrawlAgent({
+    async startAgent(){jobs.push('only-one');return {id:'in-flight'};},
+    async getAgentStatus(id) {
+      assert.equal(id,'in-flight');
+      if(scenario==='failed')return {status:'failed',error:'provider error',credits_used:0};
+      if(scenario==='hung')return new Promise(()=>{});
+      if(scenario==='reset'&&++polls===1)return {status:'processing',credits_used:13};
+      throw Object.assign(Error('ECONNRESET'),{code:'ECONNRESET'});
+    },
+    async cancelAgent(id) {
+      cancellations.push(id);
+      if(scenario==='cancel-hung')return new Promise(()=>{});
+      return true;
+    },
+  },{},{timeoutSeconds:scenario==='hung'?0.025:1,cancelTimeoutMs:25,sleep:async()=>{}});
+  await assert.rejects(run,e=>{
+    assert.equal(e.jobId,'in-flight');
+    const stat={};
+    assert.equal(accountAgentUsage(stat,e),scenario==='reset'?13:0);
+    assert.equal(stat.creditsFinal,scenario==='failed');
+    if(scenario==='failed')assert.equal(e.creditsUsed,0);
+    else {
+      assert.equal(stat.agentCancellationConfirmed,scenario!=='cancel-hung');
+      assert.equal(e.creditsUsed,scenario==='reset'?13:null);
+      assert.equal(e.code,scenario==='hung'?'firecrawl-agent-timeout':'ECONNRESET');
+    }
+    return true;
+  });
+  assert.equal(jobs.length,1);
+  assert.deepEqual(cancellations,scenario==='failed'?[]:['in-flight']);
+}

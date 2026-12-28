@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { buildAppFeed } from './build-app-feed.mjs';
 const baseFiles=['deals.json','deal-map-locations.json','deal-of-the-day.json','deal-of-the-week.json'];
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 
@@ -49,6 +50,13 @@ export async function verifyPublicQuality({root=process.cwd(),request=fetch,atte
   if(integrityRequired&&!hasIntegrity)throw Error('Enabled integrity audit has no published API status');
   const files=[...baseFiles,...(hasIntegrity?['deal-integrity-status.json']:[])];
   const expected=new Map(files.map(file=>[file,digest(fs.readFileSync(path.join(root,'docs',file)))]));
+  // v1 clients prefer the derived file. Verify exactly the same bytes as
+  // Pages, independently of the fallback feed and its version hash.
+  const source = JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'), 'utf8'));
+  if (source.schemaVersion === 1) {
+    files.push('deals-app.json');
+    expected.set('deals-app.json', digest(Buffer.from(JSON.stringify(buildAppFeed(source)) + '\n')));
+  }
   const deadline=clock()+Math.max(1,Math.min(240000,maxDurationMs));
   let checks=[];
   for(let attempt=0;attempt<Math.max(1,Math.min(12,attempts));attempt++){

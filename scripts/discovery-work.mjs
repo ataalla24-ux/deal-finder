@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {reservationGroups} from '../scraper/vienna-reservation-status.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadDiscoveryState,listDiscoverySources,hasDiscoveryStateKey,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
@@ -27,6 +28,34 @@ const publicReasons=new Set([
 ]);
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
 const validTime=v=>typeof v==='string' && Number.isFinite(Date.parse(v));
+// Separate queue versions from deliveries without changing the collector's
+// original decision, daily balance, or the strict completion predicate.
+const historicalReasons=new Set(['age-window-unreviewed','version-changed','superseded-version','review-window-ended']);
+const blockedReasons=new Set(['historical-current-proof-required','metadata-missing']);
+function backlogCounts(queue,outbox,now) {
+  const counts={openOperational:0,openHistorical:0,openBlocked:0,
+    over24HoursOperational:0,over24HoursHistorical:0,over24HoursBlocked:0,over24HoursDelivery:0,
+    over24Hours:0,withoutAge:0};
+  let oldest=null;
+  function observe(row,group) {
+    if(group!=='Delivery') counts['open'+group]++;
+    if(!validTime(row?.firstSeenAt)) {counts.withoutAge++;return;}
+    const age=Math.max(0,+now-Date.parse(row.firstSeenAt));
+    oldest=Math.max(oldest??0,age);
+    if(age>=DAY){counts.over24Hours++;counts['over24Hours'+group]++;}
+  }
+  for(const row of queue) {
+    const group=historicalReasons.has(row?.reason)?'Historical':
+      row?.parked||blockedReasons.has(row?.reason)?'Blocked':'Operational';
+    observe(row,group);
+  }
+  for(const row of outbox) observe(row,'Delivery');
+  return {counts,oldest};
+}
+function backlogAlerts(counts) {
+  return {operational:counts.over24HoursOperational>0,blocked:counts.over24HoursBlocked>0,
+    historical:counts.over24HoursHistorical>0,delivery:counts.over24HoursDelivery>0,unknownAge:counts.withoutAge>0};
+}
 export function discoveryProcessingSummary(source,state,now=new Date()) {
   const name=Object.hasOwn(discoveryPendingSources,source)?source:'other-collector';
   const empty={source:name,complete:false,allCollectedResultsEvaluated:false,allTransitionsComplete:false};
@@ -104,8 +133,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     if(isToday(row.firstSeenAt))daily.newVersions++;
     if(row.parent)children++;
   }
-  const ages=[...queue,...outbox].map(row=>validTime(row?.firstSeenAt)?Math.max(0,+now-Date.parse(row.firstSeenAt)):null);
-  const invalidAge=ages.some(age=>age===null),oldest=ages.filter(v=>v!==null).sort((a,b)=>b-a)[0]??null;
+  const {counts:backlog,oldest}=backlogCounts(queue,outbox,now);
   // The static manual catalog has no automatic collection cadence. Open
   // work still fails the daily target; completed receipts do not expire.
   const snapshotMaxAge=source==='freikirchen'?null:['flights','churches'].includes(source)?8*DAY:DAY;
@@ -150,11 +178,11 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     counts:{recordedVersions:versions.size,originals:versions.size-children,childOffers:children,
       open:queue.length,awaitingEvaluation:queue.length-parents,awaitingChildren:parents,awaitingDelivery:outbox.length,
       pendingModelReceipts:pendingReceipts.size,orphanModelReceipts:orphanReceipts,
-      decided,delivered,reused,retained,over24Hours:ages.filter(v=>v!==null&&v>=DAY).length,
-      withoutAge:ages.filter(v=>v===null).length,duplicateOpen,invalidRecords:invalid},
+      decided,delivered,reused,retained,...backlog,duplicateOpen,invalidRecords:invalid},
+    backlogAlerts:backlogAlerts(backlog),
     oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,
     ...(instagram&&{instagram}),
-    ageCoverageComplete:!invalidAge,balanceStatus:knownBalance?'balanced':'unknown',
+    ageCoverageComplete:backlog.withoutAge===0,balanceStatus:knownBalance?'balanced':'unknown',
     reportedRun:knownBalance?Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])):null};
 }
 function websiteReservations(root) {
@@ -162,10 +190,11 @@ function websiteReservations(root) {
   try {
     if(!fs.lstatSync(file).isFile())throw Error('invalid-ledger');
     const state=JSON.parse(fs.readFileSync(file,'utf8'));
-    const ids=state.unconfirmed??[];
-    if(state.version!==1||!Array.isArray(ids)||ids.some(v=>typeof v!=='string'||!/^[a-f0-9]{64}$/.test(v)))
-      throw Error('invalid-ledger');
-    return {status:ids.length?'unconfirmed':'clear',unconfirmed:ids.length,distinctHosts:new Set(ids).size};
+    const {held,counts}=reservationGroups(state);
+    const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
+    return {status:held.size?'unconfirmed':'clear',unconfirmed:counts.unconfirmedHosts,distinctHosts:held.size,
+      awaitingCompletionHosts:counts.awaitingCompletionHosts,unboundHostsForReview:counts.unboundHostsForReview,
+      checkedPages:count(state.report?.checked),readablePages:count(state.report?.readable)};
   }catch{return {status:'unknown',unconfirmed:null,distinctHosts:null};}
 }
 // The official API has its own private queue. Read only the runner's
@@ -214,6 +243,8 @@ export function buildDiscoveryProcessingReport(options={}) {
   const allTransitionsComplete=rows.length>0&&rows.every(r=>r.complete)&&(!reservations||reservations.status==='clear')
     &&tiktokOfficial.allTransitionsComplete;
   const totals={recordedVersions:0,originals:0,childOffers:0,open:0,awaitingEvaluation:0,awaitingDelivery:0,awaitingChildren:0,
+    openOperational:0,openHistorical:0,openBlocked:0,over24HoursOperational:0,over24HoursHistorical:0,
+    over24HoursBlocked:0,over24HoursDelivery:0,
     decided:0,delivered:0,reused:0,over24Hours:0,withoutAge:0,pendingModelReceipts:0,orphanModelReceipts:0};
   for(const row of rows)for(const key of Object.keys(totals))totals[key]+=row.counts?.[key]||0;
   totals.missingIntakeSources=rows.filter(row=>row.status==='missing-intake-receipt').length;
@@ -222,7 +253,7 @@ export function buildDiscoveryProcessingReport(options={}) {
     allCollectedResultsEvaluated:rows.length>0&&rows.every(r=>r.allCollectedResultsEvaluated)&&tiktokOfficial.allCollectedResultsEvaluated,
     allTransitionsComplete,
     scope:'Totals cover registered content versions. The official TikTok API is reported separately. Availability of unregistered or unreachable sources is not measured.',
-    targetHours:24,sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
+    targetHours:24,backlogAlerts:backlogAlerts(totals),sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
   report.inactiveAcquisition=[{source:'tiktok-import',reason:'manual-input'},
     ...(['false','0'].includes(env.TIKTOK_CLOUD_SCAN_ENABLED)?[{source:'tiktok-browser',reason:'configured-disabled'}]:[])]
     .map(row=>({...row,storedWorkIncluded:stored.includes(row.source)}));

@@ -1,3 +1,5 @@
+import { activeCampaigns, importLegacyPaid, importPaid, indexCampaign, promoSource, publicCampaign, removeCampaign,
+  removeExpiredCampaigns, savePaidCampaign } from './campaign-ledger.js';
 import { createMerchantSlackEntry, handleMerchantSlackOutbox } from "./merchant-slack-outbox.js";
 import { adContentViolation, AD_POLICY_MESSAGE } from './ad-content-policy.js';
 const DAY = 86400000;
@@ -79,6 +81,11 @@ function campaignDraft(payload, record) {
     ...(offerValidityText ? { offerValidityText } : {}),
   };
 }
+// Preserve the zero-price receipt required by the native promo clients
+// without exposing moderation fields on an idempotent retry.
+function promoReceipt(campaign) {
+  return { ...publicCampaign(campaign), paymentProvider: 'promo', platform: campaign.platform, amount: 0, currency: 'EUR' };
+}
 function requireAvailable(record, now) {
   if (!record) throw new PromoError('Code ungültig oder nicht mehr verfügbar.', 404);
   if (record.revokedAt) throw new PromoError('Dieser Code wurde gesperrt.', 409);
@@ -117,13 +124,23 @@ export class MerchantPromoLedger {
   async fetch(request) {
     const path = new URL(request.url).pathname;
     try {
-      if (path.startsWith('/slack/')) return await handleMerchantSlackOutbox(request, this.storage, this.env);
+      if (path.startsWith('/slack/')) {
+        if (path === '/slack/retry') await removeExpiredCampaigns(this.storage);
+        return await handleMerchantSlackOutbox(request, this.storage, this.env, importPaid);
+      }
+      if (path === '/paid' && request.method === 'POST') {
+        const input = await request.json();
+        const ready = await importLegacyPaid(this.storage, this.env.MERCHANT_CAMPAIGNS);
+        // A missing old index entry is not proof of an unused receipt. Do
+        // not issue another campaign until the bounded cutover scan finishes.
+        if (!ready && !input.legacy && !await this.storage.get(input.receiptKey)) {
+          return json({ok:false, error:'Buchungen werden abgeglichen. Bitte erneut versuchen.'},503);
+        }
+        const result = await savePaidCampaign(this.storage, input);
+        return json(result, !result.ok ? 409 : result.duplicate ? 200 : 201);
+      }
       if (path === '/active') {
-        const records = await this.storage.list({ prefix: 'code:' });
-        const redemptions = await this.storage.list({ prefix: 'redemption:' });
-        const now = Date.now();
-        return json({ ok: true, campaigns: [...records.values(), ...redemptions.values()]
-          .map(record => record.campaign).filter(campaign => campaign && !campaign.hiddenAt && campaign.startsAt <= now && campaign.endsAt > now) });
+        return json({ ok:true, campaigns: await activeCampaigns(this.storage, this.env.MERCHANT_CAMPAIGNS) });
       }
       if (path === '/codes' && request.method === 'GET') {
         const records = await this.storage.list({ prefix: 'code:' });
@@ -135,15 +152,14 @@ export class MerchantPromoLedger {
         if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) throw new PromoError('Ungültige Anzeigen-ID.');
         const reason = field(payload.reason, 'Grund', 200);
         // Keep the receipt and one-use claim; hiding an ad must not enable reuse.
+        const key = await promoSource(this.storage, id);
         return await this.storage.transaction(async txn => {
-          const records = await txn.list({ prefix: 'code:' });
-          const redemptions = await txn.list({ prefix: 'redemption:' });
-          const match = [...records, ...redemptions].find(([, record]) => record.campaign?.id === id);
-          if (!match) throw new PromoError('Anzeige nicht gefunden.', 404);
-          const [key, record] = match;
+          const record = key && await txn.get(key);
+          if (!record || record.campaign?.id !== id) throw new PromoError('Anzeige nicht gefunden.', 404);
           if (!record.campaign.hiddenAt) {
             record.campaign = { ...record.campaign, hiddenAt: Date.now(), hiddenReason: reason };
             await txn.put(key, record);
+            await removeCampaign(txn, record.campaign);
           }
           return json({ ok: true, campaign: record.campaign });
         });
@@ -217,7 +233,7 @@ export class MerchantPromoLedger {
         const redeemed = redemptionKey === key ? current : await txn.get(redemptionKey);
         if (redeemed?.campaign && redeemed.requestHash === requestHash) {
           if (redeemed.fingerprint !== fingerprint) throw new PromoError('Diese Anfrage wurde bereits mit anderen Angaben eingelöst.', 409);
-          return json({ ok: true, campaign: redeemed.campaign, duplicate: true });
+          return json({ ok: true, campaign: promoReceipt(redeemed.campaign), duplicate: true });
         }
         const now = Date.now();
         requireAvailable(current, now);
@@ -230,9 +246,10 @@ export class MerchantPromoLedger {
           createdAt: now, startsAt: now, endsAt: now + pack.durationDays * DAY,
         };
         await txn.put(redemptionKey, { ...(redemptionKey === key ? current : {}), campaign, fingerprint, requestHash });
+        await indexCampaign(txn, campaign, redemptionKey);
         await txn.put(`slack:pending:${campaign.id}`, await createMerchantSlackEntry(campaign, now));
         if (redemptionKey !== key) await txn.put(key, { ...current, redemptionCount: (current.redemptionCount || 0) + 1 });
-        return json({ ok: true, campaign, duplicate: false }, 201);
+        return json({ ok: true, campaign: promoReceipt(campaign), duplicate: false }, 201);
       });
     } catch (error) {
       if (error instanceof PromoError) return json({ ok: false, error: error.message }, error.status);

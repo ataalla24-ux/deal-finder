@@ -53,7 +53,7 @@ function inferCrossYearEnd(startMonth, startDay, endMonth, endDay, now) {
 
 export function extractCaptionDateRange(text, now = new Date(), maxFutureValidityDays = 120, referenceDate = now) {
   const normalized = String(text || '');
-  let match = normalized.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})?\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/);
+  let match = normalized.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?\s*(?:[-–—]|bis|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
   let startDay;
   let startMonth;
   let startYear;
@@ -69,7 +69,7 @@ export function extractCaptionDateRange(text, now = new Date(), maxFutureValidit
     endMonth = Number(match[5]);
     endYear = normalizeYear(match[6]);
   } else {
-    match = normalized.match(/\b(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/);
+    match = normalized.match(/\b(\d{1,2})\.\s*(?:[-–—]|bis|to)\s*(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/i);
     if (!match) return null;
     startDay = Number(match[1]);
     endDay = Number(match[2]);
@@ -83,14 +83,14 @@ export function extractCaptionDateRange(text, now = new Date(), maxFutureValidit
   }
   if (!endYear) endYear = inferCrossYearEnd(startMonth, startDay, endMonth, endDay, referenceDate);
   if (!startYear) {
-    startYear = startMonth > endMonth || (startMonth === endMonth && startDay > endDay)
+    startYear = startMonth > endMonth
       ? endYear - 1
       : endYear;
   }
 
   const validFrom = validUtcDate(startYear, startMonth, startDay);
   const validUntil = validUtcDate(endYear, endMonth, endDay, true);
-  if (!validFrom || !validUntil || validFrom > validUntil) return null;
+  if (!validFrom || !validUntil || validFrom > validUntil) return invalidCaptionDate();
   if (validUntil.getTime() - now.getTime() > maxFutureValidityDays * DAY_MS) {
     return { explicit: true, validFrom: validFrom.toISOString(), validUntil: null, isFuture: validFrom > now };
   }
@@ -160,4 +160,91 @@ export function relativeCaptionValidity(text, now = new Date(), postPublishedAt 
     };
   }
   return null;
+}
+
+const MONTHS = new Map([
+  ['january', 0], ['jan', 0], ['januar', 0], ['jänner', 0], ['jaenner', 0],
+  ['february', 1], ['feb', 1], ['februar', 1],
+  ['march', 2], ['mar', 2], ['märz', 2], ['maerz', 2],
+  ['april', 3], ['apr', 3],
+  ['may', 4], ['mai', 4],
+  ['june', 5], ['jun', 5], ['juni', 5],
+  ['july', 6], ['jul', 6], ['juli', 6],
+  ['august', 7], ['aug', 7],
+  ['september', 8], ['sep', 8], ['sept', 8],
+  ['october', 9], ['oct', 9], ['oktober', 9], ['okt', 9],
+  ['november', 10], ['nov', 10],
+  ['december', 11], ['dec', 11], ['dezember', 11], ['dez', 11],
+]);
+
+function invalidCaptionDate() {
+  // Explicit but unusable evidence must never fall back to a fresh post.
+  return { explicit: true, validFrom: null, validUntil: null, isFuture: false };
+}
+
+function captionDates(text, anchor) {
+  const tokens = [];
+  function add(match, day, monthIndex, year) {
+    if (monthIndex === undefined) return;
+    const inferred = inferCaptionDateYear(monthIndex, Number(day), anchor, normalizeYear(year));
+    const date = validUtcDate(inferred, monthIndex + 1, Number(day));
+    tokens.push({ date, start: match.index, end: match.index + match[0].length });
+  }
+  for (const match of text.matchAll(/(?<![\d.])\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?(?!\.\d)\b/g)) {
+    add(match, match[1], Number(match[2]) - 1, match[3]);
+  }
+  for (const match of text.matchAll(/\b(\d{1,2})\.\s*(\p{L}+)(?:\s+(\d{4}))?\b/gu)) {
+    add(match, match[1], MONTHS.get(match[2].toLowerCase()), match[3]);
+  }
+  for (const match of text.matchAll(/\b(\p{L}+)\s+(\d{1,2})\b(?:,?\s+(\d{4})\b)?/gu)) {
+    add(match, match[2], MONTHS.get(match[1].toLowerCase()), match[3]);
+  }
+  return tokens.sort((a,b) => a.start-b.start);
+}
+
+export function extractValidity(text, now = new Date(), postPublishedAt = '', maxFutureValidityDays = 120) {
+  const post = postPublishedAt && Number.isFinite(Date.parse(postPublishedAt)) ? new Date(postPublishedAt) : null;
+  const anchor = post || now;
+  const cleaned = String(text || '').replace(/\s+/g,' ').trim()
+    // Only strip decimals in unambiguous time/price contexts. Never mask a full calendar date.
+    .replace(/(?:\b(?:um|at|eur|euro)\b|€|\$)\s*\d{1,4}\.\d{2}\b(?!\.\d)/gi, ' ')
+    .replace(/\b(?:\d{1,2}\.\d{2}\s*[-–—]\s*)?\d{1,4}\.\d{2}\s*(?:uhr\b|[ap]m\b|eur(?:o)?\b|€|\$|%)/gi, ' ');
+  if (/\b(?:abgelaufen|expired|ended|vorbei|ausverkauft|nicht mehr gültig)\b/iu.test(cleaned)) {
+    return { explicit: true, validFrom: null, validUntil: new Date(+now - DAY_MS).toISOString(), isFuture: false };
+  }
+  const range = extractCaptionDateRange(cleaned, now, maxFutureValidityDays, anchor);
+  if (range) return range;
+  const tokens = captionDates(cleaned, anchor);
+  if (tokens.some(token => !token.date)) return invalidCaptionDate();
+  const unique = [...new Map(tokens.map(token => [+token.date, token])).values()];
+  if (!unique.length) {
+    return relativeCaptionValidity(cleaned, now, postPublishedAt)
+      || { explicit: false, validFrom: null, validUntil: null, isFuture: Boolean(post && post > now) };
+  }
+  if (unique.length > 2) return invalidCaptionDate();
+  const [first, last] = unique;
+  const date = first.date;
+  const until = last?.date || date;
+  if (until - now > maxFutureValidityDays * DAY_MS) return invalidCaptionDate();
+  if (last) {
+    const between = cleaned.slice(first.end, last.start);
+    if (date > until || !/^\.?\s*(?:bis|to|[-–—])\s*$/i.test(between)) return invalidCaptionDate();
+    return { explicit: true, validFrom: date.toISOString(), validUntil: endOfUtcCalendarDay(until), isFuture: date > now };
+  }
+  const before = cleaned.slice(0, first.start);
+  const start = /\b(?:ab|from|starting)\s*$/i.test(before);
+  const end = /\b(?:bis|until)\s*$/i.test(before);
+  return {
+    explicit: true,
+    validFrom: start || (!end && date > now) ? date.toISOString() : null,
+    validUntil: start ? null : endOfUtcCalendarDay(date),
+    isFuture: !end && date > now,
+  };
+}
+
+export function captionStillValid(validity, now, postDate, maxAgeDays) {
+  if (validity.validFrom && isCalendarDateAfter(validity.validFrom, now)) return false;
+  if (validity.validUntil) return !isCalendarDateBefore(validity.validUntil, now) && new Date(validity.validUntil) >= now;
+  if (validity.explicit && !validity.validFrom) return false;
+  return Boolean(postDate && +postDate >= +now - maxAgeDays * DAY_MS);
 }

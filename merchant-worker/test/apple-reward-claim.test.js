@@ -132,7 +132,8 @@ async function runtime(t, flags = {}, rawPatch = {}) {
     const data = await response.json(); assert.equal(response.status, expected, JSON.stringify(data)); return data;
   }
   const reward = { id: rewardId, createdAt: now - 5000, months: 1, state: 'store_confirmation',
-    redemptionPlatform: 'ios', productId: raw.productId, reservedAt: now - 2000, offerId: 'earned-month' };
+    redemptionPlatform: 'ios', productId: raw.productId, reservedAt: now - 2000, offerId: 'earned-month',
+    redemptionURL: 'https://apps.apple.com/redeem?code=FIXTURE', offerExpiresAt: now + 86400000 };
   const account = { id: owner, recoverable: true, code: 'RM-' + 'A'.repeat(24), rewards: [reward] };
   await call('fixture', { raw, ['account:' + owner]: account });
   async function enroll() {
@@ -410,4 +411,20 @@ test('disabled path fails closed; deleting account removes device key/receipt bu
   assert.equal(tombstone.accountId, owner); assert.ok(tombstone.deletedAt);
   assert.equal(data['apple-devices:' + owner], undefined);
   assert.equal(data['apple-challenge:' + owner + ':claim'], undefined);
+});
+
+test('late device assertion settles a verified pre-expiry redemption in review exactly once', async t => {
+  const r = await runtime(t);
+  r.account.rewards[0].offerExpiresAt = r.raw.purchaseDate + 500;
+  await r.call('fixture', { ['account:' + owner]: r.account });
+  const held = await r.call('status');
+  assert.equal(held.rewards[0].state,'store_review');
+  assert.equal(held.rewards[0].redemptionURL,undefined);
+  await r.enroll();
+  const proof=await r.proof();
+  const result=await r.call('apple-claim-confirm',proof);
+  assert.equal(result.redeemedMonths,1);
+  assert.equal(result.rewards[0].state,'redeemed');
+  await r.call('apple-claim-confirm',proof,409);
+  assert.equal((await r.call('status')).redeemedMonths,1);
 });

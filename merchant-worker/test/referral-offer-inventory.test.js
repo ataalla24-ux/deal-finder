@@ -171,3 +171,45 @@ test('simultaneous account reservations cannot assign one code twice', async t =
   assert.equal(snapshot[await codeKey(offer())].assignedTo, id(winner));
   assert.equal(snapshot['account:' + id(winner === 1 ? 2 : 1)].rewards[0].state, 'earned');
 });
+
+test('expired historical reservation goes to review without blocking another month or ever releasing the old code', async t => {
+  const call = await runtime(t);
+  const old = offer(1,{ assignedTo:id(1), expiresAt:now - 1000, offerId:'old' });
+  const next = offer(2,{ offerId:'new' });
+  const original = { id:id(101), state:'store_confirmation', months:1, offerId:old.offerId, productId:monthly,
+    reservedAt:now - 2*DAY, redemptionURL:'https://apps.apple.com/redeem?code='+old.code };
+  await call('seed', { [await codeKey(old)]:old, [await codeKey(next)]:next,
+    ['account:'+id(1)]:owner(1,[original,{id:id(102),state:'earned',months:1}]) });
+  const status = await call('status', request());
+  assert.equal(status.rewards[0].state,'store_review');
+  assert.equal(status.rewards[0].redemptionURL,undefined);
+  assert.equal(status.rewards[0].offerId,old.offerId);
+  await call('redeem',request(),409);
+  const allowed = await call('redeem',{...request(),rewardId:id(102)});
+  assert.equal(allowed.rewards[1].state,'store_confirmation');
+  assert.equal(allowed.rewards[1].offerId,'new');
+  const snapshot = await call('snapshot');
+  assert.equal(snapshot[await codeKey(old)].assignedTo,id(1));
+  assert.equal(snapshot['account:'+id(1)].rewards[1].offerExpiresAt,next.expiresAt);
+  assert.equal(snapshot['account:'+id(1)].rewards[1].offerKey,await codeKey(next));
+});
+
+test('12h of inventory is reported as expiring and excluded from reservation', async t => {
+  const call=await runtime(t), last=offer(3,{expiresAt:now+DAY/2});
+  await call('seed',{[await codeKey(last)]:last,['account:'+id(1)]:owner()});
+  const result=await call('operations-status',{section:'offers'});
+  assert.equal(result.counts[monthly+'|existing|expiring'],1);
+  assert.equal(result.counts[monthly+'|existing|available'],undefined);
+  await call('redeem',request(),409);
+});
+
+test('an incomplete historical reservation never releases a second code automatically', async t => {
+  const call=await runtime(t), available=offer(2,{offerId:'next-round'});
+  const stranded={id:id(101),state:'store_confirmation',months:1,offerId:'old',productId:monthly,reservedAt:now-DAY};
+  await call('seed',{[await codeKey(available)]:available,['account:'+id(1)]:owner(1,[stranded])});
+  await call('redeem',request(),409);
+  const status=await call('status',request());
+  assert.equal(status.rewards[0].state,'store_review');
+  assert.equal(status.rewards[0].redemptionURL,undefined);
+  assert.equal((await call('snapshot'))[await codeKey(available)].assignedTo,undefined);
+});
