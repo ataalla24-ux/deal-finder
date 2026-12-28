@@ -17,7 +17,9 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { requestOpenAi } from './instagram-media-evidence.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from './ai-credit-budget.js';
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
-import {openCollectorState} from './discovery-collector-state.js';
+import {openCollectorState,discoveryVersion} from './discovery-collector-state.js';
+import {needsSettlement} from './discovery-archive.js';
+import {discoveryReceiptKey} from './discovery-work-state.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import {
   instagramAbsoluteDate, instagramDocumentSnapshot, instagramPageHasAccessWall, isInstagramOpenGraphHeaderOnly,
@@ -2484,14 +2486,16 @@ async function classifyAiRequest(candidates, options,receipt) {
 export async function classifyInstagramWork(candidates,work,ready,options={}) {
   const rowOf=candidate=>ready.get(canonicalInstagramPostKey(candidate.url));
   const now=options.now??new Date();
-  const requested=[],reused=[];
+  const requested=[],reused=[],seen=new Set(),pending=new Set(work.pending());
   let receiptPending=0;
   for(const candidate of candidates) {
     const row=rowOf(candidate);
-    if(!row)throw Error('missing-instagram-work-row');
+    if(!pending.has(row) || !exactInstagramInput(candidate,row) || seen.has(row.key)) throw Error('missing-instagram-work-row');
+    seen.add(row.key);
     delete candidate.modelReviewed;
-    if(['submitted','uncertain'].includes(row.model?.status)) {
-      work.defer(row,'model-receipt-pending');receiptPending++;
+    if(instagramSettlementPending(work,row)) {
+      if(['submitted','uncertain'].includes(row.model?.status)) work.defer(row,'model-receipt-pending');
+      receiptPending++;
     } else if(row.model?.status==='complete'&&row.model.version===row.version) {
       const deal=mergeAiDeal(candidate,row.model.response);
       candidate.modelReviewed=true;
@@ -2702,29 +2706,83 @@ function instagramMaterial(candidate) {
     p.title,p.caption,p.description,p.bodyText,p.pubDate,p.jsonLdText,p.captionEvidence];
 }
 
-export function registerInstagramInputs(work,candidates,known=new Map()) {
-  const rows=new Map();
+function instagramSettlementPending(work,row) {
+  if(needsSettlement(row)) return true;
+  if(row.model && (row.model.status!=='complete' || row.model.version!==row.version || !row.model.response)) return true;
+  const state=work.store;
+  if(state.inFlight?.key===row.key && state.inFlight.version===row.version) return true;
+  const token=discoveryReceiptKey(row.key,row.version);
+  return state.receiptPending?.includes(token) || state.receipts?.[token]?.stage==='candidate-retained';
+}
+
+// An Instagram URL can have several versions: a seed, a public preview and a
+// rendered caption. A key alone must never bind one version to another's POST.
+function exactInstagramInput(candidate,row) {
+  return row && !row.parked && row.key===canonicalInstagramPostKey(candidate.url)
+    && discoveryVersion(instagramMaterial(row.item))===discoveryVersion(instagramMaterial(candidate));
+}
+
+export function registerInstagramInputs(work,candidates,known=new Map(),predecessors) {
+  const rows=new Map(),observed=new Set();
   for(const candidate of candidates) {
     const key=canonicalInstagramPostKey(candidate.url);
     if(!key) continue;
     const row=work.receive(key,candidate,instagramMaterial(candidate));
+    // At discovery, a retired seed must not mask its already-enriched, saved
+    // successor after a crash. Only that successor's own item can be resumed.
+    if(!predecessors && row?.parked && row.reason==='superseded-version') continue;
+    observed.add(key);
     if(row && !row.parked) rows.set(key,row);
+    else rows.delete(key);
   }
   for(const row of work.pending()) {
-    if(row.parked) continue;
-    if(rows.has(row.key) && rows.get(row.key)!==row) {
-      work.defer(row,'superseded-version');
-      row.parked=true;
-    } else rows.set(row.key,row);
+    if(row.parked || rows.get(row.key)===row) continue;
+    if(!observed.has(row.key)) {
+      // Resume independent saved work even on a run without new discoveries.
+      if(!rows.has(row.key) || instagramSettlementPending(work,rows.get(row.key))) rows.set(row.key,row);
+      continue;
+    }
+    // A repeat of an archived/closed/handed-off revision returns no row.
+    // Never fall back to another revision. Retire only that preview's own
+    // superseded seed in this case. Keep paid results and unsettled work.
+    if(!rows.has(row.key) && predecessors?.get(row.key)!==row) continue;
+    if(row.model || instagramSettlementPending(work,row)) continue;
+    work.defer(row,'superseded-version');
+    row.parked=true;
   }
   for(const [key,row] of rows) {
     if(!known.has(key)) continue;
     // URL-only matches avoid another send but are not an exact revision receipt.
-    work.defer(row,known.get(key));
+    if(!row.model && !instagramSettlementPending(work,row)) work.defer(row,known.get(key));
     rows.delete(key);
   }
   work.checkpoint();
   return rows;
+}
+
+// Rebind after each enrichment, before the next browser or model call.
+// An acknowledged model response is replayed without a new preview. A genuinely
+// changed price or newly supplied evidence has its own row and remains eligible.
+export async function prepareInstagramInputs(work,candidates,rows,known,options={}) {
+  const rowOf=(map,c)=>map.get(canonicalInstagramPostKey(c.url));
+  const eligible=(items,map)=>{
+    const pending=new Set(work.pending());
+    return items.filter(candidate=>{
+      const row=rowOf(map,candidate);
+      return pending.has(row) && exactInstagramInput(candidate,row) && !instagramSettlementPending(work,row);
+    });
+  };
+  const initial=eligible(candidates,rows);
+  const preview=initial.filter(c=>!rowOf(rows,c).model);
+  const previewErrors=await enrichPreviews(preview,options.preview);
+  const afterPreview=registerInstagramInputs(work,initial,known,rows);
+  const available=eligible(initial,afterPreview);
+  const render=available.filter(c=>!rowOf(afterPreview,c).model);
+  const renderErrors=render.length?await enrichRenderedPreviews(render,options.render):[];
+  const afterRender=registerInstagramInputs(work,available,known,afterPreview);
+  const active=eligible(available,afterRender);
+  const ready=new Map(active.map(c=>[canonicalInstagramPostKey(c.url),rowOf(afterRender,c)]));
+  return {active,ready,previewErrors,renderErrors};
 }
 
 async function discoverCandidates(accounts, knownPosts, work) {
@@ -2749,7 +2807,9 @@ async function discoverCandidates(accounts, knownPosts, work) {
     // Do not spend preview or model slots on exact posts already delivered or live.
     const { skipped } = filterKnownInstagramCandidates([...map.values()], knownPosts);
     const rows=registerInstagramInputs(work,map.values(),knownPosts);
-    const remaining=[...rows.values()].map(row=>structuredClone(row.item));
+    // A web cooldown must not overwrite an outstanding receipt/retention reason.
+    const remaining=[...rows.values()].filter(row=>!instagramSettlementPending(work,row))
+      .map(row=>structuredClone(row.item));
     stats.knownPostsSkipped = skipped;
     stats.discoveredCandidates = map.size;
     const ranked = rankCandidatesForScan(remaining);
@@ -2959,11 +3019,7 @@ async function main() {
   const { candidates, stats, deferredLinks, rows } = await discoverCandidates(accounts, known, work);
   console.log(`Candidates: ${candidates.length} (${stats.existingCandidates} existing, ${stats.searchDiscovered} search hits)`);
 
-  const previewErrors = await enrichPreviews(candidates);
-  registerInstagramInputs(work,candidates,known);
-  const renderErrors = await enrichRenderedPreviews(candidates);
-  const ready=registerInstagramInputs(work,candidates,known);
-  const active=candidates.filter(c=>ready.has(canonicalInstagramPostKey(c.url)));
+  const {previewErrors,renderErrors,ready,active}=await prepareInstagramInputs(work,candidates,rows,known);
   const heuristicDealsBeforeAi = active.map(buildHeuristicDeal).filter(Boolean);
 
   const aiNeeded = active
@@ -2975,7 +3031,10 @@ async function main() {
       || right.score - left.score
     ));
   for (const candidate of aiNeeded) candidate.aiRescueAttempt = Boolean(candidate.rejectionReason);
+  const priorModelHolds=work.pending().filter(row=>['submitted','uncertain'].includes(row.model?.status)).length;
   const {result:aiResult,requested:aiCandidates}=await classifyInstagramWork(aiNeeded,work,ready);
+  if(priorModelHolds) aiResult.health={...aiResult.health,status:aiResult.errors.length?'unavailable':'partial',
+    receiptPending:priorModelHolds+(aiResult.health?.receiptPending||0)};
   const waiting=new Set(aiNeeded.filter(candidate=>!candidate.modelReviewed));
   for(const candidate of active) {
     const row=ready.get(canonicalInstagramPostKey(candidate.url));
@@ -3032,7 +3091,7 @@ async function main() {
     instagramAuth: instagramRuntimeAuthSummary(),
     watchlistAccounts: accounts.length,
     discoveredCandidates: candidates.length,
-    processing,modelPending:waiting.size,retainedDeals:validated.deals.length,
+    processing,modelPending:waiting.size+priorModelHolds,retainedDeals:validated.deals.length,
     beforeKnownPostFilter: stats.discoveredCandidates,
     knownPostsSkipped: stats.knownPostsSkipped,
     acceptedDeals: finalDeals.length,

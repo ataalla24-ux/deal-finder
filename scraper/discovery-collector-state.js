@@ -1,5 +1,6 @@
 import { discoveryContentHash as discoveryVersion, discoveryReceiptKey as receiptId,
   loadDiscoveryState, saveDiscoveryState, archiveViennaPages, readViennaPageContent } from './discovery-work-state.js';
+import {isArchived} from './discovery-archive.js';
 import {publishDiscoveryCheckpoint} from '../scripts/discovery-work-publish.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt} from './discovery-work-handoff.js';
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -37,7 +38,7 @@ export function openCollectorState(source, options = {}) {
   });
   if(vienna) {
     work.archiveOriginals=()=>{
-      archiveViennaPages(work.pending(),options,viennaSession);
+      archiveViennaPages(work.evidenceRows(),options,viennaSession);
       archive=true;
     };
     work.verifyOriginal=row=>Boolean(readViennaPageContent(row,options));
@@ -45,9 +46,21 @@ export function openCollectorState(source, options = {}) {
   return work;
 }
 
+// Outstanding handoffs and unconfirmed submissions have to remain reachable
+// even if a concurrent checkpoint added the hold after the inventory cut.
+export function archivedCollectorRows(source,store,matchArchive=isArchived) {
+  const waiting=new Set(store.receiptPending||[]);
+  if(store.inFlight) waiting.add(receiptId(store.inFlight.key,store.inFlight.version));
+  return new Set(store.queue.filter(row=>{
+    if(!matchArchive(source,row)) return false;
+    const token=receiptId(row.key,row.version);
+    return !waiting.has(token) && store.receipts?.[token]?.stage!=='candidate-retained';
+  }));
+}
+
 // The state module authenticates and persists these arrays privately. No
 // provider response, retry link or unapproved deal belongs in a public log.
-export function collectorState(source, payload, {now = new Date(), save = () => {}, originalItem=row=>row.item} = {}) {
+export function collectorState(source, payload, {now = new Date(), save = () => {}, originalItem=row=>row.item} = {}, matchArchive=isArchived) {
   const at = stamp(now);
   const store = payload ?? {version:1, source, queue:[], outbox:[], receipts:{}, decisions:{}};
   if (store.version !== 1 || store.source !== source || !Array.isArray(store.queue)
@@ -71,6 +84,12 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
   const queue = index(store.queue, 'item'), outbox = index(store.outbox, 'deal');
   const initial = new Set([...queue.keys(), ...outbox.keys()]);
   if (initial.size !== queue.size+outbox.size) throw Error('duplicate-collector-row');
+  // Archive only exact observations present on open. The authenticated queue
+  // (including body references), its balance, and the outbox remain intact.
+  // Never treat an archived child as a receipt or a terminal decision.
+  const archived=archivedCollectorRows(source,store,matchArchive);
+  const active=row=>row && !archived.has(row) && queue.get(id(row))===row;
+  const evidenceRows=()=>[...queue.values()];
   const sample=new Map();
   let retainedBytes=0;
   function sampleDecision(token,decision) {
@@ -113,6 +132,7 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     const old = queue.get(token);
     if (old || outbox.has(token) || isDone(token)) {
       counters.repeated++;
+      if (archived.has(old)) return;
       // Refresh temporary locators, without resetting age or retry information.
       if (old) old.item = structuredClone(item);
       return old;
@@ -123,12 +143,12 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     return row;
   }
   function defer(row, reason) {
-    if (!row || !queue.has(id(row))) return;
+    if (!active(row)) return;
     row.reason=reason;
     row.updatedAt=at;
   }
   function close(row, reason, merged = false) {
-    if (!row || !reason || !queue.has(id(row))) return;
+    if (!active(row) || !reason || row.children?.some(child=>archived.has(queue.get(id(child))))) return;
     // A terminal receipt retains the exact original hash and the same
     // byte/age-bounded sample policy as an inline capture.
     const item=originalItem(row);
@@ -140,7 +160,7 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     sampleDecision(id(row),store.decisions[id(row)]);
   }
   function split(row, children) {
-    if (!row || !queue.has(id(row)) || !Array.isArray(children) || !children.length
+    if (!active(row) || !Array.isArray(children) || !children.length
       || new Set(children.map(c=>c.key)).size!==children.length || children.some(c=>!c.key || c.key===row.key)) {
       throw Error('invalid-collector-split');
     }
@@ -155,7 +175,7 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     });
   }
   function stage(row, deal) {
-    if (!row || queue.get(id(row))!==row || row.children || row.parked || !object(deal) || isDone(id(row))) {
+    if (!active(row) || row.children || row.parked || !object(deal) || isDone(id(row))) {
       throw Error('invalid-collector-handoff');
     }
     const {key,version,firstSeenAt}=row;
@@ -175,7 +195,7 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
   }
   function checkpoint(extra={},commit={}) {
     for (const row of queue.values()) {
-      if (row.children?.length && row.children.every(child=>isDone(id(child)))) close(row,'all-children-resolved',true);
+      if (!archived.has(row) && row.children?.length && row.children.every(child=>isDone(id(child)))) close(row,'all-children-resolved',true);
     }
     boundSample();
     const counts={...counters, pending:queue.size, awaitingDelivery:outbox.size};
@@ -187,5 +207,5 @@ export function collectorState(source, payload, {now = new Date(), save = () => 
     return counts;
   }
   return {receive,firstSeen,defer,close,split,stage,park,checkpoint,store,
-    pending:()=>[...queue.values()], outgoing:()=>[...outbox.values()]};
+    evidenceRows, pending:()=>evidenceRows().filter(row=>!archived.has(row)), outgoing:()=>[...outbox.values()]};
 }

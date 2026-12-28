@@ -78,8 +78,11 @@ export function dailyPageIntake(work) {
   // unchanged admission ceiling. No decisions or retry clocks are reset.
   work.archiveOriginals?.();
   const intake=openPageIntake('vienna-websites',{work});
-  const observed=new Map(work.pending().filter(r=>r.item.content).map(r=>[r.version,r.item.observedAt??r.firstSeenAt]));
-  const originals=new Map([...work.pending(),...Object.values(work.store.decisions)].filter(r=>r.item?.content&&r.item?.html)
+  // The one-time archive excludes work, never evidence. Conditional reads
+  // still require the authenticated bytes and their original observation time.
+  const evidence=work.evidenceRows?.()??work.pending();
+  const observed=new Map(evidence.filter(r=>r.item.content).map(r=>[r.version,r.item.observedAt??r.firstSeenAt]));
+  const originals=new Map([...evidence,...Object.values(work.store.decisions)].filter(r=>r.item?.content&&r.item?.html)
     .map(r=>[r.key+'#'+r.item.html,r]));
   const bodies={has(key){
     const row=originals.get(key);
@@ -282,7 +285,7 @@ export function registerDailyPage(work,task,row,observation) {
 // Confirm its publication before reserving any host. If main is busy or
 // the migration fails, a later runner can still claim the same hour.
 export function prepareDailyIntake(work) {
-  const inline=work.archiveOriginals&&work.pending().some(r=>typeof r.item.content==='string');
+  const inline=work.archiveOriginals&&(work.evidenceRows?.()??work.pending()).some(r=>typeof r.item.content==='string');
   const intake=dailyPageIntake(work);
   if(inline) work.checkpoint({},{force:true});
   return intake;

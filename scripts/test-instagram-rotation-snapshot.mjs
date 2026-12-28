@@ -49,7 +49,7 @@ function fixture(t) {
   return {root,base,read,write,commit,rotate,stamp,git,tmp,check:head=>isGeneratedInstagramRotation({root,base,head})};
 }
 
-test('Meta alone can replay successive rotations from a shallow checkout with other checkpoint commits', t => {
+test('Meta can replay successive rotations from a shallow checkout with other checkpoint commits', t => {
   const f = fixture(t), local = path.join(f.tmp,'local');
   f.git(f.tmp,'clone','-q','--depth=1',pathToFileURL(f.root).href,local);
   f.rotate(); const first = f.commit();
@@ -111,4 +111,102 @@ test('changed pins, invalid feed versions and non-regular or incomplete rotation
   assert.equal(f.check(f.base),false);
   assert.equal(f.check('origin/main'),false);
   assert.equal(f.check('1'.repeat(40)),false);
+});
+
+test('Vienna can commit encrypted work across a separately saved reservation and verified feed rotation only',async t=>{
+  const {isGeneratedViennaRotation}=await import('./instagram-rotation-snapshot.mjs');
+  const {publishDiscoveryCheckpoint}=await import('./discovery-work-publish.mjs');
+  const {collectorState}=await import('../scraper/discovery-collector-state.js');
+  const {saveDiscoveryState,loadDiscoveryState}=await import('../scraper/discovery-work-state.js');
+  const f=fixture(t), root=path.join(f.tmp,'worker'), remote=path.join(f.tmp,'origin.git');
+  const file='source-state/vienna-daily.json',slot=Math.floor(Date.parse(at)/3600000);
+  const marker='Reserve Vienna daily website slot '+slot+' [skip ci]';
+  const env={GITHUB_WORKFLOW:'Vienna Daily Websites',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',
+    GITHUB_REF:'refs/heads/main',GITHUB_ACTIONS:'true',GITHUB_RUN_ID:'827367',GITHUB_RUN_ATTEMPT:'1',
+    GIT_ALLOW_PROTOCOL:'file',GIT_CONFIG_GLOBAL:os.devNull,GIT_CONFIG_NOSYSTEM:'1',DISCOVERY_STATE_DURABLE:'0'};
+  const previous=Object.fromEntries(Object.keys(env).map(key=>[key,process.env[key]]));
+  Object.assign(process.env,env);
+  t.after(()=>{for(const [k,v] of Object.entries(previous))if(v===undefined)delete process.env[k];else process.env[k]=v;});
+  const {reserveDaily,recordDailyStart,recordDailyCompletion}=await import('../scraper/vienna-daily-plan.js');
+  const tasks=[{url:'https://test-a.example/'},{url:'https://test-b.example/'}];
+  const claim=JSON.parse(JSON.stringify(reserveDaily({version:1,unconfirmed:[]},
+    {slot,tasks,localDay:at.slice(0,10),report:{day:at.slice(0,10)}},new Date(at))));
+  fs.writeFileSync(path.join(f.root,'.gitignore'),'.discovery-work-local/\n');
+  f.write(file,{version:1,lastSlot:slot-1});
+  f.commit();
+  f.git(f.tmp,'clone','-q','--bare',f.root,remote);
+  f.git(f.tmp,'clone','-q','--depth=1',pathToFileURL(remote).href,root);
+  f.rotate();f.commit();
+  f.write(file,claim);
+  const head=f.commit();
+  f.git(f.root,'push','-q',remote,'HEAD:main');
+  fs.writeFileSync(path.join(root,file),JSON.stringify(claim,null,2)+'\n');
+  f.git(root,'commit','-qm',marker,'--only','--',file);
+  const base=f.git(root,'rev-parse','HEAD');
+  f.git(root,'fetch','-q','origin','main');
+  const accepts=(patch={},target=head)=>isGeneratedViennaRotation({root,base,head:target,env:{...env,...patch}});
+  assert.equal(accepts(),true);
+  for(const delta of [{GITHUB_RUN_ID:'2'},{GITHUB_RUN_ATTEMPT:'2'},{GITHUB_ACTIONS:'false'},
+      {GITHUB_REF:'refs/heads/test'},{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REPOSITORY:'foreign/repo'}])
+    assert.equal(accepts(delta),false);
+  fs.appendFileSync(path.join(root,file),' ');
+  assert.equal(accepts(),false);
+  f.git(root,'restore','--',file);
+  const source='vienna-websites',options={root,key:'cb'.repeat(32),now:new Date(at)};
+  const work=collectorState(source,null,options);
+  saveDiscoveryState(source,work.store,options);
+  const before=loadDiscoveryState(source,options);
+  process.env.GITHUB_RUN_ID='2';
+  assert.throws(()=>publishDiscoveryCheckpoint(source,{...options,allowPublish:true,force:true}),/changed-discovery-source/);
+  assert.equal(f.git(remote,'rev-parse','main'),head);
+  process.env.GITHUB_RUN_ID=env.GITHUB_RUN_ID;
+  const receipt=publishDiscoveryCheckpoint(source,{...options,allowPublish:true,force:true});
+  assert.equal(receipt.head,f.git(remote,'rev-parse','main'));
+  assert.equal(f.git(remote,'rev-parse','main^'),head);
+  assert.equal(f.git(remote,'rev-parse','main:'+feed),f.git(f.root,'rev-parse',head+':'+feed));
+  const check=path.join(f.tmp,'readback');
+  f.git(f.tmp,'clone','-q',remote,check);
+  assert.deepEqual(loadDiscoveryState(source,{...options,root:check}),before);
+  f.write(file,{...claim,report:{status:'complete'}});
+  const changed=f.commit();
+  f.git(f.root,'push','-q',remote,'HEAD:refs/heads/check');
+  f.git(root,'fetch','-q','origin','check');
+  assert.equal(accepts({},changed),false);
+  // The runner commits its final report separately before the forced save.
+  const {dailyCompletion,sealDailyCompletion}=await import('../scraper/vienna-daily-plan.js');
+  const {discoveryContentHash}=await import('../scraper/discovery-work-state.js');
+  const completion=dailyCompletion(claim);
+  recordDailyStart(completion,tasks[0],new Date(at));
+  recordDailyCompletion(completion,tasks[0],{status:'ok',checkedAt:at},{});
+  sealDailyCompletion(completion,claim.reservation,1);
+  const result={version:1,lastSlot:slot,reservedAt:at,unconfirmed:[],
+    report:{status:'completed',day:claim.report.day,run:{notStarted:1,attempted:1},
+      completion:{slot,recorded:1,digest:discoveryContentHash(completion)}}};
+  const writeResult=(dir,value)=>fs.writeFileSync(path.join(dir,file),JSON.stringify(value,null,2)+'\n');
+  const finish=value=>{
+    writeResult(check,value);
+    f.git(check,'commit','-qm','Record Vienna daily website slot '+slot+' [skip ci]','--only','--',file);
+    f.git(check,'push','-q','origin','HEAD:main');
+    f.git(root,'fetch','-q','origin','main');
+    return f.git(check,'rev-parse','HEAD');
+  };
+  const final=finish(result);
+  const verify=(journal,target=final)=>isGeneratedViennaRotation({root,base,head:target,env,completion:journal});
+  assert.equal(verify(completion),false,'not locally written');
+  writeResult(root,result);
+  assert.equal(verify(completion),true);
+  assert.equal(verify(undefined),false);
+  for (const delta of [{neverStarted:[]},{claim:'a'.repeat(64)},{binding:'1'.repeat(64)},
+      {slot:slot-1},{completed:{}},{interruptedAt:0},{started:{unknown:at}}]) assert.equal(verify({...completion,...delta}),false);
+  assert.throws(()=>publishDiscoveryCheckpoint(source,{...options,allowPublish:true,force:true}),/changed-discovery-source/);
+  before.completion=completion;
+  saveDiscoveryState(source,before,options);
+  const saved=publishDiscoveryCheckpoint(source,{...options,allowPublish:true,force:true});
+  assert.equal(saved.head,f.git(remote,'rev-parse','main'));
+  assert.equal(f.git(remote,'rev-parse','main^'),final);
+  f.git(check,'pull','-q','--ff-only','origin','main');
+  assert.deepEqual(loadDiscoveryState(source,{...options,root:check}).completion,completion);
+  const amended={...result,unexpected:true};
+  writeResult(root,amended);
+  assert.equal(verify(completion,finish(amended)),false,'extra ledger commit');
 });

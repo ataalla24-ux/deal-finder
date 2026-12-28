@@ -4,7 +4,7 @@ import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
-import {isGeneratedInstagramRotation} from './instagram-rotation-snapshot.mjs';
+import {isGeneratedInstagramRotation,isGeneratedViennaRotation} from './instagram-rotation-snapshot.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
 import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,discoveryStateFiles,canonicalDiscoveryJSON,discoveryReceiptKey,listDiscoverySources} from '../scraper/discovery-work-state.js';
 
@@ -21,9 +21,8 @@ export function discoverySourceChanged(names,root) {
     return true;
   });
 }
-// Only the remote side of an Instagram transaction can carry a newer
-// generated feed rotation. Local edits, policy files and other collectors
-// always use the full, unchanged preflight source check.
+// A rotation is considered generated only on a verified remote snapshot.
+// Local edits, code, policies and other collectors still fail closed.
 export function instagramRemoteSourceChanged(files,root,base,head) {
   const inputs=[...files].filter(file=>file && isWorkflowPreflightSource(file));
   if(!inputs.length) return false;
@@ -303,8 +302,15 @@ function publishOnce(source,options,rejected,firstAttempt) {
       git(['merge-base','--is-ancestor',rejected.head,remote]);
     }
     const changes=git([...changedFiles,remote,'--']);
-    if(discoverySourceChanged(changes) && (!instagram || instagramRemoteSourceChanged(changes.split('\0'),
-        root,git(['rev-parse','HEAD']).trim(),remote))) throw Error('changed-discovery-source');
+    if(discoverySourceChanged(changes)) {
+      const checkout=git(['rev-parse','HEAD']).trim();
+      const names=changes.split('\0');
+      const inputs=names.filter(name=>name && isWorkflowPreflightSource(name));
+      const generated=instagram ? !instagramRemoteSourceChanged(names,root,checkout,remote)
+        : vienna && inputs.length===1 && inputs[0]==='reviews/feed-rotation.json'
+          && isGeneratedViennaRotation({root,base:checkout,head:remote,completion:local.completion});
+      if(!generated) throw Error('changed-discovery-source');
+    }
     // Reuse a fully authenticated read only for an identical Git subtree.
     // A changed receipt or any other file requires the complete merge below.
     const sameTree=base===remote || ((source==='meta-instagram'||source==='vienna-websites')

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {archivedVersion, isArchived} from '../scraper/discovery-archive.js';
 import {reservationGroups} from '../scraper/vienna-reservation-status.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -33,11 +34,11 @@ const validTime=v=>typeof v==='string' && Number.isFinite(Date.parse(v));
 // original decision, daily balance, or the strict completion predicate.
 const historicalReasons=new Set(['age-window-unreviewed','version-changed','superseded-version','review-window-ended']);
 const blockedReasons=new Set(['historical-current-proof-required','metadata-missing']);
-function backlogCounts(queue,outbox,now) {
+function backlogCounts(queue,outbox,now,source,pendingReceipts,receipts) {
   const counts={openOperational:0,openHistorical:0,openBlocked:0,
     over24HoursOperational:0,over24HoursHistorical:0,over24HoursBlocked:0,over24HoursDelivery:0,
     over24Hours:0,withoutAge:0};
-  let oldest=null;
+  let oldest=null, archivedOnce=0, protectedOnce=0;
   function observe(row,group) {
     if(group!=='Delivery') counts['open'+group]++;
     if(!validTime(row?.firstSeenAt)) {counts.withoutAge++;return;}
@@ -46,12 +47,21 @@ function backlogCounts(queue,outbox,now) {
     if(age>=DAY){counts.over24Hours++;counts['over24Hours'+group]++;}
   }
   for(const row of queue) {
-    const group=historicalReasons.has(row?.reason)?'Historical':
+    let group=historicalReasons.has(row?.reason)?'Historical':
       row?.parked||blockedReasons.has(row?.reason)?'Blocked':'Operational';
+    if(group==='Operational'&&archivedVersion(source,row?.key,row?.version)) {
+      const token=discoveryReceiptKey(row.key,row.version);
+      if(!pendingReceipts.has(token)&&receipts?.[token]?.stage!=='candidate-retained'&&isArchived(source,row)) {
+        // This is a private archive, not a model result, a delivery or
+        // a rejection. Keep the original open balance and completion gate.
+        group='Historical';
+        archivedOnce++;
+      } else protectedOnce++;
+    }
     observe(row,group);
   }
   for(const row of outbox) observe(row,'Delivery');
-  return {counts,oldest};
+  return {counts,oldest,archivedOnce,protectedOnce};
 }
 function backlogAlerts(counts) {
   return {operational:counts.over24HoursOperational>0,blocked:counts.over24HoursBlocked>0,
@@ -135,7 +145,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     if(isToday(row.firstSeenAt))daily.newVersions++;
     if(row.parent)children++;
   }
-  const {counts:backlog,oldest}=backlogCounts(queue,outbox,now);
+  const {counts:backlog,oldest,archivedOnce,protectedOnce}=backlogCounts(queue,outbox,now,source,pendingReceipts,state.receipts);
   // The static manual catalog has no automatic collection cadence. Open
   // work still fails the daily target; completed receipts do not expire.
   const snapshotMaxAge=source==='freikirchen'?null:['flights','churches'].includes(source)?8*DAY:DAY;
@@ -180,7 +190,8 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     counts:{recordedVersions:versions.size,originals:versions.size-children,childOffers:children,
       open:queue.length,awaitingEvaluation:queue.length-parents,awaitingChildren:parents,awaitingDelivery:outbox.length,
       pendingModelReceipts:pendingReceipts.size,orphanModelReceipts:orphanReceipts,
-      decided,delivered,reused,retained,...backlog,duplicateOpen,invalidRecords:invalid},
+      decided,delivered,reused,retained,...backlog,duplicateOpen,invalidRecords:invalid,
+      ...(archivedOnce||protectedOnce?{archivedOnce,protectedOnce}:{})},
     backlogAlerts:backlogAlerts(backlog),
     oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,
     ...(instagram&&{instagram}),
@@ -249,6 +260,10 @@ export function buildDiscoveryProcessingReport(options={}) {
     over24HoursBlocked:0,over24HoursDelivery:0,
     decided:0,delivered:0,reused:0,over24Hours:0,withoutAge:0,pendingModelReceipts:0,orphanModelReceipts:0};
   for(const row of rows)for(const key of Object.keys(totals))totals[key]+=row.counts?.[key]||0;
+  for(const field of ['archivedOnce','protectedOnce']){
+    const count=rows.reduce((n,r)=>n+(r.counts?.[field]||0),0);
+    if(count)totals[field]=count;
+  }
   totals.missingIntakeSources=rows.filter(row=>row.status==='missing-intake-receipt').length;
   const report={version:1,generatedAt:now.toISOString(),day:day.format(now),timeZone:'Europe/Vienna',
     status:allTransitionsComplete?'processed':'partial',allCollectedResultsProcessed:allTransitionsComplete,

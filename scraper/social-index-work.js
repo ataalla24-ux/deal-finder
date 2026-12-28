@@ -1,4 +1,4 @@
-import {openCollectorState,discoveryVersion} from './discovery-collector-state.js';
+import {openCollectorState,discoveryVersion,archivedCollectorRows} from './discovery-collector-state.js';
 import {hasDiscoveryStateKey,loadDiscoveryState} from './discovery-work-state.js';
 import {normalizeInstagramTavilyUrl,INSTAGRAM_TAVILY_SOURCE} from './instagram-tavily-index.js';
 import {publicVideoTarget} from './tiktok-public-index.js';
@@ -31,7 +31,8 @@ export function socialIndexWork(options={}) {
         for(const target of names) {
           const next=loadDiscoveryState(target,options);
           if(!next) continue;
-          for(const row of [...next.queue,...next.outbox,...Object.values(next.decisions||{})]) {
+          const archived=archivedCollectorRows(target,next);
+          for(const row of [...next.queue.filter(row=>!archived.has(row)),...next.outbox,...Object.values(next.decisions||{})]) {
             const url=canonical(platform,row.item?.url||row.item?.data?.url||row.deal?.url);
             if(url) confirmed.add(url);
           }
@@ -55,8 +56,10 @@ function fresh(row,now) {
 
 export function savedIndexLeads(platform,options={}) {
   if(!enabled(options)) return [];
-  const rows=loadDiscoveryState(source,options)?.queue||[];
-  return rows.filter(row=>row.item?.platform===platform && row.item.receipt===true && row.item.url
+  const state=loadDiscoveryState(source,options);
+  if(!state) return [];
+  const archived=archivedCollectorRows(source,state);
+  return state.queue.filter(row=>!archived.has(row) && row.item?.platform===platform && row.item.receipt===true && row.item.url
     && canonical(platform,row.item.url)===row.item.url && fresh(row,options.now??new Date()))
     .map(row=>platform==='instagram'?{url:row.item.url,indexedAt:row.firstSeenAt,source:INSTAGRAM_TAVILY_SOURCE}
       :{url:row.item.url,firstSeenAt:row.firstSeenAt,sources:['tavily']});

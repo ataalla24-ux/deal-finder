@@ -1241,7 +1241,13 @@ function holdReason({budgetReason: reason, storageCode}) {
 }
 
 export async function enrichInstagramGraphMedia(entries, config, now = new Date(), options = {}) {
-  const backlog = mergeMediaBacklog(Array.isArray(entries) ? entries : [], options.backlog, now, config.maxOrganicAgeWithExpiryDays);
+  // Filter both sides before merging by media ID. Otherwise an old public
+  // compatibility entry could supply stale text for a newly enriched post.
+  const skipMedia=options.checkpoint?.skipMedia || options.checkpoint?.archivedPost;
+  const active = rows => Array.isArray(rows) ? (skipMedia
+    ? rows.filter(entry=>!skipMedia(entry)) : rows) : [];
+  const previous = active(options.backlog);
+  const backlog = mergeMediaBacklog(active(entries), previous, now, config.maxOrganicAgeWithExpiryDays);
   const safeEntries = backlog.entries;
   const digest = id => createHash('sha256').update(String(id)).digest('hex');
   const audit = { analyzedIds: [], aiCallIds: [], contentReusedIds: [], ocrReusedIds: [],
@@ -1270,7 +1276,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const modelTimeoutMs = config.mediaLlmTimeoutMs ?? OPENAI_MODEL_TIMEOUT_MS;
   const modelWindowClosed = () => all ? deadline - Date.now() < modelTimeoutMs : Date.now() >= deadline;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
-  const unsettled = new Set();
+  // Keep the worker's outstanding-receipt signal for in-window IDs even
+  // when the original has no further media work to perform.
+  const unsettled = new Set(options.checkpoint?.receiptOnlyMediaIds?.(config.maxOrganicAgeWithExpiryDays) || []);
   const cache = pruneMediaCache(options.cache, now, config.mediaCacheTtlDays, pendingIds, all && !!options.checkpoint);
   const llmConfigured = Boolean(config.mediaLlmEnabled && config.openAiApiKey);
   const visionConfigured = Boolean(config.mediaVisionEnabled && llmConfigured);
@@ -1341,7 +1349,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   }
   const localReview = config.mediaLocalReview === true && prioritize && mediaAnalysisEnabled;
   const screen = localReview ? screenMediaQueue({
-    entries:safeEntries, previous:Array.isArray(options.backlog) ? options.backlog : [],
+    entries:safeEntries, previous,
     now, maxAgeDays:config.maxOrganicAgeWithExpiryDays,cache,enabled:true,requireComplete:all,
     usable:(entry,cached) => {
       if (all && options.checkpoint?.unconfirmed(entry)) return false;
@@ -1658,10 +1666,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         if (!refreshed || String(refreshed.id) !== String(entry.item.id)) {
           report.mediaRefreshBlocked = true;
         } else {
+          const item={...entry.item};
           for (const key of ['media_url', 'thumbnail_url', 'children', 'media_type']) {
-            if (refreshed[key]) entry.item[key] = refreshed[key];
-            else if (key !== 'media_type') delete entry.item[key];
+            if (refreshed[key]) item[key] = refreshed[key];
+            else if (key !== 'media_type') delete item[key];
           }
+          // A locator renewal can point back to an older archived revision.
+          // Preserve the actual failed attempt and leave its retry intact.
+          if (skipMedia?.({...entry,item})) return result;
+          entry.item=item;
           await result.dispose?.();
           const first = result;
           const replacement = await analyze();
