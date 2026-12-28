@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T03:41:31.486Z",
+  "generatedAt": "2026-12-28T04:15:26.693Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 26,
-    "allowed": 0,
-    "blocked": 26,
-    "warnings": 0,
+    "total": 29,
+    "allowed": 2,
+    "blocked": 27,
+    "warnings": 2,
     "reasonCounts": {
       "nicht eindeutig in Wien": 16,
       "kein konkretes Angebot erkennbar": 2,
@@ -16,6 +16,7 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-22)": 1
@@ -27,6 +28,7 @@
       "abgelaufen": 8,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
+      "sonstiges": 1,
       "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
@@ -82,19 +84,20 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 1,
+        "total": 2,
         "allowed": 0,
-        "blocked": 1,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "sonstiges": 1,
           "nicht Wien": 1
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 2,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -104,7 +107,43 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17922230160472835",
+      "title": "03:15 · Vienna · A400M Atlas 07:30 · Salzburg · Twin Otter 08:35 · Lindau · DHC-2 Beaver Luftpost is free for MSFS 2024 on PC",
+      "brand": "Salzburg",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DheaANmN6Xe/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-28T02:15:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-17930388690446327",
+      "title": "NUR 4 TAGE – FRISCHE-ANGEBOTE BEI SERINA FRISCH-MARKT!",
+      "brand": "Serina Frisch Markt",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DheeVdYDl0j/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-28T02:52:59.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -488,6 +527,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18408254605165414",
+      "title": "10 % auf DDSG-Gutscheine sparen",
+      "brand": "Winter",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhU2INHI3-J/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-24T09:08:29.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 4,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ad-2139782443405556",
       "title": "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
       "brand": "TheFork.at",
@@ -610,8 +669,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-28",
-    "input": 158,
-    "selected": 26,
+    "input": 161,
+    "selected": 29,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -624,7 +683,7 @@
       "non-customer-free-claim": 1
     },
     "held": {
-      "sale-without-saving": 3,
+      "sale-without-saving": 4,
       "price-without-offer": 12,
       "promotion-without-saving": 5,
       "ticket-price-without-saving": 1,
@@ -638,16 +697,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52218401576",
-    "headSha": "83a19407c9e7be473797cd61175649f1ba8293e2",
-    "checkoutSha": "af4aba88c19003606bddf288be40e968cbf005b5",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52222554978",
+    "headSha": "512e4fa52ae79443c066af853384ff7d889ab8c6",
+    "checkoutSha": "512e4fa52ae79443c066af853384ff7d889ab8c6",
+    "triggeringRun": {
+      "runId": "52218397949",
+      "headSha": "83a19407c9e7be473797cd61175649f1ba8293e2",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-28T03:38:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52218397949"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52218401576"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52222554978"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-28T03:41:31.510Z",
+    "checkedAt": "2026-12-28T04:15:41.129Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -670,7 +736,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-28T03:41:31.511Z",
+    "checkedAt": "2026-12-28T04:15:41.130Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
