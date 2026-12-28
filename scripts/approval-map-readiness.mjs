@@ -38,7 +38,24 @@ export async function requireApprovalMap(validation, { existingDeals = [], map =
     if (!result.decision.allowed) return result;
     const check = checks.get(result.deal.id);
     const row = mapRows.get(result.deal.id);
-    if (!check || row.status === 'online-only' || (row.status === 'mapped' && row.locationCount > 0)) return result;
+    if (!check || row.status === 'online-only') return result;
+    if (row.status === 'mapped' && row.locationCount > 0) {
+      // A prior photo hold may have kept a pending map marker on the draft.
+      // Complete only after a fresh, exact match with the actual venue pin.
+      // The public projection otherwise strips the address from the photo subject.
+      const d = result.deal;
+      const pin = enriched.map.locations.find(l => l.id === check.locationIds?.[0] && l.dealIds?.includes(d.id));
+      if (twoStage && d.approvalPublicationMode === 'two-stage-v1' && d.enrichmentPending === true
+        && Array.isArray(d.enrichmentFields) && d.enrichmentFields.includes('map')
+        && d.pipelineLifecycle?.manualDecision === 'approved' && !isCommunitySubmission(d)
+        && check.status === 'mapped' && row.locationCount === 1 && check.locationIds?.length === 1
+        && !row.failures?.length && pin?.address && pin.address === d.address && pin.name === d.brand
+        && (!d.location || d.location === d.address || d.location === d.city)
+        && (!d.postalCode || d.address.includes(' ' + d.postalCode + ' '))) {
+        return { ...result, deal: updateDealEnrichment(d, { completedFields: ['map'], now }) };
+      }
+      return result;
+    }
     const source = sourceRows.get(result.deal.id);
     const reason = check.reason || mapRows.get(result.deal.id)?.failures?.[0] || check.status;
     const hint = check.addresses.length

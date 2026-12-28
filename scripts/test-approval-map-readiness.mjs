@@ -126,3 +126,17 @@ assert.equal(rebuilt.requests, 0);
 const expired = await enrichMap({ ...scsInput, deals: [scs], map: rebuilt.map, now: new Date('2027-12-31T23:00:00Z') });
 assert.equal(expired.map.locations.length, 0);
 console.log('PASS: exact official SCS branch only, no Vienna fallback, no extra requests, stale links removed');
+
+{
+  const retry = {...deal, approvalPublicationMode:'two-stage-v1', city:'Wien', postalCode:'1010',
+    pipelineLifecycle:{manualDecision:'approved'}, enrichmentPending:true, enrichmentFields:['description','map']};
+  const verified = {now,twoStage:true,map:ready.map,cache:ready.cache,catalog:ready.catalog,maxRequests:0};
+  const fixed = await requireApprovalMap(validation([retry]),verified);
+  assert.deepEqual(fixed.validation.allowedDeals[0].enrichmentFields,['description']);
+  assert.ok(fixed.map.locations.some(l=>l.address===retry.address && l.dealIds.includes(retry.id)));
+  for (const patch of [{pipelineLifecycle:{}},{postalCode:'1080'},{location:'Salzburg'},
+    {brand:'Different'},{address:'Neuer Markt 2, 1010 Wien'}]) {
+    const res=await requireApprovalMap(validation([{...retry,...patch}]),verified);
+    assert.ok(!res.validation.allowedDeals.length || res.validation.allowedDeals[0].enrichmentFields.includes('map'));
+  }
+}

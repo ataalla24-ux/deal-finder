@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
+import {extractMerchantOfferCandidates,merchantPageObservation} from '../scraper/merchant-offer-discovery.js';
+import {discoveryProcessingSummary} from './discovery-work.mjs';
+import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
 import {dailyPageIntake,registerDailyPage,prepareDailyIntake} from './vienna-daily.mjs';
 import {collectorState,openCollectorState} from '../scraper/discovery-collector-state.js';
-import {discoveryStateFiles,loadDiscoveryState,saveDiscoveryState,readViennaPageContent,discoveryContentHash} from '../scraper/discovery-work-state.js';
+import {discoveryStateFiles,loadDiscoveryState,saveDiscoveryState,readViennaPageContent,discoveryContentHash,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
 import {publishDiscoveryCheckpoint} from './discovery-work-publish.mjs';
 import childProcess from 'node:child_process';
 import {syncBuiltinESMExports} from 'node:module';
@@ -870,4 +873,186 @@ test('interrupted website pool seals only after workers join and saves no uncomm
   assert.equal(completion.neverStarted.length,claim.reservation.targets.length-cutoff);
   assert.ok(completion.neverStarted.length>0);
   assert.deepEqual(recoverDailyCompletion(claim,completion,day(1)).unconfirmed,claim.unconfirmed.slice(0,cutoff));
+});
+
+const mixedBody=pizza+'<article><h2>Zweiter Kaffee gratis</h2><p>Mit jeder Bestellung einer Mehlspeise.</p></article>';
+function readMixedPage(work,n,{body=mixedBody,oldParser=false,mutate=()=>{}}={}) {
+  const task={url:home,homepageMerchant:merchant}, at=day(n);
+  const diagnostics={};
+  const valid=extractMerchantOfferCandidates(body,{url:home,merchant,pageKind:'homepage'},at,diagnostics);
+  assert.equal(valid.length,2);
+  assert.deepEqual(diagnostics,{});
+  const capture=dailyPageIntake(work).capture(task,{url:home,...html(body)},at);
+  const row={status:'ok',checkedAt:at.toISOString(),lastSuccessfulAt:at.toISOString(),
+    policyVersion:2,homepageDeals:oldParser?valid.slice(0,1):valid,
+    ...(oldParser && body===mixedBody && {rejected:{conditions:1}})};
+  mutate(row,capture,task);
+  Object.assign(row,merchantPageObservation(row));
+  registerDailyPage(work,task,row,capture);
+  work.checkpoint();
+}
+
+test('a later parser can stage a second offer on identical HTML without changing the prior draft',t=>{
+  const root=mkdtempSync(join(tmpdir(),'vienna-mixed-recheck-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const source='vienna-websites', opts={root,key:randomBytes(32).toString('hex')};
+  const load=n=>openCollectorState(source,{...opts,now:day(n)});
+  let work=load(0);
+  readMixedPage(work,0,{oldParser:true});
+  assert.equal(work.outgoing().length,1);
+  const prior=structuredClone(work.outgoing()[0]);
+  const original=structuredClone(work.pending()[0]);
+  assert.equal(work.pending()[1].reason,'verification-required');
+  work=load(1);
+  prepareDailyIntake(work);
+  readMixedPage(work,1);
+  assert.equal(work.outgoing().length,2);
+  assert.deepEqual(work.outgoing()[0],prior);
+  const added=work.outgoing()[1];
+  assert.match(added.deal.title,/Kaffee/);
+  assert.equal(added.deal.reviewRequired,true);
+  assert.equal(added.deal.slackTs,undefined);
+  assert.equal(added.deal.approvedAt,undefined);
+  assert.equal(added.deal.evidence.checkedAt,day(1).toISOString());
+  assert.deepEqual(work.pending()[0].children,original.children);
+  assert.equal(added.parent.key,original.key+'#unresolved');
+  assert.equal(work.pending()[0].item.observedAt,day(0).toISOString());
+  const summary=discoveryProcessingSummary(source,work.store,day(1));
+  assert.equal(summary.counts.invalidRecords,0);
+  assert.equal(summary.counts.awaitingDelivery,2);
+  assert.equal(summary.counts.awaitingChildren,2);
+  assert.equal(summary.counts.decided,0);
+  assert.equal(summary.balanceStatus,'balanced');
+  assert.equal(summary.allTransitionsComplete,false);
+  work=load(2);
+  readMixedPage(work,2);
+  assert.deepEqual(work.outgoing(),[prior,added]);
+  assert.equal(work.store.counts.added,0);
+  assert.equal(work.store.counts.closed,0);
+});
+
+test('the ordinary daily worker preserves an exact delivery and stages only the newly proven offer',async()=>{
+  const source='vienna-websites', base=collectorState(source,null,{now:day(0)});
+  readMixedPage(base,0,{oldParser:true});
+  const saved=structuredClone(base.store), first=saved.outbox.pop();
+  const {key,version,firstSeenAt,parent}=first;
+  const token=discoveryReceiptKey(key,version);
+  const receipt={key,version,firstSeenAt,parent,stage:'review-delivered',at:day(0).toISOString(),
+    slackTs:'1000000000.000000',candidateHash:discoveryCandidateHash(first.deal)};
+  saved.receipts[token]=structuredClone(receipt);
+  const work=collectorState(source,saved,{now:day(1)});
+  const {urls,homeRow}=await fixture({n:1,content:html(mixedBody),work}).run();
+  assert.deepEqual(urls,[robots,home]);
+  assert.equal(homeRow.homepageDeals.length,2);
+  work.checkpoint();
+  assert.deepEqual(work.store.receipts,{[token]:receipt});
+  assert.equal(work.outgoing().length,1);
+  assert.match(work.outgoing()[0].deal.title,/Kaffee/);
+  assert.notEqual(discoveryCandidateHash(work.outgoing()[0].deal),receipt.candidateHash);
+  const summary=discoveryProcessingSummary(source,work.store,day(1));
+  assert.equal(summary.counts.invalidRecords,0);
+  assert.equal(summary.counts.delivered,1);
+  assert.equal(summary.counts.awaitingDelivery,1);
+});
+
+test('new text on a mixed page cannot dismiss a photo hold, and a replay does not duplicate drafts',()=>{
+  const body=mixedBody+'<aside><img src="/aktion-2.jpg"></aside>';
+  let work=collectorState('vienna-websites',null,{now:day(0)});
+  readMixedPage(work,0,{body,oldParser:true});
+  for(const n of [1,2]) {
+    work=collectorState('vienna-websites',work.store,{now:day(n)});
+    readMixedPage(work,n,{body});
+    assert.equal(work.outgoing().length,2);
+    const holds=work.pending().filter(r=>r.reason==='media-or-evidence-missing');
+    assert.equal(holds.length,1);
+    assert.equal(holds[0].item.deal,undefined);
+    assert.equal(work.store.counts.closed,0);
+    assert.equal(discoveryProcessingSummary('vienna-websites',work.store,day(n)).counts.invalidRecords,0);
+  }
+});
+
+test('a mixed page keeps its prior hold on stale, incomplete, unbound, unverified or conflicting evidence',()=>{
+  const source='vienna-websites';
+  const base=collectorState(source,null,{now:day(0)});
+  readMixedPage(base,0,{oldParser:true});
+  for (const mutate of [
+    (_,c)=>{delete c.receivedAt;}, (_,c)=>{c.receivedAt=day(0).toISOString();},
+    (_,c)=>{c.body+='changed';}, (_,c)=>{c.metadata.finalUrl='https://other.invalid/';},
+    (_,c)=>{c.metadata.type='application/pdf';}, (_,c)=>{c.metadata.owner='0'.repeat(64);},
+    r=>{r.homepageDeals.shift();},r=>{r.homepageDeals.pop();},
+    r=>{r.homepageDeals[0].title='Changed';},r=>{r.homepageDeals[1].title='Changed';},
+    r=>{r.homepageDeals[1].slackTs='1000000000.000000';},r=>{r.homepageDeals[1].approvedAt=day(1).toISOString();},
+    r=>{r.blocked=true;},r=>{r.retryAt=day(2).toISOString();},r=>{r.lastSuccessfulAt=day(0).toISOString();},
+    r=>{r.httpStatus=403;},(_,c)=>{c.parent.children[0].version='0'.repeat(64);},
+    r=>{r.rejected={conditions:1};},(_,c,t)=>{t.route={kind:'menu'};},
+  ]) {
+    const work=collectorState(source,structuredClone(base.store),{now:day(1)});
+    readMixedPage(work,1,{mutate});
+    assert.deepEqual(work.outgoing(),base.outgoing(),String(mutate));
+    assert.equal(work.pending()[1].reason,'verification-required',String(mutate));
+    assert.equal(work.store.counts.closed,0);
+    assert.equal(work.store.counts.added,0);
+  }
+});
+
+test('a 304 or a changed, missing or parked draft does not advance the old unresolved branch',()=>{
+  const source='vienna-websites', base=collectorState(source,null,{now:day(0)});
+  readMixedPage(base,0,{oldParser:true});
+  const retry=collectorState(source,structuredClone(base.store),{now:day(1)});
+  const task={url:home,homepageMerchant:merchant};
+  const observation=dailyPageIntake(retry).capture(task,{url:home,...notModified},day(1));
+  registerDailyPage(retry,task,{status:'ok',dailyCache:{html:base.pending()[0].item.html}},observation);
+  assert.deepEqual(retry.pending(),base.pending());
+  assert.deepEqual(retry.outgoing(),base.outgoing());
+  for (const change of [
+    w=>{w.outgoing()[0].deal.title+=' changed';},
+    w=>{w.outgoing()[0].parent.version='0'.repeat(64);},
+    w=>{w.pending()[1].item.pageVersion='0'.repeat(64);},
+    w=>{w.park(w.outgoing()[0],'conflicting-offer');},
+  ]) {
+    const work=collectorState(source,structuredClone(base.store),{now:day(1)});
+    change(work);
+    const prior=structuredClone(work.outgoing());
+    readMixedPage(work,1);
+    assert.deepEqual(work.outgoing(),prior,String(change));
+    assert.equal(work.pending()[1].reason,'verification-required');
+    assert.equal(work.store.counts.added,0);
+  }
+});
+
+test('all earlier and newly recovered offers need their own receipts before a mixed page can finish',()=>{
+  const source='vienna-websites';
+  let work=collectorState(source,null,{now:day(0)});
+  readMixedPage(work,0,{oldParser:true});
+  work=collectorState(source,work.store,{now:day(1)});
+  readMixedPage(work,1);
+  assert.equal(work.outgoing().length,2);
+  for(const n of [2,3]) {
+    const saved=structuredClone(work.store);
+    const {key,version,firstSeenAt,parent,deal}=saved.outbox.pop();
+    saved.receipts[discoveryReceiptKey(key,version)]={key,version,firstSeenAt,parent,stage:'review-delivered',
+      at:day(n).toISOString(),slackTs:'100000000'+n+'.000000',candidateHash:discoveryCandidateHash(deal)};
+    work=collectorState(source,saved,{now:day(n)});
+    work.checkpoint();
+    const report=discoveryProcessingSummary(source,work.store,day(n));
+    assert.equal(report.counts.invalidRecords,0);
+    assert.equal(report.counts.awaitingDelivery,3-n);
+    assert.equal(report.counts.delivered,n-1);
+    assert.equal(report.allTransitionsComplete,n===3);
+    assert.equal(report.balanceStatus,'balanced');
+  }
+});
+
+test('website failures use fixed categories, never raw page text or labels from other sources',()=>{
+  const codes=['access-paused','policy-deferred','transient-source-error','source-unavailable','page-unavailable'];
+  for(const source of ['vienna-websites','meta-instagram']) {
+    const rows=[...codes,'source-unavailable: private-hostname','__proto__'].map((reason,i)=>({
+      reason,firstSeenAt:day(0).toISOString(),key:'page:'+i,version:discoveryContentHash(i)}));
+    const result=discoveryProcessingSummary(source,{source,updatedAt:day(0).toISOString(),queue:rows},day(1));
+    assert.deepEqual(result.openReasons,source==='vienna-websites'
+      ? {...Object.fromEntries(codes.map(k=>[k,1])),unclassified:2}
+      : {'page-unavailable':1,unclassified:6});
+    assert.equal(result.counts.openOperational,7);
+    assert.doesNotMatch(JSON.stringify(result),/private-hostname|__proto__/);
+  }
 });

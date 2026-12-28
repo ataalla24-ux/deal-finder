@@ -12,6 +12,7 @@ function expectedSources(env=process.env) {
     &&(source!=='tiktok-browser'||!['false','0'].includes(env.TIKTOK_CLOUD_SCAN_ENABLED)));
 }
 // User content and source response strings must never become public labels.
+const viennaPageFailures=new Set(['policy-deferred','access-paused','source-unavailable','transient-source-error']);
 const publicReasons=new Set([
   'received','child-pending','other-source-candidate','superseded-version','recheck-legacy-decision',
   'conflicting-or-duplicate-offer','review-window-ended','conflicting-offer','web-access-paused',
@@ -79,7 +80,8 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
   for(const row of queue){
     if(row?.reason==='child-pending'&&row.children?.length) parents++;
     record(row,'open');
-    const reason=publicReasons.has(row?.reason)?row.reason:'unclassified';
+    const known=publicReasons.has(row?.reason)||(source==='vienna-websites'&&viennaPageFailures.has(row?.reason));
+    const reason=known?row.reason:'unclassified';
     reasons[reason]=(reasons[reason]||0)+1;
   }
   for(const row of outbox) record(row,'awaiting-delivery');

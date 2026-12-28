@@ -455,7 +455,9 @@ export function previewSelectionVersion(deal) {
   // Version 11 has no stock lookup. Never illustrate a stay with a gift
   // parcel or a restaurant. Historical locked selectors remain immutable.
   if (deal?.category==='reisen' && /\b(?:hotelaufenthalt\w*|ubernachtung\w*|hotel stays?|vienna stays?)\b/.test(
-    normalized([deal.title,deal.description].join(' ')))) return 11;
+    normalized([deal.title,deal.description].join(' ')))) {
+    return offerPhotoScope(deal)?.key==='hotel-reception-bell' ? 8 : 11;
+  }
   // A named variation must not silently fall back to a plain pizza, plate or burger.
   if (normalized(deal?.title).match(specificDish)) return 7;
   if (mentionsReviewedProduct(deal)) return 9;

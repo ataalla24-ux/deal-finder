@@ -38,10 +38,33 @@ const coupons = {
   },
 };
 
+// This neutral editorial image illustrates check-in. The source generation
+// and its approval are not transferable. Match this campaign independently,
+// leaving current ad verification and the Slack reaction to the usual gates.
+const hotelSymbol = {key:'hotel-reception-bell',subject:'Empfangsglocke und neutraler Schlüssel am Hoteltresen'};
+function stayCampaign(d) {
+  const ad = d.evidence;
+  return d.id==='meta-ad-1179146878096387' && d.category==='reisen' && d.type==='rabatt'
+    && d.brand==='Hotel Spittelberg' && d.source==='Meta Anzeige' && d.originSource==='Meta Ad Library API'
+    && d.url==='https://www.facebook.com/ads/library/?id=1179146878096387'
+    && ad?.metaAdId==='1179146878096387' && ad.pageId==='184022755643'
+    && ad.activeAdStatus==='ACTIVE' && Number.isFinite(Date.parse(ad.activeAdCheckedAt))
+    && Array.isArray(ad.platforms) && ad.platforms.includes('instagram')
+    && d.viennaVerified===true && d.city==='Wien' && d.postalCode==='1070'
+    && d.address==='Kirchberggasse 6, 1070 Wien' && d.location===d.address
+    && d.title==='20 % auf Hotelaufenthalte 2027 in Wien' && typeof d.description==='string'
+    && createHash('sha256').update(d.description).digest('hex')==='ca61e10cf4b75a7acd0293cf6bea9845e4c9fc4c3239e68ebd7767cf4d40f77a'
+    && d.expirySource==='deal.caption.offer-window' && d.validUntil==='2027-01-31' && !d.validOn && !d.validFrom
+    && (d.expires===d.validUntil || d.expires==='2027-01-31T23:59:59.999Z')
+    && !d.isBusinessAdvertisement && !d.communitySingleApproval && !d.metaGraphCaption
+    && d.pipelineLifecycle?.manualDecision==='approved';
+}
+
 // Exact source-bound illustrations, not authority to publish or extend a campaign.
 export function decemberCampaignPhoto(deal) {
-  if (!deal || deal.category!=='essen' || deal.submissionId || deal.isBusiness
-    || deal.pipelineLifecycle?.manualDecision==='rejected') return null;
+  if (!deal || deal.submissionId || deal.isBusiness || deal.pipelineLifecycle?.manualDecision==='rejected') return null;
+  if (stayCampaign(deal)) return {type:'reviewed-campaign',key:hotelSymbol.key};
+  if (deal.category!=='essen') return null;
   const row=Object.hasOwn(social,deal.id) ? social[deal.id] : null;
   if (row && deal.brand===row.brand && deal.title===row.title
     && deal.url===`https://www.instagram.com/p/${row.slug}/` && deal.metaGraphVerified===true
@@ -58,6 +81,7 @@ export function decemberCampaignPhoto(deal) {
 }
 
 export function decemberCampaignNote(key) {
+  if (key===hotelSymbol.key) return 'Symbolbild für den Hotelaufenthalt. Die Aufnahme zeigt eine neutrale Rezeption.';
   if (key==='salmon-maki') return 'Symbolbild: Beispiel aus der À-la-carte-Speisekarte. Das Angebot ist nicht auf dieses Gericht beschränkt.';
   if (DECEMBER_CAMPAIGN_PHOTOS.some(row=>row.key===key))
     return 'Produktbezogenes Symbolbild. Maßgeblich sind Angebotstext und Originalquelle.';
@@ -72,7 +96,7 @@ export const OFFER_SCOPE_ASSETS = [
   {key:'delivery-bowls',subject:'Geschlossene Lieferboxen mit runden Schalen'},
   {key:'delivery-parcels',subject:'Geschlossene Lieferkartons auf einer Holztheke'},
   {key:'delivery-cartons',subject:'Verschlossene Essenskartons mit Serviette'},
-  ...DECEMBER_CAMPAIGN_PHOTOS,
+  ...DECEMBER_CAMPAIGN_PHOTOS, hotelSymbol,
 ];
 const shipmentKeys=['delivery-selection','delivery-bowls','delivery-parcels','delivery-cartons'];
 const clean = v => typeof v==='string' ? v.normalize('NFC').replace(/\s+/gu,' ').trim() : '';

@@ -111,7 +111,7 @@ test('overflow and interrupted jobs recover automatically without crowding activ
   assert.equal(await candidate(1),true);
 });
 
-test('stay with direct-booking credit preserves the price, date and fresh Meta identity and cannot use a meal or gift',async()=>{
+test('stay with direct-booking credit preserves the price, date and fresh Meta identity and cannot use a meal or gift',async t=>{
   const {reviewedStay,hotelStayAd}=await import('../scraper/meta-ad-review.js');
   const {normalizePendingDeal}=await import('../scraper/slack-approve.js');
   const {catalogKey}=await import('../scraper/automatic-photo-approval.js');
@@ -131,8 +131,33 @@ test('stay with direct-booking credit preserves the price, date and fresh Meta i
     assert.equal(fixed.postalCode,postcode);
     assert.equal(fixed.expires,d.expires);
     assert.equal(normalizePendingDeal(fixed).category,'reisen');
-    assert.equal(catalogKey(fixed),'');
-    assert.ok(mayGenerate(fixed));
+    if(brand==='Hotel Spittelberg') {
+      // The new owned symbol qualifies for the ordinary catalogue retry.
+      // No new model work or decision can happen merely by adding the asset.
+      const {productPhotoRecovery}=await import('../scraper/approval-restored-source-retry.js');
+      const root=fs.mkdtempSync(path.join(os.tmpdir(),'hotel-campaign-'));
+      t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+      fs.mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+      const blocked={...fixed,approvalBlock:{checkedAt:date.toISOString(),noticeTs:'1797442503.000000',
+        notifiedSignature:JSON.stringify([3,MISSING_PRODUCT_PHOTO]),reasons:[MISSING_PRODUCT_PHOTO]}};
+      assert.equal(catalogKey(blocked),'hotel-reception-bell');
+      assert.ok(!mayGenerate(blocked));
+      assert.equal(productPhotoRecovery(blocked,{root,now:date}).status,'catalog-photo-unavailable');
+      for(const name of ['deal-image-pilot','blog']) fs.symlinkSync(path.resolve('docs/assets',name),path.join(root,'docs/assets',name));
+      assert.equal(productPhotoRecovery(blocked,{root,now:date}).status,'preview-candidate');
+      const grant=read(blocked),options={root,now:date,grant,checkPreview:async()=>true};
+      assert.ok(grant);
+      assert.equal((await prepareDelegatedImage(blocked,{...options,grant:null})).photoUrl,undefined);
+      assert.equal((await prepareDelegatedImage(blocked,{...options,checkPreview:async()=>false})).photoUrl,undefined);
+      const accepted=await prepareDelegatedImage(blocked,options);
+      assert.equal(accepted.approvedDealImage?.status,'locked');
+      assert.equal(accepted.approvedDealImage.assetKey,'hotel-reception-bell');
+      assert.equal(accepted.approvedDealImage.selectionVersion,8);
+      assert.equal((await inspectBoundOriginalPhoto(accepted,{root})).review.sha256,accepted.approvedDealImage.sha256);
+    } else {
+      assert.equal(catalogKey(fixed),'');
+      assert.ok(mayGenerate(fixed));
+    }
     assert.equal(reviewedStay(fixed,date),null);
     for(const delta of [{url:d.url+'1'},{brand:'Other'},{expires:'2027-02-01'},{slackEditedFields:['title']},
       {address:'Other'},{evidence:{...d.evidence,pageId:'0'}},{description:d.description+' später 30 %'},

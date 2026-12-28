@@ -6,11 +6,13 @@ import { fileURLToPath } from 'node:url';
 import {load} from 'cheerio';
 import {createHash} from 'node:crypto';
 import {openPageIntake} from '../scraper/discovery-page-work.js';
-import {loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
+import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
 import { dailyPath, dailyCompletion, interruptedCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
-import { discoveryCandidateHash } from '../scraper/discovery-work-handoff.js';
+import { discoveryCandidateHash, discoveryDeliveryReceipt } from '../scraper/discovery-work-handoff.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
+import { extractMerchantOfferCandidates, isMerchantWebsiteReview, merchantOfferBrandMatches,
+  merchantPageObservation } from '../scraper/merchant-offer-discovery.js';
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
 import { runnerAllowed } from './vienna-daily-trigger.mjs';
@@ -118,7 +120,9 @@ export function dailyPageIntake(work) {
         if(!observed.has(parent.version))bytes+=Buffer.byteLength(JSON.stringify(parent.item))+2048;
         observed.set(parent.version,parent.item.observedAt);
       }
-      return {parent,intake,body:page.body,metadata};
+      const currentHtml=page.status===200 && metadata.type==='text/html' && typeof body==='string'
+        && page.body===body && page.url===task.url && !page.headers?.['content-range'] && !page.headers?.['retry-after'];
+      return {parent,intake,body:page.body,metadata,...(currentHtml&&{receivedAt:clock.toISOString()})};
     },
   };
 }
@@ -144,6 +148,78 @@ function missingPageEvidence(task,row,observation) {
   if(![row.deals,row.homepageDeals,row.cityCards,row.retailDeals].some(a=>a?.length)
     && !row.rejected && hint.test(text))return 'verification-required';
   return '';
+}
+
+// A mixed page already has immutable references to earlier offers. Revisiting
+// the same bytes after a parser improvement must not replace those references,
+// reuse a different revision's receipt or lose a newly understood offer.
+function resumeMixedPage(work,task,row,observation,offers,incomplete) {
+  const {parent,body,intake,receivedAt,metadata}=observation;
+  const merchant=task.merchant||task.homepageMerchant;
+  const now=new Date(row.checkedAt), age=Date.parse(receivedAt)-now;
+  if (!merchant || task.sitemap || task.route || task.cityPage || task.centre
+      || !(age>=0 && age<=3600000) || row.lastSuccessfulAt!==row.checkedAt
+      || row.retryAt || row.failureKind || row.blocked || row.centrePage || row.retailDeals || (row.httpStatus && row.httpStatus!==200)
+      || !offers.size || row.offerHash!==merchantPageObservation(row).offerHash
+      || metadata?.url!==task.url || metadata.finalUrl!==task.url || metadata.type!=='text/html'
+      || parent.key!=='page:'+task.url || parent.parked || parent.item.owner!==metadata.owner
+      || parent.item.kind!==(task.merchant?'offer':'homepage')
+      || metadata.owner!==discoveryVersion([merchant.id,merchant.name,merchant.website,merchant.sourceUrl,task.linkPath])
+      || typeof body!=='string' || parent.item.bodyHash!==discoveryVersion(body)
+      || parent.item.html!==createHash('sha256').update(body).digest('hex')
+      || /[\0\ufffd]|captcha|cf-chl-|access denied|enable javascript|just a moment|zugriff verweigert/i.test(body)) return;
+
+  const pending=work.pending(), outgoing=work.outgoing(), extra=new Map(offers);
+  let rest=parent;
+  while (rest.children) {
+    const unresolved=rest.key+'#unresolved', prefix=rest.key+'#offer-';
+    const refs=rest.children.filter(r=>r.key===unresolved);
+    if (refs.length!==1 || rest.children.length<2 || rest.reason!=='child-pending') return;
+    for (const ref of rest.children) {
+      if (ref.key===unresolved) continue;
+      const hash=ref.key.slice(prefix.length);
+      if (!ref.key.startsWith(prefix) || !extra.delete(hash)) return;
+      const token=discoveryReceiptKey(ref.key,ref.version);
+      const draft=outgoing.find(r=>r.key===ref.key && r.version===ref.version);
+      const receipt=work.store.receipts[token];
+      if (draft) {
+        if (draft.parent?.key!==rest.key || draft.parent.version!==rest.version
+            || discoveryCandidateHash(draft.deal)!==hash) return;
+      } else if (!discoveryDeliveryReceipt(token,receipt) || receipt.candidateHash!==hash
+          || receipt.parent?.key!==rest.key || receipt.parent.version!==rest.version
+          || Date.parse(receipt.at)>Date.parse(receivedAt)) return;
+    }
+    const child=pending.find(r=>r.key===unresolved && r.version===refs[0].version);
+    if (!child || child.parked || child.item.deal || child.parent?.key!==rest.key
+        || child.parent.version!==rest.version || child.item.pageVersion!==rest.version) return;
+    rest=child;
+  }
+  if (!extra.size || !['verification-required','media-or-evidence-missing'].includes(rest.reason)) return;
+
+  // Repeat the ordinary extractor on the actual HTTP 200 response. A changed
+  // merchant, price, validity, prior offer, or injected extra fails closed.
+  const diagnostics={};
+  const verified=extractMerchantOfferCandidates(body,task.merchant?task:
+    {url:task.url,merchant,pageKind:'homepage',recoveredHomepage:false},now,diagnostics);
+  const byHash=new Map(verified.map(d=>[discoveryCandidateHash(d),d]));
+  if (verified.length!==offers.size || byHash.size!==offers.size || new Set(verified.map(d=>d.id)).size!==offers.size
+      || discoveryVersion(diagnostics)!==discoveryVersion(row.rejected||{})
+      || verified.some(d=>!offers.has(discoveryCandidateHash(d)) || d.reviewRequired!==true
+        || d.url!==task.url || !isMerchantWebsiteReview(d,now) || !merchantOfferBrandMatches(merchant,d))) return;
+  for (const [hash,d] of extra) {
+    if (d.approvedAt || d.slackTs || d.manualDecision || d._discoveryWork
+        || discoveryVersion(d)!==discoveryVersion(byHash.get(hash))) return;
+  }
+  if ([...pending,...outgoing].some(r=>{
+    const deal=r.deal||r.item?.deal;
+    return deal && extra.has(discoveryCandidateHash(deal));
+  }) || Object.values(work.store.receipts).some(r=>extra.has(r.candidateHash))) return;
+
+  // A new text offer cannot verify an unread picture. Preserve that hold on
+  // a separate leaf. Only the normal Central path may deliver the new draft.
+  const hold=rest.reason==='media-or-evidence-missing'?rest.reason:incomplete;
+  const parts=intake.parsed(rest,[...extra.values()],{incomplete:hold,retry:hold});
+  for (const [hash,child] of parts) if (extra.has(hash)) work.stage(child,extra.get(hash));
 }
 
 export function registerDailyPage(work,task,row,observation) {
@@ -174,6 +250,7 @@ export function registerDailyPage(work,task,row,observation) {
       return;
     }
     const incomplete=missingPageEvidence(task,row,observation);
+    if (parent.children) resumeMixedPage(work,task,row,observation,offers,incomplete);
     parent.item.rejected=row.rejected;
     const parts=intake.parsed(parent,[...offers.values()],{incomplete,retry:incomplete,
       empty:task.sitemap?'sitemap-processed':'no-verified-offer'});

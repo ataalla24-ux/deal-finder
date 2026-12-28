@@ -106,6 +106,9 @@ function cleanText(value) {
 // Use the same Git deadline as discovery checkpoints. On Linux and macOS,
 // stop Git's own process group as a hung HTTPS helper can outlive Git.
 const GIT_TIMEOUT_MS = 45_000;
+// This error is private to the local deadline. Git output, exit codes and
+// remote error text (including "timed out") can never opt into a retry.
+class SilentFetchTimeout extends Error {}
 function runRemoteGit(args) {
   return new Promise((resolve, reject) => {
     const group = process.platform !== 'win32';
@@ -115,20 +118,24 @@ function runRemoteGit(args) {
     });
     let settled = false, size = 0;
     const stdout = [], stderr = [];
-    const timeout = setTimeout(() => abort('timed out'), GIT_TIMEOUT_MS);
-    function abort(reason) {
+    const timeout = setTimeout(() => abort('timed out', true), GIT_TIMEOUT_MS);
+    function abort(reason, deadline = false) {
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
+      const silentFetch = deadline && args[0] === 'fetch' && size === 0
+        && child.exitCode === null && child.signalCode === null;
+      let stoppedGroup = false;
       if (child.pid) {
         try {
-          if (group) process.kill(-child.pid, 'SIGKILL');
+          if (group) stoppedGroup = process.kill(-child.pid, 'SIGKILL');
           else child.kill('SIGKILL');
         } catch { child.kill('SIGKILL'); }
       }
       child.stdout.destroy();
       child.stderr.destroy();
-      reject(new Error('git ' + args[0] + ' ' + reason));
+      const Failure = silentFetch && stoppedGroup ? SilentFetchTimeout : Error;
+      reject(new Failure('git ' + args[0] + ' ' + reason));
     }
     child.once('error', () => abort('failed to run'));
     for (const [stream, chunks] of [[child.stdout,stdout],[child.stderr,stderr]]) {
@@ -201,6 +208,9 @@ const VIENNA_DAILY_INPUTS = [
   'docs/power-scraper-report.json', 'package.json', 'package-lock.json',
 ];
 
+const PHOTO_PATTERNS = ['docs/assets/approved-deal-photos/*.jpg', 'reviews/deal-photos/*.json',
+  'reviews/generated-deal-image-staging/*.jpg', 'reviews/generated-deal-images.json'];
+
 function parseArgs(argv) {
   const parsed = {
     message: '',
@@ -235,6 +245,8 @@ function parseArgs(argv) {
       parsed.replaceConflicts = true;
     } else if (arg === '--live-review-checkpoint-only') {
       parsed.liveReviewCheckpointOnly = true;
+    } else if (arg === '--retry-photo-fetch') {
+      parsed.retryPhotoFetch = true;
     } else if (arg === '--vienna-daily-only') {
       parsed.viennaDailyOnly = true;
     } else if (arg === '--files') {
@@ -244,6 +256,12 @@ function parseArgs(argv) {
     }
   }
 
+  if (parsed.retryPhotoFetch && (argv.length !== PHOTO_PATTERNS.length + 4
+      || argv[0] !== '--retry-photo-fetch' || argv[1] !== '--message' || argv[3] !== '--files'
+      || PHOTO_PATTERNS.some((pattern, i) => argv[i+4] !== pattern)
+      || parsed.remote !== 'origin' || parsed.branch !== 'main' || parsed.retries > 4)) {
+    throw new Error('Photo fetch retry requires exactly the approved image paths on origin/main without overrides');
+  }
   // The only permitted invocation is one literal file and a message. Reject
   // path aliases, repeated flags, retry/branch overrides and mixed modes.
   if (argv.includes('--vienna-daily-only') && (!parsed.viennaDailyOnly || argv.length !== 5
@@ -1168,6 +1186,10 @@ async function main() {
   }
   assertPublicationSafe(states);
   assertNoPrivateCommunityOutput(states);
+  // Opportunistic feed maintenance and unrelated files retain the ordinary
+  // fail-closed behavior, even when requested alongside the photo writer.
+  const retryPhotoFetch = options.retryPhotoFetch && !includesDealsFeed && preparedImageConsistency
+    && states.every(state => state.exists && preparedImageConsistency.some(input => input.path === state.path));
   const liveReviewInputs = options.liveReviewCheckpointOnly
     ? await captureLiveReviewCheckpointInputs(baseRef) : null;
   const viennaInputs = options.viennaDailyOnly ? captureViennaDailyInputs(states, baseRef) : null;
@@ -1179,7 +1201,16 @@ async function main() {
   try {
     let rejectedHead;
     for (let attempt = 1; attempt <= options.retries + 1; attempt += 1) {
-      await fetchRemote(options.remote, options.branch);
+      try {
+        await fetchRemote(options.remote, options.branch);
+      } catch (error) {
+        // Only the very first read, before any push. Consume one existing
+        // attempt, keep the same verified bytes and rerun every remote guard.
+        if (!retryPhotoFetch || attempt !== 1 || options.retries < 1 || !(error instanceof SilentFetchTimeout)) throw error;
+        console.log('Initial git fetch timed out before photo publication. Retrying the read once.');
+        await sleep(1000);
+        continue;
+      }
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
       if (rejectedHead === headRef) throw new Error('git push refused without a branch change');
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
