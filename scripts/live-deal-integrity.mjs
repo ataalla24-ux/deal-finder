@@ -88,6 +88,62 @@ const offerReadAt = assessment => Date.parse(assessment?.provenance?.checkedAt |
 // the merchant's end. Keep the approved original for review, separately from
 // confirmed expiry. Never promote an inferred deadline or a review TTL.
 const elapsedReview = 'reviewed-public-period-elapsed';
+// An explicit editorial display limit is not proof that the merchant has
+// stopped the offer. Keep the approved original for a potential extension.
+// Ignore refresh counters and sorting changes, but never transfer a review
+// to different copy, dates, source material, approval or owner instructions.
+export function publicationWindowBinding(deal, edits) {
+  return hash([recoveryFingerprint(deal), editFingerprint(deal, edits),
+    deal.pipelineLifecycle?.manualDecisionAt, deal.pipelineLifecycle?.publishedAt,
+    deal.sourcePublishedAt, deal.metaGraphMediaId, deal.metaGraphCaption, deal.metaGraphOcrText,
+    deal.postCaption, deal.evidencePostUrl, deal.sourceAccountType, deal.ownerUsername, deal.merchantUsername,
+    deal.metaGraphAccepted, deal.metaGraphVerified, deal.approvedExpiryEvidence,
+    deal.caption, deal.sourceUrl, deal.evidence?.offerDateSignal, deal.evidence?.offerDateReference,
+    deal.evidence?.textSample, deal.evidence?.contentHash, deal.slackFormEditTs, deal.slackEditedAt,
+    deal.validityText, deal.expirySource, deal.validity?.expiryDate]);
+}
+
+function reviewedWindowHold(deal, { windows, now, edits, maintenancePolicy, assessment, source, latest }) {
+  const end = deal.validUntil;
+  const window = windows?.[deal.id]?.[end];
+  const marker = Date.parse(deal.expires);
+  if (!window || !/^\d{4}-\d{2}-\d{2}$/.test(end) || viennaDay.format(now) <= end
+    || !['source-year-or-end-not-confirmed','missing-or-conflicting-explicit-end'].includes(assessment?.reason)
+    || assessment.action !== 'retained' || assessment.eligible || !source || source.patch || source.issues?.length
+    || source.status === 'confirmedConflict' || source.reason === 'public-period-needs-review'
+    || protectedOffer(deal, edits, maintenancePolicy) || hasReviewExpiry(deal)
+    || deal.flight || deal.expiryEstimated || deal.validOn || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
+    || deal.communityApprovalIssue || deal.expiresPrecision !== 'day'
+    || !['end','range','month'].includes(deal.expiryKind)
+    || deal.validity?.expiryDate && deal.validity.expiryDate !== end
+    || deal.validity?.reasons?.length || deal.validFrom && deal.validFrom > end
+    || !Number.isFinite(marker) || typeof deal.expires !== 'string' || deal.expires.slice(0,10) !== end
+    || (deal.expires !== end+'T23:59:59.999Z' && !(viennaDay.format(marker) === end && viennaDay.format(marker+1) > end))
+    || !window.evidence || !/^https:\/\//.test(window.sourceUrl) || window.approvedAt !== deal.approvedAt
+    || window.binding !== publicationWindowBinding(deal, edits)) return null;
+  const life = deal.pipelineLifecycle;
+  const checked = Date.parse(window.checkedAt), published = Date.parse(life?.publishedAt);
+  if (life?.stage !== 'published' || life.manualDecision !== 'approved'
+    || !(Date.parse(life.manualDecisionAt) <= Date.parse(deal.approvedAt) && Date.parse(deal.approvedAt) <= published
+      && published <= checked && checked <= +now) || viennaDay.format(checked) > end) return null;
+  // An unchanged post can repeatedly age out of discovery. Only an age
+  // rejection may coexist with independent evidence from the organizer.
+  const ref = deal.evidence?.offerDateReference;
+  if (window.sourceUrl !== deal.url && !(ref?.dealId === deal.id && ref.validUntil === end
+    && ref.url === window.sourceUrl && Date.parse(ref.checkedAt) <= checked)) return null;
+  if (latest) {
+    const ageOnly = latest.blockingReason === 'post-too-old' && latest.graphRejection === 'post-too-old'
+      && window.sourceUrl !== deal.url && latest.graphAccepted === false
+      && latest.ownerUsername && latest.ownerUsername === deal.ownerUsername && Date.parse(latest.verifiedAt) <= +now;
+    if (!deal.metaGraphMediaId || latest.mediaId !== deal.metaGraphMediaId || latest.url !== deal.url
+      || (deal.ownerUsername && latest.ownerUsername !== deal.ownerUsername)
+      || latest.caption !== deal.metaGraphCaption || clean(latest.ocrText) !== clean(deal.metaGraphOcrText)
+      || latest.isRepost !== false || latest.officialText
+      || !ageOnly && (latest.blockingReason || latest.graphAccepted !== true || latest.graphRejection)) return null;
+  }
+  return { reason:'reviewed-display-window', publicPeriodEnd:end, independentlyConfirmed:false,
+    approvedAt:deal.approvedAt, checkedAt:window.checkedAt, binding:window.binding };
+}
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', dateStyle: 'short' });
 // An archived receipt can confirm the period that was *published*. It is
 // never a current page read or permission to change the offer's terms.
@@ -656,8 +712,9 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     const sources = new Map(sourceRows.map(row => [row.id, row]));
     let remaining = Math.min(5, Math.max(0, Math.floor(Number(maintenancePolicy.maxNewHidesPerRun) || 0)));
     deals = deals.filter(deal => {
-      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, report, quarantined:state.quarantined, assessment: assessments.get(deal.id),
-        source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache });
+      const context = { now, edits, maintenancePolicy, report, quarantined:state.quarantined, assessment: assessments.get(deal.id),
+        source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache };
+      const decision = reviewedPeriodHold(deal, context) || reviewedWindowHold(deal, { ...context, windows:policy.reviewedDisplayPeriods });
       if (!decision) return true;
       const conflict = decision.merchantPeriod && decision.publicPeriodEnd !== decision.merchantPeriod.end;
       if (conflict && policy.confirmedSourceConflictQuarantine !== true) { review.add(deal.id); return true; }

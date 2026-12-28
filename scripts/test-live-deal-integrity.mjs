@@ -6,7 +6,8 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 import { createLieferandoOfferObservation, lieferandoClaimHash } from '../scraper/lieferando-offer-validity.js';
-import { runLiveDealIntegrity, reconcileLieferandoFreshness, finalizeIntegrityStatus, INTEGRITY_STATUS, INTEGRITY_REPORT, INTEGRITY_STATE } from './live-deal-integrity.mjs';
+import { assessAutomaticExpiry, scheduleCampaignBinding } from './automatic-deal-maintenance.mjs';
+import { runLiveDealIntegrity, publicationWindowBinding, reconcileLieferandoFreshness, finalizeIntegrityStatus, INTEGRITY_STATUS, INTEGRITY_REPORT, INTEGRITY_STATE } from './live-deal-integrity.mjs';
 
 const now = new Date('2026-11-28T10:00:00Z');
 const read = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -752,4 +753,102 @@ test('malformed optional HTTP evidence cannot remove an offer or block other con
   write(root, 'docs/deals.json', {deals:[deal, offer('other', {expired:true})]});
   const result = await runLiveDealIntegrity({root, now, apply:false});
   assert.deepEqual(result.deals.map(row => row.id), [deal.id]);
+});
+
+const checkedAt = '2026-12-28T15:00:00Z';
+const january = new Date('2027-01-01T00:00:00+01:00');
+function approvedDecember(id) {
+  const approvedAt = '2026-12-05T12:30:00Z';
+  return { id, brand: 'Testcafé '+id, title: 'Menü um 9 €', description: 'Mittagsmenü im Dezember.',
+    url: 'https://merchant.example/'+id, approvedAt, validUntil: '2026-12-31',
+    expires: '2026-12-31T23:59:59.999Z', expiresPrecision: 'day', expiryKind: 'month', dateConfidence: 'high',
+    pipelineLifecycle: { stage:'published', manualDecision:'approved', manualDecisionAt:approvedAt, publishedAt:approvedAt } };
+}
+
+test('Vienna date-only campaign ends after its last millisecond, including summer time', () => {
+  for (const [end,quote,midnight] of [['2026-12-31','31.12.2026','2026-12-31T23:00:00Z'],
+    ['2027-06-30','30.06.2027','2027-06-30T22:00:00Z']]) {
+    const d = { ...approvedDecember('calendar'), expiryKind:'end', description:'Kaffee zum Aktionspreis.',
+      validUntil:end, expires:end+'T23:59:59.999Z', expiresOriginal:'Gültig bis '+quote };
+    d.approvedExpiryEvidence = captureApprovedExpiryEvidence(d, {now:new Date(checkedAt),verifiedAt:d.approvedAt,
+      sourceText:'Kaffee zum Aktionspreis. Gültig bis '+quote+'.'});
+    const eligible = (delta,patch={},enabled=true) => assessAutomaticExpiry({...d,...patch},
+      {now:new Date(Date.parse(midnight)+delta),policy:{viennaPublicationDays:enabled}}).eligible;
+    assert.equal(eligible(-1),false);
+    assert.equal(eligible(0),true);
+    assert.equal(eligible(0,{},false),false);
+    for(const patch of [{expiresPrecision:undefined},{expiresPrecision:'minute'},{liveForceKeep:true},
+      {isBusiness:true},{forceKeep:true},{flight:true},{expires:end+'T12:00:00.000Z'}]) assert.equal(eligible(0,patch),false);
+  }
+});
+
+test('a repeating weekday and a recurring coupon need their own bound campaign end', () => {
+  const d = { ...approvedDecember('coupon'), expiryKind:'recurring', expirySource:'url.dateHints',
+    evidence:{offerDateSignal:'Gültig bis 31.12.2026 nur bei Konsumation im Restaurant.',
+      offerDateReference:{dealId:'coupon',validUntil:'2026-12-31',url:'https://merchant.example/coupon',checkedAt}} };
+  const pizza = { ...approvedDecember('pizza'), expiryKind:'end', expirySource:'recurring-schedule',
+    url:'https://www.instagram.com/reel/De9jT6GspGW/', metaGraphCaption:'Jeden Donnerstag gibt es bis Ende 2026 eine Pizza gratis.',
+    merchantUsername:'testcafe',ownerUsername:'testcafe',metaGraphMediaId:'1234',metaGraphVerified:true,metaGraphAccepted:true };
+  for (const row of [d,pizza]) {
+    const check = (deal, bound=row, extra={})=>assessAutomaticExpiry(deal,{now:january,
+      policy:{viennaPublicationDays:true, reviewedScheduleEnds:{[bound.id]:{binding:scheduleCampaignBinding(bound),checkedAt}}},...extra});
+    assert.equal(check(row).reason,'confirmed-recurring-campaign-end');
+    assert.equal(check(row,row,{now:new Date(+january-1)}).eligible,false);
+    assert.equal(check(row,row,{edits:[{dealId:row.id,restoreDeal:true}]}).eligible,false);
+    assert.equal(check(row,row,{latestEvidence:{blockingReason:'read-failed'}}).eligible,false);
+    for (const patch of [{brand:'Other'}, {title:'Anderer Deal'}, {approvedAt:checkedAt}, {url:'https://other.example/'},
+      {expiresSource:'review-ttl'}, {forceKeep:true}, {dateConfidence:'low'}, {expiryEstimated:true}])
+      assert.equal(check({...row,...patch}).eligible,false,JSON.stringify(patch));
+    const wrong = row===d ? {...row,evidence:{...row.evidence,offerDateReference:{...row.evidence.offerDateReference,url:'https://other.example/'}}}
+      : {...row,metaGraphCaption:row.metaGraphCaption+' Verlängert bis Ende 2027.'};
+    assert.equal(check(wrong,wrong).eligible,false);
+  }
+});
+
+test('provider code and explicit provider validity must belong to this approval', () => {
+  const d={...approvedDecember('public-code'),expiryKind:'end',description:'In der App Code WINTER eingeben.'};
+  const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+  const campaignHash=hash([d.id,d.brand,d.url,d.title,d.description,d.approvedAt,d.validUntil]);
+  const sourceQuote='Valid until 31/12/2026.',code='WINTER';
+  const proof={kind:'provider-code',sourceQuote,code,sourceUrl:d.url,campaignHash,recheckedAt:checkedAt,validUntil:d.validUntil,
+    termsHash:hash([d.url,code,sourceQuote,campaignHash])};
+  const check=(patch={},receipt=proof)=>assessAutomaticExpiry({...d,...patch},{now:january,
+    policy:{viennaPublicationDays:true,reviewedCouponEnds:{[d.id]:receipt}}});
+  assert.equal(check().reason,'captured-coupon-offer-end');
+  for(const patch of [{couponCode:'OTHER'},{description:'Code ALT'},{title:'Neue Aktion'},
+    {expiresSource:'review-ttl'},{validUntil:'2027-01-01'},{approvedAt:checkedAt}])assert.equal(check(patch).eligible,false);
+  assert.equal(check({},{...proof,sourceQuote:'Valid until 31/12/2027.'}).eligible,false);
+  assert.equal(check({},{}).eligible,false);
+});
+
+test('a reviewed display month is reversible, capped and never reused for changed offers or manual overrides', async t=>{
+  const batch=Array.from({length:6},(_,i)=>approvedDecember('calendar-'+i)),d=batch[0];
+  const root=fixture(t,batch),file='reviews/live-deal-integrity-policy.json',policy=read(root,file);
+  policy.reviewedDisplayPeriods=Object.fromEntries(batch.map(row=>[row.id,{[row.validUntil]:{
+    checkedAt,approvedAt:row.approvedAt,sourceUrl:row.url,binding:publicationWindowBinding(row,[]),evidence:'December menu only.'}}]));
+  write(root,file,policy);
+  const run=(time=january,apply=false)=>runLiveDealIntegrity({root,now:time,apply});
+  assert.equal((await run(new Date(+january-1))).deals.length,6);
+  write(root,file,{...policy,confirmedExpirySweep:false});
+  assert.equal((await run()).deals.length,6);
+  write(root,file,policy);
+  const first=await run(january,true);
+  assert.equal(first.deals.length,1);
+  assert.equal(first.report.expired.length,0);
+  assert.equal(first.state.quarantined.length,5);
+  assert.ok(first.state.quarantined.every(x=>x.kind==='reviewed-public-period-elapsed' && x.originalDeal));
+  assert.equal((await run(january,true)).deals.length,0);
+  write(root,'docs/deals.json',{deals:[d]});
+  const replay=await run(january,true);
+  assert.equal(replay.deals.length,0);
+  assert.equal(replay.state.quarantined.length,6);
+  for(const patch of [{forceKeep:true},{expiryEstimated:true},{expiresSource:'review-ttl'},{postCaption:'Verlängert'},
+    {url:'https://another.example/'},{title:'Anderes Angebot'},{approvedAt:checkedAt},{validUntil:'2027-01-31'},
+    {expiresPrecision:'minute'},{ownerUsername:'someone-else'},{metaGraphBlockingReason:'unconfirmed'}]){
+    write(root,'docs/deals.json',{deals:[{...d,...patch}]});
+    assert.equal((await run()).deals.length,1,JSON.stringify(patch));
+  }
+  write(root,'docs/deals.json',{deals:[d]});
+  write(root,'docs/live-deal-edits.json',{edits:[{dealId:d.id,restoreDeal:true}]});
+  assert.equal((await run()).deals.length,1);
 });

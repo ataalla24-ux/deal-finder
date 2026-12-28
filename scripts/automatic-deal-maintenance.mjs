@@ -18,7 +18,7 @@ import { reviewedIamstudentCopy } from '../scraper/approval-iamstudent-source-ev
 import { reviewedMarktguruCopy } from '../scraper/marktguru-cashback-evidence.js';
 import { contradictedOfferPriceHold } from '../scraper/approval-two-stage.js';
 import { reconcileReviewedApprovalExpiry } from '../scraper/approval-reviewed-source-copy.js';
-import { offerPeriodFields } from '../scraper/offer-period-fields.js';
+import { hasReviewExpiry, offerPeriodFields } from '../scraper/offer-period-fields.js';
 import { projectEnrichmentDeal, stripEnrichmentNotice, updateDealEnrichment } from '../scraper/deal-enrichment-state.js';
 import {photoSubjectHash} from './deal-photo-contract.mjs';
 import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
@@ -200,7 +200,7 @@ export const protectedFields = (deal, edits) => {
       ? ['title', 'description', ...dateFields] : []),
   ]);
 };
-const protectedDeal = (deal, edits, policy) => Boolean(deal.forceKeep || deal.campaignId || deal.isBusinessAdvertisement
+const protectedDeal = (deal, edits, policy) => Boolean(deal.forceKeep || deal.liveForceKeep || deal.isBusiness || deal.campaignId || deal.isBusinessAdvertisement
   || matchingEdits(deal, edits).some(edit => edit.forceKeep || edit.hidden)
   || (policy.protectedMerchants || []).some(brand => clean(deal.brand).toLowerCase() === brand.toLowerCase()));
 const dateFields = ['validFrom', 'validOn', 'validUntil', 'expires', 'expiryKind', 'expiresOriginal',
@@ -460,8 +460,23 @@ export function groundedDatePatch(quote, evidence, deal, fields = new Set()) {
 }
 
 function couponEndEvidence(deal, policy, now) {
-  if (deal.id !== `gs-${deal.voucherId}` || deal.source !== 'Gutscheine.at') return null;
   const reviewed = policy.reviewedCouponEnds?.[deal.id];
+  // Public codes from the issuing provider need a dated source quote and
+  // an exact binding to the approved campaign. Never reuse a previous code.
+  if (reviewed?.kind === 'provider-code') {
+    const campaign = [deal.id, deal.brand, deal.url, deal.title, deal.description, deal.approvedAt, deal.validUntil];
+    if (reviewed.campaignHash !== hash(campaign) || reviewed.sourceUrl !== deal.url
+      || !/^https:\/\//.test(deal.url) || !reviewed.code || !deal.description?.includes(reviewed.code)
+      || (deal.couponCode && deal.couponCode !== reviewed.code) || deal.metaGraphBlockingReason
+      || deal.expiryKind !== 'end' || reviewed.validUntil !== deal.validUntil || hasReviewExpiry(deal)
+      || deal.expiryEstimated || deal.validOn || deal.validFrom || deal.expiresPrecision !== 'day'
+      || !(Date.parse(deal.approvedAt) <= Date.parse(reviewed.recheckedAt) && Date.parse(reviewed.recheckedAt) <= +now)
+      || reviewed.termsHash !== hash([reviewed.sourceUrl, reviewed.code, reviewed.sourceQuote, reviewed.campaignHash])
+      || !/^Valid until \d{2}\/\d{2}\/20\d\d\.?$/i.test(reviewed.sourceQuote)
+      || literalSourceEnds(reviewed.sourceQuote, 'end')[0] !== deal.validUntil) return null;
+    return { text: reviewed.sourceQuote, url: reviewed.sourceUrl };
+  }
+  if (deal.id !== `gs-${deal.voucherId}` || deal.source !== 'Gutscheine.at') return null;
   if (reviewed) {
     const campaign = [deal.id, deal.voucherId, deal.brand, deal.url, deal.title, deal.description, deal.approvedAt];
     if (reviewed.campaignHash === hash(campaign) && reviewed.validUntil === deal.validUntil
@@ -597,6 +612,56 @@ function repairCollapsedOfferDays(deal, latest, now, edits) {
   return next.approvedExpiryEvidence ? next : deal;
 }
 
+export function scheduleCampaignBinding(deal) {
+  return hash([deal.id, deal.url, deal.brand, deal.title, deal.description, deal.approvedAt, deal.validUntil,
+    deal.couponCode, deal.conditions, deal.metaGraphMediaId, deal.metaGraphCaption, deal.metaGraphOcrText,
+    deal.ownerUsername, deal.merchantUsername, deal.evidencePostUrl, deal.postCaption, deal.approvedExpiryEvidence,
+    deal.evidence?.offerDateReference, deal.evidence?.offerDateSignal]);
+}
+
+function sameOfferPage(url, reference) {
+  try {
+    const a = new URL(url), b = new URL(reference);
+    if (a.protocol !== 'https:' || b.protocol !== 'https:' || a.username || a.password || b.username || b.password) return false;
+    return a.href === b.href || (a.host === 'www.heurigen.gutschein.at' && b.host === 'www.gutschein.at'
+      && a.pathname === b.pathname && a.search === b.search && a.hash === b.hash);
+  } catch { return false; }
+}
+
+// A repeating schedule can still have a finite campaign end. Check a
+// separately sourced end, never the closing time or last weekday itself.
+function finiteScheduleEnd(deal, end, latest, now, policy) {
+  const approval = policy.reviewedScheduleEnds?.[deal.id];
+  if (!approval || !deal.id || !end || approval.binding !== scheduleCampaignBinding(deal)
+    || !(Date.parse(deal.approvedAt) <= Date.parse(approval.checkedAt) && Date.parse(approval.checkedAt) <= +now)
+    || deal.validOn || deal.expiryEstimated || hasReviewExpiry(deal) || deal.metaGraphIsRepost
+    || deal.expiresPrecision !== 'day' || deal.dateConfidence !== 'high'
+    || deal.pipelineLifecycle?.stage !== 'published' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || !(Date.parse(deal.approvedAt) <= +now) || deal.metaGraphBlockingReason
+    || deal.validity?.expiryDate && String(deal.validity.expiryDate).slice(0, 10) !== end) return null;
+  const { offerDateSignal: quote, offerDateReference: ref } = deal.evidence || {};
+  if (deal.expiryKind === 'recurring' && !latest && ref?.dealId === deal.id && ref.validUntil === end
+    && sameOfferPage(deal.url, ref.url) && Date.parse(deal.approvedAt) <= Date.parse(ref.checkedAt)
+    && Date.parse(ref.checkedAt) <= +now && /^Gültig bis \d{2}\.\d{2}\.20\d\d\b/i.test(quote)
+    && !uncertainExpiry.test(quote) && !hasContinuingOfferTiming(quote)
+    && !contradictedExpiryTiming.test(normalizedDateText(quote))
+    && literalSourceEnds(quote, 'end').join() === end) return { text: quote, url: ref.url };
+  if (deal.expiryKind !== 'end' || deal.expirySource !== 'recurring-schedule' || !end.endsWith('-12-31')
+    || deal.metaGraphIsRepost || !deal.metaGraphVerified || !deal.metaGraphAccepted || !deal.metaGraphMediaId
+    || !deal.merchantUsername || deal.merchantUsername !== deal.ownerUsername
+    || latest && (!latest.graphAccepted || latest.blockingReason || latest.isRepost || latest.ocrText
+      || latest.ownerUsername !== deal.ownerUsername || latest.url !== deal.url
+      || latest.mediaId !== deal.metaGraphMediaId || latest.caption !== deal.metaGraphCaption)
+    || !canonicalInstagramPostKey(deal.url)) return null;
+  const caption = clean(deal.metaGraphCaption);
+  const ends = [...caption.matchAll(/\bbis (?:zum )?(?:Jahresende|Ende) (20\d\d)\b/gi)];
+  if (ends.length !== 1 || ends[0][1] !== end.slice(0, 4)
+    || !/\bjed(?:e|en) (?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i.test(caption)
+    || /\b(?:auch danach|darüber hinaus|fortgesetzt|verlängert|mindestens|voraussichtlich|unbefristet|alternativ|oder länger)\b/i.test(caption)
+    || /\b20\d\d\b/.test(caption.replace(ends[0][0], ''))) return null;
+  return { text: caption, url: deal.url };
+}
+
 export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], policy = {}, latestEvidence, scheduledExpiryOnly = false } = {}) {
   const hold = reason => ({ eligible: false, reason });
   if (protectedDeal(deal, edits, policy)) return hold('protected-or-explicit-owner-keep');
@@ -724,6 +789,14 @@ export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], poli
   let reason = originalToday ? 'confirmed-original-social-today' : merchantDay ? 'confirmed-original-instagram-single-day'
     : coupon ? 'captured-coupon-offer-end' : 'literal-source-end-with-year';
   let originalPostPublishedAt = originalToday?.originalPostPublishedAt || merchantDay?.publishedAt;
+  const schedule = finiteScheduleEnd(deal, end, latestEvidence, now, policy);
+  if (schedule && !sourceEnds.length) {
+    const dates = [...texts, deal.title, deal.description, deal.expiryDisplayText].flatMap(value => literalSourceEnds(value, 'end'));
+    if (dates.some(date => date !== end)) return hold('conflicting-schedule-end');
+    evidence = [schedule.text];
+    sourceEnds = [end];
+    reason = 'confirmed-recurring-campaign-end';
+  }
   if (hasExplicitEnd && (!sourceEnds.length || sourceEnds.includes('')) && sourceEnds.every(value => !value || value === end)) {
     const confirmed = deal.expiryKind === 'single' && deal.validOn === end
       && (!deal.validFrom || deal.validFrom === end)
@@ -773,11 +846,16 @@ export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], poli
   const utcEnd = Date.parse(`${end}T23:59:59.999Z`);
   const localLastMinute = viennaInstant(end, '23:59');
   const localEnd = localLastMinute ? Date.parse(localLastMinute) + 59999 : NaN;
-  const cutoff = Date.parse(deal.expires) === localEnd ? localEnd : utcEnd;
+  // Published date-only cards may encode the last day with a UTC sentinel.
+  // Preserve actual clock instants, untyped legacy dates and flight departures.
+  const publicDay = policy.viennaPublicationDays === true && deal.expiresPrecision === 'day'
+    && !deal.flight && !deal.validOn && deal.validUntil === end && Date.parse(deal.approvedAt) <= +now
+    && [utcEnd, localEnd].includes(Date.parse(deal.expires)) && Number.isFinite(localEnd);
+  const cutoff = publicDay ? localEnd + 1 : Date.parse(deal.expires) === localEnd ? localEnd : utcEnd;
   if (+now < cutoff) return hold('not-expired-or-safety-grace');
   return { eligible: true, reason, validUntil: end,
     ...(originalPostPublishedAt ? { originalPostPublishedAt } : {}),
-    ...(coupon ? { sourceUrl: coupon.url } : {}), evidenceHash: hash(evidence), evidence: evidence.map(value => value.slice(0, 1600)) };
+    ...((coupon || schedule) ? { sourceUrl: (coupon || schedule).url } : {}), evidenceHash: hash(evidence), evidence: evidence.map(value => value.slice(0, 1600)) };
 }
 
 const expiryAssessmentReport = (mode, assessments, assessedCount = assessments.length) => ({
