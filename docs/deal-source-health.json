@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T07:23:43.749Z",
+  "generatedAt": "2026-12-28T07:51:08.123Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-28T07:01:49.169Z",
+      "feedbackUpdatedAt": "2026-12-28T07:32:51.237Z",
       "lastPublicCheck": "2026-12-28T00:59:16.029Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 340,
-    "uniqueCandidates": 332,
-    "distinctCandidates": 336,
+    "totalCandidates": 342,
+    "uniqueCandidates": 334,
+    "distinctCandidates": 338,
     "duplicateClusters": 4,
     "topHealthySources": [
       {
@@ -654,45 +654,45 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 50,
-        "totalDeals": 6
+        "totalDeals": 60
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 78,
-        "totalDeals": 58,
-        "fresh1dCount": 12
+        "coverageScore": 79,
+        "totalDeals": 60,
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 65,
+        "coverageScore": 64,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 43,
+        "coverageScore": 42,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 41,
+        "coverageScore": 40,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 40,
+        "coverageScore": 39,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -733,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 58
+        "sourceWeightScore": 58,
+        "totalDeals": 60
       },
       {
         "sourceKey": "tiktok",
@@ -1016,20 +1016,20 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 58,
-      "uniqueDeals": 55,
+      "totalDeals": 60,
+      "uniqueDeals": 57,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 12,
-      "fresh7dCount": 51,
-      "viennaCount": 43,
-      "foodDrinkCount": 22,
-      "promoCount": 37,
+      "fresh1dCount": 13,
+      "fresh7dCount": 54,
+      "viennaCount": 45,
+      "foodDrinkCount": 23,
+      "promoCount": 39,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Kostenlos",
-        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Speicher dir den Post für deine nächste Reise",
-        "60 min Länge 🗺️ Magic World Vienna 🎟️ 20 € pro Kind + 1 Begleitperson gratis Empfohlen für Kinder zwischen 2-8 Jahren Tickets gibts auf ma"
+        "🥂 Letzte Chance – Silvester-Aktion bei Sibel’s!",
+        "Genießt unser festliches 5-Gänge Early-Bird-Menü um 119 € pro Person (zzgl",
+        "Say hola to our Lunch Deal"
       ],
       "lastRun": {
         "status": "degraded",
@@ -1056,27 +1056,27 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 53,
+        "confirmedSlack": 52,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.9,
+      "uniqueRate": 1,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
-      "viennaRate": 0.7,
+      "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
-      "promoRate": 0.6,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.7,
+      "averageQualityScore": 86.8,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 25
+          "count": 26
         },
         {
           "value": "essen",
-          "count": 21
+          "count": 22
         },
         {
           "value": "kultur",
@@ -1102,19 +1102,18 @@
         },
         {
           "value": "rabatt",
-          "count": 25
+          "count": 27
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
+        "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 46,
-      "coverageScore": 78,
-      "precisionScore": 58,
-      "sourceWeightScore": 56
+      "missionFitScore": 50,
+      "coverageScore": 79,
+      "precisionScore": 63,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
@@ -1460,7 +1459,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 65,
+      "coverageScore": 64,
       "precisionScore": 28,
       "sourceWeightScore": 34
     },
@@ -1532,9 +1531,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 43,
+      "coverageScore": 42,
       "precisionScore": 35,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gemeinde",
@@ -1600,7 +1599,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 40,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1668,7 +1667,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 39,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1736,9 +1735,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "member-benefits",
@@ -1839,9 +1838,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 27,
-      "coverageScore": 31,
+      "coverageScore": 30,
       "precisionScore": 34,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "power",
@@ -2054,7 +2053,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 45,
       "sourceWeightScore": 34
     },
@@ -2153,7 +2152,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 62,
-      "coverageScore": 23,
+      "coverageScore": 22,
       "precisionScore": 64,
       "sourceWeightScore": 44
     },
@@ -2221,7 +2220,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 14,
       "sourceWeightScore": 11
     },
@@ -2300,7 +2299,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 58,
       "sourceWeightScore": 38
     },
