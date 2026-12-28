@@ -152,3 +152,75 @@ test('explicit one-day discount keeps the printed day on regular and comparison 
     assert.deepEqual(read(html.replace('Nur am 16.12.2026',period)),[],period);
   }
 });
+
+// An archived restaurant used decorated cards, each with a separate heading,
+// qualifying order, and badge. A text-only ancestor joined both at the badge.
+const featured = (title, terms, badge, icon='🎁') =>
+  '<div class="offer-card"><div class="glass-filter"></div><div class="offer-card-content">'
+  + '<div class="offer-icon">' + icon + '</div><h3>' + title + '</h3><p>' + terms
+  + '</p><div class="offer-tag">' + badge + '</div></div></div>';
+const first = featured('Gratis Pizza ab 20 €', 'Ab einem Bestellwert von <strong>20 €</strong> gibt es eine Pizza gratis!', 'Ab 20 € Bestellwert');
+const second = featured('Gratis Getränk', 'Bei Bestellung von <strong>Burger oder Kebab</strong> gibt es eine Cola gratis!', 'Nur bei Abholung', '🥤');
+const grid = (...parts) => '<section><h2>Unsere Angebote</h2><div class="offers-grid">' + parts.join('') + '</div></section>';
+
+test('sibling promotions preserve each original product, threshold and redemption condition', () => {
+  for (const path of ['', 'aktionen']) for (const pair of [[first,second],[second,first]]) {
+    const rows = read(grid(...pair), path);
+    assert.equal(rows.length, 2, path);
+    const pizza = rows.find(row=>row.title.includes('Pizza'));
+    const drink = rows.find(row=>row.title.includes('Getränk'));
+    assert.match(pizza.description,/20 € Bestellwert/);
+    assert.doesNotMatch(pizza.description,/Getränk|Burger|Abholung/);
+    assert.match(drink.description,/Burger oder Kebab/);
+    assert.match(drink.description,/Nur bei Abholung/);
+    assert.doesNotMatch(drink.description,/Pizza|20|Bestellwert/);
+    assert.notEqual(pizza.id,drink.id);
+    for (const row of rows) {
+      assert.equal(row.evidence.extractionMethod,'merchant-card');
+      assert.equal(row.evidence.textSample,row.description);
+      assert.equal(row.reviewRequired,true);
+      assert.ok(isMerchantWebsiteReview(row,now));
+      assert.deepEqual(row.missingFields,['Ort','Ablauf']);
+      assert.equal(row.type,'rabatt');
+    }
+  }
+});
+
+test('unsupported sibling cards do not lend benefits or revive withdrawn or ambiguous offers', () => {
+  const ordinary = card('<p>Im Lokal in Wien um 11,90 €.</p>', 'Pizza Margherita');
+  for (const bad of [first.replace('🎁','Nur bei Lieferung'),first.replace('🎁','🎁 ab 25 €'),
+    first.replace('<strong>', '<strong hidden>'),first.replace('🎁','<span>🎁</span>'),
+    first.replace('Bestellwert</div>', 'Bestellwert, Aktion beendet</div>'),
+    first.replace('Bestellwert</div>', 'Bestellwert bis 15.12.2026</div>'),
+    first.replace('Bestellwert</div>', 'Bestellwert nur in Graz</div>'),
+    first.replace('<h3>', '<h3>Andere Aktion</h3><h3>'),first.replace('Pizza','Bier'),
+    first.replace('20 €', '20 € Gewinnspiel'),card('<p>Für alle Kunden im Dezember in Wien.</p>', 'Gratis WLAN')]) {
+    assert.deepEqual(read(grid(ordinary,bad),''),[]);
+    const rows=read(grid(second,bad),'');
+    assert.equal(rows.length,1);
+    assert.doesNotMatch(rows[0].description,/Pizza|WLAN|20 €/);
+  }
+  for(const notice of ['Nur bei Abholung','Ab 50 €','Ab 50 € Bestellwert','Montags von 14–15 Uhr','Gültig bis 05.12.2026','Aktion beendet','Nur in Graz'])
+    assert.deepEqual(read(grid(first,second).replace('Unsere Angebote',notice),''),[],notice);
+  assert.equal(read(grid(first,first),'').length,1);
+  assert.equal(read('<section>Öffnungszeiten Montag ab 12:00 Uhr</section>'+grid(first,second),'').length,2);
+});
+
+test('a visible percentage on a named food item is scoped to its explicit merchant offer card', () => {
+  const valid = card('<p>Bei Abholung in Wien bis 24.12.2026.</p>','50 % auf Pizza');
+  for(const path of ['','aktionen']) {
+    const [row]=read(valid,path);
+    assert.ok(row && isMerchantWebsiteReview(row,now));
+    assert.equal(row.type,'rabatt');
+    assert.equal(row.validUntil,'2026-12-24');
+    assert.match(row.description,/^50 % auf Pizza Bei Abholung/);
+    assert.doesNotMatch(row.description,/Rabatt/);
+    assert.equal(row.reviewRequired,true);
+  }
+  for (const title of ['0 % auf Pizza','130 % auf Pizza','50 % auf Shampoo','50 % auf Bier','20 % auf den Preis',
+    '20 % auf Pizza als Steuer','20 % auf Pizza oder 40 % auf Kaffee','20 % auf Liefergebühren für Pizza'])
+    assert.deepEqual(read(valid.replace('50 % auf Pizza',title),''),[],title);
+  for (const html of [valid.replace('offer-card','menu'),valid.replace('24.12.', '14.12.'),
+    valid.replace('Wien','Wien. Abgelaufen'),valid.replace('Bei Abholung in Wien','Nur in Graz'),
+    valid.replace('<p>', '<p hidden>')]) assert.deepEqual(read(html,''),[]);
+});

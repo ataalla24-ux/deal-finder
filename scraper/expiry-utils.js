@@ -778,7 +778,7 @@ function extractNeotasteExpiry(text) {
 export function extractExpiryDateFromHtml(html, options = {}) {
   if (!html) return null;
   const now = options.now instanceof Date ? options.now : new Date();
-  if (options.sourceUrl === MEDIA_MARKT_CAMPAIGN_URL) {
+  if (isMediaMarktCampaign(options.sourceUrl)) {
     const campaign = mediaMarktCampaignFromHtml(html, options.sourceUrl, now);
     if (!campaign) return null;
     const range = campaignRangeText(campaign);
@@ -888,7 +888,7 @@ export async function fetchExpiryFromUrl(url, options = {}) {
     const ctype = (res.headers.get('content-type') || '').toLowerCase();
     if (!ctype.includes('text/html') && !ctype.includes('application/xhtml+xml')) return null;
     const html = await res.text();
-    if (url === MEDIA_MARKT_CAMPAIGN_URL || res.url === MEDIA_MARKT_CAMPAIGN_URL) {
+    if (isMediaMarktCampaign(url) || isMediaMarktCampaign(res.url)) {
       if (res.status !== 200 || res.redirected || res.url !== url || detectProtectionInterstitial(html, { hostname })
         || detectDeadLinkReason(html, { hostname })) return null;
     }
@@ -1305,6 +1305,28 @@ function extractSparhamsterCouponRound(html, url, now) {
   return { updatedAt: new Date(modified).toISOString(), validUntil };
 }
 
+const SOUND_BAR_CAMPAIGN_URL = 'https://www.mediamarkt.at/de/campaign/hisense-soundbar';
+const isMediaMarktCampaign = url => url === MEDIA_MARKT_CAMPAIGN_URL || url === SOUND_BAR_CAMPAIGN_URL;
+
+// Read only the merchant's explicit purchase window for the named model.
+// Extended returns, registration and shipping deadlines are unrelated.
+function hisensePurchaseWindow(text, heading, page) {
+  const subject = /\b(?:gratis |kostenlose )?Hisense Soundbar HS2100\b/iu;
+  if (!subject.test(page.title || '') || heading.length > 1
+    || heading.length && !/\b(?:Hisense|Soundbar)\b/iu.test(heading.text())) return null;
+  const intro = /\bSo bekommst du deine gratis Hisense Soundbar HS2100\b/iu.exec(text);
+  const terms = /\bKaufe im Aktionszeitraum vom (\d{1,2})\.(\d{1,2})\.(20\d{2}) bis (\d{1,2})\.(\d{1,2})\.(20\d{2}) einen teilnehmenden Hisense Fernseher bei einem MediaMarkt in Österreich\b/iu.exec(text);
+  if (!intro || !terms || terms.index<intro.index || terms.index-intro.index>160
+    || text.match(/\bAktionszeitraum\b/giu)?.length!==1
+    || !/Registriere deinen Einkauf innerhalb eines Monats\b/iu.test(text.slice(terms.index+terms[0].length,terms.index+terms[0].length+220))
+    || /\b(?:verlängert|vorzeitig|ausverkauft|beendet|abgelaufen|unbefristet|solange nicht|nicht mehr verfügbar)\b/iu.test(text.slice(intro.index,intro.index+670))
+    || /\b(?:Aktion gültig|Angebot (?:gültig|vom|bis|endet)|Aktion (?:bis|endet|verlängert))\b/iu.test(text)) return null;
+  const [,d1,m1,y1,d2,m2,y2]=terms;
+  const start=toIsoDateString(y1,m1,d1), end=toIsoDateString(y2,m2,d2);
+  if (start>end || [start,end].some(day=>isoDateFromMs(Date.parse(day))!==day)) return null;
+  return {start,end,literal:terms[0]};
+}
+
 const MEDIA_MARKT_CAMPAIGN_URL = 'https://www.mediamarkt.at/de/campaign/mymm-prozentaktion';
 const MEDIA_MARKT_OFFER = /\bKaufe 2 Produkte & erhalte [-−]?([1-9]\d?) ?% auf das günstigere(?: Produkt)?(?=$|[!.*]| (?:bis|Aktion|\*))/iu;
 const MEDIA_MARKT_TERMS = /\bAktion gültig für myMediaMarkt-Mitglieder vom (\d{1,2})\.(\d{1,2})\.(20\d{2}) bis (\d{1,2})\.(\d{1,2})\.(20\d{2})(?=$|[\s,;!*]|\.(?:\s|$))/iu;
@@ -1366,6 +1388,7 @@ function mediaMarktCampaignFromHtml(html, url, now, page = extractDealPageHints(
   $('body > header, nav, footer, script, style, noscript, template, svg, [hidden], [aria-hidden="true"]').remove();
   const text = mediaMarktText(extractVisibleTextSnippet($('body').html(), Infinity));
   const heading = $('h1');
+  if (url === SOUND_BAR_CAMPAIGN_URL) return hisensePurchaseWindow(text,heading,page);
   const period = mediaMarktCampaignPeriod(text, url);
   if (!period || !campaignMetadataAgrees(page, period, now) || heading.length > 1
     || heading.length && Number(mediaMarktText(heading.text()).match(MEDIA_MARKT_OFFER)?.[1]) !== period.percent) return null;
@@ -1404,12 +1427,12 @@ export function extractTargetPageDateHints(html, options = {}) {
     preferLatest: false,
   });
 
-  if (options.sourceUrl === MEDIA_MARKT_CAMPAIGN_URL) {
+  if (isMediaMarktCampaign(options.sourceUrl)) {
     const period = mediaMarktCampaignFromHtml(html, options.sourceUrl, now, pageHints);
     return {
       publicationDate: cleanText(publication?.iso || ''),
       publicationDateSource: cleanText(publication?.source || ''),
-      ...(period ? { campaignPercent: period.percent } : {}),
+      ...(period?.percent ? { campaignPercent: period.percent } : {}),
       ...(period ? buildStructuredTargetDateHint({
         rawText: period.literal,
         evidence: 'explicit-phrase', validFrom: period.start, validUntil: period.end,
@@ -1690,7 +1713,7 @@ export async function inspectDealUrlHealth(url, options = {}) {
     const merchantOffers = status === 200 && finalUrl === url
       ? (home ? verifiedHome : options.readCurrentMerchantOffers?.(html, url)) : undefined;
     const contentHints = extractDealPageHints(html);
-    const campaignRedirect = (url === MEDIA_MARKT_CAMPAIGN_URL || finalUrl === MEDIA_MARKT_CAMPAIGN_URL)
+    const campaignRedirect = (isMediaMarktCampaign(url) || isMediaMarktCampaign(finalUrl))
       && (url !== finalUrl || response.redirected || status !== 200);
     const dateHints = campaignRedirect ? {} : extractTargetPageDateHints(html, { ...options, hostname, sourceUrl: finalUrl });
 

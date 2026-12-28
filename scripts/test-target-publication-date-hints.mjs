@@ -234,3 +234,19 @@ test('validation and the subsequent offline approval normalization retain the id
     assert.equal(deal.validity.expiryDate, deal.validUntil);
   }
 });
+
+test('Hisense purchase dates take precedence over returns, financing and registration',()=>{
+  const sourceUrl='https://www.mediamarkt.at/de/campaign/hisense-soundbar';
+  const page='<title>Hisense Soundbar HS2100 gratis sichern | MediaMarkt</title><main>Verlängerter Umtausch bis 10.01.2027 <h1>Gratis Soundbar</h1><h2>So bekommst du deine gratis Hisense Soundbar HS2100</h2> 1. Kaufen <p>Kaufe im Aktionszeitraum vom 1.10.2026 bis 31.12.2026 einen teilnehmenden Hisense Fernseher bei einem MediaMarkt in Österreich.</p> 2. Registrieren <p>Registriere deinen Einkauf innerhalb eines Monats</p></main>';
+  const hints=extractTargetPageDateHints(page,{sourceUrl,now});
+  assert.equal(hints.validFrom,'2026-10-01');
+  assert.equal(hints.validUntil,'2026-12-31');
+  assert.equal(hints.targetDateKind,'range');
+  assert.equal(hints.campaignPercent,undefined);
+  assert.equal(extractExpiryDateFromHtml(page,{sourceUrl,now}).shapeText,'01.10.2026 bis 31.12.2026');
+  for(const changed of [page.replace('HS2100','HS2200'),page.replace('31.12','31.11'),page.replace('1.10.2026','1.10.2027'),
+    page.replace('Registriere deinen','Bestelle deinen'),page+' Aktion verlängert',page+page,page.replace('<main>','<main hidden>')]){
+    assert.equal(extractExpiryDateFromHtml(changed,{sourceUrl,now}),null);
+    assert.equal(extractTargetPageDateHints(changed,{sourceUrl,now}).validUntil,undefined);
+  }
+});

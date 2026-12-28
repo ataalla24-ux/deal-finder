@@ -158,6 +158,9 @@ test('operations rechecks current drafts, withholds stale live/image audits and 
     assert.equal(fs.readFileSync(path.join(root,'reviews/server-quality-audit.json'),'utf8'),JSON.stringify(quality));
     const scheduledSlot = '2026-11-06T12:13';
     assert.equal((await report({event:'push',scheduledSlot})).lastScheduledQualitySlot,'');
+    assert.equal((await report({event:'workflow_dispatch',scheduledSlot,sourceEnv:{}})).lastScheduledQualitySlot,'');
+    assert.equal((await report({event:'workflow_dispatch',scheduledSlot,sourceEnv:{QUALITY_RECOVER_DUE_ONLY:'true'}})).lastScheduledQualitySlot,scheduledSlot);
+    assert.equal((await report({event:'workflow_run',scheduledSlot})).lastScheduledQualitySlot,scheduledSlot);
     const complete = await report({event:'schedule',scheduledSlot});
     assert.equal(complete.lastScheduledQualitySlot,scheduledSlot);
     put('reviews/server-operations-report.json',complete);

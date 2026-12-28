@@ -486,7 +486,8 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   const reviewPack=buildPublicationReviewPack(live,pending,queue,{now});
   const mapRows=live.map(deal=>({id:deal.id,...reviewDealMap(deal,mapContext)}));
   const lastScheduledQualitySlot = qualitySlotReceipt(prior?.lastScheduledQualitySlot,
-    event === 'schedule' ? scheduledSlot : '', now);
+    event === 'schedule' || event === 'workflow_run' || (event === 'workflow_dispatch' && sourceEnv.QUALITY_RECOVER_DUE_ONLY === 'true')
+      ? scheduledSlot : '', now);
   const report = { version:1, checkedAt:now.toISOString(), lastScheduledQualitySlot, liveCount:live.length, liveIds:live.map(d=>d.id),
     addedSincePreviousObservedFeed:added, addedAreNotAttributedToThisJob:true,
     qualitySnapshot,

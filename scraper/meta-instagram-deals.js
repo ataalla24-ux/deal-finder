@@ -3403,7 +3403,10 @@ export async function runMetaInstagramCollector(options = {}) {
   });
   const deals = config.outputAllVerified ? rotatedDeals : rotatedDeals.slice(0, config.maxDealsPerRun);
   if (checkpoint && mediaWork) {
-    report.discoveryWork = checkpoint.resolve(mediaWork,graphEvidenceEntries,new Map(deals.map(d=>[d.id,d])),adDecisions);
+    report.discoveryWork = checkpoint.resolve(mediaWork,graphEvidenceEntries,new Map(deals.map(d=>[d.id,d])),adDecisions,{
+      post:(item,context)=>normalizeGraphMediaItem(item,context,config,now),
+      ...(configured.adLibrary && config.adLibraryFoodOnly && {ad:item=>normalizeAdLibraryItem(item,config,now)}),
+    });
     const savedScanRecovery=publicSavedScanRecovery(checkpoint.savedScanRecovery,now);
     if(savedScanRecovery)report.discoveryWork.savedScanRecovery=savedScanRecovery;
     if (checkpoint.publicationFailed && report.sources.instagramGraph.status!=='failed')

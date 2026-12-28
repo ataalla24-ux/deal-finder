@@ -3,8 +3,16 @@ name: "Validate Live Deals"
 on:
   schedule:
     - cron: '30 8 * * *' # 09:30 Vienna winter / 10:30 Vienna summer
+  workflow_run:
+    workflows: ['Community Deal Intake']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
+      recover_due_only:
+        description: 'Recover the currently due scheduled slot only if it is still missing'
+        type: boolean
+        default: false
       review_only:
         description: 'Continue open live reviews without repeating AI copy maintenance'
         type: boolean
@@ -18,6 +26,19 @@ concurrency:
 
 jobs:
   maintain-live-deals:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.workflow_id == 259203612 &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.path == '.github/workflows/community-submissions.yml' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
+        (contains(github.event.workflow_run.run_started_at, 'T09:'))))
+    outputs:
+      run: ${{ steps.slot.outputs.run }}
+      slot: ${{ steps.slot.outputs.slot }}
     concurrency:
       group: deal-state-writer
       cancel-in-progress: false
@@ -36,14 +57,22 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Admit this daily validation at most once
+        id: slot
+        env:
+          QUALITY_RECOVER_DUE_ONLY: ${{ inputs.recover_due_only }}
+          QUALITY_REVIEW_ONLY: ${{ inputs.review_only }}
+        run: node scripts/vienna-quality-slot.mjs validation
+
       - name: Install Dependencies
+        if: steps.slot.outputs.run == 'true'
         run: npm ci
 
       # This read-only audit shares the daily checkout and locked dependencies.
       # No change to the publication path, provider budgets or workflow schedule.
       - name: Check product photo coverage and prioritize missing motifs
         id: photo-audit
-        if: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}
+        if: ${{ steps.slot.outputs.run == 'true' && (github.event_name == 'schedule' && github.ref == 'refs/heads/main' || steps.slot.outputs.slot != '') }}
         continue-on-error: true
         timeout-minutes: 1
         env:
@@ -64,6 +93,7 @@ jobs:
           retention-days: 14
 
       - name: Validate Live Deals
+        if: steps.slot.outputs.run == 'true'
         env:
           MAX_LIVE_URL_HEALTH_CHECKS: 0
           MAX_LIVE_URL_EXPIRY_REFRESHES: 0
@@ -78,9 +108,11 @@ jobs:
         run: node scraper/normalize-live-deals.js
 
       - name: Test conservative expiry review and authorized maintenance
-        run: node --test scripts/test-verified-expiry-review.mjs scripts/test-verified-expiry-apply.mjs scripts/test-automatic-maintenance.mjs scripts/test-ai-credit-budget.mjs scripts/test-live-review-maintenance-mode.mjs
+        if: steps.slot.outputs.run == 'true'
+        run: node --test scripts/test-verified-expiry-review.mjs scripts/test-verified-expiry-apply.mjs scripts/test-automatic-maintenance.mjs scripts/test-ai-credit-budget.mjs scripts/test-live-review-maintenance-mode.mjs scripts/test-quality-recovery.mjs
 
       - name: Maintain explicit expiry and source-backed copy
+        if: steps.slot.outputs.run == 'true'
         env:
           SENTRY_DISABLED: '1'
           AUTOMATIC_MAINTENANCE_APPLY: '1'
@@ -90,10 +122,12 @@ jobs:
         run: node scripts/automatic-deal-maintenance.mjs
 
       - name: Read fresh expiry evidence (review only)
+        if: steps.slot.outputs.run == 'true'
         timeout-minutes: 25
         run: node scripts/verified-expiry-review.mjs
 
       - name: Preserve expiry evidence history
+        if: steps.slot.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: verified-expiry-evidence-${{ github.run_id }}
@@ -101,18 +135,21 @@ jobs:
           retention-days: 90
 
       - name: Write disabled LLM review report
-        if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW != '1' }}
+        if: ${{ steps.slot.outputs.run == 'true' && vars.ENABLE_LIVE_DEAL_LLM_REVIEW != '1' }}
         run: node scripts/write-disabled-live-deal-llm-report.mjs
 
       - name: Reapply persistent live edits
+        if: steps.slot.outputs.run == 'true'
         env:
           LIVE_DEAL_REMOVALS_ENABLED: '0'
         run: node scripts/apply-live-deal-edits.mjs
 
       - name: Cache brand logos
+        if: steps.slot.outputs.run == 'true'
         run: npm run logos:cache
 
       - name: Reconcile verified map coverage without paid geocoding
+        if: steps.slot.outputs.run == 'true'
         env:
           MAP_REFRESH_BUSINESS: '1'
           MAP_SOURCE_REQUESTS: '8'
@@ -123,12 +160,14 @@ jobs:
           node scripts/validate-map-coverage.mjs
 
       - name: Apply strictly source-verified expiry
+        if: steps.slot.outputs.run == 'true'
         timeout-minutes: 15
         env:
           VERIFIED_EXPIRY_APPLY: '1'
         run: node scripts/verified-expiry-apply.mjs
 
       - name: Preserve automatic expiry audit and recovery records
+        if: steps.slot.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: verified-expiry-application-${{ github.run_id }}
@@ -136,13 +175,14 @@ jobs:
           retention-days: 90
 
       - name: Commit validated live deals
+        if: steps.slot.outputs.run == 'true'
         run: |
-          node scripts/commit-generated.mjs --message "Validate live deals $(date +%Y-%m-%d)" --files docs/deals.json docs/live-deal-validation-report.json docs/live-deal-review-candidates.json docs/live-deal-llm-review.json docs/live-deal-edit-report.json docs/verified-expiry-review.json docs/source-review-cache.json reviews/verified-expiry-state.json reviews/verified-expiry-report.json reviews/verified-expiry-archive.json docs/automatic-deal-maintenance-report.json reviews/automatic-deal-maintenance-state.json docs/deal-map-locations.json reviews/map-location-catalog.json reviews/map-geocode-cache.json reviews/map-source-address-cache.json reviews/map-business-campaigns.json reviews/map-coverage.json
+          node scripts/commit-generated.mjs --message "Validate live deals $(date +%Y-%m-%d)" --files docs/deals.json docs/live-deal-validation-report.json source-state/live-validation-slot.json docs/live-deal-review-candidates.json docs/live-deal-llm-review.json docs/live-deal-edit-report.json docs/verified-expiry-review.json docs/source-review-cache.json reviews/verified-expiry-state.json reviews/verified-expiry-report.json reviews/verified-expiry-archive.json docs/automatic-deal-maintenance-report.json reviews/automatic-deal-maintenance-state.json docs/deal-map-locations.json reviews/map-location-catalog.json reviews/map-geocode-cache.json reviews/map-source-address-cache.json reviews/map-business-campaigns.json reviews/map-coverage.json
 
 
   review-live-deals:
     needs: maintain-live-deals
-    if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
+    if: ${{ needs.maintain-live-deals.outputs.run == 'true' && vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:
@@ -188,7 +228,7 @@ jobs:
           DEAL_REVIEW_MAX_BATCHES: '6'
           DEAL_REVIEW_MAX_RUN_MS: '5460000'
           DEAL_REVIEW_BACKGROUND: '1'
-          DEAL_REVIEW_REFRESH_CACHED: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          DEAL_REVIEW_REFRESH_CACHED: ${{ needs.maintain-live-deals.outputs.slot != '' && '1' || '0' }}
           DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
           DEAL_REVIEW_TARGET_EVIDENCE: '1'
           DEAL_REVIEW_TARGET_CONCURRENCY: '8'
@@ -213,7 +253,7 @@ jobs:
 
   publish-live-review:
     needs: [maintain-live-deals, review-live-deals]
-    if: ${{ always() && !cancelled() && needs.maintain-live-deals.result == 'success' }}
+    if: ${{ always() && !cancelled() && needs.maintain-live-deals.result == 'success' && needs.maintain-live-deals.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:

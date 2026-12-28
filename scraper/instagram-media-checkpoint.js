@@ -103,6 +103,25 @@ const closedReasons = new Set(['non-vienna-location','self-syndicated-deal','sou
 const ambiguousReasons = new Set(['missing-text','general-recommendation','no-concrete-offer',
   'missing-vienna-evidence','media-ai-required-for-ocr-offer','media-ai-required-for-combined-offer']);
 
+// Only explicit exclusions already made by the collector are final here.
+// Missing location, a weak benefit and an absent image remain open. Neither
+// a late arrival nor the media age cutoff is a negative review.
+const captionExclusions = new Set(['alcohol-offer','business-lead-generation','excluded-promotion-type',
+  'negated-offer','non-offer-content','non-original-repost','offer-expired','paid-upsell-without-saving',
+  'regular-priced-activity','vienna-vorteilsclub']);
+const adExclusions = new Set([...captionExclusions,'non-food-ad','employment-only-food-benefit',
+  'no-consumer-food-benefit']);
+
+function completeCreative(item) {
+  const parts=['ad_creative_bodies','ad_creative_link_titles','ad_creative_link_descriptions','ad_creative_link_captions'];
+  return /^\d+$/.test(item?.id) && Array.isArray(item.publisher_platforms)
+    && item.publisher_platforms.some(p=>['instagram','facebook'].includes(String(p).toLowerCase()))
+    && parts.every(k=>item[k]==null || (Array.isArray(item[k])
+      && item[k].every(text=>typeof text==='string' && text.length<=1800)))
+    && parts.slice(0,2).some(k=>item[k]?.some(text=>text.trim()))
+    && parts.flatMap(k=>item[k]||[]).join('\n').length<=6000;
+}
+
 export function createGraphCheckpoint({ previous, now, save, owner, onSaved, config={mediaLlmMinConfidence:0.82} }) {
   if (previous != null && (previous.version !== 1 || previous.source !== source
       || !Array.isArray(previous.queue) || !Array.isArray(previous.outbox)
@@ -376,11 +395,32 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       }
       commit();
     },
-    resolve(media, decisionsForGraph, published, adDecisions = new Map()) {
+    resolve(media, decisionsForGraph, published, adDecisions = new Map(), review = {}) {
+      const reconciliation = {captionExclusions:0, outsideMediaWindow:0, recheckedAds:0, adExclusions:0,
+        openAdsMissingVienna:0, openPostsWithoutAsset:0};
       for (const row of queue.values()) {
         if (row.kind!=='ad' || row.reason==='version-changed') continue;
         const outcome=adDecisions.get(row.version);
-        if (!outcome) continue;
+        if (!outcome) {
+          // A stopped acquisition may have saved the creative before its
+          // decision. Re-run only on the ordinary Ad Library path. A stored
+          // snapshot flag cannot establish freshness, identity or a handoff.
+          const token=keyOf(row);
+          if (!review.ad || !['ad-received','missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason)
+              || row.deal || row.retainedCandidate || row.revisedCandidate || row.historicalMedia
+              || offered.has(token) || receipts[token] || receiptPending.has(token)
+              || (inFlight && keyOf(inFlight)===token)) continue;
+          const original=originalAdItem(row);
+          if (!completeCreative(original) || row.key!==digest(['ad',original.id])
+              || row.version!==discoveryContentHash(original) || published.has('meta-ad-'+original.id)) continue;
+          const check=review.ad(original);
+          reconciliation.recheckedAds++;
+          if (check && !check.deal && adExclusions.has(check.rejection)) {
+            finish(row,check.rejection,'excluded');
+            reconciliation.adExclusions++;
+          }
+          continue;
+        }
         const creative=originalAdItem(row);
         const target=published.get(outcome.deal?.id);
         if (target && discoveryCandidateHash(target)===discoveryCandidateHash(outcome.deal))
@@ -394,7 +434,10 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       const local = new Set(media.report.audit.localReviewIds || []);
       const aged = new Set(media.report.audit.expiredIds || []);
       const observed = new Set(), selected = new Set();
-      for (const {entry, outcome} of decisionsForGraph) {
+      const copies=new Map();
+      for (const {entry} of decisionsForGraph) copies.set(id(entry),(copies.get(id(entry))||0)+1);
+      const ageMs=config.maxOrganicAgeWithExpiryDays*86400000;
+      for (const {entry, outcome, privateHistory} of decisionsForGraph) {
         const row = stage(entry);
         const token = keyOf(row);
         // A post can normalize through multiple accounts/hashtags. Once the
@@ -441,13 +484,46 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
         } else if (closedReasons.has(reason)) {
           finish(row,reason,'excluded');
           continue;
-        } else open = ambiguousReasons.has(reason) ? 'media-or-evidence-missing' : (reason || 'unresolved');
+        } else {
+          open = ambiguousReasons.has(reason) ? 'media-or-evidence-missing' : (reason || 'unresolved');
+          const age=+now-Date.parse(row.item.timestamp);
+          const textOnly=review.post && !privateHistory && !this.historical(entry)
+            && copies.get(id(entry))===1 && !pending.has(id(entry)) && !this.protectsCandidate(entry)
+            && !entry.mediaRetry && !row.mediaRetry && !row.evidence && !evidence && !media.cache[id(entry)]
+            && !published.has('meta-ig-'+id(entry)) && !entry.context?.account?.graphRotationReplacement;
+          // A profile may return months-old posts on every read. Keep these
+          // open under the same media window used by mergeMediaBacklog, rather
+          // than putting them back on the next worker's active list each time.
+          if (row.reason==='candidate-handoff-pending') open=row.reason;
+          else if (textOnly && ageMs>0 && age>ageMs && (captionExclusions.has(reason) || ambiguousReasons.has(reason))) {
+            open='age-window-unreviewed';
+            reconciliation.outsideMediaWindow++;
+          } else if (textOnly && captionExclusions.has(reason)
+              && age>=0 && age<=ageMs && row.item.caption?.trim() && row.item.caption.length<=4000
+              && /^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[a-zA-Z0-9_-]+\/?$/.test(row.item.permalink)) {
+            // Require agreement on exactly the allowlisted stored source,
+            // independent of model, OCR, transport metadata and live context.
+            const check=review.post(row.item,row.context);
+            if (check && !check.deal && check.rejection===reason) {
+              finish(row,reason,'excluded');
+              reconciliation.captionExclusions++;
+              continue;
+            }
+          }
+        }
         capture(match ? next : entry,evidence || media.cache[id(entry)],open);
       }
       for (const row of queue.values()) {
-        if (row.kind==='ad') continue;
+        if (row.kind==='ad') {
+          if (['missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason))
+            reconciliation.openAdsMissingVienna++;
+          continue;
+        }
         const hash = createHash('sha256').update(id(row)).digest('hex');
         if (aged.has(hash) && !observed.has(keyOf(row))) row.reason = 'age-window-unreviewed';
+        if (row.reason==='media-or-evidence-missing' && !row.item?.media_url && !row.item?.thumbnail_url
+            && !row.item?.children?.data?.some(child=>child.media_url || child.thumbnail_url))
+          reconciliation.openPostsWithoutAsset++;
       }
       // Complete receipts are reusable only under the caller's ordinary
       // source, provider and age checks. Keep raw text out of public state.
@@ -456,6 +532,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       commit();
       return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
         ...(reconciledOverlaps && {reconciledOverlaps}),
+        ...(review.post && {reconciliation}),
         revisedCandidates:[...queue.values()].filter(r=>r.reason==='candidate-handoff-pending' && r.revisedCandidate).length,
         ...(publicationFailed && {publicationFailed:true}),
         ...(previous?.dec17MediaRecovery && {legacyRecovery:{registered:previous.dec17MediaRecovery.added,

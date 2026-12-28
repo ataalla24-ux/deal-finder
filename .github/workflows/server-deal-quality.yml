@@ -6,8 +6,16 @@ on:
     - cron: '43 14,22 * * *'
       timezone: Europe/Vienna
     - cron: '37 5,8,11,14,17,20,23 17-20 11 *'
+  workflow_run:
+    workflows: ['Community Deal Intake']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
+      recover_due_only:
+        description: 'Recover the currently due scheduled slot only if it is still missing'
+        type: boolean
+        default: false
       deal_id:
         description: Optional live deal ID for a single source-backed Sol draft and Astra verification
         required: false
@@ -29,6 +37,7 @@ on:
       - 'scripts/test-source-operations-monitor.mjs'
       - 'scripts/source-publication-yield.mjs'
       - 'scripts/vienna-quality-slot.mjs'
+      - 'scripts/test-quality-recovery.mjs'
       - 'scripts/server-blog-draft.mjs'
       - 'scripts/native-contract-observation.mjs'
       - 'reviews/native-contract-observation.json'
@@ -67,13 +76,13 @@ on:
 permissions:
   actions: read
   contents: write
-concurrency:
-  group: deal-state-writer
-  cancel-in-progress: false
-  queue: max
 jobs:
   review-one-deal:
-    if: github.event_name == 'workflow_dispatch' && inputs.deal_id != ''
+    if: github.event_name == 'workflow_dispatch' && inputs.deal_id != '' && inputs.recover_due_only != true
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -102,7 +111,21 @@ jobs:
           --files docs/deals.json reviews/automatic-deal-maintenance-state.json
 
   quality:
-    if: github.event_name != 'workflow_dispatch' || inputs.deal_id == ''
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_dispatch' || inputs.deal_id == '' || inputs.recover_due_only) &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.workflow_id == 259203612 &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.path == '.github/workflows/community-submissions.yml' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
+        (contains(github.event.workflow_run.run_started_at, 'T12:') || contains(github.event.workflow_run.run_started_at, 'T20:'))))
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -117,6 +140,8 @@ jobs:
           cache: npm
       - id: slot
         env:
+          QUALITY_RECOVER_DUE_ONLY: ${{ inputs.recover_due_only }}
+          QUALITY_DEAL_ID: ${{ inputs.deal_id }}
           QUALITY_EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: node scripts/vienna-quality-slot.mjs
       - name: Report a skipped scheduled trigger
@@ -128,7 +153,7 @@ jobs:
       - name: Verify safe correction and preservation rules
         if: steps.slot.outputs.run == 'true'
         run: |
-          node --test scripts/test-ai-credit-budget.mjs scripts/test-automatic-maintenance.mjs scripts/test-cheapest-city-flights.mjs scripts/test-live-deal-enrichment.mjs scripts/test-server-quality.mjs scripts/test-server-operations.mjs scripts/test-source-operations-monitor.mjs scripts/test-source-publication-yield.mjs scripts/test-server-blog.mjs scripts/test-lightweight-state-committer.mjs scripts/test-native-artwork-review.mjs scripts/test-server-quality-publication-workflow.mjs
+          node --test scripts/test-ai-credit-budget.mjs scripts/test-automatic-maintenance.mjs scripts/test-cheapest-city-flights.mjs scripts/test-live-deal-enrichment.mjs scripts/test-server-quality.mjs scripts/test-quality-recovery.mjs scripts/test-server-operations.mjs scripts/test-source-operations-monitor.mjs scripts/test-source-publication-yield.mjs scripts/test-server-blog.mjs scripts/test-lightweight-state-committer.mjs scripts/test-native-artwork-review.mjs scripts/test-server-quality-publication-workflow.mjs
           node scripts/test-pre-publication-title.mjs
           node --test scripts/test-lieferando-discovery-evidence.mjs scripts/test-lieferando-api-refresh.mjs scripts/test-original-social-copy.mjs scripts/test-food-redemption-refresh.mjs scripts/test-food-redemption-sources.mjs scripts/test-lieferando-offer-validity.mjs
           node scripts/test-deal-photo-contract.mjs
@@ -185,6 +210,7 @@ jobs:
           FREEFINDER_ASTRA_ENRICHMENT: ${{ github.event_name != 'push' && '1' || '0' }}
           AI_DAILY_WARNING_USD: ${{ vars.AI_DAILY_WARNING_USD }}
           GH_TOKEN: ${{ github.token }}
+          QUALITY_RECOVER_DUE_ONLY: ${{ inputs.recover_due_only }}
           QUALITY_SLOT: ${{ steps.slot.outputs.slot }}
           APIFY_2_DISCOVERY_ENABLED: ${{ vars.APIFY_2_DISCOVERY_ENABLED }}
           FOOD_PROVIDER_DISCOVERY_ENABLED: ${{ vars.FOOD_PROVIDER_DISCOVERY_ENABLED }}

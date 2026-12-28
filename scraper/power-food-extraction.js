@@ -414,12 +414,17 @@ export function extractFoodOffers(html, source, options = {}) {
       rejected.push({ reason, title: b.title, text: t.slice(0, 220) });
       continue;
     }
+    // Only the Vienna merchant parser supplies individually checked,
+    // complete promotion cards like “50 % auf Pizza”. Keep the
+    // normal page-wide benefit heuristic and the original text unchanged.
+    const percentCard = b.method === 'merchant-card' && options.merchantPercentCards instanceof Set
+      && source.name === 'merchant-website:' + new URL(pageUrl).hostname && options.merchantPercentCards.has(t);
     const pricePromotion =
       (PROMO.test(t) ||
         (b.method === "merchant-card" && source.currentOffers)) &&
       PRICE.test(t);
     if (!b.confirmedFood && !FOOD.test(t)) reason = "not-food-drink";
-    else if (!b.confirmedDiscount && !BENEFIT.test(t) && !pricePromotion && !extractLowFoodPrice(t))
+    else if (!b.confirmedDiscount && !percentCard && !BENEFIT.test(t) && !pricePromotion && !extractLowFoodPrice(t))
       reason = "no-concrete-benefit";
     else if (
       /(?:gratis|kostenlos(?:er|e)?)\s+(?:versand|lieferung|abholung|wlan)/i.test(

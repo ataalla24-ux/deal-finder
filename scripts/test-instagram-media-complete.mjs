@@ -4,7 +4,7 @@ import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
-import {buildConfig, runMetaInstagramCollector} from '../scraper/meta-instagram-deals.js';
+import {buildConfig, runMetaInstagramCollector, normalizeGraphMediaItem, normalizeAdLibraryItem} from '../scraper/meta-instagram-deals.js';
 import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
 import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
 import {createGraphCheckpoint, graphDiscoveryRecords, originalAdItem} from '../scraper/instagram-media-checkpoint.js';
@@ -1067,4 +1067,100 @@ test('after a provider pause, saved originals overlap serial review without adva
       if(mode==='checkpoint') assert.equal(result.report.modelHold,'checkpoint-publication-failed');
     }
   }
+});
+
+const startReview=store=>createGraphCheckpoint({owner:'local-fixture',now,config:cfg,previous:store.load(),save:store.save});
+const policyReview={
+  post:(item,context)=>normalizeGraphMediaItem(item,context,cfg,now),
+  ad:item=>normalizeAdLibraryItem(item,cfg,now),
+};
+const emptyReview={report:{audit:{}},cache:{},backlog:[]};
+const decidePost=entry=>({entry,outcome:policyReview.post(entry.item,entry.context)});
+
+test('Discovery records explicit caption exclusions, without treating missing assets or old posts as reviewed',()=>{
+  const store=memory(),cp=startReview(store);
+  const posts=[
+    row(401,'Heute 1+1 gratis Bier in Wien'),
+    row(402,'Gewinnspiel! Gewinne gratis Kaffee in Wien. Markiere einen Freund.'),
+    row(403,'Nur am 15.12.2026 gibt es gratis Kaffee in 1010 Wien'),
+    row(404,'Kaffee statt 5€ für 2€'),
+    row(405,'Frohe Weihnachten!'),
+    row(406,'Heute 1+1 gratis Bier in Wien'),
+  ];
+  posts[2].item.timestamp=at(-72).toISOString();
+  delete posts[4].item.media_url;
+  posts[5].item.timestamp=at(-170).toISOString();
+  cp.intake(posts);
+  const proof=cp.resolve(emptyReview,posts.map(decidePost),new Map(),new Map(),policyReview);
+  assert.deepEqual(proof.reconciliation,{captionExclusions:3,outsideMediaWindow:1,openPostsWithoutAsset:1,
+    adExclusions:0,recheckedAds:0,openAdsMissingVienna:0});
+  assert.deepEqual(Object.values(store.load().decisions).map(d=>[d.status,d.reason]),[
+    ['excluded','alcohol-offer'],['excluded','excluded-promotion-type'],['excluded','offer-expired']]);
+  assert.deepEqual(store.load().queue.map(r=>r.item.id),['404','405','406']);
+  assert.equal(store.load().queue.at(-1).status,'open');
+  assert.equal(store.load().queue.at(-1).reason,'age-window-unreviewed');
+  assert.equal(proof.agedOpen,1);
+  assert.deepEqual(startReview(store).resume().backlog.map(r=>r.item.id),['404','405']);
+  assert.deepEqual(store.load().outbox,[]);
+  assert.doesNotMatch(JSON.stringify(proof),/Kaffee|cdninstagram|Bier|cafe/);
+  const retry=startReview(store), changed=row(401,'Heute 1+1 gratis Kaffee in Wien');
+  retry.intake([changed]);
+  const decision=decidePost(changed);
+  assert.ok(decision.outcome.deal);
+  retry.resolve(emptyReview,[decision],new Map(),new Map(),policyReview);
+  assert.equal(store.load().queue.find(r=>r.item.id==='401').reason,'candidate-handoff-pending');
+  assert.equal(Object.keys(store.load().decisions).length,3);
+});
+
+test('an exclusion label alone never settles a draft, historic replay, ambiguous copy or missing receipt',()=>{
+  const posts=Array.from({length:11},(_,i)=>row(501+i,'Heute ein Bier gratis in Wien'));
+  posts[0].item.caption='Unser Kaffee im Wiener Café';
+  posts[1].item._mediaEvidence={ai:{isDeal:true,confidence:.95,exclusion:'none'}};
+  posts[2].mediaRetry={attempts:1,until:at(2).toISOString()};
+  delete posts[3].item.permalink;
+  posts[4].context.account.graphRotationReplacement=true;
+  const store=memory(),cp=startReview(store);
+  cp.intake(posts);
+  cp.beforeModel(posts[5],{aiPending:true});
+  const saved=store.load();
+  saved.queue[6].reason='candidate-handoff-pending';
+  saved.queue[7].historicalMedia=true;
+  const resumed=startReview(store), decisions=posts.map(decidePost);
+  decisions[0].outcome={deal:null,rejection:'alcohol-offer'};
+  decisions[8].privateHistory=true;
+  decisions.push(decidePost(structuredClone(posts[9])));
+  const proof=resumed.resolve({...emptyReview,backlog:[posts[10]]},decisions,new Map(),new Map(),policyReview);
+  assert.equal(proof.reconciliation.captionExclusions,0);
+  assert.equal(proof.receiptPending,1);
+  assert.equal(store.load().queue.length,11);
+  assert.equal(store.load().queue.find(r=>r.item.id==='507').reason,'candidate-handoff-pending');
+  assert.deepEqual(store.load().decisions,{});
+  assert.deepEqual(store.load().outbox,[]);
+});
+
+test('interrupted Ad Library intake rechecks exact creatives only, without synthetic snapshots or publication',()=>{
+  const ad=(id,text)=>({id:String(id),publisher_platforms:['instagram'],ad_creative_bodies:[text],
+    ad_delivery_start_time:at(-1).toISOString(),ad_snapshot_url:'https://example.net/?access_token=secret-key'});
+  const ads=[ad(201,'50% Rabatt auf Sofas!'),ad(202,'Heute ein Bier gratis in Wien'),
+    ad(203,'Heute gratis Kaffee in Wien!'),ad(204,'Heute gratis Kaffee in Linz.'),
+    ad(205,'Heute gratis Kaffee in Wien!'),ad(206,'A'.repeat(1801)),ad(207,'Heute ein Bier gratis in Wien')];
+  const store=memory(),cp=startReview(store);
+  cp.ads(ads);
+  const original=store.load();
+  original.queue[4].item.ad_creative_bodies=['Heute ein Bier gratis in Wien'];
+  original.queue[6].reason='ad-evidence-pending';
+  const worker=startReview(store);
+  worker.resolve(emptyReview,[],new Map(),new Map(),{post:policyReview.post});
+  assert.equal(store.load().queue.length,7);
+  const calls=[], resumed=startReview(store);
+  const summary=resumed.resolve(emptyReview,[],new Map(),new Map(),{
+    ad:item=>{assert.equal(item.ad_snapshot_url,undefined);calls.push(item.id);return policyReview.ad(item);},
+    post:policyReview.post,
+  });
+  assert.deepEqual(calls,['201','202','203','204']);
+  assert.equal(summary.reconciliation.adExclusions,2);
+  assert.deepEqual(Object.values(store.load().decisions).map(d=>d.reason),['non-food-ad','alcohol-offer']);
+  assert.deepEqual(store.load().queue.map(r=>r.item.id),['203','204','205','206','207']);
+  assert.deepEqual(store.load().outbox,[]);
+  assert.doesNotMatch(JSON.stringify(store.load()),/secret-key|access_token|ad_snapshot_url/);
 });

@@ -119,7 +119,11 @@ const nextStore = upsertLiveDealEdit(existingStore, edit, nowIso);
 saveLiveDealEditStore(editsPath, nextStore, nowIso);
 
 const bundle = readJson(dealsPath);
-const result = applyLiveDealEditsToBundle(bundle, nextStore, {
+// Save the full history, but a single edit must not replay old titles,
+// rates or restorations over another merchant's newer verified offer.
+// Preserve all explicit removal decisions and the moderation pass below.
+const scoped = nextStore.edits.filter(item => item.dealId === dealId || item.hidden === true);
+const result = applyLiveDealEditsToBundle(bundle, { ...nextStore, edits: scoped }, {
   checkedAt: nowIso,
   allowRemovals: false,
   allowManualRemovals: liveDealManualRemovalEnabled,
