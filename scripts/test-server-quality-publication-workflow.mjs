@@ -5,9 +5,12 @@ const workflow = name => fs.readFileSync(new URL(`../.github/workflows/${name}.y
 
 test('public verification waits for successful trusted main Pages deployment, with read-only permissions', () => {
   const w = workflow('server-quality-publication');
-  assert.match(w, /workflow_run:\s+workflows: \['pages-build-deployment'\]\s+branches: \[main\]\s+types: \[completed\]/);
+  assert.match(w, /workflow_call:/);
+  assert.match(w, /schedule:/);
+  const caller = fs.readFileSync(new URL('../.github/workflows/pages-publication.yml', import.meta.url), 'utf8');
+  assert.ok(caller.includes('uses: ./.github/workflows/server-quality-publication.yml'));
+  assert.match(caller, /needs\.deploy\.outputs\.published == 'true'/);
   assert.match(w, /permissions:\s+contents: read\s+concurrency:/);
-  assert.match(w, /conclusion == 'success'/);
   assert.match(w, /head_repository.full_name == github.repository/);
   assert.match(w, /head_branch == 'main'/);
   assert.match(w, /actions\/checkout@v4\s+with:\s+ref: main/);

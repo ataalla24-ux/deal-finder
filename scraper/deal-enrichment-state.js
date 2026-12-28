@@ -5,7 +5,8 @@ const fieldsOf = deal => [...new Set((deal.enrichmentFields || []).filter(field 
 
 export function stripEnrichmentNotice(value) {
   let text = typeof value === 'string' ? value : '';
-  while (text.startsWith(ENRICHMENT_NOTICE)) text = text.slice(ENRICHMENT_NOTICE.length);
+  const marker = ENRICHMENT_NOTICE.trimEnd();
+  while (text.startsWith(marker)) text = text.slice(marker.length).trimStart();
   return text;
 }
 
@@ -51,7 +52,7 @@ export function projectEnrichmentDeal(deal) {
   if (deal.approvalPublicationMode !== ENRICHMENT_MODE) return deal;
   const fields = fieldsOf(deal);
   const description = stripEnrichmentNotice(deal.description);
-  const result = { ...deal, description: fields.includes('description') ? ENRICHMENT_NOTICE + description : description };
+  const result = { ...deal, description: fields.includes('description') ? (ENRICHMENT_NOTICE + description).trimEnd() : description };
   if (fields.includes('map')) {
     for (const field of MAP_INPUT_FIELDS) delete result[field];
     result.distance = pendingMapLabel(deal);

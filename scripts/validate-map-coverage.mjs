@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { activeBusinessDeals } from './deal-map-business.mjs';
-import { locationFingerprint } from './deal-map-enrichment.mjs';
+import { liveMapCoverage, locationFingerprint } from './deal-map-enrichment.mjs';
 
 const read = async file => JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
 const feed = await read('docs/deals.json');
@@ -14,6 +14,10 @@ assert.equal(report.totalDeals, deals.length, 'Coverage must account for every c
 assert.equal(report.deals.length, deals.length, 'Coverage cannot silently omit a deal');
 assert.equal(new Set(report.deals.map(row => row.id)).size, deals.length, 'Coverage cannot duplicate deals');
 const mapped = new Set(map.locations.flatMap(location => location.dealIds || []));
+const coverage = liveMapCoverage(deals, mapped, report);
+assert.equal(coverage.mapped, report.mappedDeals);
+assert.equal(coverage.online, report.onlineDeals);
+assert.equal(coverage.unresolved, report.unresolvedDeals);
 const exclusions = map.geocodingExclusions || [];
 assert.equal(new Set(exclusions.map(entry => entry.dealId)).size, exclusions.length, 'Duplicate geocoding exclusion');
 for (const entry of exclusions) {

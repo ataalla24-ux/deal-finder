@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/deals.json'
-      - 'docs/deal-of-the-day.json'
-      - 'docs/deal-of-the-week.json'
       - 'scripts/slack-live-deal-list.mjs'
       - 'scripts/test-slack-live-deal-list.mjs'
       - 'scripts/test-lightweight-state-committer.mjs'
@@ -16,10 +13,14 @@ on:
       - 'scraper/community-review-utils.js'
       - 'scraper/deal-normalization-utils.js'
       - '.github/workflows/slack-live-deal-list.yml'
-  workflow_run:
-    workflows: ['pages-build-deployment']
-    branches: [main]
-    types: [completed]
+  workflow_call:
+    secrets:
+      SLACK_BOT_TOKEN:
+        required: true
+      SLACK_CHANNEL_ID:
+        required: true
+      DEAL_REMOVE_LINK_SECRET:
+        required: true
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
@@ -34,10 +35,10 @@ permissions:
 jobs:
   synchronize:
     if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository &&
-       github.event.workflow_run.head_branch == 'main')
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

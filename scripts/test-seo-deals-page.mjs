@@ -23,6 +23,7 @@ fs.copyFileSync(path.join(ROOT, 'scraper/product-photo-evidence.js'), path.join(
 fs.copyFileSync(path.join(ROOT, 'scraper/owner-gallery-offers.js'), path.join(fixtureRoot, 'scraper/owner-gallery-offers.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owned-catalog-photos.js'), path.join(fixtureRoot, 'scraper/owned-catalog-photos.js'));
 fs.mkdirSync(path.join(fixtureRoot, 'docs'));
+fs.copyFileSync(path.join(ROOT, 'scripts/public-offer-window.mjs'), path.join(fixtureRoot, 'scripts/public-offer-window.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/generate-seo-deals-page.mjs'), path.join(fixtureRoot, 'scripts/generate-seo-deals-page.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/website-deal-articles.mjs'), path.join(fixtureRoot, 'scripts/website-deal-articles.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/polish-website.mjs'), path.join(fixtureRoot, 'scripts/polish-website.mjs'));
@@ -82,7 +83,8 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
 
 // Exercise the shipped filter script against generated cards without network
 // or a browser install. The adapter supplies only the DOM methods it uses.
-function filterPage(html, now, sort = 'recommended', district = 'all', search = '') {
+function filterPage(html, now, sort = 'recommended', district = 'all', search = '', tick = null) {
+  let moves = 0, timeout;
   const $ = load(html), wrappers = new Map();
   function wrap(node) {
     if (!node) return null;
@@ -96,7 +98,7 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
       set textContent(value) { $(node).text(value); },
       querySelector: selector => wrap($(node).find(selector)[0]),
       querySelectorAll: selector => $(node).find(selector).toArray().map(wrap),
-      appendChild: child => $(node).append(child.node),
+      appendChild: child => { moves++; $(node).append(child.node); },
       setAttribute: (key, value) => $(node).attr(key, String(value)),
       addEventListener() {},
     };
@@ -106,9 +108,16 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
     getElementById: id => wrap($(`[id="${id}"]`)[0]), addEventListener() {} };
   class FixedDate extends Date { static now() { return Date.parse(now); } }
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'docs/deals.js'), 'utf8'),
-    { document, window: { addEventListener() {} }, Date: FixedDate, Intl });
+    { document, window: { addEventListener() {}, clearTimeout() {}, setTimeout(fn, delay) { timeout = { fn, delay }; } }, Date: FixedDate, Intl });
+  if (tick) {
+    assert.equal(timeout.delay, Date.parse(tick) - Date.parse(now));
+    now = tick;
+    timeout.fn();
+  }
   return { visible: $('#dealGrid .live-deal-card').toArray().filter(node => !wrap(node).hidden).map(node => $(node).attr('id')),
-    count: $('#dealCount').text() };
+    count: $('#dealCount').text(), moves,
+    counts: Object.fromEntries($('[data-deal-type]').toArray().map(node =>
+      [$(node).attr('data-deal-type'), Number($(node).find('span').text())])) };
 }
 
 try {
@@ -160,6 +169,26 @@ try {
   fs.writeFileSync(articleFile, articleHtml.replace('<head>', '<head><meta name="robots" content="noindex">'));
   assert.equal(generate([reviewed], before).$(card + ' .live-deal-article').length, 0);
 
+  const breakfast = deal('breakfast', { validUntil: '2027-01-02', expires: '2027-01-02T09:30:00Z',
+    expiresPrecision: 'day', expiryKind: 'recurring' });
+  const early = generate([breakfast], '2027-01-02T09:29:59Z');
+  assert.deepEqual(early.ids, ['breakfast']);
+  const expiredOpen = filterPage(early.html, '2027-01-02T09:29:59Z', 'recommended', 'all', '', '2027-01-02T09:30:00Z');
+  assert.deepEqual(expiredOpen.visible, []);
+  assert.equal(expiredOpen.moves, 0);
+  const local = generate([deal('free', { title: 'Gratis Pizza', type:'gratis', distance:'1120 Wien' }),
+    deal('local', { title: 'Pizza mit Rabatt', distance:'1110 Wien' }), deal('coffee', { title:'Kaffee', type:'gratis', distance:'1110 Wien' })]);
+  const found = filterPage(local.html, '2026-10-05T10:00:00Z', 'recommended', '1110', 'Pizza');
+  assert.deepEqual(found.visible, ['deal-local']);
+  assert.equal(found.counts.gratis, 0);
+  assert.equal(found.counts.rabatt, 1);
+  assert.equal(found.moves, 0);
+  assert.match(early.$('article time').text(), /10:30/);
+  assert.deepEqual(filterPage(early.html, '2027-01-02T09:30:00Z').visible, []);
+  assert.deepEqual(generate([breakfast], '2027-01-02T09:30:00Z').ids, []);
+  const pickup = deal('pizza', { description: 'Pizza vom 28.12.2026 bis 03.01.2027', validUntil: '2027-01-03', expires: '2027-01-03T23:59:59.999Z' });
+  assert.deepEqual(generate([pickup], '2026-12-27T22:59Z').ids, []);
+  assert.deepEqual(generate([pickup], '2026-12-27T23:00Z').ids, ['pizza']);
   const current = generate([
     deal('flight-normalized', { category: 'reisen' }),
     deal('structured-airfare', { category: 'reisen', flight: { outbound: { departureDate: '2026-11-05' } } }),

@@ -441,3 +441,19 @@ test('a shortened replacement cannot pass a partial verdict',()=>
     assert.deepEqual(result.deals,[titleExample]);
     assert.equal(result.report.enrichment[0].titleDecision.shorter,'verifier-rejected');
   }));
+
+test('a stale derived v1 feed fails readback even if the original is intact',()=>fixture(async({cwd,put})=>{
+  const { buildAppFeed } = await import('./build-app-feed.mjs');
+  const source = JSON.parse(fs.readFileSync(new URL('../docs/deals.json', import.meta.url), 'utf8'));
+  put('docs/deals.json',source);
+  put('docs/deal-map-locations.json',{locations:[]});
+  for (const file of ['deal-of-the-day.json','deal-of-the-week.json']) put('docs/'+file,{});
+  let bytes=JSON.stringify(buildAppFeed(source))+'\n';
+  const request = async url => new Response(new URL(url).pathname === '/deals-app.json' ? bytes
+    : fs.readFileSync(path.join(cwd,'docs',new URL(url).pathname)));
+  assert.equal((await verifyPublicQuality({root:cwd, request, attempts:1})).status,'publicly-verified');
+  bytes='{}';
+  const stale=await verifyPublicQuality({root:cwd, request, attempts:1});
+  assert.equal(stale.status,'publication-not-confirmed');
+  assert.deepEqual(stale.checks.filter(row=>!row.exact).map(row=>row.file),['deals-app.json']);
+}));

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parsePagesPolicy, isPublicChange, publicationPlan, pagesConfiguration, publicSourceManifest,
+import { publicationConsumers, parsePagesPolicy, isPublicChange, publicationPlan, pagesConfiguration, publicSourceManifest,
   verifyPagesBuild, successfulPagesBaseline, currentMainGuard, PAGES_WRITERS, PAGES_WRITER_IDENTITIES,
   REQUIRED_PRIVATE_FILES, REQUIRED_PUBLIC_FILES, PAGES_WORKFLOW_NAME } from './prepare-pages-publication.mjs';
 
@@ -242,8 +242,17 @@ test('workflow preserves publication consumers, domain setup, restricted permiss
   assert.match(workflow, /--deployed-baseline/); assert.match(workflow, /--current-main-guard/);
   assert.match(workflow, /if: steps.fresh.outputs.current == 'true'/);
   assert.match(workflow, /ref: \$\{\{ github.sha \}\}/);
-  for (const name of ['server-blog-publication.yml', 'server-quality-publication.yml', 'slack-live-deal-list.yml'])
-    assert.ok(fs.readFileSync(path.join(repository, '.github/workflows', name), 'utf8').includes(`workflows: ['${PAGES_WORKFLOW_NAME}']`));
+  assert.match(workflow, /published: .*steps\.deployment\.outcome == 'success'/);
+  for (const [key, name] of [['blog','server-blog-publication'], ['quality','server-quality-publication'], ['slack','slack-live-deal-list']]) {
+    const job = workflow.split('\n  ' + key + ':\n')[1].split(/\n  \w+:\n/)[0];
+    assert.match(job, /needs: \[build, deploy\]/);
+    assert.match(job, /needs\.deploy\.result == 'success' && needs\.deploy\.outputs\.published == 'true'/);
+    assert.ok(job.includes(`needs.build.outputs.${key} == 'true'`));
+    assert.ok(job.includes(`uses: ./.github/workflows/${name}.yml`));
+    assert.ok(job.includes(key === 'quality' ? 'contents: read' : 'contents: write'));
+    if (key !== 'slack') assert.doesNotMatch(job, /secrets:/);
+  }
+  assert.doesNotMatch(workflow, /secrets: inherit/);
 });
 
 // An internal writer may skip a Pages subscription only for this one literal
@@ -290,3 +299,18 @@ test('every existing public generated-state writer has a completion bridge, inde
       `missing public writer subscription and identity: ${file} (${name})`);
   }
 });
+
+test('only affected consumers run after deployment, pending receipts survive unrelated changes', () => fixture(({ root, put }) => {
+  const scope = (...files) => publicationConsumers({publish:files.length > 0, publicChanges:files},root);
+  const none = {blog:false,quality:false,slack:false};
+  assert.deepEqual(scope(),none);
+  assert.deepEqual(scope('docs/deal-integrity-status.json'),{...none,quality:true});
+  assert.deepEqual(scope('docs/deals.json'),{...none,quality:true,slack:true});
+  assert.deepEqual(scope('docs/blog/new.html'),{...none,blog:true});
+  assert.deepEqual(publicationConsumers({publish:true},root),{quality:true,blog:true,slack:true});
+  const articlePath='docs/blog/new.html',day='2026-12-27';
+  put('reviews/server-blog-report.json',JSON.stringify({status:'prepared-for-publication',day,articlePath,articleHash:'proof'}));
+  assert.equal(scope('docs/index.html').blog,true);
+  put('reviews/server-blog-public-receipt.json',JSON.stringify({published:true,day,articlePath,checks:[{file:articlePath,verified:true,actual:'proof'}]}));
+  assert.equal(scope('docs/index.html').blog,false);
+}));

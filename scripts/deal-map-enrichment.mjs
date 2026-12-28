@@ -496,3 +496,25 @@ export async function enrichMap({ deals, map, reviewed = {}, cache = {}, catalog
       unresolvedDeals: report.filter(row => row.needsReview).length,
       locations: active.length, deals: report }, requests };
 }
+
+// Use the same ID-bound dispositions as validate-map-coverage. A physical
+// deal without a pin is still eligible. Only confirmed online deals leave
+// the denominator. The caller may run before enrichment has caught up.
+export function liveMapCoverage(deals, mapped, report) {
+  const rows = new Map((report.deals || []).map(row => [row.id, row]));
+  if (rows.size !== report.deals?.length) throw Error('Duplicate or missing map dispositions');
+  let online = 0, matched = 0;
+  for (const deal of deals) {
+    const row = rows.get(deal.id);
+    if (!row || row.fingerprint !== locationFingerprint(deal)
+      || (row.locationCount > 0) !== mapped.has(deal.id)
+      || (row.status === 'mapped') !== mapped.has(deal.id)
+      || row.needsReview !== !['mapped', 'online-only'].includes(row.status))
+      throw Error('Stale map disposition: ' + deal.id);
+    if (mapped.has(deal.id)) matched++;
+    else if (row.status === 'online-only') online++;
+  }
+  const eligible = deals.length - online;
+  return { percent: eligible ? Math.round(100 * matched / eligible) : null,
+    mapped: matched, eligible, online, unresolved: eligible - matched };
+}

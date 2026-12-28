@@ -1,5 +1,3 @@
-# Preserve the existing workflow_run subscription name for public verification
-# and Slack live-list synchronization. Internal review-state commits never match.
 name: pages-build-deployment
 on:
   push:
@@ -7,6 +5,10 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/**'
+      - 'scripts/build-app-feed.mjs'
+      - 'scripts/public-offer-window.mjs'
+      - 'scraper/deal-enrichment-state.js'
+      - 'scripts/test-app-feed.mjs'
       - 'scripts/prepare-pages-publication.mjs'
       - 'scripts/test-pages-publication.mjs'
       - 'scripts/repository-secret-guard.mjs'
@@ -67,12 +69,12 @@ on:
 
 permissions:
   contents: read
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
@@ -86,6 +88,9 @@ jobs:
       deployments: read
     outputs:
       publish: ${{ steps.scope.outputs.publish }}
+      blog: ${{ steps.scope.outputs.blog }}
+      slack: ${{ steps.scope.outputs.slack }}
+      quality: ${{ steps.scope.outputs.quality }}
       deploy: ${{ steps.config.outputs.deploy }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -99,6 +104,7 @@ jobs:
       - name: Test publication scope and public/private boundaries offline
         run: |
           node --test scripts/test-pages-publication.mjs
+          node scripts/test-app-feed.mjs
           ruby scripts/test-pages-public-boundary.rb
           node scripts/repository-secret-guard.mjs
       - name: Read the last successful public deployment, not an internal receipt commit
@@ -121,6 +127,9 @@ jobs:
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         with:
           enablement: false
+      - name: Produce the compact native feed alongside the legacy feed
+        if: steps.scope.outputs.publish == 'true'
+        run: node scripts/build-app-feed.mjs docs/deals-app.json
       - name: Build with the existing Jekyll exclusions and app associations
         if: steps.scope.outputs.publish == 'true'
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
@@ -128,6 +137,9 @@ jobs:
           source: ./docs
           destination: ./_site
           build_revision: ${{ github.sha }}
+      - name: Check native feed bytes in the Jekyll site
+        if: steps.scope.outputs.publish == 'true'
+        run: node scripts/build-app-feed.mjs _site/deals-app.json --check
       - name: Verify every static public file and reject private artifact contents
         if: steps.scope.outputs.publish == 'true'
         run: node scripts/prepare-pages-publication.mjs --verify _site --proof output/pages-publication-proof.json
@@ -147,10 +159,15 @@ jobs:
           retention-days: 7
 
   deploy:
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     if: >-
       needs.build.outputs.publish == 'true' && needs.build.outputs.deploy == 'true' &&
       github.ref == 'refs/heads/main' && inputs.verify_only != true
     needs: build
+    outputs:
+      published: ${{ steps.deployment.outcome == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -176,3 +193,34 @@ jobs:
         if: steps.fresh.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  quality:
+    needs: [build, deploy]
+    if: >-
+      needs.deploy.result == 'success' && needs.deploy.outputs.published == 'true' &&
+      needs.build.outputs.quality == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/server-quality-publication.yml
+
+  blog:
+    needs: [build, deploy]
+    if: >-
+      needs.deploy.result == 'success' && needs.deploy.outputs.published == 'true' &&
+      needs.build.outputs.blog == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/server-blog-publication.yml
+
+  slack:
+    needs: [build, deploy]
+    if: >-
+      needs.deploy.result == 'success' && needs.deploy.outputs.published == 'true' &&
+      needs.build.outputs.slack == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/slack-live-deal-list.yml
+    secrets:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+      DEAL_REMOVE_LINK_SECRET: ${{ secrets.DEAL_REMOVE_LINK_SECRET }}

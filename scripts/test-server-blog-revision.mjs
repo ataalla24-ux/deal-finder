@@ -247,8 +247,11 @@ test('workflows never run the article generator or publisher as a shortcut aroun
 
 test('publication proof runs only after successful trusted Pages', () => {
   const proof = fs.readFileSync(path.join(repo, '.github/workflows/server-blog-publication.yml'), 'utf8');
-  assert.match(proof, /workflow_run:\s+workflows: \['pages-build-deployment'\]\s+branches: \[main\]\s+types: \[completed\]/);
-  assert.match(proof, /conclusion == 'success'/);
+  assert.match(proof, /workflow_call:/);
+  assert.match(proof, /schedule:/);
+  const caller = fs.readFileSync(new URL('../.github/workflows/pages-publication.yml', import.meta.url), 'utf8');
+  assert.ok(caller.includes('uses: ./.github/workflows/server-blog-publication.yml'));
+  assert.match(caller, /needs\.deploy\.outputs\.published == 'true'/);
   assert.match(proof, /head_repository.full_name == github.repository/);
   assert.match(proof, /head_branch == 'main'/);
   assert.match(proof, /group: deal-state-writer\s+cancel-in-progress: false\s+queue: max/);
