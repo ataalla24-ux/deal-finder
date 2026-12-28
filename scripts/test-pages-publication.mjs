@@ -174,6 +174,31 @@ test('the real predeploy CLI fails an obsolete or unknown environment job instea
   assert.equal(JSON.parse(obsolete.stdout).current, false);
 }));
 
+test('shallow deployment checks compare trees without downloading unrelated file contents', () => fixture(({ root, put }) => {
+  git(root, ['init', '-q', '-b', 'main']);
+  git(root, ['config', 'uploadpack.allowFilter', 'true']);
+  const source = commit(root);
+  const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-shallow-'));
+  try {
+    git(root, ['clone', '-q', '--no-local', '--depth=1', root, checkout]);
+    const invoke = () => spawnSync(process.execPath, [path.join(repository, 'scripts/prepare-pages-publication.mjs'), '--current-main-guard'],
+      { cwd: checkout, env: { ...process.env, GITHUB_SHA: source, GITHUB_OUTPUT: os.devNull }, encoding: 'utf8' });
+    put('reviews/internal.json', '{"changed":"only internal data"}');
+    const internal = commit(root);
+    const result = invoke();
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).reason, 'current-public-snapshot');
+    const blob = git(root, ['rev-parse', internal + ':reviews/internal.json']);
+    const localObjects = git(checkout, ['cat-file', '--batch-all-objects', '--batch-check=%(objectname)']);
+    assert.ok(!localObjects.split('\n').includes(blob), 'unneeded content fetched for a path-only comparison');
+    put('docs/deals.json', 'changed public content');
+    commit(root);
+    const obsolete = invoke();
+    assert.equal(obsolete.status, 1, obsolete.stderr);
+    assert.equal(JSON.parse(obsolete.stdout).reason, 'newer-public-snapshot-awaits-publication');
+  } finally { fs.rmSync(checkout, { recursive: true, force: true }); }
+}));
+
 test('legacy mode is read-only and refuses deployment until the existing site is switched to Actions', () => {
   const baseline = { cname: 'freefinder.at', https_enforced: true, build_type: 'legacy', source: { branch: 'main', path: '/docs' } };
   const before = structuredClone(baseline);

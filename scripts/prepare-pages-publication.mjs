@@ -97,8 +97,13 @@ export function isPublicChange(file, policy) {
   if (publisherInputs.has(file)) return true;
   return file.startsWith('docs/') && !excluded(file.slice(5), policy);
 }
-const git = (root, args) => spawnSync('git', ['-c', 'gc.auto=0', '-c', 'maintenance.auto=false', ...args],
-  { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+// Leave time for a conservative rebuild when the optional baseline is unavailable.
+// The final main-branch check must still fail closed if Git cannot compare it.
+const git = (root, args) => spawnSync('git', [
+  '-c', 'gc.auto=0', '-c', 'maintenance.auto=false',
+  '-c', 'http.lowSpeedLimit=1024', '-c', 'http.lowSpeedTime=25', ...args,
+], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 45000, killSignal: 'SIGKILL',
+  env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_NO_LAZY_FETCH: '1' } });
 
 export function publicationPlan({ root = process.cwd(), eventName, event = {}, sha, repository, baseline } = {}) {
   const policy = parsePagesPolicy(fs.readFileSync(path.join(root, 'docs/_config.yml'), 'utf8'));
@@ -194,8 +199,10 @@ async function githubRead(endpoint) {
 }
 function ensureCommit(root, sha) {
   if (!validSha(sha)) return false;
-  if (git(root, ['cat-file', '-e', `${sha}^{commit}`]).status === 0) return true;
-  return git(root, ['fetch', '--depth=1', '--no-tags', 'origin', sha]).status === 0;
+  const present = () => git(root, ['cat-file', '-e', `${sha}^{commit}`]).status === 0;
+  if (present()) return true;
+  // Both comparisons use --name-only --no-renames and need only commits and trees.
+  return git(root, ['fetch', '--depth=1', '--filter=blob:none', '--no-recurse-submodules', '--no-tags', 'origin', sha]).status === 0 && present();
 }
 
 export function pagesConfiguration(config) {
