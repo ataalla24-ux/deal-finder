@@ -88,7 +88,9 @@ async function run(t, snapshot = {}, input = {}) {
           async addCookies(batch) { cookieWrites.push(request.url); cookies.push(...batch); },
         });
         const context = { request, page, crawler: this };
-        for (const hook of options.preNavigationHooks ?? []) await hook(context);
+        const gotoOptions = {};
+        for (const hook of options.preNavigationHooks ?? []) await hook(context, gotoOptions);
+        assert.equal(gotoOptions.waitUntil, 'domcontentloaded');
         await options.requestHandler(context);
       }
     },
@@ -219,4 +221,25 @@ test('the deployed input schema exposes every default field including direct pos
   assert.equal(schema.properties.seedPostUrls.editor, 'stringList');
   assert.equal(schema.properties.cookieString.isSecret, true);
   assert.equal(schema.properties.sessionId.isSecret, true);
+});
+
+test('hyphenated food names, euro prices and "bis zum" survive a New Year boundary', async t => {
+  const text = 'Pizza-Fans aufgepasst! Vom 28.12.2026 bis zum 03.01.2027 gibt es alle Sorten um nur 8 € + Pepsi bei Abholung in 1110 Wien.';
+  const { rows, summary } = await run(t, { meta: byline('December 27, 2026', text) });
+  assert.equal(rows.length, 1, JSON.stringify(summary.rejectReasons));
+  assert.equal(rows[0].offerKind, 'discount');
+  assert.deepEqual(rows[0].matchedKeywords.foodDrink, ['pizza']);
+  assert.equal(rows[0].validFrom, '2026-12-28T00:00:00.000Z');
+  assert.equal(rows[0].validUntil, '2027-01-03T23:59:59.999Z');
+});
+
+test('a descriptive hyphen never converts sugar-free coffee into a free offer', async t => {
+  const { rows, summary } = await run(t, { meta: byline('December 27, 2026', 'Sugar-free coffee in Wien') });
+  assert.equal(rows.length, 0);
+  assert.equal(summary.rejectReasons.noConcreteOfferSignal, 1);
+});
+
+test('Apify Form can omit empty arrays without enabling profile or hashtag discovery for direct URLs', async t => {
+  const { requests } = await run(t, {}, { seedAccounts: undefined, seedHashtags: undefined });
+  assert.deepEqual(requests.map(r => r.url), [post]);
 });
