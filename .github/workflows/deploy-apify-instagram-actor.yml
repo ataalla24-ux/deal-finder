@@ -1,4 +1,4 @@
-name: "Deploy Apify Instagram Actor"
+name: "Test and package Apify Instagram Actor"
 
 permissions:
   contents: read
@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - 'apify/instagram-vienna-food-offers/**'
+      - 'scripts/test-apify-instagram-runtime.mjs'
       - '.github/workflows/deploy-apify-instagram-actor.yml'
   workflow_dispatch:
 
@@ -17,11 +18,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test-and-deploy:
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    outputs:
+      deploy: ${{ steps.mode.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -32,15 +37,50 @@ jobs:
         run: |
           npm ci
           npm run check
+          node ../../scripts/test-apify-instagram-runtime.mjs
 
+      - name: Package only the tracked Actor files, including .actor
+        run: git archive --format=zip -o instagram-vienna-food-offers.zip HEAD:apify/instagram-vienna-food-offers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apify-instagram-source
+          path: instagram-vienna-food-offers.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check deployment mode
+        id: mode
+        env:
+          ENABLED: ${{ github.ref == 'refs/heads/main' && secrets.APIFY_DEPLOY_TOKEN != '' }}
+        run: |
+          echo "deploy=$ENABLED" >> "$GITHUB_OUTPUT"
+          if [ "$ENABLED" != true ]; then
+            echo "::warning::Source package only. No deployment performed. Use Apify Console to import and build the source ZIP."
+            echo "Manual deployment required. Extract the artifact and import instagram-vienna-food-offers.zip into Apify Console. Build and verify the latest tag." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    needs: package
+    if: needs.package.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Set up authenticated Apify CLI
         uses: apify/setup-apify-cli-action@v1
         with:
-          token: ${{ secrets.APIFY_TOKEN }}
+          token: ${{ secrets.APIFY_DEPLOY_TOKEN }}
 
       - name: Push and build the configured Actor
         working-directory: apify/instagram-vienna-food-offers
         env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_DEPLOY_TOKEN }}
           ACTOR_ID: ${{ secrets.APIFY_INSTAGRAM_VIENNA_ACTOR_ID }}
-        run: apify push "$ACTOR_ID" --build-tag=latest --force --wait-for-finish=1800
+        run: |
+          test -n "$ACTOR_ID"
+          apify push "$ACTOR_ID" --build-tag=latest --force --wait-for-finish=1800

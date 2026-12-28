@@ -2,6 +2,9 @@ import { Actor, log } from 'apify';
 import { PlaywrightCrawler, RequestQueue } from 'crawlee';
 import {
   extractValidity,
+  extractPostDateFromMeta,
+  uniquePostUrl,
+  resolvePostUrl,
   captionStillValid,
   stripInstagramMetaDescriptionPrefix,
 } from './validity-utils.js';
@@ -105,6 +108,16 @@ const COOKIE_BUTTON_TEXTS = [
   'Allow essential and optional cookies',
 ];
 
+const COOKIE_ATTRIBUTE_NAMES = new Set([
+  'domain',
+  'expires',
+  'httponly',
+  'max-age',
+  'path',
+  'samesite',
+  'secure',
+]);
+
 function normalizeText(value) {
   return String(value || '')
     .replace(/<[^>]+>/g, ' ')
@@ -152,21 +165,6 @@ function boundedInt(value, fallback, min, max) {
 function collectMatchedKeywords(text, keywords) {
   const haystack = normalizeText(text).toLowerCase();
   return keywords.filter((keyword) => keywordPattern(keyword).test(haystack));
-}
-
-function uniquePostUrl(value) {
-  const raw = normalizeText(value);
-  if (!raw) return '';
-  try {
-    const url = new URL(raw.startsWith('http') ? raw : `https://www.instagram.com${raw}`);
-    if (!/instagram\.com$/i.test(url.hostname) && !/\.instagram\.com$/i.test(url.hostname)) return '';
-    const match = url.pathname.match(/^\/(p|reel|reels|tv)\/([^/?#]+)\/?/i);
-    if (!match) return '';
-    const type = /^reels?$/i.test(match[1]) ? 'reel' : match[1].toLowerCase();
-    return `https://www.instagram.com/${type}/${match[2]}/`;
-  } catch {
-    return '';
-  }
 }
 
 function parseIsoDate(value) {
@@ -245,10 +243,12 @@ async function collectSourceLinks(page, maxPostsPerSource) {
       page.content(),
     ]);
 
-    const htmlMatches = [...html.matchAll(/https:\/\/www\.instagram\.com\/(?:[^"'?\s<>]+\/)?(?:p|reel)\/[^"'?#\s<>]+\/?|\/(?:[^"'?\s<>]+\/)?(?:p|reel)\/[^"'?#\s<>]+\/?/gi)].map((match) => match[0]);
+    // Keep absolute links intact so an unrelated host cannot be reduced to /p/<id>/.
+    const htmlMatches = [...html.matchAll(/(?:^|["'\s=])((?:https?:\/\/[^/"'\s<>]+)?\/(?:[a-z0-9._]{1,30}\/)?(?:p|reels?|tv)\/[a-z0-9_-]+\/?)(?=["'?#\s<>]|$)/gi)]
+      .map((match) => match[1]);
     const hrefCandidates = snapshot.hrefs
       .sort((left, right) => Number(left.pinned) - Number(right.pinned) || left.index - right.index)
-      .map(({ href }) => (href.startsWith('http') ? href : `https://www.instagram.com${href}`));
+      .map(({ href }) => href);
     const postUrls = extractPostUrls([...hrefCandidates, ...htmlMatches], maxPostsPerSource);
 
     const diagnosticText = normalizeText(`${snapshot.title} ${snapshot.bodyText}`).toLowerCase();
@@ -291,14 +291,7 @@ function parseLdJson(rawScripts) {
   return parsed;
 }
 
-function extractPostDateFromMeta(text) {
-  const cleaned = normalizeText(text);
-  const match = cleaned.match(/\bon\s+([A-Za-zÄÖÜäöü]+\s+\d{1,2},?\s+\d{4})\b/i);
-  if (!match) return null;
-  return parseDateToken(match[1], new Date());
-}
-
-async function extractPostData(page) {
+async function extractPostData(page, requestUrl) {
   const snapshot = await page.evaluate(() => {
     const metaContent = (selector) => document.querySelector(selector)?.getAttribute('content') || '';
     const textContent = (selector) => document.querySelector(selector)?.textContent || '';
@@ -369,7 +362,9 @@ async function extractPostData(page) {
   );
 
   return {
-    url: uniquePostUrl(snapshot.canonical || snapshot.url),
+    url: resolvePostUrl({
+      canonical: snapshot.canonical, url: snapshot.url, postPublishedAt, caption,
+    }, requestUrl),
     caption,
     venueName,
     locationText,
@@ -466,27 +461,39 @@ function getRejectReason(item) {
 }
 
 function buildCookieObjects(input) {
-  const cookies = [];
+  const byName = new Map();
+  const addCookie = (name, value) => {
+    const cookieName = normalizeText(name);
+    const cookieValue = String(value || '').trim();
+    if (!cookieName || !cookieValue || COOKIE_ATTRIBUTE_NAMES.has(cookieName.toLowerCase())) return;
+    byName.set(cookieName, {
+      name: cookieName,
+      value: cookieValue,
+      domain: '.instagram.com',
+      path: '/',
+      secure: true,
+      sameSite: 'None',
+      ...(cookieName.toLowerCase() === 'sessionid' ? { httpOnly: true } : {}),
+    });
+  };
+
   const cookieString = normalizeText(input.cookieString);
   if (cookieString) {
     for (const part of cookieString.split(';').map((value) => value.trim()).filter(Boolean)) {
       const index = part.indexOf('=');
       if (index <= 0) continue;
-      cookies.push({
-        name: part.slice(0, index).trim(),
-        value: part.slice(index + 1).trim(),
-        domain: '.instagram.com',
-        path: '/',
-      });
+      addCookie(part.slice(0, index), part.slice(index + 1));
     }
   }
 
-  const sessionId = normalizeText(input.sessionId);
-  if (sessionId && !cookies.some((cookie) => cookie.name === 'sessionid')) {
-    cookies.push({ name: 'sessionid', value: sessionId, domain: '.instagram.com', path: '/' });
+  const sessionIdInput = normalizeText(input.sessionId);
+  const sessionMatch = sessionIdInput.match(/(?:^|;\s*)sessionid=([^;]+)/i);
+  const sessionId = sessionMatch ? sessionMatch[1].trim() : sessionIdInput;
+  if (sessionId && !byName.has('sessionid')) {
+    addCookie('sessionid', sessionId);
   }
 
-  return cookies;
+  return [...byName.values()];
 }
 
 async function getContextCookieDiagnostics(page) {
@@ -607,7 +614,11 @@ await Actor.main(async () => {
     maxRequestRetries: 1,
     navigationTimeoutSecs: 60,
     requestHandlerTimeoutSecs: 90,
+    // A public direct check must not share an account's cookies via the
+    // browser context or the Crawlee session pool, even when requests rotate.
+    persistCookiesPerSession: false,
     launchContext: {
+      useIncognitoPages: true,
       launchOptions: {
         headless: true,
       },
@@ -671,9 +682,15 @@ await Actor.main(async () => {
         return;
       }
 
-      const post = await extractPostData(page);
+      const post = await extractPostData(page, request.url);
+      // An abbreviated caption may omit a deadline present in another field.
+      // Strip each byline before combining the evidence so the publication
+      // date never becomes a second, conflicting offer date.
+      const evidence = [post.caption, post.metaDescription, post.ogDescription]
+        .map(stripInstagramMetaDescriptionPrefix)
+        .filter(Boolean);
       const validity = extractValidity(
-        [...new Set([post.caption, post.metaDescription, post.ogDescription].map(normalizeText))].join(' ; '),
+        [...new Set(evidence)].join(' ; '),
         now,
         post.postPublishedAt,
         input.maxFutureValidityDays,
@@ -720,6 +737,7 @@ await Actor.main(async () => {
     inspectedPosts: Object.values(sourceStats).reduce((sum, entry) => sum + entry.visited, 0),
     queuedPosts: queuedPostCount,
     inputCookieDiagnostics,
+    seedPostUrls: input.seedPostUrls.length,
     sources: sourceStats,
     rejectReasons,
   };
