@@ -1,10 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-28T17:23:09.032Z",
-  "beforeCount": 88,
-  "afterCount": 88,
+  "checkedAt": "2026-12-28T17:33:36.505Z",
+  "beforeCount": 87,
+  "afterCount": 87,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
@@ -53,11 +61,11 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 88,
+    "assessedCount": 87,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 88,
+    "keptCount": 87,
     "assessments": [
       {
         "id": "power-ddb79ed3095f",
@@ -291,7 +299,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -307,12 +315,6 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -595,8 +597,8 @@
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -661,8 +663,8 @@
     }
   ],
   "titleAudit": {
-    "checked": 88,
-    "clear": 83,
+    "checked": 87,
+    "clear": 82,
     "flagged": 5,
     "protected": 1,
     "issues": [

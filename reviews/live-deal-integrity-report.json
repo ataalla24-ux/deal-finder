@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-28T17:24:43.917Z",
+  "checkedAt": "2026-12-28T17:33:46.455Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
     "original": 47,
-    "partial": 23,
+    "partial": 24,
     "conflict": 0,
-    "information": 5,
+    "information": 4,
     "open": 75,
-    "missingEvidence": 23,
-    "informationReview": 5,
+    "missingEvidence": 24,
+    "informationReview": 4,
     "rows": [
       {
         "id": "power-ddb79ed3095f",
@@ -744,22 +744,16 @@
       },
       {
         "id": "jesuszentrum-events",
-        "details": {
-          "pageIdentityVerified": false,
-          "lastPageRead": "2026-12-27T15:36:16.723Z",
-          "currentAddress": false,
-          "scheduleVerified": false
-        },
-        "level": "information",
+        "level": "partial",
         "kind": "official-venue",
-        "reason": "venue-page-needs-review",
-        "receipt": "386c61cb285362704620e4590194993ca35483ce44446ef214b9b831499c2e54",
-        "verifiedAt": "2026-12-01T08:35:06.808Z"
+        "reason": "reviewed-offer-or-terms-changed",
+        "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
+        "verifiedAt": null
       }
     ]
   },
-  "inputFeedVersion": "ff1-49e0251e53520ffe4604",
-  "assessedCount": 88,
+  "inputFeedVersion": "ff1-a63a4411c1633aa9be90",
+  "assessedCount": 87,
   "finalCount": 87,
   "assessedIds": [
     "power-ddb79ed3095f",
@@ -804,7 +798,6 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -940,7 +933,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "fb152daf2b3df91acc417a5c7d033cf55aa3e3d5398857293b489cc470e2aef7",
+  "finalAssessedCoreHash": "3cf3eb21247f59ca82f58bea15ff55bb94258073ccd09c7bd4ebbadf67fcf1d5",
   "source": [
     {
       "id": "power-ddb79ed3095f",
@@ -2837,11 +2830,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 87,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 87,
       "assessments": [
         {
           "id": "power-ddb79ed3095f",
@@ -3091,12 +3084,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -3908,24 +3895,9 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "kind": "lieferando-current-offer-unverified",
-      "decision": {
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
-    "assessments": [
-      {
-        "id": "meta-ig-17957451630296459",
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    ],
+    "assessments": [],
     "restored": [],
     "maxAgeHours": 24
   },
