@@ -111,6 +111,23 @@ export function unlabelledPhotoKey(model,inputHash) {
   return photoDigest(JSON.stringify(['specific-deal-photo-v3-unlabelled',model,inputHash]));
 }
 
+// The local generation key and the final lock always cover the original
+// description. For the model only, omit a merchant's reservation mailbox.
+// Only a single, generic address on that merchant's own host is recognized.
+export function reservationPhotoDescription(deal) {
+  const d=deal?.description;
+  if (typeof d!=='string' || typeof deal.url!=='string' || !/^merchant-web-[a-f0-9]{20}$/.test(deal.id)
+    || d.length>16000 || d.split('@').length!==2 || !d.startsWith(deal.title+' ')) return null;
+  let url;
+  try {url=new URL(deal.url);} catch {return null;}
+  if (url.protocol!=='https:' || url.username || url.password || url.port) return null;
+  const match=d.match(/\bReservierung (?:unter|per E-Mail an) (?:info|reservierung|office)@([a-z0-9.-]+\.[a-z]{2,})(?= |$)/i);
+  if (!match || match[1].toLowerCase()!==url.hostname.replace(/^www\./,'')) return null;
+  const safe=d.replace(match[0],'Reservierung per E-Mail');
+  if (/@|https?:|(?:\d[ /().-]*){7}/i.test(safe)) return null;
+  return safe;
+}
+
 export function generatedPhotoInputHash(deal) {
   return photoDigest(JSON.stringify(['generated-photo-input-v1',
     ...['id','url','brand','category','title','description'].map(field => cleanGeneratedPhotoText(deal?.[field]))]));

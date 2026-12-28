@@ -17,12 +17,12 @@ const read=root=>JSON.parse(fs.readFileSync(path.join(root,GENERATED_IMAGE_CACHE
 const options=root=>({root,now,apiKey:'offline-fixture',batch:{used:0,paused:false},checkPreview:async()=>false,checkModelAccess:async()=>true});
 const fixture=fn=>async()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'specific-image-'));try{await fn(root);}finally{fs.rmSync(root,{recursive:true,force:true});}};
 
-function provider({rejectVision=false,pauseVision=false,unlabelled=false,override={},eligible=true}={}) {
+function provider({target=deal,rejectVision=false,pauseVision=false,unlabelled=false,override={},eligible=true}={}) {
   const calls=[];
   const request=async(url,init,opts)=>{
     const body=JSON.parse(init.body);calls.push({url,body,opts});
     if(url===DEAL_IMAGE_GENERATION_URL) {
-      assert.equal(opts.imageGenerationKey,generatedDealImageKey(deal,{unlabelled}));
+      assert.equal(opts.imageGenerationKey,generatedDealImageKey(target,{unlabelled}));
       assert.match(body.prompt,/ring donut/);
       return Response.json({data:[{b64_json:image.toString('base64')} ]});
     }
@@ -287,4 +287,22 @@ test('exhausted or ambiguous jobs stay held without starving the whole batch',fi
     assert.equal((await prepareGeneratedDealImagePreview(deal,{...opts,now:new Date(+now+2*3600000)})).imagePreparationState,'review-held');
     assert.equal(attempts,before);
   }
+}));
+
+test('merchant booking mailbox is not sent to either model, while the receipt binds the entire offer',fixture(async root=>{
+  const draft={...deal,id:'merchant-web-0123456789abcdef0123',description:deal.title+' Reservierung unter info@example.test August: geschlossen'};
+  const {calls,request}=provider({target:draft,unlabelled:true});
+  const result=await prepareGeneratedDealImagePreview(draft,{...options(root),unlabelled:true,request});
+  assert.equal(result.imagePreparationState,'waiting-publication');
+  assert.equal(calls.length,3);
+  assert.doesNotMatch(JSON.stringify(calls),/info@|example\.test/);
+  for(const entry of [calls[0],calls[2]]) assert.match(JSON.stringify(entry.body),/Reservierung per E-Mail August: geschlossen/);
+  const key=generatedDealImageKey(draft,{unlabelled:true});
+  assert.equal(read(root).entries[key].status,'ready');
+  assert.notEqual(key,generatedDealImageKey({...draft,description:draft.description.replace('info@','office@')},{unlabelled:true}));
+  for(const description of ['Reservierung unter person@example.test',draft.description+' x@y.at']) {
+    const held=await prepareGeneratedDealImagePreview({...draft,description},{...options(root),unlabelled:true,request});
+    assert.equal(held.imagePreparationState,'review-held');
+  }
+  assert.equal(calls.length,3);
 }));

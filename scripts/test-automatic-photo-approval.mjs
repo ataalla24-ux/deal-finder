@@ -167,3 +167,28 @@ test('stay with direct-booking credit preserves the price, date and fresh Meta i
   }
   assert.ok(!hotelStayAd('20 % auf das Frühstück im Hotel Wien'));
 });
+
+test('only proven official reservation mailboxes can be omitted from the image description',async t=>{
+  const {photoDigest}=await import('./deal-photo-contract.mjs');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'reservation-photo-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const title='Jeden 1. Samstag im Monat gratis Teeverkostung';
+  const visit=(addr,extra='')=>{
+    const description=title+' Reservierung unter '+addr+' August: geschlossen'+extra;
+    return {...base,id:'merchant-web-0123456789abcdef0123',title,description,
+      originSource:'vienna-merchant-website',officialFoodReverifiedAt:now.toISOString(),
+      evidence:{source:'official-merchant-page',textSample:description,sourceUrl:base.url,contentHash:photoDigest(description)}};
+  };
+  const draft=visit('info@example.org');
+  assert.ok(mayGenerate(draft));
+  assert.ok(jobMatches(job(draft),now));
+  assert.equal(planPhotos([job(draft)],{now}).length,1);
+  const old={...draft,approvalBlock:{checkedAt:new Date(+now-6*3600000).toISOString(),
+    reasons:[MISSING_PRODUCT_PHOTO],notifiedSignature:JSON.stringify([3,MISSING_PRODUCT_PHOTO])}};
+  assert.ok((await automaticPhotoCandidates([old],root,now)).has(draft.slackTs));
+  for (const unsafe of [visit('person@example.org'),visit('info@other.org'),visit('info@example.org',' x@y.eu'),
+    visit('office@example.org',' +43 123 5678'),{...draft,originSource:'community-submission'},
+    {...draft,slackEditedAt:now.toISOString()},{...draft,evidence:{...draft.evidence,contentHash:'0'.repeat(64)}},
+    {...draft,officialFoodReverifiedAt:''},{...draft,description:draft.description+' text'},{...draft,brand:'contact@elsewhere.org'}])
+    assert.equal(mayGenerate(unsafe),false);
+});

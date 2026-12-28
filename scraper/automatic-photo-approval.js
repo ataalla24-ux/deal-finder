@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {photoDigest,generatedPhotoInputHash} from '../scripts/deal-photo-contract.mjs';
+import {photoDigest,generatedPhotoInputHash,reservationPhotoDescription} from '../scripts/deal-photo-contract.mjs';
 import {dealImageAssetKeyForSelection,previewSelectionVersion} from './deal-image-subject.js';
 import {privateCommunityRow} from '../scripts/community-public-boundary.mjs';
 import {AUTOMATIC_PHOTO_NOTICE as textNotice} from './slack-digest-utils.js';
@@ -70,6 +70,19 @@ export function mayGenerate(d) {
   if (!textOnly(d) || !d.title || !d.category || !d.description || catalogKey(d)) return false;
   const fields=[d.title,d.description,d.brand??'',d.category];
   if (!fields.every(v=>typeof v==='string')) return false;
+  const masked=reservationPhotoDescription(d);
+  if (masked) {
+    // The full merchant text is still required for validation and binding.
+    // A redacted draft cannot turn Community data or a manual edit into a job.
+    if (privateCommunityRow(d) || d.originSource!=='vienna-merchant-website' || d.isBusiness || d.campaignId
+      || d.editedInSlack || d.liveEditedAt || d.slackEditedAt || d.slackFormEditTs || d.lastSlackEditTs
+      || d.liveEditedFields?.length || d.slackEditedFields?.length
+      || d.evidence?.source!=='official-merchant-page' || d.evidence.sourceUrl!==d.url
+      || d.evidence.textSample!==d.description || d.evidence.contentHash!==photoDigest(d.description)
+      || !d.officialFoodReverifiedAt || !Number.isFinite(Date.parse(d.officialFoodReverifiedAt))
+      || /@|https?:|(?:\d[ /().-]*){7}/i.test([d.title,d.brand,d.category].join(' '))) return false;
+    fields[1]=masked;
+  }
   const text=fields.join(' ');
   // Never infer an eligible menu item from a restaurant name or a stale example.
   if (/lieferando\.|wolt\.|foodora\./i.test(d.url||'')
@@ -134,7 +147,11 @@ export async function automaticPhotoCandidates(deals,root,now=new Date()) {
       if (corrected && mayGenerate(corrected) && !rows[generatedDealImageKey(corrected,{unlabelled:true})])
         keys.add(d.slackTs);
     }
-    if (row?.status==='ready' || queued || due
+    // Revisit old eligible reservation holds once. A new job remains bound
+    // to the current Slack reaction and the normal merchant verification.
+    const redactedRetry=!row && !block.automaticPhoto && reservationPhotoDescription(d)
+      && block.notifiedSignature===JSON.stringify([3,missing]) && +now-wasChecked>=22*60000;
+    if (row?.status==='ready' || queued || due || redactedRetry
       || !row && block.notifiedSignature===JSON.stringify([2,missing])) keys.add(d.slackTs);
   }
   return keys;
