@@ -1,0 +1,58 @@
+name: Review outstanding discovery evidence with saved inputs
+on:
+  push:
+    branches: [codex/detail184-20261229]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /package-lock.json
+            /sentry/
+            /reviews/
+            /docs/deals.json
+            /docs/deals-pending-all.json
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: 0613d3cd52a1cc59025020b3d69b21d170ed6766
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: intake
+          ref: 5e3b9376790569ed5a27e082459ad78db30ac323
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/deals.json
+            /docs/deals-pending-all.json
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = d13420299cb30704dbf4d1edf5a31d10a223608e
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/detail184-20261229.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/detail184-20261229.mjs
