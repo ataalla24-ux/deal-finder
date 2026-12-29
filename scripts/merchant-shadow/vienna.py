@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import hashlib
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,6 +13,7 @@ from store import digest, fingerprint, require
 HERE = Path(__file__).resolve().parent
 LEDGER = HERE.parents[1] / "source-state/vienna-daily.json"
 HISTORY = HERE.parent / "vienna-hold-snapshot.json"
+REFERENCE = HERE / "unbound-reference.json"
 LANES = ("websites", "offers", "sitemaps")
 
 
@@ -48,7 +50,6 @@ def historical_slots(ids, groups):
 def reservations(data, groups):
     ids = [fingerprint(value) for value in data.get("unconfirmed", [])]
     require(len(ids) == len(set(ids)))
-    history = historical_slots(ids, groups)
     manifests = list(data.get("heldReservations", []))
     if data["report"].get("status") == "reserved":
         current = data.get("reservation")
@@ -77,9 +78,27 @@ def reservations(data, groups):
             require(host not in bindings)
             bindings[host] = (host, slot, task, "bound")
     require(bindings.keys() <= set(ids))
+    # Bound hosts can leave the queue or move independently of the unbound prefix.
+    history = historical_slots([h for h in ids if h not in bindings], groups)
     return [(bindings[key] if key in bindings else
              (key, history.get(key), None, "historic" if key in history else "unassigned"))
             for key in ids]
+
+
+def unbound_audit(holds, groups, reference):
+    """Report only totals. Neither equal counts nor old group membership prove identity."""
+    n = reference["groupCount"]
+    expected = reference["count"]
+    require(type(n) is int and n > 0 and type(expected) is int and expected > 0)
+    require(re.fullmatch("[a-f0-9]{40}", reference["reference"]))
+    prefix = groups[:n]
+    counts = Counter(slot for _, slot, task, _ in holds if task is None)
+    unbound = sorted(host for host, _, task, _ in holds if task is None)
+    matched = sum(counts[g["slot"]] == g["count"] for g in prefix)
+    return dict(expected=expected, observed=len(unbound), groups=n, matched_groups=matched,
+                unmatched=len(unbound) - sum(counts[k] for k in {g["slot"] for g in prefix}),
+                set_mismatch=int(digest(unbound) != fingerprint(reference["sortedDigest"])),
+                history_mismatch=int(digest(prefix) != fingerprint(reference["groupsDigest"])))
 
 
 def card_record(target, url, card):
@@ -103,6 +122,7 @@ class Inventory:
     reservations: list
     observations: list
     offers: list
+    unbound_audit: dict | None = None
 
     def records(self):
         return {"reservations": self.reservations, "observations": self.observations,
@@ -139,7 +159,10 @@ def inventory(data, groups):
 def read_inventory():
     data = json.loads(LEDGER.read_bytes())
     history = json.loads(HISTORY.read_bytes())
-    return inventory(data, history["groups"])
+    source = inventory(data, history["groups"])
+    source.unbound_audit = unbound_audit(source.reservations, history["groups"],
+                                         json.loads(REFERENCE.read_bytes()))
+    return source
 
 
 def differences(db, snapshot, source):

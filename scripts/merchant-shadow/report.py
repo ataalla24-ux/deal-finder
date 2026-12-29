@@ -39,8 +39,24 @@ def summary(db, sid, source):
     queues = dict(db.execute("SELECT state,count(*) FROM outbox GROUP BY state"))
     return dict(slot=source.slot, lanes=by_lane, reservations=holds,
                 blocked=len(source.reservations), changes=changes, differences=diff,
+                unbound_audit=source.unbound_audit,
                 shadow_review_versions=len(source.reviewable()), outbox_all_snapshots=queues,
                 events=db.execute("SELECT count(*) FROM events").fetchone()[0], transport=False)
+
+
+def audit_matches(audit):
+    return (audit["observed"] == audit["expected"] and audit["matched_groups"] == audit["groups"]
+            and not (audit["unmatched"] or audit["set_mismatch"] or audit["history_mismatch"]))
+
+
+def audit_line(audit):
+    if audit_matches(audit):
+        return ("Alle {observed} ungebundenen Hostkennungen und ihre {groups} historischen Gruppen "
+                "stimmen mit dem Referenzstand überein.").format(**audit)
+    return ("Der Bestand enthält {observed} ungebundene Hosts, die Referenz {expected}. "
+            "{matched_groups} von {groups} historischen Gruppen stimmen in der Größe überein. "
+            "{unmatched} ohne passende Gruppe. Abweichende Prüfsummen für den Bestand "
+            "{set_mismatch}, für die Gruppendaten {history_mismatch}.").format(**audit)
 
 
 def markdown(report):
@@ -73,6 +89,8 @@ def markdown(report):
         f"{report['outbox_all_snapshots'].get('pending',0)} lokale Prüfaufträge warten. "
         f"{report['outbox_all_snapshots'].get('unknown',0)} Versuchsstände sind ungeklärt.",
     ]
+    if report["unbound_audit"] is not None:
+        result += ["", audit_line(report["unbound_audit"])]
     if report["changes"] is None:
         result += ["", "Erstaufnahme ohne früheren Datenbankstand. Zeitliche Änderungen sind nicht messbar."]
     else:
@@ -90,6 +108,12 @@ def main():
     args = parser.parse_args()
     try:
         source = read_inventory()
+        audit = source.unbound_audit
+        if not audit_matches(audit):
+            # The daily runner redirects stdout. Keep the aggregate diagnostic
+            # visible on stderr and fail before opening even the local database.
+            print("Abgleich abgebrochen. " + audit_line(audit), file=sys.stderr)
+            return 1
         with closing(Store(args.db)) as store:
             sid = mirror(store, source)
             store.recover()
