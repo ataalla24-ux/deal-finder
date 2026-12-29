@@ -9,6 +9,8 @@ import { test } from 'node:test';
 const publisher = fileURLToPath(new URL('./commit-generated.mjs', import.meta.url));
 const outputs = ['docs/source-review-cache.json', 'docs/live-deal-llm-checkpoint.json', 'docs/live-deal-llm-review.json'];
 const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+  // The isolated file:// fixture has only main, even in a branch CI run.
+  GIT_GENERATED_BRANCH: 'main',
   GIT_AUTHOR_NAME: 'Offline checkpoint test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
   GIT_COMMITTER_NAME: 'Offline checkpoint test', GIT_COMMITTER_EMAIL: 'test@example.invalid',
   GIT_ALLOW_PROTOCOL: 'file', GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };

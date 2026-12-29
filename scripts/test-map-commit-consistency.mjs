@@ -71,6 +71,8 @@ const SOURCE_INPUTS = [
 ];
 const GIT_ENV = {
   ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+  // The isolated file:// fixture has only main, even in a branch CI run.
+  GIT_GENERATED_BRANCH: 'main',
   GIT_AUTHOR_NAME: 'Map Consistency Test',
   GIT_AUTHOR_EMAIL: 'map-test@example.com',
   GIT_COMMITTER_NAME: 'Map Consistency Test',
