@@ -1,22 +1,14 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-29T23:43:51.099Z",
-  "beforeCount": 99,
-  "afterCount": 99,
+  "checkedAt": "2026-12-29T23:57:06.066Z",
+  "beforeCount": 100,
+  "afterCount": 100,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
-    },
-    {
-      "id": "meta-ig-17888338026528890",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "title",
-        "description"
-      ]
     },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
@@ -44,12 +36,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 99,
+    "assessedCount": 100,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 99,
+    "keptCount": 100,
     "assessments": [
+      {
+        "id": "benefit-drei-plus-bc9830c4ee323086",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
       {
         "id": "flight-0dab97d50e8cb9191b4f",
         "eligible": false,
@@ -650,7 +648,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 2,
+    "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -659,16 +657,6 @@
     "reasoningMode": "pro"
   },
   "enrichment": [
-    {
-      "id": "meta-ig-17888338026528890",
-      "fields": [
-        "title",
-        "description"
-      ],
-      "reason": "model-disabled-for-this-run",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
-    },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
       "fields": [
@@ -698,15 +686,15 @@
     }
   ],
   "titleAudit": {
-    "checked": 99,
-    "clear": 93,
+    "checked": 100,
+    "clear": 94,
     "flagged": 6,
-    "protected": 2,
+    "protected": 3,
     "issues": [
       {
         "id": "meta-ig-17888338026528890",
-        "issue": "social-title",
-        "status": "model-disabled-for-this-run"
+        "issue": "title-too-long",
+        "status": "protected-fields"
       },
       {
         "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
