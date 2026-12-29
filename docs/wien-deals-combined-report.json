@@ -1,60 +1,1706 @@
 {
+  "generatedAt": "2026-12-29T07:36:27.474Z",
   "processing": {
     "opening": 414,
-    "received": 0,
-    "added": 0,
-    "repeated": 0,
-    "closed": 0,
+    "received": 56,
+    "added": 51,
+    "repeated": 5,
+    "closed": 2,
     "merged": 0,
-    "pending": 405,
-    "awaitingDelivery": 9,
-    "observed": 0,
+    "pending": 453,
+    "awaitingDelivery": 10,
+    "observed": 56,
     "restored": 0
   },
-  "generatedAt": "2026-12-28T22:55:11.445Z",
-  "status": "deferred",
-  "message": "No configured hashtag is currently eligible. 3 still-valid prior deal(s) retained.",
-  "hashtags": [],
+  "status": "healthy",
+  "message": "3 evidence-checked Graph deal(s) from this scan, 2 retained from earlier runs, 0 recovered from media.",
+  "hashtags": [
+    "wienisst",
+    "viennafood",
+    "wienfood"
+  ],
   "pausedHashtags": [
     "viennarestaurants",
     "wienkaffee",
     "wienfoodie",
     "wienergastro",
     "essenwien",
-    "viennaeats",
-    "viennafood",
-    "wienfood",
-    "wienisst"
+    "viennaeats"
   ],
-  "windowDeferred": true,
-  "fetchedPosts": 0,
+  "windowDeferred": false,
+  "fetchedPosts": 56,
   "cachedGraphPosts": 0,
-  "totalDeals": 0,
-  "retainedPreviousDeals": 3,
-  "sources": [],
-  "rejectionReasons": {},
-  "budgetDeferred": false,
+  "uniquePosts": 60,
+  "totalDeals": 5,
+  "retainedPreviousDeals": 2,
+  "rescueEligible": 30,
+  "rescuedDeals": 0,
+  "mediaEvidence": {
+    "status": "ok",
+    "eligible": 5,
+    "selected": 5,
+    "cached": 25,
+    "analyzed": 5,
+    "withOcrText": 5,
+    "withVisionImages": 5,
+    "aiCalls": 5,
+    "analysisConcurrency": 2,
+    "tesseractTimeoutMs": 10000,
+    "aiConcurrency": 2,
+    "visionDetail": "high",
+    "visionMaxImages": 3,
+    "visionCalls": 5,
+    "aiAccepted": 0,
+    "aiSkippedLowIntent": 0,
+    "aiSkippedUnrecoverable": 0,
+    "analysisWallTimeMs": 6731,
+    "analysisTotalItemTimeMs": 8276,
+    "analysisMaxItemTimeMs": 2880,
+    "aiWallTimeMs": 60662,
+    "aiTotalRequestTimeMs": 110636,
+    "aiMaxRequestTimeMs": 26629,
+    "inputTokens": 55373,
+    "outputTokens": 7160,
+    "totalTokens": 62533,
+    "errors": [],
+    "warnings": [],
+    "downloadAttempts": 11,
+    "downloadRetries": 0,
+    "originalDownloads": 11,
+    "retryableFailures": 0,
+    "retriedCacheEntries": 0,
+    "aiRetryBudgetDeferred": 0,
+    "ocrSlotsRecovered": 0,
+    "duplicateEntries": 0,
+    "skippedResolved": 0,
+    "aiSkippedCircuitOpen": 0,
+    "aiCircuit": null,
+    "errorCounts": {},
+    "warningCounts": {},
+    "llmConfigured": true,
+    "visionConfigured": true,
+    "backlogResumed": 0,
+    "backlogExpired": 0,
+    "backlogInvalid": 0,
+    "audit": {
+      "analyzedIds": [
+        "20a2bf56a9393464b3748c115f736423caabd6c1677f4a384fa7da74b091ae95",
+        "6a6143af87023aeda5e1bc4dab27d60b97eefec7ad0f03c179ab8a096139caf8",
+        "d1a710a42aeaf4ea40ff61836f394d534c76841abd3ca264768530f5f840d273",
+        "872eb7f68947cb3dd5d7eb53561800ab877fd4b19d0b06b40f42476ebb0d7b44",
+        "6ffa0316bc830ca7875abde1fffab364b2977fe2c00221c2e7b03a126ca4d40d"
+      ],
+      "aiCallIds": [
+        "20a2bf56a9393464b3748c115f736423caabd6c1677f4a384fa7da74b091ae95",
+        "6a6143af87023aeda5e1bc4dab27d60b97eefec7ad0f03c179ab8a096139caf8",
+        "d1a710a42aeaf4ea40ff61836f394d534c76841abd3ca264768530f5f840d273",
+        "872eb7f68947cb3dd5d7eb53561800ab877fd4b19d0b06b40f42476ebb0d7b44",
+        "6ffa0316bc830ca7875abde1fffab364b2977fe2c00221c2e7b03a126ca4d40d"
+      ],
+      "contentReusedIds": [],
+      "ocrReusedIds": [],
+      "expiredIds": [],
+      "expiredUnattempted": 0,
+      "retryDeferred": 0
+    },
+    "extraOcr": 0,
+    "contentReused": 0,
+    "offerPromotions": 0,
+    "providerPaused": false,
+    "runtimeDeferred": 0,
+    "mediaRefreshAttempts": 0,
+    "mediaRefreshRecovered": 0,
+    "mediaRefreshItemFailures": 0,
+    "mediaRefreshBlocked": false,
+    "extraOcrSkippedForSize": 0,
+    "tools": {
+      "tesseract": true,
+      "ffmpeg": true,
+      "ffprobe": true
+    },
+    "ocrAvailable": true,
+    "ocrReused": 0,
+    "ocrWorkers": 2,
+    "ocrWorkerPeak": 2,
+    "extraDuringAi": 0,
+    "backlogPending": 0,
+    "backlogOldestAt": null
+  },
   "requestBudget": {
-    "requests": 0,
+    "requests": 12,
     "maxRequests": 30,
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 5,
     "stopped": false,
     "reason": ""
   },
+  "budgetDeferred": false,
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 12,
+    "reserved": 15,
     "stopped": false,
     "reason": "",
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 5,
     "waitedMs": 0,
-    "pacingMs": 0,
+    "pacingMs": 14387,
     "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
     "stopKind": ""
-  }
+  },
+  "sources": [
+    {
+      "hashtag": "wienisst",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 11,
+        "newPosts": 0,
+        "stopReason": "exhausted",
+        "incomplete": false,
+        "resumed": true
+      },
+      "fetched": 11,
+      "accepted": 0,
+      "mediaFieldMode": "originals",
+      "mediaLimit": 25
+    },
+    {
+      "hashtag": "viennafood",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 25,
+        "newPosts": 3,
+        "stopReason": "page-limit",
+        "incomplete": true,
+        "resumed": true
+      },
+      "fetched": 25,
+      "accepted": 3,
+      "mediaFieldMode": "originals",
+      "mediaLimit": 25
+    },
+    {
+      "hashtag": "wienfood",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 20,
+        "newPosts": 2,
+        "stopReason": "page-limit",
+        "incomplete": true,
+        "resumed": false
+      },
+      "fetched": 20,
+      "accepted": 0,
+      "mediaFieldMode": "originals",
+      "mediaLimit": 25
+    }
+  ],
+  "rejectionReasons": {
+    "no-concrete-offer": 36,
+    "excluded-promotion-type": 2,
+    "alcohol-offer": 5,
+    "general-recommendation": 4,
+    "weak-food-offer": 2,
+    "post-too-old": 7
+  },
+  "candidateAudit": [
+    {
+      "id": "18107349116467415",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhhhvpqjXdo/",
+      "title": "Consider this your invitation to the breakfast club ☕️⁠ ⁠ Slow mornings, good coffee, beautiful plates and even better company. Your table at CHEZ BERNARD is waiting. Join us for b",
+      "text": "Consider this your invitation to the breakfast club ☕️⁠ ⁠ Slow mornings, good coffee, beautiful plates and even better company. Your table at CHEZ BERNARD is waiting. Join us for breakfast – we’ll save you a seat! 🥐⁠ ⁠ #chezbernardvienna #viennabreakfast #breakfastinvienna #viennafood⁠ ⁠ (c) dineyourjourney (photo 4 & 7)",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-29T07:20:55+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T07:36:27.474Z",
+        "ocrText": "Cs Cid | | Sig ’ a / of fy Ze, Wij Ä Li J fi ES u er u. E fr : N C4 i ae wa > Aa a : ’ {f Sa ie SS : re i pn BER ee / a Ra h Ze r y Fin FIT ay N nn - Pre ach ei En. rd The ee > ia ’ me BERN fens. é 4 G i Z ’ = Ss 7 -P,, — Ne r I fe : = 3 ww; 7 : ? 3 4 AEE x 4 . \\“ \"A 4 wi \\ ee $ | Par : a Be NEE SS seein td eG 3% x ia! RE ©. oe” ER | ; . a * ey Im}: Te ar A y “a a. “ten 7 =, \" a j , T, ad E 12.1 N; ~ ‘ % 2 <*> gy > - \\ zu *= —~ <r",
+        "assetCount": 4,
+        "imageCount": 4,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "offerText": "Join us for breakfast – we’ll save you a seat!",
+          "locationText": "CHEZ BERNARD, Vienna",
+          "validityText": "",
+          "exclusion": "generic-content",
+          "usage": {
+            "inputTokens": 14054,
+            "outputTokens": 2190,
+            "totalTokens": 16244
+          }
+        }
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18070463279520862",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhhhYrCCPmG/",
+      "title": "Krautrouladen 😋 Gefüllt mit Bio-Faschiertem waldgut.fleischereien, mit Sauerrahm und Speck goldbraun überbacken. Austrian cabbage-rolls with minced meat and a golden sour-cream an",
+      "text": "Krautrouladen 😋 Gefüllt mit Bio-Faschiertem waldgut.fleischereien, mit Sauerrahm und Speck goldbraun überbacken. Austrian cabbage-rolls with minced meat and a golden sour-cream and bacon crust – winter comfort food from Vienna 🤍🍽️☺️ What are cabbage-rolls called in your country?👇🏻 #schmakofitz #viennafood #krautrouladen #comfortfood 📷©️ boma.g",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-29T07:17:22+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T07:36:27.474Z",
+        "ocrText": "es N MU ° | Cx \\ AU EINE a | 7 » AU p> | Tr » AU ' tp» | 4 Zug | Fr 7 ee \\ | xf | 7 ER \\ eo i „#3 Ba p- - | Pan ze a = P ; 4 . Hr rt : — a | FRE oes ET I\\\\\\ Ages) = = “<<. 3 | 4 ‘ee E =~ RENT",
+        "assetCount": 4,
+        "imageCount": 0,
+        "videoFrameCount": 10,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "offerText": "",
+          "locationText": "Vienna",
+          "validityText": "",
+          "exclusion": "generic-content",
+          "usage": {
+            "inputTokens": 12804,
+            "outputTokens": 1042,
+            "totalTokens": 13846
+          }
+        }
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18004586931046041",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhhf3hWJKU0/",
+      "title": "Was hast du uns hier Schönes gezaubert, Anne? 🤍 Der ganze Tisch voll, und alles nach Mamas Originalrezept. Ehrlich? Es schmeckt, als wäre man bei jemandem zu Hause eingeladen. Mah",
+      "text": "Was hast du uns hier Schönes gezaubert, Anne? 🤍 Der ganze Tisch voll, und alles nach Mamas Originalrezept. Ehrlich? Es schmeckt, als wäre man bei jemandem zu Hause eingeladen. Mahlzeit! 🍽️ 📍 Café Derwisch, Gürtel Welchen Teller nimmst du als Erstes? 👇 #derwisch #cafederwisch #wienfood #wienessen #foodwien #mamasküche #adana #sarma #imambayildi #yavankofte",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-29T07:06:07+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18358342726253031",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhhe3VvMivn/",
+      "title": "Was darf’s heute sein? 👀 🥐 Croissant mit Spiegelei 🍵 Matcha Latte 🥩 Steak & Kartoffeln 🍰 Cheesecake 👇 Schreib uns deinen Favoriten 📍 Lazarettgasse 43, 1090 Wien #wienfood #v",
+      "text": "Was darf’s heute sein? 👀 🥐 Croissant mit Spiegelei 🍵 Matcha Latte 🥩 Steak & Kartoffeln 🍰 Cheesecake 👇 Schreib uns deinen Favoriten 📍 Lazarettgasse 43, 1090 Wien #wienfood #viennafood #wiencafe #frühstückwien #foodreels",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-29T06:55:40+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T07:36:27.474Z",
+        "ocrText": "Ta “Uazarettgasse 43, 1990 Wien | B = | ‘ N Ae, SPSS a = Whazarettgasse 43, 1090 Wien \\ , | | | IR ple 2 Lai aes . EN u ees rer; De = f N In ys [= fi. a 3 Whazarettgasse 43, 1090 Wien \\ 7 ” | Be i R R “ oe h A ee = 4 7 \\Lazarettgasse 43, 1090 Wien",
+        "assetCount": 1,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "offerText": "Croissant mit Spiegelei, Matcha Latte, Steak & Kartoffeln, Cheesecake",
+          "locationText": "Lazarettgasse 43, 1090 Wien",
+          "validityText": "",
+          "exclusion": "generic-content",
+          "usage": {
+            "inputTokens": 11074,
+            "outputTokens": 1337,
+            "totalTokens": 12411
+          }
+        }
+      },
+      "hashtags": [
+        "viennafood",
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18143653228650590",
+      "status": "collector-accepted",
+      "url": "https://www.instagram.com/reel/DhgmUpxsNEk/",
+      "title": "Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside",
+      "text": "I made some mistakes eating in Vienna so you don’t have to 🇦🇹 Where I’d eat again (and what I’d skip): ✅ Café Demel: their famous Kaiserschmarrn with plums. Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside. ✅ Joseph Brot: get the breakfast. Fresh Kaiser rolls, a soft egg and yogurt with granola. Simple, but everything tastes real. ✅ Würstelstand by the Opera: a Käsekrainer at night with the Opera lit up behind you. ✅ Anker bakery: my go-to before catching a train. Get the Käsekrainer im Schlafrock. ❌ The salmon sandwich at Anker: so much mustard and horseradish I couldn’t finish it. Tip: if you see “Kren” on a label in Austria, that’s horseradish! ❌ The Sachertorte at Hotel Sacher: honestly? Underwhelming. Just a chocolate cake to me. (Episode on why it’s so famous coming soon 👀) ☕ CaffèCouture: the milk was so foamy and soft, perfectly made. It felt like a hug in my mouth. It was incredible! I’d definitely recommend it, and I hope it stays a secret gem, because it truly is. It wasn’t crowded at all, the perfect place for a relaxed time. Only a couple of steps away from Café Central, but much more private and cozy. Have you tried the Sachertorte? Do you agree or am I crazy? 👇 #vienna #viennafood #wheretoeatvienna #solofemaletravel #austria",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "hotel",
+      "pubDate": "2026-12-28T22:42:34+0000",
+      "rejectionReason": "",
+      "qualityScore": 78,
+      "viennaVerified": true,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17949963180089549",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgYg_eRdAr/",
+      "title": "Chaos, außer unsere Burger 👀🍔! 📍Kleine Stadtgutgasse 10, 1020 Wien 🕚 Mo–So | 11:00–00:00 Uhr +43 660 1933019 🌐 www.2ndstreetburger.at #burger #wienfood #2ndstreetburger #comed",
+      "text": "Chaos, außer unsere Burger 👀🍔! 📍Kleine Stadtgutgasse 10, 1020 Wien 🕚 Mo–So | 11:00–00:00 Uhr +43 660 1933019 🌐 www.2ndstreetburger.at #burger #wienfood #2ndstreetburger #comedy",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T20:41:13+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18114018590319414",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgXereqcFH/",
+      "title": "Crispy on the outside, fluffy on the inside and loaded with flavour. 🍟✨ Your next food stop in Vienna? Golden Frites. 🕛 Sun – Thu: 11:30 AM – 8 PM 🕛 Fri – Sat: 11:30 AM – 9 PM \ud83d",
+      "text": "Crispy on the outside, fluffy on the inside and loaded with flavour. 🍟✨ Your next food stop in Vienna? Golden Frites. 🕛 Sun – Thu: 11:30 AM – 8 PM 🕛 Fri – Sat: 11:30 AM – 9 PM 📍 Neubaugasse 48 #goldenfrites #doublefried #goldcertified #viennafood #neubaugasse",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T20:32:09+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 5,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18187767436441670",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgT32RBHCI/",
+      "title": "𝗚𝗘𝗥𝗚𝗘𝗟𝗬𝗦 | 𝗟𝗨𝗦𝗧 𝗔𝗨𝗙 𝗚𝗘𝗡𝗨𝗦𝗦 Es wird wieder Zeit für besondere Geschmackserlebnisse, schöne Abende und gemeinsame Stunden bei gutem Essen und einem Glas Wein. Un",
+      "text": "𝗚𝗘𝗥𝗚𝗘𝗟𝗬𝗦 | 𝗟𝗨𝗦𝗧 𝗔𝗨𝗙 𝗚𝗘𝗡𝗨𝗦𝗦 Es wird wieder Zeit für besondere Geschmackserlebnisse, schöne Abende und gemeinsame Stunden bei gutem Essen und einem Glas Wein. Unsere Steingarnelen mit Belugalinsen und Mango-Koriander-Salsa machen schon jetzt Appetit darauf. Ab 7. Jänner decken wir wieder für euch auf. #gergelys #schlossquadrat #viennafood #foodlovers #kulinarik #genuss #wien #margareten",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T20:00:04+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18215068987329908",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgPuVjKARX/",
+      "title": "Christmas holidays in Vienna 🎄✨🥂 #vienna #christmas #holidays #minivlog #viennafood",
+      "text": "Christmas holidays in Vienna 🎄✨🥂 #vienna #christmas #holidays #minivlog #viennafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T19:30:59+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17938986948200651",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgO8WKRDbS/",
+      "title": "Book your table now! 📍 Momoya19, 1190 #asianfood #sushi #wien #vienna #viennafood",
+      "text": "Book your table now! 📍 Momoya19, 1190 #asianfood #sushi #wien #vienna #viennafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T19:17:17+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18139524853835317",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgOvAMKg_H/",
+      "title": "Wien kann Würstel. Trixie auch. 😮‍💨 📍 1070 Urban-Loritz-Platz 1 ... #bbq #wien #trixiekiddos #barbecue #wienisst",
+      "text": "Wien kann Würstel. Trixie auch. 😮‍💨 📍 1070 Urban-Loritz-Platz 1 ... #bbq #wien #trixiekiddos #barbecue #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T19:15:28+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "17875257075678871",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgNAsGRzdM/",
+      "title": "𝗚𝗘𝗥𝗚𝗘𝗟𝗬𝗦 | 𝗟𝗨𝗦𝗧 𝗔𝗨𝗙 𝗚𝗘𝗡𝗨𝗦𝗦 Es wird wieder Zeit für besondere Geschmackserlebnisse, schöne Abende und gemeinsame Stunden bei gutem Essen und einem Glas Wein. Un",
+      "text": "𝗚𝗘𝗥𝗚𝗘𝗟𝗬𝗦 | 𝗟𝗨𝗦𝗧 𝗔𝗨𝗙 𝗚𝗘𝗡𝗨𝗦𝗦 Es wird wieder Zeit für besondere Geschmackserlebnisse, schöne Abende und gemeinsame Stunden bei gutem Essen und einem Glas Wein. Unsere Steingarnelen mit Belugalinsen und Mango-Koriander-Salsa machen schon jetzt Appetit darauf. Ab 7. Jänner decken wir wieder für euch auf. #gergelys #schlossquadrat #viennafood #foodlovers #kulinarik #genuss #wien #margareten",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T19:00:06+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17960355177037051",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgMt6cDXzL/",
+      "title": "・ 📍Rascal ・ 👕(tops)PULL & BEAR 👚(inner)intimissimi 💍Bijou Vie, gram, CHAUMET ⛓️(necklace)CLOUT 👜BALLY ・ Christmas Dinner date🎅 toooooo much accessories on my ears and fingers",
+      "text": "・ 📍Rascal ・ 👕(tops)PULL & BEAR 👚(inner)intimissimi 💍Bijou Vie, gram, CHAUMET ⛓️(necklace)CLOUT 👜BALLY ・ Christmas Dinner date🎅 toooooo much accessories on my ears and fingers🥳 ・ #rascal #rascalwien #wien #wienfood #viennafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T18:57:31+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T02:32:37.120Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 4,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood",
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18093660758686485",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgJsNdjyOu/",
+      "title": "Wenn die Abendplanung eigentlich entspannt aussehen sollte, aber dein Sushi-Craving einfach gewinnt. Schnapp dir deine liebsten Leute und genießt frische Vibes für zu Hause. 🍣✨ #w",
+      "text": "Wenn die Abendplanung eigentlich entspannt aussehen sollte, aber dein Sushi-Craving einfach gewinnt. Schnapp dir deine liebsten Leute und genießt frische Vibes für zu Hause. 🍣✨ #wien #vienna #wienfood #sushi #sushilovers #sushitime #japanesefood #sushiporn #foodie #foodporn #freshsushi #sushibar #dinnervibes #seesushi #seesushiwien #viennafoodie #wienisst #sushivibes #austriafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T18:31:12+0000",
+      "rejectionReason": "excluded-promotion-type",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst",
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17985581658136526",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgJYJEjii5/",
+      "title": "What does a 10 really mean? In The Cookit Guide, scores are not decoration. 9.0 and above is exceptional — worth travelling for. 8.0 to 8.9 is excellent. 7.0 to 7.9 is good, with r",
+      "text": "What does a 10 really mean? In The Cookit Guide, scores are not decoration. 9.0 and above is exceptional — worth travelling for. 8.0 to 8.9 is excellent. 7.0 to 7.9 is good, with reservations. Below 7.0: skip it. Food, wine, place and value. The same test at every table, in every city. A high score is earned, never given. Save this for the first inspection. Where should the Guide go first? #TheCookitGuide #FoodGuide #RestaurantReview #WineGuide #FoodTravel #FineDining #ViennaFood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T18:28:24+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18034785389928993",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhgJKRoBeo-/",
+      "title": "🍕 Pizza Diavola – mit schwarzen Oliven! 🫒 Würzig, herzhaft und voller Geschmack. Ein italienischer Klassiker mit einer feurigen Note! ❤️ Nur bei IL LUSSO. 📍 Mollardgasse 62/3, 1",
+      "text": "🍕 Pizza Diavola – mit schwarzen Oliven! 🫒 Würzig, herzhaft und voller Geschmack. Ein italienischer Klassiker mit einer feurigen Note! ❤️ Nur bei IL LUSSO. 📍 Mollardgasse 62/3, 1060 Wien #IlLusso #PizzaDiavola #PizzaLovers #WienFood #italianpizza",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T18:27:22+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17888744577627880",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgCzzXk9UZ/",
+      "title": "Noch Baustelle. Bald Schmaus. Wir bauen hier keine Showküche. Wir bauen einen Tisch, an dem Österreich geteilt wird — ob ihr wollt oder nicht. 23. Jänner, Annagasse 7. Merkt euch d",
+      "text": "Noch Baustelle. Bald Schmaus. Wir bauen hier keine Showküche. Wir bauen einen Tisch, an dem Österreich geteilt wird — ob ihr wollt oder nicht. 23. Jänner, Annagasse 7. Merkt euch das Datum, Mausi. Was gehört auf einen Wiener Tisch? Und nein, Ketchup ist keine Antwort. — Still a construction site. Soon a feast. We are not building a show kitchen. We are building a table where Austria gets shared — whether you like it or not. 23 January, Annagasse 7. Save the date, Mausi. What belongs on a Viennese table? And no, ketchup is not an answer. #ÖsterreichWirdGeteilt #SchmausWien #WienIsst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:31:18+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18079564994487178",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgBnTcPdFb/",
+      "title": "From Mozart's questionable nightlife to one of Vienna's coolest pubs… 🍻🎶 Welcome to kolarbeisl Vienna's history is full of surprises, and some stories are best enjoyed over a bee",
+      "text": "From Mozart's questionable nightlife to one of Vienna's coolest pubs… 🍻🎶 Welcome to kolarbeisl Vienna's history is full of surprises, and some stories are best enjoyed over a beer and a delicious flatbread. 👀 Want to discover more hidden stories, local gems and amazing bites? Join us today at Tipsy Bites Tours!❤️ Follow us for more unexpected Vienna discoveries. tipsybitestours.com #vienna #viennafood #viennafoodie #viennaeats #visitvienna",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:26:15+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18195478081413514",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhgAV5AoPqJ/",
+      "title": "These Christmas days involve a lot of food. 🤪 Although we’ve eaten our fair share these past few days, we still had to check out vivalamammavienna! We were told they have deliciou",
+      "text": "These Christmas days involve a lot of food. 🤪 Although we’ve eaten our fair share these past few days, we still had to check out vivalamammavienna! We were told they have delicious Neapolitan-style pizza. 🍕 And we were not disappointed! It was nice and fluffy but still crispy along the crust. We also also loved their pasta “Parma is my Boyfriend” with zucchini sauce and guanciale! They have different types of pasta, including meat and seafood options. 🍝 Make sure you always leave room for dessert. 🍨 They offer lots of delicious dolci, like gelato, cheesecake, tiramisu, and chocolate brownies! Fun fact: The restaurant was founded in Vienna, but they opened a place in Los Angeles this year! We also wish them the best across the pond, the pizza is great! 🌴 📍 Dr.-Karl-Lueger-Platz 5, 1010 Vienna #viennafoodie #viennafood #viennarestaurant #italianfood (invitation)",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:10:51+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18351666790251056",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhf_9tMjlKx/",
+      "title": "Unser Barkeeper macht sich schon mal warm für Silvester! 🍸🥂 Die Shaker stehen bereit, die Cocktails sind gemixt und wir sind bereit, das Jahr gebührend ausklingen zu lassen. Chee",
+      "text": "Unser Barkeeper macht sich schon mal warm für Silvester! 🍸🥂 Die Shaker stehen bereit, die Cocktails sind gemixt und wir sind bereit, das Jahr gebührend ausklingen zu lassen. Cheers auf einen gelungenen Jahresabschluss! 🥳 #cocktails #silvester #newyearseve #viennafood #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:06:38+0000",
+      "rejectionReason": "alcohol-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst",
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18117085157265335",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf_vWRBrCD/",
+      "title": "Three layers. One sip. 🍓🍵 Strawberry, milk or matcha: which is your favourite? Send this to your matcha buddy! 📍 P’AM — 1070 Vienna #StrawberryMatcha #MatchaASMR #ViennaFood #Wi",
+      "text": "Three layers. One sip. 🍓🍵 Strawberry, milk or matcha: which is your favourite? Send this to your matcha buddy! 📍 P’AM — 1070 Vienna #StrawberryMatcha #MatchaASMR #ViennaFood #Wien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:05:07+0000",
+      "rejectionReason": "general-recommendation",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17959022271357313",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf_Z5IvTxa/",
+      "title": "One glass, two moments. 🍓🍵 Which side would you choose? Send this to your matcha buddy! 📍 P’AM — 1070 Vienna #StrawberryMatcha #MatchaVienna #ViennaFood #FoodASMR",
+      "text": "One glass, two moments. 🍓🍵 Which side would you choose? Send this to your matcha buddy! 📍 P’AM — 1070 Vienna #StrawberryMatcha #MatchaVienna #ViennaFood #FoodASMR",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:01:47+0000",
+      "rejectionReason": "general-recommendation",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18107399810055390",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhf_XtxADq8/",
+      "title": "Das Jahr klingt bei uns mit einem Glas Tee aus. Frisch aufgebrüht in der Kupferkanne und am besten mit Zeit und guter Gesellschaft getrunken. Danke, dass ihr 2026 bei uns wart 🤍 \ud83d",
+      "text": "Das Jahr klingt bei uns mit einem Glas Tee aus. Frisch aufgebrüht in der Kupferkanne und am besten mit Zeit und guter Gesellschaft getrunken. Danke, dass ihr 2026 bei uns wart 🤍 📍 Rennweg 92, 1030 Wien #1030wien #wienfood #teatime #viennafood #babylonwien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T17:00:06+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18407997475205635",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhf9jXOHpIM/",
+      "title": "Mutti's Mittagsmenü ❤️ 29. - 30. Dezember 📅 Tuesday – Wednesday | €13.90 📍 Franz-Josefs-Kai 29, 1010 Vienna #mittagsmenü #amoredellamutti #muttiliebe #italienischessen #pizza #pa",
+      "text": "Mutti's Mittagsmenü ❤️ 29. - 30. Dezember 📅 Tuesday – Wednesday | €13.90 📍 Franz-Josefs-Kai 29, 1010 Vienna #mittagsmenü #amoredellamutti #muttiliebe #italienischessen #pizza #pasta #lunchvienna #viennafood #wien #italianrestaurant #mittagspause #1010wien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:45:19+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18029248640715105",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhf9haJDcJD/",
+      "title": "🇦🇹 Un véritable voyage au cœur de la gastronomie autrichienne ! 😍 Du célèbre Wiener Schnitzel au savoureux Gulasch, jusqu’au gourmand Kaiserschmarrn en dessert… De quoi se régal",
+      "text": "🇦🇹 Un véritable voyage au cœur de la gastronomie autrichienne ! 😍 Du célèbre Wiener Schnitzel au savoureux Gulasch, jusqu’au gourmand Kaiserschmarrn en dessert… De quoi se régaler et découvrir les incontournables de la cuisine viennoise ! 🍽️❤️ #ViennaFood #Schnitzel #Gulasch #austria #FoodLovers",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:44:45+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T02:32:37.120Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18083733752769905",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf9PJjKQFH/",
+      "title": "Here are the 5 best things I ate in Vienna in 2026 - as a Vienna content creator who ate a LOT. Or I mean, not as much as previous years - here’s to more Vienna food content in 202",
+      "text": "Here are the 5 best things I ate in Vienna in 2026 - as a Vienna content creator who ate a LOT. Or I mean, not as much as previous years - here’s to more Vienna food content in 2027! In no particular order: 🍜 babida_restaurant_wien 🐟 bluen_foods 🥐 karl.vienna 🇦🇹 zum.bretschneider 🍉 oben.rooftop Also, quick note: I only counted things I made videos about for the first time in 2026. ☺️ What Vienna resturants do I need to check out in 2027!? Let me know in the comments! And honestly, if there's any PHENOMENAL restaurants in other parts of Austria, lemme know about those too! And, as always, follow me for another year of Vienna food tips, as well as Vienna events, things to do in Vienna and more! #vienna #viennaaustria #wien #viennafood #viennafoodguide",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:43:48+0000",
+      "rejectionReason": "general-recommendation",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18081789047775689",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf7QUtzTt-/",
+      "title": "the hell is an Açaí Bowl? 😂 Give me that Turkish Grill! 🔥🥩 Saftiger Kebap, echte Grillkunst und authentischer türkischer Geschmack. 😍 📍 Diyar Restaurant Wien #DiyarRestaurant ",
+      "text": "the hell is an Açaí Bowl? 😂 Give me that Turkish Grill! 🔥🥩 Saftiger Kebap, echte Grillkunst und authentischer türkischer Geschmack. 😍 📍 Diyar Restaurant Wien #DiyarRestaurant #TurkishGrill #Kebap #WienFood #foodlovers",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:26:14+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 5,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18113092181210279",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf43KcNQAi/",
+      "title": "Achtung, Suchtgefahr! 🔥🍗 Unsere Buffalo Wings: außen crispy, innen juicy und ordentlich spicy. Mit wem teilst du – oder lieber gar nicht? 👀 📍 Chickenplus | 1160 Wien #chickenpl",
+      "text": "Achtung, Suchtgefahr! 🔥🍗 Unsere Buffalo Wings: außen crispy, innen juicy und ordentlich spicy. Mit wem teilst du – oder lieber gar nicht? 👀 📍 Chickenplus | 1160 Wien #chickenplus #buffalowings #crispychicken #wienfood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:06:46+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17888739294528505",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhf4ak4kkMH/",
+      "title": "a little crunch, a lot of love ✨ Unser hausgemachtes Granola – freshly made, mit ganz viel Liebe & den besten Zutaten. 🤎 Perfekt für cozy winter mornings, ein entspanntes Frühstüc",
+      "text": "a little crunch, a lot of love ✨ Unser hausgemachtes Granola – freshly made, mit ganz viel Liebe & den besten Zutaten. 🤎 Perfekt für cozy winter mornings, ein entspanntes Frühstück zuhause oder als kleines Geschenk für eure Lieblingsmenschen. Ob mit Joghurt, frischen Früchten oder einfach direkt aus dem Glas – a little something to make your mornings better. Because homemade just tastes better. ✨ 📍 Marxergasse 9, 1030 Wien #dasgoldstueck #homemadegranola #breakfastlove #viennacafe #wienfood #cozybreakfast #homemadegoodness #viennabrunch #wintermornings #breakfastinwien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T16:00:08+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18229296880343124",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf0FA6NoEU/",
+      "title": "Missing summer already? ☀️🍓 Ein bisschen Sommer mitten im Winter. 🍵 Trinkst du Strawberry Matcha das ganze Jahr oder nur im Sommer? A little taste of summer in the middle of wint",
+      "text": "Missing summer already? ☀️🍓 Ein bisschen Sommer mitten im Winter. 🍵 Trinkst du Strawberry Matcha das ganze Jahr oder nur im Sommer? A little taste of summer in the middle of winter. Strawberry Matcha — all year round or summer only? 🍓 Send this to your matcha buddy! 💚 📍 P’AM — 1070 Vienna, Austria #StrawberryMatcha #MatchaVienna #ViennaFood #VisitVienna #ViennaCafe",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:25:21+0000",
+      "rejectionReason": "general-recommendation",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18135469003876485",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhf0aVipWYA/",
+      "title": "New year, more dumplings 🥟💗 Our All-You-Can-Eat Dumpling Nights are back for January! 📅 13.01. & 28.01. 🕠 From 17:30 until close €27.90 per person includes: 🥟 Unlimited dumpli",
+      "text": "New year, more dumplings 🥟💗 Our All-You-Can-Eat Dumpling Nights are back for January! 📅 13.01. & 28.01. 🕠 From 17:30 until close €27.90 per person includes: 🥟 Unlimited dumplings & sides 🥤 1 drink ⏱️ 90 minutes to enjoy it all 📍 Ballroom – Damn.Good.Dumplings Maria-Theresien-Straße 5, 1090 Vienna Bring your dumpling crew and book your table: 🌐 damngooddumplings.at⁠ 📞 0664 99420414 #ViennaEats #allyoucaneatvienna #WienFood #dumplings #allyoucaneatdumplings",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:25:05+0000",
+      "rejectionReason": "weak-food-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18107291921541989",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhfz2fVoNMa/",
+      "title": "der beste Gemüse Kebab in Wien eröffnet seine zweite Filiale im 4. (alles richtig gemacht) *einladung 📍Ugis Gemüsekebap® 1040 Margaretenstraße 26, 1040 Wien #gemüsekebab #döner #k",
+      "text": "der beste Gemüse Kebab in Wien eröffnet seine zweite Filiale im 4. (alles richtig gemacht) *einladung 📍Ugis Gemüsekebap® 1040 Margaretenstraße 26, 1040 Wien #gemüsekebab #döner #kebab #viennafood #foodspotsvienna",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:23:49+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 14,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18424273162092245",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfztDaoy7E/",
+      "title": "12 Meter Buffet mitten in Wien?! 😍🥢 Entdeckt unser neues Zushi Market Restaurant! 🍣 All You Can Eat & Drink ab 20,90 € pro Person 🥤 Unlimitierte Getränke 🍨 Leckere Desserts 🪑",
+      "text": "12 Meter Buffet mitten in Wien?! 😍🥢 Entdeckt unser neues Zushi Market Restaurant! 🍣 All You Can Eat & Drink ab 20,90 € pro Person 🥤 Unlimitierte Getränke 🍨 Leckere Desserts 🪑 Über 100 Sitzplätze 🥡 Individuelle Zushi Bowl am Kiosk für nur 9,90 € 📍 Babenbergerstraße 5, 1010 Wien (direkt bei der U2 Museumsquartier) Mit wem möchtest du diesen neuen Foodspot ausprobieren? 👀 #zushimarket #allyoucaneat #viennafood #viennafoodguide #restaurantvienna",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:20:17+0000",
+      "rejectionReason": "weak-food-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17965367013277492",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhfzOHBgLoD/",
+      "title": "🔥⭐ NEU BEI JOSCO: Shin Ramyun Cups im KPop-Demon-Hunters-Design! 🍜 Drei Sorten, drei Heldinnen. Welche ist dein Favorit? ❤️ Mira – Spicy Queen 💜 Rumi – Superstar 💚 Zoey – Burge",
+      "text": "🔥⭐ NEU BEI JOSCO: Shin Ramyun Cups im KPop-Demon-Hunters-Design! 🍜 Drei Sorten, drei Heldinnen. Welche ist dein Favorit? ❤️ Mira – Spicy Queen 💜 Rumi – Superstar 💚 Zoey – Burger Hero Schreib uns deine Lieblingssorte in die Kommentare! 👇 📍 JOSCO Asian Supermarket Franz-Jonas-Platz 11 / Top 3, 1210 Wien 🚉 Direkt beim Bhf. Floridsdorf (U6, S-Bahn, Tram, Bus) 🕒 Mo–Sa 08:30 – 19:00 👉 Markiere jemanden, mit dem du alle drei probieren willst! #shinramyun #kpopdemonhunters #ramen #asiasupermarkt #wienfood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:14:46+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17924416860494180",
+      "status": "collector-accepted",
+      "url": "https://www.instagram.com/p/DhfyttzxHf_/",
+      "title": "🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to districts 2, 3, 20, 21 & 22 🥤 Free Pepsi with direct order",
+      "text": "Ein paar von unseren neuen Postern. 🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to districts 2, 3, 20, 21 & 22 🥤 Free Pepsi with direct orders & pickup 📞 +43 1 9474583 🛵 Also on Lieferando & Foodora #onlypizza #pizzawien #viennafood #pizzalovers🍕❤️❤️",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:11:13+0000",
+      "rejectionReason": "",
+      "qualityScore": 91,
+      "viennaVerified": true,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18174933385412500",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhfyI0GF4ij/",
+      "title": "Neueröffnungen Restaurants 2026 🤩 Cafés & Restaurants in Wien mit veganen Optionen. Full List Vienna✨ Save & Share 💚 Mich hat es selbst interessiert und ich wollte eine Übersicht",
+      "text": "Neueröffnungen Restaurants 2026 🤩 Cafés & Restaurants in Wien mit veganen Optionen. Full List Vienna✨ Save & Share 💚 Mich hat es selbst interessiert und ich wollte eine Übersicht bzw. Liste aller Lokale haben, die 2026 neu eröffnet haben und rein pflanzliche Optionen anbieten. Deshalb habe ich es auch gleich für euch nach Bezirken zusammengefasst. 🥰 Schönen Abend ihr Lieben! Ganz schön viel hat sich eigentlich dieses Jahr getan, oder? 🥰 #neuinwien #viennafoodguide #viennafood unbeauftragt",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:05:16+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T02:32:37.120Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "18130699496515882",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dhfxp_OA048/",
+      "title": "☁️ Ein Stück Himmel zum Genießen. Unser neuer Cloud Cake ist da! 🤍 Schokoladig, unglaublich cremig und zart wie eine Wolke , ein Dessert zum Verlieben. Jetzt bei MOKKA entdecken! ",
+      "text": "☁️ Ein Stück Himmel zum Genießen. Unser neuer Cloud Cake ist da! 🤍 Schokoladig, unglaublich cremig und zart wie eine Wolke , ein Dessert zum Verlieben. Jetzt bei MOKKA entdecken! #Mokka #CloudCake #Wolkenkuchen #ViennaFood #Wien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:02:46+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T07:36:27.474Z",
+        "ocrText": "mokka. CLOUD CAKE —— Wolkenkuchen ——",
+        "assetCount": 1,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "offerText": "Cloud Cake (Wolkenkuchen) – neu bei MOKKA",
+          "locationText": "Wien",
+          "validityText": "",
+          "exclusion": "generic-content",
+          "usage": {
+            "inputTokens": 6886,
+            "outputTokens": 1711,
+            "totalTokens": 8597
+          }
+        }
+      },
+      "hashtags": [
+        "viennafood"
+      ]
+    },
+    {
+      "id": "17931585684205268",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfxiWiB0YV/",
+      "title": "Ein Klassiker auf unserer Karte 🥩 Unser Beef Tartare wird mit gebeiztem Dotter und Schnittlauch angerichtet. Dazu gibt es ein Bio Sauerteig-Bergweizen-Weißbrot von Joseph mit Butt",
+      "text": "Ein Klassiker auf unserer Karte 🥩 Unser Beef Tartare wird mit gebeiztem Dotter und Schnittlauch angerichtet. Dazu gibt es ein Bio Sauerteig-Bergweizen-Weißbrot von Joseph mit Butter. Reserviere dir deinen Tisch und komm vorbei. 📍 Sperling im Augarten | 📞 +43 660 1170278 #sperlingimaugarten #augartenwien #beeftartare #wienisst #foodwien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T15:00:11+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 5,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18114996740353970",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfwnpNz6iA/",
+      "title": "Warte, bis die Butter kommt … 🧈🔥 Unser Beyti Kebab: vom Holzkohlegrill, frisch eingerollt, mit Tomatensauce und heißer Butter. Dazu Joghurt, Reis und Salat. 🤤 Mit wem teilst du ",
+      "text": "Warte, bis die Butter kommt … 🧈🔥 Unser Beyti Kebab: vom Holzkohlegrill, frisch eingerollt, mit Tomatensauce und heißer Butter. Dazu Joghurt, Reis und Salat. 🤤 Mit wem teilst du diesen Teller? Markier die Person! 👇 📍 Diyar Restaurant, Thaliastraße 9, 1160 Wien 📞 Tisch reservieren: 01 957 36 75 #diyarrestaurant #beytikebab #wienfood #wienessen #türkischeküche",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T14:53:15+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 6,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18140295499740947",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhfmvdOqCPA/",
+      "title": "Der letzte Montag im Jahr? Den haben wir gestrichen. 🌮✍️ Drei Tacos, zwei Leute. Auf Bild 2 siehst du, wie man die gerecht aufteilt. 😇 📍 PANDOS Tex-Mex · Wien #PandosTexMex #Wie",
+      "text": "Der letzte Montag im Jahr? Den haben wir gestrichen. 🌮✍️ Drei Tacos, zwei Leute. Auf Bild 2 siehst du, wie man die gerecht aufteilt. 😇 📍 PANDOS Tex-Mex · Wien #PandosTexMex #WienIsst #TacosWien #WienFood #ZwischenDenJahren",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T13:25:41+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst",
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17983117602149194",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/Dhfe_jEh3D2/",
+      "title": "فاهيتا فريش عالأوردر، ما في تحضير مسبق—وصوصاتنا تحكي 🔥🥑 Frisch auf Bestellung, null Vorkochen — unsere Saucen sprechen für sich 🔥🥑 📍 Westbahnstraße 39, 1070 Wien +43 681 81188",
+      "text": "فاهيتا فريش عالأوردر، ما في تحضير مسبق—وصوصاتنا تحكي 🔥🥑 Frisch auf Bestellung, null Vorkochen — unsere Saucen sprechen für sich 🔥🥑 📍 Westbahnstraße 39, 1070 Wien +43 681 81188102 📲 #Fajita #FreshFood #StreetFood #WienFood #foodie",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T12:20:24+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 8,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18045238091902933",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhfWVG_Gwbd/",
+      "title": "Vorspeise, Hauptspeise, Dessert. Alles Burger, kein Besteck. Zwischen den Jahren gelten keine Regeln. 🍔🍔🍔 #rinderwahn #burgerwien #wienisst #zwischendenjahren #viennafood",
+      "text": "Vorspeise, Hauptspeise, Dessert. Alles Burger, kein Besteck. Zwischen den Jahren gelten keine Regeln. 🍔🍔🍔 #rinderwahn #burgerwien #wienisst #zwischendenjahren #viennafood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T11:02:36+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T00:53:13.670Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18024112022970267",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfVlWYBmEh/",
+      "title": "Vienna, missing the taste of home? ❤️ No flight to India needed! Authentic homemade South Indian biryani, made with love in Wien. 🇮🇳🇦🇹 Tag your biryani partner and follow athid",
+      "text": "Vienna, missing the taste of home? ❤️ No flight to India needed! Authentic homemade South Indian biryani, made with love in Wien. 🇮🇳🇦🇹 Tag your biryani partner and follow athidibyhand for more! #ViennaFood #WienFood #BiryaniVienna #SouthIndianFood #indischesessen",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T10:56:12+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 7,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18655072537049100",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfUvjfo9eU/",
+      "title": "Erst die Qual, dann die Wahl, dann der Genuss. 💡 #schuhmeier #schuhmeierwien #wienisst #wienerküche #ottakring 1160wien restaurantwien genussmoment",
+      "text": "Erst die Qual, dann die Wahl, dann der Genuss. 💡 #schuhmeier #schuhmeierwien #wienisst #wienerküche #ottakring 1160wien restaurantwien genussmoment",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T10:50:09+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18104753885389064",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfTDZMRyV1/",
+      "title": "Würzig, saftig und direkt vom Grill. 🔥 Für unseren Adana Kebab lohnt es sich, richtig Hunger mitzubringen. #ciosgrill #adanakebab #wienfood #turkishfood #grill Adana Kebab Wien, t",
+      "text": "Würzig, saftig und direkt vom Grill. 🔥 Für unseren Adana Kebab lohnt es sich, richtig Hunger mitzubringen. #ciosgrill #adanakebab #wienfood #turkishfood #grill Adana Kebab Wien, türkische Spezialitäten, saftiges Grillfleisch, Turkish Cuisine, Foodspots Vienna, Wiener Innenstadt, authentic Turkish Food, Grillrestaurant Wien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T10:35:12+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18656945884039529",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhfSroEkpyL/",
+      "title": "🇷🇴 Galben de mălai, alb de brânză, alb de smântână, galben de ou. Culorile fac o rimă îmbrățișată, iar poezia se numește „Mămăliguță cu brânză, smântână și ou”. Mălaiul fiert țin",
+      "text": "🇷🇴 Galben de mălai, alb de brânză, alb de smântână, galben de ou. Culorile fac o rimă îmbrățișată, iar poezia se numește „Mămăliguță cu brânză, smântână și ou”. Mălaiul fiert ține loc de pernă moale, brânza dă replica hotărâtă, smântâna vine cu acreala ei blândă, iar oul închide strofa. La Donau Delta, restaurant românesc din Viena, strofa se servește caldă, așa că vino s-o iei vers cu vers. 🇦🇹 Körnig, würzig, säuerlich, mild. Vier, die einander ausreden lassen, und gemeinsam heißen sie Polenta mit Käse, Sauerrahm und Ei. Der weiche Mais macht den Anfang, der Käse gibt Kontur, der Sauerrahm bringt Frische und das Ei rundet ab. Nach den langen Festtafeln hat so ein schlichter Teller seinen ganz eigenen Reiz. Wie viel von allem auf die Gabel kommt, ist deine Sache, also komm vorbei: Den passenden Teller servieren wir dir in 1150 Wien. 🇬🇧 Scoop, swirl, gather, repeat: that's the quiet pleasure of polenta with cheese, sour cream and egg. Come and build the perfect forkful of soft cornmeal, savoury cheese, tangy cream and egg at Donau Delta on Sechshauser Gürtel. 📍 Sechshauser Gürtel 7, 1150 Wien · 🕛 zilnic 12:00–22:30 📞 +43 650 564 1000 . #mancarecalamamaacasa #mamaliga #polenta #donaudelta #restaurantromanesc #romaniinviena #mancareromaneasca #romanidinaustria #rumänischesrestaurant #rumänischeküche #restaurantwien #wienisst #wien1150 #viena #rudolfsheimfünfhaus #romanianfood #viennafood #foodwien",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T10:30:28+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T02:32:37.120Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18108505331382018",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfO7y5o7K4/",
+      "title": "Schere, Stein, Papier: Wer gewinnt, sucht aus. Wer verliert, probiert einfach mit. Und du, links oder rechts? 📍 Schuhmeierplatz 17–18, 1160 Wien #schuhmeier #scheresteinpapier #ot",
+      "text": "Schere, Stein, Papier: Wer gewinnt, sucht aus. Wer verliert, probiert einfach mit. Und du, links oder rechts? 📍 Schuhmeierplatz 17–18, 1160 Wien #schuhmeier #scheresteinpapier #ottakring #restaurantwien #wienisst essenmitfreunden",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T09:58:43+0000",
+      "rejectionReason": "excluded-promotion-type",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    },
+    {
+      "id": "18096823334705253",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhfIiFIsStY/",
+      "title": "STILL TIME TO DIP. 🧀🍔 Our XO Cheese Smash with melted cheese dip is sticking around until the end of the year. Made with the three-cheese fondue selection from jumiwien. Come by ",
+      "text": "STILL TIME TO DIP. 🧀🍔 Our XO Cheese Smash with melted cheese dip is sticking around until the end of the year. Made with the three-cheese fondue selection from jumiwien. Come by and try it before the year is out. ❤️‍🔥 📍 XO GRILL 1010 | 1050 | 1070 #xogrill #xobeef #smashburger #viennafood #wienfood",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T09:02:19+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "17989396197108679",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/Dgppenet7Ms/",
+      "title": "Welcher Wochentag ist heute? Wurscht. Die Pommes gehen direkt in den Hummus. 📍 Rabensteig 1 I 1010 Wien #hungryguy #wienfood #foodlover #pita #thefirstthought",
+      "text": "Welcher Wochentag ist heute? Wurscht. Die Pommes gehen direkt in den Hummus. 📍 Rabensteig 1 I 1010 Wien #hungryguy #wienfood #foodlover #pita #thefirstthought",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T08:10:03+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T01:44:39.036Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 1,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18118342757606834",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhSE-IaBWwn/",
+      "title": "Was gibt’s eigentlich bei Framburi Fries? 🍟 Eine ganze Menge! Von klassischen Fries über Loaded Fries bis hin zu Grill Chicken und veganen Varianten. Hier ist für jeden Geschmack ",
+      "text": "Was gibt’s eigentlich bei Framburi Fries? 🍟 Eine ganze Menge! Von klassischen Fries über Loaded Fries bis hin zu Grill Chicken und veganen Varianten. Hier ist für jeden Geschmack etwas dabei! Was würdest du am liebsten bestellen? 📍 Rotenturmstraße 16–18 I 1010 Wien #framburifries #friesmenu #loadedfries #wienfood #thefirstthought",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T08:05:01+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T07:36:27.474Z",
+        "ocrText": "7 \\ um % th A a a 7 | \\ N f | BR en - oP age ay oe ae ae al = ci = Fe. en veganen)Varianten zu #4 2 | = = Gums Wot a we ! f = a | * Vv >a Se 2. . : a ’ N 4 : f = a , f \\ 2 — £ | | 1 \\",
+        "assetCount": 1,
+        "imageCount": 0,
+        "videoFrameCount": 4,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": {
+          "isDeal": false,
+          "confidence": 0.99,
+          "offerText": "Klassische Fries, Loaded Fries, Grill Chicken und vegane Varianten",
+          "locationText": "Rotenturmstraße 16–18, 1010 Wien",
+          "validityText": "",
+          "exclusion": "generic-content",
+          "usage": {
+            "inputTokens": 10555,
+            "outputTokens": 880,
+            "totalTokens": 11435
+          }
+        }
+      },
+      "hashtags": [
+        "wienfood"
+      ]
+    },
+    {
+      "id": "18392478874231147",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhXTLMelU6y/",
+      "title": "Na, wer kann da schon Nein sagen? 🤤🌭 A g’scheite Wurst, frisch zubereitet und genau so, wie’s am Würstelstand sein soll. Wiener Genuss ohne viel Tamtam! 📍 Falco Würstelstand | K",
+      "text": "Na, wer kann da schon Nein sagen? 🤤🌭 A g’scheite Wurst, frisch zubereitet und genau so, wie’s am Würstelstand sein soll. Wiener Genuss ohne viel Tamtam! 📍 Falco Würstelstand | Kärtnerring 1-3, 1010 Wien #falcowuerstelstand #wienerwürstelstand #wurstliebe #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-12-28T08:00:01+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "2026-12-29T02:32:37.120Z",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 2,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
+      ]
+    }
+  ]
 }
