@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T18:11:22.217Z",
+  "checkedAt": "2026-12-29T18:15:57.582Z",
   "sourceAssessment": {
     "version": 1,
     "current": 3,
-    "original": 49,
-    "partial": 36,
+    "original": 47,
+    "partial": 38,
     "conflict": 0,
     "information": 4,
     "open": 89,
-    "missingEvidence": 36,
+    "missingEvidence": 38,
     "informationReview": 4,
     "rows": [
       {
@@ -448,11 +448,11 @@
       },
       {
         "id": "g2-1gkjf0g",
-        "level": "original",
+        "level": "partial",
         "kind": "official-food-offer-block",
-        "reason": "source-older-than-24h",
-        "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
-        "verifiedAt": "2026-12-28T17:19:16.127Z"
+        "reason": "missing-or-changed-offer-block",
+        "receipt": "894724246faf296860695bbd8557a4152d5e31c9bbd24ab50b9d34a2a260b1ce",
+        "verifiedAt": null
       },
       {
         "id": "power-food-eca409ce31f3",
@@ -632,11 +632,11 @@
       },
       {
         "id": "g2-31pd49",
-        "level": "original",
+        "level": "partial",
         "kind": "official-food-offer-block",
-        "reason": "source-older-than-24h",
-        "receipt": "3853d009431a3f7c30e1521fdbdd02175f2ba547d24df5c2f75f76518474ad57",
-        "verifiedAt": "2026-12-28T17:23:04.748Z"
+        "reason": "missing-or-changed-offer-block",
+        "receipt": "d93f1dfdb45d5ed8f867f634df192bb9a8c26cca9b94bd22da41df59afa144e5",
+        "verifiedAt": null
       },
       {
         "id": "g2-1gbztrr",
@@ -778,7 +778,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-764ea7363b79ee3e154b",
+  "inputFeedVersion": "ff1-a66b0305863816a61cea",
   "assessedCount": 92,
   "finalCount": 92,
   "assessedIds": [
@@ -4063,39 +4063,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "g2-mpwntm",
-      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
-      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-        "verifiedAt": "2026-12-29T17:26:12.494Z",
-        "checkedAt": "2026-12-29T17:26:12.494Z",
-        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "currentRead": true
-      },
-      "at": "2026-12-29T18:11:22.217Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "g2-mpwntm",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -4105,9 +4080,6 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
-        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
-        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
