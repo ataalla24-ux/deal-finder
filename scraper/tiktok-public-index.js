@@ -185,6 +185,10 @@ export async function discoverTikTokLinksViaTavily({
     ...(key ? { include_usage: true } : {}),
   };
   const distinct = new Map();
+  // Compare ordinary searches using canonical URLs alone. A handle match
+  // is a search lead, never evidence of location, freshness or a deal.
+  const focusNames = new Set([...pool, ...focusQueries.map(row => row.handle)]);
+  const keywordVideos = { month: new Set(), localTag: new Set() };
   attempt.completedQueriesByFamily = {};
   attempt.familiesByVideoId = {};
   const preferred = key && preferredQueryFamily(history, now);
@@ -280,6 +284,16 @@ export async function discoverTikTokLinksViaTavily({
       attempt.completedQueriesByFamily[family] = (attempt.completedQueriesByFamily[family] || 0) + 1;
     }
     // Index result content cannot become deal evidence. Keep exact URLs only.
+    const variant = key && !forInstagram && !forCreator && reportedCredits === 1
+      ? (/^Wien #/.test(query) ? 'localTag' : 'month') : '';
+    if (variant) {
+      attempt.keywordYield ||= { overlapVideos: 0 };
+      const stats = attempt.keywordYield[variant] ||= {
+        completedQueries: 0, indexRows: 0, distinctVideos: 0, matchingFocusVideos: 0,
+      };
+      stats.completedQueries++;
+      stats.indexRows += rows.length;
+    }
     if (!instagram && attempt.videoRows) attempt.videoRows.beyondLimit += Math.max(0, rows.length - MAX_RESULTS);
     const matching = new Set();
     for (const row of rows) {
@@ -294,6 +308,13 @@ export async function discoverTikTokLinksViaTavily({
         attempt.videoRows[bucket]++;
       }
       if (target) {
+        if (variant && !keywordVideos[variant].has(target.id)) {
+          keywordVideos[variant].add(target.id);
+          const stats = attempt.keywordYield[variant];
+          stats.distinctVideos++;
+          if (focusNames.has(target.url.split('/')[3].slice(1).toLowerCase())) stats.matchingFocusVideos++;
+          if (keywordVideos[variant === 'month' ? 'localTag' : 'month'].has(target.id)) attempt.keywordYield.overlapVideos++;
+        }
         if (forVienna && target.url.toLowerCase().startsWith(`https://www.tiktok.com/@${pool[position]}/video/`)) {
           matching.add(target.id);
           attempt.viennaFocus.matchingVideoLinks = matching.size;

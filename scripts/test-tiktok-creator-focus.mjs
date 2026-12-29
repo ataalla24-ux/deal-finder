@@ -18,7 +18,7 @@ const original = (handle = 'food.wien', changes = {}) => ({
 });
 
 async function replay(verifiedOriginals, { remaining = 14, previous = {}, history, searchFailure = false, failAt,
-  viennaHandles = [], results = [], credits = 1 } = {}) {
+  viennaHandles = [], results = [], credits = 1, keywordResults = () => [] } = {}) {
   const requests = [];
   const result = await discoverTikTokLinksViaTavily({ enabled:true,apiKey:'offline-test-key',freePlanConfirmed:true,
     verifiedOriginals, viennaHandles, previous, history, instagramIndex:{enabled:true,previous:{}}, clock:()=>now, sleep:async()=>{},
@@ -31,11 +31,39 @@ async function replay(verifiedOriginals, { remaining = 14, previous = {}, histor
         return new Response('',{status:429,headers:{'retry-after':'3600'}});
       }
       return Response.json(request.query.includes('site:tiktok.com/@')
-        ? { results, usage: { credits } } : {results:[],usage:{credits:1}});
+        ? { results, usage: { credits } } : {results:keywordResults(request),usage:{credits:1}});
     },
   });
   return {result,requests};
 }
+
+test('local hashtags replace only ordinary month terms, with separate URL counts and no additional requests', async () => {
+  const plan = buildTavilyTikTokQueries(now);
+  assert.equal(new Set(plan).size, plan.length);
+  assert.ok(plan.slice(0,4).every(query => query.endsWith('November 2026')));
+  const tagged = plan.slice(4).filter(query => query.startsWith('Wien #'));
+  assert.equal(tagged.length, Math.ceil((plan.length - 4) / 5));
+  assert.ok(tagged.every(query => /^Wien #(?:wienfood|wienessen|viennafood) [^#]+$/.test(query)));
+  const first = original('first.wien').url;
+  const second = original('other').url.replace('8694', '8695');
+  const {result,requests} = await replay([], {
+    viennaHandles: ['first.wien'],
+    keywordResults: ({query}) => query.startsWith('Wien #')
+      ? [{url:first, content:'unverified-price'}, {url:first + '?q=tracking'}, {url:second}]
+      : [{url:second}, {url:'https://www.tiktok.com/discover/wien'}],
+  });
+  assert.equal(requests.length, 14);
+  assert.equal(result.reportedSearchCredits, 14);
+  assert.ok(requests.every(request => request.time_range === 'week' && request.max_age_hours === -1));
+  assert.equal(result.nextQueryIndex, 12);
+  assert.deepEqual(result.keywordYield, {
+    overlapVideos: 1,
+    month: {completedQueries:10, indexRows:20, distinctVideos:1, matchingFocusVideos:0},
+    localTag: {completedQueries:2, indexRows:6, distinctVideos:2, matchingFocusVideos:1},
+  });
+  assert.deepEqual(result.links, [second, first]);
+  assert.doesNotMatch(JSON.stringify(result), /unverified-price|tracking/);
+});
 
 test('Vienna focus takes just the vacant creator slot, preserves the Instagram slot and never uses snippet evidence', async () => {
   const viennaHandles = ['first.wien', 'next.wien', 'first.wien', 'not a handle', 'evil.dev/query'];
