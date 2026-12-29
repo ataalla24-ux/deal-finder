@@ -1,9 +1,9 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2026-12-29T20:16:59.157Z
+Stand: 2026-12-29T20:22:41.593Z
 
 - 94 Live-Angebote; 267 nicht-live Entwuerfe geprueft.
-- 1 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
+- 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
 - Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 75 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
@@ -22,14 +22,14 @@ Stand: 2026-12-29T20:16:59.157Z
 - Auswahlpruefung: feed-changed-recheck-required; 0 aktuelle Angebote.
 - 0 Plattformbilder inhaltlich geprueft (einschliesslich Cache).
 - 0 Angebote mit zu kleinen gebuendelten Fallback-Motiven.
-- 63 Angebote mit aktuell gebundenem, dokumentiertem primaerem Bild; 0 verbleibende primaere Aufloesungsluecken.
+- 64 Angebote mit aktuell gebundenem, dokumentiertem primaerem Bild; 0 verbleibende primaere Aufloesungsluecken.
 - 0 mehrfach verwendete Fallback-Plattformmotive. Ein neues primaeres Bild vergroessert nicht die alte Fallback-Datei.
 - Kein Nachweis der installierten App-Version oder der Darstellung beim Empfaenger.
 
 ## Aktualitaet
 
 - Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 267 unterschiedliche IDs in 267 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T20:14:38.213Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T20:22:39.947Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Redaktionelle Wiedervorlage
 
@@ -268,9 +268,9 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `power-food-9e109bce4885` IKEA Family Angebot: Gratis Kindermenü | Sonstiges · Bedingung | Bis 2027-01-09 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Das Produkt ist für eine Abbildung nicht eindeutig belegt. Originalmotiv und Variante klären. |
 | `merchant-web-475e376eda43827d36ca` Gratis Kindermenü | Sonstiges · Bedingung | Bis 2027-01-09 | Validierung gesperrt · Ort nicht belegt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `meta-ig-18126869738291249` Kostenlos | Sonstiges | Bis 2027-01-16 | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
-| `flight-2e973b70cc95fb080aa7` Hin & zurück nach Larnaca ab €41.98 | Sonstiges | Bis 2027-01-17 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Passendes Motiv separat prüfen. Bildfreigabe einholen. |
+| `flight-2e973b70cc95fb080aa7` Hin & zurück nach Larnaca ab €41.98 | Sonstiges | Bis 2027-01-17 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen · Dieselbe Flugvariante ist mit Bildbeleg archiviert. | Mit der archivierten Flugvariante abgleichen. Preis und Verfügbarkeit vor einer Anzeige neu prüfen. |
 | `meta-ig-18208800328333051` Richtwert 80–135 € pro Person · als Gutschein unterm Baum, gemeinsam eingelöst im ne | Sonstiges · Bedingung | Bis 2027-01-31 | Validierung gesperrt · Quelle zu alt · Graph-Widerspruch | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
-| `flight-35bdd0ce76e4f040be80` Hin & zurück nach Madrid ab €64.04 | Sonstiges | Bis 2027-02-17 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Passendes Motiv separat prüfen. Bildfreigabe einholen. |
+| `flight-35bdd0ce76e4f040be80` Hin & zurück nach Madrid ab €64.04 | Sonstiges | Bis 2027-02-17 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen · Dieselbe Flugvariante ist mit Bildbeleg archiviert. | Mit der archivierten Flugvariante abgleichen. Preis und Verfügbarkeit vor einer Anzeige neu prüfen. |
 | `gs-647091` End of Season Sale: Bis zu 50% Rabatt auf Brillen, Bekleidung und Accessoires | Begrenzter Rabatt · 50 % | Bis 2027-02-28 | Zustimmung · Freigabe gesperrt · Text unvollständig | Höchstwert und Rabatt für den gesamten Einkauf unterscheiden. |
 | `benefit-centre-donauzentrum-205270` Aida Café-Konditorei: 10 % auf das Kaffee-Kuchen-Angebot mit Westfield Club | Rabatt · 10 % · Bedingung | Bis 2027-04-11 | Zustimmung · Freigabe gesperrt · Autorisierter Center-Beleg fehlt · Aktueller Originalbeleg fehlt | Autorisierte Center-Quelle und teilnehmende Filiale prüfen. |
 | `benefit-centre-donauzentrum-131429` Der Mann: 10 % auf Kaffee und Mehlspeise mit Westfield Club | Rabatt · 10 % · Bedingung | Bis 2027-12-31 | Zustimmung · Freigabe gesperrt · Autorisierter Center-Beleg fehlt · Aktueller Originalbeleg fehlt | Autorisierte Center-Quelle und teilnehmende Filiale prüfen. |
@@ -375,26 +375,26 @@ Lokal geprüfte Produktfotos bei blockierten Freigaben · 0 ohne passenden Treff
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 312.73 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 312.66 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 311.44 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 311.32 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 311.09 | unbekannt | 2026-12-29T21:12:14.875Z |
-| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 309.34 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 152.54 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 28.31 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 2.15 | unbekannt | 2026-12-29T23:56:56.192Z |
-| g2-1v82iwl | map · waiting · venue-verification-needed · verify-venue | 1.03 | unbekannt | 2026-12-30T01:07:08.177Z |
-| fc4g-zz2f5b | approval-review-required | 2003.01 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 1990.53 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 1986.92 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1766.07 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 1656.35 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 1523.55 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 1511.71 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 7.77 | 2026-12-29T12:31:21.064Z | unbekannt |
-| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 16.24 | 2026-12-29T04:04:48.056Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 919.89 | 2026-11-21T12:23:49.692Z | unbekannt |
+| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 312.83 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 312.75 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 311.53 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 311.42 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 311.18 | unbekannt | 2026-12-29T21:12:14.875Z |
+| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 309.43 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 152.63 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 28.4 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 2.24 | unbekannt | 2026-12-29T23:56:56.192Z |
+| g2-1v82iwl | map · waiting · venue-verification-needed · verify-venue | 1.13 | unbekannt | 2026-12-30T01:07:08.177Z |
+| fc4g-zz2f5b | approval-review-required | 2003.1 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 1990.62 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 1987.02 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1766.16 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 1656.44 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 1523.64 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 1511.8 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 7.86 | 2026-12-29T12:31:21.064Z | unbekannt |
+| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 16.34 | 2026-12-29T04:04:48.056Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 919.98 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -402,7 +402,7 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 | Quelle | Zeitplan und letzter regulärer Lauf | Quellenbefund | Belegte Kennzahlen | Neu beobachtete IDs | Bekannte Wartezeit bis |
 |---|---|---|---|---:|---|
-| Meta Instagram · Graph und Ad Library | scheduled-run-overdue · UTC 17 * * * * · erwartet seit 2026-12-29T18:17:00.000Z · [52580706817](https://github.com/ataalla24-ux/deal-finder/actions/runs/52580706817) failure 2026-12-29T18:00:01.000Z | partially-available · degraded · letzter belegter Rücklauf 2026-12-29T09:39:15.271Z · zuletzt neu 2026-12-29T09:39:15.271Z | Abgerufene Datensätze 3397 · Neue bestätigte Kandidaten 2 · Im Ausgang 64 | 0 | unbekannt |
+| Meta Instagram · Graph und Ad Library | scheduled-run-overdue · UTC 17 * * * * · erwartet seit 2026-12-29T19:17:00.000Z · [52580706817](https://github.com/ataalla24-ux/deal-finder/actions/runs/52580706817) failure 2026-12-29T18:00:01.000Z | partially-available · degraded · letzter belegter Rücklauf 2026-12-29T09:39:15.271Z · zuletzt neu 2026-12-29T09:39:15.271Z | Abgerufene Datensätze 3397 · Neue bestätigte Kandidaten 2 · Im Ausgang 64 | 0 | unbekannt |
 | Apify Instagram | scheduled-run-overdue · UTC 40 */6 * * * · erwartet seit 2026-12-29T12:40:00.000Z · [52474572313](https://github.com/ataalla24-ux/deal-finder/actions/runs/52474572313) success 2026-12-29T07:39:04.000Z | outbox-observed · no-targeted-posts · letzter belegter Rücklauf 2026-12-28T13:10:23.979Z | Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
 | Apify 2 · Vienna Food | scheduled-run-overdue · UTC 25 5,17 * * * · erwartet seit 2026-12-29T17:25:00.000Z · [52534143310](https://github.com/ataalla24-ux/deal-finder/actions/runs/52534143310) success 2026-12-29T13:47:45.000Z | partially-available · partial · letzter belegter Rücklauf 2026-12-29T17:56:43.411Z | Abgerufene Datensätze 15 · Neue bestätigte Kandidaten 0 · Im Ausgang 0 | 0 | unbekannt |
 | Instagram AI · Suche und Profile | scheduled-run-overdue · UTC 15 1,7,13,19 * * * · erwartet seit 2026-12-29T13:15:00.000Z · [52479818361](https://github.com/ataalla24-ux/deal-finder/actions/runs/52479818361) success 2026-12-29T08:15:17.000Z | partially-available | Entdeckte Kandidaten 1 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | 2026-12-29T20:40:37.516Z |
@@ -411,14 +411,14 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 | TikTok · Cloud-Suche | disabled | disabled · discovery-degraded · letzter belegter Rücklauf 2026-12-14T16:43:06.678Z | Geprüft 5 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
 | TikTok · Browser-Import | manual-only | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
 | TikTok · Offizielle APIs | scheduled-run-overdue · UTC 45 5,17 * * * · erwartet seit 2026-12-29T17:45:00.000Z · [52536183612](https://github.com/ataalla24-ux/deal-finder/actions/runs/52536183612) success 2026-12-29T13:59:35.000Z | partially-available · api-observed · degraded · letzter belegter Rücklauf 2026-12-29T14:01:40.796Z | Vollständige Beiträge 0 · Verschiedene Videolinks 49 · API-Aufrufe 18 · Neue bestätigte Kandidaten 0 | unbekannt | unbekannt |
-| Wien Deals Combined | scheduled-run-overdue · UTC 35 */6 * * * · erwartet seit 2026-12-29T12:35:00.000Z · [52474104323](https://github.com/ataalla24-ux/deal-finder/actions/runs/52474104323) success 2026-12-29T07:35:44.000Z | collector-ran · healthy · letzter belegter Rücklauf 2026-12-29T07:38:23.563Z | Abgerufene Datensätze 56 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 5 | 0 | unbekannt |
+| Wien Deals Combined | in-progress · UTC 35 */6 * * * · erwartet seit 2026-12-29T12:35:00.000Z · [52606003679](https://github.com/ataalla24-ux/deal-finder/actions/runs/52606003679) in_progress 2026-12-29T20:21:37.000Z | collector-ran · healthy · letzter belegter Rücklauf 2026-12-29T07:38:23.563Z | Abgerufene Datensätze 56 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 5 | 0 | unbekannt |
 | Firecrawl Key 1 · Gastro | workflow-succeeded · UTC 0 1 * * * · erwartet seit 2026-12-29T01:00:00.000Z · [52476883181](https://github.com/ataalla24-ux/deal-finder/actions/runs/52476883181) success 2026-12-29T07:55:25.000Z | partially-available · completed-with-errors · letzter belegter Rücklauf 2026-12-29T16:31:37.379Z | Abgerufene Datensätze 33 · Akzeptiert 9 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 7 | 0 | unbekannt |
 | Firecrawl Key 2 · Food | workflow-succeeded · UTC 0 2 * * * · erwartet seit 2026-12-29T02:00:00.000Z · [52489259242](https://github.com/ataalla24-ux/deal-finder/actions/runs/52489259242) success 2026-12-29T09:15:58.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2026-12-28T15:12:12.621Z | Abgerufene Datensätze 2 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | Firecrawl Key 3 · Consumables | workflow-succeeded · UTC 0 3 * * * · erwartet seit 2026-12-29T03:00:00.000Z · [52498943520](https://github.com/ataalla24-ux/deal-finder/actions/runs/52498943520) success 2026-12-29T10:15:12.000Z | collector-ran · completed · letzter belegter Rücklauf 2026-12-29T19:57:59.270Z | Abgerufene Datensätze 16 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
 | Firecrawl Key 4 · Gastro Discovery | workflow-succeeded · UTC 0 7 * * * · erwartet seit 2026-12-29T07:00:00.000Z · [52554388893](https://github.com/ataalla24-ux/deal-finder/actions/runs/52554388893) success 2026-12-29T15:37:55.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2026-12-29T11:16:22.589Z | Abgerufene Datensätze 31 · Akzeptiert 3 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
-| Firecrawl Key 5 · Instagram Gastro | workflow-succeeded · UTC 0 4 * * * · erwartet seit 2026-12-29T04:00:00.000Z · [52516041576](https://github.com/ataalla24-ux/deal-finder/actions/runs/52516041576) success 2026-12-29T12:00:46.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2026-12-28T19:27:56.695Z | Abgerufene Datensätze 6 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
+| Firecrawl Key 5 · Instagram Gastro | workflow-succeeded · UTC 0 4 * * * · erwartet seit 2026-12-29T04:00:00.000Z · [52516041576](https://github.com/ataalla24-ux/deal-finder/actions/runs/52516041576) success 2026-12-29T12:00:46.000Z | collector-ran · completed · letzter belegter Rücklauf 2026-12-29T20:14:11.856Z | Abgerufene Datensätze 7 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | Power Scraper | workflow-succeeded · UTC 30 5,13 * * * · erwartet seit 2026-12-29T13:30:00.000Z · [52534021829](https://github.com/ataalla24-ux/deal-finder/actions/runs/52534021829) success 2026-12-29T13:47:03.000Z | partially-available · letzter belegter Rücklauf 2026-12-29T14:43:18.079Z | Akzeptiert 29 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 29 | 0 | 2026-12-29T20:41:21.414Z |
-| Wiener Händlerseiten | workflow-succeeded · UTC 15 3 * * * · erwartet seit 2026-12-29T03:15:00.000Z · [52504223743](https://github.com/ataalla24-ux/deal-finder/actions/runs/52504223743) success 2026-12-29T10:47:43.000Z | partially-available · completed-with-errors | Neue bestätigte Kandidaten unbekannt · Im Ausgang 7 | 2 | unbekannt |
+| Wiener Händlerseiten | workflow-succeeded · UTC 15 3 * * * · erwartet seit 2026-12-29T03:15:00.000Z · [52504223743](https://github.com/ataalla24-ux/deal-finder/actions/runs/52504223743) success 2026-12-29T10:47:43.000Z | partially-available · completed-with-errors | Neue bestätigte Kandidaten unbekannt · Im Ausgang 7 | 0 | unbekannt |
 | Food Provider Discovery | workflow-succeeded · UTC 45 7,11,15,19 * * * · erwartet seit 2026-12-29T15:45:00.000Z · [52558095578](https://github.com/ataalla24-ux/deal-finder/actions/runs/52558095578) success 2026-12-29T15:57:46.000Z | no-eligible-inputs · skipped | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | 2026-12-30T05:00:48.373Z |
 | jö · Öffentliche Angebote und privater Zugang | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2026-12-29T05:20:00.000Z · [52532718642](https://github.com/ataalla24-ux/deal-finder/actions/runs/52532718642) success 2026-12-29T13:39:36.000Z | partially-available · provider-rate-limited · degraded · letzter belegter Rücklauf 2026-12-29T15:11:10.614Z · zuletzt neu 2026-12-26T19:40:44.519Z | Neue bestätigte Kandidaten 0 · Im Ausgang 9 | 0 | 2026-12-30T15:11:04.746Z |
 | Vienna Promo Radar · RSS-Hinweise | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2026-12-29T05:20:00.000Z · [52532718642](https://github.com/ataalla24-ux/deal-finder/actions/runs/52532718642) success 2026-12-29T13:39:36.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
@@ -429,9 +429,9 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 | Kirchen · Gottesdienste | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347056953](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347056953) success 2026-12-28T17:24:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 4 | 0 | unbekannt |
 | Kirchen · Veranstaltungen | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347056953](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347056953) success 2026-12-28T17:24:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 4 | 0 | unbekannt |
 | Freikirchen · Separater Lauf | manual-only | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 32 | 0 | unbekannt |
-| Community-Einreichungen | scheduled-run-overdue · UTC 2,17,32,47 * * * * · erwartet seit 2026-12-29T19:02:00.000Z · [52584038699](https://github.com/ataalla24-ux/deal-finder/actions/runs/52584038699) success 2026-12-29T18:18:10.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
-| Central · Validierung und Slack-Zustellung | scheduled-run-overdue · UTC 7,22,37,52 * * * * · erwartet seit 2026-12-29T19:07:00.000Z · [52591630141](https://github.com/ataalla24-ux/deal-finder/actions/runs/52591630141) failure 2026-12-29T19:00:31.000Z | collector-ran · letzter belegter Rücklauf 2026-12-29T20:02:50.260Z | Abgerufene Datensätze 26 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
-| Slack-Freigabe · Regulärer Nachlauf | scheduled-run-overdue · UTC */15 * * * * · erwartet seit 2026-12-29T19:15:00.000Z · [52520699887](https://github.com/ataalla24-ux/deal-finder/actions/runs/52520699887) success 2026-12-29T12:28:55.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Community-Einreichungen | scheduled-run-overdue · UTC 2,17,32,47 * * * * · erwartet seit 2026-12-29T19:17:00.000Z · [52584038699](https://github.com/ataalla24-ux/deal-finder/actions/runs/52584038699) success 2026-12-29T18:18:10.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Central · Validierung und Slack-Zustellung | scheduled-run-overdue · UTC 7,22,37,52 * * * * · erwartet seit 2026-12-29T19:22:00.000Z · [52591630141](https://github.com/ataalla24-ux/deal-finder/actions/runs/52591630141) failure 2026-12-29T19:00:31.000Z | collector-ran · letzter belegter Rücklauf 2026-12-29T20:20:33.813Z | Abgerufene Datensätze 26 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Slack-Freigabe · Regulärer Nachlauf | awaiting-runner · UTC */15 * * * * · erwartet seit 2026-12-29T19:15:00.000Z · [52605856716](https://github.com/ataalla24-ux/deal-finder/actions/runs/52605856716) pending 2026-12-29T20:20:48.000Z | report-missing | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
 | Google Places · Lokaler Lauf | manual-only | report-timestamp-unverified | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | unbekannt | unbekannt |
 | Telegram · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | X/Twitter · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
@@ -442,16 +442,13 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 ## Westfield-Angebote
 
-Stand 2026-12-28T14:22:05.537Z
-
-- **SCS** · keine aktuell bestätigten Gastronomieeinträge, 33 bekannte Angebotslinks. Keine aktuelle öffentliche Gesamtübersicht. Detailprüfungen 0, bestätigt 0, zurückgehalten 0, geändert 0, in der Liste fehlend unbekannt, nicht erreichbar 4, abgelaufen 0. Kein aktueller App-Abgleich.
-- **Donau Zentrum** · keine aktuell bestätigten Gastronomieeinträge, 30 bekannte Angebotslinks. Keine aktuelle öffentliche Gesamtübersicht. Detailprüfungen 0, bestätigt 0, zurückgehalten 0, geändert 0, in der Liste fehlend unbekannt, nicht erreichbar 6, abgelaufen 0. Kein aktueller App-Abgleich.
+- Der letzte Abgleich vom 2026-12-28T14:22:05.537Z ist veraltet.
 
 ## Ertrag je Quelle
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T20:16:59.157Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T20:22:41.593Z.
 
 ### 7 Tage
 
