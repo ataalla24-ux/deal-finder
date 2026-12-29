@@ -6,6 +6,9 @@
   const search = document.getElementById('dealSearch');
   const district = document.getElementById('dealDistrict');
   const sort = document.getElementById('dealSort');
+  const app = document.getElementById('dealApp');
+  const todayOnly = document.getElementById('dealToday');
+  const linkStatus = document.getElementById('dealLinkStatus');
   const count = document.getElementById('dealCount');
   const empty = document.getElementById('dealEmpty');
   const reset = form.querySelector('[type="reset"]');
@@ -39,11 +42,47 @@
   }
   let midnight = 0;
 
+  function searchIntent(input) {
+    const amounts = new Set();
+    let value = normalize(input.trim()).replace(/(?<![\p{L}\d+])(?:bogo|(?:2|zwei)[\s-]*(?:fur|for)[\s-]*(?:1|eins)|(\d+)\s*\+\s*(\d+))(?![\p{L}\d+]|[.,]\d|\s*(?:€|eur(?:o)?\b))/gu,
+      (_, paid, free) => {
+        amounts.add(!paid ? 1 : /^[1-9]$/.test(paid) && free === '1' ? Number(paid) : -1);
+        return ' ';
+      });
+    const paid = amounts.size > 1 ? -1 : amounts.values().next().value;
+    const free = /\b(?:gratis|kostenlos|ohne einkauf)\b/u.test(value);
+    if (free) value = value.replace(/\b(?:gratis|kostenlos|ohne einkauf)\b/gu,' ');
+    return { terms: value.split(/\s+/).filter(Boolean), paid, free: free && !paid };
+  }
+
+  // The state belongs only to this navigation entry. Nothing is sent to a
+  // server or added to the shared URL. A fresh deep link opens unfiltered.
+  function remember() {
+    try {
+      const current = window.history?.state || {};
+      window.history?.replaceState({ ...current, ffFilters: { search: search.value, type,
+        district: district.value, sort: sort.value, app: !!app?.checked, today: !!todayOnly?.checked } }, '');
+    } catch { /* Safari may rate-limit replaceState while typing. */ }
+  }
+  function restore() {
+    const saved = window.history?.state?.ffFilters;
+    if (saved && typeof saved.search === 'string') {
+      search.value = saved.search;
+      district.value = districtLabels.has(saved.district) ? saved.district : 'all';
+      sort.value = ['recommended','ending','brand'].includes(saved.sort) ? saved.sort : 'recommended';
+      if (app) app.checked = saved.app === true;
+      if (todayOnly) todayOnly.checked = saved.today === true;
+      type = buttons.some(b => b.dataset.dealType === saved.type) ? saved.type : 'all';
+    }
+    update();
+  }
+  function changed() { remember(); update(); }
   function update() {
-    const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+    const { terms, paid, free } = searchIntent(search.value);
     const now = Date.now();
     const parts = Object.fromEntries(viennaDay.formatToParts(now).map(({ type, value }) => [type, value]));
     const today = `${parts.year}-${parts.month}-${parts.day}`;
+    const weekday = String(new Date(today+'T12:00Z').getUTCDay());
     const available = { all: 0 };
     if (now >= midnight) midnight = nextDay(now);
     let next = midnight, visible = 0;
@@ -52,6 +91,9 @@
       weekend.hidden = !(end >= now);
       if (!weekend.hidden) next = Math.min(next, end + 1);
     }
+    const requested = window.location?.hash?.slice(1) || '';
+    const linked = /^deal-[a-z0-9-]{1,72}$/.test(requested) && document.getElementById(requested);
+    if (linkStatus) linkStatus.hidden = !requested.startsWith('deal-');
     for (const card of cards) {
       // Only server-admitted, published cards receive this explicit marker.
       // A real date always wins; the review schedule is never an offer expiry.
@@ -59,7 +101,12 @@
         : card.dataset.expiry !== undefined ? Number(card.dataset.expiry) > now
           : card.dataset.expiryUnknown === 'true';
       if (active && !card.dataset.expiryDay) next = Math.min(next, expiryOrder(card));
-      const inScope = active && (district.value === 'all' || card.dataset.districts.split(' ').includes(district.value))
+      if (active && linked && (card === linked || card.contains?.(linked)) && linkStatus) linkStatus.hidden = true;
+      const inScope = active && (!paid || Number(card.dataset.paid) === paid)
+        && (!free || card.dataset.type === 'gratis')
+        && (!app?.checked || card.dataset.app === 'true')
+        && (!todayOnly?.checked || card.dataset.days?.includes(weekday))
+        && (district.value === 'all' || card.dataset.districts.split(' ').includes(district.value))
         && terms.every(term => searchable.get(card).includes(term));
       if (inScope) {
         available.all++;
@@ -84,7 +131,7 @@
     }
     count.textContent = `${visible} ${visible === 1 ? 'Deal' : 'Deals'}`;
     empty.hidden = visible !== 0 || cards.length === 0;
-    reset.hidden = !search.value && district.value === 'all' && type === 'all' && sort.value === 'recommended';
+    reset.hidden = !app?.checked && !todayOnly?.checked && !search.value && district.value === 'all' && type === 'all' && sort.value === 'recommended';
     for (const button of buttons) {
       const buttonType = button.dataset.dealType;
       button.querySelector('span').textContent = available[buttonType] || 0;
@@ -94,24 +141,35 @@
   }
 
   form.addEventListener('submit', event => event.preventDefault());
-  search.addEventListener('input', update);
-  district.addEventListener('change', update);
-  sort.addEventListener('change', update);
-  for (const button of buttons) button.addEventListener('click', () => { type = button.dataset.dealType; update(); });
+  search.addEventListener('input', changed);
+  app?.addEventListener('change', changed);
+  todayOnly?.addEventListener('change', changed);
+  district.addEventListener('change', changed);
+  sort.addEventListener('change', changed);
+  for (const button of buttons) button.addEventListener('click', () => { type = type === button.dataset.dealType ? 'all' : button.dataset.dealType; changed(); });
   form.addEventListener('reset', event => {
     event.preventDefault();
     search.value = '';
     district.value = 'all';
     sort.value = 'recommended';
     type = 'all';
-    update();
+    if (app) app.checked = false;
+    if (todayOnly) todayOnly.checked = false;
+    changed();
   });
   document.querySelector('[data-reset-filters]').addEventListener('click', () => {
     form.reset();
     search.focus();
   });
-  window.addEventListener('pageshow', event => { if (event.persisted) update(); });
+  window.addEventListener('pageshow', () => {
+    restore();
+    // WebKit can reset a search input with autocomplete=off *after*
+    // pageshow, leaving the correct result list next to an empty field.
+    window.setTimeout(restore, 0);
+  });
+  window.addEventListener('hashchange', update);
+  window.addEventListener('pagehide', remember);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
   form.hidden = false;
-  update();
+  restore();
 })();

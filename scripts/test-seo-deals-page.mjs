@@ -22,6 +22,9 @@ fs.copyFileSync(path.join(ROOT, 'scraper/reviewed-product-assets.js'), path.join
 fs.copyFileSync(path.join(ROOT, 'scraper/product-photo-evidence.js'), path.join(fixtureRoot, 'scraper/product-photo-evidence.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owner-gallery-offers.js'), path.join(fixtureRoot, 'scraper/owner-gallery-offers.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owned-catalog-photos.js'), path.join(fixtureRoot, 'scraper/owned-catalog-photos.js'));
+fs.copyFileSync(path.join(ROOT, 'scripts/offer-terms.mjs'), path.join(fixtureRoot, 'scripts/offer-terms.mjs'));
+fs.copyFileSync(path.join(ROOT, 'scripts/reviewed-redemption.mjs'), path.join(fixtureRoot, 'scripts/reviewed-redemption.mjs'));
+fs.copyFileSync(path.join(ROOT, 'scraper/firecrawl-offer-type.js'), path.join(fixtureRoot, 'scraper/firecrawl-offer-type.js'));
 fs.mkdirSync(path.join(fixtureRoot, 'docs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/public-offer-window.mjs'), path.join(fixtureRoot, 'scripts/public-offer-window.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/generate-seo-deals-page.mjs'), path.join(fixtureRoot, 'scripts/generate-seo-deals-page.mjs'));
@@ -101,7 +104,7 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
 
 // Exercise the shipped filter script against generated cards without network
 // or a browser install. The adapter supplies only the DOM methods it uses.
-function filterPage(html, now, sort = 'recommended', district = 'all', search = '', tick = null) {
+function filterPage(html, now, sort = 'recommended', district = 'all', search = '', tick = null, state = {}) {
   let moves = 0, timeout;
   const $ = load(html), wrappers = new Map();
   function wrap(node) {
@@ -126,7 +129,7 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
     getElementById: id => wrap($(`[id="${id}"]`)[0]), addEventListener() {} };
   class FixedDate extends Date { static now() { return Date.parse(now); } }
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'docs/deals.js'), 'utf8'),
-    { document, window: { addEventListener() {}, clearTimeout() {}, setTimeout(fn, delay) { timeout = { fn, delay }; } }, Date: FixedDate, Intl });
+    { document, window: { history: { state }, addEventListener() {}, clearTimeout() {}, setTimeout(fn, delay) { timeout = { fn, delay }; } }, Date: FixedDate, Intl });
   if (tick) {
     assert.equal(timeout.delay, Date.parse(tick) - Date.parse(now));
     now = tick;
@@ -165,6 +168,37 @@ try {
   assert.equal(bonuses.$('script').filter((_, script) => bonuses.$(script).text() === 'Hi').length, 0);
   assert.deepEqual(filterPage(bonuses.html, '2026-10-05T10:00:00Z').counts,
     { all: 7, gratis: 1, bogo: 0, rabatt: 2, gutschein: 1, zugabe: 3 });
+
+  const intent = generate([
+    deal('pair', { type:'bogo', title:'Zwei Pizzen zum Preis einer Pizza' }),
+    deal('pair2', { type:'bogo', title:'Zwei Burger, einer gratis' }),
+    deal('tv', { type:'gratis', title:'Soundbar gratis zum Aktions-TV', description:'Kaufe einen teilnehmenden Fernseher.' }),
+    deal('bundle', { type:'gratis', title:'2+1 Pizza abholen' }),
+    deal('baguette', { type:'freebie', title:'3 Baguettes kaufen, 1 Baguette gratis' }),
+    deal('coffee', { type:'gratis', title:'Gratis Kaffee mit der App' }),
+    deal('price', { title:'2 für 1,99 € in Wien' }),
+  ]);
+  const query = (q, state = {}) => filterPage(intent.html, '2026-10-05T10:00:00Z', 'recommended','all',q,null,state).visible.sort();
+  for (const q of ['1+1','1 + 1','BOGO','1+1 gratis','2 für 1','2 fuer 1','2für1','2for1']) {
+    assert.deepEqual(query(q), ['deal-pair','deal-pair2'],q);
+    assert.deepEqual(query(q+' Pizza'),['deal-pair'],q);
+  }
+  assert.deepEqual(query('gratis'),['deal-coffee']);
+  assert.deepEqual(query('Ohne Einkauf'),['deal-coffee']);
+  assert.deepEqual(query('2+1'),['deal-bundle']);
+  assert.deepEqual(query('3+1'),['deal-baguette']);
+  assert.deepEqual(query('2 für 1,99'),['deal-price']);
+  assert.deepEqual(query('2+1 1+1'),[]);
+  assert.deepEqual(query('12+1'),[]);
+  assert.deepEqual(query(''),query('ignored',{ ffFilters:{ type:'all',search:'',district:'0000',sort:'none' } }));
+  assert.deepEqual(query('', { ffFilters:{ type:'bogo',search:'pizza',district:'all',sort:'ending' } }),['deal-pair']);
+  assert.deepEqual(query('', { ffFilters:{ type:'all',search:'',app:true } }),['deal-coffee']);
+  assert.deepEqual(query('', { ffFilters:{ type:'all',search:'',today:true } }),query(''));
+  const weekly=generate([deal('weekly',{title:'Pizza donnerstags 1+1'}),deal('daily')]);
+  const todayOnly = day => filterPage(weekly.html,day+'T14:00:00Z','recommended','all','',null,{ffFilters:{search:'',today:true}}).visible.sort();
+  assert.deepEqual(todayOnly('2026-10-05'),['deal-daily']);
+  assert.deepEqual(todayOnly('2026-10-08'),['deal-daily','deal-weekly']);
+  assert.equal(intent.$('#deal-tv').attr('data-type'),'zugabe');
 
   const scheduled = (name, text) => {
     const sourcePublishedAt = '2026-12-05T10:00:00Z';

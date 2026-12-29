@@ -2106,7 +2106,7 @@
               </svg>
               Google Play
             </a>
-            <a class="button button-secondary" href="/angebote-wien-heute.html">Angebote ohne App ansehen</a>
+            <a class="button button-secondary" id="webDealLink" href="/angebote-wien-heute.html">Angebote ohne App ansehen</a>
           </div>
           <ul class="hero-proof" aria-label="FreeFinder Vorteile">
             <li class="proof-item">
@@ -2546,6 +2546,12 @@
     if (dealId) {
       const banner = document.getElementById("deepLinkBanner");
       const button = document.getElementById("deepLinkButton");
+      const webLink = document.getElementById("webDealLink");
+      if (webLink && /^[a-z0-9][a-z0-9_:.-]{0,159}$/i.test(dealId)) {
+        const slug = dealId.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72);
+        webLink.href = "/angebote-wien-heute.html#deal-" + slug;
+        webLink.textContent = "Deal ohne App ansehen";
+      }
       const encodedDeal = encodeURIComponent(dealId);
       const appLink = `freefinder://deal?deal=${encodedDeal}`;
       if (banner && button) {

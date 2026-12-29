@@ -144,3 +144,22 @@
   .deal-card-heading h3 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .deals-page .live-deal-card { transition: none; } }
+.deal-extra { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; }
+.deal-extra label { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; cursor: pointer; }
+.deal-extra input { accent-color: #086245; width: 18px; height: 18px; }
+.deal-link-status { padding: 14px; border-left: 4px solid #087052; background: #e8f4ec; }
+.deals-page .live-deal-card:target, .deals-page .live-deal-card:has(> span:target) { outline: 3px solid #087052; outline-offset: 3px; }
+.deals-app-note p { font-size: 14px; max-width: 630px; margin-top: 6px; }
+@media (max-width: 700px) {
+  .deals-intro { padding: 14px 0 12px; }
+  .deals-intro .eyebrow { margin-bottom: 5px; }
+  .deals-intro p:not(.eyebrow) { margin: 6px 0 0; line-height: 1.4; }
+  .deals-intro-links { gap: 0 12px; }
+  .deals-intro-links a { font-size: 13px; }
+  .deal-filter-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .deal-filter-fields select { padding: 0 14px 0 6px; }
+  .deal-type-filters { gap: 4px; }
+  .deal-type-filters button { flex: 1 1 auto; }
+  .deal-filters { margin-bottom: 0; }
+  .deals-page .deal-hub-head { padding-top: 4px; }
+}

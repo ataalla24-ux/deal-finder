@@ -38,3 +38,14 @@ for (const [index, row] of app.deals.entries()) {
 }
 assert.doesNotMatch(JSON.stringify(app), /"(slackTs|slackThreadTs|liveEditedBy|evidence|caption|approvedExpiryEvidence|metaGraphCaption)":/);
 console.log('Public v1 app feed passed. gzip bytes', gzipSync(bytes).length, '->', gzipSync(JSON.stringify(app) + '\n').length);
+const examples = [
+  ['tv', 'Soundbar gratis zum Aktions-TV', 'freebie'],
+  ['conte', '2+1 Pizza bei Abholung', 'freebie'],
+  ['abo', 'Mitgliedschaft, danach 12 € pro Monat', 'rabatt'],
+  ['drink', 'Kaffee gratis, kein Mindestbestellwert', 'gratis'],
+  ['pair', '1+1 Pizza bei Abholung', 'bogo'],
+];
+const sample = stamp(examples.map(([id,title]) => ({ id, title, type: 'gratis' })));
+const before = JSON.stringify(sample);
+assert.deepEqual(buildAppFeed(sample).deals.map(row => row.type),examples.map(row => row[2]));
+assert.equal(JSON.stringify(sample),before);

@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { projectEnrichmentDeal } from '../scraper/deal-enrichment-state.js';
 import { offerStart, reviewedOffer } from './public-offer-window.mjs';
+import { offerTerms } from './offer-terms.mjs';
+import { reviewedRedemption } from './reviewed-redemption.mjs';
 
 // Match the v1 readers on iOS, Android and App Clip. New collector fields
 // must be explicitly opted in. Never copy a nested object wholesale.
@@ -28,8 +30,9 @@ export function buildAppFeed(feed) {
     if (typeof row.id !== 'string' || !row.id.trim() || seen.has(row.id)) throw Error('Missing or duplicate live ID');
     seen.add(row.id);
     const review = reviewedOffer(row, now);
-    const deal = projectEnrichmentDeal({ ...row, ...review?.fields });
+    const deal = projectEnrichmentDeal({ ...reviewedRedemption(row), ...review?.fields });
     const output = pick(deal, fields);
+    if (['gratis','bogo','freebie'].includes(output.type)) output.type = offerTerms(deal).appType;
     const start = offerStart(deal);
     if (typeof start === 'string' && start) output.validFrom = start;
     if (review) {
