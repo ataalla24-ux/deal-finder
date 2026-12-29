@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
 import { sourceFailureFields } from './source-http-policy.js';
+import { isTwoForOne, isHalfPrice, unavailablePromotion, nonProductFreebie } from './merchant-benefit-signals.js';
 
 // Public HTML only. No account, app endpoint, arbitrary retailer host or query string.
 const west = 'https://www.westfield.com';
@@ -118,7 +119,7 @@ const seeds = [
 const clean = value => String(value || '').normalize('NFC').replace(/\s+/g,' ').trim();
 const hash = text => createHash('sha256').update(text).digest('hex');
 const today = now => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vienna'}).format(now);
-const months = ['jan jän', 'feb', 'mar mär mrz', 'apr', 'mai may', 'jun', 'jul', 'aug', 'sep sept', 'okt oct', 'nov', 'dez dec'];
+const months = ['jan jän januar', 'feb', 'mar mär mrz', 'apr', 'mai may', 'jun', 'jul', 'aug', 'sep sept', 'okt oct', 'nov', 'dez dec'];
 const benefit = /(?:\b(?:gratis|kostenlos|geschenkt|happy hour)\b|\b\d{1,2}(?:[.,]\d+)?\s*%|\b1\s*\+\s*1\b)/i;
 function isoDate(raw) {
   const m=clean(raw).toLowerCase().match(/^(\d{1,2})(?:\s+|\.\s*)([a-zä]{3,9}|\d{1,2})(?:\.?\s+|\.)(20\d{2})$/);
@@ -164,7 +165,7 @@ function candidate({id,url,brand,title,description,source,category,dates,now,pro
   const isScs=matchWest(url,offerPattern)?.[2]==='scs';
   const deal={
     id,brand,title,description,source,category,url,originSource:'member-benefits-scraper',
-    type:/\b1\s*\+\s*1\b/.test(title)?'bogo':/gratis|kostenlos/i.test(title)?'gratis':'rabatt',
+    type:isTwoForOne(title)?'bogo':/gratis|kostenlos/i.test(title)?'gratis':'rabatt',
     ...(membershipRequired ? {membershipRequired}:{}), ...dates,
     expires:'Gültig bis '+dates.validUntil.split('-').reverse().join('.'),city:isScs?'Vösendorf':'Wien',
     distance:isScs ? scsDistance : branchUrl ? 'Westfield Donau Zentrum, 1220 Wien' : source+', Wien',
@@ -236,16 +237,26 @@ export function parseWestfieldOffer(html,url,now=new Date()) {
 
 // A card is the largest unit of evidence. A neighboring date, publication timestamp
 // or a weekly schedule alone cannot supply an offer's missing expiration.
+const regionalDate = String.raw`\b\d{1,2}\.\s*(?:\d{1,2}\.\s*|[A-Za-zäÄ]{3,9}\.?\s+)20\d{2}\b`;
+const regionalWindow = new RegExp(regionalDate+'(?:\\s+bis\\s+|\\s*[—–-]\\s*)'+regionalDate,'gi');
+const regionalBenefit = text => benefit.test(text) || isTwoForOne(text) || isHalfPrice(text) || /\bkostenlose[rmns]?\b/i.test(text);
+const unavailableBlock = '[hidden],[inert],[aria-hidden=true i],.hidden,.expired,.sold-out,template';
+
 export function parseRegionalOffers(html,url,now=new Date()) {
   if (!regional.has(url)) throw Error('Invalid centre index');
   const [source,selector]=regional.get(url), $=load(html), deals=[],held=[],details=[],seen=new Set();
   for(const node of $(selector).toArray()) {
     const card=$(node), text=nodeText(card);
-    if (!benefit.test(text) || seen.has(text)) continue;
+    if (!regionalBenefit(text) || seen.has(text)) continue;
+    if (card.parents(selector).length || card.find(selector).length || card.closest(unavailableBlock).length
+      || card.find(unavailableBlock).length || card.parents().addBack().add(card.find('[style]')).toArray()
+        .some(n=>/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(n).attr('style')||''))) {
+      held.push({reason:'ambiguous-or-hidden-card'});continue;
+    }
     seen.add(text);
     const heading=nodeText(card.find('h2,h3,.wpex-carousel-entry-title').first());
-    const windowMatches=text.match(/\b\d{1,2}\.\d{1,2}\.20\d{2}\s+(?:bis|[—–-])\s+\d{1,2}\.\d{1,2}\.20\d{2}\b/g) || [];
-    const dates=windowOf(windowMatches.length===1 ? windowMatches[0] : '',now);
+    const windowMatches=text.match(regionalWindow) || [];
+    const dates=windowOf(windowMatches.length===1 ? windowMatches[0].replace(/[—–-]|\bbis\b/i,' bis ') : '',now);
     const href=card.is('a')?card.attr('href'):card.find('.wpex-carousel-entry-title a').attr('href');
     if (regionalDetail(href)?.[1]===source && !['expired','upcoming'].includes(dates.reason)) {
       details.push(href);continue;
@@ -258,7 +269,10 @@ export function parseRegionalOffers(html,url,now=new Date()) {
     const action=clean(text.replace(windowMatches[0],'').replace(/^Angebot\s+/,'').replace(/Zum Angebot$/,''));
     const title=card.is('.double-teaser-item') ? brand+': '+nodeText(card.find('.double-teaser-item__subtitle')) : heading;
     // Do not turn "bis zu" in the body into a fixed percentage in a headline.
-    if (!benefit.test(title) || inconsistent(title,text,dates) || /nur mit|mitglied|clubkarte|registrier/i.test(text)) {
+    if (!regionalBenefit(title) || inconsistent(title,text,dates) || /nur mit|mitglied|clubkarte|registrier/i.test(text)
+      || unavailablePromotion.test(text) || nonProductFreebie.test(title)
+      || /\b\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäÄ]{3,9}\s+20\d{2})|\b20\d\d-\d\d-\d\d\b/.test(action)
+      || card.find('h2,h3').length!==1 || card.find('.double-teaser-item__subtitle').length!==1) {
       held.push({reason:'verify-conditions',preview:text.slice(0,155)});continue;
     }
     const result=candidate({id:'benefit-centre-card-'+hash(JSON.stringify([url,brand,title,dates])).slice(0,16),

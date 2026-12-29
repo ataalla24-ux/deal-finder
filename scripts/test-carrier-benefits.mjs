@@ -237,3 +237,81 @@ test('public Magenta partner details are independently collected after a denied 
   assert.equal(isCarrierUrl('https://www.megaplex.at/inhalt/other'),false);
   assert.equal(isCarrierUrl(cinemaUrl),true);
 });
+
+test('Drei listing and detail recognize explicit offer forms while incidental benefits and ambiguous links stay out',()=>{
+  const path='/de/dreiplus/ersparnisse/beispiel/', link='https://www.drei.at'+path;
+  const entry=text=>listing(path).replace('Deine gratis Extra-Pizza jeden Donnerstag.',text);
+  const parseText=text=>parseDreiDetail(detail({brand:'Beispiel',offer:text,conditions:'Nur mit Code. Gültig bis 31.12.2026.'}),link,{now});
+  for(const [text,type] of [
+    ['1+1 Kinotickets','bogo'], ['Gratis Kaffee','gratis'], ['Zweites Ticket gratis','bogo'],
+    ['2 Kinotickets zum Preis von 1','bogo'], ['2 für 1 auf Pizza','bogo'],
+    ['Kaffee zum halben Preis','rabatt'], ['Kostenloser Kaffee','gratis'],
+  ]) {
+    assert.equal(parseDreiListing(entry(text))[0]?.url,link,text);
+    assert.equal(parseText(text).deal?.type,type,text);
+  }
+  for(const invalid of ['Gratis SMS','Gratis Lieferung','Kein gratis Kaffee','Gratis Kaffee – Aktion beendet','110 % Rabatt','Gewinnspiel 1+1 Kinotickets']) {
+    assert.equal(parseDreiListing(entry(invalid)).length,0,invalid);
+    assert.equal(parseText(invalid).deal,undefined,invalid);
+  }
+  const diagnostics={};
+  assert.deepEqual(parseDreiListing(entry('Gratis Kaffee')+entry('Gratis Pizza')+listing('https://[')+listing(CARRIER_SOURCES[2].url),undefined,diagnostics),[]);
+  assert.equal(diagnostics.invalidLinks,2);
+  assert.equal(diagnostics.conflicts,1);
+  assert.deepEqual(parseDreiListing('<div hidden>'+entry('Gratis Kaffee')+'</div>'),[]);
+  assert.equal(parseText('2+1 Pizza gratis').deal.type,'rabatt');
+  assert.equal(parseDreiDetail(detail(),url,{now,listingOffer:'Mittwochs Pizza gratis'}).reason,'listing-schedule-unconfirmed');
+  const belvedere=detail({brand:'Belvedere',offer:'1 + 1 Ticket gratis',conditions:'Nur per SMS-Code'});
+  assert.equal(parseDreiDetail(belvedere,url.replace('pizza-mann','belvedere'),{now}).reason,'listing-schedule-unconfirmed');
+});
+
+test('Drei seasonal Wrap needs matching variety, printed date and terms, and a distinct ID on rotation',()=>{
+  const link=url.replace('pizza-mann','nordsee');
+  const page=detail({brand:'NORDSEE',offer:'2 Wraps zum Preis von 1.',conditions:'Gültig bis 03.01.2027: Thunfisch. Sortenwechsel danach.'})
+    .replace('In allen Filialen Österreichs','Aktuell bis 03.01.2027: der beliebte Thunfisch-Wrap.');
+  const current=parseDreiDetail(page,link,{now}).deal;
+  assert.equal(current.title,'Drei: 1+1 Thunfisch-Wrap bei NORDSEE');
+  const legacy={...current,id:'benefit-drei-plus-active',carrierOfferKey:undefined};
+  assert.equal(parseDreiDetail(page,link,{now,previous:[legacy]}).deal.id,legacy.id);
+  assert.equal(parseDreiDetail(page.replace('Thunfisch-Wrap','Lachs-Wrap'),link,{now}).reason,'wrap-variant-unconfirmed');
+  const january=new Date('2027-01-03T23:00:00Z');
+  assert.equal(parseDreiDetail(page,link,{now:january}).reason,'expired-benefit');
+  const next=page.replaceAll('Thunfisch','Lachs').replaceAll('03.01.2027','04.04.2027');
+  const rotated=parseDreiDetail(next,link,{previous:[legacy],now:january}).deal;
+  assert.notEqual(rotated.id,legacy.id);
+  assert.equal(rotated.validUntil,'2027-04-04');
+  assert.equal(rotated.title,'Drei: 1+1 Lachs-Wrap bei NORDSEE');
+});
+
+test('Drei ice rink requires independent venue, same season and address, with no redirects or generic Wien inference',async()=>{
+  const link=url.replace('pizza-mann','eislaufplatz-schoenbrunn');
+  const venue='https://www.weihnachtsmarkt-schoenbrunn.at/wissenswertes';
+  const date=new Date('2026-12-29T11:00:00Z');
+  const page=detail({brand:'Eislaufplatz Schönbrunn',offer:'50 % Rabatt von 6.11.2026 bis 6.1.2027',
+    conditions:'Gültig für 2 Tickets. Ein Code pro Person, nicht für Ausrüstung.'})
+    .replace('Ein Vorteil.','Drei Eislaufplatz am Weihnachtsmarkt Schloss Schönbrunn.');
+  const html='<header><p>06.11.2026 – 06.01.2027</p></header><main><h6>Eislaufen am Weihnachtsmarkt Schloss Schönbrunn</h6><p>Adresse: Schloss Schönbrunn, 1130 Wien, Österreich.</p></main>';
+  const deal=parseDreiDetail(page,link,{now:date}).deal;
+  const check=(body,finalUrl=venue,at=date)=>verifyCarrierBenefit({...deal,distance:'Wien',address:'Falsch, 1010 Wien'},
+    {now:at,fetchPage:async u=>u===link?{html:page,finalUrl:link}:{html:body,finalUrl}});
+  const r=await check(html);
+  assert.equal(r.viennaVenue,true);
+  assert.equal(r.branchEvidenceUrl,venue);
+  assert.equal(r.deal.distance,'Schloss Schönbrunn, 1130 Wien');
+  assert.equal(r.deal.address,undefined);
+  assert.equal(r.deal.validUntil,'2027-01-06');
+  for(const invalid of [html.replace('1130','1140'),html.replace('06.01.','07.01.'),html.replace('<h6>','<h6 hidden>'),
+    html.replace('Eislaufen','Eisstockschießen'),html.replace('</main>','<p>Eislaufplatz geschlossen.</p></main>')]) {
+    assert.equal((await check(invalid)).ok,false);
+  }
+  assert.equal((await check(html,'https://evil.test/')).ok,false);
+  assert.equal((await check(html,venue,new Date('2027-01-06T23:00:00Z'))).ok,false);
+  assert.equal(isCarrierUrl(venue),false);
+  let count=0;
+  const client=createCarrierFetcher({now:date,sleep:async()=>{},fetchImpl:async u=>{
+    count++;return u.endsWith('robots.txt')?response('User-agent: *\nDisallow: /wissenswertes'):response(html);
+  }});
+  await assert.rejects(client.fetchVenuePage(venue+'?extra=1'),/Untrusted/);
+  await assert.rejects(client.fetchVenuePage(venue),/robots disallow/);
+  assert.equal(count,1);
+});

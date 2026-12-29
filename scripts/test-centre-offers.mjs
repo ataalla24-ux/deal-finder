@@ -315,3 +315,22 @@ test('existing bounded search rotates a web target, search results supply links 
   }},days.find(url=>url!==ikea),{now,limit:12});
   assert.deepEqual(offerLinks(rows.map(r=>r.url)),[nord]);assert.equal(requests,1);
 });
+
+test('HUMA explicit dates cover Austrian month names and compact ranges without borrowing a missing year or conflicting terms',()=>{
+  const at=new Date('2026-12-29T12:00:00Z');
+  const card=(date,title='50 % Rabatt auf Kaffee')=>'<div class="double-teaser-item"><h2>Kaffeehaus</h2><p class="double-teaser-item__subtitle">'+title+'</p><p>'+date+'</p></div>';
+  for (const range of ['21.12.2026–03.01.2027','21. Dezember 2026 bis 03. Jänner 2027','21.12.2026 - 03. Januar 2027']) {
+    const offer=parseRegionalOffers(card(range),huma,at).deals[0];
+    assert.equal(offer?.validFrom,'2026-12-21',range);
+    assert.equal(offer?.validUntil,'2027-01-03');
+  }
+  const date='21.12.2026–03.01.2027';
+  assert.equal(parseRegionalOffers(card(date,'2 für 1 auf Kaffee'),huma,at).deals[0]?.type,'bogo');
+  for (const invalid of ['Montag bis Samstag','21.12.–03.01.2027','21.12.2026–31.02.2027','21.12.2026–20.12.2026',
+    date+' Aktion beendet',date+' 30.12.2026',date+' ab 01.01.',date+' und '+date]) {
+    assert.equal(parseRegionalOffers(card(invalid),huma,at).deals.length,0,invalid);
+  }
+  assert.equal(parseRegionalOffers(card('Montags'+card(date)),huma,at).deals.length,0);
+  assert.equal(parseRegionalOffers('<div hidden>'+card(date)+'</div>',huma,at).deals.length,0);
+  assert.equal(parseRegionalOffers(card(date),huma,new Date('2027-01-03T23:00:00Z')).deals.length,0);
+});

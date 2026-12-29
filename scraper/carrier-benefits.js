@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { sourceHttpError, sourceFailureFields } from './source-http-policy.js';
 import { centreOrigins, isCentreUrl, isWestfieldOrigin, offerKey, verifyCentreOffer, WESTFIELD_SOURCE_REQUIRED } from './centre-offers.js';
+import { isTwoForOne, isHalfPrice, unavailablePromotion, nonProductFreebie } from './merchant-benefit-signals.js';
 
 export const CARRIER_SOURCES = [
   { key:'drei-plus', source:'Drei Plus', membership:'Drei Kund:innen; angebotsspezifische Tarifvoraussetzungen', url:'https://www.drei.at/de/dreiplus/', distance:'Österreich' },
@@ -20,12 +21,28 @@ export const CARRIER_DETAIL_SOURCES = {
 };
 const CARRIER_ORIGINS = new Set([...CARRIER_SOURCES.map(source=>new URL(source.url).origin),
   ...Object.values(CARRIER_DETAIL_SOURCES).flat().map(url=>new URL(url).origin)]);
+const skatingOffer = 'https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/';
+const skatingVenue = 'https://www.weihnachtsmarkt-schoenbrunn.at/wissenswertes';
+const venueOrigin = new URL(skatingVenue).origin;
 const USER_AGENT = 'FreeFinderBenefitsBot/1.0 (+https://freefinder.at)';
 const clean = value => String(value || '').normalize('NFC').replace(/\s+/g,' ').trim();
 const fingerprint = value => createHash('sha256').update(value).digest('hex');
 const keyText = value => clean(value).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const benefit = /\d+\s*\+\s*\d+|\d+\s*%|\b(?:gratis|kostenlos|geschenkt|Rabatt|Ersparnis|Gutschein)\b/i;
-const concreteBenefit = /\d+\s*\+\s*\d+|\d+\s*%|\b(?:gratis|kostenlos|geschenkt)\b|\b\d+\s+.{0,35}zum Preis von\s+\d/i;
+const concreteBenefit = text => isTwoForOne(text) || isHalfPrice(text)
+  || /\b[1-9]\d?\s*\+\s*[1-9]\d?\b|\b(?:[1-9]\d?|100)\s*%|\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s+.{0,35}zum Preis von\s+\d/i.test(text);
+const unavailableOffer = text => unavailablePromotion.test(text) || nonProductFreebie.test(text)
+  || /\b(?:nicht gültig|gratisversand|gratislieferung)\b/i.test(text)
+  || [...text.matchAll(/\b(\d+(?:[.,]\d+)?)\s*%/g)].some(([,value])=>!(+value.replace(',','.')>0 && +value.replace(',','.')<=100));
+const weekdays = text => (text.toLowerCase().match(/\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b/g)||[])
+  .map(day=>day.replace(/s$/,''));
+const hiddenContent = 'template,script,style,noscript,[hidden],[inert],[aria-hidden=true i],.hidden,.expired,.sold-out';
+function visiblePage(html) {
+  const $=load(html);
+  $(hiddenContent).remove();
+  $('[style]').filter((_,el)=>/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style'))).remove();
+  return $;
+}
 const forbiddenDrei = /\/(?:gewinnspiele|ersparnisse\/(?:hellocash|care01|autoscout24))(?:\/|$)/i;
 const today = now => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vienna'}).format(now);
 const PAUSE_PATH = new URL('../docs/carrier-benefit-pause.json', import.meta.url);
@@ -36,7 +53,7 @@ export function readCarrierPauses(file = PAUSE_PATH) {
   catch (error) { if (error.code === 'ENOENT') return {}; throw error; }
   if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('Invalid carrier source pauses');
   for (const [origin, row] of Object.entries(state)) {
-    if ((!CARRIER_ORIGINS.has(origin) && !centreOrigins.has(origin))
+    if ((!CARRIER_ORIGINS.has(origin) && !centreOrigins.has(origin) && origin!==venueOrigin)
         || !row || !Number.isFinite(Date.parse(row.retryAt))) throw new Error('Invalid carrier source pause');
   }
   return state;
@@ -82,16 +99,30 @@ function textOf($, node) {
   return clean(copy.text());
 }
 
-export function parseDreiListing(html, url = CARRIER_SOURCES[0].url) {
+export function parseDreiListing(html, url = CARRIER_SOURCES[0].url, diagnostics = {}) {
   if (url !== CARRIER_SOURCES[0].url) throw new Error('Untrusted carrier listing');
-  const $ = load(html), entries = new Map();
-  $('.column-element__content').each((_, el) => {
+  const $ = visiblePage(html), entries = new Map(), conflicts = new Set();
+  const cards=$('.column-element__content');
+  Object.assign(diagnostics,{cards:cards.length,invalidLinks:0,unconfirmedOffers:0,duplicateCards:0,conflicts:0});
+  cards.each((_, el) => {
     const node = $(el), brand = clean(node.find('.column-element__text h2').text()).replace(/\.$/,'');
     const offer = textOf($, node.find('.column-element__text p'));
     const href = node.find('.column-element__button a[href]').attr('href');
-    if (!brand || !offer || !href || !benefit.test(offer)) return;
-    const detail = new URL(href,url).href;
-    if (isCarrierUrl(detail) && detail !== url) entries.set(detail,{ url:detail,brand,offer });
+    if (!brand || !offer || node.find('.column-element__text h2').length!==1
+      || node.parents('.column-element__content').length || node.find('.column-element__content').length
+      || !(benefit.test(offer) || concreteBenefit(offer)) || unavailableOffer(offer)) {
+      diagnostics.unconfirmedOffers++;return;
+    }
+    let detail;
+    try { if(href && node.find('.column-element__button a[href]').length===1) detail = new URL(href,url).href; } catch {}
+    if (!detail || !isCarrierUrl(detail) || new URL(detail).origin!==new URL(url).origin || detail===url) {diagnostics.invalidLinks++;return;}
+    if (conflicts.has(detail)) return;
+    const prior=entries.get(detail);
+    if (prior && (prior.brand!==brand || prior.offer!==offer)) {
+      entries.delete(detail);conflicts.add(detail);diagnostics.conflicts++;return;
+    }
+    if(prior) diagnostics.duplicateCards++;
+    entries.set(detail,{ url:detail,brand,offer });
   });
   return [...entries.values()];
 }
@@ -121,12 +152,13 @@ function category(text) {
 
 function makeDeal(source, { url,brand,title,facts,scope='Österreich',dates={},identity='',viennaContext='',missing=[] }, previous, now) {
   const old = previous.filter(d=>d.originSource === 'member-benefits-scraper' && d.url === url
-    && (!identity || d.carrierOfferKey === identity)
+    && (!identity || d.carrierOfferKey === identity || (identity.startsWith('wrap:') && !d.carrierOfferKey
+      && d.title===title && d.validUntil===dates.validUntil))
     && (d.carrierProvider === source.key || (source.key === 'drei-plus' && String(d.id).startsWith('benefit-drei-plus-'))));
   const id = old.length === 1 ? old[0].id : `benefit-${source.key}-${fingerprint(url+'|'+identity).slice(0,16)}`;
   const membership = `Berechtigung: ${source.membership}. Die Voraussetzungen dieses Angebots gelten zusätzlich; ein Tarif im selben Mobilfunknetz genügt nicht automatisch. FreeFinder Pro ersetzt die Anbieterberechtigung nicht.`;
   const description = `${facts}\n\n${membership}`;
-  const type = /\d+\s*\+\s*\d+/.test(title) ? 'bogo' : /gratis|kostenlos/i.test(title) ? 'gratis' : 'rabatt';
+  const type = isTwoForOne(title) ? 'bogo' : /\d+\s*\+\s*\d+/.test(title) ? 'rabatt' : /gratis|kostenlos/i.test(title) ? 'gratis' : 'rabatt';
   return { id,brand,title,description,type,category:category(brand+' '+title),source:source.source,
     originSource:'member-benefits-scraper',carrierProvider:source.key,...(identity ? {carrierOfferKey:identity} : {}),membershipRequired:source.membership,
     url,distance:scope,expires:dates.expires || 'Gültigkeit laut Anbieter prüfen',
@@ -138,36 +170,49 @@ function makeDeal(source, { url,brand,title,facts,scope='Österreich',dates={},i
       ...(viennaContext ? {viennaContext} : {}) } };
 }
 
-export function parseDreiDetail(html, url, { previous = [], now = new Date() } = {}) {
+export function parseDreiDetail(html, url, { previous = [], now = new Date(), listingOffer = '' } = {}) {
   if (!isCarrierUrl(url) || new URL(url).hostname !== 'www.drei.at' || url === CARRIER_SOURCES[0].url) return {reason:'untrusted-benefit-url'};
-  const $ = load(html), blocks = $('main .text-element');
+  const $ = visiblePage(html), blocks = $('main .text-element');
   const primary = blocks.filter((_,e)=>$(e).find('h1').length === 1);
   if (primary.length !== 1 || !blocks.length) return {reason:'missing-carrier-detail-blocks'};
   const crumb = primary.children('p').first().clone(); crumb.find('a').remove();
   const brand = clean(crumb.text()).replace(/^\/\s*/,'');
   const bullets = primary.find('ul li').map((_,e)=>textOf($,$(e))).get();
-  const offer = bullets.find(t=>concreteBenefit.test(t)) || textOf($, primary.find('p.text-primary'));
+  const offer = bullets.find(t=>concreteBenefit(t) && !nonProductFreebie.test(t)) || textOf($, primary.find('p.text-primary'));
   const allText = textOf($,blocks);
   const factual = blocks.map((_,e)=>({text:textOf($,$(e)),primary:$(e).find('h1').length===1})).get()
     .filter(({text,primary})=>text && !/^Für alle, die noch mehr/i.test(text)
       && (primary || /\b(?:gültig|Widerruf|ausgenommen|Bedingungen?|Voraussetzung|Vertrag|Gutschein|SMS|Code|Aktion|kündig\w*)\b/i.test(text)))
     .map(({text})=>text);
   const facts = factual.join('\n\n');
-  if (!brand || brand.length > 100 || !concreteBenefit.test(offer) || facts.length > 16000
+  if (!brand || brand.length > 100 || !concreteBenefit(offer) || facts.length > 16000
       || !factual.some(t=>/gültig|ausgenommen|Voraussetzung|Vertrag|Gebühr|kündig|Widerruf|Code|SMS/i.test(t))) return {reason:'missing-offer-conditions'};
+  if (unavailableOffer(offer) || unavailablePromotion.test(facts)) return {reason:'unavailable-or-incidental-benefit'};
+  const detailDays=weekdays(facts);
+  if (weekdays(listingOffer).some(day=>!detailDays.includes(day)) || (/\/belvedere\//.test(url) && !detailDays.length))
+    return {reason:'listing-schedule-unconfirmed'};
   const rejected = discoveryRejection({title:offer,description:facts});
   if (rejected) return {reason:rejected};
   if (/\/ars-electronica\/|\/joanneum\/|\/playworld\/|\/allegria\//.test(url)
       && !/\bWien\b/.test(facts)) return {reason:'regional-benefit-outside-vienna'};
   if (/\bgratis.*monat|monat.*gratis/i.test(offer) && !/danach|ab dem \d|monatlich.{0,30}(?:€|Euro)|(?:€|Euro).{0,30}monatlich/i.test(facts)) return {reason:'paid-follow-up-terms-missing'};
   const dates = expiry(facts,now); if (dates.reason) return dates;
+  let identity='';
   let title = `Drei: ${offer.replace(/gibt[’']?s /i,'')} (${brand})`;
   if (/\/pizza-mann\//.test(url)) {
     if (!/2\s*\+\s*1\s+Pizza gratis/i.test(facts)) return {reason:'pizza-quantity-unconfirmed'};
-    title = 'Drei: donnerstags 2+1 Pizza gratis bei Pizza Mann';
+    if (detailDays.includes('donnerstag')) title = 'Drei: donnerstags 2+1 Pizza gratis bei Pizza Mann';
   }
   if (/\/kinodonnerstag\//.test(url) && /2 Kinotickets zum Preis von 1/.test(facts) && /jeden Donnerstag/i.test(facts)) title = 'Drei: donnerstags 1+1 Kinotickets bei Cineplexx';
-  if (/\/nordsee\//.test(url) && /2 Wraps zum Preis von 1/.test(facts) && /Thunfisch/.test(facts)) title = 'Drei: 1+1 Thunfisch-Wrap bei NORDSEE';
+  if (/\/nordsee\//.test(url) && /2 Wraps zum Preis von 1/.test(offer)) {
+    const variant=bullets.map(t=>t.match(/^Aktuell bis (\d{1,2}\.\s*\d{1,2}\.\s*20\d\d):\s*(?:der (?:beliebte )?)?([\p{L}-]{3,30})[- ]Wrap\.?$/iu)).filter(Boolean);
+    if (variant.length!==1 || !dates.validUntil || expiry('bis '+variant[0][1],now).validUntil!==dates.validUntil)
+      return {reason:'wrap-variant-unconfirmed'};
+    const variety=variant[0][2];
+    if (!factual.slice(1).some(t=>t.includes('bis '+variant[0][1]+': '+variety+'.'))) return {reason:'wrap-variant-unconfirmed'};
+    title = `Drei: 1+1 ${variety}-Wrap bei NORDSEE`;
+    identity='wrap:'+keyText(variety)+':'+dates.validUntil;
+  }
   if (/\/therme-wien\//.test(url) && /50\s*%/.test(facts) && /Mittwoch ab 18 Uhr/.test(facts)) title = 'Drei: mittwochs ab 18 Uhr 2. Thermenticket 50 % günstiger';
   if (/\/padelzone\//.test(url) && /25\s*%/.test(facts) && /10\s*%/.test(facts)) title = 'Drei: 10–25 % Rabatt auf 2 Stunden Padel (je nach Tag)';
   if (/\/flixbus\//.test(url) && /10\s*%/.test(facts)) title = 'Drei: 10 % Rabatt bei Buchung in der FlixBus-App';
@@ -175,7 +220,7 @@ export function parseDreiDetail(html, url, { previous = [], now = new Date() } =
   if (title.length > 210) return {reason:'offer-title-needs-manual-review'};
   const scope = /\bWien\b|Wiener\b/.test(allText) ? 'Wien / teilnehmende Standorte laut Anbieter' : 'Österreich';
   const viennaContext = allText.match(/[^.!?]{0,100}(?:Standorten von Wien|Adresse:\s*[^.!?]{0,100}\bWien|Museum[^.!?]{0,80}\bWien|Therme Wien)[^.!?]{0,80}/i)?.[0] || '';
-  return {deal:makeDeal(CARRIER_SOURCES[0],{url,brand,title,facts,dates,scope,viennaContext},previous,now)};
+  return {deal:makeDeal(CARRIER_SOURCES[0],{url,brand,title,facts,dates,scope,viennaContext,identity},previous,now)};
 }
 
 function a1PublicOffer($, node, source, previous, now) {
@@ -321,7 +366,7 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
       headers:{'user-agent':USER_AGENT,'accept-language':'de-AT,de;q=0.9'}});
     if (!response.ok) {
       await response.body?.cancel();
-      const centre=centreOrigins.has(new URL(url).origin);
+      const centre=centreOrigins.has(new URL(url).origin) || new URL(url).origin===venueOrigin;
       const received=centre ? new Date(+now+Math.max(0,Date.now()-started)) : now;
       if (new URL(url).pathname === '/robots.txt' && response.status === 404 &&
           !(centre && response.headers.has('retry-after'))) return '';
@@ -358,6 +403,7 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
     queue=job;return job;
   };
   return {fetchPage:url=>enqueue(url,isCarrierUrl),fetchCentrePage:url=>enqueue(url,isCentreUrl),
+    fetchVenuePage:url=>enqueue(url,value=>value===skatingVenue),
     state,get requests(){return requests;},get remaining(){return Math.max(0,maxRequests-requests);}};
 }
 
@@ -374,14 +420,14 @@ export async function collectCarrierBenefits({ previous=[],live=[],now=new Date(
       const page=await get(source.url); row.pagesRead++;
       if (page.finalUrl && page.finalUrl !== source.url) throw new Error('Foreign carrier redirect');
       if (source.key === 'drei-plus') {
-        const entries=parseDreiListing(page.html,source.url);row.discoveredDetails=entries.length;
+        const entries=parseDreiListing(page.html,source.url,row.listing={});row.discoveredDetails=entries.length;
         if (!entries.length) row.errors.push({reason:'empty-or-changed-public-benefit-index'});
         for (const entry of entries) {
           if (row.verifiedCandidates >= maxDeals) {row.errors.push({reason:'candidate-limit'});break;}
           try {
             const detail=await get(entry.url);row.pagesRead++;
             if (detail.finalUrl && detail.finalUrl !== entry.url) throw new Error('Foreign carrier redirect');
-            const parsed=parseDreiDetail(detail.html,entry.url,{previous:identities,now});
+            const parsed=parseDreiDetail(detail.html,entry.url,{previous:identities,now,listingOffer:entry.offer});
             if (parsed.deal) {deals.push(parsed.deal);row.verifiedCandidates++;}
             else row.rejected.push({url:entry.url,reason:parsed.reason});
           } catch(error) {
@@ -421,6 +467,32 @@ export async function collectCarrierBenefits({ previous=[],live=[],now=new Date(
   return {deals,report:{checkedAt:now.toISOString(),complete:false,providers:report,requests:client?.requests ?? null},state};
 }
 
+// This page can establish the venue, never a discount or entitlement. Bind
+// the same season, named event and activity to the independently read address.
+function skatingLocation(deal, page, now) {
+  if (!page?.html || page.finalUrl!==skatingVenue || (page.status && page.status!==200)) return;
+  const $=visiblePage(page.html);
+  if ($('meta[name=robots i]').toArray().some(n=>/nofollow|none/i.test($(n).attr('content')||''))) return;
+  const windows=$('header p').map((_,el)=>clean($(el).text())).get()
+    .map(t=>t.match(/^(\d{2})\.(\d{2})\.(20\d\d)\s*[–—-]\s*(\d{2})\.(\d{2})\.(20\d\d)$/)).filter(Boolean);
+  if (windows.length!==1) return;
+  const [,d,m,y,endD,endM,endY]=windows[0];
+  const from=[y,m,d].join('-'), until=[endY,endM,endD].join('-');
+  if (until!==deal.validUntil || today(now)<from || today(now)>until || !Number.isFinite(Date.parse(from))
+    || new Date(from).toISOString().slice(0,10)!==from) return;
+  const facts=deal.evidence.textSample;
+  const periods=[...facts.matchAll(/\bvon (\d{1,2})\.(\d{1,2})\.(20\d\d) bis (\d{1,2})\.(\d{1,2})\.(20\d\d)\b/gi)];
+  if (!periods.length || periods.some(([,a,b,c,x,z,w])=>+a!==+d||+b!==+m||c!==y||+x!==+endD||+z!==+endM||w!==endY)
+    || !/Drei Eislaufplatz am Weihnachtsmarkt Schloss Schönbrunn\b/i.test(facts)) return;
+  const activity=$('main h2,main h3,main h4,main h5,main h6').map((_,n)=>clean($(n).text())).get()
+    .find(text=>/^Eislaufen am Weihnachtsmarkt Schloss Schönbrunn$/i.test(text));
+  const lines=$('main p').map((_,n)=>clean($(n).text())).get();
+  const address=lines.find(text=>/^Adresse: Schloss Schönbrunn, 1130 Wien, Österreich\.?$/i.test(text));
+  if (!activity || !address || lines.some(text=>/^Adresse: Schloss Schönbrunn,/i.test(text) && !/1130 Wien/.test(text)
+    || /\b(?:Eislaufplatz|Eislaufen|Weihnachtsmarkt)\b.{0,55}\b(?:geschlossen|abgesagt|beendet)\b/i.test(text))) return;
+  return activity+'. '+address;
+}
+
 let defaultClient;
 export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache=new Map()} = {}) {
   if (deal.evidence?.type==='official-centre-offer' || String(deal.id||'').startsWith('benefit-centre-')) {
@@ -453,6 +525,15 @@ export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache
     if (!current) return {ok:false,reason:'carrier-offer-not-current'};
     if (['brand','title','description','membershipRequired'].some(k=>clean(current[k])!==clean(deal[k])))
       return {ok:false,reason:'carrier-facts-or-conditions-changed'};
+    if (url===skatingOffer) {
+      const getVenue=fetchPage || defaultClient.fetchVenuePage;
+      const key='carrier-venue:'+skatingVenue;
+      if (!cache.has(key)) cache.set(key,Promise.resolve().then(()=>getVenue(skatingVenue)));
+      const location=skatingLocation(current,await cache.get(key),now);
+      if (!location) return {ok:false,reason:'carrier-venue-unconfirmed'};
+      return {ok:true,current:true,deal:{...current,distance:'Schloss Schönbrunn, 1130 Wien'},viennaVenue:true,
+        viennaBranchEvidence:location,branchEvidenceUrl:skatingVenue};
+    }
     return {ok:true,current:true,deal:current,
       ...(current.evidence.viennaContext ? {viennaBranchEvidence:current.evidence.viennaContext,branchEvidenceUrl:url} : {})};
   } catch(error) {return {ok:false,reason:error.message,...sourceFailureFields(error)};}
