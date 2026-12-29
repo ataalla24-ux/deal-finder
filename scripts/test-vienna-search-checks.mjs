@@ -40,7 +40,7 @@ function scene(merchants=[row(1)]) {
     files[paths.plan] = plan;
     return plan;
   };
-  async function run(n,{body=html,robots='',robotStatus=200,status=200,headers={},token=owner(n),budget=200,redirect}={}) {
+  async function run(n,{body=html,robots='',robotStatus=200,robotHeaders={},status=200,headers={},token=owner(n),budget=200,redirect}={}) {
     const calls=[], waits=[], writes=[];
     const previous = process.env.VIENNA_WEBSITE_BUDGET;
     process.env.VIENNA_WEBSITE_BUDGET=String(budget);
@@ -52,7 +52,7 @@ function scene(merchants=[row(1)]) {
           const robot=url.endsWith('/robots.txt');
           calls.push({url,robot,hops,origin,validators,asPdf,exact:allow?.(url),
             crossOrigin:allow?.('https://other.at/'),crossPath:allow?.(url+'unrelated')});
-          return robot ? {url,status:robotStatus,body:robots,headers}
+          return robot ? {url,status:robotStatus,body:robots,headers:robotHeaders}
             : {url:redirect || url,status,body,headers:{'content-type':'text/html; charset=utf-8',...headers}};
         }});
       assert.deepEqual(files[directory],snapshot);
@@ -128,16 +128,18 @@ test('contact evidence joins two daily reservations on the same origin in either
 });
 
 test('robots and Retry-After denial stop discovery and preserve host cooldown',async()=>{
-  for (const options of [{robots:'User-agent: *\nDisallow: /'},{robotStatus:429},{status:429}]) {
+  const retry={'retry-after':'3456000'};
+  for (const options of [{robots:'User-agent: *\nDisallow: /'},{robotStatus:429,robotHeaders:retry},
+    {robotStatus:200,robotHeaders:retry},{status:429,headers:retry}]) {
     const {reserve,run}=scene();
     reserve(0);
-    const {report,receipt,profiles,urls}=await run(0,{...options,headers:{'retry-after':'3456000'}});
+    const {report,receipt,profiles,urls}=await run(0,options);
     assert.equal(report.venueChecks.deferred,1);
     assert.equal(receipt.status,'deferred');
     assert.deepEqual(profiles,[]);
     assert.deepEqual(urls,options.status?[home+'robots.txt',home]:[home+'robots.txt']);
     if (!options.robots) {
-      assert.equal(receipt.httpStatus,429);
+      assert.equal(receipt.httpStatus,options.robotStatus||options.status);
       assert.ok(Date.parse(receipt.retryAt)>=+day(40));
     }
     assert.equal(reserve(1).items.length,0);
