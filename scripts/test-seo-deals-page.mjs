@@ -218,6 +218,22 @@ try {
   assert.ok(validHours.$('#deal-sunday').text().includes(sunday.expiryDisplayText));
   assert.deepEqual(filterPage(validHours.html, '2026-12-13T16:00:01Z').visible, []);
   assert.deepEqual(generate([sunday], '2026-12-13T16:00Z').ids, []);
+  const blej = deal('meta-ig-17888338026528890', {
+    brand: '@blejmarkt', title: '10% Rabatt bei @blejmarkt', url: 'https://www.instagram.com/reel/DhXTt53BAzu/',
+    validUntil: '2027-01-03', expires: '2027-01-03T23:59:59.999Z',
+    location: '\uFFFD Direkt vor Ort in der Buchengasse 74, 1100 Wien',
+    description: '-10 % auf alles, -15 % auf Süßwaren. Buchengasse 74, 1100 Wien und www.blej.at',
+  });
+  const lastDay = '2027-01-03T23:59:59+01:00';
+  const marketPage = generate([blej], lastDay);
+  const marketCard = marketPage.$('#deal-' + blej.id);
+  assert.equal(marketCard.find('h3').text(), '10 % auf das Sortiment, 15 % auf Süßwaren');
+  assert.equal(marketCard.find('.live-deal-location').text(), 'Buchengasse 74, 1100 Wien');
+  assert.doesNotMatch(marketCard.text(), /\uFFFD/);
+  assert.match(marketPage.$('script[type="application/ld+json"]').text(), /@blejmarkt: 10 % auf das Sortiment, 15 % auf Süßwaren/);
+  assert.deepEqual(generate([blej], '2027-01-04T00:00:00+01:00').ids, []);
+  assert.doesNotMatch(generate([{ ...blej, description: 'Neue Aktion in Wien' }], lastDay).html, /15 % auf Süßwaren/);
+
   const reviewed = {
     id: 'meta-ig-18358319731269651', brand: 'Hong Kong Cafe', type: 'rabatt', category: 'kaffee',
     title: 'Mapo Doufu oder Char Siu für 1 € mit Follow + Like',
