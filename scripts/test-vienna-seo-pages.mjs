@@ -20,6 +20,7 @@ const guideDates = {
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
+  'wiener-silvesterpfad-programm': '2026-12-29',
   'weihnachtsmaerkte-wien': '2026-12-28',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
@@ -261,6 +262,18 @@ assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von
 assert.match(newYear('#prater').nextUntil('h2').text(), /12:00 Uhr.*18:00 bis 02:00 Uhr.*Fahrräder und Kinderwagen/s);
 assert.match(newYear('#neujahr').next('p').text(), /1. Jänner: Riesenradplatz und Stephansplatz.*11:00 Uhr.*11:15 Uhr/s);
 assert.equal(index('h2 a[href="silvester-wien-gratis.html"]').length, 1);
+const pathFile = 'wiener-silvesterpfad-programm.html';
+const programme = load(fs.readFileSync(path.join(docs, 'blog', pathFile), 'utf8'));
+const programmeCard = index(`h2 a[href="${pathFile}"]`).closest('article');
+assert.equal(programmeCard.length, 1);
+assert.equal(programmeCard.attr('data-deal-expires'), '2027-01-01T02:00:00+01:00');
+assert.equal(programme('main').attr('data-deal-expires'), programmeCard.attr('data-deal-expires'));
+assert.equal(newYear(`a[href="${pathFile}#programm"]`).length, 1);
+assert.equal(programme('#pfad-programm tbody tr').length, 8);
+assert.equal(programme('#pfad-programm th[scope="row"] a[href^="https://wienersilvesterpfad.at/"]').length, 8);
+assert.equal(programme('#pfad-programm [hidden]').length, 0, 'Full programme is available without the time filter');
+assert.match(programme('#pfad-programm [data-start="23:00"][data-end="01:00"]').text(), /Millennial Gems/);
+assert.equal(programme('a[href="https://www.wienerlinien.at/silvester-2026"]').length, 1);
 const christmas = load(fs.readFileSync(path.join(docs, 'blog', 'weihnachtsmaerkte-wien.html'), 'utf8'));
 assert.equal(christmas('#nach-weihnachten').nextUntil('h2').find('a[href="silvester-wien-gratis.html"]').length, 1);
 const vacation = christmas('#weihnachtsferien').nextUntil('h2');

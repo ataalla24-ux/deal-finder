@@ -44,6 +44,7 @@ export const covers = {
   'gratis-adventkonzerte-wien': { lines: ['Gratis Adventkonzerte'], topic: 'Kostenlose Adventmusik in Wien', tone: 'blue' },
   'gratis-museen-wien-erster-sonntag': { lines: ['Gratis Museen in Wien'], topic: 'Erster Sonntag im Monat', tone: 'blue' },
   'silvester-wien-gratis': { lines: ['Silvester in Wien'], topic: 'Gratis zum Jahreswechsel', tone: 'rose' },
+  'wiener-silvesterpfad-programm': { lines: ['Wiener Silvesterpfad'], topic: 'Musik und Tanz in Wien', tone: 'rose' },
   'guenstig-doener-wien': { lines: ['Döner in Wien'], topic: 'Vier Preise nach Bezirk', tone: 'yellow' },
   'guenstig-fruehstuecken-wien': { lines: ['Frühstück in Wien'], topic: 'Vier günstige Adressen', tone: 'yellow' },
   "abra-kebapra-kebab-getraenk-5-euro-wien": { lines: ['Abra Kebapra'], topic: 'Kebab mit Getränk in der Leopoldstadt', tone: 'yellow' },

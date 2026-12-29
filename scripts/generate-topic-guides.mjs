@@ -78,6 +78,68 @@ function winterFlightTable(month) {
   return `<div class="table-scroll" role="region" aria-label="Ryanair ab Wien, ${month === '2027-01' ? 'Jänner' : 'Februar'} 2027" tabindex="0"><table><thead><tr><th scope="col">Ziel ab Wien</th><th scope="col">Hin</th><th scope="col">Zurück</th><th scope="col">Nächte</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
+// Keep the full programme in the HTML. The optional time filter only narrows it.
+function silvesterpfadPlan() {
+  const places = [
+    ['Freyung', 'freyung', 'U2 Schottentor', [
+      ['14:00', '18:00', 'ORF KiDS mit Helmi, Kasperl und Familienkonzert'],
+      ['19:00', '20:20', 'Wiener Wahnsinn'],
+      ['20:40', '22:20', 'Corcovado Salsa Club'],
+      ['22:40', '01:00', 'Carla Natascha'],
+      ['01:00', '02:00', 'DJ T-Jah'],
+    ]],
+    ['Am Hof', 'am-hof', 'U2 Schottentor', [
+      ['14:00', '16:00', 'DJ Kristian Martin'],
+      ['16:00', '17:45', 'Carl Avory & The Establishment'],
+      ['18:10', '20:00', 'The FreeMenSingers'],
+      ['20:20', '22:30', 'STEREOPARTY'],
+      ['22:50', '01:00', 'Tha Family'],
+      ['01:00', '02:00', 'DJ Kristian Martin'],
+    ]],
+    ['Graben', 'graben', 'U3 Herrengasse', [
+      ['14:00', '19:00', 'Walzer mit der Tanzschule Schwebach. Auftakt vor dem Stephansdom, dann Kurse am Graben.'],
+      ['19:00', '02:00', 'Freier Paartanz unter den Kronleuchtern'],
+    ]],
+    ['Stephansplatz', 'stephansplatz', 'U1/U3 bis ca. 21 Uhr', [
+      ['14:00', null, 'Walzerauftakt vor dem Dom'],
+      ['14:15', '16:15', 'Barbara Helfgott & Rondo Vienna'],
+      ['17:30', '00:10', 'Orchester der Neuen Operette Wien'],
+      ['18:30', '01:05', 'Bernd Fröhlich Orchester im Wechsel mit der Neuen Operette Wien'],
+      ['01:10', '02:00', 'Walzer und Big Band'],
+    ]],
+    ['Neuer Markt', 'neuer-markt', 'U1/U2/U4 Karlsplatz', [
+      ['14:00', '18:00', 'Salsa, Bachata und Merengue mit Steve Manera & Tanita'],
+      ['18:00', '02:00', 'Disco und Pop mit DJ Sustep und DJ MC'],
+    ]],
+    ['Kärntner Straße', 'kaerntner-strasse', 'U1/U2/U4 Karlsplatz', [
+      ['14:00', '02:00', 'Musikübertragung vom Neuen Markt. Bis 18 Uhr Latin, danach Partyhits.'],
+    ]],
+    ['Riesenradplatz', 'riesenradplatz-im-prater', 'U1/U2 Praterstern', [
+      ['18:00', '20:00', 'Silvester-Countdown von Radio Arabella'],
+      ['20:00', '22:00', 'DJ R. Simon'],
+      ['22:00', '02:00', 'Sam Brisbe & Friends'],
+    ]],
+    ['Rathausplatz', 'rathausplatz', 'U2 Rathaus', [
+      ['22:00', '23:00', 'DJ Alex List'],
+      ['23:00', '01:00', 'Millennial Gems & More'],
+      ['01:00', '02:00', 'DJ Alex List'],
+    ]],
+  ];
+  const rows = places.map(([place, page, station, acts]) => {
+    const programme = acts.map(([start, end, act]) =>
+      `<div data-start="${start}"${end ? ` data-end="${end}"` : ''}><strong>${end ? start + '–' + end : start}</strong> ${escapeHtml(act)}</div>`).join('\n              ');
+    return `<tr><th scope="row"><a href="https://wienersilvesterpfad.at/${page}/" rel="noopener">${place}</a><small>${station}</small></th>
+            <td>${programme}</td></tr>`;
+  });
+  return `<div id="pfad-plan">
+          <div class="finder-controls" hidden><label>Zeitraum <select aria-controls="pfad-programm"><option value="">Alle Zeiten</option></select></label><span role="status"></span></div>
+          <table id="pfad-programm" aria-labelledby="programm">
+            <thead><tr><th scope="col">Platz und U‑Bahn</th><th scope="col">Programm</th></tr></thead>
+            <tbody>${rows.join('\n            ')}</tbody>
+          </table>
+        </div>`;
+}
+
 const dailyGuides = [
   {
   "ids": [
@@ -1003,6 +1065,50 @@ const dailyGuides = [
     related: [['Wien. Meine Geschichte: kostenloser Eintritt', 'wien-meine-geschichte-gratis-eintritt.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
   },
   {
+    slug: 'wiener-silvesterpfad-programm', topic: 'freizeit', refreshCard: true, silvesterPlan: true,
+    title: 'Wiener Silvesterpfad 2026 – Programm an allen 8 Plätzen',
+    headline: 'Wiener Silvesterpfad 2026 – wer spielt wann und wo?',
+    meta: 'Gratis feiern in Wien am 31. Dezember. Filtere das Programm der acht Plätze nach Uhrzeit und finde Walzerkurse, Kinderprogramm und die passende U-Bahn.',
+    eyebrow: 'Eintritt frei · 31. Dezember 2026',
+    intro: 'Um 14 Uhr tanzt du vor dem Stephansdom den ersten Walzer. Am Rathausplatz geht es erst um 22 Uhr los. Und um Mitternacht? Den Donauwalzer spielen alle Bühnen. Du kannst also dort bleiben, wo es dir am besten gefällt.',
+    jump: ['programm', 'Zum Zeitplan'],
+    published: '2026-12-29', publishedLabel: '29. Dezember 2026', modified: '2026-12-29', modifiedLabel: '29. Dezember 2026',
+    expires: '2027-01-01T02:00:00+01:00', cardLinkLabel: 'Programm nach Uhrzeit ansehen',
+    image: '/assets/blog/photos/silvester-walzer.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Symbolfoto: Ein Paar tanzt Walzer unter den Lichtern am Wiener Graben',
+    sections: [
+      ['programm', 'Der Zeitplan für alle acht Plätze', `
+        <p>Am <strong>31. Dezember 2026</strong> feierst du von 14 Uhr bis etwa 2 Uhr früh am 1. Jänner 2027. <a href="https://wienersilvesterpfad.at/faq/" rel="noopener">Der Eintritt ist frei</a> und du brauchst kein Ticket.</p>
+        <p>Jeder Platzname führt zum offiziellen Programm. <a href="#oeffis">Ab etwa 21 Uhr halten U1 und U3 nicht mehr am Stephansplatz.</a></p>
+        ${silvesterpfadPlan()}
+        <p>Die DJ-Bühne steht am <strong>Neuen Markt</strong>. In der Kärntner Straße hörst du dieselbe Musik über Lautsprecher. Wenn du die DJs sehen willst, geh direkt zum Neuen Markt.</p>
+        <p>Wir haben das <a href="https://wienersilvesterpfad.at/programm/" rel="noopener">Programm der Veranstalter</a> und die <a href="https://presse.wien.gv.at/presse/2026/12/22/35-wiener-silvesterpfad-acht-plaetze-zwoelf-stunden-programm-und-walzer-zum-jahreswechsel" rel="noopener">Angaben der Stadt Wien</a> am <time datetime="2026-12-29">29. Dezember 2026</time> abgeglichen. Kurzfristige Änderungen sind möglich.</p>`],
+      ['tanzen', 'Wo kann ich gratis Walzer lernen?', `
+        <p>Der erste Walzer beginnt um <strong>14 Uhr vor dem Stephansdom</strong>. Für den Kurs danach gehst du zum Graben. Dort zeigt dir die <a href="https://wienersilvesterpfad.at/acts/graben/" rel="noopener">Tanzschule Schwebach</a> bis 19 Uhr jede halbe Stunde die Schritte. Du brauchst keine Vorkenntnisse.</p>
+        <p>Wenn du erst um 17 Uhr in die Stadt kommst, steig bei der U3 Herrengasse aus und geh über den Kohlmarkt zum Graben. So bleibt noch Zeit für eine Runde mit Anleitung. Ab 19 Uhr kannst du bis 2 Uhr früh frei weitertanzen.</p>`],
+      ['familien', 'Mit Kindern auf die Freyung', `
+        <p>Von <strong>14 bis 18 Uhr</strong> gibt es auf der Freyung in 1010 Wien Quizrunden und Auftritte von Helmi, Fuchsi und Kasperl. Zum Abschluss spielt Christoph + Bänd beim <a href="https://wienersilvesterpfad.at/acts/orfkids/" rel="noopener">Familienkonzert von ORF KiDS</a>. Für den Hin- und Rückweg bietet sich die U2 Schottentor an.</p>
+        <p>Mit Kinderwagen macht es einen Unterschied, wo ihr feiert. Am <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Riesenradplatz im Prater</a> sind Kinderwagen ab 18 Uhr verboten. Am Stephansplatz, am Graben und in der Kärntner Straße gilt das von 22 bis 3 Uhr. In dichtem Gedränge sind Kinderwagen laut <a href="https://wienersilvesterpfad.at/faq/" rel="noopener">Veranstalter</a> generell verboten.</p>`],
+      ['kosten', 'Wie viel Pfand zahlst du am Silvesterpfad?', `
+        <p>Für zwei Getränke in zwei Mehrwegbechern legst du zunächst <strong>6 € Pfand</strong> aus. Pro Becher oder Glas sind es 3 €. Gibst du beide unbeschädigt zurück, bekommst du die 6 € wieder. Essen und Getränke zahlst du selbst.</p>
+        <p>Die Sektflasche für Mitternacht lässt du besser daheim. Laut <a href="https://wienersilvesterpfad.at/faq/" rel="noopener">Einlassregeln und Pfandbedingungen</a> sind mitgebrachter Alkohol, Glas- und PET-Flaschen, Dosen und auch Sternspritzer auf dem Gelände verboten.</p>`],
+      ['oeffis', 'Welche U-Bahn fährt nach Mitternacht?', `
+        <p><strong>Alle U-Bahn-Linien fahren durch.</strong> Ab etwa 21 Uhr fahren U1 und U3 ohne Halt durch die Station Stephansplatz. Wenn ihr euch erst am Abend trefft, vereinbart gleich eine andere Station.</p>
+        <ul>
+          <li>Für den <strong>Graben</strong> eignet sich die U3 Herrengasse. Von der U2 Schottentor kommst du zur <strong>Freyung</strong> und zur Bühne <strong>Am Hof</strong>.</li>
+          <li>Von der <strong>Kärntner Straße</strong> gehst du Richtung Oper zum Karlsplatz. Dort fahren U1, U2 und U4.</li>
+          <li>Vom <strong>Rathausplatz</strong> kommst du zur U2 Rathaus oder zur U3 Volkstheater. Für den <strong>Prater</strong> nimm die U1 oder U2 bis Praterstern.</li>
+        </ul>
+        <p>Wenn du sonst mit dem Nachtbus heimfährst, prüfe vorab den <a href="https://www.wienerlinien.at/silvester-2026" rel="noopener">Silvesterfahrplan der Wiener Linien</a>. Die regulären NightLine-Busse fahren in dieser Nacht nicht. Ausgenommen sind die Rufbusse N17, N24, N61, N90 und N91.</p>`],
+    ],
+    faqs: [
+      ['Wo höre ich um Mitternacht den Donauwalzer?', 'Auf allen Bühnen des Wiener Silvesterpfads. Du kannst auch am Rathausplatz oder im Prater ins neue Jahr tanzen.'],
+      ['Wann beginnt die Musik am Rathausplatz?', 'DJ Alex List startet um 22 Uhr. Von 23 bis 1 Uhr spielt die Band Millennial Gems & More. Danach legt Alex List bis 2 Uhr auf.'],
+      ['Gibt es den Walzerkurs auch am Abend?', 'Die kostenlosen Schnupperkurse am Graben laufen bis 19 Uhr. Danach gibt es dort freien Paartanz bis 2 Uhr früh.'],
+    ],
+    related: [['Neujahrskonzert am 1. Jänner gratis sehen', 'silvester-wien-gratis.html#neujahr'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
+  },
+  {
     slug: 'silvester-wien-gratis', topic: 'freizeit', refreshCard: true,
     title: 'Silvester Wien 2026 & Neujahr 2027: Gratis feiern im Prater',
     meta: 'Silvester in Wien gratis: Silvesterpfad, Walzer und Prater mit Uhrzeiten. Am 1. Jänner 2027 das Neujahrskonzert an zwei Plätzen sehen und abends Maalo hören.',
@@ -1016,7 +1122,7 @@ const dailyGuides = [
     imageAlt: 'Symbolbild: Riesenrad mit roten Kabinen',
     sections: [
       ['vergleich', '31. Dezember: Wie viel Zeit hast du?', `
-        <p><a href="#vormittag">Vormittag im Museum</a> · <a href="#silvesterpfad">Nachmittag in der Innenstadt</a> · <a href="#prater">Abend am Riesenradplatz</a> · <a href="#neujahr">Programm zu Neujahr</a></p>
+        <p><a href="#vormittag">Vormittag im Museum</a> · <a href="#silvesterpfad">Nachmittag in der Innenstadt</a> · <a href="wiener-silvesterpfad-programm.html#programm">Silvesterpfad nach Uhrzeit und Platz</a> · <a href="#prater">Abend am Riesenradplatz</a> · <a href="#neujahr">Programm zu Neujahr</a></p>
         <h3 id="vormittag">Noch vor dem Trubel: zwei Museen mit verkürzter Öffnung</h3>
         <ul>
           <li data-valid-through="2026-12-31T12:00:00+01:00"><strong>09:00 bis 12:00 Uhr:</strong> Im <a href="https://www.wien.gv.at/zusammenleben/feuerwehr-museum" rel="noopener">Feuerwehrmuseum</a>, Am Hof 7, 1010 Wien, kannst du historische Ausrüstung anschauen. Von hier sind es nur wenige Schritte zum Graben.</li>
@@ -3162,7 +3268,7 @@ ${guide.visitorGuide ? `  <meta property="og:image:width" content="${guide.image
   <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="blog.css">
-  <script defer src="/analytics-config.js"></script>
+${guide.silvesterPlan ? '  <link rel="stylesheet" href="silvesterpfad.css">\n  <script defer src="silvesterpfad.js"></script>\n' : ''}  <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
 ${isDealPage ? `  <script defer src="deal-status.js${guide.appDeals ? '?v=2' : sections.includes('data-valid-through=') ? '?v=20261216' : ''}"></script>\n` : ''}${guide.cartCalculator ? '  <script defer src="gutschein-rechner.js?v=20261228"></script>\n' : ''}${guide.birthdayPlanner ? '  <script type="module" src="birthday-planner.js?v=20261216"></script>\n' : ''}  <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
 </head>

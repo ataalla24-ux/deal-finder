@@ -1,0 +1,30 @@
+#pfad-plan .finder-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+#pfad-plan label { flex-wrap: wrap; }
+#pfad-plan select { font-size: 16px; max-width: 100%; }
+#pfad-plan :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+#pfad-plan [role="status"] { color: #176147; font-size: 14px; font-weight: 700; }
+#pfad-programm { margin-top: 12px; table-layout: fixed; line-height: 1.5; }
+#pfad-programm th:first-child { width: 30%; }
+#pfad-programm thead th { background: #173b2e; color: #fff; }
+#pfad-programm tbody th { background: #f3f7f5; }
+#pfad-programm :is(th, td) { border-color: #dce5df; overflow-wrap: anywhere; }
+#pfad-programm a { color: #176147; text-underline-offset: 3px; }
+#pfad-programm small { display: block; margin-top: 5px; font-size: 13px; font-weight: 500; color: #475752; }
+#pfad-programm [data-start]:not([hidden]) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px;
+}
+#pfad-programm [data-start]:not([hidden]) ~ [data-start] { margin-top: 9px; }
+#pfad-programm strong { font-variant-numeric: tabular-nums; white-space: nowrap; color: #963918; }
+
+@media (max-width: 600px) {
+  #pfad-programm th:first-child { width: 43%; }
+  #pfad-programm :is(th, td) { padding: 10px 7px; }
+  #pfad-programm [data-start]:not([hidden]), #pfad-programm strong { display: block; }
+}
