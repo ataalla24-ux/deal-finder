@@ -1,7 +1,9 @@
+import { firecrawlOfferType, firecrawlQuantity } from './firecrawl-offer-type.js';
 import { normalizeInstagramPostUrl } from './firecrawl-post-verifier.js';
 import { createFirecrawlSearch } from './firecrawl-search-client.js';
 
 const searchClients = new WeakMap();
+const PAIR_SCOPE = '("1+1" OR "2 für 1" OR "zweite gratis" OR "zweiter gratis" OR BOGO)';
 const FOOD_SEARCH_SCOPE = '(Essen OR Trinken OR Restaurant OR Kaffee OR Pizza OR Burger OR Kebab OR Kebap OR Döner OR Sushi OR Frühstück OR Matcha OR Getränke OR Eis)';
 
 function search(client, query, params) {
@@ -19,7 +21,7 @@ export async function searchViennaIndex(client,query) {
   return result.web.slice(0,12);
 }
 
-const OFFER_SIGNAL_PATTERN = /(?:\bgratis\b|\bkostenlos\b|\bfree\b|\bumsonst\b|\b0\s*€|\b1\s*[+&]\s*1\b|\b2\s*(?:für|for)\s*1\b|\bbogo\b|\b\d{1,2}\s*%|\brabatt\b|\baktion\b|\bangebot\b|\bdeal\b|\bcoupon\b|\bgutschein\b|\bhappy hour\b|\bstatt\s+(?:€\s*)?\d)/i;
+const OFFER_SIGNAL_PATTERN = /(?:\bgratis\b|\bkostenlos(?:e[nrsm]?)?\b|\bfree\b|\bumsonst\b|\b0\s*€|\b\d{1,2}\s*%|\brabatt\b|\baktion\b|\bangebot\b|\bdeal\b|\bcoupon\b|\bgutschein\b|\bhappy hour\b|\bstatt\s+(?:€\s*)?\d)/i;
 const GIVEAWAY_PATTERN = /(?:\bgewinnspiel\b|\bgiveaway\b|\bverlos(?:ung|en)\b|\bgewinn(?:e|en|st|t)?\b|\bzu gewinnen\b|\blostopf\b|\btagge\b|\bmarkiere\b.*\bfreund|\bkommentiere\b.*\bgewinn)/i;
 const SHIPPING_ONLY_PATTERN = /(?:\bgratis(?:er|e|es)? versand\b|\bkostenlos(?:er|e|es)? versand\b|\bfree shipping\b)/i;
 const NON_OFFER_FREE_PATTERN = /(?:\bfeel free\b|\bfree[ -]?flow\b|\b(?:gluten|sugar|lactose|dairy|alcohol)[ -]?free\b)/gi;
@@ -52,23 +54,20 @@ export function isConcreteFirecrawlSearchResult(row = {}) {
     typeof row === 'string' ? row : `${row?.title || ''} ${row?.description || ''}`,
     2600,
   ).replace(NON_OFFER_FREE_PATTERN, '');
-  if (!OFFER_SIGNAL_PATTERN.test(signal)) return false;
+  if (!OFFER_SIGNAL_PATTERN.test(signal) && !firecrawlQuantity(signal)) return false;
   if (GIVEAWAY_PATTERN.test(signal)) return false;
   if (SHIPPING_ONLY_PATTERN.test(signal)) {
     const withoutShipping = signal.replace(SHIPPING_ONLY_PATTERN, '');
-    if (!OFFER_SIGNAL_PATTERN.test(withoutShipping)) return false;
+    if (!OFFER_SIGNAL_PATTERN.test(withoutShipping) && !firecrawlQuantity(withoutShipping)) return false;
   }
   return true;
 }
 
 export function inferFirecrawlSearchDealType(row = {}) {
-  const signal = cleanText(
+  return firecrawlOfferType(cleanText(
     typeof row === 'string' ? row : `${row?.title || ''} ${row?.description || ''}`,
     2600,
-  ).replace(NON_OFFER_FREE_PATTERN, '').replace(/(?:gratis|kostenlose?|free)[ -]*(?:nachfüllung|refills?)\b/gi, '');
-  if (/(?:\b1\s*[+&]\s*1\b|\b2\s*(?:für|for)\s*1\b|\bbogo\b|\bbuy one get one\b|\bzweite[rsn]?\s+(?:gleiche[rsn]?\s+)?(?:teller|menü|gericht)\s+gratis)/i.test(signal)) return 'bogo';
-  if (/(?:\bgratis\b|\bkostenlos\b|\bfree\b|\bumsonst\b|\b0\s*€)/i.test(signal)) return 'gratis';
-  return 'rabatt';
+  ));
 }
 
 export function buildFreshInstagramDealSearchQuery(targetUrl, options = {}) {
@@ -80,7 +79,9 @@ export function buildFreshInstagramDealSearchQuery(targetUrl, options = {}) {
     : `("@${target.value}" OR "${target.value}")`;
   const foodScope = options.foodFocus && target.kind !== 'account'
     ? ` (Wien OR Vienna) ${FOOD_SEARCH_SCOPE}` : '';
-  return `(site:instagram.com/p/ OR site:instagram.com/reel/) ${scope}${foodScope} (gratis OR kostenlos OR free OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein) after:${since}`;
+  const terms = options.gastroVariant === 'pair' ? PAIR_SCOPE
+    : '(gratis OR kostenlos OR free OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein)';
+  return `(site:instagram.com/p/ OR site:instagram.com/reel/) ${scope}${foodScope} ${terms} after:${since}`;
 }
 
 export function buildFreshWebDealSearchQuery(targetUrl, options = {}) {
@@ -96,7 +97,9 @@ export function buildFreshWebDealSearchQuery(targetUrl, options = {}) {
     hostname = cleanText(targetUrl, 200);
   }
   const foodScope = options.foodFocus ? ` ${FOOD_SEARCH_SCOPE}` : '';
-  return `site:${hostname} (Wien OR Vienna)${foodScope} (gratis OR kostenlos OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein) after:${since}`;
+  const terms = options.gastroVariant === 'pair' ? PAIR_SCOPE
+    : '(gratis OR kostenlos OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein)';
+  return `site:${hostname} (Wien OR Vienna)${foodScope} ${terms} after:${since}`;
 }
 
 // Rotate a single existing web seat. IKEA also has a dedicated first-party reader.
@@ -211,5 +214,8 @@ export async function searchFreshWebDeals(client, targetUrl, options = {}) {
     throw new Error(cleanText(response.error) || 'Firecrawl Search fehlgeschlagen');
   }
 
+  if (options.requireWebResults && !Array.isArray(response?.web)) {
+    throw new Error('Firecrawl Search returned no web result array');
+  }
   return indexResults(response,'web',query,targetUrl,options);
 }

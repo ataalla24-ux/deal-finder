@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Fokus: Gastronomie - Mahlzeiten unter €3, 50%+ Rabatt, Döner €1,99
 // ============================================
 
+import { gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl } from './firecrawl-gastro-yield.js';
 import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { offerLinks } from './centre-offers.js';
@@ -18,7 +19,6 @@ import {
   verifyFirecrawlDeals,
 } from './firecrawl-post-verifier.js';
 import {
-  isFirecrawlRateOrCreditError,
   positiveInteger,
   accountAgentUsage,
   runBoundedFirecrawlAgent,
@@ -291,6 +291,7 @@ async function main() {
       try {
         Object.assign(stat,await venueSlots.get(i)(firecrawl),{status:'completed-search'});
       } catch (error) {
+        if (stopFirecrawl(error)) searchPaused = true;
         if (error?.retryAt) { work.pauseSearch(error.retryAt); stat.retryAt = error.retryAt; searchPaused = true; }
         stat.status='failed-search';
         runErrors.push('Venue search incomplete');
@@ -315,9 +316,14 @@ async function main() {
     console.log(`   [${i + 1}/${SCRAPE_URLS.length}] ${source}...`);
 
     try {
+      stat.searchVariant = gastroSearchVariant(stat.url, RUN_STARTED_AT, process.env.FIRECRAWL_GASTRO_PAIR_TRIAL);
+      const searchOptions = { now: RUN_STARTED_AT, limit: 12, foodFocus: true, requireWebResults: true,
+        gastroVariant: stat.searchVariant,
+        onIndexRows: gastroIndexRecorder(stat, work.index({id:stat.id,url,label:source})) };
       const searchRows = isInstagramUrl(url)
-        ? await searchFreshInstagramPosts(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index({id:stat.id,url,label:source}) })
-        : await searchFreshWebDeals(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index({id:stat.id,url,label:source}) });
+        ? await searchFreshInstagramPosts(firecrawl, url, searchOptions)
+        : await searchFreshWebDeals(firecrawl, url, searchOptions);
+      stat.validUrls = searchRows.length;
       // Only carry allowlisted URLs over to the independent official-page verifier.
       // A search result or snippet is never a Westfield deal.
       if (source==='westfield.com') {
@@ -325,9 +331,9 @@ async function main() {
         centreUrls.push(...found);
         stat.centreLinks=found.length;
       }
-      const relevantRows = (source==='westfield.com'?[]:searchRows)
-        .filter(isConcreteFirecrawlSearchResult)
-        .filter((row) => !getExcludedGastroDiscoverySource(row, row.url));
+      const concrete = (source==='westfield.com' ? [] : searchRows).filter(isConcreteFirecrawlSearchResult);
+      stat.concreteUrls = concrete.length;
+      const relevantRows = concrete.filter(row => !getExcludedGastroDiscoverySource(row, row.url));
       stat.searchCandidates = relevantRows.length;
       if (relevantRows.length > 0) {
         console.log(`      → ${relevantRows.length} direkte Treffer via Firecrawl Search`);
@@ -340,6 +346,7 @@ async function main() {
       if (error.checkpointFailed) throw error;
       stat.status = 'failed-search';
       stat.searchError = error.message;
+      if (stopFirecrawl(error)) searchPaused = true;
       if (error.retryAt) { work.pauseSearch(error.retryAt); stat.retryAt = error.retryAt; searchPaused = true; }
       runErrors.push(`${source} Search: ${error.message}`);
       console.log(`      → Search-Warnung: ${error.message}`);
@@ -400,7 +407,7 @@ async function main() {
       stat.error = e.message;
       totalCreditsUsed += accountAgentUsage(stat, e);
       runErrors.push(`${stat.label}: ${e.message}`);
-      if (e.cancelled === false || isFirecrawlRateOrCreditError(e.message)) {
+      if (stopFirecrawl(e)) {
         console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
         stopAfterPass = true;
       }
@@ -464,6 +471,7 @@ async function main() {
     rejected,
     diagnostics: {
       work: workSummary,
+      gastroYield: gastroYield(sourceStats, allDeals, finalDeals, previousOutput.deals, RUN_STARTED_AT),
       searchOnly: SEARCH_ONLY,
       configuredSources: SCRAPE_URLS.length + ACTIVE_BROAD_DISCOVERY_FOCUSES.length,
       attemptedSources: sourceStats.length,

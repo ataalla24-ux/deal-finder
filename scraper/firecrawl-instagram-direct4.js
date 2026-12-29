@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Fokus: Gastronomie - Mahlzeiten unter €3, 50%+ Rabatt, Döner €1,99
 // ============================================
 
+import { gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl, chooseGastroFallbacks, readGastroHistory } from './firecrawl-gastro-yield.js';
 import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
@@ -15,7 +16,6 @@ import {
   verifyFirecrawlDeals,
 } from './firecrawl-post-verifier.js';
 import {
-  isFirecrawlRateOrCreditError,
   positiveInteger,
   accountAgentUsage,
   runBoundedFirecrawlAgent,
@@ -50,7 +50,8 @@ const MAX_CREDITS_PER_TARGET = positiveInteger(
   DEFAULT_MAX_CREDITS_PER_TARGET,
 );
 const AGENT_TIMEOUT_SECONDS = positiveInteger(process.env.FIRECRAWL4_AGENT_TIMEOUT_SECONDS, 360);
-const MAX_AGENT_FALLBACKS = positiveInteger(process.env.FIRECRAWL4_MAX_AGENT_FALLBACKS, 1);
+const MAX_AGENT_FALLBACKS = process.env.FIRECRAWL4_MAX_AGENT_FALLBACKS === '0'
+  ? 0 : positiveInteger(process.env.FIRECRAWL4_MAX_AGENT_FALLBACKS, 1);
 const BROAD_AGENT_PASSES = positiveInteger(process.env.FIRECRAWL4_BROAD_AGENT_PASSES, 2);
 const SCRAPE_TARGETS = selectScrapeTargets(RUN_STARTED_AT);
 const BROAD_DISCOVERY_FOCUSES = [
@@ -240,7 +241,7 @@ function normalizeCandidate(row,target,kind) {
       };
     }
 
-    const isGratis = /gratis|kostenlos|free|0€|umsonst/i.test(d.item_given_away || '');
+    const type = inferFirecrawlSearchDealType(d.item_given_away || '');
     const brand = d.brand_or_store || target.label;
     const title = d.item_given_away || 'Gastro Deal';
     const ownerUsername = (d.owner_username || '').replace(/^@/, '').trim().toLowerCase();
@@ -250,7 +251,7 @@ function normalizeCandidate(row,target,kind) {
       brand,
       title,
       description: [d.item_given_away, d.location].filter(Boolean).join(' – '),
-      type: isGratis ? 'gratis' : 'rabatt',
+      type,
       category: 'essen',
       source: 'Firecrawl Gastro #4',
       url: targetUrl,
@@ -258,7 +259,7 @@ function normalizeCandidate(row,target,kind) {
       distance: d.location || '',
       hot: true,
       isNew: true,
-      priority: isGratis ? 2 : 3,
+      priority: type === 'gratis' ? 2 : 3,
       votes: 1,
       qualityScore: 65,
       ownerUsername,
@@ -306,7 +307,7 @@ function normalizeCandidate(row,target,kind) {
     };
   }
 
-  const isGratis = /gratis|kostenlos|free|0€|umsonst/i.test(d.item_given_away || '');
+  const type = inferFirecrawlSearchDealType(d.item_given_away || '');
   const brand = d.brand_or_store || target.label;
   const title = d.item_given_away || 'Gastro Deal';
   const ownerUsername = (d.owner_username || '').replace(/^@/, '').trim().toLowerCase();
@@ -316,7 +317,7 @@ function normalizeCandidate(row,target,kind) {
     brand,
     title,
     description: [d.item_given_away, d.location].filter(Boolean).join(' – '),
-    type: isGratis ? 'gratis' : 'rabatt',
+    type,
     category: 'essen',
     source: 'Firecrawl Gastro #4',
     url: targetUrl,
@@ -324,7 +325,7 @@ function normalizeCandidate(row,target,kind) {
     distance: d.location || '',
     hot: true,
     isNew: true,
-    priority: isGratis ? 2 : 3,
+    priority: type === 'gratis' ? 2 : 3,
     votes: 1,
     qualityScore: 65,
     ownerUsername,
@@ -378,48 +379,53 @@ async function main() {
       searchCandidates: 0,
       creditsUsed: 0,
     };
-    let stopAfterTarget = false;
 
     console.log(`   [${i + 1}/${SCRAPE_TARGETS.length}] ${target.label} (${target.kind})...`);
 
     try {
+      stat.searchVariant = gastroSearchVariant(stat.url, RUN_STARTED_AT, process.env.FIRECRAWL_GASTRO_PAIR_TRIAL);
+      const searchOptions = { now: RUN_STARTED_AT, limit: 12, foodFocus: true, requireWebResults: true,
+        gastroVariant: stat.searchVariant,
+        onIndexRows: gastroIndexRecorder(stat, work.index(target)) };
       const searchRows = target.kind.startsWith('instagram-')
-        ? await searchFreshInstagramPosts(firecrawl, target.url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index(target) })
-        : await searchFreshWebDeals(firecrawl, target.url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index(target) });
-      const relevantRows = searchRows
-        .filter(isConcreteFirecrawlSearchResult)
-        .filter((row) => !getExcludedGastroDiscoverySource(row, row.url));
+        ? await searchFreshInstagramPosts(firecrawl, target.url, searchOptions)
+        : await searchFreshWebDeals(firecrawl, target.url, searchOptions);
+      stat.validUrls = searchRows.length;
+      const concrete = searchRows.filter(isConcreteFirecrawlSearchResult);
+      stat.concreteUrls = concrete.length;
+      const relevantRows = concrete.filter(row => !getExcludedGastroDiscoverySource(row, row.url));
       stat.searchCandidates = relevantRows.length;
       if (relevantRows.length > 0) {
         completedSources += 1;
         rawCandidateCount += relevantRows.length;
         stat.status = 'completed-search';
         stat.rawCandidates = relevantRows.length;
-        sourceStats.push(stat);
-        console.log(`      → ${relevantRows.length} direkte Treffer via Firecrawl Search`);
-        continue;
+      } else {
+        stat.status = 'search-empty';
       }
     } catch (error) {
       if (error.checkpointFailed) throw error;
+      stat.status = 'failed-search';
       stat.searchError = error.message;
+      runErrors.push(error.message);
       if (error.retryAt) {
         work.pauseSearch(error.retryAt);
         stat.retryAt = error.retryAt;
-        stat.status = 'failed-search';
-        runErrors.push(error.message);
-        sourceStats.push(stat);
-        creditLimitReached = true;
-        break;
       }
-      console.log(`      → Search-Warnung: ${error.message}`);
+      creditLimitReached = stopFirecrawl(error);
     }
+    sourceStats.push(stat);
+    if (creditLimitReached) break;
+  }
 
-    if (agentFallbacks >= MAX_AGENT_FALLBACKS) {
-      stat.status = 'search-empty';
-      sourceStats.push(stat);
-      console.log('      → Kein Search-Treffer; Agent-Fallback-Budget für diesen Lauf ausgeschöpft');
-      continue;
-    }
+  // Never spend the single fallback before all scheduled searches have had their turn.
+  const selected = creditLimitReached ? [] : chooseGastroFallbacks(sourceStats, RUN_STARTED_AT,
+    MAX_AGENT_FALLBACKS, readGastroHistory('firecrawl4'), readGastroHistory('firecrawl5'));
+  for (const stat of selected) {
+    const target = SCRAPE_TARGETS.find(t => t.id === stat.id && t.url === stat.url);
+    if (!target) throw new Error('Unrecognized Firecrawl fallback target');
+    stat.fallbackAttempted = true;
+    let stopAfterTarget = false;
     agentFallbacks += 1;
 
     try {
@@ -468,14 +474,12 @@ async function main() {
       stat.error = e.message;
       totalCreditsUsed += accountAgentUsage(stat, e);
       runErrors.push(`${target.label}: ${e.message}`);
-      if (e.cancelled === false || isFirecrawlRateOrCreditError(e.message)) {
+      if (stopFirecrawl(e)) {
         console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
         stopAfterTarget = true;
         creditLimitReached = true;
       }
     }
-
-    sourceStats.push(stat);
 
     if (stopAfterTarget) break;
 
@@ -536,7 +540,7 @@ async function main() {
         stat.error = error.message;
         totalCreditsUsed += accountAgentUsage(stat, error);
         runErrors.push(`${stat.label}: ${error.message}`);
-        if (error.cancelled === false || isFirecrawlRateOrCreditError(error.message)) {
+        if (stopFirecrawl(error)) {
           console.log('      → Stoppe Run wegen API-Limit, Credits oder offener Stornierung');
           stopAfterPass = true;
         }
@@ -590,10 +594,12 @@ async function main() {
     rejected,
     diagnostics: {
       work: workSummary,
+      gastroYield: gastroYield(sourceStats, allDeals, finalDeals, previousOutput.deals, RUN_STARTED_AT),
       configuredSources: SCRAPE_TARGETS.length + BROAD_DISCOVERY_FOCUSES.length,
       attemptedSources: sourceStats.length,
       completedSources,
       agentTimeoutSeconds: AGENT_TIMEOUT_SECONDS,
+      fallbackPolicy: 'instagram-after-search-v1',
       maxAgentFallbacks: MAX_AGENT_FALLBACKS,
       agentFallbacks,
       broadAgentPasses: BROAD_DISCOVERY_FOCUSES.length,
