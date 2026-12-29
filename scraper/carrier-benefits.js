@@ -217,6 +217,15 @@ export function parseDreiDetail(html, url, { previous = [], now = new Date(), li
   if (/\/padelzone\//.test(url) && /25\s*%/.test(facts) && /10\s*%/.test(facts)) title = 'Drei: 10–25 % Rabatt auf 2 Stunden Padel (je nach Tag)';
   if (/\/flixbus\//.test(url) && /10\s*%/.test(facts)) title = 'Drei: 10 % Rabatt bei Buchung in der FlixBus-App';
   if (/Mindestlaufzeit von 6 Monaten/i.test(facts)) title = 'Drei: 10 Nachhilfestunden beim 6-Monatsvertrag gratis';
+  // The bullet gives a percentage and dates but omits the ticket count.
+  // Keep the period and complete eligibility text in their existing fields.
+  // A different venue, quota, price or ticket basis must be reviewed again.
+  if (url===skatingOffer && brand==='Eislaufplatz Schönbrunn'
+      && offer==='50 % Rabatt von 6.11.2026 bis 6.1.2027' && dates.validUntil==='2027-01-06'
+      && facts.includes('Drei Eislaufplatz am Weihnachtsmarkt Schloss Schönbrunn.')
+      && facts.includes('Gültig für 2 Tickets') && facts.includes('erhalte 50 % Rabatt auf 2 Tickets (')
+      && facts.includes('Ein Code gilt für 2 Tickets.') && facts.includes('Vorteil nicht für Ausrüstung anwendbar.'))
+    title='Drei: 50 % auf zwei Eislauftickets in Schönbrunn';
   if (title.length > 210) return {reason:'offer-title-needs-manual-review'};
   const scope = /\bWien\b|Wiener\b/.test(allText) ? 'Wien / teilnehmende Standorte laut Anbieter' : 'Österreich';
   const viennaContext = allText.match(/[^.!?]{0,100}(?:Standorten von Wien|Adresse:\s*[^.!?]{0,100}\bWien|Museum[^.!?]{0,80}\bWien|Therme Wien)[^.!?]{0,80}/i)?.[0] || '';

@@ -335,3 +335,24 @@ test('Drei museum visits require both a day and specific location proof, with no
     assert.equal((await verifyCarrierBenefit(current.deal,{now,fetchPage:async()=>({html:invalid,finalUrl:link})})).ok,false);
   }
 });
+
+test('Drei rink title requires the original two-ticket basis and all original conditions at verification',async()=>{
+  const link=url.replace('pizza-mann','eislaufplatz-schoenbrunn');
+  const at=new Date('2026-12-29T11:00:00Z');
+  const body=detail({brand:'Eislaufplatz Schönbrunn',offer:'50 % Rabatt von 6.11.2026 bis 6.1.2027',
+    conditions:'Gültig für 2 Tickets. Zeige den Code und erhalte 50 % Rabatt auf 2 Tickets (bis 14 Uhr Kinder frei). Ein Code gilt für 2 Tickets. Vorteil nicht für Ausrüstung anwendbar.'})
+    .replace('Ein Vorteil.','Drei Eislaufplatz am Weihnachtsmarkt Schloss Schönbrunn.');
+  const row=page=>parseDreiDetail(page,link,{now:at}).deal;
+  const d=row(body);
+  assert.equal(d.title,'Drei: 50 % auf zwei Eislauftickets in Schönbrunn');
+  assert.equal(d.validUntil,'2027-01-06');
+  assert.equal(d.type,'rabatt');
+  assert.match(d.description,/Vorteil nicht für Ausrüstung/);
+  for(const changed of [body.replace('auf 2 Tickets','auf das zweite Ticket'),body.replace('Ein Code gilt für 2','Ein Code gilt für 1'),
+    body.replace('nicht für Ausrüstung','auch für Ausrüstung'),body.replace('50 %','bis zu 50 %')]) {
+    assert.notEqual(row(changed)?.title,d.title);
+    const v=await verifyCarrierBenefit(d,{now:at,fetchPage:async u=>({html:changed,finalUrl:u})});
+    assert.equal(v.ok,false);
+  }
+  assert.equal((await verifyCarrierBenefit({...d,title:d.title+'!'}, {now:at,fetchPage:async u=>({html:body,finalUrl:u})})).ok,false);
+});
