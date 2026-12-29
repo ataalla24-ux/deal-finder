@@ -1,0 +1,71 @@
+name: Review outstanding discovery evidence with saved inputs
+on:
+  push:
+    branches: [codex/final169-20261229]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.run_attempt == 1 && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scraper/
+            /scripts/
+            /package-lock.json
+            /sentry/
+            /reviews/
+            /docs/deals-pending-vienna-websites.json
+            /docs/deals-pending-all.json
+            /docs/instagram-graph-post-evidence.json
+            /source-state/instagram-media-report.json
+            /source-state/vienna-daily.json
+            /source-state/tiktok-api.json
+            /source-state/discovery-work/
+            /source-state/discovery-work/firecrawl2/
+            /source-state/discovery-work/firecrawl5/
+            /source-state/discovery-work/vienna-merchants/
+            /source-state/discovery-work/vienna-websites/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: prior
+          ref: 617a54f5630bfdda19249eb0ee171adcd03fe3db
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/meta-instagram/
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: frozen
+          ref: fe361ba6f39d7016d6a872cd4248a1a3c7a96322
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/firecrawl2/
+            /source-state/discovery-work/firecrawl5/
+            /source-state/discovery-work/vienna-merchants/
+            /source-state/discovery-work/vienna-websites/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/instagram-ai/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = d9a8eb46b9833b1e408ef2777c06fd3c7111ab35
+          git diff --exit-code HEAD^ HEAD -- source-state/ scraper/ docs/ package.json
+          node --check scripts/final169-20261229.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm exact cohort and report only aggregate counts
+        env:
+          SENTRY_DISABLED: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+        run: node --max-old-space-size=4096 scripts/final169-20261229.mjs
