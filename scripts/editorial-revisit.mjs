@@ -9,6 +9,7 @@ import { FLIGHT_ALTERNATIVES_PATH, isViennaFlight } from '../scraper/vienna-flig
 import { jobFingerprint } from '../scraper/automatic-photo-approval.js';
 import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { DEAL_IMAGE_GENERATION_MODEL } from '../scraper/ai-credit-budget.js';
+import { decodeCreditLedger } from '../scraper/instagram-shared-quota.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { privateCommunityRow } from './community-public-boundary.mjs';
@@ -35,10 +36,37 @@ const actions = {
   'visual':'Die visuelle Prüfung hat das Bild abgelehnt. Neues passendes Motiv separat prüfen.',
   'held':'Bild zurückgestellt. Grund an der Originalkarte prüfen.',
   'budget':'Bildprüfung pausiert. Reguläre Budgetprüfung abwarten.',
+  'review-limit':'Beide Prüfversuche sind reserviert oder abgerechnet. Vorhandenes Prüfergebnis zum exakten Bild suchen. Keinen weiteren Versuch starten.',
+  'attempt-limit':'Versuchsgrenze erreicht. Vorhandene Belege zum Bildauftrag prüfen. Keinen weiteren Versuch starten.',
   'retry':'Technische Bildprüfung ausstehend. Gespeicherte Aufnahme erneut prüfen lassen.',
   'prepared':'Bild vorbereitet. Zuordnung, aktuelle Freigabe und Live-Beleg prüfen.',
 };
-function photoDiagnosis(d, cache) {
+// Optional offline diagnosis. Never import budget contents into a report,
+// reclassify a reservation as a successful review, or send a provider request.
+// Input is the compact ledger from the ordinary accounting branch, via stdin.
+function reviewLimits(serialized,now) {
+  if(serialized===undefined)return new Set();
+  try {
+    if(JSON.parse(serialized)?.version!==2)throw Error();
+    const ledger=decodeCreditLedger(serialized);
+    if(ledger.version!==1 || !Array.isArray(ledger.reservations) || !Number.isFinite(ledger.pausedUntil))throw Error();
+    const seen=new Set(), counts=new Map();
+    for(const row of ledger.reservations) {
+      const job=row.dealPhotoJob;
+      if(job===undefined)continue;
+      if(!job || Object.keys(job).length!==2 || !/^[a-f0-9]{64}$/.test(job.key)
+        || typeof job.key!=='string' || !['review','brief','image'].includes(job.stage)
+        || !['reserved','settled'].includes(row.status) || !Number.isFinite(row.usd) || row.usd<=0
+        || !Number.isSafeInteger(row.at) || row.at<=0 || row.at>+now
+        || typeof row.id!=='string' || !row.id || seen.has(row.id))throw Error();
+      seen.add(row.id);
+      if(job.stage==='review')counts.set(job.key,1+(counts.get(job.key)||0));
+    }
+    return new Set([...counts].filter(([,n])=>n>=2).map(([key])=>key));
+  } catch { throw Error('Bildprüfungen im Budgetstand nicht eindeutig verifizierbar.'); }
+}
+
+function photoDiagnosis(d, cache, limits) {
   const block=d.approvalBlock;
   if (!block?.automaticPhoto || !d.id || d.pipelineLifecycle?.manualDecision!=='approved') return null;
   if (block.automaticPhoto!==jobFingerprint(d)) return 'verify-binding';
@@ -51,10 +79,12 @@ function photoDiagnosis(d, cache) {
   if(row.status==='held') {
     if (row.reason==='subject-unproven') return 'subject';
     if (row.reason==='visual-review-failed') return 'visual';
+    if (row.reason==='photo-stage-exhausted') return 'attempt-limit';
     return 'held';
   }
   if(row.status==='ready') return 'prepared';
   if(!['new','brief-ready','generated'].includes(row.status)) return null;
+  if(row.status==='generated' && row.reason==='budget-paused' && limits.has(key))return 'review-limit';
   return row.reason==='budget-paused' ? 'budget' : 'retry';
 }
 
@@ -208,7 +238,8 @@ function nextStep(row, d) {
   return row.blocked ? 'Sperrgrund mit neuem Beleg klären.' : 'Original, Einlöseweg und Zeitraum prüfen.';
 }
 
-export function buildEditorialRevisit(live, pending, {now = new Date(), photoCache, root = process.cwd()} = {}) {
+export function buildEditorialRevisit(live, pending, {now = new Date(), photoCache, photoLedger, root = process.cwd()} = {}) {
+  const limits=reviewLimits(photoLedger,now);
   let archive;
   const liveIds = new Set(live.map(d => d.id).filter(Boolean));
   const visible = pending.filter(d => !privateCommunityRow(d) && !d.submissionId && !d.communityPhotoRefresh);
@@ -233,7 +264,7 @@ export function buildEditorialRevisit(live, pending, {now = new Date(), photoCac
       approved:d.pipelineLifecycle?.manualDecision === 'approved', isLive, rejected,
       queuedDay:Number.isFinite(queued) && queued<=+now ? viennaDay(new Date(queued)) : '',
       automaticPublicationAllowed:false };
-    row.imageReview = id ? photoDiagnosis(d,photoCache) : null;
+    row.imageReview = id ? photoDiagnosis(d,photoCache,limits) : null;
     if (!closed && id && ids.get(id)===1 && row.approved && row.hints.includes('Bildfreigabe offen')) {
       const hint=photoNormalizationHint(d);
       if (hint) row.hints.push(hint);
@@ -313,6 +344,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const now=at ? new Date(at.slice(5)) : new Date();
   const cache='reviews/generated-deal-images.json';
   const photoCache=fs.existsSync(cache) ? JSON.parse(fs.readFileSync(cache,'utf8')) : null;
-  const report=buildEditorialRevisit(read('deals'),read('deals-pending-all'),{now,photoCache});
+  const photoLedger=process.argv.includes('--photo-ledger-stdin') ? fs.readFileSync(0,'utf8') : undefined;
+  const report=buildEditorialRevisit(read('deals'),read('deals-pending-all'),{now,photoCache,photoLedger});
   process.stdout.write(process.argv.includes('--json') ? JSON.stringify(report,null,2)+'\n' : formatEditorialRevisit(report));
 }

@@ -643,11 +643,11 @@ test('photo diagnostics bind the exact current job and never grant, requeue or e
   d.approvalBlock.automaticPhoto=jobFingerprint(d);
   const inputHash=generatedPhotoInputHash(d),key=unlabelledPhotoKey(model,inputHash);
   const cache={version:1,entries:{[key]:{model,status:'held',inputHash,generationKey:key,generationVersion:2,dealHash:photoDigest(d.id)}}};
-  const get=(patch,edit={})=>{
+  const get=(patch,edit={},photoLedger)=>{
     const photoCache=structuredClone(cache);
     Object.assign(photoCache.entries[key],patch);
     const before=JSON.stringify(photoCache);
-    const report=buildEditorialRevisit([],[{...d,...edit}],{now,photoCache});
+    const report=buildEditorialRevisit([],[{...d,...edit}],{now,photoCache,photoLedger});
     assert.equal(before,JSON.stringify(photoCache));
     assert.equal(report.rows[0].automaticPublicationAllowed,false);
     assert.deepEqual(report.reviewBlock.focus,[]);
@@ -657,7 +657,26 @@ test('photo diagnostics bind the exact current job and never grant, requeue or e
   assert.equal(get({reason:'visual-review-failed'}),'visual');
   assert.equal(get({reason:'subject-unproven'}),'subject');
   assert.equal(get({reason:'secret-text',visualReviewIssues:['private-token']}),'held');
-  assert.equal(get({status:'generated',reason:'budget-paused'}),'budget');
+  assert.equal(get({reason:'photo-stage-exhausted'}),'attempt-limit');
+  const {encodeCreditLedger}=await import('../scraper/instagram-shared-quota.js');
+  const paused={status:'generated',reason:'budget-paused'};
+  assert.equal(get(paused),'budget');
+  const entry={id:'private-token',status:'reserved',usd:0.01,at:+now-7000000,dealPhotoJob:{key,stage:'review'}};
+  const second={...entry,id:'secret-text',at:+now-5000};
+  const encode=(...reservations)=>encodeCreditLedger({version:1,pausedUntil:0,reservations});
+  const two=encode(entry,second);
+  assert.equal(get(paused,{},two),'review-limit');
+  assert.equal(get(paused,{},encode(entry,{...second,status:'settled'})),'review-limit');
+  assert.equal(get(paused,{},encode(entry)),'budget');
+  assert.equal(get(paused,{},encode(entry,{...second,dealPhotoJob:{key,stage:'brief'}})),'budget');
+  assert.equal(get(paused,{},encode(entry,{...second,dealPhotoJob:{key:'a'.repeat(64),stage:'review'}})),'budget');
+  assert.equal(get(paused,{title:'Else'},two),'verify-binding');
+  assert.equal(get({status:'ready'},{},two),'prepared');
+  assert.equal(get({reason:'visual-review-failed'},{},two),'visual');
+  for(const invalid of ['private-token',encode(entry,entry),encode({...entry,at:+now+1}),
+      JSON.stringify({...JSON.parse(two),sha256:'f'.repeat(64)}),encode({...entry,status:'forged'})]){
+    assert.throws(()=>get(paused,{},invalid),error=>error.message==='Bildprüfungen im Budgetstand nicht eindeutig verifizierbar.');
+  }
   assert.equal(get({status:'generated'}),'retry');
   assert.equal(get({status:'ready'}),'prepared');
   assert.equal(get({status:'ready',dealHash:'wrong'}),'verify-binding');
