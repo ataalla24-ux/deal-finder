@@ -684,3 +684,43 @@ test('pilot survives only queue poll time changes, strict evidence fingerprint s
   }
   assert.equal(old.samples[0].fingerprint,first[0].fingerprint);
 });
+
+test('editorial photo hints detect normalization drift without changing the saved verdict or exposing inputs',async()=>{
+  const {buildEditorialRevisit,formatEditorialRevisit}=await import('./editorial-revisit.mjs');
+  const {jobFingerprint}=await import('../scraper/automatic-photo-approval.js');
+  const {generatedPhotoInputHash,unlabelledPhotoKey,photoDigest}=await import('./deal-photo-contract.mjs');
+  const {DEAL_IMAGE_GENERATION_MODEL:model}=await import('../scraper/ai-credit-budget.js');
+  const d={id:'whey',title:'21€ Rabatt auf Impact Whey Protein',brand:'Myprotein',category:'shopping',
+    description:'🏷️ Myprotein: 21€ Rabatt auf Impact Whey Protein',url:'https://example.test/secret-coupon',
+    pipelineLifecycle:{manualDecision:'approved'},approvalBlock:{reasons:['Bildfreigabe ausstehend']}};
+  d.approvalBlock.automaticPhoto=jobFingerprint(d);
+  const inputHash=generatedPhotoInputHash(d),key=unlabelledPhotoKey(model,inputHash);
+  const photoCache={version:1,entries:{[key]:{model,status:'held',reason:'visual-review-failed',
+    generationKey:key,inputHash,generationVersion:2,dealHash:photoDigest(d.id)}}};
+  const get=(patch={},cache=photoCache)=>{
+    const pending=[{...d,...patch},{...d,id:'hidden-case',submissionId:'private-token'}];
+    const before=JSON.stringify([pending,cache]);
+    const report=buildEditorialRevisit([],pending,{now,photoCache:cache});
+    assert.deepEqual(report,buildEditorialRevisit([],pending,{now,photoCache:cache}));
+    assert.equal(before,JSON.stringify([pending,cache]));
+    assert.equal(report.rows.length,1);
+    assert.equal(report.rows[0].automaticPublicationAllowed,false);
+    assert.deepEqual(report.reviewBlock.focus,[]);
+    const text=JSON.stringify(report)+formatEditorialRevisit(report);
+    assert.doesNotMatch(text,/secret-coupon|hidden-case|private-token|example\.test|[a-f0-9]{64}/);
+    return report.rows[0];
+  };
+  const warning=/Textaufbereitung ändert die Bildzuordnung/;
+  assert.match(get().hints.join(),warning);
+  assert.equal(get().imageReview,'visual');
+  assert.match(get({},null).hints.join(),warning);
+  // A rollback changes the job timestamp. Keep its stricter binding warning.
+  const rollback=get({approvalBlock:{...d.approvalBlock,checkedAt:now.toISOString()}});
+  assert.equal(rollback.imageReview,'verify-binding');
+  assert.match(rollback.hints.join(),warning);
+  assert.match(get({description:'private-token@example.test'}).hints.join(),warning);
+  assert.match(get({slackEditedFields:{}}).hints.join(),/nicht prüfbar/);
+  for(const patch of [{title:'21 € Rabatt auf Impact Whey Protein',description:'Solange der Vorrat reicht.'},
+    {approvalBlock:{reasons:['Bildfreigabe ausstehend']}},{pipelineLifecycle:{}},{rejectedAt:now.toISOString()},
+    {validUntil:'2026-11-05'}]) assert.doesNotMatch(get(patch).hints.join(),/Textaufbereitung/);
+});

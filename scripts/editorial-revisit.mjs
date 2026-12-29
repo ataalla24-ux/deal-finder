@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { generatedPhotoInputHash, unlabelledPhotoKey } from './deal-photo-contract.mjs';
 import { jobFingerprint } from '../scraper/automatic-photo-approval.js';
+import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { DEAL_IMAGE_GENERATION_MODEL } from '../scraper/ai-credit-budget.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -52,6 +53,20 @@ function photoDiagnosis(d, cache) {
   if(row.status==='ready') return 'prepared';
   if(!['new','brief-ready','generated'].includes(row.status)) return null;
   return row.reason==='budget-paused' ? 'budget' : 'retry';
+}
+
+// Predict the first normalization pass independently of any cached verdict.
+// Even after a failed publication invalidates the job fingerprint, the
+// current copy can still reproduce a mismatch. Never rebind or print it.
+function photoNormalizationHint(d) {
+  if (!/^[a-f0-9]{64}$/.test(d.approvalBlock?.automaticPhoto || '')) return null;
+  try {
+    if (generatedPhotoInputHash(d) !== generatedPhotoInputHash(normalizeDealRecord(d)))
+      return 'Textaufbereitung ändert die Bildzuordnung. Angebotsfassung vor dem nächsten Versuch prüfen.';
+    return null;
+  } catch {
+    return 'Bildzuordnung nach Textaufbereitung nicht prüfbar.';
+  }
 }
 
 // The short list is a reading order, never a delivery limit or a grant.
@@ -163,6 +178,10 @@ export function buildEditorialRevisit(live, pending, {now = new Date(), photoCac
       queuedDay:Number.isFinite(queued) && queued<=+now ? viennaDay(new Date(queued)) : '',
       automaticPublicationAllowed:false };
     row.imageReview = id ? photoDiagnosis(d,photoCache) : null;
+    if (!closed && id && ids.get(id)===1 && row.approved && row.hints.includes('Bildfreigabe offen')) {
+      const hint=photoNormalizationHint(d);
+      if (hint) row.hints.push(hint);
+    }
     row.action = nextStep(row,d);
     return row;
   });
