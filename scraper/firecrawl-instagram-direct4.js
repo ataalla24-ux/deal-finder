@@ -4,7 +4,7 @@ import '../sentry/instrument.mjs';
 // Fokus: Gastronomie - Mahlzeiten unter €3, 50%+ Rabatt, Döner €1,99
 // ============================================
 
-import { gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl, chooseGastroFallbacks, readGastroHistory } from './firecrawl-gastro-yield.js';
+import { gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl, chooseGastroFallbacks, readGastroHistory, rotateEmptyFoodTag } from './firecrawl-gastro-yield.js';
 import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
@@ -35,6 +35,7 @@ import {
 import {
   GASTRO2_BASE_PROMPT,
   buildTargetPrompt,
+  FOOD_TAG_ALTERNATIVES,
   selectScrapeTargets,
 } from './firecrawl-instagram-direct4-config.js';
 import { getExcludedGastroDiscoverySource } from './firecrawl-gastro-discovery-policy.js';
@@ -53,7 +54,8 @@ const AGENT_TIMEOUT_SECONDS = positiveInteger(process.env.FIRECRAWL4_AGENT_TIMEO
 const MAX_AGENT_FALLBACKS = process.env.FIRECRAWL4_MAX_AGENT_FALLBACKS === '0'
   ? 0 : positiveInteger(process.env.FIRECRAWL4_MAX_AGENT_FALLBACKS, 1);
 const BROAD_AGENT_PASSES = positiveInteger(process.env.FIRECRAWL4_BROAD_AGENT_PASSES, 2);
-const SCRAPE_TARGETS = selectScrapeTargets(RUN_STARTED_AT);
+const SCRAPE_TARGETS = rotateEmptyFoodTag(selectScrapeTargets(RUN_STARTED_AT), FOOD_TAG_ALTERNATIVES,
+  readGastroHistory('firecrawl4'), readGastroHistory('food3'), RUN_STARTED_AT);
 const BROAD_DISCOVERY_FOCUSES = [
   'Suche ausschließlich auf Instagram und TikTok nach neuen Wiener Gastro-Angeboten. Nutze alternative Hashtags, lokale Food-Accounts und Neueröffnungs-Posts; liefere direkte Originalposts und keine Profile oder Web-Sammellisten.',
   'Durchsuche Gutschein.at, Preisjaeger.at, Marktguru, Sparhamster, Wolt, Lieferando und direkte Restaurantseiten nach aktuell nutzbaren Wiener Gratisaktionen, 1+1-Angeboten und Rabatten ab 30 Prozent. Nutze nur konkrete Detailseiten, keine Buchungsportale oder redaktionellen Sammellisten.',
@@ -372,6 +374,7 @@ async function main() {
       kind: target.kind,
       label: target.label,
       url: target.url,
+      ...(target.searchOnly ? { searchOnly: true, replaces: target.replaces } : {}),
       status: 'started',
       rawCandidates: 0,
       normalizedCandidates: 0,
@@ -386,6 +389,7 @@ async function main() {
       stat.searchVariant = gastroSearchVariant(stat.url, RUN_STARTED_AT, process.env.FIRECRAWL_GASTRO_PAIR_TRIAL);
       const searchOptions = { now: RUN_STARTED_AT, limit: 12, foodFocus: true, requireWebResults: true,
         gastroVariant: stat.searchVariant,
+        focusFoodTitles: target.id === 'web:preisjaeger-food' && stat.searchVariant === 'standard',
         onIndexRows: gastroIndexRecorder(stat, work.index(target)) };
       const searchRows = target.kind.startsWith('instagram-')
         ? await searchFreshInstagramPosts(firecrawl, target.url, searchOptions)

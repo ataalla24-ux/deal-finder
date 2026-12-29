@@ -45,6 +45,13 @@ function hasConcreteOriginalOfferSignal(value) {
     && !GIVEAWAY_SIGNAL_PATTERN.test(signal);
 }
 
+// Broad freebie tags frequently return free museum visits. A mixed post
+// can still describe a separate product, so use the verified original only.
+function admissionOnly(signal) {
+  return /\b(?:Museumseintritt|Eintritt\s+(?:ins|im|zum)\s+Museum|Museumsbesuch|Freier Eintritt|Ausflugstipps|Familienausflug)\b/i.test(signal)
+    && !/\b(?:Kaffee|Tee|Bier|Wein|Wasser|Getränk\w*|Drink\w*|Snack\w*|Kuchen|Eis|Menü|Essen|Speisen|Pizza|Burger|Döner|Keba[bp]|Sushi|Frühstück|Gratisprobe\w*|Produkt\w*|Kosmetik|Beauty|Drogerie|Pflege|Haushalt|Lebensmittel)(?!\p{L})/iu.test(signal);
+}
+
 function inferExactOfferType(value) {
   return firecrawlOfferType(cleanText(value, 7000));
 }
@@ -758,6 +765,8 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     }
     if (isFirecrawlSearchDiscovery(deal) || options.requireOriginal) {
       const exactSignal = exactInstagramPostSignal(deal);
+      if (options.sourceKey === 'firecrawl-key3-consumables' && admissionOnly(exactSignal))
+        return defer('admission-without-consumable');
       if (!hasConcreteOriginalOfferSignal(exactSignal)) {
         searchMissingOriginalOffer += 1;
         return defer('missing-original-offer');

@@ -10,7 +10,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 if (process.argv[2] === '--replay') {
   const scenario = process.argv[3];
   // 23 November selects #fooddealsvienna with one slot; 24 November selects #fruehstuecksdealwien.
-  const now = scenario === 'other-hashtag' ? '2026-11-24T12:00:00Z' : '2026-11-23T12:00:00Z';
+  const key3 = scenario.startsWith('key3-');
+  const now = key3 ? ({'key3-empty': '2026-11-01', 'key3-retail': '2026-11-03'}[scenario] || '2026-11-02') + 'T12:00:00Z'
+    : scenario === 'other-hashtag' ? '2026-11-24T12:00:00Z' : '2026-11-23T12:00:00Z';
   mock.timers.enable({ apis: ['Date'], now: new Date(now) });
   const server = createServer((request, response) => {
     function reply(data, status = 200) {
@@ -22,8 +24,8 @@ if (process.argv[2] === '--replay') {
       case '/v2/search':
         if (scenario === 'denied') return reply({ success: false, error: 'Unauthorized' }, 401);
         if (scenario === 'credits') return reply({ success: false, error: 'Payment required' }, 402);
-        if (scenario === 'missing-results') return reply({ success: true, data: {} });
-        if (scenario === 'search-hit') return reply({ success: true, data: { web: [{
+        if (scenario.endsWith('missing-results')) return reply({ success: true, data: {} });
+        if (scenario.endsWith('search-hit')) return reply({ success: true, data: { web: [{
           title: 'Gratis Kaffee in Wien', description: 'Gratis Kaffee im Lokal für Gäste.',
           url: 'https://www.instagram.com/p/FixtureCoffee/',
         }] } });
@@ -38,7 +40,8 @@ if (process.argv[2] === '--replay') {
   });
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   process.env.FIRECRAWL_API_URL = `http://127.0.0.1:${server.address().port}`;
-  await import(pathToFileURL(join(process.cwd(), 'scraper/firecrawl-food3.js')).href);
+  const script = key3 ? 'firecrawl-consumables.js' : 'firecrawl-food3.js';
+  await import(pathToFileURL(join(process.cwd(), 'scraper', script)).href);
 } else {
   const dir = mkdtempSync(join(tmpdir(), 'food-slot-replay-'));
   const root = fileURLToPath(new URL('../', import.meta.url));
@@ -53,13 +56,14 @@ if (process.argv[2] === '--replay') {
       encoding: 'utf8',
       env: {
         PATH: process.env.PATH, FIRECRAWL_API_KEY2: 'offline-fixture',
-        FIRECRAWL2_TARGETS_PER_RUN: '1',
+        FIRECRAWL2_TARGETS_PER_RUN: '1', FIRECRAWL_API_KEY3: 'offline-fixture', FIRECRAWL3_TARGETS_PER_RUN: '1',
         FIRECRAWL_POST_VERIFY_MAX: '0', SENTRY_DISABLED: '1',
       },
     });
     assert.equal(log.match(/Replay request \/v2\/search\n/g)?.length, 1, log);
     assert.equal(log.match(/Replay request \/v2\/agent\n/g)?.length || 0, agentCalls);
-    return JSON.parse(readFileSync(join(dir, 'docs/deal-pipeline-last-run-food3.json'), 'utf8'));
+    const source = scenario.startsWith('key3-') ? 'firecrawl2' : 'food3';
+    return JSON.parse(readFileSync(join(dir, 'docs/deal-pipeline-last-run-' + source + '.json'), 'utf8'));
   }
   try {
     // Scheduled run 45156570046 recorded 0 concrete search hits, then an agent timeout.
@@ -82,8 +86,20 @@ if (process.argv[2] === '--replay') {
     const other = replay('other-hashtag', 1);
     assert.match(other.diagnostics.sourceStats[0].url, /fruehstuecksdealwien/);
     assert.equal(other.diagnostics.sourceStats[0].status, 'completed');
+    const broad = replay('key3-empty', 0);
+    assert.match(broad.diagnostics.sourceStats[0].url, /wiengratis/);
+    assert.equal(broad.diagnostics.sourceStats[0].status, 'completed-search-empty');
+    const malformedTag = replay('key3-missing-results', 0);
+    assert.equal(malformedTag.diagnostics.sourceStats[0].status, 'failed-search');
+    assert.equal(malformedTag.diagnostics.gastroYield.successfulIndexes, 0);
+    const exact = replay('key3-search-hit', 0);
+    assert.match(exact.diagnostics.sourceStats[0].url, /kostenloswien/);
+    assert.equal(exact.counts.rawCandidates, 1);
+    assert.equal(exact.counts.normalizedCandidates, 1);
+    assert.equal(exact.counts.verifiedCandidates, 0, 'a search hit is not original evidence');
+    assert.equal(replay('key3-retail', 1).diagnostics.sourceStats[0].status, 'completed');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  console.log('Firecrawl Food #2 empty-search replay passed.');
+  console.log('Firecrawl Food #2 and Consumables #3 empty-search replay passed.');
 }

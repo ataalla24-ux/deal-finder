@@ -4,6 +4,8 @@ import '../sentry/instrument.mjs';
 // Breiter Intake für Instagram-Angebote zu Essen & Getränken
 // ============================================
 
+import { gastroIndexRecorder, gastroYield, stopFirecrawl, readGastroHistory, rotateEmptyFoodTag } from './firecrawl-gastro-yield.js';
+import { FOOD_TAG_ALTERNATIVES } from './firecrawl-instagram-direct4-config.js';
 import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
@@ -14,7 +16,6 @@ import {
   verifyFirecrawlDeals,
 } from './firecrawl-post-verifier.js';
 import {
-  isFirecrawlRateOrCreditError,
   positiveInteger,
   accountAgentUsage,
   runBoundedFirecrawlAgent,
@@ -48,10 +49,10 @@ const DISCOVERY_URLS = [
   'https://www.instagram.com/explore/tags/lunchdealwien/',
   'https://www.instagram.com/explore/tags/neueröffnungwien/',
 ];
-const ACTIVE_DISCOVERY_URLS = selectRotatingFirecrawlTargets(
-  DISCOVERY_URLS,
-  TARGETS_PER_RUN,
-  RUN_STARTED_AT,
+const ACTIVE_DISCOVERY_URLS = rotateEmptyFoodTag(
+  selectRotatingFirecrawlTargets(DISCOVERY_URLS, TARGETS_PER_RUN, RUN_STARTED_AT)
+    .map(url => ({ url, kind: 'instagram-hashtag' })),
+  FOOD_TAG_ALTERNATIVES, readGastroHistory('food3'), readGastroHistory('firecrawl4'), RUN_STARTED_AT,
 );
 const DISCOVERY_PROMPT = "Extrahiere möglichst viele konkrete Instagram-Angebote rund um Essen und Getränke, die in Wien nutzbar sind. Untersuche das angegebene Hashtag-Ziel und folge nur direkten Originalposts. Nimm nur Originalposts aus den letzten 7 Tagen auf; prüfe dabei ausdrücklich Tag, Monat und Jahr. Ein Angebot darf erst in Zukunft beginnen, solange der Post selbst höchstens 7 Tage alt ist. Erfasse Anbietername, Produktart, exakten Wien-Standort, Angebotszeiten, Teilnahmebedingungen, echten Account-Handle, Veröffentlichungsdatum und direkten /p/...- oder /reel/...-Link. Verwechsle Veröffentlichungsdatum und Angebotszeitraum nicht. Lass bekannte alte Posts, Gewinnspiele, allgemeine Empfehlungen, Gratis-Versand und Posts ohne konkreten Preisvorteil weg. Ist nur das exakte Datum unlesbar, der direkte Originalpost aber eindeutig frisch, gib ihn zur Graph-Verifikation trotzdem zurück.";
 
@@ -245,18 +246,22 @@ async function main() {
   console.log(`🎯 ${ACTIVE_DISCOVERY_URLS.length}/${DISCOVERY_URLS.length} rotierende Ziele`);
   console.log(`💳 Maximal ${MAX_CREDITS_PER_TARGET} Credits und ${AGENT_TIMEOUT_SECONDS}s pro Ziel`);
 
-  for (const targetUrl of ACTIVE_DISCOVERY_URLS) {
+  for (const { url: targetUrl, replaces } of ACTIVE_DISCOVERY_URLS) {
     const stat = { url: targetUrl, status: 'started', rawCandidates: 0, searchCandidates: 0, creditsUsed: 0 };
     let stopAfterTarget = false;
-    const skipAgentOnEmptySearch = targetUrl === FOOD_DEALS_HASHTAG;
+    const skipAgentOnEmptySearch = targetUrl === FOOD_DEALS_HASHTAG || Boolean(replaces);
+    if (replaces) Object.assign(stat, { searchOnly: true, replaces });
     try {
-      const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
-        onIndexRows: work.index(),
+      const rows = await searchFreshInstagramPosts(firecrawl, targetUrl, {
+        onIndexRows: gastroIndexRecorder(stat, work.index()),
         now: RUN_STARTED_AT,
         limit: 12,
         foodFocus: true,
-        requireWebResults: skipAgentOnEmptySearch,
-      })).filter(isConcreteFirecrawlSearchResult);
+        requireWebResults: true,
+      });
+      stat.validUrls = rows.length;
+      const searchPosts = rows.filter(isConcreteFirecrawlSearchResult);
+      stat.concreteUrls = searchPosts.length;
       stat.searchCandidates = searchPosts.length;
       if (searchPosts.length > 0 || skipAgentOnEmptySearch) {
         rawOffers += searchPosts.length;
@@ -279,14 +284,14 @@ async function main() {
         break;
       }
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
-      if (skipAgentOnEmptySearch) {
+      if (skipAgentOnEmptySearch || stopFirecrawl(error)) {
         runErrors.push(`${targetUrl}: Search: ${error.message}`);
-        const status = Number(error.statusCode || error.status || error.response?.status);
-        if ([401, 402, 403, 429].includes(status) || isFirecrawlRateOrCreditError(error.message)) {
+        if (stopFirecrawl(error) || replaces) {
           stat.status = 'failed';
           stat.error = error.message;
           sourceStats.push(stat);
-          break;
+          if (stopFirecrawl(error)) break;
+          continue;
         }
       }
     }
@@ -318,7 +323,7 @@ async function main() {
       totalCreditsUsed += accountAgentUsage(stat, error);
       runErrors.push(`${targetUrl}: ${error.message}`);
       console.log(`   ${targetUrl} → ⚠️ ${error.message}`);
-      stopAfterTarget = error.cancelled === false || isFirecrawlRateOrCreditError(error.message);
+      stopAfterTarget = stopFirecrawl(error);
     }
     sourceStats.push(stat);
     if (stopAfterTarget) break;
@@ -366,6 +371,7 @@ async function main() {
     rejected,
     diagnostics: {
       work: workSummary,
+      gastroYield: gastroYield(sourceStats, deals, verifiedDeals, previousOutput.deals, RUN_STARTED_AT),
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
       configuredSources: DISCOVERY_URLS.length,

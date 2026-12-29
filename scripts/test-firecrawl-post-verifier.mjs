@@ -413,3 +413,17 @@ assert.equal(history.deals.filter((deal) => canonicalInstagramPostKey(deal.url) 
 assert.ok(history.deals.some((deal) => deal.id === 'recent-web-history'));
 
 console.log('Firecrawl original-post verifier tests passed.');
+
+for (const [caption, expected] of [['Museumseintritt für Kinder in Wien kostenlos', 0],
+  ['Museumseintritt für Kinder in Wien kostenlos, dazu gratis Kaffee an der Bar', 1]]) {
+  const deals = await verifyFirecrawlDeals([{ id: 'museum', title: 'Gratis Kaffee', url: graphUrl,
+    discoveryMethod: 'firecrawl-search' }], {
+    sourceKey: 'firecrawl-key3-consumables', now, registry, maxNetworkVerifications: 0, requireOriginal: true,
+    graphEvidenceIndex: new Map([[canonicalInstagramPostKey(graphUrl), {
+      postKey: canonicalInstagramPostKey(graphUrl), url: graphUrl, ownerUsername: 'museum',
+      sourcePublishedAt: '2026-07-22T08:30:00.000Z', sourcePublishedAtSource: 'instagram-graph-timestamp',
+      caption, graphAccepted: true, graphRejection: '', blockingReason: '', verifiedAt: '2026-07-23T11:30:00.000Z',
+    }]]),
+  });
+  assert.equal(deals.length, expected, 'only original evidence can distinguish free admission from a product');
+}

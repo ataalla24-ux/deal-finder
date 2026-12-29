@@ -95,3 +95,12 @@ assert.equal(webDeals.length, 1);
 assert.equal(webDeals[0].url, 'https://www.1000things.at/blog/gratis-in-wien/');
 
 console.log('Firecrawl fresh Instagram search tests passed.');
+
+const consumables = buildFreshInstagramDealSearchQuery('https://www.instagram.com/explore/tags/kostenloswien/', { now, consumablesFocus: true });
+assert.match(consumables, /Gratisprobe OR Drogerie OR Kosmetik/);
+assert.match(consumables, /after:2026-08-16/);
+assert.equal(buildFreshInstagramDealSearchQuery(targetUrl, {now, consumablesFocus: true}), query);
+const marketplace = buildFreshWebDealSearchQuery('https://www.preisjaeger.at/gruppe/lebensmittel', { now, focusFoodTitles: true });
+assert.match(marketplace, /site:preisjaeger\.at\/deals\//);
+assert.match(marketplace, /intitle:Restaurant/);
+assert.match(marketplace, /after:2026-08-16/);
