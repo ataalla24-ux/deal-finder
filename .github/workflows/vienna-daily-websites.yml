@@ -42,10 +42,15 @@ jobs:
         run: node scripts/vienna-daily-trigger.mjs
       - if: steps.admission.outputs.due == 'true'
         run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Prepare optional isolated PDF and image readers
+        if: steps.admission.outputs.due == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: bash scripts/vienna-daily-media-setup.sh
       - name: Verify the website worker offline
         if: steps.admission.outputs.due == 'true'
         run: |
-          node --test scripts/test-vienna-daily-trigger.mjs scripts/test-vienna-daily-cache.mjs scripts/test-vienna-daily-worker.mjs \
+          node --test scripts/test-vienna-daily-media.mjs scripts/test-vienna-daily-trigger.mjs scripts/test-vienna-daily-cache.mjs scripts/test-vienna-daily-worker.mjs \
             scripts/test-vienna-daily-plan.mjs scripts/test-vienna-daily-intake.mjs scripts/test-vienna-recovery-*.mjs \
             scripts/test-vienna-enhanced-links.mjs scripts/test-vienna-offer-cards.mjs scripts/test-vienna-yield-*.mjs \
             scripts/test-vienna-expanded-links.mjs scripts/test-vienna-sitemap.mjs scripts/test-vienna-subpage-*.mjs

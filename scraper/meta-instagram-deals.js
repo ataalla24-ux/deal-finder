@@ -2811,7 +2811,7 @@ async function mediaCheckpoint(config, options, now, env, current) {
   if (!config.mediaProcessAll) return null;
   if (options.graphCheckpoint) return options.graphCheckpoint;
   if (!options.discoveryStore && (!options.cli || (!env.DISCOVERY_STATE_KEY && env.GITHUB_ACTIONS !== 'true'))) return null;
-  const { createGraphCheckpoint } = await import('./instagram-media-checkpoint.js');
+  const { createGraphCheckpoint, inspectModelReceipts } = await import('./instagram-media-checkpoint.js');
   const { loadDiscoveryState, saveDiscoveryState } = await import('./discovery-work-state.js');
   const source = 'meta-instagram';
   const settings = {key:env.DISCOVERY_STATE_KEY,root:ROOT,mediaSession:{}};
@@ -2844,6 +2844,8 @@ async function mediaCheckpoint(config, options, now, env, current) {
       scope:`${config.graphVersion}:${config.instagramUserId}`,options:recoveryOptions});
     savedScanRecovery=publicSavedScanRecovery(previous.dec20FailedIntakeRecovery,now);
   } else previous=store.load();
+  if (previous && options.cli && env.INSTAGRAM_MEDIA_WORKER==='1')
+    console.log('Instagram pending model responses (all stored versions)',JSON.stringify(inspectModelReceipts(previous)));
   const checkpoint=createGraphCheckpoint({ now, config, previous, save:payload=>store.save(payload),
     owner:[env.GITHUB_RUN_ID || 'local',env.GITHUB_RUN_ATTEMPT || '1',now.toISOString()].join('/'),
     onSaved,
@@ -3256,7 +3258,7 @@ export async function runMetaInstagramCollector(options = {}) {
       cache: {...Object.fromEntries(Object.entries(state.mediaEvidence || {}).filter(([,e])=>!e?.privateWork)),
         ...resumed?.cache},
       checkpoint, modelCircuit:intakeSafety.modelHold,mediaHoldUntil:intakeSafety.mediaHoldUntil,
-      localOnly,deferReview,
+      localOnly,deferReview,prioritizeOriginals:worker,
       prioritizeOffers: true,
       // Leave the final part of the existing collector window for Ads.
       ...(config.mediaProcessAll && { deadline: adDeadline - Math.min(5, config.adRuntimeMinutes / 4) * 60000, clockStart }),

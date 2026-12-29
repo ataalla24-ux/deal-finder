@@ -308,7 +308,10 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
       (['promotion','lunch','opening'].includes(kind)?75:
         /\/(?:aktionen|angebote|specials)\/?$/i.test(task.url)?70:
         ['newsletter','coupons'].includes(kind)?15:task.merchant?45:signal(row)?35:task.homepageMerchant?.discoveryPriority?25:10);
-    const priority=base+(inputs.outcomes?.bonus(task.url)||0);
+    // An existing, allowed offer link can have a matching media lead.
+    // Preserve all slot, host, age, moderation and access gates.
+    const mediaTie=task.merchant&&!task.centre&&!task.pinnedFood&&inputs.mediaPages?.has(hash(task.url));
+    const priority=base+(inputs.outcomes?.bonus(task.url)||0)+(mediaTie?0.01:0);
     return {task,paths:load.get(siteHost(task.url)),priority,at:Date.parse(row?.checkedAt)||0};
   }
   // Distribute the remaining queue across the hours actually left. Missed

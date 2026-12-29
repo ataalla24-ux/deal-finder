@@ -1,3 +1,5 @@
+import {discoveryReceiptKey} from './discovery-work-state.js';
+import {firecrawlEvidencePlan} from './firecrawl-evidence-recovery.js';
 import {resolvePreviousAgent} from './firecrawl-agent-utils.js';
 import {openCollectorState, discoveryVersion} from './discovery-collector-state.js';
 import {isConcreteFirecrawlSearchResult, parseFirecrawlIndexRow} from './firecrawl-search-utils.js';
@@ -23,6 +25,7 @@ export function openFirecrawlWork(source,options={}) {
   const seen=new Set();
   const graph=options.graph || loadInstagramGraphEvidence(options.graphEvidencePath).byKey;
   let observed=0;
+  const recovered=new Set();
   function checkpoint(force=false) {
     try { return work.checkpoint({observed},{force}); }
     catch (cause) { throw Object.assign(Error('firecrawl-checkpoint-failed',{cause}),{checkpointFailed:true}); }
@@ -167,12 +170,17 @@ export function openFirecrawlWork(source,options={}) {
   }
   function drain(normalize, stats=[], {receivedOnly=false}={}) {
     const deals=[],rejected=[];
+    // Reconsider otherwise deferred rows only when a new exact original
+    // arrived. The ordinary verifier and Slack gates still own acceptance.
+    const {candidates}=firecrawlEvidencePlan({source,work,graph,now});
     const queue=work.pending().filter(row=>!row.children && !row.parked
-      && (!receivedOnly || (row.reason==='received' && !row.deal && !row.model)));
+      && (!receivedOnly || candidates.has(row) || (row.reason==='received' && !row.deal && !row.model)));
     for(const row of receivedOnly ? queue : [...queue,...work.outgoing()]) {
       const outgoing=Boolean(row.deal);
+      if(row.recoveredGraphOriginal && !candidates.has(row))continue;
+      if(candidates.has(row))recovered.add(discoveryReceiptKey(row.key,row.version));
       let result;
-      try { result=evaluate(row,normalize); }
+      try { result=candidates.has(row)?{deal:candidates.get(row)}:evaluate(row,normalize); }
       catch { result={reason:'unreadable-row'}; }
       const {deal,reason}=result;
       if(reason) {
@@ -187,7 +195,8 @@ export function openFirecrawlWork(source,options={}) {
         continue;
       }
       if(!deal?.id || !deal?.url) throw Error('missing-firecrawl-candidate');
-      if(!outgoing) work.defer(row,'verification-required');
+      // Do not consume the freshness marker before the verifier has finished.
+      if(!outgoing && !candidates.has(row)) work.defer(row,'verification-required');
       const stat=seen.has(row) && stats.find(s=>s.id===targetId(row.item.target) || s.url===row.item.target.url && s.url);
       if(stat) stat.normalizedCandidates=(stat.normalizedCandidates||0)+1;
       deals.push({...deal,discoveredAt:row.firstSeenAt,[reference]:row});
@@ -225,6 +234,9 @@ export function openFirecrawlWork(source,options={}) {
         row.deal={...structuredClone(deal),_discoveryWork:row.deal._discoveryWork};
         row.updatedAt=now.toISOString();
       } else work.stage(row,deal);
+    }
+    if(recovered.size)for(const r of work.outgoing()){
+      if(recovered.has(discoveryReceiptKey(r.key,r.version)))r.recoveredGraphOriginal=true;
     }
     verifiedDeals.length=0;
     for(const deal of distinct.values()) verifiedDeals.push(deal);

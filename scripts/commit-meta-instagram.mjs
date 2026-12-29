@@ -81,7 +81,8 @@ function inputs(argv) {
     data.delete(report);
     data.set(stateFile,Buffer.from(JSON.stringify(mediaState(prior,state),null,2)+'\n'));
     if(verified) {
-      const summary=workerSummary(parse(read(root,report)),state,env.GITHUB_RUN_ID);
+      const previous=fs.existsSync(path.join(root,workerReport))?parse(read(root,workerReport)):null;
+      const summary=workerSummary(parse(read(root,report)),state,env.GITHUB_RUN_ID,previous);
       data.set(workerReport,Buffer.from(JSON.stringify(summary,null,2)+'\n'));
     }
   }

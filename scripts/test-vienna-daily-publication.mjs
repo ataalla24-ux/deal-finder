@@ -124,7 +124,8 @@ test('malformed state, deletion, links, or a credential trigger a refusal withou
   assert.equal(f.head(),before);
 });
 
-for (const name of [file,'reviews/vienna-merchant-website-state.json','docs/deal-moderation.json','scraper/vienna-merchant-discovery.js']) {
+for (const name of [file,'reviews/vienna-merchant-website-state.json','docs/deal-moderation.json','scraper/vienna-merchant-discovery.js',
+  'scraper/vienna-daily-media.js','scripts/vienna-daily-media-setup.sh']) {
   test('concurrent changes to '+name+' preserve the other writer and invalidate this reservation',t=>{
     const f=fixture(t);
     f.changeRemote(name,{version:1,from:'competing writer'});

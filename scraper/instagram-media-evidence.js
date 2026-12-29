@@ -648,6 +648,15 @@ async function analyzeOriginals(item, config, options, budget) {
         downloadRetries += Math.max(0, downloaded.attempts - 1);
         processedAssets += 1;
         files[index]=downloaded.identity;
+        // Count complete network reads of original assets, not cache hits,
+        // frame counts, attempted URLs or thumbnails (including Reel covers).
+        if (downloaded.identity && options.onOriginalDownload) {
+          const sources=Array.isArray(children)?children:[item];
+          if (sources.some(m=>m?.media_url && safeHttpsUrl(m.media_url)===asset.url
+              && (asset.type==='image' ? m.media_type==='IMAGE' : ['VIDEO','REELS'].includes(m.media_type)))
+              && !sources.some(m=>safeHttpsUrl(m?.thumbnail_url || m?.thumbnailUrl)===asset.url))
+            options.onOriginalDownload();
+        }
         if (budget?.expired()) break;
         const slot = panelRun ? indexes[index] : index;
         if (reviewing && downloaded.identity?.[3]!==identities[slot]?.[3]) {
@@ -1071,7 +1080,8 @@ export function mediaReviewGap(item,evidence,config) {
     if (evidence.panels) {
       if (evidence.panels.parts.length!==originals.length || !originals.every((m,i)=>evidence.panels.reviewed.includes(i)))
         return 'carousel-visual-coverage';
-    } else if (evidence.visionImageCount<originals.length) return 'carousel-visual-coverage';
+    } else if (!Number.isSafeInteger(evidence.visionImageCount) || evidence.visionImageCount<originals.length)
+      return 'carousel-visual-coverage';
   } else if (!video(item) && !evidence.imageCount) return 'missing-original';
   if (truncated) return 'truncated-text';
   if (evidence.visionImageCount<1) return 'visual-coverage';
@@ -1322,6 +1332,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     warnings: [],
     downloadAttempts: 0,
     downloadRetries: 0,
+    originalDownloads: 0,
     retryableFailures: 0,
     retriedCacheEntries: 0,
     aiRetryBudgetDeferred: 0,
@@ -1630,7 +1641,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const ranked = uncached.sort((left, right) =>
     Number(potentialOffers.has(right)) - Number(potentialOffers.has(left)) || scores.get(right) - scores.get(left));
   const { planned, standbyOrder, prioritySlots, oldest } = all ? {
-    planned: fairMediaPackets(ranked, now, config.maxOrganicAgeWithExpiryDays, verificationReads),
+    planned: fairMediaPackets(ranked, now, config.maxOrganicAgeWithExpiryDays, verificationReads,
+      options.prioritizeOriginals===true && !deferReview),
     standbyOrder: [], prioritySlots: ranked.length, oldest: [],
   } : planMediaSelection({
     ranked, now, maxPosts: config.mediaMaxPostsPerRun, reusableOcr,
@@ -1650,6 +1662,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             ? false : config.mediaOcrEnabled,
         }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision, localOcr,
           previousEvidence: savedOcr || previousEvidence.get(mediaId(entry.item)), now,
+          onOriginalDownload:()=>{report.originalDownloads++;},
           screenReel:!deferReview && report.ocrAvailable && eligibleReel(entry)
             ? route=>routes.set(mediaId(entry.item),route) : undefined,
           priorPanels:panelProgress.get(mediaId(entry.item)),

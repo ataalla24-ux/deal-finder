@@ -36,11 +36,67 @@ const validTime=v=>typeof v==='string' && Number.isFinite(Date.parse(v));
 // original decision, daily balance, or the strict completion predicate.
 const historicalReasons=new Set(['age-window-unreviewed','version-changed','superseded-version','review-window-ended']);
 const blockedReasons=new Set(['historical-current-proof-required','metadata-missing']);
+// Classify every operational version exactly once. These action labels do
+// not change eligibility, a delivery receipt, a hold or a moderation verdict.
+export function followUpAction(source,row,waitingReceipt=false) {
+  if(waitingReceipt || row.evidence?.aiFailure?.needsReceipt || ['model-receipt-pending','model-submitted'].includes(row.reason))
+    return 'confirmModelResponse';
+  if(row.children?.length || row.reason==='child-pending')return 'confirmChildReceipt';
+  if(row.reason==='web-access-paused')return 'resumeAfterAccessHold';
+  if(['already-live','already-queued-in-slack','seen-in-slack'].includes(row.reason))return 'compareExactCard';
+  if(source==='meta-instagram') {
+    if(row.kind==='ad')return ['missing-vienna-evidence','missing-vienna-redemption-evidence'].includes(row.reason)
+      ? 'confirmViennaRedemption':'collectAdCreative';
+    if(row.reason==='missing-original'||row.evidence?.reviewGap==='missing-original')return 'renewVideoOriginal';
+    if(row.reason==='media-or-evidence-missing')return 'renewPostMedia';
+  }
+  if(source==='vienna-websites') {
+    if(row.reason==='policy-deferred')return 'respectSitePolicy';
+    if(row.retryAt||row.item?.retryAt||['transient-source-error','access-paused','source-unavailable'].includes(row.reason))
+      return 'resumeAfterSiteHold';
+    return row.reason==='media-or-evidence-missing'?'inspectWebsiteMedia':'confirmMerchantOffer';
+  }
+  if(['firecrawl2','firecrawl4','firecrawl5','food3','gastro2'].includes(source))
+    return row.reason==='outside-post-verification-window'?'requireFreshOriginal':'recheckExactOriginal';
+  if(row.reason==='candidate-handoff-pending')return 'verifyCandidateHandoff';
+  return 'resumeCollector';
+}
+
+function countAction(actions,source,row,waiting,now){
+  const key=followUpAction(source,row,waiting);
+  const a=actions[key]??={open:0,over24h:0,waitingUntil:0,earliestRetry:null};
+  a.open++;
+  if(+now-Date.parse(row.firstSeenAt)>=DAY)a.over24h++;
+  const until=Math.max(0,...[row.webRetryAt,row.retryAt,row.item?.retryAt,row.mediaRetry?.until,row.evidence?.aiFailure?.retryAt,row.evidence?.mediaRetryAt]
+    .filter(validTime).map(Date.parse));
+  if(until>+now) {
+    a.waitingUntil++;
+    if(!a.earliestRetry||Date.parse(a.earliestRetry)>until)a.earliestRetry=new Date(until).toISOString();
+  }
+}
+
+function reportMedia(root,now) {
+  const unknown={status:'unknown',workerRuns:null,originalDownloads:null};
+  try {
+    const dir=path.join(root,'source-state'),file=path.join(dir,'instagram-media-report.json');
+    if(!fs.lstatSync(dir).isDirectory()||!fs.lstatSync(file).isFile()||fs.statSync(file).size>512000)return unknown;
+    const r=JSON.parse(fs.readFileSync(file,'utf8'));
+    const m=r.originalsToday;
+    if(r.version!==1||!validTime(r.finishedAt)||Date.parse(r.finishedAt)>+now
+      ||day.format(new Date(r.finishedAt))!==day.format(now)||m?.day!==day.format(now)
+      ||!Number.isSafeInteger(m.workerRuns)||m.workerRuns<1||!Number.isSafeInteger(m.originalDownloads)
+      ||m.originalDownloads<0)return unknown;
+    return {status:'recorded',workerRuns:m.workerRuns,originalDownloads:m.originalDownloads,
+      through:new Date(r.finishedAt).toISOString()};
+  }catch{return unknown}
+}
+
 function backlogCounts(queue,outbox,now,source,pendingReceipts,receipts) {
   const counts={openOperational:0,openHistorical:0,openBlocked:0,
     over24HoursOperational:0,over24HoursHistorical:0,over24HoursBlocked:0,over24HoursDelivery:0,
     over24Hours:0,withoutAge:0};
   let oldest=null, archivedOnce=0, protectedOnce=0;
+  const actions={};
   const operational=source==='meta-instagram'?[]:null;
   function observe(row,group) {
     if(group!=='Delivery') counts['open'+group]++;
@@ -61,19 +117,22 @@ function backlogCounts(queue,outbox,now,source,pendingReceipts,receipts) {
         archivedOnce++;
       } else protectedOnce++;
     }
-    if(group==='Operational') operational?.push(row);
+    if(group==='Operational') {
+      operational?.push(row);
+      countAction(actions,source,row,pendingReceipts.has(discoveryReceiptKey(row.key,row.version)),now);
+    }
     observe(row,group);
   }
   for(const row of outbox) observe(row,'Delivery');
   const metaWork=operational && metaWorkSummary(operational,now,
     row=>pendingReceipts.has(discoveryReceiptKey(row?.key,row?.version)));
-  return {counts,oldest,archivedOnce,protectedOnce,metaWork};
+  return {counts,oldest,archivedOnce,protectedOnce,metaWork,actions};
 }
 function backlogAlerts(counts) {
   return {operational:counts.over24HoursOperational>0,blocked:counts.over24HoursBlocked>0,
     historical:counts.over24HoursHistorical>0,delivery:counts.over24HoursDelivery>0,unknownAge:counts.withoutAge>0};
 }
-export function discoveryProcessingSummary(source,state,now=new Date()) {
+export function discoveryProcessingSummary(source,state,now=new Date(),slackToday=new Set()) {
   const name=Object.hasOwn(discoveryPendingSources,source)?source:'other-collector';
   const empty={source:name,complete:false,allCollectedResultsEvaluated:false,allTransitionsComplete:false};
   if(!state) return {...empty,status:'missing-intake-receipt'};
@@ -138,6 +197,8 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
     } else {
       delivered++;
       if(isToday(row.at)) daily.delivered++;
+      const stamp=Number(row.slackTs)*1000;
+      if(stamp<=+now&&day.format(new Date(stamp))===today)slackToday.add(row.slackTs);
     }
     // Meta can re-evaluate an already delivered version. A historical
     // receipt never cancels the newly opened evaluation in this report.
@@ -146,12 +207,20 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
   }
   for(const row of queue) if(row?.reason==='child-pending'&&(!Array.isArray(row.children)||!row.children.length
     ||row.children.some(child=>!statuses.has(discoveryReceiptKey(child.key,child.version))))) invalid++;
+  const intakeToday={finalDecisions:0,merged:0,awaitingDelivery:0,delivered:0,unresolved:0};
   let children=0;
-  for(const row of versions.values()) {
-    if(isToday(row.firstSeenAt))daily.newVersions++;
+  for(const [key,row] of versions) {
+    if(isToday(row.firstSeenAt)){
+      daily.newVersions++;
+      const status=statuses.get(key);
+      if(status==='decided')intakeToday[row.status==='merged'?'merged':'finalDecisions']++;
+      else if(status==='awaiting-delivery')intakeToday.awaitingDelivery++;
+      else if(status==='delivered')intakeToday.delivered++;
+      else intakeToday.unresolved++;
+    }
     if(row.parent)children++;
   }
-  const {counts:backlog,oldest,archivedOnce,protectedOnce,metaWork}=backlogCounts(queue,outbox,now,source,pendingReceipts,state.receipts);
+  const {counts:backlog,oldest,archivedOnce,protectedOnce,metaWork,actions}=backlogCounts(queue,outbox,now,source,pendingReceipts,state.receipts);
   // The static manual catalog has no automatic collection cadence. Open
   // work still fails the daily target; completed receipts do not expire.
   const snapshotMaxAge=source==='freikirchen'?null:['flights','churches'].includes(source)?8*DAY:DAY;
@@ -199,7 +268,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
       decided,delivered,reused,retained,...backlog,duplicateOpen,invalidRecords:invalid,
       ...(archivedOnce||protectedOnce?{archivedOnce,protectedOnce}:{})},
     backlogAlerts:backlogAlerts(backlog),
-    oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,
+    oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,actions,intakeToday,
     ...(instagram&&{instagram,metaWork}),
     ageCoverageComplete:backlog.withoutAge===0,balanceStatus:knownBalance?'balanced':'unknown',
     reportedRun:knownBalance?Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])):null};
@@ -211,7 +280,11 @@ function websiteReservations(root) {
     const state=JSON.parse(fs.readFileSync(file,'utf8'));
     const {held,counts}=reservationGroups(state);
     const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
-    return {status:held.size?'unconfirmed':'clear',unconfirmed:counts.unconfirmedHosts,distinctHosts:held.size,
+    const media=state.report?.mediaInspection;
+    const counters=['eligible','checked','unavailable','held','linkedPages','externalRefs','pagesWithExternalRefs','images','pdfs','attempted',
+      'reused','readable','signals','toolDeferred','invalid','recorded','capacityHeld','deadlineHeld'];
+    return {...(media&&{mediaInspection:Object.fromEntries(counters.map(k=>[k,count(media[k])]))}),
+      status:held.size?'unconfirmed':'clear',unconfirmed:counts.unconfirmedHosts,distinctHosts:held.size,
       awaitingCompletionHosts:counts.awaitingCompletionHosts,unboundHostsForReview:counts.unboundHostsForReview,
       checkedPages:count(state.report?.checked),readablePages:count(state.report?.readable)};
   }catch{return {status:'unknown',unconfirmed:null,distinctHosts:null};}
@@ -254,7 +327,13 @@ export function buildDiscoveryProcessingReport(options={}) {
   // Disabled acquisition and manual imports need no daily intake. Any work
   // already stored for them remains included and can still fail the target.
   const sources=[...new Set([...(options.expected||expectedSources(env)),...stored])].sort();
-  const rows=sources.map(source=>discoveryProcessingSummary(source,loadDiscoveryState(source,options),now));
+  const slackToday=new Set();
+  const rows=sources.map(source=>discoveryProcessingSummary(source,loadDiscoveryState(source,options),now,slackToday));
+  const intakeToday={newVersions:0,finalDecisions:0,merged:0,awaitingDelivery:0,delivered:0,unresolved:0};
+  for(const row of rows) {
+    intakeToday.newVersions+=row.daily?.newVersions||0;
+    for(const field of Object.keys(row.intakeToday||{}))intakeToday[field]+=row.intakeToday[field];
+  }
   // An old website reservation proves neither a fetch nor a disposition.
   // Keep the hold separately from the work actually observed by collectors.
   const reservations=sources.includes('vienna-websites')?websiteReservations(options.root||ROOT):null;
@@ -276,7 +355,10 @@ export function buildDiscoveryProcessingReport(options={}) {
     allCollectedResultsEvaluated:rows.length>0&&rows.every(r=>r.allCollectedResultsEvaluated)&&tiktokOfficial.allCollectedResultsEvaluated,
     allTransitionsComplete,
     scope:'Totals cover registered content versions. The official TikTok API is reported separately. Availability of unregistered or unreachable sources is not measured.',
-    targetHours:24,backlogAlerts:backlogAlerts(totals),sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
+    targetHours:24,
+    qualityToday:{intakeToday,distinctSlackCardsWithReceipt:slackToday.size,
+      media:reportMedia(options.root||ROOT,now),inconsistentSources:rows.filter(r=>r.status==='inconsistent').length},
+    backlogAlerts:backlogAlerts(totals),sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
   report.inactiveAcquisition=[{source:'tiktok-import',reason:'manual-input'},
     ...(['false','0'].includes(env.TIKTOK_CLOUD_SCAN_ENABLED)?[{source:'tiktok-browser',reason:'configured-disabled'}]:[])]
     .map(row=>({...row,storedWorkIncluded:stored.includes(row.source)}));

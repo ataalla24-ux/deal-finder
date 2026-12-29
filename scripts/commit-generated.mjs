@@ -189,6 +189,7 @@ const VIENNA_DAILY_INPUTS = [
   'scraper/discovery-page-work.js',
   'scripts/discovery-work-publish.mjs', 'scraper/discovery-work-handoff.js',
   'scripts/commit-generated.mjs', 'scripts/discover-vienna-merchants.mjs',
+  'scraper/vienna-daily-media.js', 'scripts/vienna-daily-media-setup.sh',
   'scripts/vienna-daily.mjs', 'scraper/vienna-daily-plan.js', 'scraper/vienna-reservation-status.js', 'scraper/vienna-daily-cache.js',
   'scraper/vienna-recovery.js', 'scraper/vienna-recovery-targets.js', 'scraper/vienna-recovery-instagram.js',
   'scraper/vienna-search-plan.js', 'scraper/vienna-search-catalog.js', 'scraper/vienna-search-addresses.js',

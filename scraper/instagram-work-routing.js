@@ -55,8 +55,8 @@ export function metaWorkSummary(rows,now,waitingReceipt) {
   return {version:1,total:rows.length,groups,withOfferSignal};
 }
 
-// Only reorder already admitted sources. Never add a hashtag, account,
-// fallback, request, or cache bypass. Existing catch-up slots stay fixed.
+// Hints for the scheduler, never permission to add a source, clear a
+// provider hold, repeat a paid call or bypass the tag rotation.
 export function prioritySources(entries,cache,now,checkpoint) {
   const tags=new Set(), accounts=new Set();
   for(const entry of entries) {
@@ -67,7 +67,10 @@ export function prioritySources(entries,cache,now,checkpoint) {
     const age=+now-Date.parse(item.timestamp);
     if(!(age>=0 && age<72*3600000)) continue;
     const evidence=cache?.[item.id];
-    if(evidence?.aiFailure || evidence?.ai || evidence?.localDecision || evidence?.retryableFailure
+    // A negative preview is not a verdict on a missing original.
+    const previewOnly=evidence?.reviewGap==='missing-original' && evidence.ai?.isDeal===false;
+    if(evidence?.aiFailure || (evidence?.ai && !previewOnly) || evidence?.localDecision || evidence?.retryableFailure
+        || evidence?.mediaRetryAt || evidence?.aiPending || evidence?.aiError
         || !signal({item,context,evidence},now)) continue;
     const name=String(context?.sourceName||'').toLowerCase();
     if(context?.sourceType==='hashtag' && name.startsWith('#')) tags.add(name.slice(1));

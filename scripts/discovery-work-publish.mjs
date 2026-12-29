@@ -195,6 +195,13 @@ const safeFailures=new Set([
 export function discoveryFailureCode(error) {
   return safeFailures.has(error?.message) ? error.message : 'discovery-checkpoint-failed';
 }
+// A failed fetch has not submitted a deal, an API call or a write. Retry
+// one explicit gateway/transport failure only, retaining the exact refspec.
+export function retryableDiscoveryRead(args,r) {
+  return args.length===4&&args[0]==='fetch'&&args[1]==='--no-tags'
+    &&args[2]==='origin'&&args[3]==='refs/heads/main:refs/remotes/origin/main'
+    &&classifyPushFailure(r)==='transport';
+}
 export function publishDiscoveryCheckpoint(source,options={}) {
   let rejected;
   for (let attempt=0; ; attempt++) {
@@ -228,8 +235,10 @@ function publishOnce(source,options,rejected,firstAttempt) {
   busy.add(source);
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'discovery-publish-'));
   const git=(args,extra={})=>{
-    const r=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:45000,maxBuffer:160*1024*1024,
+    const call=()=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:45000,maxBuffer:160*1024*1024,
       ...extra,env:{...process.env,GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'gc.auto',GIT_CONFIG_VALUE_0:'0',GIT_CONFIG_KEY_1:'maintenance.auto',GIT_CONFIG_VALUE_1:'false',...extra.env}});
+    let r=call();
+    if(firstAttempt&&retryableDiscoveryRead(args,r))r=call();
     if(args[0]==='push' && args[1]==='--porcelain' && rejectedInstagramMainUpdate(r)
         && !/retry-after|rate limit|HTTP 429|error: 429/i.test(String(r.stderr||''))) {
       const error=Error('discovery-main-race');
@@ -400,11 +409,13 @@ function publishOnce(source,options,rejected,firstAttempt) {
         // the exact commit before writing the receipt. Only retry a known
         // transport failure once against the unchanged parent, with the
         // identical immutable commit. Never repeat a model submission.
-        if(source!=='meta-instagram'||error[pushFailure]!=='transport') throw error;
+        if(error[pushFailure]!=='transport') throw error;
         git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
         const observed=git(['rev-parse','origin/main']).trim();
         if(observed===head) return remember(head);
-        if(!firstAttempt || observed!==remote) throw error;
+        // The other writers can confirm a lost ACK, but must never repeat an
+        // ambiguous POST. The existing Meta-only retry keeps all of its guards.
+        if(!instagram || !firstAttempt || observed!==remote) throw error;
         try {git(push);}
         catch(retryError) {
           if(retryError?.[raced]) throw Error('discovery-main-race');

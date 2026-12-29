@@ -42,13 +42,39 @@ function quality(account, stats = {}) {
     + Math.min(15, Number(account.priority || 0) / 10) + linked + targeted;
 }
 
+function districtOf(account) {
+  const district = account.merchants?.find(item => Number.isInteger(item.rotationDistrict)
+    && item.rotationDistrict >= 1 && item.rotationDistrict <= 23)?.rotationDistrict;
+  return account.postcode || account.merchants?.find((item) => item.postcode)?.postcode
+    || (district ? String(1000 + district * 10) : 'unknown');
+}
+
+// Stable promotion only between equivalent eligible positions. A source
+// outside the existing daily pool, class or window cannot enter via a hint.
+function preferOriginals(rows, priority, name, group) {
+  if (!priority?.size) return rows;
+  const pools = new Map();
+  rows.forEach((row,index)=>{
+    const key=group(row);
+    if (!key) return;
+    if (!pools.has(key)) pools.set(key, { slots:[], waiting:[], others:[] });
+    const pool=pools.get(key);
+    pool.slots.push(index);
+    (priority.has(name(row)) ? pool.waiting : pool.others).push(row);
+  });
+  const result=rows.slice();
+  for (const {slots,waiting,others} of pools.values()) {
+    if (!waiting.length) continue;
+    const ordered=waiting.concat(others);
+    slots.forEach((index,i)=>{result[index]=ordered[i];});
+  }
+  return result;
+}
+
 function districtDiverse(accounts) {
   const buckets = new Map();
   for (const account of accounts) {
-    const district = account.merchants?.find(item => Number.isInteger(item.rotationDistrict)
-      && item.rotationDistrict >= 1 && item.rotationDistrict <= 23)?.rotationDistrict;
-    const postcode = account.postcode || account.merchants?.find((item) => item.postcode)?.postcode
-      || (district ? String(1000 + district * 10) : 'unknown');
+    const postcode = districtOf(account);
     if (!buckets.has(postcode)) buckets.set(postcode, []);
     buckets.get(postcode).push(account);
   }
@@ -244,9 +270,17 @@ function rankCoverageAccounts(accounts, config, state, now, dailyFirst) {
   const compareQuality = (a, b) => quality(b, stats(b)) - quality(a, stats(a)) || last(a) - last(b) || a.username.localeCompare(b.username);
   const oldest = (a, b) => last(a) - last(b) || compareQuality(a, b);
   const cold = districtDiverse(food.filter((account) => first(account) && !isScout(account)).sort(compareQuality));
-  const proven = food.filter((account) => !first(account) && !isScout(account)
-    && (manual(account).approved > 0 || Number(stats(account).recentNewAccepted || 0) > 0.1)).sort(compareQuality);
-  const scouts = food.filter(isScout).sort(oldest);
+  const promote = rows => preferOriginals(rows,
+    config.dailyCoverage && config.coverageMode && config.foodSourcesOnly && config.originalPriority?.accounts,
+    a=>a.username, a=>{
+      const feedback=manual(a,isScout(a));
+      if (a.graphRotationReplacement || a.blockedByModeration || first(a) || merchantFocus(a,now)
+          || state.accountRetryAfter?.[a.username] || (feedback.rejected>=3 && !feedback.approved)) return '';
+      return [districtOf(a),inferInstagramAccountRole(a),isViennaFoodGuide(a)].join('/');
+    });
+  const proven = promote(food.filter((account) => !first(account) && !isScout(account)
+    && (manual(account).approved > 0 || Number(stats(account).recentNewAccepted || 0) > 0.1)).sort(compareQuality));
+  const scouts = promote(food.filter(isScout).sort(oldest));
   const coldSlots = Math.min(cold.length, Math.ceil(foodTarget * 0.10));
   const provenSlots = Math.min(proven.length, Math.floor(foodTarget * 0.70));
   const scoutSlots = Math.min(scouts.length, dailyFirst ? Math.ceil(foodTarget * 0.2) : Math.floor(foodTarget * 0.10));
@@ -273,7 +307,7 @@ function rankCoverageAccounts(accounts, config, state, now, dailyFirst) {
     const row = focus.shift();
     if (row) add(row.account, first(row.account) ? 'first-check' : row.lane);
   }
-  for (const account of districtDiverse(food.filter((item) => !seen.has(item.username)).sort(oldest))) {
+  for (const account of promote(districtDiverse(food.filter((item) => !seen.has(item.username)).sort(oldest)))) {
     if (selected.length >= foodTarget) break;
     add(account, first(account) ? 'first-check' : 'food-rotation');
   }
@@ -345,7 +379,13 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
       const priority = tag => tag === 'neueröffnungwien' ? 2 : Number(isRotatingHashtag(tag));
       discovery.sort((a, b) => recover(a, b) || priority(b) - priority(a));
     }
-    const priority = [...foods.slice(0, 6), ...discovery, ...foods.slice(6)];
+    // Keep the oldest reservation, retries, the opening tag and broad cap
+    // intact. Never introduce a tag from another day of the rotation.
+    const promote = tags => preferOriginals(tags,config.originalPriority?.tags,t=>t,tag=>
+      tag===oldest || tag==='neueröffnungwien' || broad.has(tag) || config.tagProgress?.retry.has(tag)
+        ? '' : isRotatingHashtag(tag) ? 'rotating' : 'regular');
+    const preferred = promote(foods);
+    const priority = [...preferred.slice(0, 6), ...promote(discovery), ...preferred.slice(6)];
     for (const tag of priority) {
       if (selected.length >= limit) break;
       if (!selected.includes(tag) && (isDedicatedFoodHashtag(tag)

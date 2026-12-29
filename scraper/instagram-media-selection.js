@@ -101,7 +101,30 @@ export function orderExtraOcr(standby, now, maxAgeDays = 7) {
 // EACH packet, rather than adding an oldest-first tail to a whole-day plan.
 // The score ordering is already stable. Source round-robin within each
 // lane prevents a large restaurant feed from monopolising its neighbours.
-export function fairMediaPackets(ranked, now, maxAgeDays = 7, verify = new Set()) {
+// A provider's advisory URL timestamp influences only the order of local
+// processing. Never use it to establish the age or validity of an offer,
+// initiate another fetch, or declare an original expired or examined.
+function originalDeadline(entry, now) {
+  const {item}=entry;
+  const parts=item.media_type==='CAROUSEL_ALBUM' ? item.children?.data : [item];
+  if (!Array.isArray(parts) || !parts.length || entry.mediaRetry) return Infinity;
+  let earliest=Infinity;
+  for (const part of parts) {
+    if (!part?.media_url || !['IMAGE','VIDEO','REELS'].includes(part.media_type)) continue;
+    let url;
+    try {url=new URL(part.media_url);} catch {continue;}
+    if (url.protocol!=='https:' || url.username || url.password || part.thumbnail_url===part.media_url
+        || !/(^|\.)(fbcdn\.net|cdninstagram\.com|instagram\.com)$/.test(url.hostname)) continue;
+    const raw=url.searchParams.get('oe');
+    const hint=/^[0-9a-f]{8}$/i.test(raw) ? parseInt(raw,16)*1000 : NaN;
+    if (hint>+now && hint<=+now+DAY) earliest=Math.min(earliest,hint);
+    else if (untried(entry) && Date.parse(entry.mediaQueuedAt)<=+now
+        && Date.parse(entry.mediaQueuedAt)>=+now-3600000) earliest=Math.min(earliest,+now+DAY);
+  }
+  return earliest;
+}
+
+export function fairMediaPackets(ranked, now, maxAgeDays = 7, verify = new Set(), preferOriginals = false) {
   const claimed = new Set();
   const elapsed = entry => +now - Date.parse(entry.item.timestamp);
   const due = ranked.filter(e => expiring(elapsed(e), maxAgeDays)).sort((a,b) => elapsed(b)-elapsed(a));
@@ -133,7 +156,13 @@ export function fairMediaPackets(ranked, now, maxAgeDays = 7, verify = new Set()
   // these checks two ordinary ranking positions, never the slots reserved
   // for first reads, expiring posts, or the oldest waiting merchants.
   const signed = lane(ranked.filter(entry=>verify.has(entry)));
-  const order = [top, age, signed, urgent, top, age, signed, first];
+  // A URL may disappear long before the post leaves its review window.
+  // Use idle verification slots only. Keep the existing merchant rotation,
+  // oldest, urgent and first-read reservations. Move whole entries only.
+  const originals = preferOriginals ? lane(ranked.map(entry=>[entry,originalDeadline(entry,now)])
+    .filter(([,at])=>Number.isFinite(at)).sort((a,b)=>a[1]-b[1]).map(([entry])=>entry)) : null;
+  const timely = () => signed() || originals?.();
+  const order = [top, age, timely, urgent, top, age, timely, first];
   const result = [];
   for (let i = 0; i < ranked.length; i++) {
     const entry = order[i % order.length]() || top();

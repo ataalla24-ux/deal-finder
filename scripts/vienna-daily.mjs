@@ -10,6 +10,8 @@ import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from '../scra
 import { dailyPath, dailyCompletion, interruptedCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
 import { discoveryCandidateHash, discoveryDeliveryReceipt } from '../scraper/discovery-work-handoff.js';
+import {reviewViennaMedia,mediaPagePriorities,linkedMerchantPages} from '../scraper/vienna-daily-media.js';
+import {readResearchInputs} from '../scraper/vienna-location-research.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
 import { extractMerchantOfferCandidates, isMerchantWebsiteReview, merchantOfferBrandMatches,
   merchantPageObservation } from '../scraper/merchant-offer-discovery.js';
@@ -323,7 +325,17 @@ async function main(mode) {
   const ledger=work ? recoverDailyCompletion(original,work.store.completion,now) : original;
   let claim;
   const intake=work&&prepareDailyIntake(work);
-  const result=await runDiscovery({read,centreSources:centreSources(),
+  const research=readResearchInputs(read);
+  if(work){
+    research.mediaPages=mediaPagePriorities(work.store,now);
+    // Sources are authenticated by the ordinary preflight. Load separately
+    // and release each one before moving on. Links cannot grant admission.
+    for(const lane of ['meta-instagram','instagram-ai','firecrawl2','firecrawl5','apify-discovery','apify-import','social-tavily-index']){
+      const state=loadDiscoveryState(lane);
+      for(const key of linkedMerchantPages([state],now))research.mediaPages.add(key);
+    }
+  }
+  const result=await runDiscovery({read,research,centreSources:centreSources(),
     daily:{ledger,city:true,preview:mode==='--plan',intake,checkpoint:data=>{
       publish(data,true);
       claim=data.reservation;
@@ -340,6 +352,13 @@ async function main(mode) {
       sealDailyCompletion(work.store.completion,claim,result.report.run.notStarted);
       result.report.completion={slot:result.lastSlot,recorded:Object.keys(work.store.completion.completed).length,
         digest:discoveryVersion(work.store.completion)};
+      // Run after network work is sealed. Parsed text never enters the
+      // website ledger, and failure leaves ordinary checks untouched.
+      try {
+        result.report.mediaInspection=reviewViennaMedia({...work.store,queue:work.evidenceRows()},{attach:true}).summary;
+      } catch {
+        result.report.mediaInspection={unavailable:true};
+      }
       result.report.processing=work.checkpoint();
     }
     publish(result);

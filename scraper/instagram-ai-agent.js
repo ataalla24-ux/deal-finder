@@ -17,7 +17,7 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { requestOpenAi } from './instagram-media-evidence.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from './ai-credit-budget.js';
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
-import {openCollectorState,discoveryVersion} from './discovery-collector-state.js';
+import {openCollectorState,collectorState,discoveryVersion} from './discovery-collector-state.js';
 import {needsSettlement} from './discovery-archive.js';
 import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from './discovery-work-state.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
@@ -2650,12 +2650,20 @@ function compareBigIntDesc(left, right) {
   return 0;
 }
 
-function rankCandidatesForScan(candidates) {
+function rankCandidatesForScan(candidates,rows,now=new Date()) {
   return [...candidates].sort((left, right) => {
     const freshnessDiff = freshnessPriority(left) - freshnessPriority(right);
     if (freshnessDiff !== 0) return freshnessDiff;
     const priorityDiff = sourcePriority(left) - sourcePriority(right);
     if (priorityDiff !== 0) return priorityDiff;
+    // Give due links precedence within the same freshness and source tier.
+    // Preview and browser calls still use their independent admission gates.
+    const due=c=>{
+      const r=rows?.get(canonicalInstagramPostKey(c.url));
+      return Number(r?.reason==='web-access-paused'&&Date.parse(r.webRetryAt)<=+now);
+    };
+    const retry=due(right)-due(left);
+    if(retry)return retry;
     const shortcodeDiff = compareBigIntDesc(instagramShortcodeRank(left.url), instagramShortcodeRank(right.url));
     if (shortcodeDiff !== 0) return shortcodeDiff;
     return (Number(right.sourceDeal?.qualityScore) || 0) - (Number(left.sourceDeal?.qualityScore) || 0);
@@ -2761,6 +2769,52 @@ function exactInstagramInput(candidate,row) {
     && discoveryVersion(instagramMaterial(row.item))===discoveryVersion(instagramMaterial(candidate));
 }
 
+// Only a single, byte-equivalent internal import can consume an existing
+// delivery. Mixed sources, previews and altered terms stay open for review.
+export function reconcileCurrentInstagramCards(work,corpus,now=new Date(),apply=false) {
+  const stats={checked:0,exact:0,held:0,merged:0,webHeld:0};
+  if(work.store.source!=='instagram-ai')throw Error('wrong Instagram source');
+  const live=Array.isArray(corpus?.live)?corpus.live:[];
+  const pending=Array.isArray(corpus?.pending)?corpus.pending:[];
+  const known=knownInstagramPosts({live,pending},now);
+  for(const row of work.pending()){
+    if(row.reason==='web-access-paused'){stats.webHeld++;continue;}
+    const isLive=row.reason==='already-live';
+    if(!isLive&&row.reason!=='already-queued-in-slack')continue;
+    stats.checked++;
+    const token=discoveryReceiptKey(row.key,row.version);
+    const item=row.item,d=item.sourceDeal;
+    if(!d?.id||!d.title||!d.description||!d.url||item.source!==(isLive?'deals':'all')
+      ||row.parked||row.model||row.parent||row.children||row.evidence||row.parkedCandidateHash
+      ||row.historicalMedia||row.mediaRetry||instagramSettlementPending(work,row)
+      ||work.store.receipts?.[token]||work.store.decisions?.[token]||work.store.inFlight?.key===row.key
+      ||known.get(row.key)!==row.reason||canonicalInstagramPostKey(d.url)!==row.key
+      ||!/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reels?|tv)\/[A-Za-z0-9_-]+\/?(?:\?.*)?$/.test(d.url)
+      ||typeof d.slackTs!=='string'||!/^\d{10}\.\d{6}$/.test(d.slackTs)
+      ||!(Number(d.slackTs)*1000<=Date.parse(row.firstSeenAt)&&Date.parse(row.firstSeenAt)<=+now)
+      ||isCommunitySubmission(d)||d.submissionId||d.businessSubmissionId||d.isBusinessAdvertisement
+      ||d.isBusiness||d.submittedContent||d.campaignId||/^(?:community|business|merchant)[:_-]/i.test(d.id)
+      ||(d.originSource!=='Meta Instagram Business Discovery'&&/community|business|merchant-submission/i.test(d.originSource||''))
+      ||(isLive?d.pipelineLifecycle?.manualDecision!=='approved':!!d.pipelineLifecycle?.manualDecision))continue;
+    const matches=[...live,...pending].filter(m=>m?.id===d.id||m?.slackTs===d.slackTs||canonicalInstagramPostKey(m?.url)===row.key);
+    if(matches.length!==1||discoveryVersion(matches[0])!==discoveryVersion(d))continue;
+    const copy=makeCandidate({sourceDeal:d,url:d.url,title:d.title,source:item.source,
+      snippet:[d.description,d.brand,d.distance,d.expires].filter(Boolean).join(' ')});
+    if(!copy||discoveryVersion(copy)!==discoveryVersion(item))continue;
+    const scratch=collectorState('instagram-ai',null,{now});
+    const expected=scratch.receive(row.key,copy,instagramMaterial(copy));
+    if(expected?.version!==row.version)continue;
+    stats.exact++;
+    if(apply) {
+      work.close(row,'exact-internal-instagram-copy',true);
+      if(work.store.decisions[token]?.status!=='merged')throw Error('missing-exact-copy-receipt');
+      stats.merged++;
+    }
+  }
+  stats.held=stats.checked-stats.exact;
+  return stats;
+}
+
 export function registerInstagramInputs(work,candidates,known=new Map(),predecessors) {
   const rows=new Map(),observed=new Set();
   for(const candidate of candidates) {
@@ -2851,7 +2905,7 @@ async function discoverCandidates(accounts, knownPosts, work) {
       .map(row=>structuredClone(row.item));
     stats.knownPostsSkipped = skipped;
     stats.discoveredCandidates = map.size;
-    const ranked = rankCandidatesForScan(remaining);
+    const ranked = rankCandidatesForScan(remaining,rows);
     // Keep unavailable URL-only leads out of the model/offer selection while
     // other sources can still provide their own dated, structured evidence.
     const paused = WEB_ACCESS.pause();
@@ -2862,7 +2916,9 @@ async function discoverCandidates(accounts, knownPosts, work) {
     }) : ranked;
     stats.awaitingWebAccess = ranked.length - available.length;
     for (const candidate of ranked) if (!available.includes(candidate)) {
-      work.defer(rows.get(canonicalInstagramPostKey(candidate.url)),'web-access-paused');
+      const row=rows.get(canonicalInstagramPostKey(candidate.url));
+      work.defer(row,'web-access-paused');
+      if(row&&Number.isFinite(Date.parse(paused.nextRetryAt)))row.webRetryAt=paused.nextRetryAt;
     }
     work.checkpoint();
     return { candidates: available, stats, rows,
@@ -3050,12 +3106,15 @@ async function main() {
 
   const accounts = loadWatchlist();
   instagramRoleIndexCache = buildInstagramRoleIndex(accounts);
-  const known = knownInstagramPosts({
+  const corpus = {
     live: readJson(path.join(DOCS_DIR, 'deals.json'), {})?.deals,
     pending: readJson(path.join(DOCS_DIR, 'deals-pending-all.json'), {})?.deals,
     seen: readJson(path.join(DOCS_DIR, 'slack-seen-posts.json'), {}),
-  });
+  };
+  const known=knownInstagramPosts(corpus);
   const { candidates, stats, deferredLinks, rows } = await discoverCandidates(accounts, known, work);
+  const duplicateReview=reconcileCurrentInstagramCards(work,corpus,new Date(),true);
+  if(duplicateReview.merged)work.checkpoint();
   console.log(`Candidates: ${candidates.length} (${stats.existingCandidates} existing, ${stats.searchDiscovered} search hits)`);
 
   const {previewErrors,renderErrors,ready,active}=await prepareInstagramInputs(work,candidates,rows,known);
@@ -3171,6 +3230,7 @@ async function main() {
     profileDiscovery: stats.profileDiscovery,
     previewErrors,
     previewFetch: previewErrors.stats,
+    duplicateReview,
     webAccess: WEB_ACCESS.snapshot(),
     renderErrors,
     aiErrors: aiResult.errors,

@@ -37,6 +37,37 @@ function identity(entry) {
 export function historicalGraphRecord(entry) {
   return {...identity(entry),...snapshot(entry)};
 }
+// This is an inventory of held requests, not a way to release a hold.
+// Even a local response needs the normal model and media validation.
+// In particular, delivery receipts or billing events are not model replies.
+export function inspectModelReceipts(state, rows=state?.queue) {
+  if (state?.source!==source || !Array.isArray(state.queue) || !Array.isArray(rows))
+    throw Error('Invalid Instagram receipt inventory');
+  const pending=new Set(state.receiptPending || []);
+  const flight=state.inFlight && keyOf(state.inFlight);
+  const handedOff=new Set((state.outbox || []).map(keyOf));
+  const stats={total:0,mismatch:0,conflicting:0,ambiguous:0,interrupted:0,localResponse:0,missing:0};
+  const owned=new Set(state.queue);
+  for (const row of rows) {
+    const key=keyOf(row);
+    if (row.kind==='ad' || !(pending.has(key) || key===flight || row.evidence?.aiFailure?.needsReceipt
+        || ['submitted','uncertain'].includes(row.model?.status)
+        || ['model-receipt-pending','model-submitted'].includes(row.reason))) continue;
+    stats.total++;
+    if (!owned.has(row) || !row.item?.id || keyOf(identity(row))!==key
+        || (row.model?.version && row.model.version!==row.version)) { stats.mismatch++;continue; }
+    const local=row.evidence?.ai || row.model?.response;
+    const uncertain=row.evidence?.aiFailure?.needsReceipt || row.model?.status==='uncertain';
+    if (handedOff.has(key) || state.decisions?.[key] || state.receipts?.[key]
+        || row.retainedCandidate || row.revisedCandidate || (local && (uncertain || key===flight)))
+      stats.conflicting++;
+    else if (uncertain) stats.ambiguous++;
+    else if (local) stats.localResponse++;
+    else if (key===flight || row.reason==='model-submitted' || row.model?.status==='submitted') stats.interrupted++;
+    else stats.missing++;
+  }
+  return stats;
+}
 function adIdentity(raw) {
   const item = Object.fromEntries(['id','page_id','page_name','ad_creation_time','ad_delivery_start_time',
     'ad_delivery_stop_time','publisher_platforms','target_locations','ad_creative_bodies','ad_creative_link_titles',

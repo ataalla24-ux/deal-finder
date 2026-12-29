@@ -1,0 +1,64 @@
+name: Check outstanding December 29 source evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recover:
+    if: github.repository == 'ataalla24-ux/deal-finder' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lane: inspect, lock: review-december-29-snapshot }
+          - { lane: web, lock: vienna-merchant-discovery }
+          - { lane: firecrawl2, lock: firecrawl-consumables-key3 }
+          - { lane: firecrawl5, lock: firecrawl-instagram-key5 }
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ matrix.lock }}
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: work
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fe361ba6f39d7016d6a872cd4248a1a3c7a96322
+          path: frozen
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-state/discovery-work/instagram-ai/
+            /source-state/discovery-work/meta-instagram/
+            /source-state/discovery-work/vienna-websites/
+            /source-state/discovery-work/vienna-merchants/
+            /source-state/discovery-work/firecrawl2/
+            /source-state/discovery-work/firecrawl5/
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: work
+          persist-credentials: ${{ matrix.lane != 'inspect' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - if: matrix.lane == 'web'
+        run: bash scripts/vienna-daily-media-setup.sh
+      - name: Test evidence and transition guards
+        run: |
+          node --check scripts/recover-discovery-evidence.mjs
+          node --test scripts/test-discovery-followup.mjs scripts/test-vienna-daily-media.mjs scripts/test-firecrawl-evidence-recovery.mjs scripts/test-instagram-original-recovery.mjs
+      - name: Authenticate private intake and review exact saved versions
+        env:
+          LANE: ${{ matrix.lane }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+          SENTRY_DISABLED: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node --max-old-space-size=4096 scripts/recover-discovery-evidence.mjs "$LANE"

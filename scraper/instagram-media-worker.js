@@ -213,7 +213,25 @@ function publicCoverage(c, media, sets) {
   return {version:1,available:1,...Object.fromEntries(fields.map(k=>[k,c[k]]))};
 }
 
-export function workerSummary(report, state, runId) {
+// Include only completed worker reports. Count transfers, not unique posts;
+// a replay of the same GitHub run must not add its downloads a second time.
+export function mediaDownloadsToday(previous,finishedAt,runId,downloads) {
+  if(!Number.isSafeInteger(downloads)||downloads<0||!Number.isFinite(Date.parse(finishedAt)))return;
+  const zone=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
+  const day=zone.format(new Date(finishedAt));
+  const old=previous?.originalsToday;
+  if(previous?.version===1 && Number.isFinite(Date.parse(previous.finishedAt))
+    && zone.format(new Date(previous.finishedAt))===day && old?.day===day
+    && Number.isSafeInteger(old.workerRuns)&&old.workerRuns>0&&Number.isSafeInteger(old.originalDownloads)
+    &&old.originalDownloads>=0&&Date.parse(previous.finishedAt)<=Date.parse(finishedAt)){
+    const again=previous.runId===runId;
+    const total=old.originalDownloads+(again?0:downloads);
+    if(!Number.isSafeInteger(total)||old.workerRuns>=Number.MAX_SAFE_INTEGER)return;
+    return {day,workerRuns:old.workerRuns+(again?0:1),originalDownloads:total};
+  }
+  return {day,workerRuns:1,originalDownloads:downloads};
+}
+export function workerSummary(report, state, runId, previous) {
   const graph=report?.sources?.instagramGraph;
   const media=graph?.mediaEvidence;
   const remaining=media?.localReview?.remaining;
@@ -242,7 +260,9 @@ export function workerSummary(report, state, runId) {
   const sets=auditSets(media);
   const dailyCoverage=publicCoverage(media.dailyCoverage,media,sets);
   // Never publish the candidate audit, signed URLs, responses or user text.
+  const originalsToday=mediaDownloadsToday(previous,report.finishedAt,runId,media.originalDownloads);
   return {version:1,runId,generatedAt:report.generatedAt,finishedAt:report.finishedAt,
+    ...(originalsToday&&{originalsToday}),
     status,graphReads:0,adReads:0,newCandidates:report.newDeals,
     analyzed:media.analyzed,withOcrText:media.withOcrText,modelCalls:media.totalModelCalls,
     visionCalls:media.visionCalls,totalTokens:media.totalTokens,accepted:media.aiAccepted,
