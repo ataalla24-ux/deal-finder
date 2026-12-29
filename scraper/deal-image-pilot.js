@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {DEAL_IMAGE_ASSETS,ALL_DEAL_IMAGE_ASSETS,dealImageAssetKeyForSelection,reviewedPhotoHash,previewSelectionVersion} from './deal-image-subject.js';
+import {DEAL_IMAGE_ASSETS,ALL_DEAL_IMAGE_ASSETS,dealImageAssetKeyForSelection,reviewedPhotoHash,previewSelectionVersion,NO_MATCHING_PREVIEW_VERSION} from './deal-image-subject.js';
 import {approvedDealPhotoURL,normalizeGeneratedPhotoDraft,generatedPhotoApproval} from '../scripts/deal-photo-contract.mjs';
 import {readUnlabelledCatalogPhoto} from './owned-catalog-photos.js';
 import {menuPhotoProductMatches} from './product-photo-evidence.js';
@@ -139,7 +139,8 @@ export async function prepareDealImagePreview(deal,{root=process.cwd(),now=new D
         ...boundPolicy,
         sourceKind:'bound-photo',kind:bound.review.kind || 'merchant-photo'};
     } else {
-      if (!key && [4,6,7,8,9,10].includes(selectionVersion)) return {...withoutPreview,imagePreparationState:'product-image-missing'};
+      if (!key && [4,6,7,8,9,10,NO_MATCHING_PREVIEW_VERSION].includes(selectionVersion))
+        return {...withoutPreview,imagePreparationState:'product-image-missing'};
       asset = ownedAsset(root,key,catalogVersion);
       if (asset) asset = {...asset,...([3,4,6,7,8,9,10].includes(selectionVersion) ? {selectionVersion} : {}),sourceKind:'owned-catalog',kind:'editorial-illustration'};
     }

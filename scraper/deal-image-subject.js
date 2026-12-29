@@ -451,6 +451,34 @@ function namedProductPhoto(deal) {
   return '';
 }
 
+// A narrow veto for three documented mismatches. Keep v4 resolution intact
+// for historical receipts and use the ordinary text review for fresh offers.
+// This is neither a source verification nor a substitute image approval.
+export const NO_MATCHING_PREVIEW_VERSION = 12;
+function mismatchedStockScene(deal, key) {
+  if (!['gift','city','museum'].includes(key) || deal?.pendingDealImage || deal?.approvedDealImage
+    || deal?.generatedDealImage || deal?.photoUrl || deal?.imageApprovalContextHash
+    || deal?.imagePreparationState && deal.imagePreparationState !== 'product-image-missing') return false;
+  const title = normalized(deal?.title);
+  const description = normalized(deal?.description);
+  if (/\b(?:geschenk\w*|verlosung|gewinnspiel|gutscheinbox)\b/.test(title)) return false;
+  if (key === 'museum') {
+    return /^https:\/\/www\.technischesmuseum\.at\/event\/winterexpress\/?(?:\?[^#\s]*)?$/.test(deal?.url)
+      && /\bwinterexpress\b/.test(title) && /\bwinterexpress\b/.test(description)
+      && /\b(?:fahrt|bahn|mini[ -]?zug)\b/.test(description);
+  }
+  if (deal?.url === 'https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/'
+    && deal.evidence?.type === 'official-carrier-benefit' && deal.evidence.sourceUrl === deal.url) {
+    return /\beislauf(?:en|platz|tickets?)?\b/.test(title)
+      && /\beislaufplatz schonbrunn\b/.test(description) && /\b2 tickets\b/.test(description);
+  }
+  const icedTea = /\bdidi[ -]eistee\b/;
+  return key === 'gift' && deal?.originSource === 'Meta Instagram Business Discovery'
+    && /^https:\/\/www\.instagram\.com\/(?:p|reel)\/[\w-]+\/?$/.test(deal.url)
+    && icedTea.test(title) && icedTea.test(description) && /(?<![.,])\b1 ?(?:liter|l)\b/.test(description)
+    && icedTea.test(normalized(deal.metaGraphCaption));
+}
+
 export function previewSelectionVersion(deal) {
   // Version 11 has no stock lookup. Never illustrate a stay with a gift
   // parcel or a restaurant. Historical locked selectors remain immutable.
@@ -462,7 +490,9 @@ export function previewSelectionVersion(deal) {
   if (normalized(deal?.title).match(specificDish)) return 7;
   if (mentionsReviewedProduct(deal)) return 9;
   if (offerPhotoScope(deal)) return 8;
-  return !productFocusedDealImageAssetKey(deal) && compoundProductImage(deal) ? 6 : 4;
+  const key = productFocusedDealImageAssetKey(deal);
+  if (mismatchedStockScene(deal,key)) return NO_MATCHING_PREVIEW_VERSION;
+  return !key && compoundProductImage(deal) ? 6 : 4;
 }
 
 export function missingPhotoGuidance(deal) {
@@ -479,7 +509,7 @@ export function missingPhotoGuidance(deal) {
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion,productProof}={}) {
   if (selectionVersion !== undefined) {
     if (catalogVersion !== 2) return '';
-    if (selectionVersion === 11) return '';
+    if (selectionVersion === 11 || selectionVersion === NO_MATCHING_PREVIEW_VERSION) return '';
     if (selectionVersion === 10) return menuPhotoProductMatches(deal,productProof) ? productProof.key : '';
     if (selectionVersion === 9) return reviewedProductKey(deal);
     if (selectionVersion === 8) return offerPhotoScope(deal)?.key || '';

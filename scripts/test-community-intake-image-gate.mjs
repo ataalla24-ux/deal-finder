@@ -270,3 +270,74 @@ test('one-check text cards retain the original timestamp and mandatory photo gat
   }],{pendingQueue:[]});
   assert.equal(unrelated.imagePreparationState,undefined);
 });
+
+const skatingUrl='https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/';
+const skating={id:'skating',category:'technik',brand:'Eislaufplatz Schönbrunn',url:skatingUrl,
+  title:'Drei: 50 % auf zwei Eislauftickets in Schönbrunn',description:'Drei Plus Eislaufplatz Schönbrunn. 50 % auf 2 Tickets.',
+  evidence:{type:'official-carrier-benefit',sourceUrl:skatingUrl}};
+const icedTea={id:'iced-tea',category:'supermarkt',brand:'MEGA Supermarkt',originSource:'Meta Instagram Business Discovery',
+  url:'https://www.instagram.com/p/fixture_123/',title:'Didi Eistee, 1 Liter für 0,99 € statt 1,79 €',
+  description:'Didi Eistee zum Mega-Preis! 1 Liter um 0,99 €.',metaGraphCaption:'Didi Eistee zum Mega-Preis! 1 Liter um 0,99 €.'};
+const railway={id:'railway',category:'reisen',brand:'Technisches Museum Wien',
+  url:'https://www.technischesmuseum.at/event/winterexpress?eventNo=fixture&no=1',
+  title:'Winterexpress im Museum gratis für Kinder unter 4 Jahren',
+  description:'Im Museum fährt der Winterexpress. Die Fahrt kostet ab vier Jahren 2 €.'};
+
+test('irrelevant gift, city and art scenes yield new text reviews with mandatory image checks',async t=>{
+  const {previewSelectionVersion,dealImageAssetKeyForSelection}=await import('../scraper/deal-image-subject.js');
+  const {catalogKey}=await import('../scraper/automatic-photo-approval.js');
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async()=>{calls.push('network');throw Error('offline');});
+  for(const [d,prior] of [[skating,'gift'],[{...skating,category:'freizeit'},'city'],
+    [{...skating,title:'Drei: 50 % Rabatt (Eislaufplatz Schönbrunn)'},'gift'],[icedTea,'gift'],[railway,'museum']]) {
+    assert.equal(previewSelectionVersion(d),12);
+    assert.equal(catalogKey(d),'');
+    assert.equal(dealImageAssetKeyForSelection(d,{catalogVersion:2,selectionVersion:4}),prior);
+    const {ready,deferred}=await prepareSlackImageDeals([d],{now,checkPreview:async()=>{calls.push('stock');return true;}});
+    assert.equal(ready.length,1);
+    assert.deepEqual(deferred,[]);
+    const [card]=ready;
+    assert.equal(card.imageApprovalRequired,true);
+    assert.equal(card.imagePreparationState,'product-image-missing');
+    assert.equal(card.pendingDealImage,undefined);
+    const text=buildPendingDealMessage(card,1);
+    assert.match(text,/Passendes Produktbild fehlt/);
+    assert.doesNotMatch(text,/Genau dieses Foto erscheint/);
+    const payload=pendingSlackPayload(text,'1796038100.01',card);
+    assert.equal(payload.unfurl_media,false);
+    assert.doesNotMatch(JSON.stringify(payload),/image_url/);
+    const blockedDeals=[];
+    const signed={...card,slackTs:'1796038200.02',pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'}};
+    assert.deepEqual(await preparePublishedApprovedDeals([signed],{now,enabled:true,blockedDeals}),[]);
+    assert.equal(blockedDeals.length,1);
+    for (const patch of [{slackTs:'1796038200.02'},{pipelineLifecycle:{manualDecision:'approved'}},
+      {rejectedAt:now.toISOString()},{imagePreparationState:'waiting-publication'},{imageApprovalContextHash:'stale'}]) {
+      assert.equal(await postSlackMessage(text,null,0,{...card,...patch}),null);
+    }
+  }
+  assert.deepEqual(calls,[]);
+});
+
+test('stock veto preserves delivered receipts, distinct products and unrelated activities',async()=>{
+  const {previewSelectionVersion}=await import('../scraper/deal-image-subject.js');
+  const {prepareDealImagePreview}=await import('../scraper/deal-image-pilot.js');
+  for (const d of [skating,icedTea,railway]) {
+    const old=await prepareDealImagePreview(d,{now,enabled:true,selectionVersion:4,checkPreview:async()=>true});
+    const sent={...old,slackTs:'1796038200.02',pendingDealImage:{...old.pendingDealImage,slackMessageTs:'1796038200.02'}};
+    const snapshot=structuredClone(sent);
+    assert.equal(previewSelectionVersion(sent),4);
+    assert.ok(dealImagePreviewBlock(sent,{enabled:true,now}));
+    assert.deepEqual(await prepareDealImagePreview(sent,{now,enabled:true}),snapshot);
+    assert.equal(previewSelectionVersion({...d,approvedDealImage:{status:'locked'}}),4);
+    assert.equal(previewSelectionVersion({...d,imagePreparationState:'waiting-publication'}),4);
+  }
+  for (const d of [{...skating,evidence:{}},{...skating,description:'Eislaufplatz Schönbrunn'},
+    {...skating,title:'Geschenkbox zum Eislaufen'},{...skating,url:skatingUrl+'extra'},
+    {...icedTea,metaGraphCaption:'Limonade'},{...icedTea,title:'Ein Geschenk zum Didi Eistee'},
+    {...icedTea,description:'Didi Eistee'},{...icedTea,description:'Didi Eistee 0,1 Liter'},
+    {...icedTea,url:'https://www.instagram.com.example/p/fixture/'},
+    {...railway,url:'https://www.technischesmuseum.at/event/winterexpress-show'},
+    {...railway,title:'Gemälde im Museum'},{...railway,description:'Winterexpress im Museum'}]) {
+    assert.notEqual(previewSelectionVersion(d),12);
+  }
+});

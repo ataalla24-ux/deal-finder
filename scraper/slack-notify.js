@@ -27,7 +27,7 @@ import crypto from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} from './deal-image-pilot.js';
-import {dealImageAssetKeyForSelection,previewSelectionVersion,missingPhotoGuidance} from './deal-image-subject.js';
+import {dealImageAssetKeyForSelection,previewSelectionVersion,missingPhotoGuidance,NO_MATCHING_PREVIEW_VERSION} from './deal-image-subject.js';
 import {communityApprovalVersionMatches,prepareSingleCommunityCard} from './community-single-approval.js';
 
 import {
@@ -1147,7 +1147,7 @@ function prepareCommunityTextIntake(deal) {
 function isNewProductTextReview(deal) {
   if (!deal?.id || !deal.title || !deal.category || deal.imageApprovalRequired !== true
     || deal.imagePreparationState !== 'product-image-missing' || communityHasHumanDecision(deal)
-    || ![4,7,9].includes(previewSelectionVersion(deal))
+    || ![4,7,9,NO_MATCHING_PREVIEW_VERSION].includes(previewSelectionVersion(deal))
     || dealImageAssetKeyForSelection(deal,{catalogVersion:2,selectionVersion:previewSelectionVersion(deal)}) !== '') return false;
   const lifecycle=deal.pipelineLifecycle;
   return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt && !deal.publishedAt
