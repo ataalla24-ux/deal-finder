@@ -130,6 +130,8 @@ jobs:
         run: npm ci
 
       - uses: ./.github/actions/coupon-tools
+        with:
+          target_ts: ${{ github.event.inputs.message_ts }}
 
       - name: ✅ Read Slack ✅ Reactions & Approve
         id: approval

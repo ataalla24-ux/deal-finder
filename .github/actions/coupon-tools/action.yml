@@ -4,6 +4,9 @@ inputs:
   force:
     description: Collector always needs the tools
     default: 'false'
+  target_ts:
+    description: Optional message timestamp for a single pending Slack approval
+    default: ''
 runs:
   using: composite
   steps:
@@ -11,15 +14,28 @@ runs:
       shell: bash
       env:
         FORCE_COUPON_TOOLS: ${{ inputs.force }}
+        TARGET_SLACK_MESSAGE_TS: ${{ inputs.target_ts }}
       run: |
         node --input-type=module <<'NODE'
         import fs from 'node:fs';
         import { inspectCouponTools } from './scripts/coupon-tools-preflight.mjs';
-        let needed = process.env.FORCE_COUPON_TOOLS === 'true';
+        import { privateCommunityRow } from './scripts/community-public-boundary.mjs';
+        const target = process.env.TARGET_SLACK_MESSAGE_TS || '';
+        const media = [];
+        let matches = [];
         for (const f of fs.readdirSync('docs').filter(f=>/^deals(?:-pending.*)?\.json$/.test(f))) {
           const b = JSON.parse(fs.readFileSync('docs/'+f,'utf8'));
-          if ((Array.isArray(b)?b:b.deals||[]).some(d=>d.evidence?.media)) needed = true;
+          const rows = Array.isArray(b) ? b : b.deals || [];
+          for (const d of rows) if (d.evidence?.media) media.push(d);
+          if (f === 'deals-pending-all.json' && Array.isArray(b.deals) && /^\d{10}\.\d{6}$/.test(target))
+            matches = rows.filter(d => String(d.slackTs || '').trim() === target);
         }
+        // hydrate-approval keeps non-community queue rows first. A private,
+        // missing, conflicting or ambiguous target follows the full-scan path.
+        const row = matches.length === 1 ? matches[0] : null;
+        const singleNonCoupon = typeof row?.id === 'string' && row.id.trim() && !privateCommunityRow(row)
+          && !media.some(d => d.id === row.id || String(d.slackTs || '').trim() === target);
+        let needed = process.env.FORCE_COUPON_TOOLS === 'true' || (media.length > 0 && !singleNonCoupon);
         const inspection = inspectCouponTools(undefined, { retryProbe: true });
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `requested=${needed}\n`);
         const installed = inspection.available;
@@ -31,26 +47,11 @@ runs:
       env:
         MISSING_COUPON_PACKAGES: ${{ steps.need.outputs.packages }}
       run: |
-        if ! timeout --kill-after=10s 60s sudo apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq; then
-          echo '::warning::Coupon package index unavailable; verification will check actual tools.'
-        fi
-        read -r -a packages <<< "$MISSING_COUPON_PACKAGES"
-        # A cold runner needs ~77 MB/91 packages; the EC2 Ubuntu mirror can
-        # still be downloading at 120 s. Keep a finite setup budget and verify
-        # the actual binaries/languages below, even after installation fails.
-        # A transient mirror/lock failure may finish early. Recheck only the
-        # missing packages once, sharing the original 240s installation budget.
-        install=(-o DPkg::Lock::Timeout=15 -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends)
-        deadline=$((SECONDS + 240))
-        if ! timeout --kill-after=10s 240s sudo apt-get "${install[@]}" "${packages[@]}"; then
-          missing="$(node --input-type=module -e "import {inspectCouponTools} from './scripts/coupon-tools-preflight.mjs'; console.log(inspectCouponTools().packages.join(' '))")"
-          remaining=$((deadline - SECONDS))
-          if [[ -n "$missing" && "$remaining" -ge 20 ]]; then
-            read -r -a packages <<< "$missing"
-            if ! timeout --kill-after=10s "${remaining}s" sudo apt-get "${install[@]}" "${packages[@]}"; then
-              echo '::warning::Coupon tool retry incomplete. Verifying installed capabilities.'
-            fi
-          fi
+        source "$GITHUB_ACTION_PATH/install.sh"
+        coupon_refresh_index() { timeout --kill-after=10s 60s sudo apt-get "$@"; }
+        coupon_single_source_install() { timeout --kill-after=10s 240s sudo apt-get "$@"; }
+        if ! coupon_install_packages; then
+          echo '::warning::Coupon package setup incomplete. Verifying installed capabilities.'
         fi
     - name: Publish actual media verification capability
       shell: bash
