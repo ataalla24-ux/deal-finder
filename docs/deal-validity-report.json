@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:26:27.887Z",
+  "generatedAt": "2026-12-29T21:53:17.313Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 26,
@@ -588,6 +588,7 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-29T14:41:11.170Z",
@@ -595,7 +596,7 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: www.mediamarkt.at"
     }
   ],
   "discoveryScreen": {
@@ -624,16 +625,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52616874642",
-    "headSha": "6702fc798446b06d35ab77d89947b165332b1226",
-    "checkoutSha": "6702fc798446b06d35ab77d89947b165332b1226",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52621356119",
+    "headSha": "f4c6e41bd93e0cda925f8e578a63f5bc9069301c",
+    "checkoutSha": "d9d46b8da1a9edb9bab077caadd5855476d7c13d",
+    "triggeringRun": {
+      "runId": "52621281434",
+      "headSha": "769f0316b5e9dcc29145f4b9b8e74fe30c6a8bd7",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Daily Sync",
+      "startedAt": "2026-12-29T21:50:15.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52621281434"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52616874642"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52621356119"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-29T21:26:27.911Z",
+    "checkedAt": "2026-12-29T21:53:17.331Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -656,7 +664,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-29T21:26:27.912Z",
+    "checkedAt": "2026-12-29T21:53:17.332Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
