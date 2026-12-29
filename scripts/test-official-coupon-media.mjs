@@ -11,6 +11,7 @@ import {crawlFoodSource} from '../scraper/power-food-crawler.js';
 import {runScheduledPowerSource} from '../scraper/power-source-scheduling.js';
 import {inspectCouponTools,inspectCouponRuntime} from './coupon-tools-preflight.mjs';
 import {applyCardEditorial} from '../scraper/deal-card-editor.js';
+import {publicationTitleIssue} from '../scraper/offer-title-utils.js';
 import {reviewedRestaurantCards, allowedRestaurantCouponAsset} from '../scraper/reviewed-restaurant-coupons.js';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -564,6 +565,58 @@ test('editorial coupon titles survive approval only with the same complete offer
   const baguette={...card,footer:card.footer.replace('2 Alaska-Seelachsfilets\ngebacken & Beilage','2 Backfisch-Baguettes\nKalt oder heiss')};
   const {deal:b}=couponCardOffer(baguette,asset,source,now);
   assert.equal((await verifyOfficialFoodDeal({...b,title:b.title.replace('Kalt oder heiss','kalt oder heiß')},{...options,couponMedia:{...mocks,readAsset:async()=>[baguette]}})).ok,true);
+});
+test('only the two reviewed NORDSEE form edits get separate display titles after a live card match', async () => {
+  const sheet = JSON.parse(fs.readFileSync(new URL('../reviews/nordsee-coupon-cards-20261216.json', import.meta.url)));
+  const checked = new Date('2026-12-29T17:45:00Z');
+  const rows = [
+    [0, 'dc522e9d37166d20545ad2ec8aa9f3f3ee29fda46b099979b1e1e6197c109880',
+      'Alaska-Seelachs-Menü mit Dessert für 12,49 €', '2026-12-29T17:36:26.843Z'],
+    [13, 'f096c8e48c50dc703baf0651b10151d4c182d3ff8d4cfaf970128b25007209e8',
+      'Superfang für zwei mit einem Softdrink für 17,99 €', '2026-12-29T17:37:00.932Z'],
+  ];
+  const cards = rows.map(([index,sha256]) => ({...sheet.cards.find(c=>c.index===index),sha256}));
+  const opts = { now: checked, cache: new Map(),
+    fetchPage: async () => ({html,finalUrl:source.url,status:200}),
+    couponMedia: {...mocks,readAsset:async()=>cards} };
+  for (const [i,[,sha256,title,slackEditedAt]] of rows.entries()) {
+    const {deal:original} = couponCardOffer(cards[i],asset,source,checked);
+    const draft = {...original,title,slackEditedAt,editedInSlack:true,slackEditedFields:['title'],
+      slackFormEditTs:String(Date.parse(slackEditedAt)/1000),
+      pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'},
+      expiresOriginal:'2027-01-05',expiryKind:'end',expiryDisplayText:'bis 05.01.2027',validityText:'bis 05.01.2027'};
+    const snapshot = structuredClone(draft);
+    const verified = await verifyOfficialFoodDeal(draft,opts);
+    assert.equal(verified.ok,true);
+    assert.equal(verified.deal.title,original.title);
+    assert.equal(verified.deal.reviewRequired,true);
+    assert.deepEqual(verified.couponDisplay,{title,sourceTitle:original.title,cardSha256:sha256});
+    assert.deepEqual(draft,snapshot);
+    assert.equal(publicationTitleIssue(original),'title-too-long');
+    assert.ok(!publicationTitleIssue(draft));
+    const {evidence} = draft;
+    for (const change of [
+      {title:rows[1-i][2]}, {title:title.replace(/\d+,\d+/,'1,99')}, {title:title+'!'},
+      {id:'another'}, {source:'elsewhere'}, {type:'gratis'}, {description:original.description.split('Nicht')[0]},
+      {editedInSlack:false}, {slackEditedFields:['description']}, {slackFormEditTs:'1'},
+      {slackEditedAt:checked.toISOString(),slackFormEditTs:String(checked.getTime()/1000)},
+      {lastSlackEditTs:String(checked.getTime()/1000)}, {liveEditedAt:checked.toISOString()},
+      {pipelineLifecycle:{}}, {pipelineLifecycle:{stage:'manually-approved',manualDecision:'rejected'}},
+      {validUntil:'2027-01-06'}, {expiresOriginal:'2027-01-06'}, {validFrom:'2027-01-01'},
+      {validityText:'jederzeit'}, {expiryDisplayText:'täglich'}, {expiryKind:'ongoing'},
+      {evidence:{...evidence,contentHash:'0'.repeat(64)}}, {evidence:{...evidence,textSample:'other'}},
+      {evidence:{...evidence,media:{...evidence.media,index:5}}},
+      {evidence:{...evidence,media:{...evidence.media,review:{...evidence.media.review,side:'other'}}}},
+    ]) assert.equal((await verifyOfficialFoodDeal({...draft,...change},opts)).ok,false,Object.keys(change).join(','));
+    for (const overrides of [
+      {now:new Date('2026-12-29T17:00:00Z')}, {now:new Date('2027-01-05T23:00:01Z')},
+      {fetchPage:async()=>({html:'removed',status:200,finalUrl:source.url})},
+      {fetchPage:async()=>({html,status:503,finalUrl:source.url})},
+      {couponMedia:{...mocks,readAsset:async()=>[{...cards[i],sha256:'b'.repeat(64)}]}},
+      {couponMedia:{...mocks,readAsset:async()=>[{...cards[i],pixelSha256:'c'.repeat(64)}]}},
+      {cache:new Map(opts.cache)}, {cache:opts.cache,now:new Date(checked.getTime()+1)},
+    ]) assert.equal((await verifyOfficialFoodDeal(draft,{...opts,cache:new Map(),...overrides})).ok,false);
+  }
 });
 test('the verified single-page NORDSEE sheet renders exactly twelve visible cards and never extracts mask files',async()=>{
   const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/nordsee-layout-20261216.json',import.meta.url)));

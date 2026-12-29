@@ -1,4 +1,5 @@
 import { load } from "cheerio";
+import { isDeepStrictEqual } from "node:util";
 import { POWER_FOOD_SOURCES, isAllowedFoodUrl } from "./power-food-sources.js";
 import { extractFoodOffers } from "./power-food-extraction.js";
 import { sourceHttpError } from "./source-http-policy.js";
@@ -57,6 +58,56 @@ function couponTitleMatches(extracted, displayed) {
   // or a caller's claim that its title has already been verified.
   const discount = original.match(/^(.+): (mehr als \d{1,2} % rabatt)$/);
   return Boolean(discount && current === `${discount[2]} auf ${discount[1]}`);
+}
+
+// Prices were read from the printed cards (superscript cents cannot be
+// inferred from OCR). Bind each short caption to the reviewed form edit and
+// the corresponding card in reviews/nordsee-coupon-cards-20261216.json.
+// Neither the extractor nor any other edition inherits these display titles.
+const nordseeDisplays = new Map([
+  ['power-food-a1c53c99149a', {
+    index: 0, editedAt: '2026-12-29T17:36:26.843Z',
+    title: 'Alaska-Seelachs-Menü mit Dessert für 12,49 €',
+    contentHash: 'b56363c708630b941ab2b07cb95115764afdc7adfd1ac571a4d04933942e84ef',
+    cardSha256: 'dc522e9d37166d20545ad2ec8aa9f3f3ee29fda46b099979b1e1e6197c109880',
+    pixelSha256: '3365469b7667607924358446b3c79b3ef916cfe72f11ffd653097f8cdf9e7b3b',
+  }],
+  ['power-food-eb92b00f8af5', {
+    index: 13, editedAt: '2026-12-29T17:37:00.932Z',
+    title: 'Superfang für zwei mit einem Softdrink für 17,99 €',
+    contentHash: '94c8b640553744fd5d0cede1cf9b5738998fb3d1f1d426921567ef2c304ed791',
+    cardSha256: 'f096c8e48c50dc703baf0651b10151d4c182d3ff8d4cfaf970128b25007209e8',
+    pixelSha256: '2cecdefab99e6da5c7f01bda0f4647442a39c26950dbce59c6d48771d9aacbf0',
+  }],
+]);
+
+function reviewedCouponDisplay(deal, extracted, source, now) {
+  const display = nordseeDisplays.get(deal.id);
+  if (!display || source.couponMedia !== 'nordsee-at-v1' || deal.title !== display.title
+    || deal.editedInSlack !== true || deal.slackEditedAt !== display.editedAt
+    || deal.slackFormEditTs !== String(Date.parse(display.editedAt) / 1000)
+    || !Array.isArray(deal.slackEditedFields) || !deal.slackEditedFields.includes('title')
+    || deal.lastSlackEditTs || deal.liveEditedAt || deal.liveEditedFields?.length
+    || deal.pipelineLifecycle?.stage !== 'manually-approved' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || deal.pipelineLifecycle.publishedAt || now.getTime() < Date.parse(display.editedAt)
+    || deal.validUntil !== '2027-01-05' || deal.validOn || deal.validFrom || deal.expiryKind !== 'end'
+    || deal.expires !== deal.validUntil || deal.expiresOriginal !== deal.validUntil
+    || deal.expiryDisplayText !== 'bis 05.01.2027' || deal.validityText !== deal.expiryDisplayText
+    || !preservesKnownPeriod(deal, extracted, now)) return;
+  for (const row of [deal, extracted]) {
+    const proof = row.evidence;
+    const media = proof?.media;
+    if (row.id !== deal.id || row.source !== source.name || row.brand !== source.name || row.url !== source.url
+      || row.type !== 'rabatt' || row.category !== 'essen' || row.validUntil !== deal.validUntil
+      || proof?.extractionMethod !== 'official-reviewed-coupon-card' || proof.source !== 'official-merchant-page'
+      || proof.merchantSourceKey !== source.name || proof.sourceUrl !== source.url
+      || proof.contentHash !== display.contentHash || proof.textSample !== extracted.description
+      || media?.kind !== 'pdf' || media.url !== source.url + '/pdf' || media.index !== display.index
+      || media.cardSha256 !== display.cardSha256 || media.review?.pixelSha256 !== display.pixelSha256) return;
+  }
+  if (!isDeepStrictEqual(deal.evidence.media.review, extracted.evidence.media.review)
+    || !isDeepStrictEqual(deal.evidence.offerTiming, extracted.evidence.offerTiming)) return;
+  return { title: display.title, sourceTitle: extracted.title, cardSha256: display.cardSha256 };
 }
 
 function reviewedKfcTitleMatches(extracted, deal, source) {
@@ -150,23 +201,32 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
     now,
     pageUrl: response.finalUrl || deal.url,
   });
+  let currentMedia = false;
   if (deal.evidence?.media) {
     const mediaKey = key + '|media|' + deal.evidence.media.url;
     if (!cache.has(mediaKey)) cache.set(mediaKey, extractCouponMediaOffers(response.html,source,{
       now, pageUrl:response.finalUrl || deal.url,assetUrl:deal.evidence.media.url,
       ...(options.couponMedia || {}),
+    }).then(result => {
+      fetches.set(mediaKey, { result, response, checkedAt: now.toISOString() });
+      return result;
     }));
     parsed = await cache.get(mediaKey);
+    const page = fetches.get(key);
+    const media = fetches.get(mediaKey);
+    currentMedia = response.status === 200 && response.finalUrl === source.url
+      && page?.response === response && page.checkedAt === now.toISOString()
+      && media?.result === parsed && media.response === response && media.checkedAt === page.checkedAt;
     const deferred = parsed.assets?.find(asset => asset.status === 'deferred');
     if (deferred) return { ok: false, deferred: true, reason: deferred.error };
   }
   // Re-extract from the current official page. A caller-supplied hash or
   // freshly stamped crawler date alone can never relax freshness checks.
+  const displayCard = currentMedia && nordseeDisplays.has(deal.id) && parsed.deals.find(row => row.id === deal.id);
+  const couponDisplay = displayCard && reviewedCouponDisplay(deal, displayCard, source, now);
   const match = parsed.deals.find(
     (d) =>
       d.description === deal.description &&
-      (deal.evidence?.media ? couponTitleMatches(d.title, deal.title)
-        : d.title === deal.title || reviewedKfcTitleMatches(d, deal, source)) &&
       d.brand === deal.brand &&
       d.evidence.contentHash === deal.evidence?.contentHash &&
       (!deal.evidence?.media || /^[a-f0-9]{64}$/.test(deal.evidence.media.cardSha256 || '')
@@ -174,7 +234,10 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
         && d.evidence.media?.index === deal.evidence.media.index
         // The generated PDF has a new CreationDate on every download. Compare
         // the freshly extracted coupon bytes, not only its container metadata.
-        && (deal.evidence.media.kind === 'pdf' || d.evidence.media?.sha256 === deal.evidence.media.sha256)),
+        && (deal.evidence.media.kind === 'pdf' || d.evidence.media?.sha256 === deal.evidence.media.sha256)) &&
+      (deal.evidence?.media ? couponTitleMatches(d.title, deal.title)
+        || (couponDisplay && d === displayCard)
+        : d.title === deal.title || reviewedKfcTitleMatches(d, deal, source)),
   );
   if (match && source.cashbackCampaigns && (match.id !== deal.id || response.finalUrl !== deal.url || response.status !== 200))
     return { ok: false, reason: 'cashback-campaign-mismatch' };
@@ -224,6 +287,7 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
     current,
     currentOfferVerification: currentOfferVerification(deal, match, source, response, fetches.get(key), now),
     deal: match,
+    ...(couponDisplay ? { couponDisplay } : {}),
     viennaBranchEvidence,
     branchEvidenceUrl: source.branchEvidenceUrl || "",
   };
