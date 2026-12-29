@@ -1,13 +1,13 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2026-12-29T20:22:41.593Z
+Stand: 2026-12-29T20:26:20.586Z
 
 - 94 Live-Angebote; 267 nicht-live Entwuerfe geprueft.
 - 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
 - Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 75 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
-- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 8.003261 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 4.37244 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 179 Reservierungen, davon 164 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
+- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 8.454165 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 4.98218 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 179 Reservierungen, davon 164 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
 
 ## Naechste Schritte
 
@@ -29,7 +29,7 @@ Stand: 2026-12-29T20:22:41.593Z
 ## Aktualitaet
 
 - Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 267 unterschiedliche IDs in 267 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T20:22:39.947Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T20:26:18.274Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Redaktionelle Wiedervorlage
 
@@ -160,9 +160,9 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `g2-1xy2c8b` 10 EUR Rabatt ab einer Konsumation von 40 EUR; nur bei Konsumation im Restaurant. | Sonstiges | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `social-food-review-1a085g1` Neueröffnungen & Vegan Food News in Wien 🤩☕️ Diese Cafés & Restaurants haben im Dez | Sonstiges | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-645191` 20% Gutschein für ausgewählte Reckitt-Produkte bei apotheke.at | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `gs-648903` 20% Gutschein für Homewear, Wäsche & Dessous bei OTTO | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17930388690446327` NUR 4 TAGE – FRISCHE-ANGEBOTE BEI SERINA FRISCH-MARKT! | Sonstiges | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-354815` 8% VEVOR Gutschein für alle Produkte | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `gs-648903` 20% Gutschein für Homewear, Wäsche & Dessous bei OTTO | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-650479` Zusätzlichen 5% Gutschein in der App sichern | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-650480` 15% Gutschein für Beauty Highlights bei Niche Beauty | Sonstiges · Bedingung | Bis 2026-12-31 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-650001` Bis zu 50% Rabatt auf Kinderartikel | Begrenzter Rabatt · 50 % | Bis 2027-01-02 | Offen | Höchstwert und Rabatt für den gesamten Einkauf unterscheiden. |
@@ -230,15 +230,15 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-515097` 10% Gutscheincode für alles | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17936144871428560` WPC-Paneele ab nur 5 €! | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18129395650714057` WPC-Paneele ab nur 5 €! | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `meta-ig-17922230160472835` 03:15 · Vienna · A400M Atlas 07:30 · Salzburg · Twin Otter 08:35 · Lindau · DHC-2 Be | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `gs-153001` 5€ CEWE Gutschein für alles | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `gs-17522` 10% Gutschein bei Temu | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `gs-17521` 30% Gutschein bei Temu | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18035876165688466` Wir schauen uns Ihren Onlineauftritt kostenlos an und zeigen Ihnen, wo Verbesserungs | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17972979960078538` Unser Silvesterpaket für nur 25 €: 🌶️ 1 kg Çiğköfte 🫓 4 Lavash 🥣 3 Saucen 🥬 1 Po | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18127602427953050` Kostenlos bei Google Play, Link in der Bio | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17924416860494180` 🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to dis | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18186570967437141` ✨ What makes it special: it’s supersized, you can get it plain or filled, and it’s p | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `meta-ig-17922230160472835` 03:15 · Vienna · A400M Atlas 07:30 · Salzburg · Twin Otter 08:35 · Lindau · DHC-2 Be | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `gs-153001` 5€ CEWE Gutschein für alles | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `gs-17522` 10% Gutschein bei Temu | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `gs-17521` 30% Gutschein bei Temu | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18150828502734122` Kostenlos · Link in der Bio! | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18382474399244964` 10% if you use the code CASEY) you can attend two coached classes - reformer pilates | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18201083971398776` Unser Bluttest um 135 € liefert alle 9, das biologische Alter ist inklusive | Sonstiges · Bedingung | Ende offen | Offen | Original, Einlöseweg und Zeitraum prüfen. |
@@ -362,7 +362,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 
 ## Freigabe und Einloesung
 
-- 50 Pilotfaelle aktuell, 4935 fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.
+- 50 Pilotfaelle aktuell, 4937 fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.
 - Aktueller, unbewerteter Pruefbogen: 50 Faelle; reviews/automatic-publication-review-pack.json. Keine unabhaengige menschliche Bewertung erfunden.
 - Quellengepruefte Einloese-/Buchungswege: 9 von 94; 0 ausdruecklich unbestaetigte, 85 fehlende aktuelle Einloesepruefungen. Besuchsinfos sind keine Gutscheine; ein Buchungslink bestaetigt keinen aktuellen Flugpreis.
 - Karte frisch lokal geprueft: {"needs-review":10,"online-only":26,"mapped":58}.
@@ -375,26 +375,26 @@ Lokal geprüfte Produktfotos bei blockierten Freigaben · 0 ohne passenden Treff
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 312.83 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 312.75 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 311.53 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 311.42 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 311.18 | unbekannt | 2026-12-29T21:12:14.875Z |
-| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 309.43 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 152.63 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 28.4 | unbekannt | 2026-12-29T21:12:14.875Z |
-| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 2.24 | unbekannt | 2026-12-29T23:56:56.192Z |
-| g2-1v82iwl | map · waiting · venue-verification-needed · verify-venue | 1.13 | unbekannt | 2026-12-30T01:07:08.177Z |
-| fc4g-zz2f5b | approval-review-required | 2003.1 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 1990.62 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 1987.02 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1766.16 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 1656.44 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 1523.64 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 1511.8 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 7.86 | 2026-12-29T12:31:21.064Z | unbekannt |
-| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 16.34 | 2026-12-29T04:04:48.056Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 919.98 | 2026-11-21T12:23:49.692Z | unbekannt |
+| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 312.89 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 312.81 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 311.6 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 311.48 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 311.24 | unbekannt | 2026-12-29T21:12:14.875Z |
+| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 309.49 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 152.69 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 28.46 | unbekannt | 2026-12-29T21:12:14.875Z |
+| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 2.3 | unbekannt | 2026-12-29T23:56:56.192Z |
+| g2-1v82iwl | map · waiting · venue-verification-needed · verify-venue | 1.19 | unbekannt | 2026-12-30T01:07:08.177Z |
+| fc4g-zz2f5b | approval-review-required | 2003.16 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 1990.68 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 1987.08 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1766.22 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 1656.51 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 1523.7 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 1511.86 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 7.92 | 2026-12-29T12:31:21.064Z | unbekannt |
+| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 16.4 | 2026-12-29T04:04:48.056Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 920.04 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -431,7 +431,7 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 | Freikirchen · Separater Lauf | manual-only | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 32 | 0 | unbekannt |
 | Community-Einreichungen | scheduled-run-overdue · UTC 2,17,32,47 * * * * · erwartet seit 2026-12-29T19:17:00.000Z · [52584038699](https://github.com/ataalla24-ux/deal-finder/actions/runs/52584038699) success 2026-12-29T18:18:10.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
 | Central · Validierung und Slack-Zustellung | scheduled-run-overdue · UTC 7,22,37,52 * * * * · erwartet seit 2026-12-29T19:22:00.000Z · [52591630141](https://github.com/ataalla24-ux/deal-finder/actions/runs/52591630141) failure 2026-12-29T19:00:31.000Z | collector-ran · letzter belegter Rücklauf 2026-12-29T20:20:33.813Z | Abgerufene Datensätze 26 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
-| Slack-Freigabe · Regulärer Nachlauf | awaiting-runner · UTC */15 * * * * · erwartet seit 2026-12-29T19:15:00.000Z · [52605856716](https://github.com/ataalla24-ux/deal-finder/actions/runs/52605856716) pending 2026-12-29T20:20:48.000Z | report-missing | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Slack-Freigabe · Regulärer Nachlauf | workflow-succeeded · UTC */15 * * * * · erwartet seit 2026-12-29T19:15:00.000Z · [52605856716](https://github.com/ataalla24-ux/deal-finder/actions/runs/52605856716) success 2026-12-29T20:20:48.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
 | Google Places · Lokaler Lauf | manual-only | report-timestamp-unverified | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | unbekannt | unbekannt |
 | Telegram · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | X/Twitter · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
@@ -448,7 +448,7 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T20:22:41.593Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T20:26:20.586Z.
 
 ### 7 Tage
 

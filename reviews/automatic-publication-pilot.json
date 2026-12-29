@@ -638,20 +638,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "flight-2e973b70cc95fb080aa7",
-      "fingerprint": "8ae2648d6ea4fa8d73a145ada6eda578265b9005c96cbd3c7c11d3ac00e57084",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "Flights Vienna",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "source-blocked",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-29T20:16:59.157Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "g2-102f58y",
       "fingerprint": "63c98da68042cb37df46220a89ed52a458f80dbdf50f3dccf375c22f25bb7c6c",
       "expected": null,
@@ -740,21 +726,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "power-food-30d524a45d48",
-      "fingerprint": "662b26c53752a229959d6f15caf7d665e91a86044465e893027a85b10d8202fe",
-      "expected": null,
-      "observed": "venue-verification-needed",
-      "source": "power-official-food",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "long-title",
-        "upstream-validity-review",
-        "map-incomplete"
-      ],
-      "sampledAt": "2026-12-29T20:16:59.157Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "power-food-9e109bce4885",
       "fingerprint": "b3a342729aaa5f1569ed6632e7b03e85a66deaffc1607f82f29d3e1e3576bc53",
       "expected": null,
@@ -767,6 +738,35 @@
         "map-incomplete"
       ],
       "sampledAt": "2026-12-29T20:16:59.157Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "flight-2e973b70cc95fb080aa7",
+      "fingerprint": "6c3dcf23a805d797bcc75a55f358a3a50024349d33fd3ec755abc26f0dfb1419",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Flights Vienna",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "source-blocked",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-29T20:26:20.586Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "power-food-30d524a45d48",
+      "fingerprint": "07e1fc653b7c92190c848c16f6ce1cadac92051ec03c96136485b983cfbe007e",
+      "expected": null,
+      "observed": "venue-verification-needed",
+      "source": "power-official-food",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "long-title",
+        "upstream-validity-review",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-29T20:26:20.586Z",
       "reviewStatus": "awaiting-independent-human-label"
     }
   ],
@@ -1160,7 +1160,7 @@
   "evaluation": {
     "currentSamples": 50,
     "staleOrMissingSamples": 0,
-    "archivedSamples": 4935,
+    "archivedSamples": 4937,
     "independentlyReviewed": 0,
     "unsafeFormalReady": 0,
     "heldDespiteHumanApproval": 0,
@@ -82909,6 +82909,37 @@
       "sampledAt": "2026-12-29T18:53:50.838Z",
       "reviewStatus": "awaiting-independent-human-label",
       "supersededAt": "2026-12-29T20:16:59.157Z"
+    },
+    {
+      "id": "flight-2e973b70cc95fb080aa7",
+      "fingerprint": "8ae2648d6ea4fa8d73a145ada6eda578265b9005c96cbd3c7c11d3ac00e57084",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Flights Vienna",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "source-blocked",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-29T20:16:59.157Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-29T20:26:20.586Z"
+    },
+    {
+      "id": "power-food-30d524a45d48",
+      "fingerprint": "662b26c53752a229959d6f15caf7d665e91a86044465e893027a85b10d8202fe",
+      "expected": null,
+      "observed": "venue-verification-needed",
+      "source": "power-official-food",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "long-title",
+        "upstream-validity-review",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-29T20:16:59.157Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-29T20:26:20.586Z"
     }
   ]
 }
