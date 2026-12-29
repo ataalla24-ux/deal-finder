@@ -901,6 +901,32 @@ export function integrityFallbackDue({ policy, status, deals, now = new Date() }
   return status.publishedFeedVersion !== computeDealsFeedVersion(deals) || status.liveCount !== deals.length;
 }
 
+// Only these standalone collectors own these complete output sets. If another
+// writer completed our optional audit, retain its entire feed and audit. Never
+// drop a file from a requested feed, map, review or mixed publication.
+const collectorOutputs = [
+  ['docs/deals-pending-member-benefits.json','docs/vienna-food-benefit-pause.json',
+    'docs/carrier-benefit-pause.json','docs/carrier-benefit-coverage.json'],
+  ...['power','food3','firecrawl2','firecrawl4','firecrawl5','gastro2'].map(id => [
+    'docs/deals-pending-'+id+'.json','docs/deal-pipeline-last-run-'+id+'.json',
+    'docs/deal-pipeline-runs-'+id+'.json',...(id==='power'?['docs/power-scraper-report.json']:[]),
+  ]),
+];
+function completedRemoteAudit(baseRef,headRef) {
+  const policyFile='reviews/live-deal-integrity-policy.json';
+  const statusFile='docs/deal-integrity-status.json', reportFile='reviews/live-deal-integrity-report.json';
+  if (baseRef===headRef || pathChangedBetween(baseRef,headRef,policyFile)
+    || !pathChangedBetween(baseRef,headRef,statusFile) || !pathChangedBetween(baseRef,headRef,reportFile)) return false;
+  const read=file=>JSON.parse(remoteFileContent(headRef,file)?.toString() || 'null');
+  const policy=read(policyFile), status=read(statusFile), report=read(reportFile), feed=read('docs/deals.json');
+  const deals=Array.isArray(feed)?feed:feed?.deals;
+  return policy?.enabled===true && !integrityFallbackDue({policy,status,deals})
+    && report?.version===1 && report.checkedAt===status.checkedAt
+    && report.finalCount===status.liveCount && Number.isSafeInteger(status.assessedCount)
+    && report.assessedCount===status.assessedCount && report.assessedIds?.length===report.assessedCount
+    && typeof report.inputFeedVersion==='string' && report.inputFeedVersion===status.assessmentInputFeedVersion;
+}
+
 async function includeOverdueIntegrityFeed(options, dealsPath) {
   if (options.patterns.map(normalizeRepoPath).includes(dealsPath)) return;
   const policyPath = 'reviews/live-deal-integrity-policy.json';
@@ -932,6 +958,8 @@ async function includeOverdueIntegrityFeed(options, dealsPath) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const baseRef = cleanText(gitOutput(['rev-parse', 'HEAD']));
+  const collector = options.remote==='origin' && options.branch==='main' && !options.replaceConflicts && !options.skipConflicts
+    && collectorOutputs.find(paths=>paths.length===options.patterns.length && paths.every(p=>options.patterns.includes(p)));
   let mapReadInputs;
   let photoConsistency;
   let preparedImageConsistency;
@@ -947,6 +975,10 @@ async function main() {
   const includesDealsFeed = options.patterns
     .map(normalizeRepoPath)
     .includes(dealsPath);
+  // Snapshot before optional maintenance can touch any output. Resolve conflicts
+  // on these files normally even if a different audit won the race.
+  const standalone = collector && includesDealsFeed
+    ? minimizeCapturedPublicStates(captureFiles(uniqueChangedFiles(collector))) : null;
   const needsFlightSelection = includesDealsFeed && (fs.existsSync(FLIGHT_ALTERNATIVES_PATH)
     || (fs.existsSync(dealsPath) && JSON.parse(fs.readFileSync(dealsPath, 'utf8')).deals?.some(isViennaFlight)));
   const reconcileFlightsForCommit = async () => {
@@ -1208,8 +1240,8 @@ async function main() {
       } catch (error) {
         // Only the very first read, before any push. Consume one existing
         // attempt, keep the same verified bytes and rerun every remote guard.
-        if (!retryPhotoFetch || attempt !== 1 || options.retries < 1 || !(error instanceof SilentFetchTimeout)) throw error;
-        console.log('Initial git fetch timed out before photo publication. Retrying the read once.');
+        if ((!retryPhotoFetch && !collector) || attempt !== 1 || options.retries < 1 || !(error instanceof SilentFetchTimeout)) throw error;
+        console.log('Initial git fetch timed out before publication. Retrying the read once.');
         await sleep(1000);
         continue;
       }
@@ -1217,17 +1249,19 @@ async function main() {
       if (rejectedHead === headRef) throw new Error('git push refused without a branch change');
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
       if (viennaInputs) assertViennaDailyInputs(viennaInputs, headRef);
+      const collectorOnly = standalone && integrity?.enabled && completedRemoteAudit(baseRef,headRef);
+      if (collectorOnly) console.log('Concurrent integrity audit already current. Publishing only the requested collector files.');
       // Always compare with the original checkout, including on push retries.
-      const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef,
+      const mapRemoteHashes = collectorOnly ? null : assertMapRemoteInputs(mapConsistency, headRef,
         attempt === 1 && process.env.APPROVAL_REPORT_MAP_CONFLICT === '1');
-      assertBlogConsistency(blogConsistency, states, headRef);
-      const safeStates = minimizeCapturedPublicStates(resolveSameFileRemoteChanges(states, baseRef, headRef, {
+      if (!collectorOnly) assertBlogConsistency(blogConsistency, states, headRef);
+      const safeStates = minimizeCapturedPublicStates(resolveSameFileRemoteChanges(collectorOnly ? standalone : states, baseRef, headRef, {
         skipConflicts: options.skipConflicts,
         replaceConflicts: options.replaceConflicts,
       }));
       assertPublicationSafe(safeStates);
       assertNoPrivateCommunityOutput(safeStates);
-      for (const [kind, inputs] of [['Original photo', photoConsistency], ['Prepared generated image', preparedImageConsistency], ['Redemption', redemptionConsistency], ['Flight selection', flightConsistency], ['Live integrity', integrityConsistency]]) {
+      if (!collectorOnly) for (const [kind, inputs] of [['Original photo', photoConsistency], ['Prepared generated image', preparedImageConsistency], ['Redemption', redemptionConsistency], ['Flight selection', flightConsistency], ['Live integrity', integrityConsistency]]) {
         if (!inputs) continue;
         const retained=new Map(safeStates.map(state=>[state.path,state]));
         const integrityHashes=kind==='Live integrity'?mapInputHashes(headRef,inputs.map(input=>input.path)):null;
@@ -1239,8 +1273,10 @@ async function main() {
           if(actual!==input.hash)throw Error(`${kind} consistency failed: partial batch omits ${input.path}`);
         }
       }
-      assertMapInputsRetained(mapConsistency, safeStates, mapRemoteHashes);
-      assertBlogConsistency(blogConsistency, safeStates, headRef);
+      if (!collectorOnly) {
+        assertMapInputsRetained(mapConsistency, safeStates, mapRemoteHashes);
+        assertBlogConsistency(blogConsistency, safeStates, headRef);
+      }
       if (safeStates.length === 0) {
         console.log('All generated changes were already superseded on remote main');
         return;

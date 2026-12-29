@@ -817,3 +817,37 @@ test('captured blob IDs match repository Git for absent, empty, Unicode, binary 
     }
   } finally { fs.rmSync(parent,{recursive:true,force:true}); }
 });
+
+for (const mode of ['power','member','conflict','stale','mixed']) {
+  test('a completed competing audit only supersedes optional maintenance for a standalone collector: '+mode, t=>{
+    const f=fixture(t,{integrity:true}); denyNetwork(f);
+    const files=mode==='member'
+      ? ['docs/deals-pending-member-benefits.json','docs/vienna-food-benefit-pause.json',
+        'docs/carrier-benefit-pause.json','docs/carrier-benefit-coverage.json']
+      : ['docs/deals-pending-power.json','docs/power-scraper-report.json',
+        'docs/deal-pipeline-last-run-power.json','docs/deal-pipeline-runs-power.json'];
+    const audit=generate({...f,local:f.concurrent},[FEED]);
+    assert.equal(audit.status,0,audit.output);
+    if(['stale','conflict'].includes(mode)) {
+      f.concurrent=path.join(f.root,'after-audit');
+      run('git',['clone','--branch','main',f.remote,f.concurrent],f.root);
+    }
+    if(mode==='mixed') files.push('reviews/unrelated.json');
+    if(mode==='stale') publishRemote(f,'docs/deal-integrity-status.json',{version:1,checkedAt:'2000-01-01T00:00:00.000Z'});
+    if(mode==='conflict') publishRemote(f,files[1],{competing:true});
+    const before=remoteHead(f), saved=remoteText(f,'reviews/live-deal-integrity-report.json');
+    write(f.local,files[0],{deals:[]});
+    write(f.local,files[1],{collector:mode});
+    const runResult=generate(f,files);
+    if(['power','member'].includes(mode)) {
+      assert.equal(runResult.status,0,runResult.output);
+      assert.match(runResult.output,/Concurrent integrity audit already current/);
+      assert.deepEqual(run('git',['diff','--name-only',before,remoteHead(f)],f.remote).split('\n'),files.slice(0,2).sort());
+      assert.equal(JSON.parse(remoteText(f,files[1])).collector,mode);
+    } else {
+      assert.equal(runResult.status,1,runResult.output);
+      assert.equal(remoteHead(f),before);
+    }
+    assert.equal(remoteText(f,'reviews/live-deal-integrity-report.json'),saved);
+  });
+}
