@@ -60,6 +60,20 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+// Render only balanced, standalone emphasis. Escape the whole caption
+// first. Never rewrite the source or the copy bound to a photo receipt.
+function conditionHtml(value) {
+  const escaped = escapeHtml(value);
+  const pieces = escaped.split('**');
+  if (pieces.length === 1 || pieces.length % 2 === 0) return escaped;
+  for (let i = 1; i < pieces.length; i += 2) {
+    if (!pieces[i] || (i > 1 && !pieces[i - 1]) || pieces[i].length > 260 || /[*\r\n]|^\s|\s$/u.test(pieces[i])
+      || /\S$/u.test(pieces[i - 1]) || /^(?![.,!?;:](?:\s|$))\S/u.test(pieces[i + 1])) return escaped;
+    pieces[i] = '<strong>' + pieces[i] + '</strong>';
+  }
+  return pieces.join('');
+}
+
 function safeUrl(value) {
   try {
     const url = new URL(String(value || ''));
@@ -526,7 +540,7 @@ function renderDealCard(deal, index, now) {
             <p>${icon('calendar-days')}<span>${validityText}</span></p>
             ${deal.caveat ? `<p><strong>${escapeHtml(deal.caveat)}</strong></p>` : ''}
           </div>
-          ${conditions ? `<details class="deal-conditions"><summary>Details &amp; Bedingungen</summary><p>${escapeHtml(conditions)}</p></details>` : ''}
+          ${conditions ? `<details class="deal-conditions"><summary>Details &amp; Bedingungen</summary><p>${conditionHtml(conditions)}</p></details>` : ''}
           <div class="live-deal-actions">
             <a class="live-deal-source" href="${escapeHtml(deal.sourceUrl)}" rel="noopener" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand || '')}" aria-label="${escapeHtml(sourceLabel)} · ${escapeHtml(deal.displayTitle)}"><span>${escapeHtml(sourceLabel)}</span>${icon('arrow-up-right')}</a>
             ${article ? `<a class="live-deal-article" href="${article}" aria-label="Einlöseguide lesen: ${escapeHtml(deal.displayTitle || deal.brand || 'Angebot')}">Einlöseguide lesen</a>` : ''}

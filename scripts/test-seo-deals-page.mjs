@@ -336,6 +336,21 @@ try {
   assert.equal(presentation.$('#deal-multiple-districts .deal-conditions p').text(), 'Ab 40 Euro. Nur Mo–Fr, 12–14 Uhr. Code A&B. <script>alert(1)</script>');
   assert.equal(presentation.$('.live-deal-card script, .deal-brand-image img').length, 0, 'Conditions are text and untrusted remote logos are not embedded');
 
+  const plain = ['Preis 25 €** bis morgen', 'Nur **abholen', 'A**B**C', '**Preis****Ende**',
+    '**Abholung** und **offen', '***Text***', '5**3', '** A **', '**' + 'x'.repeat(261) + '**'];
+  const emphasis = generate([
+    deal('family', {description: '🎉 **Angebot!** Nur **25 € statt 30 €!** ⚠️ **Nur Abholung!**'}),
+    deal('escape', {description: '**A&B <img src=x>**. **</strong><script>Hi</script>**'}),
+    ...plain.map((description,i) => deal('plain-' + i, {description})),
+  ]);
+  const details = id => emphasis.$('#deal-' + id + ' .deal-conditions p');
+  assert.equal(details('family').text(), '🎉 Angebot! Nur 25 € statt 30 €! ⚠️ Nur Abholung!');
+  assert.equal(details('family').find('strong').length, 3);
+  assert.equal(details('escape').text(), 'A&B <img src=x>. </strong><script>Hi</script>');
+  assert.equal(details('escape').find('img,script').length, 0);
+  assert.equal(details('escape').find('strong').length, 2);
+  plain.forEach((value,i) => assert.equal(details('plain-' + i).text(), value));
+
   const midnightDeals = [deal('last-day', { validUntil: '2026-10-05' }),
     deal('single-day', { validOn: '2026-10-05' }),
     deal('timestamp-fallback', { expires: '2026-10-05T22:00:30Z' })];
