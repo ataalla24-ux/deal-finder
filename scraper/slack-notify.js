@@ -7,7 +7,11 @@ import { exactCampaignKey, groupVerifiedCampaigns, campaignTermsSuffix } from '.
 import { officialFoodOfferKey } from './power-food-sources.js';
 import { isMerchantWebsiteReview } from './merchant-offer-discovery.js';
 import { originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
-import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
+import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOfferTitle, publicationTitleIssue } from './offer-title-utils.js';
+import { preparePublicationTitle } from './pre-publication-title.js';
+import { normalizeDealRecord } from './deal-normalization-utils.js';
+import { automaticPhotosEnabled, catalogKey, loadPhotoRows } from './automatic-photo-approval.js';
+import { generatedPhotoInputHash, photoDigest } from '../scripts/deal-photo-contract.mjs';
 import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } from './centre-offers.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
@@ -1209,18 +1213,68 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
   return payload;
 }
 
+// The voucher collector repeats the title after the shop logo. Live copy
+// cleanup removes that repetition and spaces monetary units, which would
+// invalidate a generated image bound to the earlier text. Present the dated
+// source copy before the very first review. Never migrate an existing job.
+function freshVoucherPreview(d, now, alreadyKnown) {
+  const c=d.evidence?.couponOfferPeriod;
+  if (!c || d.source!=='Gutscheine.at' || d.originSource!=='Gutscheine.at' || d.category!=='shopping'
+    || !automaticPhotosEnabled() || !/^gs-\d+$/.test(d.id) || d.id!=='gs-'+d.voucherId || !voucherOfferKey(d)
+    || c.voucherId!==d.voucherId || c.brand!==d.brand || c.offerUrl!==d.url || c.title!==d.title
+    || !/^https:\/\/www\.gutscheine\.at\/(?:neue|beste|exklusive)-gutscheine$/.test(c.sourceUrl)
+    || !d.logo || !d.brand || d.description!==d.logo+' '+d.brand+': '+d.title
+    || !/\d[€%](?: |$)/.test(d.title) || publicationTitleIssue(d)
+    || d.approvalBlock || d.prePublicationTitleEdit || d.cardEditorial || d.imageApprovalRequired
+    || d.imagePreparationState || d.pendingDealImage || d.approvedDealImage || d.generatedDealImage
+    || d.photoUrl || d.imageApprovalContextHash || d.slackTs || d.slackThreadTs || d.slackSentAt
+    || d.lastSlackEditTs || d.publishedAt || d.pipelineLifecycle?.slackSentAt || d.pipelineLifecycle?.manualDecisionAt
+    || d.pipelineLifecycle?.manualDecisionUser || ['slack-sent','manually-approved','manually-rejected','published'].includes(d.pipelineLifecycle?.stage)
+    || communityHasHumanDecision(d) || isCommunitySubmission(d) || d.submissionId || d.isBusiness || d.campaignId
+    || d.queueValidationBlocked || d.validity?.status && !['ok','warning'].includes(d.validity.status)
+    || d.validOn || d.validFrom || d.expiryKind && d.expiryKind!=='end' || catalogKey(d)) return d;
+  const end=/^Gültig bis: (\d{2})\.(\d{2})\.(20\d{2})$/.exec(c.quote);
+  if (!end || !(Date.parse(c.capturedAt)<=+now)) return d;
+  const literal=end.slice(1).join('.');
+  const day=end[3]+'-'+end[2]+'-'+end[1], date=new Date(day+'T00:00:00Z');
+  if (!Number.isFinite(+date) || date.toISOString().slice(0,10)!==day || day<viennaDayKey(now)
+    || d.expiresOriginal!=='Bis '+literal || d.expires!==day || d.validUntil && d.validUntil!==day || alreadyKnown(d.id)) return d;
+  const title=d.title.replace(/(\d)([€%])(?= |$)/g,'$1 $2');
+  const draft={...d,title,description:'Gültig bis '+literal+' laut Gutscheine.at.',
+    prePublicationTitleEdit:{version:1,method:'voucher-preview-spacing',originalTitle:d.title,title}};
+  if (publicationTitleIssue(draft) || voucherOfferKey(draft)!==voucherOfferKey(d) || catalogKey(draft)
+    || [d,draft].some(row=>automaticSlackOfferAssessment(row).status!=='pass')) return d;
+  const approved=preparePublicationTitle(draft,{approval:true});
+  const normalized=normalizeDealRecord(approved);
+  const hash=generatedPhotoInputHash(draft);
+  return [approved,normalized,normalizeDealRecord(normalized)].every(row=>generatedPhotoInputHash(row)===hash) ? draft : d;
+}
+
 export async function prepareSlackImageDeals(deals, {
-  root = ROOT, now = new Date(), checkPreview, photoMenus,
+  root = ROOT, now = new Date(), checkPreview, photoMenus, knownIds = new Set(),
   editCard = async deal => deal, prepareImage = prepareDealImagePreview,
 } = {}) {
   const ready = [], deferred = [];
+  let photoOwners;
+  const alreadyKnown=id=>{
+    if (knownIds.has(id)) return true;
+    try {
+      photoOwners ??= new Set(Object.values(loadPhotoRows(root)).map(row=>row?.dealHash));
+      return photoOwners.has(photoDigest(id)) || [...photoOwners].some(v=>typeof v!=='string' || !/^[a-f0-9]{64}$/.test(v));
+    } catch { return true; }
+  };
   for (const candidate of deals) {
     const textIntake = prepareCommunityTextIntake(candidate);
     if (textIntake) {
       ready.push(textIntake);
       continue;
     }
-    const edited = await editCard(candidate);
+    const reviewed = await editCard(candidate);
+    let edited = reviewed;
+    if (reviewed===candidate && reviewed?.source==='Gutscheine.at') {
+      try { edited=freshVoucherPreview(reviewed,now,alreadyKnown); }
+      catch { /* Optional display cleanup must not replace a malformed offer. */ }
+    }
     const menu = photoMenus?.get(edited.url);
     const productProof = menu && !isCommunitySubmission(edited) && !edited.photoUrl && !edited.pendingDealImage
       ? menuPhotoProduct(edited,menu,new Date()) : null;
@@ -2498,9 +2552,10 @@ async function main() {
 
   const checkImagePreview = createDealImagePreviewCheck();
   const imagePreparation = {};
+  const knownIds = new Set([...rawQueue,...liveDeals].map(row=>row?.id));
   for (const lane of [freshDeals, firecrawlReviewDeals, socialFoodReviewDeals]) {
     const prepared = await prepareSlackImageDeals(lane, {
-      editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview, photoMenus: validatedRun.photoMenus,
+      editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview, photoMenus: validatedRun.photoMenus, knownIds,
     });
     lane.splice(0, lane.length, ...prepared.ready.filter(deal => !automaticOfferBlocked(deal)));
     for (const deal of prepared.deferred) {

@@ -41,7 +41,7 @@ function workspace(t) {
     write:(file,content)=>fs.writeFileSync(path.join(root,file),JSON.stringify(content))};
 }
 
-async function generateOffline({root,read},held) {
+async function generateOffline({root,read},held,brief={visualSubject:'One green matcha latte in a glass',requiredFeatures:['matcha'],avoidFeatures:['coffee']}) {
   const deal=photoDraft(held), key=generatedDealImageKey(deal,{unlabelled:true});
   const jpeg=await sharp({create:{width:1536,height:1024,channels:3,background:'#78ae50'}}).jpeg().toBuffer();
   const stages=[];
@@ -53,7 +53,7 @@ async function generateOffline({root,read},held) {
     const body=JSON.parse(init.body), schema=body.response_format.json_schema;
     let result;
     if(schema.name==='deal_photo_brief') {
-      result={eligible:true,visualSubject:'One green matcha latte in a glass',requiredFeatures:['matcha'],avoidFeatures:['coffee']};
+      result={eligible:true,...brief};
     } else {
       assert.equal(schema.name,'deal_photo_visual_review');
       reviewedBytes=Buffer.from(body.messages[1].content[1].image_url.url.split(',')[1],'base64');
@@ -176,3 +176,118 @@ for (const mode of ['targeted','regular']) for (const [scenario,expectation] of 
     assert.deepEqual((await inspectBoundOriginalPhoto(published,{root})).bytes,asset.reviewedBytes);
   });
 }
+
+async function voucherFixture(t) {
+  const f=workspace(t);
+  const {parseDeals}=await import('../scraper/gutscheine-scraper.js');
+  const {normalizeDealWithGraphEvidence,prepareSlackImageDeals}=await import('../scraper/slack-notify.js');
+  const at=new Date('2026-12-29T12:00:00Z');
+  const html='<div class="block bg-white flex flex-col" data-voucher-id="voucher-id:908789">'+
+    '<div><img alt="Myprotein Logo" title="Myprotein Gutscheine"></div>'+
+    '<h3>21€ Rabatt auf Impact Whey Protein</h3><span>Gutschein anzeigen</span><div>Gültig bis: 31.12.2026</div></div>';
+  const [collected]=parseDeals(html,{now:at,sourceUrl:'https://www.gutscheine.at/neue-gutscheine'});
+  const raw=normalizeDealWithGraphEvidence(collected,'gutscheine',new Map());
+  const observed=[];
+  t.mock.method(globalThis,'fetch',async()=>{observed.push('network');throw Error('offline');});
+  const prepare=async(d,options={})=>{
+    const {ready,deferred}=await prepareSlackImageDeals([d],{root:f.root,now:at,
+      checkPreview:async()=>{observed.push('unexpected catalog');return false;},...options});
+    assert.deepEqual(observed,[]);
+    assert.equal(ready.length+deferred.length,1);
+    return ready[0]||deferred[0];
+  };
+  return {f,raw,prepare};
+}
+
+test('fresh voucher spacing and dated copy survive repeated live cleanup and the exact offline photo verifier',async t=>{
+  const {f,raw,prepare}=await voucherFixture(t);
+  const {normalizeDealRecord}=await import('../scraper/deal-normalization-utils.js');
+  const {preparePublicationTitle}=await import('../scraper/pre-publication-title.js');
+  const {generatedPhotoInputHash}=await import('./deal-photo-contract.mjs');
+  const {voucherOfferKey}=await import('../scraper/deal-evidence-utils.js');
+  const {normalizePendingDeal}=await import('../scraper/slack-approve.js');
+  const original=structuredClone(raw);
+  assert.notEqual(generatedPhotoInputHash(raw),generatedPhotoInputHash(normalizeDealRecord(raw)));
+  const card=await prepare(raw);
+  assert.deepEqual(raw,original);
+  assert.equal(card.title,'21 € Rabatt auf Impact Whey Protein');
+  assert.equal(card.description,'Gültig bis 31.12.2026 laut Gutscheine.at.');
+  assert.equal(card.prePublicationTitleEdit.originalTitle,raw.title);
+  assert.equal(card.prePublicationTitleEdit.title,card.title);
+  assert.equal(card.evidence.couponOfferPeriod.title,raw.title);
+  assert.equal(voucherOfferKey(card),voucherOfferKey(raw));
+  for (const key of ['id','brand','url','evidence','category','expires','expiresOriginal','validUntil','source'])
+    assert.deepEqual(card[key],raw[key]);
+  assert.equal(card.imageApprovalRequired,true);
+  assert.equal(card.imagePreparationState,'product-image-missing');
+  assert.equal(card.pendingDealImage,undefined);
+  assert.equal(card.approvedDealImage,undefined);
+  assert.equal(card.approvedAt,undefined);
+  assert.deepEqual(await prepare(card),card);
+  const before=preparePublicationTitle(normalizePendingDeal(card),{approval:true});
+  assert.equal(generatedPhotoInputHash(before),generatedPhotoInputHash(card));
+  const {row,reviewedBytes}=await generateOffline(f,before,{visualSubject:'One plain scoop of dry whey powder',
+    requiredFeatures:['powder'],avoidFeatures:['brand labels']});
+  let bound={...before,photoUrl:row.photoUrl,generatedDealImage:row.generatedDealImage};
+  for(let i=0;i<3;i++) {
+    bound=normalizeDealRecord(bound);
+    assert.equal(generatedPhotoInputHash(bound),row.inputHash);
+    assert.deepEqual((await inspectBoundOriginalPhoto(bound,{root:f.root})).bytes,reviewedBytes);
+  }
+  for(const delta of [{description:raw.description},{title:raw.title},{title:'22 € Rabatt auf Impact Whey Protein'},
+    {brand:'Other shop'},{url:raw.url+'-other'}]) {
+    await assert.rejects(inspectBoundOriginalPhoto({...bound,...delta},{root:f.root}));
+  }
+  const old=await prepare(raw);
+  assert.equal(old.title,raw.title);
+  assert.equal(old.description,raw.description);
+});
+
+test('voucher presentation preserves the minimum spend and audience and declines further wording changes',async t=>{
+  const {raw,prepare}=await voucherFixture(t);
+  const {voucherOfferKey}=await import('../scraper/deal-evidence-utils.js');
+  for(const [title,expected] of [
+    ['15€ Gutschein ab 100€ Bestellwert','15 € Gutschein ab 100 € Bestellwert'],
+    ['5% Gutschein für Neukunden','5 % Gutschein für Neukunden'],
+    ['Bis zu 25% Rabatt auf ausgewählte Produkte',null],
+  ]) {
+    const original={...raw,title,description:raw.logo+' '+raw.brand+': '+title,
+      evidence:{couponOfferPeriod:{...raw.evidence.couponOfferPeriod,title}}};
+    const draft=await prepare(original);
+    assert.equal(draft.title,expected??title);
+    assert.equal(voucherOfferKey(draft),voucherOfferKey(original));
+    if (!expected) assert.equal(draft.description,original.description);
+  }
+});
+
+test('voucher preview never revises a prior decision, hidden condition, unverified period or failed job',async t=>{
+  const {f,raw,prepare}=await voucherFixture(t);
+  const keep=async(patch={},options={})=>{
+    const d={...raw,...patch}, before=structuredClone(d);
+    const card=await prepare(d,options);
+    assert.deepEqual(d,before);
+    assert.equal(card.title,d.title);
+    assert.equal(card.description,d.description);
+    assert.deepEqual(card.evidence,d.evidence);
+    assert.equal(card.prePublicationTitleEdit,undefined);
+  };
+  for (const patch of [{slackTs:'1793880001.123456'}, {approvedAt:'2026-12-28T00:00:00Z'}, {approvedDealImage:{status:'locked'}},
+    {slackEditedFields:['title']},{approvalBlock:{reasons:['locked-photo-binding-invalid']}},{pipelineLifecycle:{manualDecision:'rejected'}},
+    {description:raw.description+' Nur für Neukunden.'},{description:raw.description+' Ab 79 €.'},{validUntil:'2026-12-30'},
+    {expires:'2026-12-30'},{validFrom:'2026-12-29'},{originSource:'Other'},{cardEditorial:{}},{voucherId:'other'},
+    {validity:{status:'blocked'}},{queueValidationBlocked:true},{slackThreadTs:'1793880000.123456'},
+    {title:'22€ Rabatt auf Impact Whey Protein'},{imagePreparationState:'waiting-publication'}]) await keep(patch);
+  for(const patch of [{brand:'Other'},{offerUrl:raw.url+'-other'},{quote:'Gültig bis: 30.12.2026'},
+    {title:raw.title+' nur im Abo'},{capturedAt:'2027-01-01T12:00:00Z'},{sourceUrl:'https://example.test/'}])
+    await keep({evidence:{couponOfferPeriod:{...raw.evidence.couponOfferPeriod,...patch}}});
+  await keep({},{knownIds:new Set([raw.id])});
+  await keep({},{now:new Date('2026-12-31T23:00:00Z')});
+  for (const status of ['held','generated','ready']) {
+    const cache={version:1,entries:{['a'.repeat(64)]:{dealHash:photoDigest(raw.id),status,reason:'visual-review-failed'}}};
+    f.write(GENERATED_IMAGE_CACHE,cache);
+    await keep();
+    assert.deepEqual(f.read(GENERATED_IMAGE_CACHE),cache);
+  }
+  f.write(GENERATED_IMAGE_CACHE,{version:2,entries:{}});
+  await keep();
+});
