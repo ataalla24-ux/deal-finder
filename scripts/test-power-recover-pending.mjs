@@ -55,11 +55,13 @@ test('Recovery cannot requeue another scan, held, delivered, altered or unverifi
   ]) {const x=example();mutate(x,x.state.outbox[0]);assert.equal(recoverPending(x).counts.added,0);}
 });
 test('Recovery job cannot request provider pages or send Slack messages',()=>{
-  const file=fs.readFileSync(new URL('../.github/workflows/power-scraper.yml',import.meta.url),'utf8');
-  const [scan,recovery]=file.split('\n  recover-pending:');
-  assert.match(scan,/if: \$\{\{ !inputs.recover_failed_run_id \}\}/);
+  const workflow=name=>fs.readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
+  const scan=workflow('power-scraper'),recovery=workflow('power-pending-recovery');
+  assert.doesNotMatch(scan,/recover-pending|recover_failed_run_id/);
   assert.match(scan,/needs.source-admission.outputs.allowed == 'true'/);
+  for(const file of [scan,recovery]) assert.match(file,/^  group: power-scraper$/m);
   assert.match(recovery,/github.event_name == 'workflow_dispatch'.+refs\/heads\/main/);
   assert.match(recovery,/node scripts\/recover-power-pending.mjs/);
-  assert.doesNotMatch(recovery,/node scraper\/power-scraper|slack-notify|SLACK_|COMMUNITY_SYNC_TOKEN/);
+  assert.doesNotMatch(recovery,/schedule:|claim-scheduled-source|node scraper\/power-scraper|slack-notify|SLACK_|COMMUNITY_SYNC_TOKEN/);
+  assert.match(workflow('daily-digest'),/      - "Power Pending Recovery"/);
 });
