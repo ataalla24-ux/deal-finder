@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T02:14:05.457Z",
+  "checkedAt": "2026-12-29T02:32:50.153Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-28T02:14:05.457Z",
-      "untilExclusive": "2026-12-29T02:14:05.457Z",
+      "from": "2026-12-28T02:32:50.153Z",
+      "untilExclusive": "2026-12-29T02:32:50.153Z",
       "total": {
         "slack": 3,
         "approved": 0,
@@ -61,10 +61,10 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-15T02:14:05.457Z",
-      "untilExclusive": "2026-12-29T02:14:05.457Z",
+      "from": "2026-12-15T02:32:50.153Z",
+      "untilExclusive": "2026-12-29T02:32:50.153Z",
       "total": {
-        "slack": 150,
+        "slack": 148,
         "approved": 16,
         "recordedPublished": 8,
         "approvedBlocked": 8,
@@ -75,17 +75,6 @@
         "repeatCards": 0
       },
       "bySource": {
-        "firecrawl": {
-          "slack": 46,
-          "approved": 3,
-          "recordedPublished": 0,
-          "approvedBlocked": 3,
-          "rejected": 0,
-          "strongHints": 4,
-          "approvedStrongHints": 0,
-          "observedStrongInFeed": 0,
-          "repeatCards": 0
-        },
         "web": {
           "slack": 11,
           "approved": 2,
@@ -95,6 +84,17 @@
           "strongHints": 8,
           "approvedStrongHints": 2,
           "observedStrongInFeed": 1,
+          "repeatCards": 0
+        },
+        "firecrawl": {
+          "slack": 44,
+          "approved": 3,
+          "recordedPublished": 0,
+          "approvedBlocked": 3,
+          "rejected": 0,
+          "strongHints": 4,
+          "approvedStrongHints": 0,
+          "observedStrongInFeed": 0,
           "repeatCards": 0
         },
         "instagram": {
@@ -155,7 +155,7 @@
           "repeatCards": 0
         },
         "unknown": {
-          "slack": 149,
+          "slack": 147,
           "approved": 16,
           "recordedPublished": 8,
           "approvedBlocked": 8,
@@ -193,21 +193,21 @@
         "asOf": "2026-12-29T02:03:15.460Z",
         "stale": false,
         "balanced": true,
-        "openOperational": 244,
-        "openHistorical": 28853,
-        "openBlocked": 185,
-        "over24HoursOperational": 74,
-        "awaitingDelivery": 104,
+        "openOperational": 396,
+        "openHistorical": 28749,
+        "openBlocked": 179,
+        "over24HoursOperational": 215,
+        "awaitingDelivery": 107,
         "archivedOnce": 2536,
         "groups": {
-          "awaitingVienna": 67,
+          "awaitingVienna": 75,
           "awaitingMedia": 33,
-          "awaitingOriginal": 20,
-          "awaitingAdCreative": 1,
-          "awaitingModelResponse": 7,
-          "retryLater": 0,
-          "candidateFollowUp": 3,
-          "review": 113
+          "awaitingOriginal": 24,
+          "awaitingAdCreative": 2,
+          "awaitingModelResponse": 9,
+          "retryLater": 3,
+          "candidateFollowUp": 1,
+          "review": 249
         }
       },
       "media": {
@@ -223,7 +223,7 @@
         "missingOriginal": 20
       },
       "repeatReads": {
-        "asOf": "2026-12-29T00:28:16.748Z",
+        "asOf": "2026-12-29T02:03:15.460Z",
         "stale": false,
         "control": {
           "profiles": 0,
@@ -256,19 +256,19 @@
     "sourceChecks": {
       "measured": 17,
       "failed": 0,
-      "partial": 7,
+      "partial": 6,
       "stale": 3,
       "zeroDelivery": 0
     },
     "elapsedEndDates": 0,
     "media": {
-      "open": 53,
+      "open": 152,
       "over24h": 0,
       "fresh": true,
-      "postsFetched": 3662,
-      "analyzed": 0,
+      "postsFetched": 3464,
+      "analyzed": 3,
       "ocr": 0,
-      "cached": 3,
+      "cached": 26,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -289,7 +289,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-29T02:11:27.825Z",
+    "observedAt": "2026-12-29T02:30:56.158Z",
     "inventoryCandidates": 363,
     "inventoryDistinct": 358,
     "sources": [
@@ -322,24 +322,24 @@
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-29T00:48:56.457Z",
-        "startedAt": "2026-12-29T00:28:16.748Z",
-        "finishedAt": "2026-12-29T00:48:56.457Z",
-        "outcome": "partial",
+        "observedAt": "2026-12-29T02:28:48.522Z",
+        "startedAt": "2026-12-29T02:03:15.460Z",
+        "finishedAt": "2026-12-29T02:28:48.522Z",
+        "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 3662,
+          "freshPostsFetched": 3464,
           "freshlyVerified": 8,
           "retained": 59,
-          "newCollectorIds": 3
+          "newCollectorIds": 0
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 3,
-          "currentVienna": null,
-          "confirmedSlack": 1,
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
           "confirmedApproved": 0,
-          "observedPublic": null
+          "observedPublic": 0
         }
       },
       {
@@ -986,8 +986,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-29T02:12:40.559Z",
-    "runId": "52430927148",
+    "observedAt": "2026-12-29T02:31:58.836Z",
+    "runId": "52433432404",
     "checked": 26,
     "sourceValid": 0,
     "blocked": 26,
@@ -1293,7 +1293,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-29T02:12:36.236Z",
+      "observedAt": "2026-12-29T02:31:54.039Z",
       "knownKeys": 996
     },
     "repositoryFeed": {

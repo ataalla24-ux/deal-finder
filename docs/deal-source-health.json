@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T02:11:27.825Z",
+  "generatedAt": "2026-12-29T02:30:56.158Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -616,6 +616,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 64,
+        "totalDeals": 67
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 42,
@@ -668,18 +674,18 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 82,
-        "totalDeals": 67,
-        "fresh1dCount": 17
-      },
-      {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
         "coverageScore": 82,
         "totalDeals": 63,
         "fresh1dCount": 35
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 81,
+        "totalDeals": 67,
+        "fresh1dCount": 16
       },
       {
         "sourceKey": "events",
@@ -729,17 +735,17 @@
         "totalDeals": 7
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
         "precisionScore": 60,
-        "totalDeals": 67
+        "totalDeals": 3
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
+        "sourceWeightScore": 61,
         "totalDeals": 67
       },
       {
@@ -836,7 +842,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -940,7 +945,7 @@
       "uniqueDeals": 65,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 17,
+      "fresh1dCount": 16,
       "fresh7dCount": 61,
       "viennaCount": 49,
       "foodDrinkCount": 26,
@@ -952,28 +957,28 @@
         "Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-29T00:28:16.748Z",
-        "finishedAt": "2026-12-29T00:48:56.457Z",
-        "observedAt": "2026-12-29T00:48:56.457Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-29T02:03:15.460Z",
+        "finishedAt": "2026-12-29T02:28:48.522Z",
+        "observedAt": "2026-12-29T02:28:48.522Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3662,
+          "freshPostsFetched": 3464,
           "freshlyVerified": 8,
           "retained": 59,
-          "newCollectorIds": 3
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-28T22:46:54.735Z"
+        "lastSuccessfulAt": "2026-12-29T02:28:48.522Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
-        "currentVienna": null,
-        "confirmedSlack": 1,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 63,
@@ -982,7 +987,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.3,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
@@ -1026,15 +1031,14 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 50,
-      "missionFitScore": 48,
-      "coverageScore": 82,
-      "precisionScore": 60,
-      "sourceWeightScore": 58
+      "healthScore": 64,
+      "missionFitScore": 46,
+      "coverageScore": 81,
+      "precisionScore": 59,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
