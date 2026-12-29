@@ -1,0 +1,50 @@
+name: Power Pending Recovery
+
+# Separate from scheduled provider runs. Recovery shares the publication
+# lock but cannot claim a scan slot or be counted as a provider attempt.
+on:
+  workflow_dispatch:
+    inputs:
+      recover_failed_run_id:
+        description: 'Run ID of a Power scan that failed only at publication in the last 24 hours'
+        type: string
+        required: true
+
+concurrency:
+  group: power-scraper
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  recover-pending:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_failed_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: node --test scripts/test-power-recover-pending.mjs
+      - name: Recover only saved Power candidates without requesting pages
+        id: recover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_RUN_ID: ${{ inputs.recover_failed_run_id }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scripts/recover-power-pending.mjs
+      - name: Commit recovered Power candidates for normal central review
+        if: steps.recover.outputs.added != '0'
+        run: |
+          node scripts/commit-generated.mjs --message "Recover outstanding Power candidates from stored observations" --files docs/deals-pending-power.json docs/power-scraper-report.json docs/deal-pipeline-last-run-power.json docs/deal-pipeline-runs-power.json

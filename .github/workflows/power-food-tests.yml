@@ -125,7 +125,9 @@ on:
       - "scraper/slack-approve.js"
       - "scripts/test-power-*.mjs"
       - "scripts/recover-power-pending.mjs"
+      - "scripts/prepare-power-browser.mjs"
       - ".github/workflows/power-scraper.yml"
+      - ".github/workflows/power-pending-recovery.yml"
       - "scripts/fixtures/power-cuadro-*.html"
       - "scripts/fixtures/power-mediamarkt-queued-20261123.json"
       - "scripts/test-mcdonalds-foodora-footnote.mjs"
@@ -256,7 +258,9 @@ on:
       - "scraper/slack-approve.js"
       - "scripts/test-power-*.mjs"
       - "scripts/recover-power-pending.mjs"
+      - "scripts/prepare-power-browser.mjs"
       - ".github/workflows/power-scraper.yml"
+      - ".github/workflows/power-pending-recovery.yml"
       - "scripts/fixtures/power-cuadro-*.html"
       - "scripts/fixtures/power-mediamarkt-queued-20261123.json"
       - "scripts/test-mcdonalds-foodora-footnote.mjs"
@@ -326,6 +330,7 @@ jobs:
           node scripts/test-instagram-ai-agent.mjs
           node scripts/test-wien-deals-combined.mjs
           node scripts/test-power-food.mjs
+          node --test scripts/test-power-food-render-verification.mjs
           node --test scripts/test-power-cuadro-links.mjs
           node --test scripts/test-power-marktguru-cashback.mjs
           node --test scripts/test-power-nonalcoholic-offer.mjs scripts/test-power-weekly-bakery.mjs

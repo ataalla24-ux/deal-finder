@@ -133,9 +133,18 @@ jobs:
         with:
           target_ts: ${{ github.event.inputs.message_ts }}
 
+      - name: Prepare browser for eligible Power approvals
+        id: power_browser
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          TARGET_SLACK_MESSAGE_TS: ${{ github.event.inputs.message_ts }}
+        run: node scripts/prepare-power-browser.mjs approval
+
       - name: ✅ Read Slack ✅ Reactions & Approve
         id: approval
         env:
+          POWER_BROWSER_VERIFY: ${{ steps.power_browser.outputs.ready || '0' }}
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
           COMMUNITY_QUEUE_PATH: .community-internal/queue.json
           SENTRY_DISABLED: '1'

@@ -1,7 +1,8 @@
 import { load } from "cheerio";
 import { isDeepStrictEqual } from "node:util";
 import { POWER_FOOD_SOURCES, isAllowedFoodUrl } from "./power-food-sources.js";
-import { extractFoodOffers } from "./power-food-extraction.js";
+import { extractFoodOffers, foodText } from "./power-food-extraction.js";
+import { fetchRenderedPowerPage, renderedPowerTarget } from './power-food-render.js';
 import { sourceHttpError } from "./source-http-policy.js";
 import { extractCouponMediaOffers } from './official-coupon-media.js';
 import { parseExpiryShape } from './expiry-utils.js';
@@ -211,6 +212,24 @@ export async function fetchOfficialFoodPage(url, source, { powerScan = false, ch
   throw new Error("Redirect limit");
 }
 
+// The same page also contains a generic FAQ and several more expensive
+// menus. Only the canonical freshly extracted Small card is eligible. Keep
+// branch participation and the end date unknown for normal human review.
+function matchesRenderedSmall(deal, match, response, now) {
+  if (deal.id !== match.id || deal.type !== match.type || deal.url !== match.url
+    || deal.evidence?.source !== 'official-merchant-page' || deal.evidence.sourceUrl !== match.url
+    || deal.evidence.merchantSourceKey !== match.source || deal.evidence.media
+    || !preservesKnownPeriod(deal, match, now)) return false;
+  const visible = foodText(response.visibleText);
+  const section = /King Deal Small\s*[–-]\s*(.+?) King Deal Regular/i.exec(match.description)?.[1];
+  const prices = value => value?.match(/\d+(?:[,.]\d{1,2})?\s*€/g)?.map(p=>p.replace(/\s/g,''));
+  const titlePrices = prices(match.title), sectionPrices = prices(section);
+  return titlePrices?.length === 1 && sectionPrices?.length === 2
+    && sectionPrices.every(price=>price===titlePrices[0]) && section.includes(match.title)
+    && visible.replace(/\s/g,'').includes(match.description.replace(/\s/g,''))
+    && visible.includes('Die Verfügbarkeit kann je nach Restaurant und Aktionszeitraum variieren.');
+}
+
 export async function verifyOfficialFoodDeal(deal, options = {}) {
   if (deal.originSource !== "power-official-food") return null;
   const source = POWER_FOOD_SOURCES.find(
@@ -223,13 +242,14 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
     return { ok: false, deferred: true, reason: 'coupon-tools-unavailable' };
   const cache = options.cache || new Map();
   const now = options.now || new Date();
+  const rendered = renderedPowerTarget(deal.url, source);
   const key = source.name + "|" + deal.url;
   if (!currentFetches.has(cache)) currentFetches.set(cache, new Map());
   const fetches = currentFetches.get(cache);
   if (!cache.has(key))
     cache.set(
       key,
-      (options.fetchPage || fetchOfficialFoodPage)(deal.url, source).then(response => {
+      (options.fetchPage || (rendered ? fetchRenderedPowerPage : fetchOfficialFoodPage))(deal.url, source).then(response => {
         fetches.set(key, { response, requestedUrl: deal.url, checkedAt: now.toISOString() });
         return response;
       }).catch(
@@ -238,6 +258,10 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
     );
   const response = await cache.get(key);
   if (response.error) return { ok: false, reason: "source-unavailable" };
+  if (rendered && (response.status !== 200 || response.finalUrl !== deal.url || response.truncated
+      || !response.browserFallback || fetches.get(key)?.response !== response
+      || fetches.get(key).checkedAt !== now.toISOString()))
+    return { ok:false, reason:'browser-render-incomplete' };
   let parsed = extractFoodOffers(response.html, source, {
     now,
     pageUrl: response.finalUrl || deal.url,
@@ -282,7 +306,8 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
   );
   if (match && source.cashbackCampaigns && (match.id !== deal.id || response.finalUrl !== deal.url || response.status !== 200))
     return { ok: false, reason: 'cashback-campaign-mismatch' };
-  if (!match) return { ok: false, reason: "offer-not-on-current-page" };
+  if (!match || (rendered && !matchesRenderedSmall(deal, match, response, now)))
+    return { ok: false, reason: "offer-not-on-current-page" };
   const timing = match.evidence.offerTiming;
   const current =
     source.currentOffers || Boolean(timing.validUntil || timing.recurring || (source.cashbackCampaigns && timing.kind === 'ongoing'));

@@ -25,6 +25,7 @@ on:
       - "TikTok Deal Scanner"
       - "Wien Deals Combined"
       - "Power Scraper"
+      - "Power Pending Recovery"
       - "Vienna Merchant Discovery"
       - "Flights Vienna Scraper"
       - "Gutscheine.at Scraper"
@@ -143,6 +144,15 @@ jobs:
           SOCIAL_FOOD_REVIEW_SEND_ALL: '1'
         run: npm run social-food:audit
 
+      # The ordinary Power crawler can read rendered offers. Verify the same
+      # allowed page here, without giving the browser the delivery credentials.
+      - name: Prepare browser for eligible Power rechecks
+        id: power_browser
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node scripts/prepare-power-browser.mjs dispatch
+
       - name: Send validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'
         # Keep malformed Unicode out of Slack block payloads.
@@ -150,6 +160,7 @@ jobs:
         run: |
           node scripts/test-slack-unicode.mjs
           SENTRY_DISABLED=1 node scripts/test-slack-delivery-state.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-power-food-render-verification.mjs
           SENTRY_DISABLED=1 node scripts/test-discovery-non-consumer-offers.mjs
           SENTRY_DISABLED=1 node scripts/test-map-location-classification.mjs
           node scripts/test-generated-state-merge.mjs
@@ -165,6 +176,7 @@ jobs:
       - name: Deliver validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'
         env:
+          POWER_BROWSER_VERIFY: ${{ steps.power_browser.outputs.ready || '0' }}
           DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
           DISCOVERY_STATE_REQUIRED: '1'
           DISCOVERY_STATE_DURABLE: '1'

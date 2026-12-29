@@ -56,7 +56,8 @@ const guideScripts=new Set([
 const districtGuides='scripts/blog-district-guides.mjs';
 const seoPage='scripts/generate-seo-deals-page.mjs';
 const seoTest='scripts/test-seo-deals-page.mjs';
-export const changedInstagramSeo=changes=>[seoPage,seoTest].filter(file=>changes.has(file));
+const ownerPhotos='reviews/owner-photo-replacements.json';
+export const isolatedInstagramInputs=changes=>[seoPage,seoTest,ownerPhotos].filter(file=>changes.has(file));
 function scriptBlob(check,id) {
   const blob=check('cat-file','blob',id);
   return blob.status===0 && !/[\0\r\u2028\u2029\ufffd]/.test(blob.stdout) ? blob.stdout : null;
@@ -111,6 +112,95 @@ function districtCopyOnly(check,before,after) {
   const original=snapshot(before);
   return original!==null && original===snapshot(after);
 }
+// A photo correction on the live feed is independent of Instagram intake.
+// Replay each append at its own parent, never against an unrelated later
+// copy of the feed. Only the tested local validator runs. A successful check
+// permits private intake and isolated Meta outputs, never a photo publication.
+function ownerPhotoAppends(check,readBytes,base,head) {
+  let scratch;
+  try {
+    const git=(...args)=>{
+      const result=check(...args);
+      if(result.status!==0) throw Error('unavailable owner decision history');
+      return result.stdout;
+    };
+    const range=base+'..'+head;
+    if(git('rev-list','--merges','--max-count=1',range)) return false;
+    const commits=git('log','--reverse','--format=%H',range,'--',ownerPhotos).trim().split('\n');
+    if(commits.length>16 || !commits.every(id=>/^[a-f0-9]{40}$/.test(id))) return false;
+    const blob=(ref,file)=>{
+      const row=git('ls-tree','-z',ref,'--',file);
+      const match=/^100644 blob ([a-f0-9]{40})\t/.exec(row);
+      if(!match || row!==match[0]+file+'\0') throw Error('invalid owner decision input');
+      return match[1];
+    };
+    const read=(ref,file)=>git('cat-file','blob',blob(ref,file));
+    const manifest=ref=>{
+      const raw=read(ref,ownerPhotos), value=JSON.parse(raw);
+      if(Buffer.byteLength(raw)>1_000_000 || value.version!==1 || !Array.isArray(value.decisions) || value.decisions.length>1000
+          || raw!==JSON.stringify({version:1,decisions:value.decisions},null,2)+'\n') throw Error('invalid owner decision list');
+      return value.decisions;
+    };
+    const feed=ref=>JSON.parse(read(ref,'docs/deals.json')).deals;
+    const deal=(rows,id)=>{
+      const matches=rows.filter(row=>row?.id===id);
+      if(matches.length!==1) throw Error('ambiguous owner decision');
+      return matches[0];
+    };
+    const {approvedDealPhotoURL,photoDigest,inspectOriginalJPEG}=createRequire(import.meta.url)('./deal-photo-contract.mjs');
+    const {readBoundPhotoSnapshot,validatePhotoPermission}=createRequire(import.meta.url)('./original-deal-photo.mjs');
+    const {ownerPhotoReplacementDecision,createOwnerPhotoReplacementDecision}=createRequire(import.meta.url)('./owner-photo-replacements.mjs');
+    scratch=fs.mkdtempSync(path.join(os.tmpdir(),'meta-owner-reviews-'));
+    fs.mkdirSync(path.join(scratch,'reviews/deal-photos'),{recursive:true});
+    fs.mkdirSync(path.join(scratch,'docs/assets/approved-deal-photos'),{recursive:true});
+    let prior=manifest(base);
+    const originalCount=prior.length;
+    const latest=new Map();
+    const binding=row=>JSON.stringify([row.photoUrl,row.approvedDealImage]);
+    for(const commit of commits) {
+      const next=manifest(commit);
+      if(next.length<=prior.length || next.length-originalCount>16
+          || JSON.stringify(next.slice(0,prior.length))!==JSON.stringify(prior)) return false;
+      const before=feed(commit+'^'), after=feed(commit);
+      fs.writeFileSync(path.join(scratch,ownerPhotos),JSON.stringify({version:1,decisions:next}));
+      for(const row of next.slice(prior.length)) {
+        const from=deal(before,row.dealId), to=deal(after,row.dealId);
+        if(latest.has(row.dealId) && latest.get(row.dealId)!==binding(from)) return false;
+        for(const [record,ref] of [[from,commit+'^'],[to,commit]]) {
+          if(!approvedDealPhotoURL(record.photoUrl,row.dealId)) return false;
+          const name=path.basename(new URL(record.photoUrl).pathname);
+          const review='reviews/deal-photos/'+name+'.json';
+          const image='docs/assets/approved-deal-photos/'+name;
+          // Neither an old review nor its referenced asset may have been
+          // swapped after validation, including in an intervening feed edit.
+          const proof=blob(ref,review), asset=blob(ref,image);
+          if(proof!==blob(head,review) || asset!==blob(head,image)) return false;
+          const bytes=readBytes(asset), receipt=readBytes(proof);
+          if(bytes.status!==0 || receipt.status!==0 || receipt.stdout.length>100_000
+            || photoDigest(bytes.stdout)!==record.photoUrl.slice(-68,-4)) return false;
+          inspectOriginalJPEG(bytes.stdout);
+          validatePhotoPermission(JSON.parse(receipt.stdout));
+          fs.writeFileSync(path.join(scratch,review),receipt.stdout);
+          fs.writeFileSync(path.join(scratch,image),bytes.stdout);
+        }
+        const valid=ownerPhotoReplacementDecision(from,to,{root:scratch});
+        if(!valid || valid.decisionSha256!==row.decisionSha256) return false;
+        const rebuilt=createOwnerPhotoReplacementDecision({...row,before:from,after:to,root:scratch});
+        if(JSON.stringify(rebuilt)!==JSON.stringify(row)) return false;
+        const {review}=readBoundPhotoSnapshot(to,{root:scratch});
+        if((review.kind || 'merchant-photo')!==to.approvedDealImage.kind) return false;
+        latest.set(row.dealId,binding(to));
+      }
+      prior=next;
+    }
+    const final=feed(head);
+    return [...latest].every(([id,lock])=>{
+      const current=deal(final,id);
+      return binding(current)===lock && !!readBoundPhotoSnapshot(current,{root:scratch});
+    });
+  } catch {return false;}
+  finally {if(scratch)fs.rmSync(scratch,{recursive:true,force:true});}
+}
 function independentRemoteInputs(inputs,root,base,head,metaProducer) {
   if(!inputs.length || ![base,head].every(ref=>/^[0-9a-f]{40}$/.test(ref))) return false;
   // Central executes slack-notify. Only the two upstream Instagram jobs
@@ -119,12 +209,15 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
     && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
     && process.env.GITHUB_REF==='refs/heads/main'
     && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
-  if(!inputs.every(file=>independentReports.has(file) || guideScripts.has(file) || file===districtGuides ||
+  const photoOnly=upstream && inputs.length===1 && inputs[0]===ownerPhotos;
+  if(!photoOnly && !inputs.every(file=>independentReports.has(file) || guideScripts.has(file) || file===districtGuides ||
     (upstream && [seoPage,seoTest,'scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
       'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
-  const check=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,
-    env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
+  const options={cwd:root,timeout:15000,maxBuffer:4*1024*1024,
+    env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}};
+  const check=(...args)=>spawnSync('git',args,{...options,encoding:'utf8'});
   if(check('merge-base','--is-ancestor',base,head).status!==0) return false;
+  if(photoOnly) return ownerPhotoAppends(check,id=>spawnSync('git',['cat-file','blob',id],options),base,head);
   const diff=check('diff','--raw','--no-abbrev','--no-renames','-z',base,head,'--',...inputs);
   if(diff.status!==0) return false;
   const rows=diff.stdout.split('\0'),pending=new Set(inputs);
@@ -140,7 +233,12 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
   return pending.size===0;
 }
 export function instagramRemoteSourceChanged(files,root,base,head) {
-  const inputs=[...files].filter(file=>file && isWorkflowPreflightSource(file));
+  const names=[...files], inputs=names.filter(file=>file && isWorkflowPreflightSource(file));
+  if(inputs.includes(ownerPhotos) && names.some(file=>[
+    'docs/deal-moderation.json','docs/instagram-watchlist.json','docs/deals-pending-meta-instagram.json',
+    'docs/meta-instagram-scan-state.json','docs/meta-instagram-state.json','docs/meta-instagram-report.json',
+    'docs/meta-instagram-auth-health.json','docs/meta-instagram-alert-state.json','source-state/instagram-media-report.json',
+  ].includes(file))) return true;
   if(!inputs.length || independentRemoteInputs(inputs,root,base,head,true)) return false;
   return inputs.length!==1 || inputs[0]!=='reviews/feed-rotation.json'
     || !isGeneratedInstagramRotation({root,base,head});
