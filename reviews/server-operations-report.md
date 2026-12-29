@@ -1,13 +1,13 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2026-12-29T18:40:58.697Z
+Stand: 2026-12-29T18:44:45.203Z
 
 - 93 Live-Angebote; 266 nicht-live Entwuerfe geprueft.
 - 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
 - Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 74 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
-- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 7.944791 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 2.69292 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 178 Reservierungen, davon 163 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
+- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 7.898479 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 2.69292 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 178 Reservierungen, davon 163 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
 
 ## Naechste Schritte
 
@@ -29,7 +29,7 @@ Stand: 2026-12-29T18:40:58.697Z
 ## Aktualitaet
 
 - Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 266 unterschiedliche IDs in 266 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T18:40:56.654Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-29T18:44:43.550Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Redaktionelle Wiedervorlage
 
@@ -374,25 +374,25 @@ Lokal geprüfte Produktfotos bei blockierten Freigaben · 0 ohne passenden Treff
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 311.13 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 311.06 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 309.84 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 309.72 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 309.49 | unbekannt | 2026-12-29T18:50:05.757Z |
-| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 307.74 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 150.94 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 26.71 | unbekannt | 2026-12-29T18:50:05.757Z |
-| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 0.55 | unbekannt | 2026-12-29T23:56:56.192Z |
-| fc4g-zz2f5b | approval-review-required | 2001.41 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 1988.93 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 1985.32 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1764.47 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 1654.75 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 1521.95 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 1510.11 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 6.17 | 2026-12-29T12:31:21.064Z | unbekannt |
-| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 14.64 | 2026-12-29T04:04:48.056Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 918.29 | 2026-11-21T12:23:49.692Z | unbekannt |
+| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 311.19 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 311.12 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 309.9 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 309.79 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 309.55 | unbekannt | 2026-12-29T18:50:05.757Z |
+| g2-ofa4nm | map · waiting · venue-verification-needed · verify-venue | 307.8 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-729bbd101e30 | map · waiting · venue-verification-needed · verify-venue | 151 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-ddb79ed3095f | map · waiting · venue-verification-needed · verify-venue | 26.77 | unbekannt | 2026-12-29T18:50:05.757Z |
+| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 0.61 | unbekannt | 2026-12-29T23:56:56.192Z |
+| fc4g-zz2f5b | approval-review-required | 2001.47 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 1988.99 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 1985.39 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1764.53 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 1654.81 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 1522.01 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 1510.17 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 6.23 | 2026-12-29T12:31:21.064Z | unbekannt |
+| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 14.7 | 2026-12-29T04:04:48.056Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 918.35 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -449,7 +449,7 @@ Stand 2026-12-28T14:22:05.537Z
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T18:40:58.697Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-29T18:44:45.203Z.
 
 ### 7 Tage
 
