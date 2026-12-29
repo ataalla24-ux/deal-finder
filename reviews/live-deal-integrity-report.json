@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T16:56:16.721Z",
+  "checkedAt": "2026-12-29T17:26:20.536Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 8,
-    "original": 44,
+    "current": 5,
+    "original": 48,
     "partial": 35,
     "conflict": 0,
     "information": 4,
-    "open": 83,
+    "open": 87,
     "missingEvidence": 35,
     "informationReview": 4,
     "rows": [
@@ -455,9 +455,9 @@
       },
       {
         "id": "g2-1gkjf0g",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
         "verifiedAt": "2026-12-28T17:19:16.127Z"
       },
@@ -503,17 +503,17 @@
       },
       {
         "id": "benefit-drei-plus-b23e1ae26ce0bac1",
-        "level": "current",
+        "level": "original",
         "kind": "official-carrier-benefit",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "6fbaa7c9441e6bc51e27e9989e443b196a881607d4aa62311917ea7c0e0fae90",
         "verifiedAt": "2026-12-28T17:19:16.127Z"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
-        "level": "current",
+        "level": "original",
         "kind": "official-carrier-benefit",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "31b007fff4b691aa24cc0e62c8c4b5abbd93954dac21696fd693bdf27ba5a417",
         "verifiedAt": "2026-12-28T17:23:04.748Z"
       },
@@ -623,9 +623,9 @@
       },
       {
         "id": "g2-31pd49",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "3853d009431a3f7c30e1521fdbdd02175f2ba547d24df5c2f75f76518474ad57",
         "verifiedAt": "2026-12-28T17:23:04.748Z"
       },
@@ -691,7 +691,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
-        "verifiedAt": "2026-12-28T17:19:16.127Z"
+        "verifiedAt": "2026-12-29T17:26:09.551Z"
       },
       {
         "id": "top-6",
@@ -766,12 +766,20 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
+      },
+      {
+        "id": "g2-mpwntm",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "adb13c19788ac331ff8c32169050f53334c1c14fb19bff5b9dc97deb4912383a",
+        "verifiedAt": "2026-12-29T17:26:12.494Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-90dcb991f65d4c82ffdd",
+  "inputFeedVersion": "ff1-c1f6729c692e7de93f7f",
   "assessedCount": 91,
-  "finalCount": 91,
+  "finalCount": 92,
   "assessedIds": [
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
@@ -956,9 +964,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "g2-mpwntm"
   ],
-  "finalAssessedCoreHash": "b5f5515500f023599f93a7baa9356eacef1448207c17372fc941844be5a34adb",
+  "finalAssessedCoreHash": "8dbd160865e8372fcddca405b0e68f2f95bbfb11ebe7d281839389065a434888",
   "source": [
     {
       "id": "flight-edb97cf1902cf8dd42ce",
@@ -1923,7 +1932,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -1938,7 +1947,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "g2-awsiz4",
@@ -2360,6 +2369,21 @@
     },
     {
       "id": "jesuszentrum-events",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-mpwntm",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2831,6 +2855,11 @@
         "id": "jesuszentrum-events",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "g2-mpwntm",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       }
     ],
     "removals": [],
@@ -3271,7 +3300,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -3451,11 +3480,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 91,
+      "assessedCount": 92,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 91,
+      "keptCount": 92,
       "assessments": [
         {
           "id": "flight-edb97cf1902cf8dd42ce",
@@ -3827,7 +3856,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -4002,6 +4031,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-mpwntm",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -4037,9 +4072,50 @@
           "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
           "checkedAt": "2026-12-28T17:58:05.592Z"
         }
+      },
+      {
+        "id": "g2-mpwntm",
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-29T17:26:12.494Z",
+          "checkedAt": "2026-12-29T17:26:12.494Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-29T17:26:12.494Z"
+        }
       }
     ],
-    "restored": [],
+    "restored": [
+      {
+        "id": "g2-mpwntm",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-29T17:26:12.494Z",
+          "checkedAt": "2026-12-29T17:26:12.494Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -4128,7 +4204,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "g2-mpwntm"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
