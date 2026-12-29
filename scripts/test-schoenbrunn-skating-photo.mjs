@@ -10,6 +10,12 @@ import {readUnlabelledCatalogPhoto} from '../scraper/owned-catalog-photos.js';
 import {refreshPendingDealPhoto} from './refresh-pending-deal-photo.mjs';
 import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
 import {applyPendingEdit} from '../referrals-worker/src/pending-deal-editor.js';
+import {projectEnrichmentDeal,updateDealEnrichment} from '../scraper/deal-enrichment-state.js';
+import {normalizeDealRecord} from '../scraper/deal-normalization-utils.js';
+import {applyLiveDealEditsToBundle,loadLiveDealEditStore} from './live-deal-edits-lib.mjs';
+import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
+import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
+import {reconcileMapEnrichment} from './enrich-deal-map.mjs';
 
 const key='schoenbrunn-ice-skating', now=new Date('2026-12-30T00:00:00Z');
 const imageSha='931fc3af6a2495523e75a1c3800443892dde25668f0014c0f647f6899f446fc0';
@@ -116,6 +122,47 @@ for (const mode of ['ordinary scan','pending edit']) test(mode+' replaces only a
   const approved=await approve(signed);
   assert.equal(approved.approvedDealImage?.assetKey,key);
   assert.equal(approved.approvedDealImage.sha256,imageSha);
+  const live=updateDealEnrichment({...approved,approvalPublicationMode:'two-stage-v1',
+    pipelineLifecycle:{...approved.pipelineLifecycle,stage:'published',publishedAt:now.toISOString()}},
+    {now,pendingFields:['map']});
+  const projected=projectEnrichmentDeal(live);
+  assert.equal(projected.distance,'Wien · Standort folgt');
+  assert.equal(projected.address,undefined);
+  assert.equal(offerPhotoScope({...draft,distance:projected.distance}),null);
+  const store=loadLiveDealEditStore(path.join(root,'docs/live-deal-edits.json'));
+  const verify=async row=>{
+    const replay=applyLiveDealEditsToBundle({deals:[normalizeDealRecord(row)]},store);
+    const [feed]=stampDealsFeedBundle(replay.bundle,{nowIso:now.toISOString()}).deals;
+    assert.equal(feed.photoUrl,approved.photoUrl);
+    assert.deepEqual(feed.approvedDealImage,approved.approvedDealImage);
+    assert.equal((await validateOriginalDealPhotos([feed],{root})).errors,0);
+    return feed;
+  };
+  await verify(projected);
+  for(const delta of [{enrichmentPending:false},{enrichmentFields:[]},{approvalPublicationMode:''},
+    {address:'Wien'},{location:'Andere Filiale'},{latitude:48.2},{distance:'Anderer Standort'},
+    {pipelineLifecycle:signed.pipelineLifecycle},{approvedDealImage:undefined},{merchantLocationEvidence:{}},
+    {approvedDealImage:{...approved.approvedDealImage,sha256:'0'.repeat(64)}},{photoUrl:''},
+    {description:projected.description+' Andere Bedingungen.'}])
+    assert.equal(offerPhotoScope({...projected,...delta}),null);
+  // Synthetic map fixture only. An expired December event cannot resolve
+  // the ice rink. A later verified single-site result preserves the receipt.
+  const resolve=point=>reconcileMapEnrichment([projected],{
+    report:{deals:[{id:projected.id,status:'mapped',locationCount:1}]},catalog:{},
+    map:{locations:[{dealIds:[projected.id],confidence:1,source:'test-only',
+      name:projected.brand,latitude:48.2,longitude:16.3,...point}]},
+  },{now}).deals[0];
+  const stale=resolve({address:'Ehrenhof, Schloss Schönbrunn, 1130 Wien',validUntil:'2026-12-12'});
+  assert.equal(stale.distance,projected.distance);
+  await verify(stale);
+  const resolved=resolve({address:'Eislaufplatz Schönbrunn, 1130 Wien',validUntil:'2027-01-06'});
+  assert.equal(resolved.enrichmentPending,false);
+  assert.equal((await verify(resolved)).distance,resolved.address);
+  assert.equal(offerPhotoScope({...resolved,location:'Andere Filiale'}),null);
+  assert.equal(offerPhotoScope({...resolved,longitude:undefined}),null);
+  const unrelated='Andere Filiale Schönbrunn, 1130 Wien';
+  assert.equal(offerPhotoScope({...resolved,address:unrelated,distance:unrelated}),null);
+  assert.equal(offerPhotoScope({...resolved,approvedDealImage:undefined}),null);
   Date.now.mock.mockImplementation(()=>Date.parse('2027-01-07T10:00:00Z'));
   const {review}=await inspectBoundOriginalPhoto(approved,{root});
   assert.equal(review.ownedCatalog.assetKey,key);

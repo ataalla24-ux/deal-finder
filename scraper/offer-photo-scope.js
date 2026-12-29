@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {ENRICHMENT_MODE,MAP_INPUT_FIELDS} from './deal-enrichment-state.js';
 
 export const DECEMBER_CAMPAIGN_PHOTOS = Object.freeze([
   {key:'raw-grey-mullet',subject:'Frische Meeräsche auf Eis'},
@@ -61,6 +62,30 @@ function stayCampaign(d) {
 }
 
 const skatingSymbol={key:'schoenbrunn-ice-skating',subject:'Eislaufen auf einem winterlichen Freiluftplatz'};
+function skatingLocation(d) {
+  if (d.distance==='Schloss Schönbrunn, 1130 Wien') return true;
+  // projectEnrichmentDeal masks the map fields before the live edit replay.
+  // Retain only the exact, already locked illustration for that public view.
+  // An unapproved preview must still show the verified venue.
+  const lock=d.approvedDealImage;
+  if (d.approvalPublicationMode!==ENRICHMENT_MODE || !Array.isArray(d.enrichmentFields)) return false;
+  const pending=d.distance==='Wien · Standort folgt' && d.enrichmentPending===true
+    && d.enrichmentFields.length===1 && d.enrichmentFields[0]==='map'
+    && MAP_INPUT_FIELDS.every(k=>k==='distance' || d[k]===undefined || d[k]==='');
+  // Only reconcileMapEnrichment supplies this completed single-site view.
+  // This neither supplies map coordinates nor approves a particular pin.
+  const mapped=d.enrichmentPending===false && !d.enrichmentFields.length
+    && d.location===d.brand && d.address===d.distance && typeof d.address==='string'
+    && d.city==='Wien' && d.postalCode==='1130' && d.address==='Eislaufplatz Schönbrunn, 1130 Wien'
+    && Number.isFinite(d.latitude) && d.latitude>=48.10 && d.latitude<=48.35
+    && Number.isFinite(d.longitude) && d.longitude>=16.15 && d.longitude<=16.60;
+  return (pending || mapped)
+    && d.pipelineLifecycle?.stage==='published' && d.pipelineLifecycle.manualDecision==='approved'
+    && lock?.status==='locked' && lock.version===1 && lock.catalogVersion===2 && lock.selectionVersion===8
+    && lock.assetKey===skatingSymbol.key && lock.kind==='editorial-illustration'
+    && lock.sha256==='931fc3af6a2495523e75a1c3800443892dde25668f0014c0f647f6899f446fc0'
+    && lock.photoUrl===d.photoUrl && d.photoUrl==='https://freefinder.at/assets/approved-deal-photos/e5aae26f9af7da1e-'+lock.sha256+'.jpg';
+}
 function skatingCampaign(d) {
   const proof=d.evidence, venue=d.merchantLocationEvidence, lock=d.approvedDealImage;
   if (d.id!=='benefit-drei-plus-bc9830c4ee323086' || d.category!=='kultur' || d.type!=='rabatt'
@@ -71,7 +96,7 @@ function skatingCampaign(d) {
     || proof.contentHash!=='a94da306cf6ef6a9c66d47724cfa90d5721f685d37b1eabef6b943cdcec3bdd9'
     || !Number.isFinite(Date.parse(proof.checkedAt)) || typeof proof.textSample!=='string'
     || createHash('sha256').update(proof.textSample).digest('hex')!=='8434d2bc56c6d967828a1c92e8177dcc15de760c07b17002fdf18afa91de1aaa'
-    || d.viennaVerified!==true || d.distance!=='Schloss Schönbrunn, 1130 Wien'
+    || d.viennaVerified!==true || !skatingLocation(d)
     || venue?.url!=='https://www.weihnachtsmarkt-schoenbrunn.at/wissenswertes'
     || venue.text!=='Eislaufen am Weihnachtsmarkt Schloss Schönbrunn. Adresse: Schloss Schönbrunn, 1130 Wien, Österreich.'
     || d.title!=='Drei: 50 % auf zwei Eislauftickets in Schönbrunn' || typeof d.description!=='string'
