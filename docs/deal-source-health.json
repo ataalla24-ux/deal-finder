@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T20:01:47.595Z",
+  "generatedAt": "2026-12-29T20:19:14.163Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-29T18:53:50.838Z",
+      "lastPublicCheck": "2026-12-29T20:16:59.157Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -65,9 +65,9 @@
       "windows": [
         {
           "days": 7,
-          "publicCampaigns": 10,
+          "publicCampaigns": 11,
           "fallbackIds": 8,
-          "observedIds": 10,
+          "observedIds": 11,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -110,6 +110,14 @@
               "secondaryIds": 0
             },
             {
+              "sourceKey": "gastro2",
+              "mapped": true,
+              "publicCampaigns": 1,
+              "observedIds": 1,
+              "fallbackIds": 0,
+              "secondaryIds": 0
+            },
+            {
               "sourceKey": "firecrawl2",
               "mapped": true,
               "publicCampaigns": 0,
@@ -127,14 +135,6 @@
             },
             {
               "sourceKey": "food3",
-              "mapped": true,
-              "publicCampaigns": 0,
-              "observedIds": 0,
-              "fallbackIds": 0,
-              "secondaryIds": 0
-            },
-            {
-              "sourceKey": "gastro2",
               "mapped": true,
               "publicCampaigns": 0,
               "observedIds": 0,
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 62,
+          "publicCampaigns": 63,
           "fallbackIds": 49,
-          "observedIds": 62,
+          "observedIds": 63,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -352,8 +352,8 @@
             {
               "sourceKey": "gastro2",
               "mapped": true,
-              "publicCampaigns": 4,
-              "observedIds": 4,
+              "publicCampaigns": 5,
+              "observedIds": 5,
               "fallbackIds": 4,
               "secondaryIds": 0
             },
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-29T19:15:12.279Z",
-      "lastPublicCheck": "2026-12-29T18:53:50.838Z",
+      "feedbackUpdatedAt": "2026-12-29T20:12:01.477Z",
+      "lastPublicCheck": "2026-12-29T20:16:59.157Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
         "confirmedApproved": 2,
@@ -1066,7 +1066,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 61,
+        "confirmedSlack": 60,
         "confirmedApproved": 3,
         "observedPublic": 3
       },
@@ -1356,7 +1356,7 @@
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 5,
         "confirmedApproved": 1,
-        "observedPublic": 0
+        "observedPublic": 1
       },
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
@@ -2853,26 +2853,27 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-28T19:25:03.885Z",
-        "finishedAt": "2026-12-28T19:27:56.695Z",
-        "observedAt": "2026-12-28T19:27:56.695Z",
+        "startedAt": "2026-12-29T20:10:35.986Z",
+        "finishedAt": "2026-12-29T20:14:11.856Z",
+        "observedAt": "2026-12-29T20:14:11.856Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 5,
+          "rawCandidates": 7,
+          "normalizedCandidates": 10,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 1,
+          "rejectedDeals": 6,
           "retained": 0
         },
-        "durationMs": 172810,
+        "durationMs": 215870,
         "rejectedByReason": {
-          "non-guaranteed-prize": 1
+          "non-guaranteed-prize": 5,
+          "wrong-owner": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-28T19:27:56.695Z"
+        "lastSuccessfulAt": "2026-12-29T20:14:11.856Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
