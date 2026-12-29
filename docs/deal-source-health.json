@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:55:36.610Z",
+  "generatedAt": "2026-12-29T21:59:18.169Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-29T21:42:19.032Z",
+      "feedbackUpdatedAt": "2026-12-29T21:56:50.697Z",
       "lastPublicCheck": "2026-12-29T20:26:20.586Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 323,
-    "uniqueCandidates": 312,
-    "distinctCandidates": 317,
+    "totalCandidates": 326,
+    "uniqueCandidates": 315,
+    "distinctCandidates": 320,
     "duplicateClusters": 5,
     "topHealthySources": [
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 66,
+        "totalDeals": 4
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -626,8 +632,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 63,
-        "totalDeals": 5
+        "missionFitScore": 69,
+        "totalDeals": 4
       },
       {
         "sourceKey": "vienna-websites",
@@ -659,9 +665,9 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 51,
-        "totalDeals": 25,
-        "fresh1dCount": 25
+        "coverageScore": 55,
+        "totalDeals": 29,
+        "fresh1dCount": 29
       },
       {
         "sourceKey": "events",
@@ -695,8 +701,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 67,
-        "totalDeals": 5
+        "precisionScore": 72,
+        "totalDeals": 4
       },
       {
         "sourceKey": "vienna-websites",
@@ -718,6 +724,12 @@
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 4
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -741,12 +753,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "sourceWeightScore": 44,
         "totalDeals": 8
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 44,
-        "totalDeals": 5
       }
     ],
     "topSourcesToFix": [
@@ -811,9 +817,7 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [
-        "wien-combined"
-      ],
+      "failedSources": [],
       "completedWithErrors": [
         "gastro2",
         "instagram-apify2",
@@ -827,6 +831,104 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 4,
+      "uniqueDeals": 1,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 2,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 4,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 € 📍 Only Noodle",
+        "Budget Bites = only €1–10 eats",
+        "🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to districts 2, 3, 20, 21 & 22 🥤 Free Pepsi with direct order"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-29T21:52:24.568Z",
+        "finishedAt": "2026-12-29T21:56:38.015Z",
+        "observedAt": "2026-12-29T21:56:38.015Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 42,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 95,
+          "retained": 2
+        },
+        "durationMs": 253447,
+        "rejectedByReason": {
+          "no-concrete-offer": 67,
+          "non-offer-content": 1,
+          "excluded-promotion-type": 4,
+          "general-recommendation": 7,
+          "alcohol-offer": 7,
+          "weak-food-offer": 2,
+          "post-too-old": 7
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-29T21:56:38.015Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.3,
+      "duplicateRate": 0.8,
+      "fresh1dRate": 0.5,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 66,
+      "missionFitScore": 69,
+      "coverageScore": 16,
+      "precisionScore": 72,
+      "sourceWeightScore": 58
+    },
     {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
@@ -1491,6 +1593,89 @@
       "sourceWeightScore": 31
     },
     {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 29,
+      "uniqueDeals": 29,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 29,
+      "fresh7dCount": 29,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 50% Rabatt auf Kinderartikel",
+        "Bis zu 70% Rabatt auf Michael Kors",
+        "Bis zu 75% Rabatt auf Mustang"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 55,
+        "confirmedApproved": 6,
+        "observedPublic": 2
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 52,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 27
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 26,
+      "coverageScore": 55,
+      "precisionScore": 28,
+      "sourceWeightScore": 32
+    },
+    {
       "sourceKey": "power",
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
@@ -1602,89 +1787,6 @@
       "sourceWeightScore": 37
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 25,
-      "uniqueDeals": 25,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 25,
-      "fresh7dCount": 25,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bis zu 50% Rabatt auf Kinderartikel",
-        "Bis zu 70% Rabatt auf Michael Kors",
-        "Bis zu 75% Rabatt auf Mustang"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 55,
-        "confirmedApproved": 6,
-        "observedPublic": 2
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 50.9,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 23
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 26,
-      "coverageScore": 51,
-      "precisionScore": 28,
-      "sourceWeightScore": 31
-    },
-    {
       "sourceKey": "member-benefits",
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
@@ -1782,9 +1884,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 40,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 42,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "vienna-websites",
@@ -1994,7 +2096,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
+        "confirmedSlack": 6,
         "confirmedApproved": 4,
         "observedPublic": 2
       },
@@ -2027,98 +2129,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 26,
       "sourceWeightScore": 21
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 5,
-      "uniqueDeals": 2,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
-      "fresh7dCount": 5,
-      "viennaCount": 4,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to districts 2, 3, 20, 21 & 22 🥤 Free Pepsi with direct order",
-        "Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside",
-        "Gold essen für 1.60 €?"
-      ],
-      "lastRun": {
-        "status": "failed",
-        "outcome": "failed",
-        "startedAt": "2026-12-29T20:22:53.200Z",
-        "finishedAt": "2026-12-29T20:27:34.466Z",
-        "observedAt": "2026-12-29T20:27:34.466Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0
-        },
-        "durationMs": 281266,
-        "rejectedByReason": {},
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-29T07:38:23.563Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.4,
-      "duplicateRate": 0.6,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "letzter Pipeline-Lauf ist fehlgeschlagen",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 16,
-      "precisionScore": 67,
-      "sourceWeightScore": 44
     },
     {
       "sourceKey": "church-events",
