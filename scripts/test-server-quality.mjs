@@ -457,3 +457,21 @@ test('a stale derived v1 feed fails readback even if the original is intact',()=
   assert.equal(stale.status,'publication-not-confirmed');
   assert.deepEqual(stale.checks.filter(row=>!row.exact).map(row=>row.file),['deals-app.json']);
 }));
+
+test('quality separates Austrian calendar dates, absolute instants and internal review deadlines',()=>{
+  const codes=deal=>inspectSourceBackedQuality(deal,{today:'2026-11-06'}).issues.map(i=>i.code);
+  for (const validUntil of ['2026-11-05T23:59:59.999Z','2026-11-05T00:00:00.000Z','2026-11-05']) {
+    assert(!codes({validUntil}).includes('invalid-date'));
+    assert(codes({validUntil}).includes('stored-end-past'));
+    for (const extra of [{expiryKind:'review-ttl'},{expiresSource:'short-review-ttl'},{expiryEstimated:true}]) {
+      assert(codes({validUntil,...extra}).includes('period-unconfirmed'));
+      assert(!codes({validUntil,...extra}).includes('stored-end-past'));
+    }
+  }
+  assert(!codes({validUntil:'2026-11-05T23:30:00Z'}).includes('stored-end-past'));
+  for(const validUntil of ['2026-02-29T12:00:00Z','2026-11-06T24:00:00Z','2026-11-05T23:30:00','bad',1])
+    assert(codes({validUntil}).includes('invalid-date'));
+  assert(codes({validFrom:'2026-11-06T15:00:00Z',validUntil:'2026-11-06T15:00:00+01:00'}).includes('conflicting-period'));
+  assert(!codes({validFrom:'2026-11-06T15:00:00Z',validUntil:'2026-11-06'}).includes('conflicting-period'));
+  assert(codes({validOn:'2026-11-07',validUntil:'2026-11-06'}).includes('conflicting-period'));
+});

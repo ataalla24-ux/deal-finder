@@ -69,12 +69,17 @@ export function buildRecoveryQueue(live, pending, { mapContext, now = new Date()
       .slice(0, 10).map(approvalReason))];
     const approvalRecordedAt = deal.pipelineLifecycle?.manualDecision === 'approved'
       ? lastObservedTime(now, deal.pipelineLifecycle.manualDecisionAt) : null;
+    // Keep the full operational fingerprint. Only the passive comparison
+    // cohort ignores polling time. Source timestamps, URLs, proof and
+    // changes to the observed decision all remain bound to the sample.
+    const { queueValidationCheckedAt, ...sample } = deal;
+    const fingerprint = input => hash([input, audit.fingerprint, issues, key, priority]);
     return { id: deal.id, title: deal.title, source: deal.originSource || deal.source || 'unknown',
       url: deal.url, duplicateOf: duplicate || null, priority, issues, blockedReasons, queuedAt,
       ...(photoRecovery ? { photoRecovery } : {}),
       ageHours: ageHours(now, queuedAt), lastCheckedAt, approvalRecordedAt, approvalAgeHours: ageHours(now, approvalRecordedAt),
       retryAt: timestamp(deal.approvalBlock?.retryAt || deal.approvalBlock?.nextRetryAt),
-      fingerprint: hash([deal, audit.fingerprint, issues, key, priority]), automaticPublicationAllowed: false };
+      fingerprint: fingerprint(deal), sampleFingerprint: fingerprint(sample), automaticPublicationAllowed: false };
   }).sort((a,b) => Number(b.priority === 'human-review-ready') - Number(a.priority === 'human-review-ready') || a.id.localeCompare(b.id));
 }
 
@@ -162,7 +167,11 @@ export function updatePublicationPilot(previous, queue, { now = new Date(), even
   for(const sample of state.samples){
     const row=current.get(sample.id);
     sample.source=row?.source||sample.source||'unknown';
-    sample.currentFingerprintMatches=Boolean(row&&row.fingerprint===sample.fingerprint);
+    // An unlabelled legacy case can be migrated only on an exact match.
+    if (row?.sampleFingerprint && row.fingerprint===sample.fingerprint &&
+        sample.expected===null && sample.reviewStatus==='awaiting-independent-human-label')
+      sample.fingerprint=row.sampleFingerprint;
+    sample.currentFingerprintMatches=Boolean(row&&(row.sampleFingerprint||row.fingerprint)===sample.fingerprint);
   }
   state.archivedSamples ||= [];
   for(const sample of state.samples.filter(s=>!s.currentFingerprintMatches)){
@@ -178,7 +187,7 @@ export function updatePublicationPilot(previous, queue, { now = new Date(), even
     if (state.samples.length >= 50) break;
     if(counts[row.id]!==1)continue;
     if (!state.samples.some(s => s.id === row.id)) state.samples.push({
-      id: row.id, fingerprint: row.fingerprint, expected: null, observed: row.priority,
+      id: row.id, fingerprint: row.sampleFingerprint||row.fingerprint, expected: null, observed: row.priority,
       source:row.source||'unknown',currentFingerprintMatches:true,
       issues: row.issues, sampledAt: now.toISOString(), reviewStatus: 'awaiting-independent-human-label' });
   }

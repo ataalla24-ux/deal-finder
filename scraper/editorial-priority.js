@@ -9,8 +9,8 @@ export function internalReviewDeadline(deal) {
 
 export const MIN_EDITORIAL_DISCOUNT = 30;
 const DAY = 86400000;
-function readDate(value) {
-  if (typeof value !== 'string' || !/^20\d\d-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d))?$/.test(value)) return '';
+export function readDate(value) {
+  if (typeof value !== 'string' || !/^20\d\d-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.test(value)) return '';
   const day = value.slice(0,10);
   if (!Number.isFinite(Date.parse(value)) || new Date(day).toISOString().slice(0,10) !== day) return '';
   // End-of-day and midnight are historical calendar-day encodings.

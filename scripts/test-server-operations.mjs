@@ -663,3 +663,24 @@ test('photo diagnostics bind the exact current job and never grant, requeue or e
   assert.equal(get({status:'ready',dealHash:'wrong'}),'verify-binding');
   assert.equal(get({status:'ready'},{title:'Anderer Wrap'}),'verify-binding');
 });
+
+test('pilot survives only queue poll time changes, strict evidence fingerprint still rotates',()=>{
+  const queue=patch=>buildRecoveryQueue([], [{...ready,queueValidationCheckedAt:'2026-11-06T10:00:00Z',...patch}],{mapContext,now});
+  const first=queue({}), next=queue({queueValidationCheckedAt:now.toISOString()});
+  const state=updatePublicationPilot(null,first,{now});
+  assert.notEqual(first[0].fingerprint,next[0].fingerprint);
+  assert.equal(first[0].sampleFingerprint,next[0].sampleFingerprint);
+  const old=structuredClone(state);
+  old.samples[0].fingerprint=first[0].fingerprint;
+  assert.deepEqual(updatePublicationPilot(old,first,{now}).samples,state.samples);
+  assert.equal(updatePublicationPilot(state,next,{now}).archivedSamples.length,0);
+  assert.equal(updatePublicationPilot(state,next,{now}).automaticPublicationEnabled,false);
+  for(const patch of [{caption:'new evidence'},{validOn:'2026-11-07'},{brand:'Other shop'},
+    {url:'https://example.org/other'}, {evidence:{checkedAt:now.toISOString()}},
+    {approvalBlock:{reasons:['photo']}},{description:'Spend at least €10'}]) {
+    const changed=updatePublicationPilot(state,queue(patch),{now});
+    assert.equal(changed.archivedSamples.length,1);
+    assert.equal(changed.evaluatedCases,0);
+  }
+  assert.equal(old.samples[0].fingerprint,first[0].fingerprint);
+});

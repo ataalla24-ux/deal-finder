@@ -1,11 +1,9 @@
 import { createHash } from 'node:crypto';
 import { isBenefitOnlyTitle, isConditionOnlyOfferTitle } from './offer-title-utils.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
+import { internalReviewDeadline, readDate } from './editorial-priority.js';
 
 const text = value => String(value || '').replace(/\s+/g, ' ').trim();
-const exactDay = value => /^20\d{2}-\d{2}-\d{2}$/.test(value || '')
-  && Number.isFinite(Date.parse(`${value}T12:00:00Z`))
-  && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value;
 
 // This shared inspection is advisory. Source verification and human approval
 // remain independent gates; a good-looking title is not proof of a real offer.
@@ -22,11 +20,19 @@ export function inspectSourceBackedQuality(deal, { mapReview, today = '', eviden
   if (!text(deal.brand) || /^(?:Instagram|TikTok|Community Fund)$/i.test(deal.brand)) add('missing-merchant', 'Tatsaechlichen Anbieter bestaetigen.');
   else if (/(?:straße|strasse|gasse|platz|weg|allee|gürtel|guertel)\s+\d+[\w/-]*(?:\s*,.*)?$/iu.test(text(deal.brand))) add('merchant-looks-like-address', 'Als Anbieter ist offenbar eine Adresse eingetragen; Identitaet pruefen.');
   const dates = ['validOn','validFrom','validUntil'].filter(key => deal[key]);
-  if (dates.some(key => !exactDay(deal[key]))) add('invalid-date', 'Datumsfeld ungueltig; nicht automatisch raten.');
-  if (!dates.length) add('period-unconfirmed', 'Aktionszeitraum oder dauerhafte Gueltigkeit pruefen.');
-  if (deal.validFrom && deal.validUntil && deal.validFrom > deal.validUntil) add('conflicting-period', 'Beginn liegt nach dem Ende.');
-  const end = deal.validUntil || deal.validOn;
-  if (today && exactDay(end) && end < today) add('stored-end-past', 'Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen.');
+  const day = Object.fromEntries(dates.map(key => [key, readDate(deal[key])]));
+  if (dates.some(key => !day[key])) add('invalid-date', 'Datumsfeld ungueltig; nicht automatisch raten.');
+  if (!dates.length || internalReviewDeadline(deal) || deal.expiryEstimated === true) {
+    add('period-unconfirmed', 'Aktionszeitraum oder dauerhafte Gueltigkeit pruefen.');
+  } else {
+    const { validOn, validFrom, validUntil } = day;
+    if ((validFrom && validUntil && (validFrom > validUntil ||
+        (deal.validFrom.includes('T') && deal.validUntil.includes('T') && Date.parse(deal.validFrom) > Date.parse(deal.validUntil)))) ||
+        (validOn && ((validFrom && validFrom !== validOn) || (validUntil && validUntil !== validOn))))
+      add('conflicting-period', 'Datumsangaben widersprechen sich.');
+    const end = validUntil || validOn;
+    if (today && end && end < today) add('stored-end-past', 'Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen.');
+  }
   if (deal.approvalBlock || deal.metaGraphBlockingReason || deal.validity?.status === 'blocked') add('source-blocked', 'Bestehende Quellensperre bleibt wirksam.');
   if (deal.validity?.reasons?.length || deal.validity?.warnings?.length) add('upstream-validity-review', 'Vorhandene Validierungshinweise vor Freigabe erneut pruefen.');
   if (deal.evidence?.media && process.env.COUPON_TOOLS_AVAILABLE === '0') add('media-deferred', 'Bild/PDF-Pruefung wartet auf OCR-Werkzeuge.');
