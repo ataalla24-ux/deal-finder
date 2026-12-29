@@ -17,6 +17,7 @@ import { extractMerchantOfferCandidates, isMerchantWebsiteReview, merchantOfferB
   merchantPageObservation } from '../scraper/merchant-offer-discovery.js';
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
+import { publishDiscoveryCheckpoint } from './discovery-work-publish.mjs';
 import { runnerAllowed } from './vienna-daily-trigger.mjs';
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -304,6 +305,30 @@ export function saveInterruptedDaily(reservation,live,cursor,options={}) {
   saveDiscoveryState(source,state,options);
 }
 
+// Called exclusively by the owning runner after all workers have joined.
+// A private checkpoint can fail independently of the public, conditional
+// single-file write. In that case carry forward *only* proof of non-start.
+// Even a completed response in memory is not a durable response receipt.
+export function joinedDailyRecovery(reservation,live,cursor,now,operations) {
+  if(cursor===reservation.reservation.targets.length)return;
+  const proof=interruptedCompletion(reservation,live,null,cursor);
+  const suffix=recoverDailyCompletion(reservation,proof,now);
+  if(suffix===reservation || suffix.unconfirmed.length!==reservation.unconfirmed.length-proof.neverStarted.length
+      || suffix.lastRecovery?.uncertain!==cursor || suffix.lastRecovery?.recovered!==proof.neverStarted.length)
+    throw Error('Invalid Vienna untouched suffix');
+  // A later authenticated checkpoint can still supply the missing prefix.
+  // Leave the worker failure visible even when both recovery paths succeed.
+  let saved=false;
+  try { operations.save(reservation,live,cursor); saved=true; }
+  finally {
+    try { operations.publish(suffix); }
+    catch {
+      if(!saved)throw Error('Vienna recovery not persisted');
+      operations.warn('Vienna conditional write unavailable. Private journal pending.');
+    }
+  }
+}
+
 async function main(mode) {
   if(process.argv.length!==3 || !['--stage','--run','--plan'].includes(mode)) throw Error('Choose a Vienna website operation');
   const now=new Date();
@@ -340,7 +365,15 @@ async function main(mode) {
       publish(data,true);
       claim=data.reservation;
       work.store.completion=dailyCompletion(data);
-    },interrupted:(reservation,cursor)=>saveInterruptedDaily(reservation,work.store.completion,cursor),
+    },interrupted:(reservation,cursor)=>joinedDailyRecovery(reservation,work.store.completion,cursor,new Date(),{
+      save:(claim,journal,n)=>{
+        saveInterruptedDaily(claim,journal,n);
+        // Try the ordinary authenticated writer first. A concurrent change
+        // must never be treated as a successful private publication.
+        if(env.DISCOVERY_STATE_DURABLE==='1')publishDiscoveryCheckpoint('vienna-websites',{force:true});
+      },
+      publish,warn:message=>console.warn(message),
+    }),
     start:(task,at)=>recordDailyStart(work.store.completion,task,at),
     record:(task,row,policies,count,observation)=>{
       recordDailyCompletion(work.store.completion,task,row,policies);
@@ -359,7 +392,9 @@ async function main(mode) {
       } catch {
         result.report.mediaInspection={unavailable:true};
       }
-      result.report.processing=work.checkpoint();
+      // A local save can still be throttled by the private publisher. Require
+      // the sealed receipt on the durable writer before releasing any host.
+      result.report.processing=work.checkpoint({},{force:true});
     }
     publish(result);
   }

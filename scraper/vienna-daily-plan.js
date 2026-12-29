@@ -436,12 +436,27 @@ export function reserveDaily(ledger,plan,now) {
   const unconfirmed=[...(ledger.unconfirmed||[]),...hosts];
   if(new Set(hosts).size!==hosts.length||hosts.some(host=>ledger.unconfirmed?.includes(host)))
     throw Error('Repeated Vienna host reservation');
-  return {...ledger,subpageQueue:plan.subpageQueue,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
+  const next={...ledger,subpageQueue:plan.subpageQueue,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
     heldReservations:heldClaims(ledger),
     reservation:{version:1,slot,targets,hosts,owner:process.env.GITHUB_RUN_ID||'local',
       attempt:process.env.GITHUB_RUN_ATTEMPT||'1'},
     unconfirmed,
     report:{...report,status:'reserved',totals,recoveryTotals:recoveryTotals||{attempted:0,successful:0}}};
+  assertViennaTransition(ledger,next);
+  return next;
+}
+
+// No transition may replace one unbound host with another even if the total
+// stays constant. Old unassigned holds cannot be removed by ordinary work.
+export function assertViennaTransition(before,after) {
+  function pending(state) {
+    const {held,assigned,counts}=reservationGroups(state);
+    if(held.size!==counts.unconfirmedHosts)throw Error('Repeated Vienna host');
+    return new Set([...held].filter(id=>!assigned.has(id)));
+  }
+  const old=pending(before),next=pending(after);
+  if(old.size!==next.size||[...old].some(id=>!next.has(id)))
+    throw Error('Vienna unassigned reservation changed');
 }
 
 // This journal is persisted by the authenticated private state writer. Never
@@ -569,6 +584,7 @@ export function recoverDailyCompletion(ledger,proof,now) {
   out.lastRecovery={slot:proof.slot,recovered:complete.size,uncertain:targets.length-Object.keys(recovered.resolved).length};
   delete out.reservation;
   reservationSummary(out);
+  assertViennaTransition(ledger,out);
   mergeDaily(out,{}, {},now);
   return out;
 }
@@ -649,6 +665,7 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
   for(const [code,n] of Object.entries(failures))
     report.failureTotals[code]=(report.failureTotals[code]||0)+n;
   reservationSummary(out);
+  assertViennaTransition(ledger,out);
   report.totals=Object.fromEntries(Object.entries(run).map(([k,n])=>[k,n+(report.totals?.[k]||0)]));
   report.recoveryTotals=Object.fromEntries(['attempted','successful'].map(k=>[k,report.recovery[k]+(report.recoveryTotals?.[k]||0)]));
   return out;
