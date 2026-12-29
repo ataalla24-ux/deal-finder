@@ -63,7 +63,13 @@ test('production delivery keeps title drafts and retries disabled while image pr
   const source = fs.readFileSync(new URL('../scraper/slack-notify.js', import.meta.url), 'utf8');
   assert.match(source, /const editorialEnabled = process\.env\.DEAL_CARD_EDITOR_ENABLED === '1'/);
   assert.equal((source.match(/enabled: editorialEnabled/g) || []).length, 2);
-  assert.match(source, /prepareSlackImageDeals\(lane, \{\s*editCard,/);
+  // Every delivery lane must exclude already confirmed cards before
+  // image preparation and still use the same disabled editorial callback.
+  const deliveryLoop = source.split('for (const lane of [freshDeals, firecrawlReviewDeals, socialFoodReviewDeals]) {')[1]
+    ?.split('validation.report.imagePreparationDeferred')[0];
+  assert.ok(deliveryLoop);
+  assert.match(deliveryLoop, /const unsent\s*=\s*lane\.filter\(deal\s*=>\s*!hasConfirmedDelivery\(deal,\s*runNow\)\);[\s\S]*?await prepareSlackImageDeals\(unsent, \{\s*editCard,/);
+  assert.doesNotMatch(deliveryLoop, /prepareSlackImageDeals\(lane,/);
 
   const enabled = editorialFlag === '1';
   const editCard = createCardEditor({ enabled, apiKey: 'mock-image-key', request: forbidden, clock: forbidden });
