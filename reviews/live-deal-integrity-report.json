@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T18:08:23.066Z",
+  "checkedAt": "2026-12-29T18:11:22.217Z",
   "sourceAssessment": {
     "version": 1,
     "current": 3,
@@ -431,14 +431,6 @@
         "verifiedAt": null
       },
       {
-        "id": "power-food-eca409ce31f3",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "independent-bound-source-unavailable",
-        "receipt": "597e45cf3b68c56c3e13d8ab601467e659dc6bc5e11f45661f41e126bf42a59d",
-        "verifiedAt": null
-      },
-      {
         "id": "g2-1hlgnly",
         "level": "partial",
         "kind": "unbound",
@@ -461,6 +453,14 @@
         "reason": "source-older-than-24h",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
         "verifiedAt": "2026-12-28T17:19:16.127Z"
+      },
+      {
+        "id": "power-food-eca409ce31f3",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "597e45cf3b68c56c3e13d8ab601467e659dc6bc5e11f45661f41e126bf42a59d",
+        "verifiedAt": null
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -778,8 +778,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-9ca683526c4b262d75bf",
-  "assessedCount": 93,
+  "inputFeedVersion": "ff1-764ea7363b79ee3e154b",
+  "assessedCount": 92,
   "finalCount": 92,
   "assessedIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -827,7 +827,6 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -835,10 +834,10 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
+    "power-food-eca409ce31f3",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -929,10 +928,10 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
+    "power-food-eca409ce31f3",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -970,7 +969,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "a4b26f5e2c526d91d6cd997b00e5defde7896a4519505819e38af55f6f037dac",
+  "finalAssessedCoreHash": "4ab230fb5847bf469164f40ce1098338b5635c424deafac811a510d41519a5a7",
   "source": [
     {
       "id": "flight-edb97cf1902cf8dd42ce",
@@ -1787,21 +1786,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "power-food-eca409ce31f3",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
       "id": "g2-1hlgnly",
       "status": "review",
       "quarantineEligible": false,
@@ -1840,6 +1824,21 @@
     },
     {
       "id": "g2-1gkjf0g",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "power-food-eca409ce31f3",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2678,11 +2677,6 @@
         "reason": "manual-protection"
       },
       {
-        "id": "power-food-eca409ce31f3",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "g2-1hlgnly",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2696,6 +2690,11 @@
         "id": "g2-1gkjf0g",
         "action": "review",
         "reason": "manual-protection"
+      },
+      {
+        "id": "power-food-eca409ce31f3",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -2940,11 +2939,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 93,
+      "assessedCount": 92,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 93,
+      "keptCount": 92,
       "assessments": [
         {
           "id": "flight-edb97cf1902cf8dd42ce",
@@ -3217,12 +3216,6 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "meta-ig-17957451630296459",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -3265,12 +3258,6 @@
           "reason": "manual-period-cleared"
         },
         {
-          "id": "power-food-eca409ce31f3",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -3287,6 +3274,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "power-food-eca409ce31f3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -3827,12 +3820,6 @@
           "reason": "manual-period-cleared"
         },
         {
-          "id": "power-food-eca409ce31f3",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -3849,6 +3836,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "power-food-eca409ce31f3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -4088,27 +4081,13 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "at": "2026-12-29T18:08:23.066Z",
+      "at": "2026-12-29T18:11:22.217Z",
       "method": "current-lieferando-offer"
     }
   ],
-  "quarantined": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "kind": "lieferando-current-offer-unverified",
-      "decision": {
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
     "assessments": [
-      {
-        "id": "meta-ig-17957451630296459",
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      },
       {
         "id": "g2-mpwntm",
         "status": "changed",
@@ -4197,9 +4176,9 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "g2-1gkjf0g",
+    "power-food-eca409ce31f3",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
