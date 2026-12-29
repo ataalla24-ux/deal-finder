@@ -117,3 +117,14 @@ test('older loose title matches cannot collapse structured offer variants',()=>{
     }
   }
 });
+
+test('RSS queries use product alternatives and never create local evidence',async()=>{
+  const {feedUrl}=await import('../scraper/vienna-promo-radar.js');
+  const query=new URL(feedUrl('wien gratis burger pizza kebab aktion')).searchParams.get('q');
+  assert.match(query,/Burger OR Pizza/);
+  for (const title of ['Gratis Kaffee in Graz','Gratis Kaffee für 1500 Personen','Gratis Kaffee',
+    'Gratis Kaffee in Wien abgesagt','Gewinnspiel in Wien – gratis Kaffee']) {
+    assert.equal(createCandidate({...item,title},pack,now),null,title);
+  }
+  assert.equal(createCandidate({...item,title:'Gratis Kaffee in 1070'},pack,now).type,'gratis');
+});

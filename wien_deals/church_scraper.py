@@ -8,6 +8,7 @@ freikirchliche / evangelical-style communities the app should surface.
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import os
 if __package__:
@@ -20,7 +21,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from typing import Iterable
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "docs")
@@ -242,7 +244,7 @@ def extract_link_candidates(source: Source, raw_html: str) -> list[str]:
         if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
             continue
         lowered = href.lower()
-        if any(term in lowered for term in ("event", "gottes", "celebration", "connect", "community")):
+        if any(term in lowered for term in ("event", "gottes", "celebration", "connect", "community", "termin", "konzert", "veranstaltung")):
             candidates.add(absolutize(source.homepage, href))
     for path in source.extra_paths:
         candidates.add(absolutize(source.homepage, path))
@@ -312,6 +314,46 @@ def looks_like_supported_free_church(source: Source, title: str | None, meta_des
     denomination = bool(re.search(r"\b(?:freikirch\w*|evangelikal\w*|free church)\b", haystack))
     service = bool(re.search(r"\b(?:gottesdienst\w*|celebrations?|worship|church services?|gebet\w*)\b", haystack))
     return (identity and (denomination or service)) or (denomination and service)
+
+
+# Only explicit dates and benefits within the same source paragraph count.
+# Do not combine a calendar link with free admission on a different page.
+EVENT_DATE = re.compile(r"(?<!\d)(?P<day>\d{1,2})\.\s*(?P<month>\d{1,2}\.|Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s*(?P<year>20\d\d)\b", re.I)
+MONTHS = "januar februar märz april mai juni juli august september oktober november dezember".split()
+EVENT_NAME = re.compile(r"\b(?:\w*konzert|workshop|lesung|vortrag|musical|sommerfest|familienfest|kinderfest|theater|filmabend)\b", re.I)
+FREE_EVENT = re.compile(r"\b(?:eintritt\s+(?:ist\s+)?(?:frei|kostenlos|gratis)|freier eintritt|teilnahme\s+(?:ist\s+)?(?:kostenlos|gratis)|gratis[- ]?konzert)\b", re.I)
+
+
+def dated_events(source: Source, pages: list[tuple[str, str]], today: date) -> list[dict]:
+    found = {}
+    for url, text in pages:
+        for line in text.splitlines():
+            line = " ".join(line.split())
+            if not line or len(line) > 320 or not EVENT_NAME.search(line) or not FREE_EVENT.search(line):
+                continue
+            if re.search(r"\b(?:abgesagt|verschoben|ausgebucht|ausverkauft|entfällt|kein|nicht|rückblick|online|nur für|bis zum|außer|stattdessen|graz|linz|salzburg|wiener neustadt)\b|€|\b\d+\s*(?:eur|euro)\b", line, re.I):
+                continue
+            dates = list(EVENT_DATE.finditer(line))
+            if len(dates) != 1:
+                continue
+            day, month, year = dates[0].groups()
+            month = month.lower().replace("jänner", "januar")
+            try:
+                when = date(int(year), int(month[:-1]) if month.endswith(".") else MONTHS.index(month) + 1, int(day))
+            except ValueError:
+                continue
+            if when < today:
+                continue
+            identity = hashlib.sha256(line.casefold().encode()).hexdigest()[:16]
+            if identity in found:
+                continue
+            deal = build_deal(source=source, kind="events", title=line[:140],
+                              description=f"{source.name} – {line}", url=url,
+                              expires=when.isoformat(), priority=2)
+            deal.update(id=f"{source.slug}-events-{when:%Y%m%d}-{identity}", validOn=when.isoformat(),
+                        expires=when.isoformat(), type="gratis")
+            found[identity] = deal
+    return list(found.values())
 
 
 def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dict], list[dict]]:
@@ -438,8 +480,11 @@ def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dic
             )
         )
 
-    events: list[dict] = []
-    if event_matches:
+    events = dated_events(source, [*linked_texts, (source.homepage, homepage_text)],
+                          datetime.now(ZoneInfo("Europe/Vienna")).date())
+    # Keep directory hints separate. Generic matches are cut off at
+    # punctuation and must never manufacture a second, undated deal.
+    if not events and event_matches:
         event_url = next(
             (
                 url

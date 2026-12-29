@@ -514,6 +514,9 @@ export async function runWienDealsCombined(options = {}) {
   if (rescueCandidates.length > 0) {
     try {
       media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(rescueCandidates, collectorConfig, now, {
+        // Use the same benefit/OCR ranking as Meta within the existing
+        // per-run limits. The oldest-first share still gets a turn.
+        prioritizeOffers: true,
         cache: media.cache,
         mediaFetchImpl: options.mediaFetchImpl,
         openAiFetchImpl: options.openAiFetchImpl,
