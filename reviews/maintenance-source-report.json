@@ -32,19 +32,9 @@
       }
     },
     {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review"
-    },
-    {
       "id": "meta-ig-17957451630296459",
-      "status": "changed",
-      "reason": "current-super-deals-copy-reconciled",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
+      "status": "confirmed",
+      "reason": "current-super-deals-confirmed",
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -54,9 +44,6 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-      "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-      "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
       "correctionLineage": {
         "version": 1,
         "dealId": "meta-ig-17957451630296459",
@@ -69,17 +56,33 @@
         "approvedAt": "2026-11-19T14:49:43.789Z",
         "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
         "checkedAt": "2026-12-29T18:23:58.235Z"
+      },
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-30T18:23:58.235Z"
+      }
+    },
+    {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review",
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-30T18:23:56.904Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 3,
-  "checkedAt": "2026-12-29T18:23:55.773Z",
+  "lieferandoPriorityRequests": 0,
+  "checkedAt": "2026-12-29T18:31:40.831Z",
   "missingDescriptions": 1,
-  "offerPageAttempts": 4,
+  "offerPageAttempts": 3,
   "pendingLieferando": [
     {
       "id": "fc4g-is85ar",
-      "observation": "verified"
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-30T18:23:59.350Z"
+      }
     },
     {
       "id": "g2-cfa7vh",
@@ -90,37 +93,26 @@
     },
     {
       "id": "fc4g-smgjv2",
-      "observation": "unverified"
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-30T18:23:59.350Z"
+      }
     }
   ],
-  "sourceRequests": 5,
+  "sourceRequests": 4,
   "sourceRotation": {
     "due": [
-      "benefit-drei-plus-aekytk",
       "benefit-drei-plus-b23e1ae26ce0bac1",
       "benefit-drei-plus-1c1f9cab861670a1",
       "benefit-drei-plus-1ivo36q",
       "g2-1hlgnly"
     ],
     "refreshed": [
-      "benefit-drei-plus-aekytk"
+      "benefit-drei-plus-b23e1ae26ce0bac1",
+      "benefit-drei-plus-1c1f9cab861670a1",
+      "benefit-drei-plus-1ivo36q"
     ],
     "waiting": [
-      {
-        "id": "benefit-drei-plus-b23e1ae26ce0bac1",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      },
-      {
-        "id": "benefit-drei-plus-1c1f9cab861670a1",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      },
-      {
-        "id": "benefit-drei-plus-1ivo36q",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      },
       {
         "id": "g2-1hlgnly",
         "reason": "host-pause",
@@ -133,8 +125,8 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-http-403",
-      "nextAttemptAt": null,
+      "reason": "source-cooldown",
+      "nextAttemptAt": "2026-12-30T18:23:56.904Z",
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],

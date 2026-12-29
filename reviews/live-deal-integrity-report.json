@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T18:24:11.632Z",
+  "checkedAt": "2026-12-29T18:31:52.093Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 8,
-    "original": 43,
+    "current": 11,
+    "original": 40,
     "partial": 38,
     "conflict": 0,
     "information": 4,
-    "open": 85,
+    "open": 82,
     "missingEvidence": 38,
     "informationReview": 4,
     "rows": [
@@ -504,19 +504,19 @@
       },
       {
         "id": "benefit-drei-plus-b23e1ae26ce0bac1",
-        "level": "original",
+        "level": "current",
         "kind": "official-carrier-benefit",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "6fbaa7c9441e6bc51e27e9989e443b196a881607d4aa62311917ea7c0e0fae90",
-        "verifiedAt": "2026-12-28T17:19:16.127Z"
+        "verifiedAt": "2026-12-29T18:31:40.831Z"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
-        "level": "original",
+        "level": "current",
         "kind": "official-carrier-benefit",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "31b007fff4b691aa24cc0e62c8c4b5abbd93954dac21696fd693bdf27ba5a417",
-        "verifiedAt": "2026-12-28T17:23:04.748Z"
+        "verifiedAt": "2026-12-29T18:31:40.831Z"
       },
       {
         "id": "g2-awsiz4",
@@ -672,11 +672,11 @@
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
-        "level": "original",
+        "level": "current",
         "kind": "official-carrier-benefit",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "2c784f17c7782e2b7f6ab44d35805c155052abee345db135fafdb04f2b10272e",
-        "verifiedAt": "2026-12-28T17:58:02.908Z"
+        "verifiedAt": "2026-12-29T18:31:40.831Z"
       },
       {
         "id": "g2-ezkkws",
@@ -786,8 +786,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-a66b0305863816a61cea",
-  "assessedCount": 92,
+  "inputFeedVersion": "ff1-48bddead5534786e0e2d",
+  "assessedCount": 93,
   "finalCount": 93,
   "assessedIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -881,7 +881,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459"
   ],
   "finalIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -1956,7 +1957,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -1971,7 +1972,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-awsiz4",
@@ -2291,7 +2292,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-ezkkws",
@@ -2975,11 +2976,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 92,
+      "assessedCount": 93,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 92,
+      "keptCount": 93,
       "assessments": [
         {
           "id": "flight-edb97cf1902cf8dd42ce",
@@ -3351,7 +3352,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -3529,6 +3530,12 @@
         },
         {
           "id": "jesuszentrum-events",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -3913,7 +3920,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -4105,29 +4112,7 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-29T18:23:58.235Z",
-        "checkedAt": "2026-12-29T18:23:58.235Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2026-12-29T18:24:11.632Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
@@ -4160,13 +4145,8 @@
       },
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -4176,9 +4156,6 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -4194,21 +4171,7 @@
         }
       }
     ],
-    "restored": [
-      {
-        "id": "meta-ig-17957451630296459",
-        "kind": "lieferando-current-offer-unverified",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "verifiedAt": "2026-12-29T18:23:58.235Z",
-          "checkedAt": "2026-12-29T18:23:58.235Z",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "currentRead": true
-        }
-      }
-    ],
+    "restored": [],
     "maxAgeHours": 24
   },
   "reviewIds": [
