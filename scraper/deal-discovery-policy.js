@@ -271,6 +271,23 @@ function flyerConflict(deal, originals) {
 const verdict = (status, reason = '', question = '') => ({ status, reason, question });
 const hasContest = value => Boolean(getNonGuaranteedPromotionReason(value, {strict:true}));
 
+const foodNoun = '(?:kaffee|coffee|espresso|pizza|pizzen|burger|doener|kebab|kebap|eis|tee|sushi|croissant|vorspeise|hauptspeise|falafel|bowl)';
+const explicitPair = new RegExp('\\b(?:(?:2|zwei) '+foodNoun+' zum preis von (?:1(?![.,]\\d| *(?:€|eur|\\$))|ein(?:em|er|es))|2 *(?:for|fuer) *1 (?:auf )?'+foodNoun+'|'+foodNoun+' 2 *(?:for|fuer) *1(?![.,]\\d| *(?:€|eur|\\$)))\\b','u');
+const freeItem = new RegExp('\\b'+foodNoun+' (?:(?:geht |gehen )?aufs haus\\b|fuer 0(?:[.,]00)? *(?:euro?\\b|€))','u');
+
+// A product and its explicit benefit must occur together. Do not construct
+// a free product from a tag, a generated summary or two unrelated fragments.
+export function concreteFoodPhrase(deal) {
+  const sources = [deal.metaGraphCaption,deal.originalCaption,deal.caption,deal.evidence?.textSample]
+    .filter(text => typeof text === 'string' && text.trim());
+  const blocks = sources.length ? sources : [deal.description || deal.title];
+  return blocks.some(text => typeof text === 'string' && text.split(/[!?;\n]|[.](?=\s|$)/u).some(part => {
+    const clause = normalize(part.replace(/https?:\/\/\S+|[#@][\p{L}\d_.]+/giu,' '));
+    if (/\b(?:kein\w*|nicht|nie|no|not|never|beispiel|versand|lieferung|gewinnspiel|ausverkauft|beendet|abgelaufen|aufpreis)\b/u.test(clause)) return false;
+    return explicitPair.test(clause) || freeItem.test(clause);
+  }));
+}
+
 // Applies to scraper candidates only. A review is a question, not evidence.
 // The same source conflicts remain blocking at publication, even after a tick.
 export function consumerOfferAssessment(deal = {}) {
@@ -307,7 +324,7 @@ export function consumerOfferAssessment(deal = {}) {
     return verdict('hold','negated-offer');
   }
   const evidence = texts.some(t => directAdvantage.test(t) || /\b(?:sonderpreis|aktionspreis|spezialpreis|coupon|gutschein|voucher|eroeffnungsangebot|rabatt|discount|zum\s+gleichen\s+preis|ohne\s+aufpreis|statt\s+€?\s*\d+)\b|[-−]\s*\d{1,2}\s*%/u.test(t));
-  if (!evidence && texts.some(t => foodProduct(t) && euroPrices(t).length)
+  if (!evidence && texts.some(t => foodProduct(t) && euroPrices(t).length) && !concreteFoodPhrase(deal)
       && deal.offerKind !== 'low-price' && !texts.some(t => /\b(?:eroeffnung|opening|aktion\w*|angebote?|deal|special|neukunden|statt|nur\s+€?\s*\d)\b/u.test(t))) {
     return verdict('hold','price-without-offer');
   }

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { buildEditorialRevisit, formatEditorialRevisit } from './editorial-revisit.mjs';
 import { decodeCreditLedger } from '../scraper/instagram-shared-quota.js';
 import { duplicateDealKey } from '../scraper/deal-evidence-utils.js';
 import { productPhotoRecovery } from '../scraper/approval-restored-source-retry.js';
@@ -491,7 +492,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   const report = { version:1, checkedAt:now.toISOString(), lastScheduledQualitySlot, liveCount:live.length, liveIds:live.map(d=>d.id),
     addedSincePreviousObservedFeed:added, addedAreNotAttributedToThisJob:true,
     qualitySnapshot,
-    sourceRecovery, enrichment,
+    sourceRecovery, enrichment, editorialRevisit:buildEditorialRevisit(live,pending,{now}),
     maintenance:{ checkedAt:maintenance.checkedAt, corrected:maintenance.corrected || [], hidden:maintenance.hidden || [], ai:maintenance.ai || null },
     missingInformation:currentQuality.live?.filter(r=>r.requiresReview) || [],
     images:{ status:qualitySnapshot.status, checkedAt:qualitySnapshot.checkedAt,
@@ -526,7 +527,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
       : '\n## Native Bilder\n\n- Aktueller Pruefstand fehlt; historische Bildzaehler werden nicht als heutiges Ergebnis ausgegeben. Keine Entwarnung oder bestaetigte Bildqualitaet.\n';
     const freshnessSummary=`\n## Aktualitaet\n\n- Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. ${report.sourceRecovery.uniqueIds} unterschiedliche IDs in ${queue.length} Eintraegen; doppelte IDs bleiben Prueffaelle.\n- Live-/Bildpruefstand: ${qualitySnapshot.status}; letzte Pruefung ${qualitySnapshot.checkedAt || 'unbekannt'}. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.\n`;
     const readinessSummary=`\n## Freigabe und Einloesung\n\n- ${pilot.evaluation.currentSamples} Pilotfaelle aktuell, ${pilot.evaluation.archivedSamples} fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.\n- Aktueller, unbewerteter Pruefbogen: ${reviewPack.cases.length} Faelle; reviews/automatic-publication-review-pack.json. Keine unabhaengige menschliche Bewertung erfunden.\n- Quellengepruefte Einloese-/Buchungswege: ${report.redemptions.sourceReviewedRoutes} von ${live.length}; ${report.redemptions.unconfirmedReviews} ausdruecklich unbestaetigte, ${report.redemptions.missingReviews} fehlende aktuelle Einloesepruefungen. Besuchsinfos sind keine Gutscheine; ein Buchungslink bestaetigt keinen aktuellen Flugpreis.\n- Karte frisch lokal geprueft: ${JSON.stringify(report.map.byStatus)}.\n`;
-    const text = markdown + imageSummary + freshnessSummary + readinessSummary + formatRecoveryQueues(sourceRecovery, enrichment)
+    const text = markdown + imageSummary + freshnessSummary + formatEditorialRevisit(report.editorialRevisit) + readinessSummary + formatRecoveryQueues(sourceRecovery, enrichment)
       + formatSourceOperations(sources) + formatWestfieldCoverage(westfield) + formatSourcePublicationYield(sourceYield);
     fs.writeFileSync(path.join(root,'reviews/server-operations-report.md'),text);
     if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,text);

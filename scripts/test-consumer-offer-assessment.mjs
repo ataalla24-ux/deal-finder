@@ -257,3 +257,84 @@ test('one question for uncertain net benefit, retain ordinary review and human a
   assert.equal(forSlack({...d,expiryKind:'review-ttl'}).reason,'unknown-period');
   assert.equal(forSlack({...d,metaGraphOcrText:'Gewinnspiel: Gewinne eine Pizza!'}).status,'exclude');
 });
+
+test('review candidates bind zero price, on-the-house wording and 2for1 to an actual product', async()=>{
+  const {concreteFoodPhrase}=await import('../scraper/deal-discovery-policy.js');
+  for (const text of ['2for1 Pizza','Pizza 2 for 1','Kaffee für 0 Euro','Ein Kaffee geht aufs Haus']) {
+    const d={...card,title:text,description:text,caption:text};
+    assert.equal(concreteFoodPhrase(d),true,text);
+    assert.ok(['pass','review'].includes(forSlack(d).status),text);
+    assert.equal((await validate(d,false)).allowedDeals.length,1,text);
+  }
+  for(const text of ['Kaffee für 0,99 Euro','2 for 1 € Pizza','Pizza 2 for 1,99 €','2for1 #Pizza',
+    'Kaffee. Geht aufs Haus.', 'Kein Kaffee geht aufs Haus','Kaffee für 0 Euro Versand','2for1 Lieferung']) {
+    assert.equal(concreteFoodPhrase({title:'2for1 Pizza',caption:text}),false,text);
+  }
+  for(const text of ['Gratis WLAN beim Kaffee','Gratis Lieferung bei Pizza','Gratis Newsletter der Pizzeria',
+    'Pizza für 10 € statt 5 €','Pizza 9,90 € statt 9,90 €','Gratis Kaffee – Aktion beendet']) {
+    for(const approval of [false,true]) {
+      const row={...card,title:text,description:text,caption:text,promotionEvidence:'Gratis'};
+      assert.equal((await validate(row,approval)).allowedDeals.length,0,text);
+    }
+  }
+  for(const text of ['Gratis WLAN. Gratis Kaffee.','Gratis Lieferung. 1+1 Pizza.',
+    'Pizza 5 € statt 10 €','Newsletter abonnieren und gratis Kaffee bekommen']) {
+    assert.equal((await validate({...card,title:text,description:text},false)).allowedDeals.length,1,text);
+  }
+});
+
+test('relative one-day offers use Vienna publication days, also during daylight saving', async()=>{
+  for(const [published,checked,allowed] of [
+    ['2026-12-28T23:15:00Z','2026-12-29T09:00:00Z',true],
+    ['2026-12-28T15:00:00Z','2026-12-28T23:15:00Z',false],
+    ['2026-07-14T22:30:00Z','2026-07-15T10:00:00Z',true],
+    ['2026-07-14T14:00:00Z','2026-07-14T22:20:00Z',false],
+  ]) {
+    const row={...card,title:'Nur heute Kaffee gratis',validUntil:'',sourcePublishedAt:published,sourcePublishedAtSource:'url.publicationdate'};
+    const result=await validateDealsForSlack([row],{now:new Date(checked),
+      inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,dateHints:{},contentHints:{}})});
+    assert.equal(result.results[0].decision.allowed,allowed,checked);
+    if(!allowed)assert.match(result.results[0].decision.reasons.join(' '),/relative Kurz-Aktion abgelaufen/);
+  }
+});
+
+test('priority treats internal review deadlines as unknown and never calls approval or adds a delivery',async()=>{
+  const {sortSlackDelivery,compareSlackDeals}=await import('../scraper/slack-notify.js');
+  const {editorialSignal,editorialPeriod,urgentEditorialRank}=await import('../scraper/editorial-priority.js');
+  const today={...card,id:'today',title:'1+1 Pizza',qualityScore:55,validUntil:'2026-12-17'};
+  const tomorrow={...card,id:'tomorrow',title:'Gratis Kaffee',qualityScore:80,validUntil:'2026-12-18'};
+  const stale={...card,id:'ttl',title:'Gratis Kaffee',qualityScore:100,expiryKind:'review-ttl',validUntil:'2026-12-17'};
+  const later={...card,id:'later',title:'1+1 Burger',validUntil:'2027-01-01',qualityScore:99};
+  const rows=[stale,later,tomorrow,today];
+  const before=JSON.stringify(rows);
+  assert.deepEqual(sortSlackDelivery([...rows],now).map(d=>d.id),['today','tomorrow','later','ttl']);
+  assert.equal(JSON.stringify(rows),before);
+  assert.ok(compareSlackDeals(stale,today)>0);
+  assert.equal(editorialPeriod(stale,now).end,'');
+  assert.equal(editorialPeriod({...today,validUntil:'2026-02-31'},now).status,'conflict');
+  assert.equal(editorialPeriod({...today,validOn:'2026-12-18'},now).status,'conflict');
+  assert.equal(editorialPeriod({...today,expires:'2026-12-17T15:00:00Z',expiresPrecision:'minute'},now).expired,true);
+  for(const title of ['Gratisversand auf Kaffee','Pizza, Gratis WLAN','Gratis Newsletter','2 für 1,99 € Pizza',
+    'Bis zu 60 % Rabatt','2. Pizza 50 % Rabatt','50 % Rabatt auf den günstigsten Artikel','3+1 gratis auf Pizza',
+    'Gratis Kaffee ab 10 € Mindestwert','Kaffee gratis mit Treuekarte','Gewinnspiel um Gratis Kaffee']) {
+    assert.equal(urgentEditorialRank({...today,title},now),0,title);
+  }
+  assert.equal(editorialSignal({title:'1+1 in der Ausstellungsstraße'}).museum,false);
+  assert.equal(editorialSignal({title:'Pizza 6 € statt 10 €'}).discount,40);
+  assert.equal(editorialSignal({title:'Pizza 12 € statt 10 €'}).kind,'conflict');
+  for(const patch of [{dateConfidence:'low'},{approvalBlock:{}},{queueValidationBlocked:true},{expiryEstimated:true}])
+    assert.equal(urgentEditorialRank({...today,...patch},now),0);
+});
+
+test('editorial priorities accept BOGO spellings and 30 percent savings, excluding misleading unit prices',async()=>{
+  const {editorialSignal,urgentEditorialRank}=await import('../scraper/editorial-priority.js');
+  const rank = title => urgentEditorialRank({title,validUntil:'2026-12-17'},now);
+  for(const title of ['1+1 Pizza','1 + 1 Pizza','2für1 Pizza','2 für 1 Pizza','2fuer1 Pizza','2for1 Pizza',
+    '2 for 1 Pizza','2 Pizza zum Preis von 1','Zwei Pizzen zum Preis von einer','BOGO Pizza']) {
+    assert.equal(editorialSignal({title}).kind,'pair',title);
+    assert.equal((await validate({...card,title,description:title,caption:title},false)).allowedDeals.length,1,title);
+  }
+  for(const title of ['-30 % auf Pizza','30% Rabatt','Pizza 7 € statt 10 €','Pizza 0,00 €']) assert.ok(rank(title)>0,title);
+  for(const title of ['-29 % auf Pizza','29,99% Rabatt','Rabatt bis zu 60 % auf Pizza','Pizza 7,01 € statt 10 €',
+    '2 Pizza zum Preis von 1,99 €','Pizza 5,0 €']) assert.equal(rank(title),0,title);
+});

@@ -122,6 +122,9 @@ test('operations rechecks current drafts, withholds stale live/image audits and 
         model:'gpt-6.2-sol',transport:'background-responses'},
     });
     assert.equal(current.qualitySnapshot.status,'current');
+    assert.equal(current.editorialRevisit.total,1);
+    assert.equal(current.editorialRevisit.rows[0].id,ready.id);
+    assert.equal(current.editorialRevisit.automaticPublicationAllowed,false);
     assert.deepEqual(current.images.review,['live']);
     assert.equal(current.images.native.status,'fixture-current');
     const sourceDeal={...deal,id:'live'};
@@ -544,4 +547,60 @@ test('open amounts remain visible across day boundaries and the optional alert n
   assert.equal(creditSnapshot(ledger,policy,now,'').reconciliation.dailyWarningReached,null);
   assert.match(formatCreditSummary(report),/Warnwert/);
   assert.equal(report.localMonetaryLimitsEnforced,false);
+});
+
+test('editorial follow-up partitions the complete public queue without resending or exposing private data', async () => {
+  const { buildEditorialRevisit, formatEditorialRevisit } = await import('./editorial-revisit.mjs');
+  const pending = [
+    {id:'today',title:'1+1 Pizza',validUntil:'2026-11-06'},
+    {id:'museum',title:'Winterexpress im Technischen Museum',description:'Winterexpress 2 €. Museumseintritt unter 19 Jahren frei.',validOn:'2026-11-07'},
+    {id:'coupon',brand:'NORDSEE',title:'Mehr als 27 % Rabatt',validUntil:'2026-11-20'},
+    {id:'scs',brand:'Nordsee Restaurant',title:'10 % Rabatt',approvalBlock:{reasons:['Westfield-Beleg fehlt']}},
+    {id:'blocked',title:'Gratis Kaffee',approvalBlock:{reasons:['Bildfreigabe ausstehend']},queueValidationBlocked:true,
+      pipelineLifecycle:{manualDecision:'approved',manualDecisionUser:'private-reviewer'}},
+    {id:'expired',title:'1+1 Pizza',validUntil:'2026-11-05',approvalBlock:{reasons:['abgelaufen']}},
+    {id:'live',title:'Gratis Pizza'},
+    {id:'rejected',title:'Gratis Eis',pipelineLifecycle:{manualDecision:'rejected'}},
+    {id:'old',title:'Tee',queueValidationBlocked:true,queueValidationReasons:['älter als 7 Tage']},
+    {id:'capped',title:'Bis zu 70 % Rabatt',validUntil:'2026-11-07'},
+    {id:'plain',title:'Test | \n<script> https://example.org/private-url @private'},
+    {id:'community:private',title:'private-content'},
+    {id:'submission',submissionId:'private',title:'private-content'},
+  ];
+  const before=JSON.stringify(pending);
+  const report=buildEditorialRevisit([{id:'live'}],pending,{now});
+  const byId=id=>report.rows.find(row=>row.id===id);
+  assert.equal(report.total,11);
+  assert.equal(report.rows.length,report.total);
+  assert.equal(report.blocked,4);
+  assert.equal(report.approvedBlocked,1);
+  assert.equal(report.nordsee,2);
+  assert.equal(report.museums,1);
+  assert.deepEqual(report.rows.slice(0,2).map(row=>row.id),['today','museum']);
+  assert.match(byId('museum').action,/Altersgrenzen/);
+  assert.equal(byId('coupon').stage,'focus');
+  assert.match(byId('scs').action,/Center/);
+  assert.equal(byId('blocked').stage,'repair');
+  assert.match(byId('blocked').action,/Bildfreigabe/);
+  assert.equal(byId('old').stage,'blocked');
+  assert.equal(byId('capped').stage,'dated');
+  assert.equal(byId('plain').stage,'rest');
+  for(const id of ['expired','live','rejected'])assert.equal(byId(id).stage,'closed');
+  assert.ok(report.rows.every(r=>r.automaticPublicationAllowed===false));
+  const md=formatEditorialRevisit(report);
+  assert.doesNotMatch(JSON.stringify(report)+md,/private|<script>/);
+  assert.equal(md.split('\n').filter(line=>line.startsWith('| `')).length,report.total);
+  assert.equal(JSON.stringify(pending),before);
+});
+
+test('same ID cannot merge separate review cards, and no title can supply a private submission', async()=>{
+  const { buildEditorialRevisit } = await import('./editorial-revisit.mjs');
+  const q=buildEditorialRevisit([],[
+    {id:'same',title:'Gratis Kaffee'},
+    {id:'same',title:'1+1 Pizza'},
+    {id:'other',originSource:'community-submission'},
+  ],{now});
+  assert.equal(q.rows.length,2);
+  assert.ok(q.rows.every(d=>d.blocked && d.hints.includes('ID mehrfach oder ungültig')));
+  assert.equal(new Set(q.rows.map(d=>d.position)).size,2);
 });

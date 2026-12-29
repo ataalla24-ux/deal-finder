@@ -1,0 +1,154 @@
+// Local, read-only view over the existing public pending file. No Slack API,
+// state updates, publication grants, raw reason text or private queue imports.
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { privateCommunityRow } from './community-public-boundary.mjs';
+import { MIN_EDITORIAL_DISCOUNT, editorialPeriod, editorialSignal, viennaDay } from '../scraper/editorial-priority.js';
+
+const stages = {
+  urgent:'Heute oder morgen fällige Schwerpunkte',
+  focus:'Weitere Schwerpunkte',
+  repair:'Gesperrte Schwerpunkte',
+  dated:'Weitere Fristen in den nächsten sieben Tagen',
+  rest:'Übrige offene Karten',
+  blocked:'Übrige Sperren',
+  closed:'Abgelaufen, bereits live oder abgelehnt'
+};
+const names = { pair:'1+1', free:'Gratis-Hinweis', conditional:'Gratis mit Bedingung', quantity:'Mehrkauf',
+  discount:'Rabatt', limited:'Begrenzter Rabatt', conflict:'Widerspruch', other:'Sonstiges' };
+const list = rows => Array.isArray(rows) ? rows : [];
+const safe = value => String(value || '').replace(/https?:\/\/\S+|\S+@\S+|@\S+|(?:\+?\d[ ()/-]*){7,}/gu,'…')
+  .replace(/[\p{C}|<>`*_\[\]\\]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,84);
+const reasonHints = [
+  [/abgelaufen|offer-expired|\bexpired\b/i, 'Ablauf gemeldet'],
+  [/älter als|post-too-old|veraltet/iu, 'Quelle zu alt'],
+  [/bild|foto|photo/iu, 'Bildfreigabe offen'],
+  [/westfield|scs-filiale/iu, 'Autorisierter Center-Beleg fehlt'],
+  [/nicht eindeutig in wien|standort|filiale|adresse/iu, 'Ort nicht belegt'],
+  [/gewinnspiel|verlosung|ausgeschlossene quelle|excluded-promotion|alkohol|selbst syndiziert/iu, 'Ausschluss prüfen'],
+  [/allgemeine empfehlung|kein konkretes angebot|kein eigentlicher deal|lieferung\/versand/iu, 'Vorteil ungeklärt'],
+  [/meta-graph/iu, 'Graph-Widerspruch'],
+  [/offizielle aktion|beleg|quelle|http|url ungültig/iu, 'Aktueller Originalbeleg fehlt'],
+  [/titel|beschreibung|inhalt/iu, 'Text unvollständig'],
+  [/bereits live|duplikat/iu, 'Dublettenverdacht'],
+  [/ablaufdatum|zeitraum|datum/iu, 'Termin ungeklärt']
+];
+function diagnosis(d, ambiguous) {
+  const reasons = [...list(d.approvalBlock?.reasons), ...list(d.queueValidationReasons), ...list(d.validity?.reasons)];
+  if (d.metaGraphBlockingReason) reasons.push('Meta-Graph '+d.metaGraphBlockingReason);
+  const hints = reasonHints.filter(([re]) => reasons.some(r => re.test(r))).map(([,label]) => label);
+  if (ambiguous) hints.push('ID mehrfach oder ungültig');
+  const approval = Boolean(d.approvalBlock);
+  const validation = Boolean(d.queueValidationBlocked || d.metaGraphBlockingReason || ['blocked','invalid','expired'].includes(d.validity?.status));
+  if ((approval || validation) && !hints.length) hints.push('Sperrgrund in Originalkarte prüfen');
+  return { approval, validation, hints, blocked:approval || validation || ambiguous };
+}
+function nextStep(row, d) {
+  const { period, signal, hints } = row;
+  if (row.active === false) return 'Kein erneuter Versand. Verlauf abgleichen.';
+  if (period.expired || hints.includes('Ablauf gemeldet')) return 'Nur mit neuem Zeitraum und neuem Original erneut prüfen.';
+  if (hints.includes('ID mehrfach oder ungültig')) return 'Identität vor Bearbeitung trennen.';
+  if (signal.kind === 'conflict' || hints.includes('Ausschluss prüfen')) return 'Ausschluss oder Widerspruch am Original klären.';
+  if (hints.includes('Bildfreigabe offen')) return 'Passendes Motiv separat prüfen. Bildfreigabe einholen.';
+  if (hints.includes('Autorisierter Center-Beleg fehlt')) return 'Autorisierte Center-Quelle und teilnehmende Filiale prüfen.';
+  if (signal.nordsee) return 'Coupon und Wiener Teilnahme prüfen. Filialausschlüsse übernehmen.';
+  if (signal.museum) {
+    if (/winterexpress/iu.test(d.description)) return 'Fahrpreis und Museumseintritt mit getrennten Altersgrenzen prüfen.';
+    if (/tipps|ideen für euch/iu.test(d.description)) return 'Einzeltermine trennen und beim jeweiligen Haus belegen.';
+    return 'Eintritt, Altersgrenzen und Termin direkt beim Haus prüfen.';
+  }
+  if (hints.includes('Ort nicht belegt')) return 'Einlösestelle anhand einer offiziellen Ortsangabe belegen.';
+  if (hints.includes('Quelle zu alt')) return 'Aktuellen Originalbeleg für dieselbe Aktion einholen.';
+  if (signal.kind === 'pair' && /lieferando|wolt|foodora/iu.test(d.description)) return 'Artikel und Filiale im aktuellen Liefermenü belegen. Banner allein reicht nicht.';
+  if (signal.kind === 'pair') return 'Artikel, Kaufmenge, Berechtigung und Zeitraum bestätigen.';
+  if (signal.kind === 'free') return 'Kostenfreiheit, Kaufpflicht und Kontingent prüfen.';
+  if (signal.kind === 'conditional') return 'Berechtigung, Mindestkauf und Zusatzkosten belegen.';
+  if (signal.kind === 'discount' && /cashback/iu.test(d.title)) return 'Erstattungsweg, Kontingent und App-Bedingungen prüfen.';
+  if (signal.kind === 'limited') return 'Höchstwert und Rabatt für den gesamten Einkauf unterscheiden.';
+  if (signal.kind === 'discount') return 'Vergleichspreis, Produkt und Kosten abgleichen.';
+  return row.blocked ? 'Sperrgrund mit neuem Beleg klären.' : 'Original, Einlöseweg und Zeitraum prüfen.';
+}
+
+export function buildEditorialRevisit(live, pending, {now = new Date()} = {}) {
+  const liveIds = new Set(live.map(d => d.id).filter(Boolean));
+  const visible = pending.filter(d => !privateCommunityRow(d) && !d.submissionId && !d.communityPhotoRefresh);
+  const ids = new Map();
+  for (const d of visible) ids.set(d.id,(ids.get(d.id)||0)+1);
+  const rows = visible.map((d,index) => {
+    const id = /^[\w.:-]{1,140}$/u.test(d.id || '') ? d.id : null;
+    const period = editorialPeriod(d,now), signal = editorialSignal(d);
+    const status = diagnosis(d,!id || ids.get(id)>1);
+    const rejected = d.pipelineLifecycle?.manualDecision === 'rejected' || d.pipelineLifecycle?.stage === 'manually-rejected';
+    const isLive = liveIds.has(id);
+    const active = !isLive && !rejected;
+    const featured = signal.nordsee || signal.museum || signal.strength >= 3;
+    const soon = period.daysLeft !== null && period.daysLeft <= 1;
+    const closed = !active || period.expired || status.hints.includes('Ablauf gemeldet');
+    const stage = closed ? 'closed'
+      : status.blocked ? (featured || signal.kind === 'conditional' ? 'repair' : 'blocked')
+      : featured ? (soon ? 'urgent' : 'focus')
+      : period.daysLeft !== null && period.daysLeft <= 7 ? 'dated' : 'rest';
+    const queued = Date.parse(d.pipelineLifecycle?.slackSentAt || d.slackSentAt);
+    const row = { id, position:index+1, label:safe(d.title || d.brand), active, stage, period, signal, ...status,
+      approved:d.pipelineLifecycle?.manualDecision === 'approved', isLive, rejected,
+      queuedDay:Number.isFinite(queued) && queued<=+now ? viennaDay(new Date(queued)) : '',
+      automaticPublicationAllowed:false };
+    row.action = nextStep(row,d);
+    return row;
+  });
+  const order = Object.keys(stages);
+  rows.sort((a,b) => order.indexOf(a.stage)-order.indexOf(b.stage)
+    || (a.period.daysLeft ?? Infinity)-(b.period.daysLeft ?? Infinity)
+    || b.signal.strength-a.signal.strength
+    || Number(b.approved)-Number(a.approved)
+    || (b.signal.discount || 0)-(a.signal.discount || 0)
+    || (a.queuedDay || 'z').localeCompare(b.queuedDay || 'z') || a.position-b.position);
+  return { checkedAt:now.toISOString(), day:viennaDay(now), total:rows.length,
+    byStage:Object.fromEntries(order.map(stage => [stage,rows.filter(r=>r.stage===stage).length])),
+    blocked:rows.filter(r=>r.blocked).length, approvedBlocked:rows.filter(r=>r.approved && r.blocked).length,
+    nordsee:rows.filter(r=>r.signal.nordsee).length, museums:rows.filter(r=>r.signal.museum).length,
+    automaticPublicationAllowed:false, rows };
+}
+
+function when(period) {
+  if (period.status === 'conflict') return 'Datum prüfen';
+  if (period.status === 'estimated') return 'Nur Prüffrist';
+  if (period.status === 'recurring') return 'Wiederkehrend';
+  if (period.end) return (period.expired ? 'Abgelaufen ' : 'Bis ')+period.end;
+  return period.start ? 'Ab '+period.start : 'Ende offen';
+}
+export function formatEditorialRevisit(report) {
+  const out=['','## Redaktionelle Wiedervorlage','',
+    'Wien, '+report.day+' · '+report.total+' Karten · '+report.blocked+' mit Sperre oder Klärungsbedarf zur ID · '+report.approvedBlocked+' davon mit gespeicherter Zustimmung.',
+    '',report.nordsee+' NORDSEE-Karten und '+report.museums+' Museumsbezüge im gesamten Bestand. Die Sortierung bevorzugt 1+1, konkrete Gratis-Hinweise und Rabatte ab '+MIN_EDITORIAL_DISCOUNT+' %. Bedingungen und Kaufpflicht immer am Original prüfen.',
+    '', 'Zur Bearbeitung die ID der bestehenden Karte in Slack suchen. Datumsangaben sind gespeicherte Hinweise. Interne Prüffristen sind kein Aktionsende. Kein Versand und keine automatische Freigabe.',''];
+  for (const [stage,label] of Object.entries(stages)) {
+    const n=report.byStage[stage];
+    if (!n) continue;
+    out.push('### '+label+' · '+n,'','| ID und Karte | Hinweis | Termin | Status | Nächster Schritt |','|---|---|---|---|---|');
+    for (const r of report.rows.filter(row=>row.stage===stage)) {
+      const s=r.signal;
+      const benefit = [s.nordsee && 'NORDSEE', s.museum && 'Museum', names[s.kind],s.discount && s.discount+' %',
+        s.restricted && s.kind !== 'conditional' && 'Bedingung'].filter(Boolean).join(' · ');
+      const state=[r.isLive && 'Schon live',r.rejected && 'Abgelehnt',r.approved && 'Zustimmung',
+        r.approval && 'Freigabe gesperrt',r.validation && 'Validierung gesperrt',...r.hints].filter(Boolean).join(' · ');
+      out.push('| `'+(r.id||'Zeile '+r.position)+'` '+r.label+' | '+benefit+' | '+when(r.period)+' | '+(state||'Offen')+' | '+r.action+' |');
+    }
+    out.push('');
+  }
+  return out.join('\n')+'\n';
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const read = name => {
+    const file = path.resolve('docs',name+'.json');
+    const data = JSON.parse(fs.readFileSync(file,'utf8'));
+    if (!Array.isArray(data.deals)) throw Error('Invalid deal list in '+file);
+    return data.deals;
+  };
+  const at=process.argv.find(arg=>arg.startsWith('--at='));
+  const now=at ? new Date(at.slice(5)) : new Date();
+  const report=buildEditorialRevisit(read('deals'),read('deals-pending-all'),{now});
+  process.stdout.write(process.argv.includes('--json') ? JSON.stringify(report,null,2)+'\n' : formatEditorialRevisit(report));
+}

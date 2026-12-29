@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejection, weakFoodPromotionReason } from './food-discovery-utils.js';
-import { consumerOfferAssessment, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { concreteFoodPhrase, consumerOfferAssessment, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
@@ -107,11 +107,13 @@ function startOfUtcDay(date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
+const viennaDayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Vienna' });
+const viennaDay = d => viennaDayFormat.format(d);
 function isBeforeToday(isoDate, now) {
   const text = cleanText(isoDate);
   const dateOnly = text.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/)?.[1];
   if (!dateOnly) return false;
-  return dateOnly < new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  return dateOnly < viennaDay(now);
 }
 
 function ageDays(date, now) {
@@ -527,7 +529,7 @@ function getOfferEvidenceBlocks(deal, health = null) {
     deal.metaGraphOcrText,
     deal.evidence?.textSample,
     deal.offerText,
-    deal.promotionEvidence,
+    /^(?:gratis|kostenlos\w*|free)$/iu.test(cleanText(deal.promotionEvidence)) ? '' : deal.promotionEvidence,
     deal.evidence?.mediaEvidence?.ocrText,
     deal.evidence?.mediaEvidence?.ai?.offerText,
     contentHints.title,
@@ -563,6 +565,17 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
   if (bareSignup.test(ownOfferText)
     && !ownOfferText.replace(bareSignup, '').replace(/[\s.!,:;|–-]+/g, '')) {
     return { concrete: false, reason: 'Anmeldung/Registrierung ohne eigenständigen Vorteil' };
+  }
+  // A contradictory original is a hold even if a future end date was parsed.
+  // Never combine price fragments across fields or across products in a flyer.
+  for (const raw of [deal.title,deal.description,deal.metaGraphCaption,deal.caption,deal.evidence?.textSample]) {
+    const part = cleanText(raw);
+    if (/\b(?:aktion|angebot)\s+(?:(?:ist|bereits)\s+){0,2}(?:beendet|abgelaufen)\b/iu.test(part))
+      return {concrete:false,reason:'Aktion laut Angebotstext beendet oder abgelaufen'};
+    const prices = part.match(/(?:^|[^\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*€\s+statt\s+(\d{1,4}(?:[.,]\d{1,2})?)\s*€/iu);
+    if (prices && (part.match(/€/gu) || []).length === 2
+      && Number(prices[1].replace(',','.')) >= Number(prices[2].replace(',','.')))
+      return {concrete:false,reason:'kein Preisvorteil im direkten Preisvergleich'};
   }
   const offerBlocks = getOfferEvidenceBlocks(deal, health);
   const offerText = offerBlocks.join(' ');
@@ -614,7 +627,8 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
   }
 
   const shippingSignal = /\b(?:(?:gratis|kostenlos(?:e[rmns]?|en)?|free)\s+(?:lieferung|versand|zustellung|shipping|delivery)|(?:lieferung|versand|zustellung|shipping|delivery)\s+(?:gratis|kostenlos|free))\b/i;
-  const withoutShipping = offerText
+  const auxiliary = /\b(?:gratis|kostenlos\w*|free)[ -]?(?:wlan|wifi|newsletter)\b/giu;
+  const withoutShipping = offerText.replace(auxiliary,' ')
     .replace(/\b(?:(?:gratis|kostenlos(?:e[rmns]?|en)?|free)\s+(?:lieferung|versand|zustellung|shipping|delivery)|(?:lieferung|versand|zustellung|shipping|delivery)\s+(?:gratis|kostenlos|free))(?:\s+(?:in|nach|innerhalb)\s+[^.!?,;]{0,60})?/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -624,7 +638,7 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
     .trim();
   const concreteOfferPatterns = [
     /(?:\b(?:rabatt|spare(?:n)?|save|minus|off)\b[^.!?]{0,20}\b\d{1,2}\s*%|\b\d{1,2}\s*%\s*(?:rabatt|off|günstiger|guenstiger|auf\b|weniger|on\s+top|extra))/i,
-    /\b(?:1\s*[+&]\s*1|2\s*(?:für|fuer|zum\s+preis\s+von)\s*1|buy\s+one\s+get\s+one|bogo)\b/i,
+    /\b(?:1\s*[+&]\s*1|2\s*(?:für|fuer|zum\s+preis\s+von)\s*1(?![.,]\d|\s*(?:€|eur|\$))|buy\s+one\s+get\s+one|bogo)\b/i,
     /\b(?:gratis|kostenlos(?:e[rmns]?|en)?|kostenfrei|umsonst|geschenkt|free)\b/i,
     /\b(?:eintritt\s+(?:frei|kostenlos|kostenfrei)|free\s+entry)\b/i,
     /\b(?:rabatt|gutschein|coupon|deal|aktion|angebot|special|happy\s*hour|sparen|ersparnis|ermäßig\w*|ermaessig\w*|reduziert|preisnachlass|sonderpreis|testabo)\b/i,
@@ -639,6 +653,7 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
       const upgrade = block.match(/\bPizza\s+(?:in\s+)?([1-6]\d)\s*cm\s+zum\s+Preis\s+der\s+([1-6]\d)(?:er\b|\s*cm\b)/iu);
       return upgrade && +upgrade[1] > +upgrade[2] && !/\b(?:kein\w*|nicht|aufpreis|zuschlag)\b/iu.test(block);
     })
+    || concreteFoodPhrase(deal)
     || hasAdFoodBenefit
     || Boolean(extractLowFoodPrice(offerEvidenceText))
     || hasLowProductPrice(offerEvidenceText, reviewedCommunity)
@@ -665,8 +680,8 @@ function getRelativeOfferDecision(deal, selectedPublication, now, options = {}) 
   const oneDayOffer = mentionsToday && /\b(?:gratis|kostenlos|free\s+entry|free|rabatt|aktion|deal|special)\b/i.test(text);
   if (!oneDayOffer) return { blocked: false };
 
-  const publicationDay = toIsoDate(selectedPublication.date);
-  const today = toIsoDate(startOfUtcDay(now));
+  const publicationDay = viennaDay(selectedPublication.date);
+  const today = viennaDay(now);
   if (!publicationDay || publicationDay >= today) return { blocked: false };
   return {
     blocked: true,
@@ -946,7 +961,7 @@ function confidenceRank(value) {
 function isAfterToday(isoDate, now) {
   const text = cleanText(isoDate);
   const dateOnly = text.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/)?.[1];
-  if (dateOnly) return dateOnly > new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  if (dateOnly) return dateOnly > viennaDay(now);
   const timestamp = Date.parse(text);
   return Number.isFinite(timestamp) && timestamp > now.getTime();
 }
@@ -1090,11 +1105,11 @@ function hasActiveExplicitValidity(deal, expiryDecision, now) {
   }
   if (candidate.kind === 'ongoing' && candidate.validFrom) {
     const dateOnly = cleanText(candidate.validFrom).slice(0, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) && dateOnly <= toIsoDate(startOfUtcDay(now));
+    return /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) && dateOnly <= viennaDay(now);
   }
   if (!terminalDate) return false;
   const dateOnly = cleanText(terminalDate).slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) && dateOnly >= toIsoDate(startOfUtcDay(now));
+  return /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) && dateOnly >= viennaDay(now);
 }
 
 function getFreshnessDecision(publicationCandidates, maxAgeDays, now, options = {}) {
@@ -1419,7 +1434,12 @@ async function validateDeal(deal, context) {
   const viennaConfirmed = Boolean(officialFood?.viennaBranchEvidence) || Boolean(reviewedOfficial?.ok) || (socialPostDeal && !legacyFirecrawlDeal
     ? hasSocialViennaEvidence(deal, context)
     : isExplicitlyUsableInVienna(deal, health, now));
-  if (officialFood?.viennaBranchEvidence) {
+  if (verifiedBenefit?.ok && verifiedBenefit.viennaVenue === true && verifiedBenefit.viennaBranchEvidence) {
+    // Preserve the verified venue from the freshly read offer, not an implied
+    // branch network. Keep the provider's eligibility and all review gates.
+    warnings.push('Wiener Veranstaltungsort bestätigt. Berechtigung und Kontingent beim Anbieter prüfen.');
+    deal = { ...deal, merchantLocationEvidence:{ url:verifiedBenefit.branchEvidenceUrl, text:verifiedBenefit.viennaBranchEvidence } };
+  } else if (officialFood?.viennaBranchEvidence) {
     warnings.push('Wiener Filialnetz auf offizieller Seite bestätigt; Teilnahme der gewünschten Filiale prüfen');
     deal = { ...deal, distance: 'Wien – teilnehmende Filialen laut Anbieter', merchantLocationEvidence: { url: officialFood.branchEvidenceUrl, text: officialFood.viennaBranchEvidence }, missingFields: [...new Set([...(deal.missingFields || []).filter(field => field !== 'Ort'), 'Filialteilnahme'])] };
   }

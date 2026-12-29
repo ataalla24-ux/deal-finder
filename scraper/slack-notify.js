@@ -1,3 +1,4 @@
+import { internalReviewDeadline, urgentEditorialRank } from './editorial-priority.js';
 import { selectedVoucherDeals } from './discovery-work-handoff.js';
 import { screenFoodAds } from './meta-ad-review.js';
 import { foodReviewPriority, foodReviewQuestion } from './social-food-signals.js';
@@ -1686,6 +1687,7 @@ function filterDuplicateDealsInRun(deals) {
 }
 
 function explicitValidityRank(deal) {
+  if (internalReviewDeadline(deal) || deal.expiryEstimated === true) return 0;
   if (cleanText(deal.validUntil || deal.validOn || deal.validity?.expiryDate)) return 3;
   const raw = cleanText(deal.expires);
   if (/\b(?:20\d{2}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]20\d{2})\b/.test(raw)) return 2;
@@ -1700,6 +1702,15 @@ function directOfferUrlRank(deal) {
   } catch {
     return 0;
   }
+}
+
+// Reorder only the cards already eligible for dispatch, after campaign
+// selection, evidence checks and preview preparation. Never enqueue a retry.
+export function sortSlackDelivery(freshDeals, now = new Date()) {
+  freshDeals.sort(compareSlackDeals);
+  const urgent = new Map(freshDeals.map(d => [d,urgentEditorialRank(d,now)]));
+  // Stable sort preserves normal priority within each time window.
+  return freshDeals.sort((a,b) => urgent.get(b)-urgent.get(a));
 }
 
 function compareSlackDeals(left, right) {
@@ -2503,8 +2514,7 @@ async function main() {
     return;
   }
 
-  freshDeals.sort(compareSlackDeals);
-
+  sortSlackDelivery(freshDeals,runNow);
   const postedDeals = [];
   for (const group of pendingDealGroups(freshDeals)) {
     const freeCount = group.deals.filter((d) => d.type === 'gratis').length;
