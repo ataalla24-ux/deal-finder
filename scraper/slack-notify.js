@@ -1,5 +1,5 @@
 import { editorialPeriod, internalReviewDeadline, urgentEditorialRank } from './editorial-priority.js';
-import { selectedVoucherDeals } from './discovery-work-handoff.js';
+import { createDiscoveryLookup, selectedVoucherDeals } from './discovery-work-handoff.js';
 import { screenFoodAds } from './meta-ad-review.js';
 import { foodReviewPriority, foodReviewQuestion } from './social-food-signals.js';
 import { screenDiscoveryRows } from './discovery-admission.js';
@@ -506,8 +506,28 @@ let discoveryLookup;
 function discoveryTerms(deal) {
   const fields=['price','originalPrice','discount','discountPercent','validFrom','validUntil','validOn','expires',
     'branch','branches','location','locations','address','addresses','distance','city','postalCode','latitude','longitude',
-    'redemptionCode','redemptionUrl','redemptionMethod','conditions','minimumOrder','membershipRequired'];
+    'redemptionCode','redemptionUrl','redemptionMethod','conditions','minimumOrder','membershipRequired',
+    'terms','minimumSpend','minOrderValue','couponCode','promoCode','code','eligibility','redemptionConditions'];
   return JSON.stringify([fields.map(key=>deal[key]),materialOfferConditions(deal)]);
+}
+// Validation removes empty date fields, projects a known end onto validUntil,
+// or restores the original instant behind a display date. Rebind only at this
+// in-process boundary. A changed day, time, branch or condition stays open.
+function bindValidatedDiscovery(deal) {
+  const binding=deal[discoveryInput];
+  if (!binding) return;
+  const {period,terms}=binding;
+  if (terms!==discoveryTerms({...deal,...period})) return;
+  const {validFrom,validOn,validUntil,expires,expiresOriginal}=period;
+  if ((deal.validFrom??'')!==validFrom || (deal.validOn??'')!==validOn
+      || (deal.expiresOriginal??'')!==expiresOriginal) return;
+  if ((deal.validUntil??'')!==validUntil && !(validUntil==='' && !validFrom && !validOn
+      && /^20\d\d-\d\d-\d\d$/.test(expires) && deal.validUntil===expires
+      && deal.expiryKind==='end' && deal.expirySource==='deal.expires')) return;
+  if (deal.expires!==expires && !(deal.expires===validUntil && validUntil===expiresOriginal
+      && /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(validUntil)
+      && validUntil.slice(0,10)===expires && deal.expirySource==='deal.structured')) return;
+  deal[discoveryInput]={...binding,terms:discoveryTerms(deal)};
 }
 function normalizeDealWithGraphEvidence(rawDeal, sourceKey, graphEvidence) {
   const { _discoveryWork, ...input } = rawDeal || {};
@@ -515,7 +535,9 @@ function normalizeDealWithGraphEvidence(rawDeal, sourceKey, graphEvidence) {
   const normalized = normalizeDeal(graphResult.deal, sourceKey);
   if (process.env.DISCOVERY_STATE_KEY && !isCommunitySubmission(normalized)
       && input.id === normalized.id && normalizeUrl(input.url) === normalized.url) {
-    normalized[discoveryInput] = {input:rawDeal,terms:discoveryTerms(normalized)};
+    const {validOn,validFrom,validUntil,expires,expiresOriginal}=normalized;
+    normalized[discoveryInput] = {input:rawDeal,sourceKey,terms:discoveryTerms(normalized),
+      period:{validOn,validFrom,validUntil,expires,expiresOriginal}};
   }
   return normalized;
 }
@@ -524,11 +546,19 @@ async function acknowledgeSlackDiscovery(deal, stage, now, root = ROOT) {
   const {input,terms} = deal[discoveryInput] || {};
   if (!input || input.id !== deal.id || normalizeUrl(input.url) !== deal.url || !deal.slackTs
       || terms !== discoveryTerms(deal)) return;
-  const { acknowledgeDiscoveryOutbox, createDiscoveryLookup } = await import('./discovery-work-handoff.js');
+  const { acknowledgeDiscoveryOutbox } = await import('./discovery-work-handoff.js');
   // Only authenticated matches to the collector's own pending selection
   // count. Never trust a receipt handle from the incoming JSON.
   const lookup = root === ROOT ? (discoveryLookup ??= createDiscoveryLookup({root})) : createDiscoveryLookup({root});
   return acknowledgeDiscoveryOutbox(input, {stage, slackTs: deal.slackTs, now, root, lookup});
+}
+
+function hasConfirmedDelivery(deal,now) {
+  const {input,sourceKey,terms}=deal[discoveryInput] || {};
+  if (!input || input.id!==deal.id || normalizeUrl(input.url)!==deal.url || terms!==discoveryTerms(deal)
+      || deal.pipelineLifecycle?.manualDecision || deal.editedInSlack || deal.isBusiness || deal.approvedAt) return false;
+  discoveryLookup ??= createDiscoveryLookup({root:ROOT});
+  return discoveryLookup.alreadyDelivered(input,sourceKey,now,SEEN_DEAL_SUPPRESSION_DAYS);
 }
 
 function getPendingFiles() {
@@ -1976,6 +2006,7 @@ async function validateAndDedupeDealsForSlack(deals, options = {}) {
     },
   });
   validation.report.discoveryScreen = screen.report(validation.results);
+  for (const result of validation.results) bindValidatedDiscovery(result.deal);
   const rankedAllowed = [...validation.allowedDeals].sort(compareSlackDeals);
   const grouped = groupVerifiedCampaigns(rankedAllowed);
   const duplicateFilter = filterDuplicateDealsInRun(grouped.deals);
@@ -2554,7 +2585,9 @@ async function main() {
   const imagePreparation = {};
   const knownIds = new Set([...rawQueue,...liveDeals].map(row=>row?.id));
   for (const lane of [freshDeals, firecrawlReviewDeals, socialFoodReviewDeals]) {
-    const prepared = await prepareSlackImageDeals(lane, {
+    const unsent=lane.filter(deal=>!hasConfirmedDelivery(deal,runNow));
+    if (unsent.length<lane.length) console.log('Confirmed discovery deliveries skipped:',lane.length-unsent.length);
+    const prepared = await prepareSlackImageDeals(unsent, {
       editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview, photoMenus: validatedRun.photoMenus, knownIds,
     });
     lane.splice(0, lane.length, ...prepared.ready.filter(deal => !automaticOfferBlocked(deal)));
