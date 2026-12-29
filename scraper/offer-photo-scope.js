@@ -60,10 +60,41 @@ function stayCampaign(d) {
     && d.pipelineLifecycle?.manualDecision==='approved';
 }
 
+const skatingSymbol={key:'schoenbrunn-ice-skating',subject:'Eislaufen auf einem winterlichen Freiluftplatz'};
+function skatingCampaign(d) {
+  const proof=d.evidence, venue=d.merchantLocationEvidence, lock=d.approvedDealImage;
+  if (d.id!=='benefit-drei-plus-bc9830c4ee323086' || d.category!=='kultur' || d.type!=='rabatt'
+    || d.brand!=='Eislaufplatz Schönbrunn' || d.source!=='Drei Plus' || d.originSource!=='member-benefits-scraper'
+    || d.url!=='https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/'
+    || d.carrierProvider!=='drei-plus' || d.membershipRequired!=='Drei Kund:innen; angebotsspezifische Tarifvoraussetzungen'
+    || proof?.type!=='official-carrier-benefit' || proof.provider!==d.carrierProvider || proof.sourceUrl!==d.url
+    || proof.contentHash!=='a94da306cf6ef6a9c66d47724cfa90d5721f685d37b1eabef6b943cdcec3bdd9'
+    || !Number.isFinite(Date.parse(proof.checkedAt)) || typeof proof.textSample!=='string'
+    || createHash('sha256').update(proof.textSample).digest('hex')!=='8434d2bc56c6d967828a1c92e8177dcc15de760c07b17002fdf18afa91de1aaa'
+    || d.viennaVerified!==true || d.distance!=='Schloss Schönbrunn, 1130 Wien'
+    || venue?.url!=='https://www.weihnachtsmarkt-schoenbrunn.at/wissenswertes'
+    || venue.text!=='Eislaufen am Weihnachtsmarkt Schloss Schönbrunn. Adresse: Schloss Schönbrunn, 1130 Wien, Österreich.'
+    || d.title!=='Drei: 50 % auf zwei Eislauftickets in Schönbrunn' || typeof d.description!=='string'
+    || createHash('sha256').update(d.description).digest('hex')!=='445366de415798073a2feead8a9289f6861aae1826d251ebe046e1727f187e5c'
+    || d.expirySource!=='deal.structured' || d.validUntil!=='2027-01-06' || d.validFrom || d.validOn
+    || ![d.validUntil,'2027-01-06T23:59:59.999Z'].includes(d.expires)
+    || d.isBusinessAdvertisement || d.communitySingleApproval || d.metaGraphCaption || d.rejectedAt || d.hidden
+    || d.validity?.status==='expired' || d.validity?.status==='invalid'
+    || d.manualDecision==='rejected' || d.pipelineLifecycle?.stage==='manually-rejected') return false;
+  // Keep the original receipt verifiable after expiry. Only a fresh preview
+  // can replace the old gift card, and only during the Vienna offer window.
+  if (d.pendingDealImage && (d.pendingDealImage.key!==skatingSymbol.key || d.pendingDealImage.selectionVersion!==8)) return false;
+  if (lock && (lock.status!=='locked' || lock.assetKey!==skatingSymbol.key || lock.selectionVersion!==8)) return false;
+  if (!lock && (d.publishedAt || d.pipelineLifecycle?.publishedAt || d.pipelineLifecycle?.stage==='published')) return false;
+  const at=lock ? Date.parse(lock.approvedAt) : Date.now();
+  return at>=Date.parse('2026-11-06T00:00:00+01:00') && at<Date.parse('2027-01-07T00:00:00+01:00');
+}
+
 // Exact source-bound illustrations, not authority to publish or extend a campaign.
 export function decemberCampaignPhoto(deal) {
   if (!deal || deal.submissionId || deal.isBusiness || deal.pipelineLifecycle?.manualDecision==='rejected') return null;
   if (stayCampaign(deal)) return {type:'reviewed-campaign',key:hotelSymbol.key};
+  if (skatingCampaign(deal)) return {type:'reviewed-campaign',key:skatingSymbol.key};
   if (deal.category!=='essen') return null;
   const row=Object.hasOwn(social,deal.id) ? social[deal.id] : null;
   if (row && deal.brand===row.brand && deal.title===row.title
@@ -81,6 +112,7 @@ export function decemberCampaignPhoto(deal) {
 }
 
 export function decemberCampaignNote(key) {
+  if (key===skatingSymbol.key) return 'Symbolbild zum Eislaufen. Der abgebildete Platz ist ein Beispiel.';
   if (key===hotelSymbol.key) return 'Symbolbild für den Hotelaufenthalt. Die Aufnahme zeigt eine neutrale Rezeption.';
   if (key==='salmon-maki') return 'Symbolbild: Beispiel aus der À-la-carte-Speisekarte. Das Angebot ist nicht auf dieses Gericht beschränkt.';
   if (DECEMBER_CAMPAIGN_PHOTOS.some(row=>row.key===key))
@@ -96,7 +128,7 @@ export const OFFER_SCOPE_ASSETS = [
   {key:'delivery-bowls',subject:'Geschlossene Lieferboxen mit runden Schalen'},
   {key:'delivery-parcels',subject:'Geschlossene Lieferkartons auf einer Holztheke'},
   {key:'delivery-cartons',subject:'Verschlossene Essenskartons mit Serviette'},
-  ...DECEMBER_CAMPAIGN_PHOTOS, hotelSymbol,
+  ...DECEMBER_CAMPAIGN_PHOTOS, hotelSymbol, skatingSymbol,
 ];
 const shipmentKeys=['delivery-selection','delivery-bowls','delivery-parcels','delivery-cartons'];
 const clean = v => typeof v==='string' ? v.normalize('NFC').replace(/\s+/gu,' ').trim() : '';
