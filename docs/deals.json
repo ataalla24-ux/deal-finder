@@ -91,11 +91,6 @@
       "merchantUsername": "blejmarkt",
       "address": "",
       "ort": "",
-      "expiryKind": "range",
-      "dateConfidence": "high",
-      "expires": "2027-01-03T23:59:59.999Z",
-      "expiresSource": "text",
-      "expirySource": "url.contentHints.title",
       "sourceKeys": [
         "Instagram",
         "Meta Instagram Business Discovery"
@@ -110,8 +105,6 @@
       "createdAt": "",
       "submittedAt": "",
       "lastUpdated": "",
-      "expiresOriginal": "2027-01-03T23:59:59.999Z",
-      "expiryDisplayText": "2027-01-03T23:59:59.999Z",
       "slackTs": "1798577716.914109",
       "slackThreadTs": "1798577716.742879",
       "slackPostFormatVersion": "",
@@ -131,13 +124,9 @@
         "urlStatus": "HTTP 200",
         "finalUrl": "https://www.instagram.com/reel/DhXTt53BAzu/"
       },
-      "validFrom": "2026-12-25",
-      "validUntil": "2027-01-03",
       "imageApprovalRequired": true,
       "order": 1,
       "submissionId": "",
-      "expiresPrecision": "day",
-      "expiresDetectedFromUrl": false,
       "instagramHandle": "",
       "socialFoodReview": false,
       "firecrawlReview": false,
@@ -189,7 +178,18 @@
       "liveEditedBy": "FreeFinder image approval",
       "liveEditedFields": [
         "photoUrl"
-      ]
+      ],
+      "expires": "2027-01-03T23:59:59.999Z",
+      "expiresOriginal": "2027-01-03T23:59:59.999Z",
+      "expiresSource": "text",
+      "expirySource": "url.contentHints.title",
+      "expiryKind": "range",
+      "expiryDisplayText": "2027-01-03T23:59:59.999Z",
+      "validFrom": "2026-12-25",
+      "validUntil": "2027-01-03",
+      "dateConfidence": "high",
+      "expiresPrecision": "day",
+      "expiresDetectedFromUrl": false
     },
     {
       "url": "https://www.instagram.com/p/DhXvUWUDZxC/",
@@ -1363,8 +1363,6 @@
         "location",
         "photoUrl"
       ],
-      "pinnedRank": 9999,
-      "feedRotationRank": 9999,
       "expiryKind": "end",
       "expiryDisplayText": "Buchen bis 31.01.2027",
       "validUntil": "2027-01-31",
@@ -1567,7 +1565,9 @@
       "expiryKind": "end",
       "expiryDisplayText": "Bis 03.01.2027",
       "validUntil": "2027-01-03",
-      "dateConfidence": "high"
+      "dateConfidence": "high",
+      "pinnedRank": 9999,
+      "feedRotationRank": 9999
     },
     {
       "brand": "MediaMarkt",
@@ -12018,7 +12018,7 @@
     }
   ],
   "totalDeals": 95,
-  "lastUpdated": "2026-12-29T21:18:50.611Z",
+  "lastUpdated": "2026-12-29T21:42:30.814Z",
   "schemaVersion": 1,
-  "feedVersion": "ff1-229048a68262724f9628"
+  "feedVersion": "ff1-12b14e8ddfeeb0b96da7"
 }
