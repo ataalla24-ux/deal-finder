@@ -2,32 +2,33 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52368018336",
-    "headSha": "6d8b33fe94c55a5363cd5d4d668172644850770f",
-    "checkoutSha": "6d8b33fe94c55a5363cd5d4d668172644850770f",
+    "runId": "52603760594",
+    "headSha": "9e56bc042284b2abbe43445e00c8a7483a88cdb2",
+    "checkoutSha": "9e56bc042284b2abbe43445e00c8a7483a88cdb2",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52368018336"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52603760594"
   },
-  "runId": "firecrawl5-2026-12-28T19:27:56.695Z",
+  "runId": "firecrawl5-2026-12-29T20:14:11.856Z",
   "sourceKey": "firecrawl5",
   "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
   "status": "completed",
-  "startedAt": "2026-12-28T19:25:03.885Z",
-  "finishedAt": "2026-12-28T19:27:56.695Z",
-  "durationMs": 172810,
+  "startedAt": "2026-12-29T20:10:35.986Z",
+  "finishedAt": "2026-12-29T20:14:11.856Z",
+  "durationMs": 215870,
   "outputFile": "docs/deals-pending-firecrawl5.json",
   "counts": {
-    "rawCandidates": 6,
-    "normalizedCandidates": 5,
+    "rawCandidates": 7,
+    "normalizedCandidates": 10,
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 1
+    "rejectedDeals": 6
   },
   "rejectedByReason": {
-    "non-guaranteed-prize": 1
+    "non-guaranteed-prize": 5,
+    "wrong-owner": 1
   },
   "rejectedSamples": [
     {
@@ -42,24 +43,92 @@
         "expires": "",
         "postVerificationStatus": ""
       }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "wrong-owner",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
     }
   ],
   "diagnostics": {
     "work": {
-      "opening": 73,
-      "received": 8,
-      "added": 7,
-      "repeated": 1,
-      "closed": 1,
+      "opening": 79,
+      "received": 19,
+      "added": 16,
+      "repeated": 3,
+      "closed": 6,
       "merged": 0,
-      "pending": 78,
+      "pending": 88,
       "awaitingDelivery": 1,
-      "observed": 8,
+      "observed": 19,
       "pendingByReason": {
         "missing-concrete-offer": 2,
-        "outside-post-verification-window": 2,
-        "missing-original-offer": 2
-      }
+        "outside-post-verification-window": 3,
+        "missing-original-offer": 5,
+        "missing-original-vienna": 1,
+        "original-evidence-required": 5
+      },
+      "heldAgentResults": 0
     },
     "agentStatus": "completed",
     "creditsUsed": 0,
@@ -71,6 +140,36 @@
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
+        "url": "https://www.instagram.com/tastyfood.vienna/",
+        "status": "completed-search",
+        "searchOnly": false,
+        "rawCandidates": 4,
+        "searchCandidates": 4,
+        "creditsUsed": 0,
+        "searchPosts": 12,
+        "normalizedCandidates": 3
+      },
+      {
+        "url": "https://www.instagram.com/ciosgrill/",
+        "status": "completed-search",
+        "searchOnly": false,
+        "rawCandidates": 3,
+        "searchCandidates": 3,
+        "creditsUsed": 0,
+        "searchPosts": 6,
+        "normalizedCandidates": 2
+      },
+      {
+        "url": "https://www.instagram.com/corner_xvi/",
+        "status": "completed",
+        "searchOnly": false,
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": null,
+        "searchPosts": 0,
+        "creditsFinal": false
+      },
+      {
         "url": "https://www.instagram.com/tokki_korean_bbq/",
         "status": "completed",
         "searchOnly": false,
@@ -79,38 +178,9 @@
         "creditsUsed": 0,
         "searchPosts": 0,
         "creditsFinal": true
-      },
-      {
-        "url": "https://www.instagram.com/sajado.bbq/",
-        "status": "completed",
-        "searchOnly": false,
-        "rawCandidates": 2,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "searchPosts": 1,
-        "creditsFinal": true
-      },
-      {
-        "url": "https://www.instagram.com/mosquito_mexican/",
-        "status": "completed-search-empty",
-        "searchOnly": true,
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "searchPosts": 0
-      },
-      {
-        "url": "https://www.instagram.com/zushimarket/",
-        "status": "completed-search",
-        "searchOnly": false,
-        "rawCandidates": 4,
-        "searchCandidates": 4,
-        "creditsUsed": 0,
-        "searchPosts": 5,
-        "normalizedCandidates": 4
       }
     ],
-    "uncertainAgentCharges": 0,
+    "uncertainAgentCharges": 1,
     "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
     "duplicateCandidatesMerged": 0,
