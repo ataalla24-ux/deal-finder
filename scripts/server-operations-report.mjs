@@ -1,3 +1,4 @@
+import { campaignReport,formatCampaignReport } from './offer-audit/report.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -460,7 +461,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   const feedback = read(root,'docs/deal-review-feedback.json',null);
   let westfield = summarizeWestfieldCoverage(null, now);
   const [publicFeed, sources, ledger] = await Promise.all([
-    feedback ? probeLiveFeed(request, { includeReceipts:true }) : { status:'not-checked' },
+    feedback ? probeLiveFeed(request, { includeReceipts:true, includeRowDigest:true }) : { status:'not-checked' },
     monitorSources({
       readJson: file => {
         const data = read(root,file,null);
@@ -516,6 +517,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
       [LIVE_DEAL_REVIEW_EXECUTION_PROFILE]:{...executionProfileSettings(LIVE_DEAL_REVIEW_EXECUTION_PROFILE),
         model:'gpt-6.2-sol',transport:'background-responses'}},
     sourceYield,
+    campaignAudit:campaignReport(live,pending,publicFeed,prior?.campaignAudit,now),
     slack:{ newlyDelivered:null, status:'not-proven-by-this-report', reason:'Only actual message IDs/run-linked receipts count, never candidate counts.' } };
   const markdown = `# FreeFinder Betriebsbericht\n\nStand: ${report.checkedAt}\n\n- ${live.length} Live-Angebote; ${queue.length} nicht-live Entwuerfe geprueft.\n- ${added === null ? 'Erste Bestandsaufnahme' : added.length+' neue IDs seit letzter Bestandsaufnahme'}; keine automatische Erfolgszuordnung.\n- ${queue.filter(r=>r.priority==='human-review-ready').length} Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.\n- Pilot: ${pilot.samples.length} Faelle gesammelt, ${pilot.evaluatedCases} unabhaengig bewertet, ${pilot.regularRuns.length} regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.\n- Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.\n- ${formatCreditSummary(report.credits)}\n\n## Naechste Schritte\n\n${Object.entries(report.sourceRecovery.byPriority).map(([key,n])=>'- '+key+': '+n).join('\n')}\n`;
   if(apply) {
@@ -528,7 +530,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     const freshnessSummary=`\n## Aktualitaet\n\n- Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. ${report.sourceRecovery.uniqueIds} unterschiedliche IDs in ${queue.length} Eintraegen; doppelte IDs bleiben Prueffaelle.\n- Live-/Bildpruefstand: ${qualitySnapshot.status}; letzte Pruefung ${qualitySnapshot.checkedAt || 'unbekannt'}. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.\n`;
     const readinessSummary=`\n## Freigabe und Einloesung\n\n- ${pilot.evaluation.currentSamples} Pilotfaelle aktuell, ${pilot.evaluation.archivedSamples} fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.\n- Aktueller, unbewerteter Pruefbogen: ${reviewPack.cases.length} Faelle; reviews/automatic-publication-review-pack.json. Keine unabhaengige menschliche Bewertung erfunden.\n- Quellengepruefte Einloese-/Buchungswege: ${report.redemptions.sourceReviewedRoutes} von ${live.length}; ${report.redemptions.unconfirmedReviews} ausdruecklich unbestaetigte, ${report.redemptions.missingReviews} fehlende aktuelle Einloesepruefungen. Besuchsinfos sind keine Gutscheine; ein Buchungslink bestaetigt keinen aktuellen Flugpreis.\n- Karte frisch lokal geprueft: ${JSON.stringify(report.map.byStatus)}.\n`;
     const text = markdown + imageSummary + freshnessSummary + formatEditorialRevisit(report.editorialRevisit) + readinessSummary + formatRecoveryQueues(sourceRecovery, enrichment)
-      + formatSourceOperations(sources) + formatWestfieldCoverage(westfield) + formatSourcePublicationYield(sourceYield);
+      + formatSourceOperations(sources) + formatWestfieldCoverage(westfield) + formatSourcePublicationYield(sourceYield) + formatCampaignReport(report.campaignAudit);
     fs.writeFileSync(path.join(root,'reviews/server-operations-report.md'),text);
     if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,text);
   }

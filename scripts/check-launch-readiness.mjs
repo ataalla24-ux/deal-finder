@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,7 +32,7 @@ export function inspectFeed(body) {
   return { status: 'ok', dealCount: deals.length };
 }
 
-export async function probeLiveFeed(fetchImpl = fetch, { includeReceipts = false } = {}) {
+export async function probeLiveFeed(fetchImpl = fetch, { includeReceipts = false, includeRowDigest = false } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   let reader;
@@ -50,6 +51,9 @@ export async function probeLiveFeed(fetchImpl = fetch, { includeReceipts = false
     }
     const feed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     const result = { ...inspectFeed(feed), bytes };
+    if (includeRowDigest && result.status === 'ok') {
+      result.rowDigest = createHash('sha256').update(JSON.stringify(feed.deals)).digest('hex');
+    }
     if (includeReceipts && result.status === 'ok') {
       result.receipts = feed.deals.map(({ id, slackTs }) => ({ id, slackTs }));
     }
