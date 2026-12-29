@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T17:47:14.737Z",
+  "generatedAt": "2026-12-29T19:03:02.349Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-29T17:26:16.780Z",
+      "lastPublicCheck": "2026-12-29T18:53:50.838Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 61,
-          "fallbackIds": 48,
-          "observedIds": 61,
+          "publicCampaigns": 62,
+          "fallbackIds": 49,
+          "observedIds": 62,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -358,6 +358,14 @@
               "secondaryIds": 0
             },
             {
+              "sourceKey": "unattributed",
+              "mapped": false,
+              "publicCampaigns": 4,
+              "observedIds": 4,
+              "fallbackIds": 4,
+              "secondaryIds": 0
+            },
+            {
               "sourceKey": "instagram-ai",
               "mapped": true,
               "publicCampaigns": 3,
@@ -368,14 +376,6 @@
             {
               "sourceKey": "vienna-websites",
               "mapped": true,
-              "publicCampaigns": 3,
-              "observedIds": 3,
-              "fallbackIds": 3,
-              "secondaryIds": 0
-            },
-            {
-              "sourceKey": "unattributed",
-              "mapped": false,
               "publicCampaigns": 3,
               "observedIds": 3,
               "fallbackIds": 3,
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-29T17:46:02.124Z",
-      "lastPublicCheck": "2026-12-29T17:26:16.780Z",
+      "feedbackUpdatedAt": "2026-12-29T19:00:41.365Z",
+      "lastPublicCheck": "2026-12-29T18:53:50.838Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 4,
         "confirmedApproved": 2,
@@ -638,8 +638,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 59,
-        "totalDeals": 7
+        "missionFitScore": 56,
+        "totalDeals": 9
       },
       {
         "sourceKey": "joe",
@@ -658,9 +658,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 76,
+        "coverageScore": 75,
         "totalDeals": 64,
-        "fresh1dCount": 6
+        "fresh1dCount": 5
       },
       {
         "sourceKey": "gutscheine",
@@ -725,16 +725,16 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 64
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 54,
         "totalDeals": 5
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 54,
+        "totalDeals": 64
       },
       {
         "sourceKey": "tiktok",
@@ -937,7 +937,7 @@
       "uniqueDeals": 60,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 6,
+      "fresh1dCount": 5,
       "fresh7dCount": 57,
       "viennaCount": 45,
       "foodDrinkCount": 25,
@@ -1030,117 +1030,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 44,
-      "coverageScore": 76,
+      "coverageScore": 75,
       "precisionScore": 57,
-      "sourceWeightScore": 55
-    },
-    {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 9,
-      "uniqueDeals": 6,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 5,
-      "foodDrinkCount": 5,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ...",
-        "zum_m.r_bistro: zum_m.r_bistro",
-        "Çiğköftem: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ..."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-29T16:25:17.466Z",
-        "finishedAt": "2026-12-29T16:31:37.379Z",
-        "observedAt": "2026-12-29T16:31:37.379Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 33,
-          "normalizedCandidates": 39,
-          "verifiedCandidates": 9,
-          "previousDeals": 2,
-          "acceptedDeals": 9,
-          "rejectedDeals": 0,
-          "retained": 1
-        },
-        "durationMs": 379913,
-        "rejectedByReason": {},
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-28T16:04:13.924Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 5,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.6,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 61.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "shopping",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 8
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 38,
-      "coverageScore": 15,
-      "precisionScore": 49,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
@@ -1317,6 +1209,111 @@
       "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 43
+    },
+    {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 0,
+      "fresh7dCount": 6,
+      "viennaCount": 3,
+      "foodDrinkCount": 4,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ...",
+        "zum_m.r_bistro: zum_m.r_bistro",
+        "Çiğköftem: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ..."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-29T16:25:17.466Z",
+        "finishedAt": "2026-12-29T16:31:37.379Z",
+        "observedAt": "2026-12-29T16:31:37.379Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 33,
+          "normalizedCandidates": 39,
+          "verifiedCandidates": 9,
+          "previousDeals": 2,
+          "acceptedDeals": 9,
+          "rejectedDeals": 0,
+          "retained": 1
+        },
+        "durationMs": 379913,
+        "rejectedByReason": {},
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-28T16:04:13.924Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 5,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60.7,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 3
+        },
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 45,
+      "missionFitScore": 35,
+      "coverageScore": 12,
+      "precisionScore": 43,
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "events",
@@ -1818,8 +1815,8 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
+        "confirmedSlack": 1,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 1,
@@ -1896,15 +1893,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 7,
-      "uniqueDeals": 7,
+      "totalDeals": 9,
+      "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 2,
+      "viennaCount": 4,
       "foodDrinkCount": 7,
-      "promoCount": 5,
+      "promoCount": 7,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -1945,11 +1942,11 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 1,
-      "promoRate": 0.7,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 60.9,
+      "averageQualityScore": 61.8,
       "topCategories": [
         {
           "value": "essen",
@@ -1958,12 +1955,16 @@
         {
           "value": "kaffee",
           "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 4
+          "count": 6
         },
         {
           "value": "rabatt",
@@ -1981,10 +1982,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 59,
-      "coverageScore": 17,
+      "missionFitScore": 56,
+      "coverageScore": 19,
       "precisionScore": 62,
-      "sourceWeightScore": 42
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "flights",
@@ -2921,9 +2922,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-29T13:10:26.813Z",
+        "startedAt": "2026-12-29T17:55:26.727Z",
         "finishedAt": null,
-        "observedAt": "2026-12-29T13:10:26.813Z",
+        "observedAt": "2026-12-29T17:55:26.727Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
@@ -3103,22 +3104,25 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-29T05:25:48.394Z",
-        "finishedAt": "2026-12-29T05:26:06.876Z",
-        "observedAt": "2026-12-29T05:26:06.876Z",
+        "startedAt": "2026-12-29T17:56:43.411Z",
+        "finishedAt": "2026-12-29T17:57:44.434Z",
+        "observedAt": "2026-12-29T17:57:44.434Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 5,
-          "normalizedCandidates": 3,
+          "rawCandidates": 15,
+          "normalizedCandidates": 15,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 1
+          "rejectedDeals": 5
         },
-        "durationMs": 18482,
+        "durationMs": 61023,
         "rejectedByReason": {
-          "giveaway": 1
+          "non-food-ad": 1,
+          "no-consumer-food-benefit": 2,
+          "giveaway": 1,
+          "non-original-repost": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"

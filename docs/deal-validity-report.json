@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T17:48:13.443Z",
+  "generatedAt": "2026-12-29T19:04:09.375Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 27,
-    "allowed": 1,
+    "total": 28,
+    "allowed": 2,
     "blocked": 26,
-    "warnings": 1,
+    "warnings": 2,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 7,
       "nicht eindeutig in Wien": 10,
@@ -62,13 +62,6 @@
           "kein konkreter Deal": 1
         }
       },
-      "member-benefits-scraper": {
-        "total": 1,
-        "allowed": 1,
-        "blocked": 0,
-        "warnings": 1,
-        "reasonCategoryCounts": {}
-      },
       "Meta Ad Library API": {
         "total": 1,
         "allowed": 0,
@@ -109,26 +102,48 @@
         "reasonCategoryCounts": {
           "sonstiges": 2
         }
+      },
+      "vienna-official-culture": {
+        "total": 2,
+        "allowed": 2,
+        "blocked": 0,
+        "warnings": 2,
+        "reasonCategoryCounts": {}
       }
     }
   },
   "allowed": [
     {
-      "id": "benefit-drei-plus-bc9830c4ee323086",
-      "title": "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
-      "brand": "Eislaufplatz Schönbrunn",
-      "source": "member-benefits-scraper",
-      "url": "https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/",
+      "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
+      "title": "Heeresgeschichtliches Museum – Eintritt frei am 03.01.2027",
+      "brand": "Heeresgeschichtliches Museum",
+      "source": "vienna-official-culture",
+      "url": "https://www.hgm.at/besuch/heeresgeschichtliches-museum/oeffnungszeiten-und-preise",
       "reasons": [],
       "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum",
-        "Wiener Veranstaltungsort bestätigt. Berechtigung und Kontingent beim Anbieter prüfen.",
-        "kein Quell-/Post-Datum gefunden"
+        "startet am 2027-01-03"
       ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "2027-01-06",
+      "sourceDate": "2026-12-29T18:11:03.487Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-03",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vienna-official-224b5125a3cd045519b4",
+      "title": "Kunsthalle Wien – Eintritt frei am 31.01.2027",
+      "brand": "Kunsthalle Wien",
+      "source": "vienna-official-culture",
+      "url": "https://kunsthallewien.at/besuch/eintrittspreise",
+      "reasons": [],
+      "warnings": [
+        "startet am 2027-01-31"
+      ],
+      "sourceDate": "2026-12-29T18:11:03.487Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-31",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     }
@@ -627,8 +642,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-29",
-    "input": 162,
-    "selected": 27,
+    "input": 163,
+    "selected": 28,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -638,12 +653,11 @@
   "campaigns": [],
   "consumerOfferScreen": {
     "exclusions": {
-      "non-offer-content": 1,
       "alcohol-offer": 1,
       "non-customer-free-claim": 1
     },
     "held": {
-      "sale-without-saving": 4,
+      "sale-without-saving": 3,
       "price-without-offer": 11,
       "ticket-price-without-saving": 1,
       "matching-service-without-offer": 1,
@@ -654,23 +668,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52577286789",
-    "headSha": "c767ef242e9a8cdd1e677dadf0eda08cca6c6a63",
-    "checkoutSha": "2f3ee06ab8d92ddb56854ace81736ba9c46ecf42",
-    "triggeringRun": {
-      "runId": "52576955521",
-      "headSha": "01fe8cb5d295c0284d0e12872323d3b913a6e4d8",
-      "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-29T17:38:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52576955521"
-    },
-    "event": "workflow_run",
+    "runId": "52591630141",
+    "headSha": "cffe5a230cbcf1b7019d587eff28da54d03d1cbe",
+    "checkoutSha": "878adb69167afb84f3840246178eb998ebe6471a",
+    "triggeringRun": null,
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52577286789"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52591630141"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-29T17:48:13.816Z",
+    "checkedAt": "2026-12-29T19:04:58.011Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -693,7 +700,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-29T17:48:13.817Z",
+    "checkedAt": "2026-12-29T19:04:58.011Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
