@@ -1,0 +1,110 @@
+--- a/FreeFinderWien/ContentView.swift
++++ b/FreeFinderWien/ContentView.swift
+@@ -3730,9 +3730,11 @@
+         return false
+     }
+ 
+-    private func isDailyDealCandidate(_ deal: NativeDeal) -> Bool {
+-        guard !deal.isBusinessAdvertisement else { return false }
+-        if NativeDealSanitizer.isExpired(deal) || !NativeDealSanitizer.hasStarted(deal) { return false }
++    private func isDailyDealCandidate(_ deal: NativeDeal, at now: Date, serverPick: Bool = false) -> Bool {
++        guard !deal.isBusinessAdvertisement, !NativeDealSanitizer.hasConfirmedExpired(deal, at: now) else { return false }
++        // Honour the same verified server selection on both platforms. Local rankings apply only to replacements.
++        if serverPick { return NativeDealSanitizer.hasStarted(deal, on: now) }
++        guard NativeDealSanitizer.isValidToday(deal, at: now) else { return false }
+         let category = normalized(deal.category)
+         let source = dailyDealSignalText(for: deal)
+         if isChurchOrReligiousCategory(category, source: source) { return false }
+@@ -3754,7 +3756,7 @@
+         let now = Date()
+         if let pick = featuredPicks[.day], pick.periodKey == NativeFeaturedPeriod.day.key(at: now) {
+             if pick.dealId.isEmpty { return nil }
+-            if let selected = deals.first(where: { $0.id == pick.dealId }), isDailyDealCandidate(selected) {
++            if let selected = deals.first(where: { $0.id == pick.dealId }), isDailyDealCandidate(selected, at: now, serverPick: true) {
+                 return selected
+             }
+         }
+@@ -3766,12 +3768,13 @@
+            cachedDailyDealDeals == deals,
+            cachedDailyDealVoteBonuses == communityVoteBonuses,
+            cachedDailyDealVotedDealIDs == votedDealIDs,
+-           cachedDailyDealDay == dayKey {
++           cachedDailyDealDay == dayKey,
++           cachedDailyDeal.map({ NativeDealSanitizer.hasConfirmedExpired($0, at: now) }) != true {
+             return cachedDailyDeal
+         }
+ 
+         let candidates = deals
+-            .filter(isDailyDealCandidate)
++            .filter { isDailyDealCandidate($0, at: now) }
+             .map { deal in
+                 (deal: deal, score: dailyDealScore(deal))
+             }
+@@ -3821,7 +3824,8 @@
+            cachedWeeklyDealID == featuredWeeklyDealID,
+            cachedWeeklyDealManualEventPick == manualEventPick,
+            cachedWeeklyDealExcludedID == excludedID,
+-           cachedWeeklyDealWeek == weekKey {
++           cachedWeeklyDealWeek == weekKey,
++           cachedWeeklyDeal.map({ NativeDealSanitizer.hasConfirmedExpired($0, at: now) }) != true {
+             if !manualEventPick || cachedWeeklyDeal?.id != featuredWeeklyDealID
+                 || cachedWeeklyDeal.map({ isManualEventWeeklyCandidate($0, at: now) }) == true {
+                 return cachedWeeklyDeal
+@@ -3853,7 +3857,7 @@
+     }
+ 
+     private func isWeeklyDealCandidate(_ deal: NativeDeal) -> Bool {
+-        guard !deal.isBusinessAdvertisement else { return false }
++        guard !deal.isBusinessAdvertisement, !NativeDealSanitizer.hasConfirmedExpired(deal) else { return false }
+         if NativeDealSanitizer.isExpired(deal) { return false }
+         let category = normalized(deal.category)
+         let source = dailyDealSignalText(for: deal)
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
+@@ -5460,22 +5460,11 @@
+         if (featuredDailyDate == today.toString()) {
+             if (featuredDailyDealID.isNullOrBlank()) return null
+             deals.firstOrNull {
+-                it.id == featuredDailyDealID && !it.isBusinessAdvertisement && !NativeDealSanitizer.hasConfirmedExpired(it, now) &&
+-                    NativeDealSanitizer.hasStarted(it, today)
++                it.id == featuredDailyDealID && isDailyDealCandidate(it, now, today, serverPick = true)
+             }?.let { return it }
+         }
+         val candidates = deals
+-            .filter { deal ->
+-                val source = normalized(listOf(deal.brand, deal.title, deal.description, deal.category, deal.source, deal.placeText).joinToString(" "))
+-                val category = normalized(deal.category)
+-                val religious = category in setOf("kirche", "gottesdienste") ||
+-                    containsAny(source, "gottesdienst", "messe", "kirche", "freikirche", "christlich", "hillsong", "icf", "jesuszentrum")
+-                !deal.isBusinessAdvertisement && !NativeDealSanitizer.isExpired(deal, today) &&
+-                    !NativeDealSanitizer.hasConfirmedExpired(deal, now) &&
+-                    NativeDealSanitizer.hasStarted(deal, today) &&
+-                    !religious &&
+-                    (isFoodOrDrinkDeal(deal) || isStrongDiscountDeal(deal))
+-            }
++            .filter { isDailyDealCandidate(it, now, today) }
+             .sortedWith(compareByDescending<NativeDeal> { dailyDealScore(it) }.thenBy { it.id })
+         if (candidates.isEmpty()) return null
+         candidates.firstOrNull {
+@@ -5484,6 +5473,21 @@
+                 NativeDealSanitizer.isSingleDayDealActive(it, today)
+         }?.let { return it }
+         return DealHomeSuggestions.dailyFallback(candidates, today)
++    }
++
++    private fun isDailyDealCandidate(
++        deal: NativeDeal, now: Instant, today: java.time.LocalDate, serverPick: Boolean = false
++    ): Boolean {
++        val active = !deal.isBusinessAdvertisement && !NativeDealSanitizer.hasConfirmedExpired(deal, now)
++        if (!active) return false
++        // Honour the same verified server selection on both platforms. Local rankings apply only to replacements.
++        if (serverPick) return NativeDealSanitizer.hasStarted(deal, today)
++        if (!NativeDealSanitizer.isValidToday(deal, today)) return false
++        val source = normalized(listOf(deal.brand, deal.title, deal.description, deal.category, deal.source, deal.placeText).joinToString(" "))
++        val category = normalized(deal.category)
++        val religious = category in setOf("kirche", "gottesdienste") ||
++            containsAny(source, "gottesdienst", "messe", "kirche", "freikirche", "christlich", "hillsong", "icf", "jesuszentrum")
++        return !religious && (isFoodOrDrinkDeal(deal) || isStrongDiscountDeal(deal))
+     }
+ 
+     private fun weeklyDeal(excludingId: String? = null): NativeDeal? {
