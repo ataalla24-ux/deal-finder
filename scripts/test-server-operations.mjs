@@ -746,3 +746,75 @@ test('review pack follows frozen pilot IDs and evidence, not a second selection 
   assert.equal(reduced.automaticPublicationEnabled,false);
   assert.equal(buildPublicationReviewPack([],pending,ordered,{now,pilot:{samples:[]}}).cases.length,0);
 });
+
+test('parked flights require identical terms, card and photo receipt and retain every blocker',async t=>{
+  const {buildEditorialRevisit,formatEditorialRevisit}=await import('./editorial-revisit.mjs');
+  const {flightIdentity}=await import('../scraper/flight-finder.js');
+  const {prepareDealImagePreview,prepareApprovedDealImage}=await import('../scraper/deal-image-pilot.js');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'editorial-flight-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+  for(const name of ['blog','deal-image-pilot']) fs.symlinkSync(path.resolve('docs/assets',name),path.join(root,'docs/assets',name));
+  const checkedAt='2026-11-06T11:00:00.000Z',approvedAt='2026-11-05T17:00:00.000Z';
+  const date=new Date(approvedAt),slackTs='1793880001.123456',slackThreadTs='1793880000.123456';
+  const flight={provider:'Ryanair',destination:{city:'Madrid',country:'Spain',airportCode:'MAD'},
+    price:{currencyCode:'EUR',value:44,formatted:'€44.00'},bookingUrl:'https://example.test/secret-booking',
+    tripDurationDays:6,outbound:{departureDate:'2026-12-10'},inbound:{departureDate:'2026-12-16'}};
+  const id='flight-'+createHash('sha256').update(flightIdentity(flight)).digest('hex').slice(0,20);
+  const base={id,title:'Hin & zurück nach Madrid ab €44.00',brand:'Ryanair',url:flight.bookingUrl,
+    validUntil:flight.outbound.departureDate,category:'reisen',type:'rabatt',originSource:'Flights Vienna',
+    description:'Roundtrip Wien -> Madrid, Spain · 6 Tage · 2026-12-10 → 2026-12-16',validity:{status:'ok'}};
+  const preview=await prepareDealImagePreview({...base,source:'Flights Vienna',flight},{root,now:date,enabled:true,checkPreview:async()=>true});
+  const signed=await prepareApprovedDealImage({...preview,slackTs,slackThreadTs,approvedAt,
+    pendingDealImage:{...preview.pendingDealImage,slackMessageTs:slackTs},
+    pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'}},{root,now:date,enabled:true});
+  assert.equal(signed.approvedDealImage?.status,'locked');
+  const archive={...signed,pipelineLifecycle:{stage:'published',manualDecision:'approved',publishedAt:approvedAt}};
+  const pending={...base,source:'Slack Digest',slackTs,slackThreadTs,expires:base.validUntil,imageApprovalRequired:true,
+    description:base.description.replace('->','-&gt;'),pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'},
+    approvalBlock:{checkedAt,reasons:['Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.']}};
+  const file=path.join(root,'reviews/city-flight-alternatives.json');
+  const read=(rows=[pending],live=[])=>buildEditorialRevisit(live,rows,{now,root});
+  const baseline=read(), before=JSON.stringify(pending);
+  const save=(...deals)=>fs.writeFileSync(file,JSON.stringify({version:1,deals}));
+  save(archive);
+  const report=read(),item=report.rows[0];
+  assert.equal(item.archivedFlight,true);
+  const endOfDay=read([{...pending,expires:base.validUntil+'T23:59:59.999Z'}]).rows[0];
+  assert.equal(endOfDay.archivedFlight,true);
+  assert.equal(endOfDay.blocked,true);
+  assert.equal(endOfDay.automaticPublicationAllowed,false);
+  assert.equal(read([{...pending,expires:base.validUntil+'T17:00:00.000Z'}]).rows[0].archivedFlight,undefined);
+  assert.equal(item.blocked,true);
+  assert.equal(item.automaticPublicationAllowed,false);
+  assert.match(item.action,/Preis und Verfügbarkeit/);
+  assert.match(formatEditorialRevisit(report),/mit Bildbeleg archiviert/);
+  assert.doesNotMatch(JSON.stringify(report)+formatEditorialRevisit(report),/secret-booking|179388000|approved-deal-photos/);
+  assert.equal(JSON.stringify(pending),before);
+  delete item.archivedFlight;
+  item.action=baseline.rows[0].action;
+  item.hints.pop();
+  assert.deepEqual(report,baseline);
+  for (const patch of [{slackTs:'1793880002.123456'}, {slackThreadTs:'1793880002.123456'}, {url:base.url+'2'},
+    {title:base.title+'!'}, {description:'Other text'}, {validUntil:'2026-12-11'}, {slackEditedFields:['title']},
+    {flight},{approvalBlock:{...pending.approvalBlock,reasons:['Bildfreigabe ausstehend']}},
+    {pipelineLifecycle:{manualDecision:'rejected'}},{pendingDealImage:{}},{queueValidationBlocked:true}]) {
+    assert.equal(read([{...pending,...patch}]).rows[0].archivedFlight,undefined);
+  }
+  assert.equal(read([pending],[base]).rows[0].archivedFlight,undefined);
+  assert.ok(read([pending,{...pending,id:'another'}]).rows.every(r=>!r.archivedFlight));
+  for (const patch of [{validity:{status:'expired'}},{submissionId:'private'},{hidden:true},{approvalBlock:{}},
+    {approvedAt:'2026-11-07T18:00Z'},{pipelineLifecycle:{stage:'published',manualDecision:'rejected'}},
+    {flight:{...flight,price:{...flight.price,value:55}}},{flight:{...flight,tripDurationDays:2}},
+    {flight:{...flight,inbound:{departureDate:'2026-12-17'}}},{approvedDealImage:{...archive.approvedDealImage,sha256:'f'.repeat(64)}}]) {
+    save({...archive,...patch});
+    assert.deepEqual(read(),baseline);
+  }
+  save(archive,archive);
+  assert.deepEqual(read(),baseline);
+  fs.writeFileSync(file,'incomplete');
+  assert.deepEqual(read(),baseline);
+  save(archive);
+  fs.unlinkSync(path.join(root,'docs/assets/approved-deal-photos',path.basename(archive.photoUrl)));
+  assert.deepEqual(read(),baseline);
+});

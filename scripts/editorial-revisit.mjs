@@ -2,7 +2,10 @@
 // state updates, publication grants, raw reason text or private queue imports.
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { generatedPhotoInputHash, unlabelledPhotoKey } from './deal-photo-contract.mjs';
+import { generatedPhotoInputHash, unlabelledPhotoKey, normalizeApprovedDealImage } from './deal-photo-contract.mjs';
+import { readBoundPhotoSnapshot } from './original-deal-photo.mjs';
+import { flightIdentity } from '../scraper/flight-finder.js';
+import { FLIGHT_ALTERNATIVES_PATH, isViennaFlight } from '../scraper/vienna-flight-offer.js';
 import { jobFingerprint } from '../scraper/automatic-photo-approval.js';
 import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { DEAL_IMAGE_GENERATION_MODEL } from '../scraper/ai-credit-budget.js';
@@ -69,6 +72,57 @@ function photoNormalizationHint(d) {
   }
 }
 
+// A replayed Slack digest can lack the structured data and photo of a parked
+// flight. The archive is evidence of a past decision only. Never transfer its
+// approval, clear a blocker or interpret a departure date as a current quote.
+function flightArchive(root) {
+  try {
+    const file=path.join(root,FLIGHT_ALTERNATIVES_PATH);
+    const stat=fs.lstatSync(file);
+    if (!stat.isFile() || stat.size>4_000_000) return [];
+    const data=JSON.parse(fs.readFileSync(file,'utf8'));
+    return data?.version===1 ? list(data.deals) : [];
+  } catch { return []; }
+}
+
+function sameArchivedFlight(d, archive, root, now) {
+  const block=d.approvalBlock;
+  if (d.originSource!=='Flights Vienna' || d.source!=='Slack Digest' || d.flight || d.approvedAt || d.publishedAt
+    || d.editedInSlack || d.slackEditedFields?.length || d.liveEditedFields?.length || d.pipelineLifecycle?.publishedAt
+    || d.pipelineLifecycle?.stage!=='manually-approved' || d.imageApprovalRequired!==true
+    || d.pendingDealImage || d.approvedDealImage || d.photoUrl || d.generatedDealImage || d.imageApprovalContextHash
+    || block?.reasons?.length!==1 || block.reasons[0]!=='Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.'
+    || ![d.slackTs,d.slackThreadTs].every(v=>typeof v==='string' && /^\d{10}\.\d{6}$/.test(v))
+    || d.slackTs===d.slackThreadTs) return false;
+  const matches=archive.filter(a=>a?.id===d.id || a?.slackTs===d.slackTs);
+  if (matches.length!==1) return false;
+  const [a]=matches;
+  if (!isViennaFlight(a) || privateCommunityRow(a) || a.submissionId || a.communityPhotoRefresh
+    || a.pipelineLifecycle?.stage!=='published' || a.pipelineLifecycle.manualDecision!=='approved'
+    || a.rejectedAt || a.hidden || a.approvalBlock || !['ok','warning'].includes(a.validity?.status)
+    || !(Date.parse(a.approvedAt)<=Date.parse(block.checkedAt) && Date.parse(block.checkedAt)<=+now)
+    || !['id','slackTs','slackThreadTs','brand','title','category','type','url','validUntil'].every(k=>a[k] && a[k]===d[k])
+    // The Slack import and the live validator serialize the same end day differently.
+    || ![d.validUntil,d.validUntil+'T23:59:59.999Z'].includes(d.expires)
+    || d.validOn || d.validFrom || a.validOn || a.validFrom
+    || typeof d.description!=='string' || a.description!==d.description.replaceAll('&gt;','>')) return false;
+  try {
+    const f=a.flight, city=f.destination.city, out=f.outbound.departureDate, back=f.inbound.departureDate;
+    // The flight ID excludes price. Check both the recorded fare and itinerary.
+    if (a.id!=='flight-'+digest(flightIdentity(f)).slice(0,20) || a.url!==f.bookingUrl
+      || a.validUntil!==out || a.brand!==f.provider || !city || !f.destination.country
+      || f.price.currencyCode!=='EUR' || !Number.isFinite(f.price.value) || f.price.value<=0
+      || f.price.formatted!=='€'+f.price.value.toFixed(2) || a.title!=='Hin & zurück nach '+city+' ab '+f.price.formatted
+      || a.description!=='Roundtrip Wien -> '+city+', '+f.destination.country+' · '+f.tripDurationDays+' Tage · '+out+' → '+back
+      || !(f.tripDurationDays>0 && Date.parse(back)-Date.parse(out)===f.tripDurationDays*86400000)) return false;
+    const lock=normalizeApprovedDealImage(a.approvedDealImage,a.id,a.photoUrl);
+    if (lock?.assetKey!=='ibiza' || lock.catalogVersion!==2 || !(Date.parse(lock.approvedAt)<=Date.parse(block.checkedAt))) return false;
+    const {review}=readBoundPhotoSnapshot(a,{root});
+    return review.ownedCatalog?.assetKey===lock.assetKey && review.sha256===lock.sha256
+      && review.titleAtReview===a.title && review.brandAtReview===a.brand && review.reviewedAt===lock.approvedAt;
+  } catch { return false; }
+}
+
 // The short list is a reading order, never a delivery limit or a grant.
 // Same-provider variants stay independent. The daily sample is deterministic
 // for the same set of IDs, including across data refreshes and restarts.
@@ -132,6 +186,7 @@ function nextStep(row, d) {
   if (period.expired || hints.includes('Ablauf gemeldet')) return 'Nur mit neuem Zeitraum und neuem Original erneut prüfen.';
   if (hints.includes('ID mehrfach oder ungültig')) return 'Identität vor Bearbeitung trennen.';
   if (signal.kind === 'conflict' || hints.includes('Ausschluss prüfen')) return 'Ausschluss oder Widerspruch am Original klären.';
+  if (row.archivedFlight) return 'Mit der archivierten Flugvariante abgleichen. Preis und Verfügbarkeit vor einer Anzeige neu prüfen.';
   if (row.imageReview && hints.includes('Bildfreigabe offen')) return actions[row.imageReview];
   if (hints.includes('Bildfreigabe offen')) return 'Passendes Motiv separat prüfen. Bildfreigabe einholen.';
   if (hints.includes('Autorisierter Center-Beleg fehlt')) return 'Autorisierte Center-Quelle und teilnehmende Filiale prüfen.';
@@ -153,7 +208,8 @@ function nextStep(row, d) {
   return row.blocked ? 'Sperrgrund mit neuem Beleg klären.' : 'Original, Einlöseweg und Zeitraum prüfen.';
 }
 
-export function buildEditorialRevisit(live, pending, {now = new Date(), photoCache} = {}) {
+export function buildEditorialRevisit(live, pending, {now = new Date(), photoCache, root = process.cwd()} = {}) {
+  let archive;
   const liveIds = new Set(live.map(d => d.id).filter(Boolean));
   const visible = pending.filter(d => !privateCommunityRow(d) && !d.submissionId && !d.communityPhotoRefresh);
   const ids = new Map();
@@ -181,6 +237,12 @@ export function buildEditorialRevisit(live, pending, {now = new Date(), photoCac
     if (!closed && id && ids.get(id)===1 && row.approved && row.hints.includes('Bildfreigabe offen')) {
       const hint=photoNormalizationHint(d);
       if (hint) row.hints.push(hint);
+      if (!row.imageReview && !row.validation && /^flight-[a-f0-9]{20}$/.test(id)
+        && visible.filter(p=>p.slackTs===d.slackTs).length===1
+        && sameArchivedFlight(d,archive ??= flightArchive(root),root,now)) {
+        row.archivedFlight=true;
+        row.hints.push('Dieselbe Flugvariante ist mit Bildbeleg archiviert.');
+      }
     }
     row.action = nextStep(row,d);
     return row;
