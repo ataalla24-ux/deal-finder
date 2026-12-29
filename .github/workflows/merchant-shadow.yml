@@ -1,0 +1,30 @@
+name: Vienna merchant shadow reconciliation
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/merchant-shadow/
+            /scripts/vienna-hold-snapshot.json
+            /source-state/vienna-daily.json
+      - name: Test restart, duplicate receipts and source parity
+        run: python3 -B -m unittest discover -s scripts/merchant-shadow
+      - name: Compare one snapshot twice and publish only aggregate counts
+        run: |
+          set -euo pipefail
+          db="$RUNNER_TEMP/merchant-shadow/state.sqlite"
+          python3 -B scripts/merchant-shadow/report.py --db "$db" > "$RUNNER_TEMP/first.md"
+          python3 -B scripts/merchant-shadow/report.py --db "$db" > "$RUNNER_TEMP/replay.md"
+          cmp "$RUNNER_TEMP/first.md" "$RUNNER_TEMP/replay.md"
+          cat "$RUNNER_TEMP/replay.md" >> "$GITHUB_STEP_SUMMARY"
