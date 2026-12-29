@@ -309,6 +309,8 @@ test('Meta producer can finish across isolated reports and a downstream Slack ed
     'scripts/merchant-shadow/vienna.py':'# separate report',
     'scripts/vienna-archive/compare.mjs':'// archive comparison',
     'scripts/test-server-operations.mjs':'// report tests',
+    'docs/deal-melden.js':'// public form',
+    'scripts/test-business-draft.mjs':'// public form test',
     'scripts/test-automatic-photo-entrypoint.mjs':'// preview tests',
     'scraper/slack-notify.js':'throw Error("downstream must not run");'};
   const parent=f.advance(changes);

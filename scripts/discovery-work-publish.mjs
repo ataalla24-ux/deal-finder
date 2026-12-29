@@ -48,13 +48,14 @@ const independentReports=new Set([
 function independentRemoteInputs(inputs,root,base,head,metaProducer) {
   if(!inputs.length || ![base,head].every(ref=>/^[0-9a-f]{40}$/.test(ref))) return false;
   // Central executes slack-notify. Only the two upstream Instagram jobs
-  // can finish across a concurrent change to that downstream renderer.
+  // can finish across edits to that renderer or the public submission UI.
   const upstream=metaProducer && process.env.GITHUB_ACTIONS==='true'
     && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
     && process.env.GITHUB_REF==='refs/heads/main'
     && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
   if(!inputs.every(file=>independentReports.has(file) ||
-    (upstream && ['scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs'].includes(file)))) return false;
+    (upstream && ['scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
+      'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
   const check=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,
     env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
   if(check('merge-base','--is-ancestor',base,head).status!==0) return false;
