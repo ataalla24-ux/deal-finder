@@ -2,57 +2,100 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52336164686",
-    "headSha": "8b1e1235c945141f85f195abb66f55a32b00349c",
-    "checkoutSha": "83326fe12cf4c6b6b7b1cdc8f7d8022d48d016a0",
+    "runId": "52456101569",
+    "headSha": "9cce64e563dd7b0f04cf803cac1a83f6e69bca0f",
+    "checkoutSha": "26b5a78c65ba6dff3c7a115ea8035003848da04a",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52336164686"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52456101569"
   },
-  "runId": "instagram-apify2-2026-12-28T16:26:01.503Z",
+  "runId": "instagram-apify2-2026-12-29T05:26:06.876Z",
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
   "status": "completed-with-errors",
-  "startedAt": "2026-12-28T16:25:41.688Z",
-  "finishedAt": "2026-12-28T16:26:01.503Z",
-  "durationMs": 19815,
+  "startedAt": "2026-12-29T05:25:48.394Z",
+  "finishedAt": "2026-12-29T05:26:06.876Z",
+  "durationMs": 18482,
   "outputFile": "docs/deals-pending-instagram-apify2.json",
   "counts": {
-    "rawCandidates": 2,
-    "normalizedCandidates": 64,
+    "rawCandidates": 5,
+    "normalizedCandidates": 3,
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 0
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "giveaway": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "giveaway",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/DhUnfFVik57/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "pendingDeals": 0,
     "unchangedPosts": 0,
     "providerErrors": 0,
-    "emptySourceRecords": 0,
+    "emptySourceRecords": 1,
     "batchErrors": [],
-    "ocrCalls": 1,
+    "ocrCalls": 0,
     "sources": [
       {
-        "key": "hashtag:viennafood",
-        "lastAttemptAt": "2026-12-28T16:25:41.688Z",
+        "key": "profile:german.doener.house",
+        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
         "postsReturned": 1,
-        "status": "stale-results",
+        "status": "posts-returned",
         "consecutiveFailures": 0,
-        "retryAt": "2026-12-30T16:25:41.688Z",
-        "consecutiveEmpty": 1
+        "retryAt": "",
+        "consecutiveEmpty": 0
       },
       {
-        "key": "hashtag:gratiswien",
-        "lastAttemptAt": "2026-12-28T16:25:41.688Z",
-        "postsReturned": 1,
-        "status": "stale-results",
+        "key": "profile:merdins_cheesy_doener",
+        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "postsReturned": 0,
+        "status": "no-items",
         "consecutiveFailures": 0,
         "consecutiveEmpty": 1,
-        "retryAt": "2026-12-30T16:25:41.688Z"
+        "retryAt": "2026-12-31T05:25:48.394Z"
+      },
+      {
+        "key": "profile:cafe_wirr",
+        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "profile:honu.tikibowls",
+        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveEmpty": 0,
+        "retryAt": "",
+        "consecutiveFailures": 0
+      },
+      {
+        "key": "profile:santos.mex.vienna",
+        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
       }
     ]
   },
