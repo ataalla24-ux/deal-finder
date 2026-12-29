@@ -29,7 +29,7 @@ jobs:
       - name: Test edited photo approval
         env:
           SENTRY_DISABLED: '1'
-        run: node --test scripts/test-refresh-pending-deal-photo.mjs scripts/test-refresh-pending-food-photos.mjs scripts/test-pending-source-content-repair.mjs
+        run: node --test scripts/test-refresh-pending-deal-photo.mjs scripts/test-refresh-pending-food-photos.mjs scripts/test-pending-source-content-repair.mjs scripts/test-pending-edit-baseline.mjs
       - name: Edit pending draft only
         env:
           PENDING_DEAL_EDIT_PAYLOAD: ${{ inputs.edit_payload }}
@@ -45,7 +45,7 @@ jobs:
       - name: Save draft
         run: node scripts/commit-generated.mjs --message "Update Slack draft" --files docs/deals-pending-all.json
       - name: Advance verified draft baseline before photo refresh
-        if: inputs.source_repair == true
+        id: baseline
         run: |
           git fetch --no-tags origin main
           node --input-type=module <<'JS'
@@ -55,13 +55,18 @@ jobs:
           const git = args => execFileSync('git', args, {maxBuffer: 64 * 1024 * 1024});
           const head = git(['rev-parse', 'origin/main']).toString().trim();
           git(['merge-base', '--is-ancestor', 'HEAD', head]);
+          // Only the queue may have changed locally. Reject any unrelated work,
+          // including a code change between the draft edit and the Slack step.
+          const upstream = git(['diff', '--name-only', '-z', 'HEAD', head]).toString().split('\0').filter(Boolean);
+          if (upstream.some(file => file !== 'docs/deals-pending-all.json')) throw Error('New upstream inputs; recheck before preview');
           const files = new Set(['docs/deals-pending-all.json', ...git(['diff', '--name-only', '-z', 'HEAD']).toString().split('\0').filter(Boolean)]);
+          if (files.size !== 1) throw Error('Unexpected edits; recheck before preview');
           for (const file of files) {
             if (!fs.readFileSync(file).equals(git(['show', `${head}:${file}`]))) throw Error(`Published draft differs at ${file}; stop before sending a new card`);
           }
           // All local tracked changes are confirmed published byte-for-byte.
           // commit-generated uses a temporary index and does not advance HEAD.
-          git(['reset', '--hard', head]);
+          git(['reset', '--mixed', head]);
           JS
       - name: Refresh edited photo preview for a new approval
         env:
@@ -84,7 +89,7 @@ jobs:
             node scripts/refresh-pending-deal-photo.mjs
           fi
       - name: Save refreshed Slack draft
-        if: always()
+        if: always() && steps.baseline.outcome == 'success'
         run: node scripts/commit-generated.mjs --message "Refresh edited Slack photo preview" --files docs/deals-pending-all.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
       - name: Confirm saved draft in Slack
         if: inputs.source_repair != true

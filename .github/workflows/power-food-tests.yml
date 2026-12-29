@@ -98,6 +98,8 @@ on:
       - "scripts/fixtures/nordsee-*/**"
       - "scripts/test-official-coupon-media.mjs"
       - ".github/actions/coupon-tools/**"
+      - "scripts/test-coupon-tools-install.mjs"
+      - "scripts/coupon-tools-preflight.mjs"
       - "scraper/power-*.js"
       - "scraper/food-provider-*.js"
       - "scripts/test-food-provider-discovery.mjs"
@@ -223,6 +225,8 @@ on:
       - "scripts/fixtures/nordsee-*/**"
       - "scripts/test-official-coupon-media.mjs"
       - ".github/actions/coupon-tools/**"
+      - "scripts/test-coupon-tools-install.mjs"
+      - "scripts/coupon-tools-preflight.mjs"
       - "scraper/power-*.js"
       - "scraper/food-provider-*.js"
       - "scripts/test-food-provider-discovery.mjs"
@@ -275,10 +279,17 @@ jobs:
           node --test scripts/test-vienna-daily-worker.mjs scripts/test-weekly-discovery-work.mjs scripts/test-benefit-discovery-work.mjs scripts/test-gutscheine-scraper.mjs
           node --test scripts/test-pipeline-reliability-nov05.mjs scripts/test-community-intake-dispatch.mjs scripts/test-social-tavily-index.mjs scripts/test-instagram-daily-probe.mjs
 
+      - run: node --test scripts/test-coupon-tools-install.mjs
       - uses: ./.github/actions/coupon-tools
         with:
           force: 'true'
       - uses: ./.github/actions/vienna-menu-tools
+      - name: Require actual bilingual OCR after all package installations
+        run: |
+          node scripts/coupon-tools-preflight.mjs --require
+          echo 'COUPON_TOOLS_AVAILABLE=1' >> "$GITHUB_ENV"
+          echo 'COUPON_TOOLS_MISSING=' >> "$GITHUB_ENV"
+          echo 'COUPON_TOOLS_STAGE=ready' >> "$GITHUB_ENV"
       - run: |
           node scripts/test-discovery-recall.mjs
           node --test scripts/test-reviewed-social-official-source.mjs
