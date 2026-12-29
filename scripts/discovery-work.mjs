@@ -321,6 +321,33 @@ function officialTikTokSummary(root,now) {
       allCollectedResultsEvaluated:evaluated,allTransitionsComplete:complete};
   }catch{return unknown;}
 }
+// The Slack sender records successful review messages separately from the
+// authenticated per-version outbox. This inventory can neither settle the
+// outbox nor authorize a post. Feedback may omit community cards and old
+// revisions, so report the observed set and overlap, never add both counts.
+export function slackReviewActivity(root,now,receipts=new Set()){
+  const unknown={status:'unknown',distinctCards:null,alsoReceipted:null};
+  try {
+    const dir=path.join(root,'docs'),file=path.join(dir,'deal-review-feedback.json');
+    if(!fs.lstatSync(dir).isDirectory()||!fs.lstatSync(file).isFile()||fs.statSync(file).size>32*1024*1024)return unknown;
+    const store=JSON.parse(fs.readFileSync(file,'utf8'));
+    if(store?.version!==1||!Array.isArray(store.events)||!validTime(store.updatedAt)
+      ||Date.parse(store.updatedAt)>+now||store.events.length>50000)return unknown;
+    const today=day.format(now),cards=new Set();
+    for(const event of store.events){
+      const ts=event?.slackTs;
+      if(typeof ts!=='string'||!/^\d{10}\.\d{6}$/.test(ts)||!validTime(event.slackSentAt)
+        ||typeof event.dealId!=='string'||!event.dealId.trim()||typeof event.key!=='string'
+        ||!event.key||(event.key!=='slack:'+ts&&event.key!==event.postKey))continue;
+      const at=Number(ts)*1000,sent=Date.parse(event.slackSentAt);
+      if(at>+now||sent>+now||sent>Date.parse(store.updatedAt)||Math.abs(sent-at)>300000
+        ||day.format(new Date(at))!==today)continue;
+      cards.add(ts);
+    }
+    return {status:'recorded',distinctCards:cards.size,alsoReceipted:[...cards].filter(ts=>receipts.has(ts)).length};
+  }catch{return unknown}
+}
+
 export function buildDiscoveryProcessingReport(options={}) {
   const env=options.env||process.env;
   const now=new Date(options.now??Date.now()),stored=listDiscoverySources(options);
@@ -357,6 +384,7 @@ export function buildDiscoveryProcessingReport(options={}) {
     scope:'Totals cover registered content versions. The official TikTok API is reported separately. Availability of unregistered or unreachable sources is not measured.',
     targetHours:24,
     qualityToday:{intakeToday,distinctSlackCardsWithReceipt:slackToday.size,
+      slackReviewLog:slackReviewActivity(options.root||ROOT,now,slackToday),
       media:reportMedia(options.root||ROOT,now),inconsistentSources:rows.filter(r=>r.status==='inconsistent').length},
     backlogAlerts:backlogAlerts(totals),sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
   report.inactiveAcquisition=[{source:'tiktok-import',reason:'manual-input'},

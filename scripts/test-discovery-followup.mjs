@@ -157,3 +157,36 @@ test('recovery distinguishes new versions and ignores parked entries',()=>{
   const parked=structuredClone(w.store);parked.queue[0].parked=true;
   assert.throws(()=>validateTransition(parked,structuredClone(parked),[parked.queue[0]],now));
 });
+
+import {slackReviewActivity} from './discovery-work.mjs';
+import {mkdirSync,symlinkSync} from 'node:fs';
+test('observed review messages stay separate from authenticated source receipts',t=>{
+  const root=mkdtempSync(join(tmpdir(),'slack-activity-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const docs=join(root,'docs'),file=join(docs,'deal-review-feedback.json');
+  mkdirSync(docs);
+  const ts=delta=>String(+now/1000+delta)+'.100100';
+  const event=delta=>({key:'slack:'+ts(delta),slackTs:ts(delta),dealId:'private-id',
+    slackSentAt:new Date(+now+1000*delta).toISOString()});
+  const social={...event(-350),postKey:'instagram:private',key:'instagram:private'};
+  const write=o=>writeFileSync(file,JSON.stringify({version:1,updatedAt:iso,...o}));
+  assert.equal(slackReviewActivity(root,now).distinctCards,null);
+  write({events:[social,social,event(-260),event(-86400),event(3),
+    {...event(-5),key:'mismatch'},{...event(-70),slackSentAt:past},
+    {...event(-4),slackTs:'secret'},null]});
+  const set=new Set([social.slackTs,ts(-44)]);
+  assert.deepEqual(slackReviewActivity(root,now,set),{status:'recorded',distinctCards:2,alsoReceipted:1});
+  assert.equal(set.size,2);
+  const report=buildDiscoveryProcessingReport({root,now,expected:[]});
+  assert.equal(report.qualityToday.slackReviewLog.distinctCards,2);
+  assert.equal(report.qualityToday.distinctSlackCardsWithReceipt,0);
+  assert.equal(report.totals.delivered,0);
+  assert.ok(!JSON.stringify(report).includes('private-id'));
+  for(const change of [{events:null},{version:2,events:[]},{updatedAt:'bad',events:[]}]){
+    write(change);assert.equal(slackReviewActivity(root,now).status,'unknown');
+  }
+  write({events:[]});
+  assert.equal(slackReviewActivity(root,now).distinctCards,0);
+  const link=join(root,'copy');mkdirSync(link);symlinkSync(docs,join(link,'docs'));
+  assert.equal(slackReviewActivity(link,now).status,'unknown');
+});
