@@ -216,3 +216,50 @@ test('one temporary policy outage costs a video slot and never overrides a provi
   assert.equal(video.report.requests.original,1);
   assert.equal(video.report.requests.robots,1);
 });
+
+test('repeated unreadable originals back off without dropping their encrypted queue position or blocking fresh IDs',async()=>{
+  const hour=3600000;
+  let previous,carry=[];
+  async function turn(hours,size,reply) {
+    const when=new Date(+now+hours*hour);
+    const result=await run({size,reply,config:{privateMode:true,carry,previous,now:when,clock:()=>when}});
+    carry=result.pending;
+    previous=result.report;
+    return result;
+  }
+  const unreadable=()=>document('<html></html>');
+  const first=await turn(0,1,unreadable);
+  assert.equal(first.report.requests.original,1);
+  const retry=await turn(12,1,unreadable);
+  assert.equal(retry.report.requests.original,1);
+  assert.equal(Object.values(previous.originalChecks)[0].unresolvedAttempts,2);
+  const next=await turn(24,2,n=>document(html(n,{desc:'Nur Kaffee in Wien'})));
+  assert.equal(next.report.requests.original,1);
+  assert.equal(next.calls.at(-1).target.href,url(2));
+  assert.deepEqual(carry,[{url:url(1),observedAt:+now}]);
+  await turn(36,1,unreadable);
+  assert.equal(Object.values(previous.originalChecks)[0].unresolvedAttempts,3);
+  const held=await turn(48,1,unreadable);
+  assert.equal(held.report.requests.robots,undefined);
+  assert.equal(held.report.requests.original,undefined);
+  assert.deepEqual(carry,[{url:url(1),observedAt:+now}]);
+  const checked=await turn(84,1,n=>document(html(n,{desc:'Nur Kaffee in Wien'})));
+  assert.equal(checked.report.originalBatch.inspected,1);
+  assert.deepEqual(carry,[]);
+  assert.equal(Object.values(previous.originalChecks)[0].unresolvedAttempts,undefined);
+});
+
+test('failed new attempts on previously checked IDs and expired cache entries remain eligible for private continuation',async()=>{
+  const first=await run({config:{privateMode:true},reply:n=>document(html(n,{desc:'Nur Kaffee in Wien'}))});
+  assert.equal(first.pending.length,0);
+  for (const reply of [()=>document('<html></html>'),()=>new Response(null,{status:503})]) {
+    const result=await run({config:{privateMode:true,previous:first.report,now:new Date(+now+43200000)},reply});
+    assert.equal(result.report.originalBatch.known,1);
+    assert.equal(result.report.originalBatch.inspected,0);
+    assert.deepEqual(result.pending,[{url:url(1),observedAt:+now+43200000}]);
+  }
+  const later=+now+7*86400000;
+  const paused=await run({config:{privateMode:true,previous:first.report,now:new Date(later),browserReport:null}});
+  assert.equal(paused.report.originalBatch.known,0);
+  assert.deepEqual(paused.pending,[{url:url(1),observedAt:later}]);
+});

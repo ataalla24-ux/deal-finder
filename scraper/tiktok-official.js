@@ -72,6 +72,7 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   permit = () => true, fetchImpl, clock, wait = sleep, embedLimit = 8, verifyOriginals = false, carry = [], privateMode = false, onMedia, focusHandles = [] } = {}) {
   const { holds, checked } = cleanHistory(previous, now);
   const originalChecks = originalHistory(previous, now);
+  const knownOriginals = new Set(Object.keys(originalChecks));
   const publicLimit = Number.isSafeInteger(embedLimit) ? Math.min(8,Math.max(0,embedLimit)) : 0;
   const requests = {}, lanes = {}, rows = new Map(), ads = new Map();
   const client = officialClient({ fetchImpl, clock, holds, requests });
@@ -210,11 +211,11 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   // Keep the remaining batch out of public data. A previous retry marker
   // is not proof of a completed inspection.
   const pending = targets.filter(row => !row.inspected && !row.caption &&
-    (observations.has(row.url) || !previous?.originalChecks?.[shortHash(row.id)]))
+    (observations.has(row.url) || row.inspected === false || !knownOriginals.has(shortHash(row.id))))
     .map(row => ({url:row.url,observedAt:observations.get(row.url) ?? +now}))
     .sort((a,b) => a.observedAt-b.observedAt);
   report.originalBatch = {
-    size:targets.length, known:targets.filter(row => previous?.originalChecks?.[shortHash(row.id)]).length,
+    size:targets.length, known:targets.filter(row => knownOriginals.has(shortHash(row.id))).length,
     inspected:targets.filter(row => row.inspected).length, remaining:pending.length,
     overflow:0, continuationPages:Math.ceil(pending.length/120),
   };
