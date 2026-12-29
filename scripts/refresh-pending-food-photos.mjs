@@ -154,10 +154,22 @@ export async function refreshPendingFoodPhotos({document, liveDeals, targets, ap
       continue;
     }
     const prior = original(messages), existing = replacement(messages);
-    const samePhotoNewSubject = allowChangedSubjectSamePhoto === true
-      && image.subjectHash !== deal.pendingDealImage.subjectHash
+    const samePhotoNewSubject = image.subjectHash !== deal.pendingDealImage.subjectHash
       && ['key', 'sha256', 'previewURL', 'sourceKind', 'catalogVersion', 'selectionVersion'].every(key => image[key] === deal.pendingDealImage[key]);
-    if (image.sha256 === deal.pendingDealImage.sha256 && !samePhotoNewSubject) throw Error('No better photo was selected; no repost');
+    // An ordinary edit may have already sent a replacement for a new subject
+    // using the same artwork. Only reconcile its exact receipt. A missing
+    // readback never permits another Slack write or reusing an old approval.
+    const receiptOnly = image.sha256 === deal.pendingDealImage.sha256 && !allowChangedSubjectSamePhoto;
+    const matchesEdit = (old, found) => old.superseded && samePhotoNewSubject && deal.editedInSlack===true
+      && deal.pipelineLifecycle?.stage==='slack-sent' && !deal.pipelineLifecycle.manualDecision
+      && !deal.approvedAt && !deal.manualDecision && !deal.approvalBlock
+      && found && !found.edited && found.thread_ts===target.expectedThreadTs
+      && Number(target.expectedSlackTs)<Number(deal.slackFormEditTs)
+      && Number(deal.slackFormEditTs)<Number(found.ts)
+      && plainText(found.text).includes(plainText(deal.title))
+      && plainText(found.text).includes('Bitte Foto und Angebot prüfen');
+    if (image.sha256 === deal.pendingDealImage.sha256 && !(samePhotoNewSubject && allowChangedSubjectSamePhoto===true)
+      && !(receiptOnly && matchesEdit(prior,existing))) throw Error('No better photo was selected; no repost');
     if (prior.superseded && !existing) throw Error('Previous delivery is ambiguous; no blind repost');
     if (!apply) {
       results.push({dealId:deal.id, status:existing ? 'reconcilable' : 'ready', oldSlackTs:deal.slackTs,
@@ -172,6 +184,8 @@ export async function refreshPendingFoodPhotos({document, liveDeals, targets, ap
         if (body.channel !== channel) throw Error('Wrong Slack channel');
         messages = await thread(target);
         const old = original(messages), found = replacement(messages);
+        if (receiptOnly && (!matchesEdit(old,found) || found.ts!==existing.ts))
+          throw Error('Changed edited receipt; no Slack writes');
         if (method === 'chat.update') {
           if (body.ts !== target.expectedSlackTs || body.text !== tombstone) throw Error('Unexpected original-card edit');
           if (found) return Response.json({ok:true});

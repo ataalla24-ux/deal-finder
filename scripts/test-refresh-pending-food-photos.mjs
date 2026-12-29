@@ -258,3 +258,45 @@ test('an earlier successful receipt stays persisted when a later row fails valid
   assert.equal(saves[0].deals[1].pendingDealImage.key,'restaurant');
   assert.equal(f.writes.filter(row=>row.method==='chat.postMessage').length,1);
 });
+
+test('after a failed second save, recover only the exact existing receipt for an edited subject with the same photo',async()=>{
+  for (const mode of ['exact','edited','otherThread','earlier','changedTitle','wrongBot','rejected','disappeared','priorApproval']) {
+    const doc=await fixture(), old=doc.deals[0];
+    const staged=await prepareDealImagePreview({...old,slackTs:undefined,pendingDealImage:undefined,
+      approvedAt:undefined,pipelineLifecycle:{stage:'slack-sent',manualDecision:''}},
+      {root,now,enabled:true,checkPreview:async()=>true});
+    Object.assign(old,{editedInSlack:true,slackFormEditTs:'1796136080.000001',title:'1+1 Pizza im Restaurant',
+      brand:'Corrected Fixture Pizza',pendingDealImage:{...staged.pendingDealImage,slackMessageTs:old.slackTs,sentAt:now.toISOString()},
+      pipelineLifecycle:{stage:'slack-sent',manualDecision:''}});
+    delete old.approvedAt;delete old.manualDecision;
+    const before=structuredClone(doc),f=transport(doc);
+    await run(doc,f,{apply:true,allowChangedSubjectSamePhoto:true});
+    const sent=f.messages.at(-1),writes=f.writes.length;
+    if (mode==='edited') sent.edited={ts:sent.ts};
+    if (mode==='otherThread') sent.thread_ts='1796136081.000009';
+    if (mode==='earlier') sent.ts='1796136060.003001';
+    if (mode==='changedTitle') sent.text=sent.text.replaceAll(old.title,'anderes Angebot');
+    if (mode==='wrongBot') sent.user='OTHER';
+    if (mode==='rejected') sent.reactions=[{name:'x',count:1}];
+    if (mode==='priorApproval') before.deals[0].manualDecision='approved';
+    if (mode==='disappeared') {
+      const request=f.request;
+      let n=0;
+      f.request=(url,init)=>{
+        if (String(url).includes('conversations.replies') && ++n===2) f.messages.pop();
+        return request(url,init);
+      };
+    }
+    if (mode==='exact') {
+      assert.equal((await run(before,f))[0].status,'reconcilable');
+      await run(before,f,{apply:true});
+      assert.equal(before.deals[0].slackTs,sent.ts);
+      assert.equal(before.deals[0].pendingDealImage.supersedesSlackMessageTs,old.slackTs);
+      assert.equal(before.deals[0].pipelineLifecycle.manualDecision,'');
+    } else {
+      await assert.rejects(run(before,f,{apply:true}),/No better photo|Changed edited receipt|mismatched|rejection/,mode);
+      assert.equal(before.deals[0].slackTs,old.slackTs);
+    }
+    assert.equal(f.writes.length,writes,mode);
+  }
+});
