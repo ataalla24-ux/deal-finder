@@ -326,6 +326,12 @@ function cardDetails(deal, article) {
       description: 'Den passenden Österreich-Coupon vor der Bestellung öffnen und in der Filiale vorzeigen. Frag nach, ob genau dieser Coupon dort angenommen wird.',
     };
   }
+  if (deal.id === 'meta-ig-17888338026528890' && deal.sourceUrl === 'https://www.instagram.com/reel/DhXTt53BAzu/'
+      && deal.brand === '@blejmarkt' && deal.title === '10% Rabatt bei @blejmarkt' && deal.expiryDay === '2027-01-03'
+      && ['-10 % auf alles', '-15 % auf Süßwaren', 'Buchengasse 74, 1100 Wien', 'www.blej.at'].every(part => deal.description?.includes(part))) {
+    return { displayTitle: '10 % auf das Sortiment, 15 % auf Süßwaren',
+      displayLocation: 'Buchengasse 74, 1100 Wien', districts: ['1100'] };
+  }
   if (deal.id === 'power-729bbd101e30' && deal.sourceUrl === 'https://www.mediamarkt.at/de/campaign/peaq'
       && deal.expiryDay === '2026-12-31' && deal.description?.includes('teilnehmenden PEAQ-Partybox')) {
     return { displayTitle: 'Rolling-Kopfhörer beim Kauf einer PEAQ-Partybox', displayLocation: 'Verfügbarkeit für Wien bei MediaMarkt prüfen' };
