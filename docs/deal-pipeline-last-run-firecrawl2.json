@@ -2,35 +2,74 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52153793933",
-    "headSha": "cacc14b03abdc0c4c8c04e036cd244825b4f3f50",
-    "checkoutSha": "cacc14b03abdc0c4c8c04e036cd244825b4f3f50",
+    "runId": "52601121834",
+    "headSha": "6e7f557e33b75044411ef73c36c70269b3608b55",
+    "checkoutSha": "6e7f557e33b75044411ef73c36c70269b3608b55",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52153793933"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52601121834"
   },
-  "runId": "firecrawl2-2026-12-27T18:44:39.351Z",
+  "runId": "firecrawl2-2026-12-29T19:57:59.270Z",
   "sourceKey": "firecrawl2",
   "sourceLabel": "Firecrawl Key 3 - Consumables",
   "status": "completed",
-  "startedAt": "2026-12-27T18:39:59.491Z",
-  "finishedAt": "2026-12-27T18:44:39.351Z",
-  "durationMs": 279860,
+  "startedAt": "2026-12-29T19:55:19.791Z",
+  "finishedAt": "2026-12-29T19:57:59.270Z",
+  "durationMs": 159479,
   "outputFile": "docs/deals-pending-firecrawl2.json",
   "counts": {
-    "rawCandidates": 6,
-    "normalizedCandidates": 31,
+    "rawCandidates": 16,
+    "normalizedCandidates": 12,
     "verifiedCandidates": 1,
-    "previousDeals": 0,
+    "previousDeals": 1,
     "acceptedDeals": 1,
-    "rejectedDeals": 2
+    "rejectedDeals": 5
   },
   "rejectedByReason": {
-    "non-guaranteed-prize": 1,
-    "wrong-owner": 1
+    "non-guaranteed-prize": 3,
+    "wrong-owner": 2
   },
   "rejectedSamples": [
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "wrong-owner",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
     {
       "reason": "non-guaranteed-prize",
       "deal": {
@@ -60,24 +99,24 @@
   ],
   "diagnostics": {
     "work": {
-      "opening": 118,
-      "received": 12,
-      "added": 9,
-      "repeated": 3,
-      "closed": 2,
+      "opening": 127,
+      "received": 36,
+      "added": 36,
+      "repeated": 0,
+      "closed": 5,
       "merged": 0,
-      "pending": 122,
+      "pending": 155,
       "awaitingDelivery": 3,
-      "observed": 12,
+      "observed": 36,
       "pendingByReason": {
-        "outside-post-verification-window": 19,
-        "missing-original-url": 52,
-        "missing-concrete-offer": 7,
-        "original-evidence-required": 15,
-        "missing-owner": 20,
-        "missing-original-vienna": 4,
-        "missing-original-offer": 5
-      }
+        "outside-post-verification-window": 2,
+        "original-evidence-required": 4,
+        "missing-concrete-offer": 8,
+        "missing-original-offer": 4,
+        "missing-original-vienna": 3,
+        "missing-owner": 12
+      },
+      "heldAgentResults": 0
     },
     "agentStatus": "completed",
     "creditsUsed": 0,
@@ -89,43 +128,47 @@
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
+        "url": "https://www.instagram.com/spar_oesterreich/",
+        "status": "completed-search",
+        "rawCandidates": 5,
+        "searchCandidates": 5,
+        "creditsUsed": 0,
+        "normalizedCandidates": 4
+      },
+      {
+        "url": "https://www.instagram.com/billa_at/",
+        "status": "completed-search",
+        "rawCandidates": 11,
+        "searchCandidates": 11,
+        "creditsUsed": 0,
+        "normalizedCandidates": 4
+      },
+      {
         "url": "https://www.instagram.com/lidl_oesterreich/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/hofer_at/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/dm_oesterreich/",
-        "status": "completed-search",
-        "rawCandidates": 6,
-        "searchCandidates": 6,
         "creditsUsed": 0,
-        "normalizedCandidates": 5
+        "creditsFinal": true
       },
       {
-        "url": "https://www.instagram.com/juliana_nails_official/",
+        "url": "https://www.instagram.com/mediamarkt_oesterreich/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
-        "creditsUsed": 0
+        "creditsUsed": 0,
+        "creditsFinal": true
       }
     ],
+    "uncertainAgentCharges": 0,
     "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 0,
+    "duplicateCandidatesMerged": 1,
     "verifier": {
       "statusCounts": {
-        "verified-original-post": 1
+        "verified-meta-graph": 1
       },
-      "verifiedOriginalPosts": 1,
+      "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 0
