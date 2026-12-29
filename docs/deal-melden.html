@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, follow">
+  <title>Deal kostenlos melden | FreeFinder Wien</title>
+  <link rel="canonical" href="https://freefinder.at/deal-melden.html">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+  <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <script defer src="deal-melden.js"></script>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #071634; background: #f7f9fc; font: 16px/1.5 system-ui, sans-serif }
+    header, main, footer { width: min(100% - 36px, 740px); margin-inline: auto }
+    header, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding-block: 22px; font-size: 15px }
+    header { justify-content: space-between }
+    a { color: inherit; text-underline-offset: 3px }
+    .brand { text-decoration: none; font-size: 23px; font-weight: 850; letter-spacing: -1px }
+    .brand span { color: #c03d0e }
+    main { background: white; border-radius: 22px; border: 1px solid #dfe5ec; padding: clamp(18px, 5vw, 40px) }
+    h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 14px }
+    p { margin: 0 0 20px; color: #43516a }
+    fieldset { display: grid; min-width: 0; gap: 18px; padding: 0; margin: 0; border: 0 }
+    label { display: block; min-width: 0; font-weight: 680 }
+    small, .notice { color: #43516a; font-weight: 400; font-size: 14px }
+    input, select, textarea, button { display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 6px; border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 400; background: white; color: inherit; border: 1px solid #8997ae }
+    input[type=date] { appearance: none }
+    textarea { resize: vertical }
+    button { font-weight: 750; color: white; background: #071634; cursor: pointer; border: none }
+    button:disabled { opacity: .7; cursor: wait }
+    :focus-visible { outline: 3px solid #da460b; outline-offset: 3px }
+    .notice { margin: 0 }
+    [role=status]:not(:empty) { margin: 16px 0 0; padding: 15px; color: #071634; background: #fff3e7; border-radius: 10px }
+    @media(min-width: 660px) {
+      fieldset { grid-template-columns: repeat(2, minmax(0,1fr)) }
+      fieldset > :not(.half) { grid-column: 1 / -1 }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">Free<span>Finder</span> Wien</a>
+    <a href="./#business">Zurück für Lokale</a>
+  </header>
+  <main>
+    <h1>Deal kostenlos melden</h1>
+    <p>Wir prüfen jedes Angebot redaktionell. Eine Veröffentlichung ist unabhängig von einer Anzeigenbuchung und nicht garantiert. Bitte melde jede Aktion einzeln, auch wenn mehrere auf derselben Seite stehen.</p>
+    <noscript>Zum Senden bitte JavaScript aktivieren.</noscript>
+    <form id="offer-form" method="post" autocomplete="off">
+      <fieldset id="fields" disabled>
+        <label class="half">Lokal oder Anbieter
+          <input required name="brand" maxlength="120" placeholder="Café am Platz">
+        </label>
+        <label class="half">Art des Angebots
+          <select required name="type">
+            <option value="">Bitte auswählen</option>
+            <option value="gratis">Gratis</option>
+            <option value="bogo">1+1 oder 2 für 1</option>
+            <option value="rabatt">Rabatt</option>
+          </select>
+        </label>
+        <label>Was bekommen Gäste?
+          <input required name="title" maxlength="240" placeholder="Zwei Cappuccinos zum Preis von einem">
+        </label>
+        <label>Wiener Adresse oder teilnehmende Filialen
+          <input required name="distance" maxlength="200" placeholder="Straße, Hausnummer, PLZ, Wien">
+        </label>
+        <label>Bedingungen und Preise
+          <textarea required name="description" rows="3" maxlength="2500" placeholder="Welche Artikel, Preise, Uhrzeiten oder Mindestkäufe gelten?"></textarea>
+        </label>
+        <label>Öffentlicher Link zur Aktion oder zum Foto
+          <input required name="url" type="url" maxlength="2000" placeholder="https://…" aria-describedby="source-help">
+          <small id="source-help">Bitte nur Links ohne Anmeldung, persönliche Daten oder Zugangscodes verwenden.</small>
+        </label>
+        <label class="half">Gültig bis <small>(optional)</small>
+          <input type="date" name="expires">
+        </label>
+        <label class="half">Wiederholung <small>(optional)</small>
+          <input name="repeat" maxlength="240" placeholder="Jeden Mo, nächster Termin …">
+        </label>
+        <p class="notice">Wir nutzen deine Angaben für die redaktionelle Prüfung und gegebenenfalls für die Deal-Karte. Interne Entwürfe laufen nach 14 Tagen ab. Bitte trage keine privaten Kontaktdaten ein. <a href="privacy.html#communityDraftAccess">Datenschutz</a></p>
+        <button type="submit">Kostenlos zur Prüfung senden</button>
+      </fieldset>
+      <p role="status" id="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer><a href="impressum.html">Impressum</a><a href="privacy.html">Datenschutz</a></footer>
+</body>
+</html>

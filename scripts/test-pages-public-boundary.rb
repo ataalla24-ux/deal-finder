@@ -12,7 +12,7 @@ raise 'Jekyll exclusions bypassed by .nojekyll' if File.exist?(File.join(docs, '
 raise 'Missing internal website exclusions' unless (required - excluded).empty?
 raise 'App association files must remain public' unless config.fetch('include').include?('.well-known')
 
-public_files = %w[index.html app/index.html pro-test.html deals.json deal-map-locations.json
+public_files = %w[index.html app/index.html pro-test.html deal-melden.html deal-melden.js push-config.json deals.json deal-map-locations.json
   deal-of-the-day.json deal-of-the-week.json .well-known/apple-app-site-association
   .well-known/assetlinks.json]
 public_files.each do |file|

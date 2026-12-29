@@ -1,4 +1,4 @@
-import { internalReviewDeadline, urgentEditorialRank } from './editorial-priority.js';
+import { editorialPeriod, internalReviewDeadline, urgentEditorialRank } from './editorial-priority.js';
 import { selectedVoucherDeals } from './discovery-work-handoff.js';
 import { screenFoodAds } from './meta-ad-review.js';
 import { foodReviewPriority, foodReviewQuestion } from './social-food-signals.js';
@@ -2186,6 +2186,14 @@ async function deliverInitialCommunitySubmissions(candidates, queue, now) {
     }
   }
   if (!prepared.ready.length) throw new Error('Community initial delivery is waiting for its retained review state');
+  // Private KV returns UUID order. Preserve the existing preflight rotation,
+  // then show imminent offers first and the oldest waiting tips next.
+  const due = new Map(prepared.ready.map(row => {
+    const { daysLeft, expired } = editorialPeriod(row,now);
+    return [row, !expired && daysLeft !== null && daysLeft <= 1 ? daysLeft : 2];
+  }));
+  prepared.ready.sort((a,b) => due.get(a)-due.get(b)
+    || (Date.parse(a.submittedAt) || Infinity)-(Date.parse(b.submittedAt) || Infinity));
   const headerTs = await postSlackMessage(
     `*FreeFinder Wien – COMMUNITY-EINSENDUNGEN* — ${prepared.ready.length} neue Einsendung(en)\n`
     + (prepared.ready.some(isVorteilsclubDeal) ? '*Gesperrte Karten dienen nur zur Prüfung. Alle übrigen Karten einzeln prüfen.*'

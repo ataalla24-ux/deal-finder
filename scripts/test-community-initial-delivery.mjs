@@ -259,3 +259,13 @@ test('raw fallback preserves historical submission aliases, human decisions and 
   const retry=f.run();assert.equal(retry.result.status,0,retry.result.stderr+retry.result.stdout);assert.equal(retry.cards.length,0);
   assert.deepEqual(f.readQueue().find(row=>row.id===existing.id).communityPhotoRefresh,existing.communityPhotoRefresh);
 });
+
+test('the private delivery prioritises imminent dates and then the oldest tips, without dropping any ID', t => {
+  const submittedAt=new Date(Date.now()-86400000).toISOString();
+  const expires=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(new Date());
+  const f=fixture(t,{intake:[submission('newest'),submission('oldest',{submittedAt}),submission('urgent',{expires})]});
+  const first=f.run();
+  assert.equal(first.result.status,0,first.result.stderr);
+  assert.deepEqual(first.cards.map(c=>c.body.text.match(/Deal-ID:\s*community:(\S+)/)[1]),['urgent','oldest','newest']);
+  assert.equal(f.run().cards.length,0);
+});

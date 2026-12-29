@@ -151,21 +151,31 @@ async function main() {
     throw new Error('COMMUNITY_SYNC_TOKEN fehlt');
   }
 
-  const res = await fetch(`${apiBase}/api/deals/submissions/admin/pending?limit=100&status=pending`, {
-    redirect: 'error', signal: AbortSignal.timeout(25000),
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.ok) {
-    throw new Error((body && body.error) || `Community fetch failed: ${res.status}`);
+  // The old Worker ignores pages=1 and returns one page without a cursor.
+  // Never replace a reviewed cache with a partial response from a newer one.
+  const endpoint = new URL(apiBase+'/api/deals/submissions/admin/pending?limit=100&status=pending&pages=1');
+  const submissions = [], ids = new Set(), cursors = new Set();
+  while (true) {
+    const res = await fetch(endpoint.href, {
+      redirect: 'error', signal: AbortSignal.timeout(25000),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body?.ok) throw new Error(`Community fetch failed: ${res.status}`);
+    if (!Array.isArray(body.submissions) || body.submissions.length > 100) throw new Error('Invalid community submissions response');
+    for (const row of body.submissions) {
+      if (row?.id && ids.has(row.id)) continue;
+      if (row?.id) ids.add(row.id);
+      submissions.push(row);
+    }
+    const cursor = body.nextCursor;
+    if (cursor === undefined || cursor === '') break;
+    if (typeof cursor !== 'string' || cursor.length > 2048 || cursors.has(cursor) || cursors.size >= 99) {
+      throw new Error('Invalid or stalled community submissions cursor');
+    }
+    cursors.add(cursor);
+    endpoint.searchParams.set('cursor', cursor);
   }
-
-  if (!Array.isArray(body.submissions)) throw new Error('Invalid community submissions response');
-  const submissions = body.submissions;
   const previous = readPreviousIntake();
   const cached = new Map(previous.filter(d => d?.submissionId && d.id === `community:${d.submissionId}`)
     .map(d => [d.submissionId, d]));

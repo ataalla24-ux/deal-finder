@@ -10,6 +10,8 @@ import { acknowledgeCommunitySlackCleanup, activeCommunityRecord, communityExpir
   getCommunityReview, listCommunityKeys, purgeExpiredCommunitySubmissions, putCommunityReview,
   readCommunityKeys, readCommunityReviewScope, updateCommunityReviewScope } from './community-review-state.js';
 
+import { communitySourceKey, communityOfferIdentity, sameCommunityOffer } from './community-offer-identity.js';
+
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'access-control-allow-origin': '*',
@@ -494,22 +496,25 @@ async function listCommunitySubmissions(env, options = {}) {
   return records.slice(0, limit);
 }
 
-async function findExistingSubmissionByUrl(env, targetUrl) {
-  const normalizedUrl = normalizeSubmissionUrl(targetUrl);
-  if (!normalizedUrl) return null;
-
-  const listed = await env.REFERRAL_KV.list({ prefix: 'deal:submission:', limit: 200 });
-  const keys = Array.isArray(listed?.keys) ? listed.keys : [];
-
-  for (const entry of keys) {
-    const record = await getJsonKV(env, entry.name);
-    if (!record?.id || !activeCommunityRecord(record)) continue;
-    if (normalizeSubmissionUrl(record.url) !== normalizedUrl) continue;
-    const status = normalizeSubmissionStatus(record.status);
-    if (status === 'pending' || status === 'queued') return record;
+async function findExistingSubmissionByUrl(env, submission) {
+  const source = communitySourceKey(submission.url);
+  if (!source) return {};
+  const identity = communityOfferIdentity(submission);
+  const keys = await listCommunityKeys(env.REFERRAL_KV, 'deal:submission:');
+  const recent = Date.now() - 3600000;
+  let variants = 0;
+  for (let offset = 0; offset < keys.length; offset += 100) {
+    const batch = keys.slice(offset, offset + 100).map(entry => entry.name);
+    for (const record of await readCommunityKeys(env.REFERRAL_KV, batch)) {
+      if (!record?.id || !activeCommunityRecord(record)
+        || !['pending','queued'].includes(normalizeSubmissionStatus(record.status))
+        || communitySourceKey(record.url) !== source) continue;
+      if (sameCommunityOffer(identity,communityOfferIdentity(record))) return { existing:record };
+      if (Number(record.submittedAt || record.createdAt) >= recent) variants++;
+    }
   }
-
-  return null;
+  // Limit bursts of invented variants without claiming a new offer was saved.
+  return { limited:variants >= 20 };
 }
 
 function sanitizePublicDealOverride(record) {
@@ -667,9 +672,12 @@ function normalizeCommunitySubmissionInput(body, request) {
   if (body?.url != null && (typeof body.url !== 'string' || (body.url.trim() && !url))) return null;
   const submittedFrom = cleanShortText(body?.submittedFrom, 64) || 'web-app';
   const manual = /^(ios|android)-native-free-submit$/.test(submittedFrom);
+  const merchant = submittedFrom === 'merchant-editorial-web';
+  if (merchant && (!url || !url.startsWith('https://') || url.length > 2000
+      || new URL(url).username || new URL(url).password || !cleanLongText(body?.description))) return null;
   // Link-only social imports are enriched later. Manual offers need real fields,
   // but no fabricated source URL just to enter the review queue.
-  if ((manual || !url) && !['brand', 'title', 'distance'].every(key =>
+  if ((manual || merchant || !url) && !['brand', 'title', 'distance'].every(key =>
     typeof body?.[key] === 'string' && body[key].trim())) return null;
 
   // Repeated placeholder combinations observed in Android form crawls. Match
@@ -4204,7 +4212,8 @@ export default {
       const submission = normalizeCommunitySubmissionInput(body, request);
       if (!submission) return invalid('Invalid deal submission');
 
-      const existing = await findExistingSubmissionByUrl(env, submission.url);
+      const { existing, limited } = await findExistingSubmissionByUrl(env, submission);
+      if (limited) return invalid('Too many recent offers at this source', 429);
       if (existing) {
         const intakeWorkflow = normalizeSubmissionStatus(existing.status) === 'pending'
           ? await triggerCommunityIntakeSafely(env)
@@ -4234,7 +4243,8 @@ export default {
       const submission = normalizeLegacyDealSubmitInput(body, request);
       if (!submission) return invalid('Invalid deal submission');
 
-      const existing = await findExistingSubmissionByUrl(env, submission.url);
+      const { existing, limited } = await findExistingSubmissionByUrl(env, submission);
+      if (limited) return invalid('Too many recent offers at this source', 429);
       if (existing) {
         const intakeWorkflow = normalizeSubmissionStatus(existing.status) === 'pending'
           ? await triggerCommunityIntakeSafely(env)
@@ -4318,6 +4328,21 @@ export default {
         .split(',')
         .map((value) => normalizeSubmissionStatus(value))
         .filter(Boolean);
+      // Cursor mode traverses KV once, including pages that contain only
+      // already-handled records. Keep the legacy newest-first reply intact.
+      if (url.searchParams.get('pages') === '1') {
+        const cursor = url.searchParams.get('cursor') || '';
+        if (!Number.isInteger(limit) || cursor.length > 2048) return invalid('Invalid community page');
+        const page = await env.REFERRAL_KV.list({ prefix:'deal:submission:', limit, ...(cursor ? {cursor} : {}) });
+        if (page.list_complete === false && (!page.cursor || page.cursor === cursor)) {
+          return invalid('Community listing did not advance', 503);
+        }
+        const rows = await readCommunityKeys(env.REFERRAL_KV,page.keys.map(k => k.name));
+        const submissions = rows.filter(row => row?.id && activeCommunityRecord(row)
+          && statuses.includes(normalizeSubmissionStatus(row.status)));
+        return json({ ok:true, submissions:submissions.map(sanitizePublicCommunitySubmission),
+          nextCursor:page.list_complete === false ? page.cursor : '' });
+      }
       const submissions = await listCommunitySubmissions(env, { limit, statuses });
 
       return json({

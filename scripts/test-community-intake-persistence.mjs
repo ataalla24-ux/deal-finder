@@ -7,13 +7,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const pendingUrl = 'https://intake.example.invalid/api/deals/submissions/admin/pending?limit=100&status=pending';
+const pendingUrl = 'https://intake.example.invalid/api/deals/submissions/admin/pending?limit=100&status=pending&pages=1';
 const submittedAt = Date.parse('2026-11-30T10:00:00Z');
 const submission = (id, extra = {}) => ({ id, submittedAt, url: 'https://unavailable.example.invalid/offer',
   brand: 'Eingereichter Anbieter', title: 'Pizza für 8,50 €', description: 'Nur bei Abholung.\nMit Gutschein.',
   distance: 'Wien', expires: '', ...extra });
 
-function fixture(t, { submissions, previous = [], posts = [], network = 'hang', fault = '', response = {} }) {
+function fixture(t, { submissions, previous = [], posts = [], network = 'hang', fault = '', response = {}, pages = {} }) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'community-intake-persistence-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   for (const name of ['scraper', 'scripts', 'sentry']) fs.cpSync(path.join(root, name), path.join(directory, name), { recursive: true });
@@ -24,6 +24,7 @@ function fixture(t, { submissions, previous = [], posts = [], network = 'hang', 
   write('docs/instagram-graph-post-evidence.json', { posts });
   write('.community-internal/intake.json', { deals: previous });
   write('response.json', { ok: true, submissions, ...response });
+  write('pages.json', pages);
   // Foreign model keys, including a local .env, must not activate extraction.
   fs.writeFileSync(path.join(directory, '.env'), 'OPENAI_API_KEY=offline-dotenv-model\nFIRECRAWL_API_KEY=offline-dotenv-crawler\n');
   const trace = path.join(directory, 'requests.jsonl');
@@ -38,8 +39,13 @@ fs.renameSync = (...args) => { if (${JSON.stringify(fault)} === 'rename' && Stri
 syncBuiltinESMExports();
 globalThis.fetch = async (url, options={}) => {
   record({url:String(url),method:options.method || 'GET'});
-  if(String(url)===${JSON.stringify(pendingUrl)} && (!options.method || options.method==='GET')) {
+  if(String(url).split('&cursor=')[0]===${JSON.stringify(pendingUrl)} && (!options.method || options.method==='GET')) {
     if(options.headers.Authorization!=='Bearer offline-community-token') throw Error('Missing intake authentication');
+    const cursor=new URL(url).searchParams.get('cursor');
+    if(cursor) {
+      const result=JSON.parse(fs.readFileSync(${JSON.stringify(path.join(directory, 'pages.json'))},'utf8'))[cursor];
+      return result ? Response.json(result) : Response.json({ok:false},{status:500});
+    }
     return Response.json(JSON.parse(fs.readFileSync(${JSON.stringify(path.join(directory, 'response.json'))},'utf8')));
   }
   if(${JSON.stringify(network)}==='unavailable') throw Error('Offline source is unavailable');
@@ -175,4 +181,28 @@ test('Community intake workflow no longer supplies model or crawler credentials 
   const intake = workflow.split('- name: Process submissions in private storage')[1];
   assert.doesNotMatch(intake, /OPENAI_API_KEY|FIRECRAWL_API_KEY/);
   assert.match(workflow, /node --test scripts\/test-community-intake-persistence\.mjs/);
+});
+
+test('walk private pages through an empty page, retain the oldest draft, never trust a cursor as a URL',t=>{
+  const cursor='a+b=/&host=invalid';
+  const recent=Array.from({length:100},(_,i)=>submission('row-'+i));
+  const f=fixture(t,{submissions:recent,response:{nextCursor:cursor},pages:{
+    [cursor]:{ok:true,submissions:[],nextCursor:'two'},
+    two:{ok:true,submissions:[recent[99],submission('oldest',{submittedAt:submittedAt-86400000})],nextCursor:''},
+  }});
+  const result=f.run();
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(f.read().deals.length,101);
+  assert.ok(f.read().deals.some(d=>d.id==='community:oldest'));
+  assert.deepEqual(f.trace().map(r=>r.url),[pendingUrl,pendingUrl+'&cursor='+encodeURIComponent(cursor),pendingUrl+'&cursor=two']);
+});
+
+test('a broken later page or non-advancing cursor retains the complete prior cache',t=>{
+  const previous=[{id:'community:approved',submissionId:'approved',title:'Private review'}];
+  for(const pages of [{},{second:{ok:true,submissions:[],nextCursor:'second'}}]) {
+    const f=fixture(t,{previous,submissions:[submission('partial')],response:{nextCursor:'second'},pages});
+    assert.notEqual(f.run().status,0);
+    assert.deepEqual(f.read().deals,previous);
+    assert.equal(f.trace().length,2);
+  }
 });
