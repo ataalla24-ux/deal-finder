@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T18:44:49.674Z",
+  "checkedAt": "2026-12-29T18:49:50.158Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
@@ -375,6 +375,14 @@
         "verifiedAt": null
       },
       {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-29T18:23:58.235Z"
+      },
+      {
         "id": "fc4g-1f2mc3",
         "level": "original",
         "kind": "official-opening-offer",
@@ -431,6 +439,14 @@
         "verifiedAt": null
       },
       {
+        "id": "power-food-eca409ce31f3",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "597e45cf3b68c56c3e13d8ab601467e659dc6bc5e11f45661f41e126bf42a59d",
+        "verifiedAt": null
+      },
+      {
         "id": "g2-1hlgnly",
         "level": "partial",
         "kind": "unbound",
@@ -452,14 +468,6 @@
         "kind": "official-food-offer-block",
         "reason": "missing-or-changed-offer-block",
         "receipt": "894724246faf296860695bbd8557a4152d5e31c9bbd24ab50b9d34a2a260b1ce",
-        "verifiedAt": null
-      },
-      {
-        "id": "power-food-eca409ce31f3",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "independent-bound-source-unavailable",
-        "receipt": "597e45cf3b68c56c3e13d8ab601467e659dc6bc5e11f45661f41e126bf42a59d",
         "verifiedAt": null
       },
       {
@@ -775,18 +783,10 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2026-12-29T18:23:58.235Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-48bddead5534786e0e2d",
+  "inputFeedVersion": "ff1-59fb7681ad1acae1649d",
   "assessedCount": 93,
   "finalCount": 93,
   "assessedIds": [
@@ -835,6 +835,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -842,10 +843,10 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
-    "power-food-eca409ce31f3",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -881,8 +882,7 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
   "finalIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -930,6 +930,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -937,10 +938,10 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
-    "power-food-eca409ce31f3",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -976,10 +977,9 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "5d07515d17cc62897ade16202f96d54ff097d4bb8d3076fa9a80c35b601859b8",
+  "finalAssessedCoreHash": "411b1a02636a062059e639f30f4d0d8ddb818ef3f16c783e380e01f91b9abd85",
   "source": [
     {
       "id": "flight-edb97cf1902cf8dd42ce",
@@ -1691,6 +1691,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "meta-ig-17957451630296459",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "fc4g-1f2mc3",
       "status": "review",
       "quarantineEligible": false,
@@ -1796,6 +1811,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "power-food-eca409ce31f3",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "g2-1hlgnly",
       "status": "review",
       "quarantineEligible": false,
@@ -1834,21 +1864,6 @@
     },
     {
       "id": "g2-1gkjf0g",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "power-food-eca409ce31f3",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2428,21 +2443,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17957451630296459",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -2674,6 +2674,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-17957451630296459",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "fc4g-1f2mc3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2709,6 +2714,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "power-food-eca409ce31f3",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "g2-1hlgnly",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2722,11 +2732,6 @@
         "id": "g2-1gkjf0g",
         "action": "review",
         "reason": "manual-protection"
-      },
-      {
-        "id": "power-food-eca409ce31f3",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -2905,11 +2910,6 @@
       },
       {
         "id": "jesuszentrum-events",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -3253,6 +3253,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -3295,6 +3301,12 @@
           "reason": "manual-period-cleared"
         },
         {
+          "id": "power-food-eca409ce31f3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -3311,12 +3323,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
-        },
-        {
-          "id": "power-food-eca409ce31f3",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -3530,12 +3536,6 @@
         },
         {
           "id": "jesuszentrum-events",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -3821,6 +3821,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -3863,6 +3869,12 @@
           "reason": "manual-period-cleared"
         },
         {
+          "id": "power-food-eca409ce31f3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -3879,12 +3891,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
-        },
-        {
-          "id": "power-food-eca409ce31f3",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -4101,52 +4107,66 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-29T18:23:58.235Z",
+        "checkedAt": "2026-12-29T18:23:58.235Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2026-12-29T18:49:50.158Z",
+      "method": "current-lieferando-offer"
+    },
+    {
+      "id": "g2-mpwntm",
+      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
+      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+        "verifiedAt": "2026-12-29T17:26:12.494Z",
+        "checkedAt": "2026-12-29T17:26:12.494Z",
+        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "currentRead": true
+      },
+      "at": "2026-12-29T18:49:50.158Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
-        "id": "g2-mpwntm",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-          "verifiedAt": "2026-12-29T17:26:12.494Z",
-          "checkedAt": "2026-12-29T17:26:12.494Z",
-          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "currentRead": true
-        },
-        "correctionLineage": {
-          "version": 1,
-          "dealId": "g2-mpwntm",
-          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
-          "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
-          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "sourceKind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-          "approvedAt": "2026-10-27T08:55:38.904Z",
-          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
-          "checkedAt": "2026-12-29T17:26:12.494Z"
-        }
-      },
-      {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -4156,6 +4176,9 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -4168,6 +4191,40 @@
           "approvedAt": "2026-11-19T14:49:43.789Z",
           "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
           "checkedAt": "2026-12-29T18:23:58.235Z"
+        }
+      },
+      {
+        "id": "g2-mpwntm",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        },
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-29T17:26:12.494Z",
+          "checkedAt": "2026-12-29T17:26:12.494Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-29T17:26:12.494Z"
         }
       }
     ],
@@ -4217,6 +4274,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -4224,9 +4282,9 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "power-food-eca409ce31f3",
     "g2-1hlgnly",
     "g2-1gkjf0g",
-    "power-food-eca409ce31f3",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
@@ -4260,8 +4318,7 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
