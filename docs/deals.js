@@ -7,6 +7,8 @@
   const district = document.getElementById('dealDistrict');
   const sort = document.getElementById('dealSort');
   const app = document.getElementById('dealApp');
+  const member = document.getElementById('dealMember');
+  const purchase = document.getElementById('dealPurchase');
   const todayOnly = document.getElementById('dealToday');
   const linkStatus = document.getElementById('dealLinkStatus');
   const count = document.getElementById('dealCount');
@@ -61,7 +63,8 @@
     try {
       const current = window.history?.state || {};
       window.history?.replaceState({ ...current, ffFilters: { search: search.value, type,
-        district: district.value, sort: sort.value, app: !!app?.checked, today: !!todayOnly?.checked } }, '');
+        district: district.value, sort: sort.value, app: !!app?.checked,
+        member: !!member?.checked, purchase: !!purchase?.checked, today: !!todayOnly?.checked } }, '');
     } catch { /* Safari may rate-limit replaceState while typing. */ }
   }
   function restore() {
@@ -71,6 +74,8 @@
       district.value = districtLabels.has(saved.district) ? saved.district : 'all';
       sort.value = ['recommended','ending','brand'].includes(saved.sort) ? saved.sort : 'recommended';
       if (app) app.checked = saved.app === true;
+      if (member) member.checked = saved.member === true;
+      if (purchase) purchase.checked = saved.purchase === true;
       if (todayOnly) todayOnly.checked = saved.today === true;
       type = buttons.some(b => b.dataset.dealType === saved.type) ? saved.type : 'all';
     }
@@ -105,6 +110,8 @@
       const inScope = active && (!paid || Number(card.dataset.paid) === paid)
         && (!free || card.dataset.type === 'gratis')
         && (!app?.checked || card.dataset.app === 'true')
+        && (!member?.checked || card.dataset.member === 'true')
+        && (!purchase?.checked || card.dataset.purchase === 'true')
         && (!todayOnly?.checked || card.dataset.days?.includes(weekday))
         && (district.value === 'all' || card.dataset.districts.split(' ').includes(district.value))
         && terms.every(term => searchable.get(card).includes(term));
@@ -131,7 +138,7 @@
     }
     count.textContent = `${visible} ${visible === 1 ? 'Deal' : 'Deals'}`;
     empty.hidden = visible !== 0 || cards.length === 0;
-    reset.hidden = !app?.checked && !todayOnly?.checked && !search.value && district.value === 'all' && type === 'all' && sort.value === 'recommended';
+    reset.hidden = !member?.checked && !purchase?.checked && !app?.checked && !todayOnly?.checked && !search.value && district.value === 'all' && type === 'all' && sort.value === 'recommended';
     for (const button of buttons) {
       const buttonType = button.dataset.dealType;
       button.querySelector('span').textContent = available[buttonType] || 0;
@@ -143,6 +150,8 @@
   form.addEventListener('submit', event => event.preventDefault());
   search.addEventListener('input', changed);
   app?.addEventListener('change', changed);
+  member?.addEventListener('change', changed);
+  purchase?.addEventListener('change', changed);
   todayOnly?.addEventListener('change', changed);
   district.addEventListener('change', changed);
   sort.addEventListener('change', changed);
@@ -154,6 +163,8 @@
     sort.value = 'recommended';
     type = 'all';
     if (app) app.checked = false;
+    if (member) member.checked = false;
+    if (purchase) purchase.checked = false;
     if (todayOnly) todayOnly.checked = false;
     changed();
   });

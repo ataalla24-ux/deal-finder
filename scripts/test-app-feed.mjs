@@ -49,3 +49,16 @@ const sample = stamp(examples.map(([id,title]) => ({ id, title, type: 'gratis' }
 const before = JSON.stringify(sample);
 assert.deepEqual(buildAppFeed(sample).deals.map(row => row.type),examples.map(row => row[2]));
 assert.equal(JSON.stringify(sample),before);
+const hints = buildAppFeed(stamp([
+  {id:'club',type:'bogo',title:'1+1 Pizza',membershipRequired:'Drei Kund:innen'},
+  {id:'bonus',type:'gratis',title:'Kaffee gratis mit der Bonusclub-App'},
+  {id:'delivery',type:'rabatt',title:'Espresso für 2 €',description:'Ab einem Bestellwert von 20 € liefern wir.'},
+  {id:'private',type:'info',membershipRequired:'internal',offerHints:{member:true,token:'internal'}},
+  {id:'denied',type:'gratis',title:'Gratis ohne Mitgliedschaft',membershipRequired:true},
+  {id:'set',type:'bogo',title:'2+1 Pizza am Wochenende'},
+])).deals;
+assert.deepEqual(hints.map(d=>d.offerHints),[
+  {purchase:true,member:true,paidQuantity:1}, {app:true,member:true}, undefined, undefined, undefined,
+  {purchase:true,paidQuantity:2},
+]);
+assert.doesNotMatch(JSON.stringify(hints),/internal|membershipRequired/);

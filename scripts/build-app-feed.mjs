@@ -32,7 +32,14 @@ export function buildAppFeed(feed) {
     const review = reviewedOffer(row, now);
     const deal = projectEnrichmentDeal({ ...reviewedRedemption(row, now), ...review?.fields });
     const output = pick(deal, fields);
-    if (['gratis','bogo','freebie'].includes(output.type)) output.type = offerTerms(deal).appType;
+    const terms = offerTerms(deal);
+    if (['gratis','bogo','freebie'].includes(output.type)) output.type = terms.appType;
+    const hints = {};
+    if (terms.needsApp) hints.app = true;
+    if (terms.needsMember) hints.member = true;
+    if (terms.withPurchase) hints.purchase = true;
+    if (terms.paid && terms.withPurchase) hints.paidQuantity = terms.paid;
+    if (Object.keys(hints).length) output.offerHints = hints;
     const start = offerStart(deal);
     if (typeof start === 'string' && start) output.validFrom = start;
     if (review) {

@@ -390,7 +390,7 @@ function selectDeals(feed, now, mappedAddresses) {
       const copy = cardDetails(deal, article);
       const terms = offerTerms(deal);
       return { ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []),
-        type: terms.type, paid: terms.paid, needsApp: terms.needsApp, article, aliases: [], caveat: '', badge: '', ...copy,
+        type: terms.type, paid: terms.paid, needsApp: terms.needsApp, needsMember: terms.needsMember, withPurchase: terms.withPurchase, article, aliases: [], caveat: '', badge: '', ...copy,
         hasEditedDescription: Boolean(copy?.description) };
     })
     .filter(deal => !deal.expiryDate || deal.expiryDate > now);
@@ -512,7 +512,7 @@ function renderDealCard(deal, index, now) {
       ? `Gültig bis <time datetime="${deal.expiryDate.toISOString()}">${formatDate(deal.expiryDate)}, ${deal.expiryDate.toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit' })} Uhr</time>`
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
-        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute} data-days="${eligibleDays(deal)}" data-paid="${deal.paid}" data-app="${deal.needsApp}">
+        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute} data-days="${eligibleDays(deal)}" data-paid="${deal.paid}" data-app="${deal.needsApp}" data-member="${deal.needsMember}" data-purchase="${deal.withPurchase}">
           ${deal.aliases.map(alias => `<span id="deal-${safeId(alias)}" aria-hidden="true"></span>`).join('')}<div class="deal-card-top${photo ? ' has-photo' : ''}">
             ${photo ? `<picture class="deal-photo"><img src="${photo.src}" srcset="${photo.srcset}" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 950px) calc((100vw - 66px) / 2), 360px" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></picture>` : `<span class="deal-brand-image" aria-hidden="true">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="52" height="52" loading="lazy">` : `<span>${escapeHtml(initials)}</span>`}</span>`}
             <div class="deal-card-heading">
@@ -574,7 +574,7 @@ function renderPage(feed, deals, now) {
   const cards = deals.length ? deals.map((deal, index) => renderDealCard(deal, index, now)).join('') : '<p class="empty-deals">Aktuell gibt es hier keine passenden freigegebenen Angebote. Weitere Wien-Tipps findest du im <a href="/blog/">Blog</a>.</p>';
   const districts = [...new Set(deals.flatMap(deal => deal.districts))].sort();
   const types = [['all', 'Alle'], ['gratis', 'Gratis'], ['bogo', '1+1'], ['rabatt', 'Rabatte'],
-    ['gutschein', 'Gutscheine &amp; Prämien'], ['zugabe', 'Mit Kauf']];
+    ['gutschein', 'Gutscheine &amp; Prämien'], ['zugabe', 'Zugaben']];
   const filters = types.map(([type, label]) => {
     const count = type === 'all' ? deals.length : deals.filter(deal => deal.type === type).length;
     return `<button type="button" data-deal-type="${type}" aria-pressed="${type === 'all'}" aria-controls="dealGrid"${!count && type !== 'all' ? ' disabled' : ''}>${label}<span>${count}</span></button>`;
@@ -604,7 +604,7 @@ function renderPage(feed, deals, now) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=9">
-  <script defer src="/deals.js?v=9"></script>
+  <script defer src="/deals.js?v=10"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
@@ -622,7 +622,7 @@ function renderPage(feed, deals, now) {
           <label for="dealSort"><span>Sortierung</span><select id="dealSort" aria-controls="dealGrid"><option value="recommended">Empfohlen</option><option value="ending">Endet zuerst</option><option value="brand">Anbieter A–Z</option></select></label>
         </div>
         <div class="deal-filter-bottom"><div class="deal-type-filters" role="group" aria-label="Angebotsart">${filters}</div><button class="deal-reset" type="reset" title="Filter zurücksetzen" hidden>${icon('rotate-ccw')}<span>Zurücksetzen</span></button></div>
-        <div class="deal-extra"><label><input id="dealApp" type="checkbox" aria-controls="dealGrid"> Mit App</label><label><input id="dealToday" type="checkbox" aria-controls="dealGrid"> Heute laut Zeitraum</label></div>
+        <div class="deal-extra"><label><input id="dealApp" type="checkbox" aria-controls="dealGrid"> Mit App</label><label><input id="dealMember" type="checkbox" aria-controls="dealGrid"> Kundenclub oder Tarif</label><label><input id="dealPurchase" type="checkbox" aria-controls="dealGrid"> Mit Kaufbedingung</label><label><input id="dealToday" type="checkbox" aria-controls="dealGrid"> Heute laut Zeitraum</label></div>
       </form>
       <p class="deal-link-status" id="dealLinkStatus" role="status" hidden>Dieser Deal ist gerade nicht in der Web-Auswahl. Prüfe den Link in der App oder sieh dir die aktuellen Angebote an.</p>
       <div class="deal-hub-head"><h2 id="dealHubTitle">Unsere Web-Auswahl <span id="dealCount" role="status" aria-live="polite" aria-atomic="true">${deals.length} ${deals.length === 1 ? 'Deal' : 'Deals'}</span></h2><p>„Gratis“ gilt ohne zusätzlichen Einkauf. Bei „Heute“ bitte Uhrzeiten und Teilnahme in den Details prüfen.</p></div>

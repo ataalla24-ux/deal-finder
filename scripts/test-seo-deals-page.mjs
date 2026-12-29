@@ -272,6 +272,21 @@ try {
   assert.equal(expiredOpen.moves, 0);
   const local = generate([deal('free', { title: 'Gratis Pizza', type:'gratis', distance:'1120 Wien' }),
     deal('local', { title: 'Pizza mit Rabatt', distance:'1110 Wien' }), deal('coffee', { title:'Kaffee', type:'gratis', distance:'1110 Wien' })]);
+  const access = generate([
+    deal('clubpair',{title:'Drei-Kunden: 1+1 Pizza gratis',type:'bogo'}),
+    deal('clubonly',{title:'Gratis Kaffee mit der Bonusclub-App',type:'gratis'}),
+    deal('delivery',{title:'Panda Espresso für 2 €',description:'Ab einem Bestellwert von 20 € liefern wir.'}),
+    deal('minimum',{title:'10 € Rabatt ab 50 € Konsumation'}),
+    deal('unknown',{title:'Kaffee ohne Mitgliedschaft',type:'gratis'}),
+  ]);
+  const accessMatches = flags => filterPage(access.html,'2026-10-05T10:00:00Z','recommended','all','',null,
+    {ffFilters:{search:'',...flags}}).visible.sort();
+  assert.deepEqual(accessMatches({member:true}),['deal-clubonly','deal-clubpair']);
+  assert.deepEqual(accessMatches({purchase:true}),['deal-clubpair','deal-minimum']);
+  assert.deepEqual(accessMatches({member:true,purchase:true}),['deal-clubpair']);
+  assert.deepEqual(accessMatches({member:true,app:true}),['deal-clubonly']);
+  assert.deepEqual(accessMatches({type:'gratis',purchase:true}),[]);
+  assert.equal(accessMatches({}).length,5);
   const found = filterPage(local.html, '2026-10-05T10:00:00Z', 'recommended', '1110', 'Pizza');
   assert.deepEqual(found.visible, ['deal-local']);
   assert.equal(found.counts.gratis, 0);
