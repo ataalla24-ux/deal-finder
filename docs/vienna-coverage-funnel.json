@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T08:18:58.608Z",
+  "checkedAt": "2026-12-29T09:14:26.083Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-28T08:18:58.608Z",
-      "untilExclusive": "2026-12-29T08:18:58.608Z",
+      "from": "2026-12-28T09:14:26.083Z",
+      "untilExclusive": "2026-12-29T09:14:26.083Z",
       "total": {
         "slack": 3,
         "approved": 0,
@@ -61,8 +61,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-15T08:18:58.608Z",
-      "untilExclusive": "2026-12-29T08:18:58.608Z",
+      "from": "2026-12-15T09:14:26.083Z",
+      "untilExclusive": "2026-12-29T09:14:26.083Z",
       "total": {
         "slack": 138,
         "approved": 14,
@@ -258,7 +258,7 @@
       "measured": 17,
       "failed": 0,
       "partial": 6,
-      "stale": 4,
+      "stale": 5,
       "zeroDelivery": 0
     },
     "elapsedEndDates": 0,
@@ -290,9 +290,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-29T08:16:46.105Z",
-    "inventoryCandidates": 366,
-    "inventoryDistinct": 360,
+    "observedAt": "2026-12-29T09:12:15.881Z",
+    "inventoryCandidates": 367,
+    "inventoryDistinct": 361,
     "sources": [
       {
         "source": "meta-instagram",
@@ -344,20 +344,17 @@
         }
       },
       {
-        "source": "joe",
-        "label": "jö Bonus Club",
-        "observedAt": "2026-12-27T20:25:56.960Z",
-        "startedAt": "2026-12-27T20:25:36.410Z",
-        "finishedAt": "2026-12-27T20:25:56.960Z",
-        "outcome": "partial",
+        "source": "instagram-apify",
+        "label": "Apify Instagram",
+        "observedAt": "2026-12-29T09:10:40.626Z",
+        "startedAt": "2026-12-29T09:10:23.256Z",
+        "finishedAt": "2026-12-29T09:10:40.626Z",
+        "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "rawCandidates": 9,
-          "normalizedCandidates": 9,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 9,
-          "rejectedDeals": 0
+          "checkedPosts": 1,
+          "freshlyVerified": 1,
+          "retained": 1
         },
         "matched": {
           "scope": null,
@@ -575,6 +572,31 @@
         }
       },
       {
+        "source": "joe",
+        "label": "jö Bonus Club",
+        "observedAt": "2026-12-27T20:25:56.960Z",
+        "startedAt": "2026-12-27T20:25:36.410Z",
+        "finishedAt": "2026-12-27T20:25:56.960Z",
+        "outcome": "partial",
+        "freshness": "stale",
+        "collectorCounts": {
+          "rawCandidates": 9,
+          "normalizedCandidates": 9,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 9,
+          "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
         "source": "vienna-websites",
         "label": "Wiener Lokal-Angebotsseiten",
         "observedAt": "2026-12-28T19:10:56.389Z",
@@ -745,24 +767,6 @@
           "rejectedDeals": 2,
           "retained": 0
         },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "instagram-apify",
-        "label": "Apify Instagram",
-        "observedAt": "2026-12-29T02:10:04.820Z",
-        "startedAt": null,
-        "finishedAt": null,
-        "outcome": "deferred",
-        "freshness": "fresh",
-        "collectorCounts": {},
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -984,8 +988,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-29T08:17:59.810Z",
-    "runId": "52479890306",
+    "observedAt": "2026-12-29T09:13:25.660Z",
+    "runId": "52488465492",
     "checked": 25,
     "sourceValid": 0,
     "blocked": 25,
@@ -1299,7 +1303,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-29T08:17:56.430Z",
+      "observedAt": "2026-12-29T09:13:18.989Z",
       "knownKeys": 997
     },
     "repositoryFeed": {
