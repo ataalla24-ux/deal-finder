@@ -2,41 +2,96 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52456101569",
-    "headSha": "9cce64e563dd7b0f04cf803cac1a83f6e69bca0f",
-    "checkoutSha": "26b5a78c65ba6dff3c7a115ea8035003848da04a",
+    "runId": "52579677383",
+    "headSha": "74881737d89d2e33ec8379416c3b53423d91aea9",
+    "checkoutSha": "c3882b6c869e169978c977c46cb40da5faa38e2a",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52456101569"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52579677383"
   },
-  "runId": "instagram-apify2-2026-12-29T05:26:06.876Z",
+  "runId": "instagram-apify2-2026-12-29T17:57:44.434Z",
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
   "status": "completed-with-errors",
-  "startedAt": "2026-12-29T05:25:48.394Z",
-  "finishedAt": "2026-12-29T05:26:06.876Z",
-  "durationMs": 18482,
+  "startedAt": "2026-12-29T17:56:43.411Z",
+  "finishedAt": "2026-12-29T17:57:44.434Z",
+  "durationMs": 61023,
   "outputFile": "docs/deals-pending-instagram-apify2.json",
   "counts": {
-    "rawCandidates": 5,
-    "normalizedCandidates": 3,
+    "rawCandidates": 15,
+    "normalizedCandidates": 15,
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 1
+    "rejectedDeals": 5
   },
   "rejectedByReason": {
-    "giveaway": 1
+    "non-food-ad": 1,
+    "no-consumer-food-benefit": 2,
+    "giveaway": 1,
+    "non-original-repost": 1
   },
   "rejectedSamples": [
+    {
+      "reason": "non-food-ad",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/Dhfv8ZZxBjn/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "no-consumer-food-benefit",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/Dhhmk1xFHow/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "no-consumer-food-benefit",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/DhfFpXlD0q5/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
     {
       "reason": "giveaway",
       "deal": {
         "id": "",
         "title": "",
         "brand": "",
-        "url": "https://www.instagram.com/p/DhUnfFVik57/",
+        "url": "https://www.instagram.com/p/DhccxjwDXE_/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-original-repost",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "https://www.instagram.com/p/DhgIQcBjj9G/",
         "source": "",
         "pubDate": "",
         "expires": "",
@@ -48,31 +103,22 @@
     "pendingDeals": 0,
     "unchangedPosts": 0,
     "providerErrors": 0,
-    "emptySourceRecords": 1,
+    "emptySourceRecords": 2,
     "batchErrors": [],
-    "ocrCalls": 0,
+    "ocrCalls": 8,
     "sources": [
       {
-        "key": "profile:german.doener.house",
-        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
-        "postsReturned": 1,
-        "status": "posts-returned",
-        "consecutiveFailures": 0,
-        "retryAt": "",
-        "consecutiveEmpty": 0
-      },
-      {
-        "key": "profile:merdins_cheesy_doener",
-        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "key": "profile:ghettosmash_",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
         "postsReturned": 0,
         "status": "no-items",
-        "consecutiveFailures": 0,
-        "consecutiveEmpty": 1,
-        "retryAt": "2026-12-31T05:25:48.394Z"
+        "consecutiveFailures": 1,
+        "retryAt": "2027-01-05T17:56:43.411Z",
+        "consecutiveEmpty": 4
       },
       {
-        "key": "profile:cafe_wirr",
-        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "key": "profile:naanbrueder",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -80,8 +126,35 @@
         "consecutiveEmpty": 0
       },
       {
-        "key": "profile:honu.tikibowls",
-        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "key": "profile:rinkhy_delikatessenbar",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 0,
+        "status": "no-items",
+        "consecutiveEmpty": 6,
+        "retryAt": "2027-01-05T17:56:43.411Z",
+        "consecutiveFailures": 1
+      },
+      {
+        "key": "profile:stroeckbrot",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "profile:vapiano_austria",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "profile:theosvienna",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveEmpty": 0,
@@ -89,8 +162,80 @@
         "consecutiveFailures": 0
       },
       {
-        "key": "profile:santos.mex.vienna",
-        "lastAttemptAt": "2026-12-29T05:25:48.394Z",
+        "key": "profile:akakiko_official",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "stale-results",
+        "consecutiveEmpty": 1,
+        "retryAt": "2026-12-31T17:56:43.411Z",
+        "consecutiveFailures": 0
+      },
+      {
+        "key": "profile:gotacoffeevienna",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "profile:xo_grill",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "profile:2ndstreetburger",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "profile:seelokaya",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "profile:pizzeriapummaro",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "profile:cafehummel1080",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "profile:centimeter_vienna",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "consecutiveEmpty": 0,
+        "retryAt": ""
+      },
+      {
+        "key": "profile:dein.anker",
+        "lastAttemptAt": "2026-12-29T17:56:43.411Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
