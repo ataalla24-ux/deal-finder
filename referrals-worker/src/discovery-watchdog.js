@@ -14,6 +14,35 @@ function fullApprovalRun(run) {
   return run.event === 'schedule' || run.event === 'workflow_dispatch'
     && run.display_title === 'Slack approval full scan';
 }
+// GitHub counts historical workflows too. Keep one GET for the discovery
+// flag and four for run histories, so at most four list pages fit. Construct
+// the next path locally and never follow a Link header with the token.
+async function workflowInventory(read) {
+  const workflows = [], ids = new Set(), paths = new Set();
+  const invalid = () => { throw Error('Incomplete watchdog workflow metadata'); };
+  let total;
+  for (let page = 1; page <= 4; page++) {
+    const data = await read('/actions/workflows?per_page=100' + (page === 1 ? '' : '&page=' + page));
+    if (page === 1) total = data?.total_count;
+    if (!Number.isInteger(total) || total < 1 || total > 400 || data?.total_count !== total
+      || !Array.isArray(data.workflows) || data.workflows.length !== Math.min(100, total - workflows.length))
+      invalid();
+    for (const row of data.workflows) {
+      if (!row || typeof row.path !== 'string' || !row.path.trim()
+        || typeof row.state !== 'string' || !row.state.trim()) invalid();
+      // A repeated boundary record or a changed total can hide a disabled
+      // workflow. Reject the entire multi-page read before admitting any job.
+      if (total > 100) {
+        if (!Number.isSafeInteger(row.id) || row.id <= 0 || ids.has(row.id) || paths.has(row.path)) invalid();
+        ids.add(row.id);
+        paths.add(row.path);
+      }
+      workflows.push(row);
+    }
+    if (workflows.length === total) return workflows;
+  }
+  invalid();
+}
 function successfulRunStart(run, now) {
   if (run.status !== 'completed' || run.conclusion !== 'success') return 0;
   const created = verifiedRunTime(run.created_at, now), completed = verifiedRunTime(run.updated_at, now);
@@ -85,9 +114,8 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
     return response;
   };
   // Original primary-lane ceiling: one variable GET + four metadata/history
-  // pairs (9 GETs), and at most one dispatch per lane (4 POSTs). One complete
-  // workflow list replaces the four metadata reads, freeing slots for bounded
-  // timeout retries or no-job proofs without raising either ceiling.
+  // pairs (9 GETs), and at most one dispatch per lane (4 POSTs). List pages,
+  // bounded timeout retries and no-job proofs share the same GET limit.
   let readRequests = 0, dispatchRequests = 0;
   const read = async (path, reserveReads = 0) => {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -108,12 +136,7 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
   catch (error) { discoveryError = String(error.message).slice(0, 200); }
   let workflows, metadataError = '';
   try {
-    const payload = await read('/actions/workflows?per_page=100');
-    if (!Array.isArray(payload?.workflows) || !Number.isInteger(payload.total_count)
-      || payload.total_count !== payload.workflows.length || payload.total_count > 100
-      || payload.workflows.some(row => !row || typeof row.path !== 'string' || typeof row.state !== 'string'))
-      throw Error('Incomplete watchdog workflow metadata');
-    workflows = payload.workflows;
+    workflows = await workflowInventory(read);
   } catch (error) { metadataError = String(error.message).slice(0, 200); }
   const results = [];
   // Give owner submissions and approvals the first existing request slots.

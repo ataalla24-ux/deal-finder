@@ -195,6 +195,58 @@ assert.equal(primaryReads(baseline).length, 6, 'one complete metadata list repla
 assert.equal(baseline.dispatched.length, 4);
 assert(baseline.requests.every(row => new URL(row.url).origin === 'https://api.github.com'), 'the watchdog never calls a paid provider');
 
+// The repository has more than 100 workflows, including old workflow paths.
+// Put approval last to ensure that even a disabled second-page lane is read.
+function inventoryFixture(size, change = () => {}) {
+  const rows = Array.from({ length: size }, (_, i) => ({
+    id: i + 1, state: 'active', path: '.github/workflows/' + (i === size - 1 ? approval
+      : jobs.slice(0, -1)[i] || 'old-' + i + '.yml'),
+  }));
+  return watchdogFixture({ intercept(url) {
+    if (!url.includes('/actions/workflows?')) return;
+    const page = Number(new URL(url).searchParams.get('page') || 1);
+    const data = { total_count: size, workflows: rows.slice(100 * (page - 1), 100 * page) };
+    return change(page, data) || Response.json(data, { headers: { link: '<https://invalid.invalid/>; rel="next"' } });
+  } });
+}
+for (const size of [100, 101, 127, 200, 201, 400]) {
+  const f = inventoryFixture(size);
+  assert(regularResults(await f.run()).every(row => row.action === 'requested'));
+  assert.equal(primaryReads(f).length, 5 + Math.ceil(size / 100));
+  assert.deepEqual(f.dispatched, baseline.dispatched);
+  assert(f.requests.every(row => new URL(row.url).origin === 'https://api.github.com'));
+}
+const disabledTail = inventoryFixture(127, (page, data) => {
+  if (page === 2) data.workflows.at(-1).state = 'disabled_manually';
+});
+assert.equal(actions(await disabledTail.run())[approval], 'disabled');
+assert.equal(disabledTail.dispatched.length, 3);
+assert(!disabledTail.dispatched.some(([job]) => job === approval));
+for (const breakPage of [
+  data => { data.workflows.pop(); }, data => { data.total_count += 1; },
+  data => { data.workflows[0].id = 1; }, data => { delete data.workflows[1].id; },
+  data => { data.workflows[0].path = '.github/workflows/' + intake; },
+  data => { data.workflows[0].state = ''; }, () => new Response('', { status: 503 }),
+  () => new Response('', { status: 429, headers: { 'Retry-After': '60' } }),
+]) {
+  const f = inventoryFixture(127, (page, data) => page === 2 ? breakPage(data) : undefined);
+  assert(regularResults(await f.run()).every(row => row.action === 'failed'));
+  assert.equal(f.dispatched.length, 0);
+  assert.equal(primaryReads(f).length, 3);
+}
+const overCap = inventoryFixture(401);
+assert(regularResults(await overCap.run()).every(row => row.action === 'failed'));
+assert.equal(primaryReads(overCap).length, 2);
+assert.equal(overCap.dispatched.length, 0);
+let secondPageAttempts = 0;
+const retriedList = inventoryFixture(127, page => {
+  if (page === 2 && !secondPageAttempts++) throw new DOMException('timeout', 'TimeoutError');
+});
+assert(regularResults(await retriedList.run()).every(row => row.action === 'requested'));
+assert.equal(primaryReads(retriedList).length, 8);
+assert.equal(retriedList.dispatched.length, 4);
+console.log('Complete workflow inventories across 1–4 pages, disabled tail, list drift, provider limits and timeout passed');
+
 // A successful scan at 17:45 is due at 18:00 even if it completed at 17:49.
 // A real 17:45:01 start is not yet due: no tolerance or extra scan is invented.
 for (const [start, action] of [['17:45:00', 'requested'], ['17:45:01', 'recent']]) {
