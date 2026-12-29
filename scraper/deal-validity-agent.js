@@ -640,7 +640,7 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
     /(?:\b(?:rabatt|spare(?:n)?|save|minus|off)\b[^.!?]{0,20}\b\d{1,2}\s*%|\b\d{1,2}\s*%\s*(?:rabatt|off|günstiger|guenstiger|auf\b|weniger|on\s+top|extra))/i,
     /\b(?:1\s*[+&]\s*1|2\s*(?:für|fuer|zum\s+preis\s+von)\s*1(?![.,]\d|\s*(?:€|eur|\$))|buy\s+one\s+get\s+one|bogo)\b/i,
     /\b(?:gratis|kostenlos(?:e[rmns]?|en)?|kostenfrei|umsonst|geschenkt|free)\b/i,
-    /\b(?:eintritt\s+(?:frei|kostenlos|kostenfrei)|free\s+entry)\b/i,
+    /\b(?:eintritt\s+(?:kostenlos|kostenfrei)|free\s+entry)\b/i,
     /\b(?:rabatt|gutschein|coupon|deal|aktion|angebot|special|happy\s*hour|sparen|ersparnis|ermäßig\w*|ermaessig\w*|reduziert|preisnachlass|sonderpreis|testabo)\b/i,
     /\b(?:zahl(?:e|en)?\s+was\s+du\s+willst|pay\s+what\s+you\s+want)\b/i,
     /\b(?:statt|nur)\s*(?:€\s*)?\d+(?:[.,]\d{1,2})?\s*(?:€|euro)?\b/i,
@@ -653,6 +653,9 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
       const upgrade = block.match(/\bPizza\s+(?:in\s+)?([1-6]\d)\s*cm\s+zum\s+Preis\s+der\s+([1-6]\d)(?:er\b|\s*cm\b)/iu);
       return upgrade && +upgrade[1] > +upgrade[2] && !/\b(?:kein\w*|nicht|aufpreis|zuschlag)\b/iu.test(block);
     })
+    || offerBlocks.some(block => block.split(/[.!?;]+/u).some(clause =>
+      /\b(?:freie[rnm]\s+eintritt|eintritt\s+frei)\b/iu.test(clause)
+      && !/\b(?:kein\w*|nicht|nie|entfällt|verlos\w*|gewinn\w*|abgelaufen|beendet)\b/iu.test(clause)))
     || concreteFoodPhrase(deal)
     || hasAdFoodBenefit
     || Boolean(extractLowFoodPrice(offerEvidenceText))
