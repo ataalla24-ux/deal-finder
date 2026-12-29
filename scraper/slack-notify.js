@@ -504,11 +504,12 @@ function normalizeDeal(rawDeal, sourceKey) {
 const discoveryInput = Symbol('discoveryInput');
 let discoveryLookup;
 function discoveryTerms(deal) {
-  const fields=['price','originalPrice','discount','discountPercent','validFrom','validUntil','validOn','expires',
+  const fields=['price','originalPrice','discount','discountPercent','validFrom','validUntil','validOn','expires','expiresOriginal',
     'branch','branches','location','locations','address','addresses','distance','city','postalCode','latitude','longitude',
     'redemptionCode','redemptionUrl','redemptionMethod','conditions','minimumOrder','membershipRequired',
     'terms','minimumSpend','minOrderValue','couponCode','promoCode','code','eligibility','redemptionConditions'];
-  return JSON.stringify([fields.map(key=>deal[key]),materialOfferConditions(deal)]);
+  return JSON.stringify([fields.map(key=>deal[key]),materialOfferConditions(deal),
+    deal.expiryKind==='recurring' ? deal.expiryDisplayText : undefined]);
 }
 // Validation removes empty date fields, projects a known end onto validUntil,
 // or restores the original instant behind a display date. Rebind only at this
@@ -517,16 +518,32 @@ function bindValidatedDiscovery(deal) {
   const binding=deal[discoveryInput];
   if (!binding) return;
   const {period,terms}=binding;
-  if (terms!==discoveryTerms({...deal,...period})) return;
+  if (terms!==discoveryTerms({...deal,...period,expiryKind:binding.kind,expiryDisplayText:binding.display})) return;
+  if (binding.kind==='recurring' && (deal.expiryKind!==binding.kind || deal.expiryDisplayText!==binding.display)) return;
   const {validFrom,validOn,validUntil,expires,expiresOriginal}=period;
-  if ((deal.validFrom??'')!==validFrom || (deal.validOn??'')!==validOn
-      || (deal.expiresOriginal??'')!==expiresOriginal) return;
-  if ((deal.validUntil??'')!==validUntil && !(validUntil==='' && !validFrom && !validOn
-      && /^20\d\d-\d\d-\d\d$/.test(expires) && deal.validUntil===expires
-      && deal.expiryKind==='end' && deal.expirySource==='deal.expires')) return;
-  if (deal.expires!==expires && !(deal.expires===validUntil && validUntil===expiresOriginal
-      && /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(validUntil)
-      && validUntil.slice(0,10)===expires && deal.expirySource==='deal.structured')) return;
+  if ((deal.expiresOriginal??'')!==expiresOriginal) return;
+  const from=deal.validFrom??'', until=deal.validUntil??'', on=deal.validOn??'';
+  const dateOnly=value=>/^20\d\d-\d\d-\d\d$/.test(value);
+  // A date extracted again from the caption can replace only the exact
+  // UTC day boundaries emitted by the original whole-day parser.
+  const dayWindow=deal.expirySource==='deal.caption.offer-window'
+    && ['end','range','single'].includes(deal.expiryKind)
+    && dateOnly(until) && expires===until && deal.expires===until
+    && validUntil===until+'T23:59:59.999Z' && on===validOn
+    && ((!from && !validFrom) || (dateOnly(from) && validFrom===from+'T00:00:00.000Z'));
+  const projectedDay=deal.expirySource==='deal.expires' && dateOnly(expires)
+    && !validFrom && !validUntil && !validOn && !from && deal.expires===expires
+    && ((deal.expiryKind==='end' && until===expires && !on)
+      || (deal.expiryKind==='single' && on===expires && !until));
+  const recurring=deal.expirySource==='deal.expires' && deal.expiryKind==='recurring'
+    && !from && !until && !on && !validFrom && !validUntil && !validOn
+    && !deal.expires && /^Jeden (?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)$/i.test(expires)
+    && deal.expiryDisplayText===expires;
+  const unchanged=from===validFrom && until===validUntil && on===validOn;
+  const restored=deal.expirySource==='deal.structured' && deal.expires===validUntil
+    && validUntil===expiresOriginal && /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(validUntil)
+    && validUntil.slice(0,10)===expires;
+  if (!dayWindow && !projectedDay && !recurring && !(unchanged && (deal.expires===expires || restored))) return;
   deal[discoveryInput]={...binding,terms:discoveryTerms(deal)};
 }
 function normalizeDealWithGraphEvidence(rawDeal, sourceKey, graphEvidence) {
@@ -537,6 +554,7 @@ function normalizeDealWithGraphEvidence(rawDeal, sourceKey, graphEvidence) {
       && input.id === normalized.id && normalizeUrl(input.url) === normalized.url) {
     const {validOn,validFrom,validUntil,expires,expiresOriginal}=normalized;
     normalized[discoveryInput] = {input:rawDeal,sourceKey,terms:discoveryTerms(normalized),
+      kind:normalized.expiryKind,display:normalized.expiryDisplayText,
       period:{validOn,validFrom,validUntil,expires,expiresOriginal}};
   }
   return normalized;

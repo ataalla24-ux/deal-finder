@@ -427,3 +427,15 @@ for (const [caption, expected] of [['Museumseintritt für Kinder in Wien kostenl
   });
   assert.equal(deals.length, expected, 'only original evidence can distinguish free admission from a product');
 }
+
+const ranged = await verifyFirecrawlDeals([{
+  id:'gastro-date-range',title:'Gratis Premium Döner',description:'Gratis Premium Döner.',
+  url:'https://www.instagram.com/p/DbDbw1Glw4Q/',source:'Firecrawl Gastro #2',
+}],{
+  now, registry, maxNetworkVerifications:1, concurrency:1,
+  inspectDealUrlHealth:async url=>({status:200,finalUrl:url,checkedAt:now.toISOString(),
+    contentHints:{description:'120 likes, 5 comments - ciosgrill on July 21, 2026: "Gratis Premium Döner vom 21.07.2026 bis 31.07.2026"'},
+    dateHints:{publicationDate:'2026-07-21T11:42:41.000Z',publicationDateSource:'timeDatetime'}}),
+});
+assert.equal(ranged[0].validFrom,'2026-07-21T00:00:00.000Z');
+assert.equal(ranged[0].validUntil,'2026-07-31T23:59:59.999Z');

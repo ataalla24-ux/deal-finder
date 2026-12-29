@@ -154,3 +154,45 @@ test('the public report distinguishes currently selected versions from retained 
   assert.equal(report.totals.delivered,0);
   assert.doesNotMatch(JSON.stringify(report),/Wolt|gs-100|https:/);
 });
+
+for (const [start, end, accept] of [
+  ['00:00:00.000','23:59:59.999',true],
+  ['14:00:00.000','23:59:59.999',false],
+  ['00:00:00.000','18:00:00.000',false],
+]) test('caption date projection preserves whole-day boundaries only '+start+' to '+end,async t=>{
+  const opts=fixture(t),source='meta-instagram',work=openCollectorState(source,opts);
+  const card={id:'meta-ig-10012',brand:'Wiener Café',title:'25 % Rabatt auf Kaffee in Wien',
+    description:'Vom 28.12.2026 bis 31.12.2026 gibt es 25 % Rabatt auf Kaffee am Stephansplatz 1, 1010 Wien.',
+    category:'kaffee',source:'Instagram',originSource:'Meta Instagram Business Discovery',
+    url:'https://www.instagram.com/p/Dhhz_1mAAAA/',distance:'1010 Wien',type:'rabatt',pubDate:at,
+    pubDateSource:'instagram.timestamp',viennaVerified:true,validFrom:'2026-12-28T'+start+'Z',
+    validUntil:'2026-12-31T'+end+'Z',expires:'2026-12-31T'+end+'Z',expiryKind:'range',expirySource:'content-date'};
+  work.stage(work.receive('version-1',{deal:card}),card);
+  work.checkpoint();
+  fs.writeFileSync(file(opts.root,source),JSON.stringify({deals:[card]}));
+  const {after}=await processed(card,source);
+  assert.equal(after.expirySource,'deal.caption.offer-window');
+  assert.equal(after.validFrom,'2026-12-28');
+  assert.equal(after.validUntil,'2026-12-31');
+  const ack=deal=>acknowledgeSlackDiscovery({...deal,slackTs},'slack-delivered',sentAt,opts.root);
+  await ack({...after,validUntil:'2027-01-01'});
+  await ack({...after,expiresOriginal:'2026-12-30'});
+  assert.equal(loadDiscoveryState(source,opts).outbox.length,1);
+  assert.equal((await ack(after))?.acknowledged??0,accept?1:0);
+});
+
+test('a recurring weekday must survive as the exact display text, including after validation', async t=>{
+  const opts=fixture(t),source='joe',work=openCollectorState(source,opts);
+  const card={id:'joe-123',brand:'jö',source:'jö Bonus Club',type:'rabatt',category:'supermarkt',
+    title:'jö äpp Day',description:'Jeden Dienstag 15 % Rabatt auf den Einkauf im Supermarkt in Wien.',
+    url:'https://www.joe-club.at/',distance:'Wien',expires:'Jeden Dienstag',pubDate:at};
+  work.stage(work.receive('version-1',{deal:card}),card);
+  work.checkpoint();
+  fs.writeFileSync(file(opts.root,source),JSON.stringify({deals:[card]}));
+  const {after}=await processed(card,source);
+  assert.equal(after.expiryKind,'recurring');
+  const ack=deal=>acknowledgeSlackDiscovery({...deal,slackTs},'slack-delivered',sentAt,opts.root);
+  await ack({...after,expiryDisplayText:'Jeden Samstag'});
+  assert.equal(loadDiscoveryState(source,opts).outbox.length,1);
+  assert.equal((await ack(after))?.acknowledged,1);
+});

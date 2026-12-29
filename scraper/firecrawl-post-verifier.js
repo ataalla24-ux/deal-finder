@@ -363,7 +363,13 @@ function applyOfferWindow(deal, signal, publication, now) {
     expiresSource: 'instagram-original-post',
     dateConfidence: 'high',
   };
-  if (window.startDate) next.validFrom = window.startDate.toISOString();
+  if (window.startDate) {
+    // The calendar parser represents *both* inclusive days by their end.
+    // Its start is a date, not the last millisecond of the opening day.
+    const start = window.startDate.toISOString();
+    next.validFrom = /T23:59:59\.999Z$/.test(start) && !/\b\d{1,2}(?::\d\d|(?:\.\d\d)?\s*uhr\b)/i.test(signal)
+      ? start.slice(0,10)+'T00:00:00.000Z' : start;
+  }
   if (window.endDate) {
     next.validUntil = window.endDate.toISOString();
     next.expires = window.endDate.toISOString();
