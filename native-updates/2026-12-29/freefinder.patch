@@ -1,0 +1,510 @@
+--- a/FreeFinderWien/ContentView.swift
++++ b/FreeFinderWien/ContentView.swift
+@@ -2895,7 +2895,9 @@
+     private var categoryRankCache: [String: (deal: NativeDeal, rank: Int)] = [:]
+     private var redemptionChannelCache: [String: (deal: NativeDeal, online: Bool)] = [:]
+     private var searchIndexDeals: [NativeDeal] = []
+-    private var searchIndex: [String: String] = [:]
++    private var searchIndex: [String: DealSearch.Entry] = [:]
++    private var searchIndexLockedID: String?
++    private var searchIndexEnglish = false
+     private var moderationRules: NativeDealModerationRules = .empty
+     private var geocodingMisses: Set<String> = []
+     private var isResolvingNearbyLocations = false
+@@ -2929,6 +2931,8 @@
+     private var hasCachedWeeklyDeal = false
+     private var cachedDealItemsDeals: [NativeDeal] = []
+     private var cachedDealItemsSearchText = ""
++    private var cachedDealItemsLockedID: String?
++    private var cachedDealItemsEnglish = false
+     private var cachedDealItemsSelectedType = ""
+     private var cachedDealItemsSort: DealFeedSort = .recommended
+     private var cachedDealItemsDay = 0
+@@ -3393,32 +3397,40 @@
+         Self.storeJSON(tips, key: tipsKey)
+     }
+ 
+-    func filteredDeals() -> [NativeDeal] {
++    func filteredDeals(lockedID: String?, isEnglish: Bool) -> [NativeDeal] {
+         var result = deals
+-        if selectedType != "alle" {
++        if !["alle", "gratis", "no_purchase", "pair"].contains(selectedType) {
+             result = result.filter { deal in
+                 let type = normalized(deal.type)
+                 let selected = normalized(selectedType)
+                 if selected == "rabatt" {
+                     return type == "rabatt" || type == "testabo"
+                 }
+-                if selected == "gratis" {
+-                    return deal.isFree
+-                }
+                 return matchesCategory(selected, deal: deal)
+             }
+         }
+-        let tokens = DealSearch.tokens(searchText)
++        let tokens = DealSearch.tokens(searchText, filter: selectedType)
+         if !tokens.isEmpty {
+-            // Normalize once per feed revision, not for every typed character.
+-            if searchIndexDeals != deals {
++            // Access or language can change without any change to the feed itself.
++            if searchIndexDeals != deals || searchIndexLockedID != lockedID || searchIndexEnglish != isEnglish {
+                 searchIndex = deals.reduce(into: [:]) { index, deal in
+-                    index[deal.id] = DealSearch.normalize([deal.brand, deal.title, deal.description,
+-                        deal.category, deal.address, deal.location, deal.distance].compactMap { $0 }.joined(separator: " "))
++                    if deal.id == lockedID {
++                        let preview = DealCardText.lockedDailyTitle(deal.displayTitle, merchant: deal.displayBrand,
++                                                                    isEnglish: isEnglish)
++                        index[deal.id] = DealSearch.Entry(type: nil, title: preview, description: "")
++                    } else {
++                        index[deal.id] = DealSearch.Entry(type: deal.type, title: deal.title, description: deal.description,
++                                                         details: [deal.brand, deal.category, deal.address, deal.location, deal.distance])
++                    }
+                 }
+                 searchIndexDeals = deals
+-            }
+-            result = result.filter { DealSearch.matches(tokens, in: searchIndex[$0.id] ?? "") }
++                searchIndexLockedID = lockedID
++                searchIndexEnglish = isEnglish
++            }
++            result = result.filter { deal in
++                guard let entry = searchIndex[deal.id] else { return false }
++                return DealSearch.matches(tokens, entry: entry)
++            }
+         }
+         if feedSort == .recommended {
+             let now = Date()
+@@ -3451,10 +3463,12 @@
+         }.map(\.deal)
+     }
+ 
+-    func filteredDealItems(excluding excludedIDs: Set<String> = []) -> [NativeDealListItem] {
++    func filteredDealItems(lockedID: String?, isEnglish: Bool, excluding excludedIDs: Set<String> = []) -> [NativeDealListItem] {
+         if hasCachedDealItems,
+            cachedDealItemsDeals == deals,
+            cachedDealItemsSearchText == searchText,
++           cachedDealItemsLockedID == lockedID,
++           cachedDealItemsEnglish == isEnglish,
+            cachedDealItemsSelectedType == selectedType,
+            cachedDealItemsSort == feedSort,
+            (feedSort != .today || cachedDealItemsDay == DealMapValidity.day()),
+@@ -3475,11 +3489,13 @@
+             return cachedDealItems
+         }
+ 
+-        let items = filteredDeals()
++        let items = filteredDeals(lockedID: lockedID, isEnglish: isEnglish)
+             .filter { !excludedIDs.contains($0.id) }
+             .map(listItem)
+         cachedDealItemsDeals = deals
+         cachedDealItemsSearchText = searchText
++        cachedDealItemsLockedID = lockedID
++        cachedDealItemsEnglish = isEnglish
+         cachedDealItemsSelectedType = selectedType
+         cachedDealItemsSort = feedSort
+         cachedDealItemsDay = DealMapValidity.day()
+@@ -3715,6 +3731,7 @@
+     }
+ 
+     private func isDailyDealCandidate(_ deal: NativeDeal) -> Bool {
++        guard !deal.isBusinessAdvertisement else { return false }
+         if NativeDealSanitizer.isExpired(deal) || !NativeDealSanitizer.hasStarted(deal) { return false }
+         let category = normalized(deal.category)
+         let source = dailyDealSignalText(for: deal)
+@@ -3836,6 +3853,7 @@
+     }
+ 
+     private func isWeeklyDealCandidate(_ deal: NativeDeal) -> Bool {
++        guard !deal.isBusinessAdvertisement else { return false }
+         if NativeDealSanitizer.isExpired(deal) { return false }
+         let category = normalized(deal.category)
+         let source = dailyDealSignalText(for: deal)
+@@ -5604,7 +5622,7 @@
+         let isHome = !store.deals.isEmpty && !isSearching && store.selectedType == "alle" && store.feedSort == .recommended
+         let dailyDeal = store.dailyDeal()
+         let weeklyDeal = store.weeklyDeal(excluding: dailyDeal?.id)
+-        let items = store.filteredDealItems()
++        let items = store.filteredDealItems(lockedID: hasDailyDealAccess ? nil : dailyDeal?.id, isEnglish: isEnglish)
+         let selection = isHome ? store.homeSelection(items: items, dailyID: dailyDeal?.id, weeklyID: weeklyDeal?.id,
+                                                       dailyAccess: hasDailyDealAccess, now: now) : HomeDealSelection()
+         let filtering = onlyNew && !selection.newIDs.isEmpty
+--- a/FreeFinderWien/DealCategoryFilter.swift
++++ b/FreeFinderWien/DealCategoryFilter.swift
+@@ -3,24 +3,56 @@
+ enum DealCategoryFilter {
+     // A free extra still requires a purchase. Use one decision for badges, filters and ranking.
+     enum Benefit { case free, combination, minimumSpend, extra, other }
+-    private static let freeWord = try! NSRegularExpression(pattern: #"\b(?:gratis|kostenlos(?:e[nrsm]?)?|free)\b"#)
++    enum Intent { case pair, twoPlusOne, threePlusOne, fourPlusOne, noPurchase, conflict }
++
++    // Parse quantities before punctuation folding. A street number or a price is not an offer.
++    static let ratios: [(Intent, NSRegularExpression)] = [
++        (.pair, try! NSRegularExpression(pattern: #"(?<![\p{L}\d_+])(?:bogo|1\s*\+\s*1|(?:2|zwei)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:1|ein(?:s|er|es|e)?)|buy\s+one\s+get\s+one(?:\s+free)?)(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"#)),
++        (.twoPlusOne, try! NSRegularExpression(pattern: #"(?<![\p{L}\d_+])(?:2\s*\+\s*1|(?:3|drei)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:2|zwei))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"#)),
++        (.threePlusOne, try! NSRegularExpression(pattern: #"(?<![\p{L}\d_+])(?:3\s*\+\s*1|(?:4|vier)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:3|drei))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"#)),
++        (.fourPlusOne, try! NSRegularExpression(pattern: #"(?<![\p{L}\d_+])(?:4\s*\+\s*1|(?:5|funf)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:4|vier))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"#))
++    ]
++    private static let worded: [(Intent, NSRegularExpression)] = [
++        (.twoPlusOne, try! NSRegularExpression(pattern: #"\b(?:3|drei)\b.{0,50}\bzum preis (?:von )?(?:2|zwei)\b|\b3\..{0,35}\bgratis beim kauf von (?:2|zwei)\b|\b(?:2|zwei)\b.{0,36}\bkaufen\b.{0,12}\b(?:1|ein|eine|einen|einen dritten|eine dritte)\b.{0,22}\bgratis\b"#)),
++        (.threePlusOne, try! NSRegularExpression(pattern: #"\b(?:4|vier)\b.{0,50}\bzum preis (?:von )?(?:3|drei)\b|\b(?:3|drei)\b.{0,36}\bkaufen\b.{0,12}\b(?:1|ein|eine|einen|einen vierten|eine vierte)\b.{0,22}\bgratis\b"#)),
++        (.pair, try! NSRegularExpression(pattern: #"\b(?:zwei|2)\b.{1,50}\bzum preis (?:von )?(?:ein(?:er|es|em)?|1)\b|\b(?:2\.|zweite[rns]?)\s+(?:[\p{L}-]+\s+)?gratis\b"#))
++    ]
++    static let freeWord = try! NSRegularExpression(pattern: #"\b(?:gratis|kostenlos(?:e[nrsm]?)?|free|ohne\s+kauf)\b"#)
+     private static let combination = try! NSRegularExpression(pattern: #"\b\d+\s*\+\s*\d+\b|\b(?:zum preis (?:von )?ein|buy one get one|bogo)"#)
+     private static let minimum = try! NSRegularExpression(pattern: #"\b(?:ab|mindestens|uber)\s*(?:(?:€|eur)\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur|euro))|\bmindest(?:bestell|einkaufs|umsatz|kauf)"#)
+-    private static let purchase = try! NSRegularExpression(pattern: #"\b(?:beim kauf|bei kauf|mit kauf|zum kauf|kaufen|kauft|kaufst|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|bei abschluss|mitgliedschaft startet|gratis versand|gratis lieferung)\b"#)
++    private static let purchase = try! NSRegularExpression(pattern: #"\b(?:(?:beim?|mit|zum)\s+kauf|kauf(?:e|en|t|st)|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|beim? abschluss|mitgliedschaft startet|gratis[- ]?(?:versand|lieferung)|kostenlose[rn]? (?:lieferung|versand)|zu jed\p{L}*|(?:zum|zur) (?:aktions\p{L}*|hauptgericht|hauptspeise|partybox)|bei mitbestellung|\p{L}*vertrag(?:s|es)?|abo(?:nnement)?|cashback)\b"#)
++    private static let paidPrice = try! NSRegularExpression(pattern: #"\b(?:fur|fuer|um)\s*(?:€\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur(?:o)?\b))"#)
++    private static let excluded = try! NSRegularExpression(pattern: #"\b(?:gewinnspiel|gewinnen|beendet|abgelaufen|nicht gratis|kein(?:e[rns]?)? (?:gratis|1\s*\+\s*1))\b"#)
++    private static let indirect = try! NSRegularExpression(pattern: #"\b(?:cashback|ruckerstattung|geld zuruck)\b|kategorie\s+[„“"«»]*1\s*\+\s*1"#)
+ 
+     static func benefit(type: String?, title: String, description: String) -> Benefit {
++        classify(type: type, title: title, description: description).benefit
++    }
++
++    static func classify(type: String?, title: String, description: String) -> (benefit: Benefit, intent: Intent?) {
+         let kind = normalized(type ?? "")
+-        func matches(_ rule: NSRegularExpression, _ text: String) -> Bool {
+-            rule.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
++        let name = normalized(title)
++        let text = name + " " + normalized(description)
++        func matches(_ rule: NSRegularExpression, _ value: String) -> Bool {
++            rule.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)) != nil
+         }
+-        if kind == "bogo" { return .combination }
+-        let name = normalized(title)
+-        guard ["gratis", "free", "freebie", "kostenlos"].contains(kind) || matches(freeWord, name) else { return .other }
+-        let text = name + " " + normalized(description)
+-        if matches(combination, text) { return .combination }
+-        if matches(minimum, text) { return .minimumSpend }
+-        if ["testabo", "rabatt"].contains(kind) || matches(purchase, text) { return .extra }
+-        return .free
++        if matches(excluded, name) { return (.other, nil) }
++        // A declared BOGO may in fact be 3 for 2. Prefer explicit product terms.
++        let ratio = ratios.first { matches($0.1, name) } ?? worded.first { matches($0.1, name) }
++        if let ratio {
++            if matches(indirect, text) { return (.combination, nil) }
++            return (.combination, ratio.0)
++        }
++        if kind == "bogo" || matches(combination, name) { return (.combination, nil) }
++        guard ["gratis", "free", "freebie", "kostenlos"].contains(kind) || matches(freeWord, name) else {
++            return (.other, nil)
++        }
++        if matches(combination, text) { return (.combination, nil) }
++        if matches(minimum, text) { return (.minimumSpend, nil) }
++        if ["testabo", "rabatt"].contains(kind) || matches(purchase, text) || matches(paidPrice, name) {
++            return (.extra, nil)
++        }
++        return (.free, .noPurchase)
+     }
+ 
+     static func topicLabel(_ value: String, english: Bool = false) -> String {
+@@ -40,6 +72,7 @@
+ 
+     static func selection(_ raw: String) -> String {
+         let value = key(raw)
++        if ["pair", "no_purchase"].contains(value) { return value }
+         return ["alle", "gratis", "rabatt"].contains(value) ? "alle" : topic(value)
+     }
+ 
+@@ -85,8 +118,8 @@
+         }
+     }
+ 
+-    private static func normalized(_ raw: String) -> String {
+-        raw.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "de_AT"))
++    static func normalized(_ raw: String) -> String {
++        raw.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: Locale(identifier: "de_AT"))
+             .trimmingCharacters(in: .whitespacesAndNewlines)
+     }
+ 
+--- a/FreeFinderWien/DealSearch.swift
++++ b/FreeFinderWien/DealSearch.swift
+@@ -12,12 +12,50 @@
+             .filter { !$0.isEmpty }.joined(separator: " ")
+     }
+ 
+-    static func tokens(_ query: String) -> [String] {
+-        normalize(query).split(separator: " ").map(String.init)
++    private static let unhandledQuantity = try! NSRegularExpression(pattern: #"\d\s*\+\s*\d"#)
++    struct Query {
++        let terms: [String]
++        let intent: DealCategoryFilter.Intent?
++        var isEmpty: Bool { terms.isEmpty && intent == nil }
+     }
+ 
+-    static func matches(_ tokens: [String], in searchKey: String) -> Bool {
+-        tokens.allSatisfy { searchKey.contains($0) }
++    struct Entry {
++        let key: String
++        let intent: DealCategoryFilter.Intent?
++
++        init(type: String?, title: String, description: String, details: [String?] = []) {
++            key = normalize(([title, description] + details.compactMap { $0 }).joined(separator: " "))
++            intent = DealCategoryFilter.classify(type: type, title: title, description: description).intent
++        }
++    }
++
++    static func tokens(_ query: String, filter: String = "alle") -> Query {
++        var rest = DealCategoryFilter.normalized(query)
++        var intent: DealCategoryFilter.Intent?
++        func add(_ value: DealCategoryFilter.Intent) {
++            intent = intent == nil || intent == value ? value : .conflict
++        }
++        func consume(_ rule: NSRegularExpression) -> Bool {
++            let range = NSRange(rest.startIndex..., in: rest)
++            guard rule.firstMatch(in: rest, range: range) != nil else { return false }
++            rest = rule.stringByReplacingMatches(in: rest, range: range, withTemplate: " ")
++            return true
++        }
++        for (quantity, pattern) in DealCategoryFilter.ratios where consume(pattern) { add(quantity) }
++        // "1+1 gratis" is one request. A separate chip still intersects the search.
++        if consume(unhandledQuantity) { intent = .conflict }
++        if consume(DealCategoryFilter.freeWord), intent == nil { add(.noPurchase) }
++        if filter == "pair" { add(.pair) }
++        if filter == "no_purchase" || filter == "gratis" { add(.noPurchase) }
++        return Query(terms: normalize(rest).split(separator: " ").map(String.init), intent: intent)
++    }
++
++    static func matches(_ query: Query, in searchKey: String, intent: DealCategoryFilter.Intent? = nil) -> Bool {
++        (query.intent == nil || query.intent == intent) && query.terms.allSatisfy { searchKey.contains($0) }
++    }
++
++    static func matches(_ query: Query, entry: Entry) -> Bool {
++        matches(query, in: entry.key, intent: entry.intent)
+     }
+ 
+     static func showsFeatured(query: String) -> Bool { tokens(query).isEmpty }
+--- a/FreeFinderWien/DealsHomeStyle.swift
++++ b/FreeFinderWien/DealsHomeStyle.swift
+@@ -293,7 +293,9 @@
+     @Environment(\.colorScheme) private var scheme
+     private var colors: DealsHomePalette { .init(scheme: scheme) }
+     private var categories: [(String, String, String)] {
+-        [("essen_trinken", isEnglish ? "Food & drink" : "Essen & Trinken", "fork.knife"),
++        [("pair", "1+1", "plus.circle"),
++         ("no_purchase", isEnglish ? "Free" : "Gratis", "gift"),
++         ("essen_trinken", isEnglish ? "Food & drink" : "Essen & Trinken", "fork.knife"),
+          ("freizeit", isEnglish ? "Leisure" : "Freizeit", "bicycle"),
+          ("weitere", isEnglish ? "More" : "Weitere", "ellipsis")]
+     }
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealCategoryFilter.kt
+@@ -5,22 +5,53 @@
+ 
+ object DealCategoryFilter {
+     enum class Benefit { FREE, COMBINATION, MINIMUM_SPEND, EXTRA, OTHER }
+-    private val freeWord = Regex("""\b(?:gratis|kostenlos(?:e[nrsm]?)?|free)\b""")
++    enum class Intent { PAIR, TWO_PLUS_ONE, THREE_PLUS_ONE, FOUR_PLUS_ONE, NO_PURCHASE, CONFLICT }
++
++    // Parse quantities before punctuation folding. A street number or a price is not an offer.
++    val ratios = listOf(
++        Intent.PAIR to Regex("""(?<![\p{L}\d_+])(?:bogo|1\s*\+\s*1|(?:2|zwei)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:1|ein(?:s|er|es|e)?)|buy\s+one\s+get\s+one(?:\s+free)?)(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"""),
++        Intent.TWO_PLUS_ONE to Regex("""(?<![\p{L}\d_+])(?:2\s*\+\s*1|(?:3|drei)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:2|zwei))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"""),
++        Intent.THREE_PLUS_ONE to Regex("""(?<![\p{L}\d_+])(?:3\s*\+\s*1|(?:4|vier)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:3|drei))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))"""),
++        Intent.FOUR_PLUS_ONE to Regex("""(?<![\p{L}\d_+])(?:4\s*\+\s*1|(?:5|funf)[\s-]*(?:fur|fuer|for|zum\s+preis\s+(?:von\s+)?)[\s-]*(?:4|vier))(?![\p{L}\d_+]|[.,]\d|\s*(?:€|eur(?:o)?\b))""")
++    )
++    private val worded = listOf(
++        Intent.TWO_PLUS_ONE to Regex("""\b(?:3|drei)\b.{0,50}\bzum preis (?:von )?(?:2|zwei)\b|\b3\..{0,35}\bgratis beim kauf von (?:2|zwei)\b|\b(?:2|zwei)\b.{0,36}\bkaufen\b.{0,12}\b(?:1|ein|eine|einen|einen dritten|eine dritte)\b.{0,22}\bgratis\b"""),
++        Intent.THREE_PLUS_ONE to Regex("""\b(?:4|vier)\b.{0,50}\bzum preis (?:von )?(?:3|drei)\b|\b(?:3|drei)\b.{0,36}\bkaufen\b.{0,12}\b(?:1|ein|eine|einen|einen vierten|eine vierte)\b.{0,22}\bgratis\b"""),
++        Intent.PAIR to Regex("""\b(?:zwei|2)\b.{1,50}\bzum preis (?:von )?(?:ein(?:er|es|em)?|1)\b|\b(?:2\.|zweite[rns]?)\s+(?:[\p{L}-]+\s+)?gratis\b""")
++    )
++    val freeWord = Regex("""\b(?:gratis|kostenlos(?:e[nrsm]?)?|free|ohne\s+kauf)\b""")
+     private val combination = Regex("""\b\d+\s*\+\s*\d+\b|\b(?:zum preis (?:von )?ein|buy one get one|bogo)""")
+     private val minimum = Regex("""\b(?:ab|mindestens|uber)\s*(?:(?:€|eur)\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur|euro))|\bmindest(?:bestell|einkaufs|umsatz|kauf)""")
+-    private val purchase = Regex("""\b(?:beim kauf|bei kauf|mit kauf|zum kauf|kaufen|kauft|kaufst|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|bei abschluss|mitgliedschaft startet|gratis versand|gratis lieferung)\b""")
++    private val purchase = Regex("""\b(?:(?:beim?|mit|zum)\s+kauf|kauf(?:e|en|t|st)|bei (?:einer |jeder |deiner )?bestellung|zu (?:einer |jeder |deiner )?bestellung|pro bestellung|zum menu|je einkauf|with purchase|when you buy|beim? abschluss|mitgliedschaft startet|gratis[- ]?(?:versand|lieferung)|kostenlose[rn]? (?:lieferung|versand)|zu jed\p{L}*|(?:zum|zur) (?:aktions\p{L}*|hauptgericht|hauptspeise|partybox)|bei mitbestellung|\p{L}*vertrag(?:s|es)?|abo(?:nnement)?|cashback)\b""")
++    private val paidPrice = Regex("""\b(?:fur|fuer|um)\s*(?:€\s*\d|\d+(?:[.,]\d+)?\s*(?:€|eur(?:o)?\b))""")
++    private val excluded = Regex("""\b(?:gewinnspiel|gewinnen|beendet|abgelaufen|nicht gratis|kein(?:e[rns]?)? (?:gratis|1\s*\+\s*1))\b""")
++    private val indirect = Regex("""\b(?:cashback|ruckerstattung|geld zuruck)\b|kategorie\s+[„“"«»]*1\s*\+\s*1""")
+ 
+-    fun benefit(type: String?, title: String, description: String): Benefit {
++    fun benefit(type: String?, title: String, description: String): Benefit =
++        classify(type, title, description).first
++
++    fun classify(type: String?, title: String, description: String): Pair<Benefit, Intent?> {
+         val kind = normalized(type.orEmpty())
+-        if (kind == "bogo") return Benefit.COMBINATION
+         val name = normalized(title)
+-        if (kind !in setOf("gratis", "free", "freebie", "kostenlos") && !freeWord.containsMatchIn(name)) return Benefit.OTHER
+         val text = name + " " + normalized(description)
++        if (excluded.containsMatchIn(name)) return Benefit.OTHER to null
++        // A declared BOGO may in fact be 3 for 2. Prefer explicit product terms.
++        val ratio = ratios.firstOrNull { it.second.containsMatchIn(name) }
++            ?: worded.firstOrNull { it.second.containsMatchIn(name) }
++        if (ratio != null) {
++            if (indirect.containsMatchIn(text)) return Benefit.COMBINATION to null
++            return Benefit.COMBINATION to ratio.first
++        }
++        if (kind == "bogo" || combination.containsMatchIn(name)) return Benefit.COMBINATION to null
++        if (kind !in setOf("gratis", "free", "freebie", "kostenlos") && !freeWord.containsMatchIn(name)) {
++            return Benefit.OTHER to null
++        }
+         return when {
+-            combination.containsMatchIn(text) -> Benefit.COMBINATION
+-            minimum.containsMatchIn(text) -> Benefit.MINIMUM_SPEND
+-            kind in setOf("testabo", "rabatt") || purchase.containsMatchIn(text) -> Benefit.EXTRA
+-            else -> Benefit.FREE
++            combination.containsMatchIn(text) -> Benefit.COMBINATION to null
++            minimum.containsMatchIn(text) -> Benefit.MINIMUM_SPEND to null
++            kind in setOf("testabo", "rabatt") || purchase.containsMatchIn(text) || paidPrice.containsMatchIn(name) ->
++                Benefit.EXTRA to null
++            else -> Benefit.FREE to Intent.NO_PURCHASE
+         }
+     }
+ 
+@@ -36,7 +67,11 @@
+     }
+ 
+     fun selection(raw: String): String = key(raw).let {
+-        if (it in setOf("alle", "gratis", "rabatt")) "alle" else topic(it)
++        when (it) {
++            "pair", "no_purchase" -> it
++            "alle", "gratis", "rabatt" -> "alle"
++            else -> topic(it)
++        }
+     }
+ 
+     private val diacritics = Regex("\\p{M}+")
+@@ -79,8 +114,8 @@
+         }
+     }
+ 
+-    private fun normalized(raw: String): String =
+-        Normalizer.normalize(raw, Normalizer.Form.NFD).replace(diacritics, "").lowercase(Locale.ROOT).trim()
++    fun normalized(raw: String): String =
++        Normalizer.normalize(raw, Normalizer.Form.NFKD).replace(diacritics, "").lowercase(Locale.ROOT).trim()
+ 
+     private fun hasTokens(text: String, tokens: Set<String>, prefixes: Set<String> = emptySet()): Boolean =
+         text.split(wordSeparators).any { word -> word in tokens || prefixes.any(word::startsWith) }
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealSearch.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/DealSearch.kt
+@@ -12,7 +12,40 @@
+         .replace("ß", "ss").replace("ae", "a").replace("oe", "o").replace("ue", "u")
+         .replace(separators, " ").trim()
+ 
+-    fun tokens(query: String): List<String> = normalize(query).split(' ').filter { it.isNotEmpty() }
+-    fun matches(tokens: List<String>, searchKey: String): Boolean = tokens.all { searchKey.contains(it) }
++    private val unhandledQuantity = Regex("""\d\s*\+\s*\d""")
++    data class Query(val terms: List<String>, val intent: DealCategoryFilter.Intent?) {
++        fun isEmpty() = terms.isEmpty() && intent == null
++    }
++
++    class Entry(type: String?, title: String, description: String, vararg details: String?) {
++        val key = normalize(listOfNotNull(title, description, *details).joinToString(" "))
++        val intent = DealCategoryFilter.classify(type, title, description).second
++    }
++
++    fun tokens(query: String, filter: String = "alle"): Query {
++        var rest = DealCategoryFilter.normalized(query)
++        var intent: DealCategoryFilter.Intent? = null
++        fun add(value: DealCategoryFilter.Intent) {
++            intent = if (intent == null || intent == value) value else DealCategoryFilter.Intent.CONFLICT
++        }
++        fun consume(pattern: Regex): Boolean {
++            if (!pattern.containsMatchIn(rest)) return false
++            rest = pattern.replace(rest, " ")
++            return true
++        }
++        for ((quantity, pattern) in DealCategoryFilter.ratios) if (consume(pattern)) add(quantity)
++        // "1+1 gratis" is one request. A separate chip still intersects the search.
++        if (consume(unhandledQuantity)) intent = DealCategoryFilter.Intent.CONFLICT
++        if (consume(DealCategoryFilter.freeWord) && intent == null) add(DealCategoryFilter.Intent.NO_PURCHASE)
++        if (filter == "pair") add(DealCategoryFilter.Intent.PAIR)
++        if (filter == "no_purchase" || filter == "gratis") add(DealCategoryFilter.Intent.NO_PURCHASE)
++        return Query(normalize(rest).split(' ').filter { it.isNotEmpty() }, intent)
++    }
++
++    fun matches(query: Query, searchKey: String, intent: DealCategoryFilter.Intent? = null): Boolean =
++        (query.intent == null || query.intent == intent) && query.terms.all { searchKey.contains(it) }
++
++    fun matches(query: Query, entry: Entry): Boolean = matches(query, entry.key, entry.intent)
++
+     fun showsFeatured(query: String): Boolean = tokens(query).isEmpty()
+ }
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/MainActivity.kt
+@@ -4146,6 +4146,8 @@
+ 
+     private fun addCategoryFilters() {
+         val filters = listOf(
++            "pair" to "1+1",
++            "no_purchase" to if (FreeFinderConfig.isEnglish(this)) "Free" else "Gratis",
+             "essen_trinken" to if (FreeFinderConfig.isEnglish(this)) "Food & drink" else "Essen & Trinken",
+             "freizeit" to if (FreeFinderConfig.isEnglish(this)) "Leisure" else "Freizeit",
+             "weitere" to if (FreeFinderConfig.isEnglish(this)) "More" else "Weitere"
+@@ -4869,17 +4871,17 @@
+     private fun filteredDeals(): List<NativeDeal> {
+         val selected = normalized(selectedCategory)
+         var filtered = deals.filter { deal ->
+-            if (selected == "alle") return@filter true
+-            if (selected == "gratis") return@filter deal.isFree
++            if (selected == "alle" || selected == "pair" || selected == "no_purchase" || selected == "gratis") return@filter true
+             if (selected == "rabatt") return@filter deal.normalizedTypeKey in setOf("rabatt", "testabo")
+             matchesCategory(selected, deal)
+         }
+-        val tokens = DealSearch.tokens(feedSearchText)
+-        if (tokens.isNotEmpty()) filtered = filtered.filter { deal ->
+-            val key = if (renderedDailyAccess.locks(deal.id)) {
+-                DealSearch.normalize(DealCardText.lockedDailyTitle(deal.displayTitle, FreeFinderConfig.isEnglish(this)))
+-            } else deal.feedSearchKey
+-            DealSearch.matches(tokens, key)
++        val tokens = DealSearch.tokens(feedSearchText, selected)
++        if (!tokens.isEmpty()) filtered = filtered.filter { deal ->
++            val entry = if (renderedDailyAccess.locks(deal.id)) {
++                val preview = DealCardText.lockedDailyTitle(deal.displayTitle, FreeFinderConfig.isEnglish(this))
++                DealSearch.Entry(null, preview, "")
++            } else deal.feedSearchEntry
++            DealSearch.matches(tokens, entry)
+         }
+         if (feedSort == DealFeedSort.RECOMMENDED) {
+             val now = System.currentTimeMillis()
+@@ -5458,7 +5460,7 @@
+         if (featuredDailyDate == today.toString()) {
+             if (featuredDailyDealID.isNullOrBlank()) return null
+             deals.firstOrNull {
+-                it.id == featuredDailyDealID && !NativeDealSanitizer.hasConfirmedExpired(it, now) &&
++                it.id == featuredDailyDealID && !it.isBusinessAdvertisement && !NativeDealSanitizer.hasConfirmedExpired(it, now) &&
+                     NativeDealSanitizer.hasStarted(it, today)
+             }?.let { return it }
+         }
+@@ -5468,7 +5470,7 @@
+                 val category = normalized(deal.category)
+                 val religious = category in setOf("kirche", "gottesdienste") ||
+                     containsAny(source, "gottesdienst", "messe", "kirche", "freikirche", "christlich", "hillsong", "icf", "jesuszentrum")
+-                !NativeDealSanitizer.isExpired(deal, today) &&
++                !deal.isBusinessAdvertisement && !NativeDealSanitizer.isExpired(deal, today) &&
+                     !NativeDealSanitizer.hasConfirmedExpired(deal, now) &&
+                     NativeDealSanitizer.hasStarted(deal, today) &&
+                     !religious &&
+@@ -5497,6 +5499,7 @@
+     }
+ 
+     private fun isWeeklyDealCandidate(deal: NativeDeal): Boolean {
++        if (deal.isBusinessAdvertisement) return false
+         if (NativeDealSanitizer.isExpired(deal) || NativeDealSanitizer.hasConfirmedExpired(deal)) return false
+         val category = deal.normalizedCategoryKey
+         val source = normalized(listOf(deal.brand, deal.title, deal.description, deal.category, deal.source, deal.placeText).joinToString(" "))
+--- a/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt
++++ b/FreeFinderWien-Android/app/src/main/java/com/stefanataalla/freefinderwien/NativeDealModels.kt
+@@ -192,8 +192,8 @@
+         )
+     }
+ 
+-    val feedSearchKey: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+-        DealSearch.normalize(listOfNotNull(brand, title, description, category, address, location, distance).joinToString(" "))
++    val feedSearchEntry: DealSearch.Entry by lazy(LazyThreadSafetyMode.PUBLICATION) {
++        DealSearch.Entry(type, title, description, brand, category, address, location, distance)
+     }
+ 
+     fun withCategory(newCategory: String): NativeDeal = copy(category = newCategory)
+--- a/scripts/test-feed-ranking-integration.mjs
++++ b/scripts/test-feed-ranking-integration.mjs
+@@ -9,7 +9,7 @@
+   return source.slice(from, to);
+ };
+ 
+-const iosFeed = section(ios, '    func filteredDeals()', '    func filteredDealItems(');
++const iosFeed = section(ios, '    func filteredDeals(', '    func filteredDealItems(');
+ const androidFeed = section(android, '    private fun filteredDeals()', '    private fun popularityScore(');
+ assert.match(iosFeed, /case \.popular, \.today: if left\.popularity != right\.popularity/);
+ assert.match(androidFeed, /DealFeedSort\.POPULAR, DealFeedSort\.TODAY -> \(popularity\[right\.id\]/);
