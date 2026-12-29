@@ -2,12 +2,65 @@
   const form = document.getElementById('offer-form');
   const fields = document.getElementById('fields');
   const status = document.getElementById('status');
+  const option = document.getElementById('business-option');
+  const preview = document.getElementById('business-preview');
+  const message = document.getElementById('business-message');
+  let confirmed = null;
+  let cancelTransfer = null;
+
+  function forgetOffer() {
+    cancelTransfer?.();
+    confirmed = null;
+    if (option) option.hidden = true;
+    if (message) message.textContent = '';
+  }
+
+  // Send only the public offer fields once, to the exact tab opened by this click.
+  preview?.addEventListener('click', () => {
+    if (!confirmed || cancelTransfer) return;
+    message.textContent = '';
+    const target = new URL('./?entwurf=1#business', window.location.href);
+    const tab = window.open(target.href, '_blank');
+    if (!tab) {
+      message.textContent = 'Dein Browser hat den neuen Tab blockiert. Du kannst die Pakete auch ohne Datenübernahme ansehen.';
+      return;
+    }
+    const deadline = Date.now() + 15000;
+    const stop = () => {
+      clearTimeout(timer);
+      window.removeEventListener('message', ready);
+      cancelTransfer = null;
+      preview.disabled = false;
+    };
+    function ready(event) {
+      if (event.origin !== target.origin || event.source !== tab || event.data !== 'ff-draft-ready-v1') return;
+      stop();
+      if (Date.now() >= deadline || !confirmed || tab.closed) return;
+      try {
+        if (tab.location.href !== target.href) return;
+        tab.postMessage({ type:'ff-draft-v1', offer:confirmed }, target.origin);
+        forgetOffer();
+      } catch {
+        message.textContent = 'Die Übernahme ist fehlgeschlagen. Du kannst die Anzeige auch manuell ausfüllen.';
+      }
+    }
+    const timer = setTimeout(stop, 15000);
+    cancelTransfer = stop;
+    preview.disabled = true;
+    window.addEventListener('message', ready);
+  });
+  if (option) {
+    fields.addEventListener('input', forgetOffer);
+    window.addEventListener('pagehide', forgetOffer);
+  }
+
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Vienna' }).format(new Date());
   form.elements.expires.min = today();
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (fields.disabled) return;
+    forgetOffer();
     const value = key => form.elements[key].value.trim();
     const required = ['brand','type','title','distance','description','url'];
     const missing = required.find(key => !value(key));
@@ -52,12 +105,17 @@
         return;
       }
       const receipt = await result.json();
-      if (!result.ok || !receipt?.ok) throw Error();
+      if (!result.ok || receipt?.ok !== true) throw Error();
       if (receipt.alreadyQueued) {
         status.textContent = 'Zu diesem Link liegt bereits eine Meldung vor. Falls dies ein anderer Deal ist, prüfe Titel, Filiale und Datum.';
         return;
       }
-      if (!receipt.submission?.id) throw Error();
+      if (typeof receipt.submission?.id !== 'string' || !receipt.submission.id.trim()) throw Error();
+      if (option) {
+        const { brand, title, description, distance, expires, url } = offer;
+        confirmed = { brand, title, description, distance, expires, url };
+        option.hidden = false;
+      }
       form.reset();
       status.textContent = 'Danke! Deine Meldung ist zur Prüfung eingegangen. Es wurde keine Anzeige gebucht.';
     } catch {
