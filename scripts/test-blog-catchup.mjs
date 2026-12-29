@@ -84,6 +84,11 @@ if (modifiedDay(ikeaSlug) > winterOffer[0].validThrough.slice(0, 10)) {
 assert.match(body('food-up-pizza-790-wien-1030'), /Bei ihr sind Pommes und Getränk.*nicht als inklusive/);
 const haikkySlug = 'haikky-eroeffnung-gratis-essen-wien-1-november';
 const haikky = body(haikkySlug);
+const haikkyPage = load(read('docs/blog/' + haikkySlug + '.html'));
+assert.match(haikkyPage('.hero-copy').text(), /Pius-Parsch-Platz 5.*täglich von 11 bis 22 Uhr/);
+assert.equal(haikkyPage('a[href="tel:+436645127534"]').text(), '+43 664 5127534');
+assert.equal(haikkyPage('a[href="https://www.instagram.com/haikky.wien/"]').length, 1);
+assert.match(haikky, /19,90 € waren ein Aktionspreis bis 1. November 2026/);
 assert.match(haikky, /1\. November 2026.*einmalige Eröffnungsaktion/s);
 assert.match(originalGuides.find(g => g.slug === haikkySlug).sections[3].body,
   /Zushi Market.*16,90 €.*ausschließlich für die beiden Lokale am Handelskai/s);

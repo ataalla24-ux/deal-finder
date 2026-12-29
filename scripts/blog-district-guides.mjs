@@ -10,7 +10,7 @@ const districtMuseum = (key, name, address, description) => [
 export const newDistrictGuides = [
   {
     code: 1010, name: 'Innere Stadt', key: 'innere-stadt', photo: 'indian-meal', short: 'Gutscheine und Stadtpark',
-    modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    modified: '2026-12-29', modifiedLabel: '29. Dezember 2026', freeReviewedOn: '2026-12-27',
     followUp: ['Einlösung am Neuen Markt', 'vienna-sweets-3plus1-wien-neuer-markt.html'],
     focus: 'Neuer Markt, Stadtpark und Ganesha',
     intro: 'Am Neuen Markt gibt es bei ausgewählten Süßigkeiten ein viertes Stück dazu. Für eine Pause am Stadtpark brauchst du keinen Einkauf.',
@@ -18,6 +18,9 @@ export const newDistrictGuides = [
     deals: [
       ['Vienna Sweets & Gifts: 3+1 auf ausgewählte Produkte', 'Neuer Markt 8a', 'Beim Kauf von drei teilnehmenden Produkten gibt es eines dazu. Die Aktion gilt nur für die ausgewiesene Auswahl und solange der Vorrat reicht. Die Angebotsseite nennt kein fixes Enddatum.', 'https://viennasweets.com/de/offers'],
       ['Ganesha: 10 € Rabatt ab 50 €', 'Eschenbachgasse 4', 'Bis 31. Dezember 2026 bei Konsumation im Restaurant. Ein Gutschein pro Person und Bestellung. Die Seite erwähnt in der Anleitung auch Lieferung, nennt in den Bedingungen aber ausdrücklich den Restaurantbesuch. Einlösung deshalb vor der Bestellung abklären.', 'https://www.gutschein.at/ganesha-restaurant/10-euro-gutschein', null, '2026-12-31T23:59:59+01:00'],
+    ],
+    extraSections: [
+      ['buffet', 'Buffet in der Babenbergerstraße', `<p>Beim <a href="zushi-market-babenbergerstrasse-eroeffnung-wien.html">Zushi Market in der Babenbergerstraße 5</a> sind alkoholfreie Getränke im Buffetpreis enthalten. Für Familien lohnt sich der Vergleich zwischen Donnerstag und Freitag, weil dann der Wochenendtarif beginnt.</p>`],
     ],
     free: [
       ['Stadtpark', 'Parkring', 'Zum goldenen Johann-Strauss-Denkmal und an den Teich kommst du ohne Eintritt. Für einen Spaziergang mit Hund führt die Route stattdessen an die Wienflusspromenade. Dort ist eine eigene Hundezone eingerichtet, im Stadtpark selbst sind Hunde verboten. Den Übersichtsplan kannst du auf der Stadtseite herunterladen.', 'https://www.wien.gv.at/freizeit/stadtpark'],
@@ -289,15 +292,18 @@ export const newDistrictGuides = [
   },
   {
     code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'indian-meal', short: 'Abholrabatt, Geburtstag und Wasserpark',
-    modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',
+    modified: '2026-12-29', modifiedLabel: '29. Dezember 2026', freeReviewedOn: '2026-12-27',
     reviewedOn: '2026-12-16',
     followUp: ['Feiern im Brünner Stadl', 'geburtstag-gratis-wien.html#bruenner-stadl'],
-    focus: 'Abholen oder feiern auf der Brünner Straße',
-    intro: 'Der Abholrabatt bei Haveli Express ist bis 31. Dezember 2026 angekündigt. Im Brünner Stadl gibt es ab vier Geburtstagsgästen eine Torte.',
+    focus: 'Haikky, Dahab Döner und Brünner Stadl',
+    intro: 'Haikky am Pius-Parsch-Platz, Dahab Döner in der Rußbergstraße und eine Geburtstagstorte im Brünner Stadl. Dazu ein Spaziergang im Wasserpark.',
     headings: ['Abholrabatt und Torte ab vier Personen', 'Am Wasserpark und im Bezirksmuseum', 'Beispiel für eine gemischte Abholbestellung'],
     deals: [
       ['Haveli Express: 20 % auf Speisen bei Abholung', 'Brünner Straße 76/3', 'Bis 31. Dezember 2026 gibt es bei Selbstabholung 20 % auf Speisen. Getränke, Mittagsaktionen und andere Angebote sind ausgenommen. Der Nachlass gilt nicht für Lieferungen.', 'https://www.haveli-express.at/', ['/blog/haveli-express-20-prozent-abholung-wien-floridsdorf.html', 'Abholrabatt und Ausnahmen'], '2026-12-31T23:59:59+01:00'],
       ['XXL Brünner Stadl: Geburtstagstorte ab vier Personen', 'Brünner Straße 44', 'Wer hier ab vier Personen Geburtstag feiert, bekommt eine Torte mit Wunderkerzen und die Tischdekoration gratis dazu. Melde die Feier bei der Reservierung an. Das Essen für die Gäste ist nicht in der Zugabe enthalten.', 'https://www.derstadl.at/'],
+    ],
+    extraSections: [
+      ['essen', 'Buffet am Bahnhof oder Döner in der Rußbergstraße?', `<p>Wenn ihr euch beim Bahnhof trefft, findet ihr <a href="haikky-eroeffnung-gratis-essen-wien-1-november.html">Haikky am Pius-Parsch-Platz 5</a>. Für das Buffet vorab den Preis für euren Termin erfragen. Wer mit dem 26er weiterfährt, kann bei <a href="dahab-doener-1plus1-wien-floridsdorf.html">Dahab Döner in der Rußbergstraße 9</a> die Preise für Brot und Dürüm vergleichen.</p>`],
     ],
     free: [
       ['Floridsdorfer Wasserpark', 'Bei der Oberen Alten Donau', 'Zwischen den beiden Teichen führen kleine, steile Brücken über die Kanäle. Plane das mit dem Kinderwagen ein. Wer vor der Abholung noch Bewegung möchte, findet im Aktivpark frei zugängliche Geräte wie Crosstrainer und Fahrrad. An den Teichen lassen sich auch im Winter Wasservögel beobachten.', 'https://www.wien.gv.at/freizeit/floridsdorf-wasserpark'],

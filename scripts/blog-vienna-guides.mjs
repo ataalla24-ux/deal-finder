@@ -4,6 +4,7 @@ import { blogVisual } from './blog-visuals.mjs';
 // These are editorial snapshots, not a live inventory or a list of redeemed coupons.
 export const viennaGuides = [
   {
+    modified: '2026-12-29', dealPage: true,
     slug: 'gratis-essen-wien', topic: 'essen', eyebrow: 'Lebensmittel und Geburtstagsessen',
     title: 'Gratis essen in Wien mit und ohne Begleitung',
     meta: 'Lebensmittel in Ottakring, ein Geburtstagsgeschenk für Kinder und Buffet in Simmering. Wo du ohne Einkauf auskommst und wann jemand mitzahlen muss.',
@@ -12,20 +13,25 @@ export const viennaGuides = [
       ['fairteiler', 'Lebensmittel am Ludo-Hartmann-Platz mitnehmen', `<p>Am <strong>Ludo-Hartmann-Platz 7, 1160 Wien</strong>, steht im ersten Stock der Volkshochschule neben dem Kundenservice ein öffentlicher Kühlschrank. Alle dürfen daraus etwas mitnehmen. Was gerade da ist, hängt davon ab, was andere vorbeigebracht haben. Eine fertige Mahlzeit lässt sich dort nicht reservieren.</p>
         <p>Die <a href="https://www.wien.gv.at/ottakring/fairteiler-kuehlschrank-vhs" rel="noopener">Stadt Wien nennt für den Fairteiler</a> Montag bis Freitag von 8 bis 21:30 Uhr. Die <a href="https://www.vhs.at/de/e/ottakring/kontakt" rel="noopener">VHS veröffentlicht kürzere Servicezeiten</a> und weist auf Ferienpausen hin. Wenn du extra hinfährst, frag unter <a href="tel:+43189174116000">01 891 74 116 000</a>, ob das Haus offen ist. Von der Haltestelle Brunnengasse der Linie 46 sind es laut VHS rund 350 Meter.</p>`],
       ['geburtstag', 'Ein Riesen-Salzstangerl für Kinder unter zwölf', `<p>Bei Geier bekommen Geburtstagskinder unter zwölf Jahren ein Riesen-Salzstangerl geschenkt. Gib die <a href="https://www.geier.at/de-de/service/geburtstag-salzstangerl.html" rel="noopener">Anmeldung der Bäckerei</a> einige Tage vorher in der gewünschten Filiale ab. Vereinbare gleich, wann ihr das Gebäck am Geburtstag abholen könnt. Für einen spontanen Besuch am selben Tag ist die Vorbestellung zu spät.</p>`],
-      ['buffet', 'Was ihr bei Watertuin zu zweit bezahlt', `<p>In der <strong>Etrichstraße 23, 1110 Wien</strong>, sind Essen und Getränke für das Geburtstagskind gratis. Ihr müsst reservieren und mindestens eine erwachsene Begleitperson zahlt den regulären Vollpreis. Als Paar plant ihr also ein bezahltes Buffet ein. Bringt einen Geburtstagsnachweis mit.</p>
+      ['familie', 'Wann isst ein Kind bei IKEA gratis?', `<p data-valid-through="2027-01-09T23:59:59+01:00">Bis 9. Jänner 2027 bekommt ein Kind bis zwölf Jahre im Schwedischen Restaurant einen Kinderteller gratis, wenn ein erwachsenes IKEA Family Mitglied ein warmes Hauptgericht ab 4,99 € bestellt. Bei zwei Kindern und nur einem berechtigten Erwachsenen bleibt der zweite Kinderteller kostenpflichtig. Hier findet ihr die <a href="ikea-kindermenue-gratis-family-wien.html">Bedingungen und ein Rechenbeispiel für vier Personen</a>. Die Aktion gilt, solange der Vorrat reicht.</p>`],
+      ['buffet', 'Was ihr bei Watertuin zu zweit bezahlt', `<p>In der <strong>Etrichstraße 23, 1110 Wien</strong>, sind Essen und Getränke für das Geburtstagskind gratis. Ihr müsst reservieren und mindestens eine erwachsene Begleitperson zahlt den regulären Vollpreis. Als Paar plant ihr also ein bezahltes Buffet ein. Im <a href="geburtstag-gratis-wien.html#watertuin-kosten">Preisvergleich für Watertuin</a> seht ihr die Kosten für zwei oder vier Erwachsene. Bringt einen Geburtstagsnachweis mit.</p>
         <p>Nach den <a href="https://www.watertuin.at/aktionen" rel="noopener">Geburtstagsregeln von Watertuin</a> gilt der Geburtstag selbst. Fällt er auf einen Dienstag, dürft ihr auf den unmittelbar folgenden Mittwoch oder Donnerstag ausweichen. Ein beliebiges Wochenende danach ist von dieser Ausnahme nicht gedeckt.</p>`],
     ],
     faqs: [['Kann ich die Lebensmittel in Ottakring vorab online auswählen?', 'Der Fairteiler ist ein frei zugänglicher Kühlschrank im Gebäude. Wer gezielt eine angebotene Auswahl abholen möchte, kann stattdessen bei Foodsharing nach einem Essenskorb suchen und eine Übergabe vereinbaren.']],
     related: [['So vereinbarst du die Abholung eines Essenskorbs', 'foodsharing-wien-gratis-lebensmittel.html'], ['Geburtstagstermine berechnen', 'geburtstag-gratis-wien.html#terminplaner'], ['Mittagessen unter 10 €', 'guenstig-essen-wien.html#mittagessen-unter-10']],
   },
   {
+    modified: '2026-12-29', dealPage: true,
     slug: 'gratis-kaffee-wien', topic: 'kaffee', eyebrow: 'Kaffee und Heißgetränke',
-    title: 'Gratis Kaffee in Wien bei IKEA und Ströck',
-    meta: 'In Wien Nord genügt die IKEA Family Karte. Bei Ströck zählt der zehnte Kaffee. So vergleichst du beide Vorteile und vermeidest den Umweg zum Westbahnhof.',
+    title: 'Gratis Kaffee in Wien mit Kundenkarte, App oder Sammelpass',
+    meta: 'Wo du in Wien mit IKEA Family oder der jö App Kaffee bekommst, wie der Ströck-Sammelpass funktioniert und wann du im Napoleon Punkte brauchst.',
     intro: 'Für eine einzelne Tasse reicht in Wien Nord die IKEA Family Karte. Holst du dir ohnehin regelmäßig Kaffee in einer Ströck-Filiale, kannst du dir das zehnte Heißgetränk schenken lassen.',
     sections: [
       ['ikea', 'Ein Heißgetränk in der Donaustadt', `<p>Geh bei <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">IKEA Wien Nord</a>, <strong>Sverigestraße 1A, 1220 Wien</strong>, ins Restaurant. Zeig deine IKEA Family Karte an der Kassa. Du kannst bei jedem Besuch zwischen Kaffee, Tee und heißer Schokolade wählen. Für das Getränk nennt IKEA keinen Mindesteinkauf.</p>
         <p><strong>Am Westbahnhof gilt dieser Vorteil nicht.</strong> IKEA schließt den Standort in den <a href="https://www.ikea.com/at/de/ikea-family/benefits/" rel="noopener">Bedingungen für das Heißgetränk</a> ausdrücklich aus. Wenn du ohnehin in Wien Nord einkaufst, schau für deine Pause auf die Restaurantzeiten der Filiale.</p>`],
+      ['app', 'Einmal probieren oder Punkte einlösen?', `
+        <p data-valid-through="2027-01-31T23:59:59+01:00">Bei <a href="gratis-omv-kaffee.html">OMV VIVA</a> kannst du mit der jö App bis 31. Jänner 2027 drei Wintersorten je einmal kostenlos probieren. Das ergibt bis zu drei Getränke, wenn du jede Sorte einmal wählst. Schau vor dem Bestellen nach, welche Sorte in deiner App noch verfügbar ist und ob die Station teilnimmt.</p>
+        <p>Im <a href="napoleon-gratis-kaffee-querfeld-bonusclub-wien.html">Gasthaus Napoleon am Kagraner Platz</a> gibt es im Querfeld Bonusclub Kaffee gegen Punkte. Prüfe, ob dir die App zusätzlich einen persönlichen Gratiskaffee anzeigt. Wer nur die regulären Prämien sieht, braucht dafür bereits ein Punkteguthaben.</p>`],
       ['sammelpass', 'Was auf dem Ströck-Kassabon steht', `<p>Lass den <a href="https://stroeck.at/neuigkeiten/der-stroeck-kaffeesammelpass/" rel="noopener">Kaffeesammelpass von Ströck</a> beim Bestellen scannen. In Filialen mit Kaffeeausschank gibt es für jedes teilnehmende bezahlte Heißgetränk einen Punkt. Auch Tee und heiße Schokolade zählen. Andere Aktionen lassen sich damit nicht kombinieren.</p>
         <p>Schau nach dem Einkauf auf den Bon. Stehen dort neun Punkte, ist das nächste teilnehmende Heißgetränk gratis. Hast du fünf Punkte auf einer und vier auf einer anderen Karte, reicht das noch nicht. Du kannst die Karte weitergeben, die Punkte lassen sich aber nicht zusammenlegen. Nach einem Jahr ohne Heißgetränk verfällt der Pass.</p>`],
       ['rechnung', 'Was kostet die Tasse im Schnitt?', `<p>Angenommen, du bestellst zehnmal dasselbe Getränk zum Beispielpreis von 3 €. Mit dem Sammelpass zahlst du neunmal 3 €, also 27 € für zehn Tassen. Das sind 2,70 € pro Tasse. Wenn du erst acht Getränke gekauft hast, musst du noch eines bezahlen, bevor du den Vorteil nutzen kannst.</p>`],
@@ -65,6 +71,7 @@ export const viennaGuides = [
     related: [['Kostenlose Angebote ohne Bestellung', 'kostenlose-angebote-wien.html'], ['Kaffee und Tee mit Kundenkarte', 'gratis-kaffee-wien.html']],
   },
   {
+    modified: '2026-12-29',
     slug: 'kostenlose-freizeitangebote-wien', topic: 'freizeit', eyebrow: 'Kultur und Bewegung',
     title: 'Kostenlose Freizeit in Wien bei Sonne und Regen',
     meta: 'Mit Kindern in den Stadtpark Atzgersdorf, zum Training nach Floridsdorf oder bei Regen ins Wien Museum. Wo du einen Termin brauchst und was extra kostet.',
@@ -72,6 +79,7 @@ export const viennaGuides = [
     sections: [
       ['atzgersdorf', 'Mit Kindern zum Spielen nach Liesing', `<p>Im <a href="https://www.wien.gv.at/freizeit/stadtpark-atzgersdorf" rel="noopener">Stadtpark Atzgersdorf</a> gibt es eine Sandkiste, Wipptiere und Schaukeln im eigenen Bereich für kleine Kinder. Ältere können im Motorikbereich balancieren. Für eine gemeinsame Partie an den Tischtennistischen nehmt zwei Schläger und einen Ball mit.</p>
         <p>Wer an den Liesingbach möchte, findet den Zugang hinter dem Wasserspielplatz. Dort führen Stufen ans Wasser. Mit Kinderwagen könnt ihr für die Pause stattdessen die Sitzgelegenheiten im Park nutzen.</p>`],
+      ['prater', 'Wie viel Zeit habt ihr für den Grünen Prater?', `<p>Am Praterstern könnt ihr mit einer kurzen Runde zum Spielplatz starten. Wenn ihr drei bis vier Stunden Zeit habt, geht ihr den <a href="gruener-prater-wien-jesuitenwiese-stadtwanderweg-9.html">Stadtwanderweg 9 über Jesuitenwiese und Lusthaus</a> bis zum Ende. Die ganze Strecke ist 13 Kilometer lang. Für beide Varianten ist der Zugang frei.</p>`],
       ['wasserpark', 'Eine Trainingsrunde ohne Vertrag in Floridsdorf', `<p>Im <a href="https://www.wien.gv.at/freizeit/floridsdorf-wasserpark" rel="noopener">Wasserpark bei der Oberen Alten Donau</a> kannst du frei zugängliche Fitnessgeräte wie Fahrrad und Crosstrainer nutzen. Sie funktionieren mit dem eigenen Körpergewicht und müssen nicht erst eingestellt werden. Für eine zweite Runde kannst du an den Teichen entlanggehen.</p>`],
       ['museum', 'Am Donnerstag nach der Arbeit ins Wien Museum', `<p>Am <strong>Karlsplatz 8, 1040 Wien</strong>, ist die Dauerausstellung „Wien. Meine Geschichte“ gratis. Donnerstags bleibt sie regulär bis 21 Uhr offen, am Samstag und Sonntag von 10 bis 18 Uhr. Der digitale Guide ist ebenfalls kostenlos und unter anderem in einfacher Sprache verfügbar.</p>
         <p>Ab zehn Personen schreibt das Haus eine Terminreservierung vor. Laut <a href="https://www.wienmuseum.at/eintrittspreise" rel="noopener">Preisliste des Wien Museums</a> kostet das Zeitfenster 2 € pro Person, bei zehn Personen also 20 €. Das ist der Aufpreis für die Reservierung. An Feiertagen und zum Jahreswechsel gelten teils <a href="https://www.wienmuseum.at/besucherinformation" rel="noopener">abweichende Öffnungszeiten</a>.</p>`],
@@ -103,10 +111,12 @@ export const viennaGuides = [
   },
 ].map(guide => {
   const visual = blogVisual(guide.slug);
+  const modified = guide.modified || '2026-12-28';
   return {
     ...guide, headline: guide.title, cardLinkLabel: 'Ratgeber lesen',
     published: '2026-08-17', publishedLabel: '17. August 2026',
-    modified: '2026-12-28', modifiedLabel: '28. Dezember 2026', reviewedAt: '2026-12-28',
+    modified, modifiedLabel: new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(modified)),
+    reviewedAt: '2026-12-28',
     image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
   };
 });

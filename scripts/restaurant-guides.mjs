@@ -1,10 +1,11 @@
 export const restaurantGuides = [
   {
     slug: 'haikky-eroeffnung-gratis-essen-wien-1-november',
-    title: 'Haikky Wien am Pius-Parsch-Platz in Floridsdorf',
-    description: 'So findest du Haikky in 1210 Wien, erkennst Speisekarten anderer Standorte und vergleichst die Buffetpreise am Handelskai.',
+    title: 'Haikky Wien Floridsdorf – Öffnungszeiten und Reservierung',
+    modified: '2026-12-29',
+    description: 'Haikky am Pius-Parsch-Platz 5 in 1210 Wien öffnet täglich von 11 bis 22 Uhr. Hier findest du die Telefonnummer für Reservierungen und Infos zum Buffetpreis.',
     category: 'Asiatisches Buffet · 1210 Wien',
-    intro: 'Für das Wiener Haikky ist der Pius-Parsch-Platz 5 in Floridsdorf der richtige Anhaltspunkt. Die im Internet leicht auffindbare Standortliste von Haikky Asia Cooking führt ausschließlich Lokale außerhalb Wiens.',
+    intro: 'Haikky am Pius-Parsch-Platz 5 in 1210 Wien hat laut Betreiber täglich von 11 bis 22 Uhr geöffnet. Einen Tisch reservierst du unter +43 664 5127534. Frag für Feiertage nach abweichenden Zeiten.',
     sections: [
       {
         heading: 'Vom Bahnhof zum richtigen Lokal',
@@ -12,11 +13,12 @@ export const restaurantGuides = [
       },
       {
         heading: 'Welche Buffetpreise gelten in Wien?',
-        body: 'Auf haikky.at kannst du zwischen Obertrum am See, Vomp und Innsbruck wählen. Wer dort eine Speisekarte öffnet, sieht also Preise eines anderen Standorts. Für das Wiener Buffet konnten wir weder eine aktuelle Preisliste des Betreibers noch verlässliche Öffnungszeiten bestätigen. Das Gratisessen für die ersten 50 Gäste am 1. November 2026 war eine einmalige Eröffnungsaktion.',
+        body: 'Die 19,90 € waren ein Aktionspreis bis 1. November 2026. Auch das Gratisessen für die ersten 50 Gäste an diesem Tag war eine einmalige Eröffnungsaktion. Einen aktuellen regulären Buffetpreis für Floridsdorf konnten wir beim Betreiber nicht bestätigen. Die Speisekarten auf haikky.at gehören zu Obertrum am See, Vomp und Innsbruck.',
       },
       {
-        heading: 'Worauf es bei einer Gruppenreservierung ankommt',
-        body: 'Frag nach dem Preis pro Person für euren Besuchstag und eure Uhrzeit. Klärt auch, welche Getränke im Buffetpreis enthalten sind und ob für Kinder ein eigener Tarif gilt. So könnt ihr den Gesamtpreis für die Runde vergleichen.',
+        heading: 'Wie reserviere ich bei Haikky Wien?',
+        phone: '+43 664 5127534',
+        body: 'Ruf unter +43 664 5127534 an und nenne Tag, Uhrzeit und Personenzahl. Frag auch, ob Getränke im Buffetpreis enthalten sind und welche Altersgrenzen für Kinderpreise gelten. Die Reservierungsnummer und die regulären Öffnungszeiten stehen im Wiener Instagram-Profil des Lokals (Stand 29. Dezember 2026).',
       },
       {
         heading: 'Zwei Alternativen mit veröffentlichten Preisen',
@@ -24,12 +26,14 @@ export const restaurantGuides = [
       },
     ],
     sources: [
-      ['Haikky Wien, ursprüngliche Eröffnungsanzeige in der Meta-Werbebibliothek', 'https://www.facebook.com/ads/library/?id=1631954261718261'],
+      ['Haikky Wien auf Instagram – Öffnungszeiten und Reservierung', 'https://www.instagram.com/haikky.wien/'],
       ['Haikky Asia Cooking, Standorte außerhalb Wiens', 'https://www.haikky.at/'],
       ['Noodle King, Filiale am Pius-Parsch-Platz 5/1D', 'https://www.noodleking.at/news/neuer%C3%B6ffnung-floridsdorf-1210-wien'],
       ['Wiener Linien, Netzpläne und Fahrpläne', 'https://www.wienerlinien.at/fahrplaene'],
       ['Zushi Market, Running Zushi am Handelskai', 'https://zushi-market.at/unsere_standorte/millennium-city-running-zushi/'],
       ['Zushi Market, Buffet am Handelskai', 'https://zushi-market.at/unsere_standorte/millennium-city/'],
+      ['Haikky Wien – Adresse und Eröffnung am 1. November', 'https://www.instagram.com/reel/DequbfDo9V6/'],
+      ['Haikky Wien – Befristung des Eröffnungspreises', 'https://www.instagram.com/reel/De0502moPnZ/'],
     ],
   },
   {

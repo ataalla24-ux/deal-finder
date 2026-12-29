@@ -55,8 +55,8 @@ export const originalGuides = [
 // The weekly runner and full historical rebuild must use identical source data.
 export const weeklyState = JSON.parse(fs.readFileSync(new URL('../reviews/blog-weekly-state.json', import.meta.url), 'utf8'));
 if (weeklyState.version !== 1 || !weeklyState.articles || !weeklyState.updates) throw Error('Invalid weekly blog state');
-export const modifiedDay = slug => weeklyState.updates[slug]?.modified || reviewDay;
 export const revisedGuides = originalGuides.map(guide => ({ ...guide, ...weeklyState.updates[guide.slug] }));
+export const modifiedDay = slug => revisedGuides.find(guide => guide.slug === slug)?.modified || reviewDay;
 const kept = Object.keys(archiveReview).filter(slug => !archiveReview[slug].remove);
 if (kept.length !== revisedGuides.length || kept.some(slug => !revisedGuides.some(guide => guide.slug === slug))) {
   throw new Error('Every retained archive URL needs exactly one updated guide');

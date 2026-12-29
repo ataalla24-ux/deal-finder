@@ -15,8 +15,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
-  'guenstig-essen-wien': '2026-12-16',
-  'geburtstag-gratis-wien': '2026-12-27',
+  'guenstig-essen-wien': '2026-12-29',
+  'geburtstag-gratis-wien': '2026-12-29',
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
@@ -27,7 +27,7 @@ const guideDates = {
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-28',
   'gratis-adventkonzerte-wien': '2026-12-26',
-  'restaurant-gutscheine-wien': '2026-12-26',
+  'restaurant-gutscheine-wien': '2026-12-29',
   'gutscheine-wien': '2026-12-26',
   'studentenrabatte-wien': '2026-12-27',
   'app-gutscheine-wien': '2026-12-28',
@@ -37,6 +37,10 @@ const guideDates = {
   ...Object.fromEntries(['xxxlutz-schnitzel-happy-hour-wien', 'mdw-pop-up-adventkalender-wien-gratis',
     'dancing-noodles-20-euro-gutschein-wien'].map(slug => [slug, modifiedDay(slug)])),
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-27'])),
+  'leopoldstadt-1020-wien-angebote': '2026-12-29',
+  'gratis-essen-wien': '2026-12-29',
+  'gratis-kaffee-wien': '2026-12-29',
+  'kostenlose-freizeitangebote-wien': '2026-12-29',
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
 };
@@ -94,6 +98,26 @@ for (const slug of slugs) {
   }
 }
 
+// Important local guides must be reachable from relevant articles even without JavaScript.
+for (const [from, to, end] of [
+  ['guenstig-essen-wien', 'haikky-eroeffnung-gratis-essen-wien-1-november'],
+  ['floridsdorf-1210-wien-angebote', 'haikky-eroeffnung-gratis-essen-wien-1-november'],
+  ['geburtstag-gratis-wien', 'bipa-therme-wien-wohlfuehlpaket'],
+  ['restaurant-gutscheine-wien', 'xxxlutz-schnitzel-happy-hour-wien'],
+  ['restaurant-gutscheine-wien', 'nordsee-coupons-wien', '2027-01-05'],
+  ['gratis-essen-wien', 'ikea-kindermenue-gratis-family-wien', '2027-01-09'],
+  ['gratis-kaffee-wien', 'gratis-omv-kaffee', '2027-01-31'],
+  ['kostenlose-freizeitangebote-wien', 'gruener-prater-wien-jesuitenwiese-stadtwanderweg-9'],
+]) {
+  const page = load(fs.readFileSync(path.join(docs, 'blog', from + '.html'), 'utf8'));
+  const anchor = page(`.article-body a[href^="${to}.html"]`).first();
+  assert.ok(anchor.text().trim(), `${from} → ${to}`);
+  if (end) {
+    assert.equal(anchor.closest('[data-valid-through]').attr('data-valid-through'), end + 'T23:59:59+01:00');
+    assert.equal(page('script[src^="deal-status.js"]').length, 1, from);
+  }
+}
+
 const lunch = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[0]}.html`), 'utf8'));
 assert.equal(lunch('.article-body h2').first().attr('id'), 'mittagessen-unter-10');
 const lunchSection = lunch('#mittagessen-unter-10').nextUntil('h2');
@@ -107,6 +131,16 @@ assert.deepEqual(venues.map((_, item) => {
 assert.equal(venues.has('a[href^="https://"]').length, venues.length);
 assert.equal(lunch('#bezirke').length, 1);
 assert.equal(lunch('[id="1220"]').length, 1);
+assert.equal(lunch('script[src^="deal-status.js"]').length, 1);
+assert.ok(!lunch('main').attr('data-deal-expires'));
+for (const code of ['1060', '1010', '1210', '1220', '1100']) {
+  const section = lunch(`[id="${code}"]`).nextUntil('h2');
+  const end = code === '1100' ? '2027-01-31' : '2026-12-31';
+  assert.equal(section.filter('[data-valid-through]').length, 1, code);
+  assert.equal(section.first().attr('data-valid-through'), end + 'T23:59:59+01:00', code);
+}
+assert.doesNotMatch(lunch('#faq').nextUntil('h2').text(), /Ganesha/);
+assert.match(lunch('#faq').nextUntil('h2').text(), /10-Euro-Gutschein.*12,5 Prozent/s);
 
 const neubau = load(fs.readFileSync(path.join(docs, 'blog/neubau-1070-wien-gratis-guenstig.html'), 'utf8'));
 assert.match(neubau('#essen').nextUntil('h2').text(), /4,50 €.*Neubaugasse 71.*6,40 €.*Neubaugasse 39/s);
@@ -391,8 +425,12 @@ try {
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.mkdirSync(path.join(fixture, 'docs/blog'));
   fs.copyFileSync(path.join(docs, 'blog/index.html'), path.join(fixture, 'docs/blog/index.html'));
+  // Replay the latest published item expiration, even if a newer one is due but not yet published.
+  const endedAt = lunch('[data-valid-through]:has(.ended-label)').toArray()
+    .map(node => Date.parse(lunch(node).attr('data-valid-through')) + 1000);
+  const replayAt = Math.max(Date.parse('2026-10-21T10:00:00+02:00'), ...endedAt);
   execFileSync(process.execPath, [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...slugs.slice(0, 2)], {
-    env: { ...process.env, SEO_NOW: '2026-10-21T10:00:00+02:00' },
+    env: { ...process.env, SEO_NOW: new Date(replayAt).toISOString() },
   });
   assert.deepEqual(fs.readdirSync(path.join(fixture, 'docs/blog')).sort(), ['index.html', ...slugs.slice(0, 2).map(slug => `${slug}.html`)].sort());
   const regeneratedIndex = load(fs.readFileSync(path.join(fixture, 'docs/blog/index.html'), 'utf8'));
