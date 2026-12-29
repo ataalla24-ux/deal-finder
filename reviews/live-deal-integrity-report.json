@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T17:26:20.536Z",
+  "checkedAt": "2026-12-29T17:34:25.681Z",
   "sourceAssessment": {
     "version": 1,
     "current": 5,
@@ -777,8 +777,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-c1f6729c692e7de93f7f",
-  "assessedCount": 91,
+  "inputFeedVersion": "ff1-49fc1093ebefcd4c4c7d",
+  "assessedCount": 92,
   "finalCount": 92,
   "assessedIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -871,7 +871,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "g2-mpwntm"
   ],
   "finalIds": [
     "flight-edb97cf1902cf8dd42ce",
@@ -2924,11 +2925,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 91,
+      "assessedCount": 92,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 91,
+      "keptCount": 92,
       "assessments": [
         {
           "id": "flight-edb97cf1902cf8dd42ce",
@@ -3472,6 +3473,12 @@
         },
         {
           "id": "jesuszentrum-events",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-mpwntm",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -4101,21 +4108,7 @@
         }
       }
     ],
-    "restored": [
-      {
-        "id": "g2-mpwntm",
-        "kind": "lieferando-current-offer-unverified",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-          "verifiedAt": "2026-12-29T17:26:12.494Z",
-          "checkedAt": "2026-12-29T17:26:12.494Z",
-          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "currentRead": true
-        }
-      }
-    ],
+    "restored": [],
     "maxAgeHours": 24
   },
   "reviewIds": [
