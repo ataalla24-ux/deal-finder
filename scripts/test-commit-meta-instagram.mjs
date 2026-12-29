@@ -5,6 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import sharp from 'sharp';
+import {prepareOriginalPhoto} from './original-deal-photo.mjs';
+import {photoSubjectHash} from './deal-photo-contract.mjs';
+import {createOwnerPhotoReplacementDecision} from './owner-photo-replacements.mjs';
 
 const repository = path.resolve(import.meta.dirname,'..');
 const report = 'docs/meta-instagram-report.json', state = 'docs/meta-instagram-state.json';
@@ -24,7 +28,7 @@ const graph = (offset,...posts) => ({source:'meta-instagram-graph-evidence',gene
 function write(root, file, value) {
   const target = path.join(root,file);
   fs.mkdirSync(path.dirname(target),{recursive:true});
-  fs.writeFileSync(target,typeof value==='string'?value:JSON.stringify(value)+'\n');
+  fs.writeFileSync(target,typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)+'\n');
 }
 
 function fixture(t,initialFiles={}) {
@@ -135,6 +139,87 @@ test('recalculates the due integrity audit on current main in a real shallow che
 const seoPath='scripts/generate-seo-deals-page.mjs', seoTest='scripts/test-seo-deals-page.mjs';
 const producer={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',
   GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW:'Meta Instagram Deal Discovery'};
+const ownerFile='reviews/owner-photo-replacements.json';
+const ownerManifest=decisions=>JSON.stringify({version:1,decisions},null,2)+'\n';
+
+// Reproduce 523e00f..2a73775..efc3730 with independent approved JPEGs,
+// an unchanged prefix of decisions and unrelated edits between reviews.
+async function photoFixture(t) {
+  async function photo(id,color) {
+    const deal={id,title:'Gratis Kaffee',brand:'Test Café',description:'Ein Kaffee gratis.',
+      category:'kaffee',url:'https://merchant.example/coffee'};
+    const bytes=await sharp({create:{width:1200,height:800,channels:3,background:color}}).jpeg().toBuffer();
+    const prepared=await prepareOriginalPhoto(deal,{dealId:id,sourceURL:'https://merchant.example/coffee.jpg',
+      rights:'merchant-permission',rightsEvidence:'offline test fixture',reviewedBy:'offline test',
+      matchesOffer:true,showsActualProduct:true,cropChecked:true},bytes,new Date(at(-1000)));
+    const {review}=prepared;
+    const item={...deal,photoUrl:review.photoUrl,approvedDealImage:{version:1,status:'locked',
+      photoUrl:review.photoUrl,sha256:review.sha256,assetKey:'coffee',kind:'merchant-photo',approvedAt:at(-1000)}};
+    review.subjectHash=photoSubjectHash(item);
+    const receipt='reviews/deal-photos/'+review.file+'.json', image='docs/assets/approved-deal-photos/'+review.file;
+    return {item,receipt,image,files:{[receipt]:review,[image]:prepared.bytes}};
+  }
+  const first=await photo('prior-owner-review','#963f37'), a=await photo('silvesterpfad','#563a39'),
+    b=await photo('arsenal','#374635'), prior=await photo(first.item.id,'#876210');
+  const f=fixture(t,{[feed]:{deals:[first.item,a.item,b.item]},...first.files,...a.files,...b.files,...prior.files,
+    [ownerFile]:ownerManifest([])});
+  const decide=(before,after)=>createOwnerPhotoReplacementDecision({before:before.item,after:after.item,
+    root:f.other,reason:'Explicit owner correction',reviewedBy:'offline fixture',reviewedAt:at(0)});
+  const historical=decide(first,prior);
+  const existing=[historical], deals=[prior.item,a.item,b.item];
+  f.advance({[feed]:{deals},[ownerFile]:ownerManifest(existing)});
+  async function replace(index,color,amend=()=>({})) {
+    const from=[first,a,b][index], to=await photo(from.item.id,color);
+    write(f.other,to.receipt,to.files[to.receipt]);
+    existing.push(decide(from,to));
+    deals[index]=to.item;
+    f.advance({...to.files,[feed]:{deals},[ownerFile]:ownerManifest(existing),...amend(to,existing)});
+    return to;
+  }
+  return {...f,deals,existing,replace};
+}
+
+test('owner photo appends preserve intervening deal changes and publish only verified Meta files',async t=>{
+  const f=await photoFixture(t);
+  await f.replace(1,'#752524');
+  f.deals.push({id:'another-publisher',title:'Unrelated deal'});
+  f.advance({[feed]:{deals:f.deals},[registry]:{version:7}});
+  await f.replace(2,'#174254');
+  const parent=f.main();
+  for(const scope of [{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REF:'refs/heads/feature'}]){
+    const failed=f.run(all,{...producer,...scope});
+    assert.equal(failed.status,1,failed.log);
+    assert.match(failed.log,/publication inputs changed on main/);
+    assert.equal(f.main(),parent);
+  }
+  const result=f.run(all,producer);
+  assert.equal(result.status,0,result.log);
+  assert.match(result.log,/Optional feed audit deferred/);
+  assert.equal(result.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.deepEqual(f.read(feed).deals,f.deals);
+  assert.deepEqual(f.read(ownerFile).decisions,f.existing);
+  assert.equal(f.read(registry).version,7);
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+  assert.ok(f.git(f.remote,'diff','--name-only',parent,'main').split('\n').every(file=>all.slice(3).includes(file)));
+});
+
+for(const [reason,amend] of [
+  ['modified earlier decision',(_to,rows)=>({[ownerFile]:ownerManifest(rows.slice(1))})],
+  ['tampered approval',(_to,rows)=>({[ownerFile]:ownerManifest([...rows.slice(0,-1),{...rows.at(-1),reason:'altered'}])})],
+  ['changed review',to=>({[to.receipt]:{...to.files[to.receipt],reviewedBy:'different reviewer'}})],
+  ['changed image',to=>({[to.image]:Buffer.from('bad image')})],
+  ['missing deal',()=>({[feed]:{deals:[]}})],
+  ['changed photo code',()=>({'scripts/original-deal-photo.mjs':'throw Error("must never load");'})],
+  ['changed policy',()=>({'docs/instagram-watchlist.json':{version:2}})],
+]) test('owner photo appends refuse '+reason,async t=>{
+  const f=await photoFixture(t);
+  await f.replace(1,'#752524',amend);
+  const parent=f.main(),result=f.run(all,producer);
+  assert.equal(result.status,1,result.log);
+  assert.match(result.log,/publication inputs changed on main/);
+  assert.equal(result.receipt,'');
+  assert.equal(f.main(),parent);
+});
 // The six-line display case from c27cf01. Use a self-contained snapshot so
 // the regression runs in shallow checkouts even after the guide is retired.
 const displayCase=`  if (deal.id === 'meta-ig-17888338026528890' && deal.sourceUrl === 'https://www.instagram.com/reel/DhXTt53BAzu/'
@@ -158,9 +243,9 @@ test('only the upstream Meta producer can retain a concurrent SEO display card w
     assert.match(refused.log,/publication inputs changed on main/);
     assert.equal(f.main(),parent);
   }
-  const outside=f.run(all,{...producer,META_INSTAGRAM_SEO_STAGE_PARENT:f.base},'scripts/commit-generated.mjs');
+  const outside=f.run(all,{...producer,META_INSTAGRAM_COLLECTOR_STAGE_PARENT:f.base},'scripts/commit-generated.mjs');
   assert.equal(outside.status,1,outside.log);
-  assert.match(outside.log,/Invalid Meta Instagram SEO staging scope/);
+  assert.match(outside.log,/Invalid Meta Instagram isolated staging scope/);
   const ok=f.run(all,producer);
   assert.equal(ok.status,0,ok.log);
   assert.match(ok.log,/Optional feed audit deferred/);
@@ -203,8 +288,10 @@ test('SEO display exception refuses executable additions, expiry changes, privat
   assert.equal(f.main(),parent);
 });
 
-for(const seo of [false,true])test('worker commits only its media fields, counters and verified candidates to a fresh parent, SEO change: '+seo,t=>{
-  const f=fixture(t,seo?{[seoPath]:priorSeo,[seoTest]:'// prior tests'}:{});
+for(const mode of ['ordinary','SEO','owner photo'])test('worker commits only its media fields, counters and verified candidates to a fresh parent, '+mode,async t=>{
+  const seo=mode==='SEO';
+  const f=mode==='owner photo'?await photoFixture(t):fixture(t,seo?{[seoPath]:priorSeo,[seoTest]:'// prior tests'}:{});
+  if(mode==='owner photo') await f.replace(1,'#752524');
   if(seo)f.advance({...seoChanges,[seoPath]:priorSeo.replace('  return {};',[
     "  if (deal.id === 'power-coffee') {",
     "    return { displayTitle: 'Kaffee zum halben Preis' };",
@@ -213,7 +300,7 @@ for(const seo of [false,true])test('worker commits only its media fields, counte
   ].join('\n'))});
   const args=['--message','Meta Instagram deals 2026-12-22T11:42Z','--files',report,state,pending,evidence];
   const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411',
-    ...(seo?{...producer,GITHUB_WORKFLOW:'Instagram Media Review'}:{})};
+    ...(mode!=='ordinary'?{...producer,GITHUB_WORKFLOW:'Instagram Media Review'}:{})};
   write(f.local,state,{version:4,hashtagIds:{fake:'fake'},mediaBacklog:[],mediaEvidence:{a:{privateWork:true}}});
   write(f.local,report,{status:'degraded',generatedAt:at(0),finishedAt:at(1000),runProvenance:{runId:'4411'},
     mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',configured:{adLibrary:false},
@@ -227,6 +314,13 @@ for(const seo of [false,true])test('worker commits only its media fields, counte
   assert.equal(f.main(),base);
   const result=f.run(args,env);
   assert.equal(result.status,0,result.log);
+  if(mode==='owner photo') {
+    assert.match(result.log,/Optional feed audit deferred/);
+    assert.deepEqual(f.read(ownerFile).decisions,f.existing);
+    assert.deepEqual(f.read(feed).deals,f.deals);
+    assert.ok(f.git(f.remote,'diff','--name-only',base,'main').split('\n')
+      .every(file=>[state,pending,evidence,'source-state/instagram-media-report.json'].includes(file)));
+  }
   assert.deepEqual(f.read(report),{version:1});
   assert.deepEqual(f.read(state).hashtagIds,{wien:'verified'});
   assert.ok(f.read(state).mediaEvidence.a.privateWork);

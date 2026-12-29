@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
-import {rejectedInstagramMainUpdate,instagramRemoteSourceChanged,changedInstagramSeo} from './discovery-work-publish.mjs';
+import {rejectedInstagramMainUpdate,instagramRemoteSourceChanged,isolatedInstagramInputs} from './discovery-work-publish.mjs';
 import {mediaState,workerSummary} from '../scraper/instagram-media-worker.js';
 import {buildInstagramGraphEvidencePayload, loadInstagramGraphEvidenceReferences} from '../scraper/instagram-graph-evidence.js';
 
@@ -157,11 +157,11 @@ function prepare({data,base},{head,changes},message) {
     git(stage,'remote','add','origin','.');
     git(stage,'update-ref','refs/heads/main',head);
     git(stage,'checkout','--detach',head);
-    // Keep a newly reviewed SEO card on its own parent. Remove the changed
-    // modules only in this disposable worktree so even an accidental import
-    // fails before any remote generator or test code can be executed.
-    const seo=changedInstagramSeo(changes);
-    for (const file of seo) fs.unlinkSync(path.join(stage,file));
+    // Keep reviewed cards and photo decisions on the new parent. In this
+    // disposable worktree only, remove changed inputs so no new module
+    // or manifest can be loaded by the generated-file publisher.
+    const isolated=isolatedInstagramInputs(changes);
+    for (const file of isolated) fs.unlinkSync(path.join(stage,file));
     fs.symlinkSync(fs.realpathSync(path.join(root,'node_modules')),path.join(stage,'node_modules'),'dir');
     for (const [file,bytes] of data) {
       // The registry is derived, never overwrite a newer Central rebuild.
@@ -176,7 +176,7 @@ function prepare({data,base},{head,changes},message) {
     const result = spawnSync(process.execPath,['scripts/commit-generated.mjs','--message',message,'--files',...data.keys()],{
       cwd:stage,encoding:'utf8',timeout:120000,
       env:{...env,GIT_ALLOW_PROTOCOL:'file',GITHUB_OUTPUT:path.join(stage,'.git/generated-receipt'),
-        META_INSTAGRAM_SEO_STAGE_PARENT:seo.length ? head : ''},
+        META_INSTAGRAM_COLLECTOR_STAGE_PARENT:isolated.length ? head : ''},
     });
     if (result.error || result.status !== 0) {
       if (result.stderr) process.stderr.write(result.stderr);
@@ -184,10 +184,10 @@ function prepare({data,base},{head,changes},message) {
     }
     const commit = git(stage,'rev-parse','refs/heads/main').trim();
     if (commit === head) return null;
-    if (seo.length) {
+    if (isolated.length) {
       const files=git(stage,'diff','--name-only','--no-renames','-z',head,commit,'--').split('\0').filter(Boolean);
       if (!files.length || files.some(file=>!data.has(file))) throw Error('Unexpected non-Meta staged change');
-      console.log('Concurrent SEO card update. Optional feed audit deferred. Publishing only Meta Instagram outputs.');
+      console.log('Concurrent display or photo review update. Optional feed audit deferred. Publishing only Meta Instagram outputs.');
     }
     if (git(stage,'show','-s','--format=%P',commit).trim() !== head
       || fs.readFileSync(path.join(stage,'.git/generated-receipt'),'utf8') !==
