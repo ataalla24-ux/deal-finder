@@ -1,14 +1,29 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-29T20:26:15.546Z",
-  "beforeCount": 94,
-  "afterCount": 94,
+  "checkedAt": "2026-12-29T23:43:51.099Z",
+  "beforeCount": 99,
+  "afterCount": 99,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "meta-ig-17888338026528890",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
+      "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
     },
     {
       "id": "g2-ofa4nm",
@@ -29,12 +44,36 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 94,
+    "assessedCount": 99,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 94,
+    "keptCount": 99,
     "assessments": [
+      {
+        "id": "flight-0dab97d50e8cb9191b4f",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "flight-f73a72dba5bc442b5ef5",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "meta-ig-17888338026528890",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
+        "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "g2-1v82iwl",
         "eligible": false,
@@ -70,6 +109,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "instagram-ai-b0aed63a60c8",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ad-1211412704780665",
@@ -360,12 +405,6 @@
         "reason": "manual-period-cleared"
       },
       {
-        "id": "power-food-eca409ce31f3",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "g2-1hlgnly",
         "eligible": false,
         "action": "retained",
@@ -382,6 +421,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "power-food-eca409ce31f3",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -605,7 +650,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 0,
+    "readyForModel": 2,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -614,6 +659,25 @@
     "reasoningMode": "pro"
   },
   "enrichment": [
+    {
+      "id": "meta-ig-17888338026528890",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
+      "fields": [
+        "title"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
     {
       "id": "g2-ofa4nm",
       "fields": [
@@ -634,11 +698,21 @@
     }
   ],
   "titleAudit": {
-    "checked": 94,
-    "clear": 90,
-    "flagged": 4,
+    "checked": 99,
+    "clear": 93,
+    "flagged": 6,
     "protected": 2,
     "issues": [
+      {
+        "id": "meta-ig-17888338026528890",
+        "issue": "social-title",
+        "status": "model-disabled-for-this-run"
+      },
+      {
+        "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
+        "issue": "needs-grounded-title-review",
+        "status": "model-disabled-for-this-run"
+      },
       {
         "id": "meta-ig-18100814795657882",
         "issue": "title-too-long",
