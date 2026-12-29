@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 
 import {
   buildHeuristicDeal, fetchInstagramPreview, fetchRenderedInstagramPreview,
-  isTerminalRejection, mergeAiDeal,
+  isTerminalRejection, mergeAiDeal, makeCandidate, parsePubDate, prepareInstagramInputs,
+  registerInstagramInputs, recoverInstagramGraphLeads,
 } from '../scraper/instagram-ai-agent.js';
 import { isInstagramOpenGraphHeaderOnly } from '../scraper/instagram-page-access.js';
+import { collectorState } from '../scraper/discovery-collector-state.js';
 
 const now = new Date();
 const dayMs = 24 * 60 * 60 * 1000;
@@ -110,6 +112,52 @@ assert.equal(glutenFreeMarketing, null, 'free-from product claims must not be cl
 const headerOnly = '314 likes, 10 comments - satansbratan am November 25, 2026';
 const original = 'https://www.instagram.com/reel/DgKrTGJNERZ/';
 const neighborOffer = 'Café Morgenrot, 1070 Wien: Den zweiten Cappuccino gibt es gratis zum ersten Cappuccino.';
+{
+  const key='instagram:DgKrTGJNERZ';
+  const graph={postKey:key,url:original.replace('/reel/','/p/'),ownerUsername:'cafemorgenrot',
+    sourceAccountType:'merchant',sourceTypes:['account'],mediaId:'123456789012345',isRepost:false,
+    graphAccepted:true,caption:neighborOffer,sourcePublishedAt:publishedYesterday,
+    sourcePublishedAtSource:'instagram-graph-timestamp',verifiedAt:now.toISOString()};
+  const setup=()=>{
+    const work=collectorState('instagram-ai',null,{now});
+    const lead=makeCandidate({url:original,source:'deferred-web',snippet:'Gratis Burger in Graz'});
+    const rows=registerInstagramInputs(work,[lead]);
+    work.defer(rows.get(key),'web-access-paused');
+    return {work,rows};
+  };
+  const {work,rows}=setup();
+  const seed=rows.get(key);
+  const index=new Map([[key,graph]]);
+  assert.equal(recoverInstagramGraphLeads(work,rows,new Map(),index,now),1);
+  assert.equal(seed.parked,true);
+  const saved=rows.get(key);
+  assert.notEqual(saved.version,seed.version);
+  assert.equal(saved.item.snippet,'');
+  assert.equal(saved.item.sourceDeal.description,neighborOffer);
+  assert.equal(parsePubDate(saved.item).date.toISOString(),publishedYesterday);
+  let calls=0;
+  const access={pause:()=>({nextRetryAt:new Date(+now+dayMs).toISOString()})};
+  const result=await prepareInstagramInputs(work,[structuredClone(saved.item)],rows,new Map(),{
+    preview:{enabled:true,access,fetchPreview:()=>{calls++;}},
+    render:{enabled:true,access,browserType:{launch:()=>{calls++;}}},
+  });
+  assert.equal(calls,0);
+  assert.equal(result.ready.get(key),saved);
+  assert.ok(buildHeuristicDeal(result.active[0]),result.active[0].rejectionReason);
+  for (const patch of [{postKey:'instagram:Other1'},{url:original.replace('DgK','dgK')},
+    {verifiedAt:publishedEightDaysAgo},{verifiedAt:new Date(+now+dayMs).toISOString()},
+    {sourcePublishedAt:publishedEightDaysAgo},{sourcePublishedAtSource:'scrape-time'},
+    {mediaId:''},{ownerUsername:''},{isRepost:true},{caption:headerOnly},{caption:'x'.repeat(1800)},
+    {graphAccepted:false},{blockingReason:'source-owner-mismatch'},{graphRejection:'no-concrete-offer'}]) {
+    const {work,rows}=setup();
+    assert.equal(recoverInstagramGraphLeads(work,rows,new Map(),new Map([[key,{...graph,...patch}]]),now),0);
+    assert.equal(rows.get(key).reason,'web-access-paused');
+  }
+  const unresolved=setup();
+  unresolved.rows.get(key).model={status:'submitted'};
+  assert.equal(recoverInstagramGraphLeads(unresolved.work,unresolved.rows,new Map(),index,now),0);
+  assert.equal(unresolved.work.pending().length,1);
+}
 const unreadable = candidate({ url: original, title: 'Café Morgenrot auf Instagram', description: neighborOffer });
 unreadable.preview = await fetchInstagramPreview(original, { fetcher: async () => new Response(
   `<meta property="og:title" content="Café Morgenrot auf Instagram">

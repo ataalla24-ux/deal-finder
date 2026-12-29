@@ -130,7 +130,9 @@ export function collectDirectPostSeedUrls({ output = {}, report = {}, limit = 32
   ];
   const urls = [];
   const seen = new Set();
-  const excluded = new Set(excludeUrls.map(normalizePostUrl).filter(Boolean));
+  // Instagram can expose one case-sensitive shortcode as /p/, /tv/ or
+  // /reel/. Never pay to inspect a second alias of a known post.
+  const excluded = new Set(excludeUrls.map(normalizePostUrl).map(postShortcode).filter(Boolean));
   const candidates = targeted ? rows.filter(row => {
     const published = Date.parse(row?.pubDate || row?.sourcePublishedAt || row?.timestamp || '');
     const signal = `${row?.title || ''} ${row?.description || row?.caption || ''}`;
@@ -142,8 +144,9 @@ export function collectDirectPostSeedUrls({ output = {}, report = {}, limit = 32
   for (const row of candidates) {
     if (isVorteilsclubDeal(row) || isVorteilsclubDeal(row?.postUrl)) continue;
     const url = normalizePostUrl(row?.url || row?.postUrl || row);
-    if (!url || seen.has(url) || targeted && excluded.has(url)) continue;
-    seen.add(url);
+    const key = postShortcode(url);
+    if (!key || seen.has(key) || targeted && excluded.has(key)) continue;
+    seen.add(key);
     urls.push(url);
     if (urls.length >= toBoundedInt(limit, 32, 1, 100)) break;
   }
@@ -735,7 +738,9 @@ export function mergeTargetedApifyOutbox(freshDeals, previousDeals, now = new Da
   const retained = ensureArray(previousDeals).filter((deal) => {
     if (!deal || typeof deal !== 'object' || isVorteilsclubDeal(deal)) return false;
     const published = Date.parse(deal.pubDate || '');
-    const expires = Date.parse(deal.validUntil || deal.expires || '');
+    const expires = deal.expiryKind==='review-ttl'
+      ? Math.min(Date.parse(deal.expires || ''), Date.parse(deal.validUntil || deal.expires || ''))
+      : Date.parse(deal.validUntil || deal.expires || '');
     return normalizePostUrl(deal.url) && !updated.has(normalizePostUrl(deal.url))
       && Number.isFinite(published) && published <= now.getTime()
       && published >= now.getTime() - MAX_POST_AGE_DAYS * 86400000
@@ -770,8 +775,9 @@ export function resumeApifyImport(work,previous,now=new Date()) {
     if (deal.expiryKind==='review-ttl') {
       const end=Date.parse(row.firstSeenAt)+UNKNOWN_EXPIRY_TTL_HOURS*3600000;
       if (end<=+now) {work.defer(row,'review-window-ended');continue;}
-      deal.expires=new Date(end).toISOString();
+      deal.expires=deal.validUntil=new Date(end).toISOString();
     }
+    deal.discoveredAt=row.firstSeenAt;
     additions.push({row,deal});
   }
   const retained=[...work.outgoing().map(row=>row.deal),...previous]
@@ -786,6 +792,20 @@ export function resumeApifyImport(work,previous,now=new Date()) {
     else work.defer(row,'conflicting-offer');
   }
   return {deals:output,processing:work.checkpoint()};
+}
+
+// A deferred timestamp can become valid while no posts need paid
+// enrichment. Do not copy previously withheld outbox entries into output
+// or refresh the provider timestamp when resuming an interrupted import.
+export function resumeIdleApifyImport(work,prior,now=new Date()) {
+  const ready=new Set(work.pending().filter(row=>!row.parked && normalizeApifyItem(row.item,{now}).deal)
+    .map(row=>row.key));
+  if (!ready.size) return null;
+  const result=resumeApifyImport(work,prior,now);
+  const restored=result.deals.filter(deal=>ready.has(deal.url));
+  const remaining=new Set(result.deals.map(deal=>deal.url));
+  const retained=prior.filter(deal=>remaining.has(deal?.url));
+  return {deals:mergeTargetedApifyOutbox(restored,retained,now),processing:result.processing,restored:restored.length};
 }
 
 export function classifyApifyRunHealth({ summary, rawDatasetItems, acceptedDeals, datasetRecords = [], normalizedResults = [] }) {
@@ -909,7 +929,8 @@ export async function main() {
     targeted: process.env.APIFY_INSTAGRAM_DIRECT_ONLY === '1',
     excludeUrls: [
       ...ensureArray(readJsonIfExists(path.join(DOCS_DIR, 'deals.json'), {}).deals),
-      ...ensureArray(readJsonIfExists(OUTPUT_PATH, {}).deals),
+      ...prior,
+      ...work.outgoing().map(row=>row.deal),
     ].map(deal => deal.url),
   });
   const baseInput = {
@@ -950,7 +971,13 @@ export async function main() {
   console.log(`Posts per source: ${input.maxPostsPerSource}; max age: ${input.maxPostAgeDays} days`);
 
   if (process.env.APIFY_INSTAGRAM_DIRECT_ONLY === '1' && !input.seedPostUrls.length) {
+    const replay=resumeIdleApifyImport(work,prior);
+    if (replay?.restored) {
+      const saved=readJsonIfExists(OUTPUT_PATH,{});
+      writeJson(OUTPUT_PATH,{...saved,source:'instagram-apify',totalDeals:replay.deals.length,deals:replay.deals});
+    }
     writeJson(REPORT_PATH, { updatedAt: new Date().toISOString(), status: 'SKIPPED', operationalStatus: 'no-targeted-posts', usable: false,
+      ...(replay && {processing:replay.processing,restoredDeals:replay.restored}),
       reason: 'No recent food post requires targeted enrichment; no paid Actor run started.', shard });
     return;
   }

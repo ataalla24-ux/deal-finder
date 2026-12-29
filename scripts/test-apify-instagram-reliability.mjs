@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { collectorState } from '../scraper/discovery-collector-state.js';
 import {
   buildShardedActorInput,
   classifyApifyApiFailure,
@@ -9,6 +10,9 @@ import {
   collectDirectPostSeedUrls,
   mergeTargetedApifyOutbox,
   normalizeApifyItem,
+  registerApifyImport,
+  resumeApifyImport,
+  resumeIdleApifyImport,
   selectAccountShard,
   shouldSkipBudgetBlockedRetry,
   toIso,
@@ -345,6 +349,32 @@ assert.equal(mergeTargetedApifyOutbox([], [{ ...pendingSeed, expires: '2026-07-1
 assert.equal(mergeTargetedApifyOutbox([], [{ ...pendingSeed, pubDate: '2025-07-17T12:00:00Z' }], now).length, 0);
 assert.equal(mergeTargetedApifyOutbox([], [{ ...pendingSeed, expires: null }], now).length, 0);
 assert.equal(mergeTargetedApifyOutbox([pendingSeed], [pendingSeed], now).length, 1, 'retained outbox cannot duplicate newly enriched posts');
+{
+  const rows=['p/ExactCase','reel/ExactCase','tv/ExactCase','reel/exactCase','tv/KnownPost'].map(path=>({
+    url:`https://www.instagram.com/${path}/`,title:'Gratis Kaffee',pubDate:now.toISOString(),
+  }));
+  const seeds=collectDirectPostSeedUrls({targeted:true,now,output:{deals:rows},
+    excludeUrls:['https://www.instagram.com/p/KnownPost/?utm_source=test']});
+  assert.deepEqual(seeds,[rows[0].url,rows[3].url],'one paid slot per case-sensitive shortcode across permalink types');
+  const work=collectorState('apify-import',null,{now});
+  const postUrl='https://www.instagram.com/p/TimeDeferred/';
+  registerApifyImport(work,[currentItem,{...currentItem,postUrl,postPublishedAt:'2026-07-17T12:30:00Z'}]);
+  resumeApifyImport(work,[],now);
+  assert.equal(work.pending()[0].reason,'futurePostTimestamp');
+  assert.equal(resumeIdleApifyImport(work,[],now),null);
+  const later=new Date(+now+3600000);
+  const next=collectorState('apify-import',work.store,{now:later});
+  const replay=resumeIdleApifyImport(next,[pendingSeed],later);
+  assert.equal(replay.restored,1);
+  assert.deepEqual(replay.deals.map(d=>d.url).sort(),[pendingSeed.url,postUrl].sort(),
+    'local replay must retain current output without restoring a previously withheld deal');
+  const restored=replay.deals.find(d=>d.url===postUrl);
+  assert.equal(restored.discoveredAt,now.toISOString());
+  assert.equal(restored.expires,new Date(+now+72*3600000).toISOString());
+  assert.equal(restored.validUntil,restored.expires);
+  assert.equal(resumeIdleApifyImport(next,replay.deals,later),null);
+  assert.equal(mergeTargetedApifyOutbox([],[{...restored,expires:later.toISOString()}],later).length,0);
+}
 assert.equal(classifyApifyRunHealth({
   summary: { inspectedPosts: 18, acceptedDeals: 1, sources: { direct: { state: 'ok' } } },
   rawDatasetItems: 1,

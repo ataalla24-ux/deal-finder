@@ -211,6 +211,28 @@ function apifyAssets(raw) {
   return [...unique.values()];
 }
 
+// Some Actor responses contain the gallery in images[] only. Keep the same
+// restricted image locators for the durable record and its revision check.
+function discoveryImages(raw) {
+  const displayUrl=safeMediaUrl(raw.displayUrl);
+  const childPosts=(Array.isArray(raw.childPosts)?raw.childPosts:[])
+    .map(child=>safeMediaUrl(child?.displayUrl)).filter(Boolean).map(displayUrl=>({displayUrl}));
+  const paths=new Set(apifyAssets({displayUrl,childPosts}).map(url=>new URL(url).pathname));
+  for (const link of Array.isArray(raw.images)?raw.images:[]) {
+    const url=typeof link==='string' && safeMediaUrl(link);
+    if (!url || paths.has(new URL(url).pathname)) continue;
+    paths.add(new URL(url).pathname);
+    childPosts.push({displayUrl:url});
+  }
+  return {displayUrl,childPosts};
+}
+
+function blockedPost(raw) {
+  const unavailable=value=>Boolean(value?.blockedByModeration || value?.isPrivate || value?.private || value?.is_private);
+  return unavailable(raw)||unavailable(raw.owner)
+    || Array.isArray(raw.childPosts) && raw.childPosts.some(child=>unavailable(child)||unavailable(child?.owner));
+}
+
 export function registerDiscoveryItems(work,items) {
   const rows=[];
   for (const raw of items) {
@@ -218,20 +240,18 @@ export function registerDiscoveryItems(work,items) {
     const key=postIdentity(raw);
     // Keep only the fields used for validation and media recovery. In particular
     // never keep session material, provider diagnostics or complete user objects.
-    const unavailable=value=>Boolean(value?.blockedByModeration || value?.isPrivate || value?.private || value?.is_private);
     const children=Array.isArray(raw.childPosts)?raw.childPosts:[];
     const video=post=>Boolean(post?.isVideo || post?.videoUrl || Number(post?.videoDuration)>0
       || /video|reel|clip/i.test(String(post?.type||post?.productType||'')));
     const item={url:key?(raw.url || raw.postUrl):'',ownerUsername:raw.ownerUsername,ownerFullName:raw.ownerFullName,
       caption:raw.caption,locationName:raw.locationName,timestamp:realPostTimestamp(raw).iso,
-      type:raw.type,blockedByModeration:unavailable(raw)||unavailable(raw.owner),
+      type:raw.type,blockedByModeration:blockedPost(raw),
       video:video(raw)||children.some(video),
       incompleteGallery:children.some(c=>!safeMediaUrl(c?.displayUrl))||
         (/sidecar|carousel/i.test(String(raw.type))&&!children.length)
         ||Number(raw.childrenCount||raw.childPostsCount)>children.length
         ||(Array.isArray(raw.images)&&raw.images.length>Math.max(children.length,1)),
-      displayUrl:safeMediaUrl(raw.displayUrl),childPosts:children
-        .map(child=>safeMediaUrl(child?.displayUrl)).filter(Boolean).map(displayUrl=>({displayUrl}))};
+      ...discoveryImages(raw)};
     if (item.blockedByModeration) {
       delete item.caption; delete item.ownerFullName; delete item.locationName;
       item.displayUrl='';item.childPosts=[];
@@ -259,12 +279,13 @@ export async function processDiscoveryItems(items, {
     if (!raw || typeof raw!=='object' || Array.isArray(raw) || raw.error || raw.errorDescription) {providerErrors++;continue;}
     const key=postIdentity(raw);
     if(!key)continue;
-    const revision=postFingerprint({...raw,displayUrl:safeMediaUrl(raw.displayUrl),
-      childPosts:(Array.isArray(raw.childPosts)?raw.childPosts:[]).map(child=>({displayUrl:safeMediaUrl(child?.displayUrl)}))});
+    const revision=postFingerprint({...raw,...discoveryImages(raw)});
     const identity=key+':'+revision;
     if (batch.has(identity)) duplicates++;
     batch.add(identity);
-    latest.set(key,revision);
+    // A formerly public copy in the queue must not be fetched after a
+    // private response for the same post, even when its URLs did not change.
+    if (latest.get(key)!=='private') latest.set(key,blockedPost(raw)?'private':revision);
     incoming.set(key,raw);
   }
   // Oldest waiting media gets the first slot. Other slots favor evidenced
@@ -277,8 +298,23 @@ export async function processDiscoveryItems(items, {
   }).sort((a,b)=>b.priority-a.priority || a.index-b.index);
   const overdue=ordered.filter(v=>v.row.reason==='ocr-deferred').sort((a,b)=>a.row.firstSeenAt.localeCompare(b.row.firstSeenAt));
   if (overdue.length) ordered.unshift(...ordered.splice(ordered.indexOf(overdue[0]),1));
+  // A single large carousel used to take every slot. Give the oldest
+  // waiting post at least one, but leave room for offers we can finish
+  // with one image each. Their normal priority still decides ties.
+  const remainingImages=(raw,row)=>apifyAssets(raw).filter(url=>
+    !Object.hasOwn(row.ocr||{},discoveryVersion(new URL(url).pathname)));
+  const singles=new Set(ordered.filter(({raw,row})=>{
+    if (row===overdue[0]?.row || foodOfferIntent(raw.caption)<=0 || knownPostKeys.has(row.key)
+        || earlyPostRejection(raw,now,registry) || discoveryPostHold(raw,{moderation,meta,state,now})) return false;
+    const hash=postFingerprint(raw);
+    if (latest.has(row.key) && latest.get(row.key)!==hash) return false;
+    if (seen[row.key]?.hash===hash && !seen[row.key].ocrIncomplete && row.reason==='received') return false;
+    return remainingImages(raw,row).length===1;
+  }));
+  const first=overdue.length ? 1 : 0;
+  const queue=[...ordered.slice(0,first),...singles,...ordered.slice(first).filter(entry=>!singles.has(entry))];
   const offered=[];
-  for (const {raw,row} of ordered) {
+  for (const {raw,row} of queue) {
     if(!postIdentity(raw)) {
       work.defer(row,'missing-post-url');
       audit.push({status:'pending',reason:'missing-post-url',ocrUsed:false,ocrDeferred:false,ocrErrors:0});
@@ -309,9 +345,10 @@ export async function processDiscoveryItems(items, {
     const assets=apifyAssets(raw);
     const texts=row.ocr??={};
     let failed=false, errors=0;
-    const pending=()=>assets.filter(url=>!Object.hasOwn(texts,discoveryVersion(new URL(url).pathname)));
+    const pending=()=>remainingImages(raw,row);
+    const ceiling=row===overdue[0]?.row ? Math.max(1,LIMITS.ocrPosts-singles.size) : LIMITS.ocrPosts;
     if (!early) for (const url of pending()) {
-      if (!allowMedia || ocrCalls>=LIMITS.ocrPosts || (work.store.mediaHold && !(Date.parse(work.store.mediaHold)<=+now))) break;
+      if (!allowMedia || ocrCalls>=ceiling || (work.store.mediaHold && !(Date.parse(work.store.mediaHold)<=+now))) break;
       ocrCalls++;
       let media;
       const source=incoming.get(key);
