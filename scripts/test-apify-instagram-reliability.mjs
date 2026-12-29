@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectorState } from '../scraper/discovery-collector-state.js';
+import { discoveryCandidateHash } from '../scraper/discovery-work-handoff.js';
 import {
   buildShardedActorInput,
   classifyApifyApiFailure,
@@ -372,8 +373,44 @@ assert.equal(mergeTargetedApifyOutbox([pendingSeed], [pendingSeed], now).length,
   assert.equal(restored.discoveredAt,now.toISOString());
   assert.equal(restored.expires,new Date(+now+72*3600000).toISOString());
   assert.equal(restored.validUntil,restored.expires);
+  assert.equal(restored.expiresOriginal,restored.expires);
+  assert.equal(discoveryCandidateHash(restored),discoveryCandidateHash(next.outgoing().find(row=>row.key===postUrl).deal));
   assert.equal(resumeIdleApifyImport(next,replay.deals,later),null);
   assert.equal(mergeTargetedApifyOutbox([],[{...restored,expires:later.toISOString()}],later).length,0);
+}
+{
+  const first=new Date('2026-12-29T09:10:22.970Z');
+  const checked=new Date('2026-12-29T09:10:56.195Z');
+  const end='2027-01-01T09:10:22.970Z';
+  const legacy={...pendingSeed,expiryKind:'review-ttl',expirySource:'short-review-ttl',
+    pubDate:'2026-12-28T10:38:45.000Z',discoveredAt:checked.toISOString(),
+    expires:end,validUntil:'2027-01-01T09:10:56.195Z'};
+  const work=collectorState('apify-import',null,{now:first});
+  work.stage(work.receive(legacy.url,{postUrl:legacy.url}),legacy);
+  const assertDeadline=(deal,expected)=>{
+    assert.equal(deal.expiryKind,'review-ttl');
+    assert.deepEqual([deal.expires,deal.validUntil,deal.expiresOriginal],[expected,expected,expected]);
+  };
+  assert.equal(resumeIdleApifyImport(work,[{...legacy,price:42}],checked),null,
+    'matching URLs cannot bind a changed offer to stored original evidence');
+  const fixed=resumeIdleApifyImport(work,[legacy],checked);
+  assert.equal(fixed.alignedReviews,1);
+  assert.equal(fixed.restored,0);
+  assertDeadline(fixed.deals[0],end);
+  assert.equal(discoveryCandidateHash(fixed.deals[0]),discoveryCandidateHash(work.store.outbox[0].deal));
+  assert.equal(resumeIdleApifyImport(work,fixed.deals,checked),null,'repair is idempotent');
+  const earlier='2027-01-01T09:09:00.001Z';
+  for (const field of ['expires','validUntil','expiresOriginal']) {
+    const mixed={...legacy,[field]:earlier};
+    assertDeadline(mergeTargetedApifyOutbox([],[mixed],checked)[0],earlier);
+    assertDeadline(mergeTargetedApifyOutbox([mixed],[],checked)[0],earlier);
+    assert.equal(mergeTargetedApifyOutbox([],[mixed],new Date(earlier)).length,0);
+  }
+  const repeated=resumeApifyImport(work,[legacy],checked);
+  assertDeadline(repeated.deals[0],end);
+  assert.equal(discoveryCandidateHash(repeated.deals[0]),discoveryCandidateHash(work.store.outbox[0].deal));
+  const literal={...legacy,expiryKind:'date',expiresOriginal:'Bis 1. Jänner 2027'};
+  assert.deepEqual(mergeTargetedApifyOutbox([],[literal],checked),[literal]);
 }
 assert.equal(classifyApifyRunHealth({
   summary: { inspectedPosts: 18, acceptedDeals: 1, sources: { direct: { state: 'ok' } } },
