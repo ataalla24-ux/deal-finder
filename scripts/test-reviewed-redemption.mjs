@@ -47,3 +47,36 @@ test('the two matching hotel headlines retain distinct redemption venues and rev
     assert.equal(reviewedOffer(changed),changed);
   }
 });
+
+test('Silvester 2026 hours are temporary advice only and never extend or change redemption', () => {
+  const cases = [
+    { id: 'g2-1gkjf0g', brand: 'IKEA', type: 'gutschein',
+      title: '10 € Gutschein: Essen ab 10 €, Einkauf ab 50 € am selben Tag',
+      url: 'https://www.ikea.com/at/de/stores/wien-westbahnhof/ikea-wien-westbahnhof-angebote-pub1aba7a60/',
+      validUntil: '2026-12-31', expires: '2026-12-31T23:59:59.999Z', expirySource: 'url.dateHints',
+      description: 'Im Schwedischen Restaurant bei IKEA Wien Westbahnhof gibt es bei einer Konsumation ab 10 € einen 10-€-Gutschein für den Einkauf im Einrichtungshaus. Der Gutschein ist nur am selben Tag bei einem Einkaufswert ab 50 € einlösbar. Die Aktion gilt Montag bis Samstag, laut Anbieter vom 30.10. bis 31.12. Es handelt sich um einen Einkaufsgutschein, nicht um kostenloses Essen oder eine Barauszahlung.',
+    },
+    { id: 'meta-ig-18101671448672416', brand: 'Napoleon Wien', type: 'rabatt',
+      title: '50 % auf Kindergerichte bis 12 Jahre, Mo–Fr 15:30–17:30', url: 'https://www.instagram.com/p/DfZ9qMYsGRG/',
+      expires: '', expirySource: 'recurring-schedule',
+      description: 'Im Gasthaus Napoleon gibt es montags bis freitags von 15:30 bis 17:30 Uhr 50 % Rabatt auf Kindergerichte für Kinder bis 12 Jahre.',
+    },
+  ];
+  const now = new Date('2026-12-30T12:00:00Z');
+  for (const data of cases) {
+    const row = Object.freeze({ ...data, pipelineLifecycle: approved });
+    const output = reviewedOffer(row, now);
+    assert.ok(output.description.startsWith('Am 31.12.2026'));
+    assert.ok(output.description.includes(row.brand === 'IKEA' ? '15 Uhr' : '16 Uhr'));
+    assert.deepEqual({ ...output, description: row.description }, row);
+    assert.equal(reviewedOffer(output, now), output);
+    for (const at of [undefined, new Date('2026-12-28T12:00:00Z'), new Date('2026-12-31T23:00:00Z')])
+      assert.equal(reviewedOffer(row, at), row);
+    for (const change of [{description:'Anderer Deal'}, {expirySource:'manual'}, {validFrom:'2026-12-29'},
+      {redemption:{method:'provider_coupon'}}, {expires:'2027-01-01T00:00:00Z'}, {validUntil:'2027-01-01'},
+      {pipelineLifecycle:null},{url:'https://example.test/'}]) {
+      const altered = {...row, ...change};
+      assert.equal(reviewedOffer(altered, now), altered);
+    }
+  }
+});

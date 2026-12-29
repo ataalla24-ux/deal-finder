@@ -30,7 +30,7 @@ export function buildAppFeed(feed) {
     if (typeof row.id !== 'string' || !row.id.trim() || seen.has(row.id)) throw Error('Missing or duplicate live ID');
     seen.add(row.id);
     const review = reviewedOffer(row, now);
-    const deal = projectEnrichmentDeal({ ...reviewedRedemption(row), ...review?.fields });
+    const deal = projectEnrichmentDeal({ ...reviewedRedemption(row, now), ...review?.fields });
     const output = pick(deal, fields);
     if (['gratis','bogo','freebie'].includes(output.type)) output.type = offerTerms(deal).appType;
     const start = offerStart(deal);

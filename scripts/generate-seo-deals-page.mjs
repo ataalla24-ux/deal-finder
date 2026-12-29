@@ -386,7 +386,7 @@ function selectDeals(feed, now, mappedAddresses) {
     .filter((deal) => deal.displayTitle.length >= 8)
     .map(deal => {
       const article = websiteDealArticle(deal, BLOG_DIR, now.getTime());
-      deal = reviewedRedemption(deal);
+      deal = reviewedRedemption(deal, now);
       const copy = cardDetails(deal, article);
       const terms = offerTerms(deal);
       return { ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []),
