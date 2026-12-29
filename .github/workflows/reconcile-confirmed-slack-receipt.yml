@@ -1,0 +1,52 @@
+name: Reconcile confirmed Slack receipt
+# A single historical delivery lost its encrypted checkpoint after the
+# sender had committed the exact Slack thread and reply. No send capability.
+on:
+  workflow_dispatch:
+    inputs:
+      dispatch_run:
+        description: 'Original dispatch run with the independently confirmed reply'
+        required: true
+        type: string
+
+concurrency:
+  group: deal-state-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main' && inputs.dispatch_run == '52637369085'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Fetch the original input and dispatch commit as read-only data
+        run: |
+          git fetch --no-tags --depth=1 origin 5372a5584fccd19a9a3dc3e4024e9b26f3c5dc35 22b1da55571518230e797cf88b5fb7d88c6d4f95
+      - run: node --test scripts/test-reconcile-confirmed-slack-receipt.mjs
+      - name: Match the current encrypted outbox with the exact original and delivery
+        id: receipt
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scripts/reconcile-confirmed-slack-receipt.mjs
+      - name: Persist the authenticated Meta receipt
+        if: steps.receipt.outputs.changed == 'true'
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force meta-instagram
