@@ -927,6 +927,23 @@ function completedRemoteAudit(baseRef,headRef) {
     && typeof report.inputFeedVersion==='string' && report.inputFeedVersion===status.assessmentInputFeedVersion;
 }
 
+// Central refreshes Instagram evidence independently of Power. Its newer
+// observation invalidates the optional audit, never the Power observations.
+// Only discard the entire optional batch, leaving the audit due on main.
+function powerGraphRefresh(collector, standalone, inputs, baseRef, headRef) {
+  if (!standalone?.length || !collector.includes('docs/power-scraper-report.json') || !inputs
+      || headRef===baseRef || standalone.some(state=>!state.exists)) return false;
+  const graph='docs/instagram-graph-post-evidence.json';
+  const remote=mapInputHashes(headRef,inputs.map(input=>input.path));
+  const changed=inputs.filter(input=>remote.get(input.path)!==input.baseHash);
+  if (changed.length!==1 || changed[0].path!==graph || !remote.get(graph)
+      || changed[0].hash!==changed[0].baseHash) return false;
+  // Changed files still go through normal same-file conflict checks. An
+  // unchanged member of this four-file set cannot be replaced behind our back.
+  return collector.every(file=>standalone.some(state=>state.path===file)
+    || !pathChangedBetween(baseRef,headRef,file));
+}
+
 async function includeOverdueIntegrityFeed(options, dealsPath) {
   if (options.patterns.map(normalizeRepoPath).includes(dealsPath)) return;
   const policyPath = 'reviews/live-deal-integrity-policy.json';
@@ -1249,8 +1266,10 @@ async function main() {
       if (rejectedHead === headRef) throw new Error('git push refused without a branch change');
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
       if (viennaInputs) assertViennaDailyInputs(viennaInputs, headRef);
-      const collectorOnly = standalone && integrity?.enabled && completedRemoteAudit(baseRef,headRef);
-      if (collectorOnly) console.log('Concurrent integrity audit already current. Publishing only the requested collector files.');
+      const currentAudit = standalone && integrity?.enabled && completedRemoteAudit(baseRef,headRef);
+      const collectorOnly = currentAudit || powerGraphRefresh(collector, standalone, integrityConsistency, baseRef, headRef);
+      if (currentAudit) console.log('Concurrent integrity audit already current. Publishing only the requested collector files.');
+      else if (collectorOnly) console.log('Power: Instagram evidence changed. Optional integrity audit deferred. Publishing only the requested collector files.');
       // Always compare with the original checkout, including on push retries.
       const mapRemoteHashes = collectorOnly ? null : assertMapRemoteInputs(mapConsistency, headRef,
         attempt === 1 && process.env.APPROVAL_REPORT_MAP_CONFLICT === '1');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildInstagramDeliveryAudit, buildTikTokDeliveryAudit } from '../scraper/instagram-delivery-audit.js';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
-import { filterDuplicateDealsInRun } from '../scraper/slack-notify.js';
+import { filterDuplicateDealsInRun, normalizeDealWithGraphEvidence, validateAndDedupeDealsForSlack } from '../scraper/slack-notify.js';
 import { getEditorialRoundupPromotionReason } from '../scraper/promotion-quality-utils.js';
 
 const now = new Date('2026-11-10T21:25:42Z');
@@ -91,6 +91,50 @@ test('duplicate evidence cleanup cannot relax age, ordinary-price, contest or fo
     const result=await validateDealsForSlack([{...deal,metaGraphCaption:text}],{now,inspectDealUrlHealth:inspect(text)});
     assert.equal(result.allowedDeals.length,0);
     assert.match(result.results[0].decision.reasons.join('; '),expected);
+  }
+});
+
+test('one dated menu survives Graph and quoted or shortened previews without turning years into postcodes', async () => {
+  const at=new Date('2026-12-29T22:48:00Z');
+  const url='https://www.instagram.com/p/DhfUjyggCGc/', postKey='instagram:DhfUjyggCGc';
+  const owner='beispiel_lokal', mediaId='18109195697564854';
+  const caption='Verabschiedet das Jahr 2026! Grillplatte für 4 Personen ▪️ 4 Somun ▪️ 2x Kajmak '
+    +'▪️ 2x Ajvar 💰 Alles zusammen für nur 100 € 📅 31.12.2026 🕖 Abholung bis 19:00 Uhr. '
+    +'Jetzt telefonisch vorbestellen. Einen guten Rutsch! #Silvester2026 #Wien Neujahr2027';
+  const published='2026-12-28T10:47:42.000Z', until='2026-12-31T23:59:59.999Z';
+  const proof={postKey,url,ownerUsername:owner,mediaId,caption,isRepost:false,sourceAccountType:'merchant',
+    graphAccepted:true,sourcePublishedAt:published,sourcePublishedAtSource:'instagram-graph-timestamp',
+    verifiedAt:'2026-12-29T22:10:37.137Z',sourceTypes:['account'],sourceNames:['@'+owner]};
+  const raw={id:'meta-ig-'+mediaId,url,source:'Instagram',originSource:'Meta Instagram Business Discovery',
+    brand:'Beispiel Lokal',title:'Silvester-Grillplatte für vier Personen um nur 100 €',
+    description:caption,caption,ownerUsername:owner,sourceAccountType:'merchant',type:'rabatt',
+    category:'shopping',distance:'Wien',city:'Wien',viennaVerified:false,
+    viennaEvidence:{verified:true,source:'instagram-caption-hashtag',detail:'#wien',scope:'city'},
+    evidence:{mediaId,username:owner,sourceType:'account',sourceName:'@'+owner},
+    sourcePublishedAt:published,sourcePublishedAtSource:proof.sourcePublishedAtSource,
+    validFrom:'2026-12-31T00:00:00.000Z',validUntil:until,expires:until,expiryKind:'single',expirySource:'content-date'};
+  const run=async (preview,post=proof,fields={})=>{
+    const graphEvidence=new Map(post?[[postKey,post]]:[]);
+    const input=normalizeDealWithGraphEvidence({...raw,...fields},'meta-instagram',graphEvidence);
+    const result=await validateAndDedupeDealsForSlack([input],{now:at,graphEvidence,inspectDealUrlHealth:inspect(preview)});
+    return result.validation.results[0].decision.reasons;
+  };
+  for (const preview of [caption, 'Restaurant auf Instagram: "'+caption+'".',
+    caption.replace('Neujahr2027','#Neujahr2027'),caption.split('Jetzt')[0]+'…']) {
+    assert.deepEqual(await run(preview),[]);
+  }
+  for (const post of [null,{...proof,isRepost:true},{...proof,mediaId:'18100000000000000'},
+    {...proof,ownerUsername:'anderes_lokal'},{...proof,caption:caption.replace('#Wien','#wienfood')},
+    {...proof,caption:caption+' Nicht in Wien.'},{...proof,caption:caption+' Nur in Graz.'},
+    {...proof,caption:caption+' Abholung: 2026 Musterdorf.'},{...proof,caption:caption+' PLZ 2201.'}]) {
+    assert.ok((await run('',post)).includes('nicht eindeutig in Wien'));
+  }
+  for (const place of [{postalCode:'2026'},{address:'Musterweg 1, 8010 Graz'}]) {
+    assert.ok((await run('',proof,place)).includes('nicht eindeutig in Wien'));
+  }
+  for (const conflict of [caption.replace('100 €','110 €'),caption.replace('31.12.','30.12.'),
+    caption+' Nur für Mitglieder.', '▪️ Gratis Kaffee bei Bestellung am 31.12.2026.']) {
+    assert.match((await run(conflict)).join(' '),/Mehrfach-Roundup/);
   }
 });
 

@@ -75,7 +75,14 @@ function setup(t,advance) {
           if(advance==='receipt-race-terms') saveDiscoveryState(source,{...stored,
             outbox:[{...candidate,deal:{...candidate.deal,price:'5'}}]},{root:rival,key});
         }
-        if(advance==='ack')saveDiscoveryState(source,acked,{root:rival,key});
+        if(advance.startsWith('guides-')) {
+          fs.mkdirSync(path.join(rival,'scripts'));
+          fs.writeFileSync(path.join(rival,'scripts/generate-topic-guides.mjs'),'throw Error("blog script must not run");');
+          fs.writeFileSync(path.join(rival,'scripts/test-vienna-seo-pages.mjs'),'// guide test');
+          if(advance==='guides-runtime')fs.writeFileSync(path.join(rival,'scripts/commit-generated.mjs'),'// changed runtime');
+          if(advance==='guides-producer')saveDiscoveryState(source,{...initial,queue:[{key:'other'}]},{root:rival,key});
+        }
+        if(advance==='ack'||advance==='guides-ack')saveDiscoveryState(source,acked,{root:rival,key});
         if(advance==='producer')saveDiscoveryState(source,{...initial,queue:[{key:'other'}]},{root:rival,key});
         if(advance==='policy')fs.writeFileSync(path.join(rival,'policy.js'),'export const revision=2;');
         if(advance==='unknown-rotation') {
@@ -118,12 +125,12 @@ for(const [mode,code] of [['receipt-race-edited','concurrent-discovery-producer-
   assert.equal(f.pushes(),1);
   assert.equal(f.receipt(),false);
 });
-for(const mode of ['unrelated','ack','locked'])test('a proven main race retains new intake and '+mode+' updates',t=>{
+for(const mode of ['unrelated','ack','locked','guides-ack'])test('a proven main race retains new intake and '+mode+' updates',t=>{
   const f=setup(t,mode);
   assert.equal(f.publish().published,true);
   assert.equal(f.pushes(),2);
   assert.equal(f.receipt(),true);
-  assert.deepEqual(f.read(),{data:mode==='ack'?{...acked,queue:stored.queue}:stored,feed:{revision:1}});
+  assert.deepEqual(f.read(),{data:mode.endsWith('ack')?{...acked,queue:stored.queue}:stored,feed:{revision:1}});
 });
 for(const [mode,count] of [['lost-ack',1],['reset',2]])test('verified transport recovery: '+mode,t=>{
   const f=setup(t,mode);
@@ -133,6 +140,7 @@ for(const [mode,count] of [['lost-ack',1],['reset',2]])test('verified transport 
   assert.deepEqual(f.read(),{data:stored,feed:null});
 });
 for(const [mode,code,attempts] of [['busy','discovery-main-race',3],['policy','changed-discovery-source',1],
+  ['guides-runtime','changed-discovery-source',1],['guides-producer','concurrent-discovery-producer-change',1],
   ['unknown-rotation','changed-discovery-source',1],
   ['rate','discovery-git-push-rate-limit',1],['denied','discovery-git-push-access',1],
   ['wait','discovery-git-push-rate-limit',1],['other-parent','discovery-git-push-transport',1],

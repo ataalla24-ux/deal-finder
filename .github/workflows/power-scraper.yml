@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '30 5,13 * * *' # Morning and afternoon refresh (UTC)
   workflow_dispatch:
+    inputs:
+      recover_failed_run_id:
+        description: 'Only restore outstanding saved candidates from a recent failed publication (run ID). Leave empty for a normal scan.'
+        type: string
+        required: false
+        default: ''
 
 concurrency:
   group: power-scraper
@@ -11,6 +17,7 @@ concurrency:
 
 jobs:
   source-admission:
+    if: ${{ !inputs.recover_failed_run_id }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -90,3 +97,36 @@ jobs:
       - name: Commit pending power deals
         run: |
           node scripts/commit-generated.mjs --message "Refresh power deals $(date +%Y-%m-%d)" --files docs/deals-pending-power.json docs/power-scraper-report.json docs/deal-pipeline-last-run-power.json docs/deal-pipeline-runs-power.json
+
+  recover-pending:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_failed_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: node --test scripts/test-power-recover-pending.mjs
+      - name: Recover only saved Power candidates without requesting pages
+        id: recover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_RUN_ID: ${{ inputs.recover_failed_run_id }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scripts/recover-power-pending.mjs
+      - name: Commit recovered Power candidates for normal central review
+        if: steps.recover.outputs.added != '0'
+        run: |
+          node scripts/commit-generated.mjs --message "Recover outstanding Power candidates from stored observations" --files docs/deals-pending-power.json docs/power-scraper-report.json docs/deal-pipeline-last-run-power.json docs/deal-pipeline-runs-power.json

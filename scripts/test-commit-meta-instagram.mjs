@@ -27,7 +27,7 @@ function write(root, file, value) {
   fs.writeFileSync(target,typeof value==='string'?value:JSON.stringify(value)+'\n');
 }
 
-function fixture(t) {
+function fixture(t,initialFiles={}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'instagram-publisher-test-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const local = path.join(root,'local'), other = path.join(root,'other'), remote = path.join(root,'main.git');
@@ -77,7 +77,7 @@ function fixture(t) {
   write(other,'source-state/instagram-media-report.json',{version:1,status:'not-run'});
   write(other,pending,{deals:[]});
   write(other,evidence,graph(0,post('removed'),post('updated')));
-  advance({[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
+  advance({...initialFiles,[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
   git(root,'clone','--depth','1','--branch','main',pathToFileURL(remote).href,'local');
   fs.symlinkSync(fs.realpathSync(path.join(repository,'node_modules')),path.join(local,'node_modules'),'dir');
   const base=git(local,'rev-parse','HEAD');
@@ -334,4 +334,75 @@ test('unrelated reports never authorize a mixed runtime change or a symlink',t=>
   fs.symlinkSync('commit-generated.mjs',path.join(f.other,'scripts/editorial-revisit.mjs'));
   const next=f.advance({});
   assert.equal(f.run().status,1);assert.equal(f.main(),next);
+});
+
+const district='scripts/blog-district-guides.mjs';
+const beforeGuide=[
+  "export const districtReviewDay = '2026-12-03';",
+  'export const newDistrictGuides = [',
+  '  {',
+  "    code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'indian-meal', short: 'Abholrabatt',",
+  "    modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',",
+  "    focus: 'Abholen',",
+  "    intro: 'Alter Text',",
+  '    deals: [',
+  '    ],',
+  '    free: [',
+  '    ],',
+  '  },',
+  '].map(guide => ({ ...guide, slug: guide.key }));',
+  'export const districtGuideLinks = newDistrictGuides.map(g => [g.code,g.slug,g.short]);',
+  '',
+].join('\n');
+const afterGuide=beforeGuide.replace("modified: '2026-12-27', modifiedLabel: '27.", "modified: '2026-12-29', modifiedLabel: '29.")
+  .replace("focus: 'Abholen'", "focus: 'Buffet'").replace('Alter Text','Neuer Text')
+  .replace('    free: [',[
+    '    extraSections: [',
+    "      ['essen', 'Buffet am Bahnhof?', `<p>Am Pius-Parsch-Platz</p>`],",
+    '    ],',
+    '    free: [',
+  ].join('\n'));
+
+test('Meta commit across the Vienna blog and SEO test changes preserves the guide and the new authenticated candidates',t=>{
+  const f=fixture(t,{[district]:beforeGuide});
+  const changes={[district]:afterGuide,'docs/blog/index.html':'new blog','docs/sitemap.xml':'<sitemap/>'};
+  for(const name of ['blog-archive-review','blog-vienna-guides','generate-topic-guides','restaurant-guides',
+    'test-blog-catchup','test-blog-weekend','test-vienna-seo-pages']) {
+    changes['scripts/'+name+'.mjs']='throw Error("unrelated blog script must never run");\n';
+  }
+  const parent=f.advance(changes);
+  const result=f.run();
+  assert.equal(result.status,0,result.log);
+  assert.equal(result.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.equal(f.git(f.remote,'show','main:'+district),afterGuide.trim());
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+  assert.equal(f.read(scan).version,2);
+});
+
+test('guide changes cannot conceal runtime edits, altered district metadata, a policy change or a competing scan',t=>{
+  const f=fixture(t,{[district]:beforeGuide});
+  const rejected=changes=>{
+    const parent=f.advance({'scripts/test-blog-weekend.mjs':'// article tests',...changes});
+    const result=f.run();
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed on main/);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+  };
+  for(const unsafe of [
+    afterGuide.replace('Buffet am Bahnhof?', "x' + dangerousCall() + 'x"),
+    afterGuide.replace('Am Pius-Parsch-Platz','${dangerousCall()}'),
+    afterGuide.replace("short: 'Abholrabatt'", "short: 'Changed listing'"),
+    afterGuide.replace('guide.key','guide.name'),
+    afterGuide+'throw Error("unrelated");\n',
+  ]) rejected({[district]:unsafe});
+  for(const file of ['scripts/test-blog-new.mjs','scripts/generate-seo-deals-page.mjs','docs/deal-moderation.json',scan]) {
+    rejected({[district]:afterGuide,[file]:'changed'});
+    f.git(f.other,'restore','--source=HEAD^','--staged','--worktree','--',file);
+    f.advance({});
+  }
+  write(f.local,district,afterGuide);
+  const local=f.run();
+  assert.equal(local.status,1,local.log);
+  assert.match(local.log,/publication source changed locally/);
 });

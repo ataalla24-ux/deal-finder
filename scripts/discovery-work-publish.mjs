@@ -45,6 +45,35 @@ const independentReports=new Set([
   'scripts/vienna-archive/compare.mjs','scripts/vienna-archive/prepare.py',
   '.github/workflows/vienna-archive-audit.yml','.github/workflows/merchant-shadow.yml',
 ]);
+// The topic guide generator and its tests are run by the blog/website jobs.
+// Neither the collectors nor commit-generated load these entry points.
+// Keep shared rendering, policy, photo and publication utilities protected.
+const guideScripts=new Set([
+  'scripts/blog-archive-review.mjs','scripts/blog-vienna-guides.mjs',
+  'scripts/generate-topic-guides.mjs','scripts/restaurant-guides.mjs',
+  'scripts/test-blog-catchup.mjs','scripts/test-blog-weekend.mjs','scripts/test-vienna-seo-pages.mjs',
+]);
+const districtGuides='scripts/blog-district-guides.mjs';
+// An overdue integrity sweep can regenerate the SEO page in the final Meta
+// commit. That page and the visual catalogue import the district module, but
+// use only its links, district identity, short labels and photos. Compare the
+// complete blobs except for literal article copy. Never evaluate remote JS.
+function districtCopyOnly(check,before,after) {
+  function snapshot(id) {
+    const blob=check('cat-file','blob',id);
+    if(blob.status!==0 || /[\0\r\u2028\u2029\ufffd]/.test(blob.stdout)) return null;
+    const start=blob.stdout.indexOf('\nexport const newDistrictGuides = [\n');
+    const end=blob.stdout.indexOf('\n].map(guide =>',start);
+    if(start<0 || end<=start) return null;
+    const body=blob.stdout.slice(start,end)
+      .replace(/^    (intro|focus): '[^'\\\n]*',$/gm, "    $1: '',")
+      .replace(/^    modified: '\d{4}-\d\d-\d\d', modifiedLabel: '\d{1,2}\. [\p{L}]+ \d{4}',/gmu, "    modified: '', modifiedLabel: '',")
+      .replace(/^    extraSections: \[\n(?:      \['[a-z0-9-]+', '[^'\\\n]+', `[^`$\\\n]+`\],\n){1,8}    \],\n(?=    free: \[\n)/gm,'');
+    return blob.stdout.slice(0,start)+body+blob.stdout.slice(end);
+  }
+  const original=snapshot(before);
+  return original!==null && original===snapshot(after);
+}
 function independentRemoteInputs(inputs,root,base,head,metaProducer) {
   if(!inputs.length || ![base,head].every(ref=>/^[0-9a-f]{40}$/.test(ref))) return false;
   // Central executes slack-notify. Only the two upstream Instagram jobs
@@ -53,19 +82,22 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
     && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
     && process.env.GITHUB_REF==='refs/heads/main'
     && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
-  if(!inputs.every(file=>independentReports.has(file) ||
+  if(!inputs.every(file=>independentReports.has(file) || guideScripts.has(file) || file===districtGuides ||
     (upstream && ['scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
       'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
   const check=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,
     env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
   if(check('merge-base','--is-ancestor',base,head).status!==0) return false;
-  const diff=check('diff','--raw','--no-renames','-z',base,head,'--',...inputs);
+  const diff=check('diff','--raw','--no-abbrev','--no-renames','-z',base,head,'--',...inputs);
   if(diff.status!==0) return false;
   const rows=diff.stdout.split('\0'),pending=new Set(inputs);
   if(rows.pop()!=='' || rows.length!==2*pending.size) return false;
   for(let i=0;i<rows.length;i+=2) {
-    if(!/^:(?:100644|000000) (?:100644|000000) [0-9a-f]+ [0-9a-f]+ [AMD]$/.test(rows[i])
-      || !pending.delete(rows[i+1])) return false;
+    const file=rows[i+1];
+    const match=/^:(?:100644|000000) (?:100644|000000) ([0-9a-f]{40}) ([0-9a-f]{40}) ([AMD])$/.exec(rows[i]);
+    if(!match || !pending.delete(file)) return false;
+    if(guideScripts.has(file) && match[3]==='D') return false;
+    if(file===districtGuides && (match[3]!=='M' || !districtCopyOnly(check,match[1],match[2]))) return false;
   }
   return pending.size===0;
 }
