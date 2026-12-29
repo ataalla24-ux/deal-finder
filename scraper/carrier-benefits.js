@@ -220,6 +220,18 @@ export function parseDreiDetail(html, url, { previous = [], now = new Date(), li
   if (title.length > 210) return {reason:'offer-title-needs-manual-review'};
   const scope = /\bWien\b|Wiener\b/.test(allText) ? 'Wien / teilnehmende Standorte laut Anbieter' : 'Österreich';
   const viennaContext = allText.match(/[^.!?]{0,100}(?:Standorten von Wien|Adresse:\s*[^.!?]{0,100}\bWien|Museum[^.!?]{0,80}\bWien|Therme Wien)[^.!?]{0,80}/i)?.[0] || '';
+  // Two individual museum tickets. Illustration credits or a generic mention
+  // of Vienna in a different exhibition are insufficient location evidence.
+  if (/\/(?:mumok|leopold-museum)\/$/.test(url)) {
+    const mumok=url.endsWith('/mumok/');
+    const place=mumok ? allText.match(/inmitten des MuseumsQuartiers Wien\b/i)?.[0]
+      : allText.match(/Adresse:\s*Museumsplatz 1, 1070 Wien\b/i)?.[0];
+    if (!place || (mumok ? !/^mumok$/i.test(brand) : !/^Leopold Museum$/i.test(brand))
+      || !/\bTicket\b/i.test(offer) || !weekdays(offer).length) return {reason:'museum-ticket-conditions-unconfirmed'};
+    return {deal:makeDeal(CARRIER_SOURCES[0],{url,brand,title,facts,dates,
+      scope:mumok?'mumok, MuseumsQuartier Wien':place.replace(/^Adresse:\s*/i,''),
+      viennaContext:place},previous,now),viennaVenue:true};
+  }
   return {deal:makeDeal(CARRIER_SOURCES[0],{url,brand,title,facts,dates,scope,viennaContext,identity},previous,now)};
 }
 
@@ -519,7 +531,8 @@ export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache
     if (!cache.has('carrier:'+url)) cache.set('carrier:'+url,Promise.resolve().then(()=>get(url)));
     const page=await cache.get('carrier:'+url);
     if (page.finalUrl && page.finalUrl!==url) return {ok:false,reason:'foreign-carrier-redirect'};
-    const current=source.key==='drei-plus' ? parseDreiDetail(page.html,url,{previous:[deal],now}).deal
+    const drei=source.key==='drei-plus' ? parseDreiDetail(page.html,url,{previous:[deal],now}) : null;
+    const current=drei ? drei.deal
       : (url===source.url ? parseCarrierTeasers(page.html,source,{previous:[deal],now})
         : parseCarrierDetail(page.html,url,source.key,{previous:[deal],now})).deals.find(d=>d.id===deal.id);
     if (!current) return {ok:false,reason:'carrier-offer-not-current'};
@@ -534,7 +547,7 @@ export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache
       return {ok:true,current:true,deal:{...current,distance:'Schloss Schönbrunn, 1130 Wien'},viennaVenue:true,
         viennaBranchEvidence:location,branchEvidenceUrl:skatingVenue};
     }
-    return {ok:true,current:true,deal:current,
+    return {ok:true,current:true,deal:current,...(drei?.viennaVenue?{viennaVenue:true}:{}),
       ...(current.evidence.viennaContext ? {viennaBranchEvidence:current.evidence.viennaContext,branchEvidenceUrl:url} : {})};
   } catch(error) {return {ok:false,reason:error.message,...sourceFailureFields(error)};}
 }

@@ -315,3 +315,23 @@ test('Drei ice rink requires independent venue, same season and address, with no
   await assert.rejects(client.fetchVenuePage(venue),/robots disallow/);
   assert.equal(count,1);
 });
+
+test('Drei museum visits require both a day and specific location proof, with no inferred chain or end date',async()=>{
+  for (const [slug,brand,day,location] of [['mumok','mumok','Dienstag','inmitten des MuseumsQuartiers Wien'],
+    ['leopold-museum','Leopold Museum','Donnerstag','Adresse: Museumsplatz 1, 1070 Wien']]) {
+    const link=url.replace('pizza-mann',slug);
+    const html=detail({brand,offer:'Jeden '+day+' 1+1 Ticket gratis',conditions:'Einlösung per SMS und nur mit Code.'})
+      .replace('In allen Filialen Österreichs',location);
+    const current=parseDreiDetail(html,link,{now,listingOffer:'1+1 jeden '+day});
+    assert.ok(current.viennaVenue);
+    const checked=await verifyCarrierBenefit(current.deal,{now,fetchPage:async()=>({html,finalUrl:link})});
+    assert.ok(checked.viennaVenue);
+    assert.ok(checked.deal.distance.includes('Wien'));
+    assert.equal(checked.deal.validUntil,undefined);
+    assert.doesNotMatch(checked.deal.distance,/Filialen/);
+    const invalid=html.replace(location,'Foto in Wien');
+    assert.equal(parseDreiDetail(invalid,link,{now}).deal,undefined);
+    assert.equal(parseDreiDetail(html.replace('Jeden '+day,''),link,{now}).deal,undefined);
+    assert.equal((await verifyCarrierBenefit(current.deal,{now,fetchPage:async()=>({html:invalid,finalUrl:link})})).ok,false);
+  }
+});

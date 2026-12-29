@@ -105,3 +105,54 @@ assert.deepEqual(counts,{sourceCount:57,healthySources:33,failedSources:16,defer
 assert.equal(counts.healthySources+counts.failedSources+counts.deferredSources,counts.sourceCount);
 assert.equal(affected.length,26);
 assert.throws(()=>summarizePowerSources([{status:'unexpected'}]),/Unknown Power/);
+
+// These are synthetic pages. The ordinary card, recurring information and
+// handover paths all use the same Vienna day. An old receipt never rolls on.
+{
+  const {cityPages,officialCards,currentCityCards}=await import('../scraper/vienna-official-categories.js');
+  const now=new Date('2026-12-29T11:00:00Z');
+  const byName=name=>cityPages.find(s=>s.name===name);
+  const wien=byName('Wien Museum'), hgm=byName('Heeresgeschichtliches Museum'), kunst=byName('Kunsthalle Wien');
+  const first='<main><p>Jeden ersten Sonntag im Monat freier Eintritt in die Dauer- und Sonderausstellungen aller Standorte.</p><div>1040 Wien, Karlsplatz 8</div><p>Geschlossen immer montags sowie am 1.1., 1.5. und 25.12.</p></main>';
+  const arsenal='<main><p>Geschlossen am: 1. Jänner, Ostersonntag, 1. Mai, 1. November sowie 25. und 31. Dezember.</p><p>Führungen am ersten Sonntag kosten extra.</p><p>Freier Eintritt für alle an jedem ersten Sonntag im Monat.</p></main><footer><p>Heeresgeschichtliches Museum, Arsenal 1, 1030 Wien</p></footer>';
+  const last='<main><h2>Kunsthalle Wien Museumsquartier und Karlsplatz</h2><p>An jedem letzten Sonntag im Monat ermöglicht das Dorotheum freien Eintritt zu allen Ausstellungen.</p></main>';
+  const parse=(source,html,at=now)=>officialCards(html,source,source.url,at);
+  for(const [source,html,day] of [[wien,first,'2027-01-03'],[hgm,arsenal,'2027-01-03'],[kunst,last,'2027-01-31']]) {
+    const cards=parse(source,html);
+    assert.equal(cards.length,1,source.name);
+    const [deal]=cards;
+    assert.equal(deal.validFrom,day); assert.equal(deal.validUntil,day);assert.equal(deal.validOn,day);
+    assert.ok(deal.reviewRequired && !deal.approvedAt);
+    assert.equal(deal.type,'gratis');
+    assert.equal(deal.evidence.sourceUrl,source.url);
+    const row={status:'ok',httpStatus:200,policyVersion:2,checkedAt:now.toISOString(),lastSuccessfulAt:now.toISOString(),
+      cityPage:source.url,cityCards:cards,homepageDeals:[]};
+    assert.deepEqual(currentCityCards(source,row,now),cards);
+    assert.deepEqual(currentCityCards(source,row,new Date(+now+86400000)),[]);
+    for(const forged of [{approvedAt:now.toISOString()},{validUntil:'2099-12-31'},{description:'Alles gratis'},
+      {evidence:{...deal.evidence,recurrence:{...deal.evidence.recurrence,ordinal:'daily'}}}]) {
+      assert.deepEqual(currentCityCards(source,{...row,cityCards:[{...deal,...forged}]},now),[]);
+    }
+    const beforeClose=new Date(day+'T22:59:59Z'), afterClose=new Date(day+'T23:00:00Z');
+    const onDay=parse(source,html,beforeClose)[0];
+    assert.equal(onDay.id,deal.id);
+    assert.notEqual(parse(source,html,afterClose)[0]?.id,deal.id);
+    assert.deepEqual(currentCityCards(source,{...row,checkedAt:beforeClose.toISOString(),lastSuccessfulAt:beforeClose.toISOString(),cityCards:[onDay]},afterClose),[]);
+    assert.deepEqual(officialCards(html,source,source.url+'?x=1',now),[]);
+    for(const bad of [html.replace('Sonntag','Samstag').replaceAll('Sonntag','Montag'),html.replace('<main>', '<main hidden>'),
+      html.replace('Eintritt','Eintritt nur für Mitglieder'),html.replace('</main>','<p>Am Sonntag geschlossen.</p></main>'),
+      html.replace('Sonntag','Sonntag ausgenommen').replaceAll('Eintritt','kein Eintritt')]) assert.deepEqual(parse(source,bad),[],source.name);
+  }
+  assert.deepEqual(parse(wien,first,new Date('2033-12-30T12:00:00Z')),[]); // 1 January 2034
+  assert.deepEqual(parse(hgm,arsenal,new Date('2026-03-31T12:00:00Z')),[]); // Easter Sunday
+  assert.deepEqual(parse(hgm,arsenal,new Date('2026-10-31T12:00:00Z')),[]); // 1 November
+  assert.deepEqual(parse(hgm,arsenal.replace('1030 Wien','4020 Linz')),[]);
+  assert.deepEqual(parse(kunst,last.replace('letzten','ersten')),[]);
+  assert.equal(parse(kunst,last,new Date('2027-03-28T21:59:59Z'))[0].validOn,'2027-03-28');
+  assert.equal(parse(kunst,last,new Date('2027-03-28T22:00:00Z'))[0].validOn,'2027-04-25');
+  const explicit=term=>'<article><h2>Sonderausstellung</h2><p>Freier Eintritt in Wien '+term+'</p></article>';
+  assert.equal(parse(wien,explicit('jeden ersten Sonntag im Monat'))[0].validOn,'2027-01-03');
+  assert.equal(parse(wien,explicit('am 03.01.2027'))[0].validFrom,'2027-01-03');
+  for(const term of ['am 03.01.2027 nur mit Anmeldung','am 06.12.2026','am 10.01.2027','jeden Sonntag','jeden ersten Sonntag im Monat, außer im Jänner'])
+    assert.deepEqual(parse(wien,explicit(term)),[]);
+}
