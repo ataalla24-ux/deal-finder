@@ -12,6 +12,7 @@ import {runScheduledPowerSource} from '../scraper/power-source-scheduling.js';
 import {inspectCouponTools,inspectCouponRuntime} from './coupon-tools-preflight.mjs';
 import {applyCardEditorial} from '../scraper/deal-card-editor.js';
 import {publicationTitleIssue} from '../scraper/offer-title-utils.js';
+import {advanceDealLifecycle} from '../scraper/deal-lifecycle.js';
 import {reviewedRestaurantCards, allowedRestaurantCouponAsset} from '../scraper/reviewed-restaurant-coupons.js';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -594,6 +595,15 @@ test('only the two reviewed NORDSEE form edits get separate display titles after
     assert.deepEqual(draft,snapshot);
     assert.equal(publicationTitleIssue(original),'title-too-long');
     assert.ok(!publicationTitleIssue(draft));
+    const accepted = advanceDealLifecycle(draft,'manually-approved',{at:'2026-12-29T17:43:00Z'});
+    const published = advanceDealLifecycle(accepted,'published',{at:'2026-12-29T17:44:00Z'});
+    assert.deepEqual((await verifyOfficialFoodDeal(published,opts)).couponDisplay,verified.couponDisplay);
+    for (const changed of [
+      advanceDealLifecycle(published,'manually-rejected',{at:checked}),
+      advanceDealLifecycle(accepted,'published',{at:'2026-12-29T17:46:00Z'}),
+      {...published,liveEditedFields:['title']},
+      {...published,pipelineLifecycle:{stage:'published',manualDecision:'approved'}},
+    ]) assert.equal((await verifyOfficialFoodDeal(changed,opts)).ok,false);
     const {evidence} = draft;
     for (const change of [
       {title:rows[1-i][2]}, {title:title.replace(/\d+,\d+/,'1,99')}, {title:title+'!'},

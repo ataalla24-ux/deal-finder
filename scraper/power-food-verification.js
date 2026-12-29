@@ -83,13 +83,20 @@ const nordseeDisplays = new Map([
 
 function reviewedCouponDisplay(deal, extracted, source, now) {
   const display = nordseeDisplays.get(deal.id);
+  const lifecycle = deal.pipelineLifecycle;
+  const publishedAt = Date.parse(lifecycle?.publishedAt);
+  // Publication advances the stage without changing the last editorial edit.
+  // A new photo awaiting a reaction or a later edit is never an approval.
+  const reviewed = lifecycle?.manualDecision === 'approved' && (
+    (lifecycle.stage === 'manually-approved' && !lifecycle.publishedAt)
+    || (lifecycle.stage === 'published' && publishedAt >= Date.parse(deal.slackEditedAt)
+      && publishedAt >= Date.parse(lifecycle.manualDecisionAt) && publishedAt <= now.getTime()));
   if (!display || source.couponMedia !== 'nordsee-at-v1' || deal.title !== display.title
     || deal.editedInSlack !== true || deal.slackEditedAt !== display.editedAt
     || deal.slackFormEditTs !== String(Date.parse(display.editedAt) / 1000)
     || !Array.isArray(deal.slackEditedFields) || !deal.slackEditedFields.includes('title')
     || deal.lastSlackEditTs || deal.liveEditedAt || deal.liveEditedFields?.length
-    || deal.pipelineLifecycle?.stage !== 'manually-approved' || deal.pipelineLifecycle.manualDecision !== 'approved'
-    || deal.pipelineLifecycle.publishedAt || now.getTime() < Date.parse(display.editedAt)
+    || !reviewed || now.getTime() < Date.parse(display.editedAt)
     || deal.validUntil !== '2027-01-05' || deal.validOn || deal.validFrom || deal.expiryKind !== 'end'
     || deal.expires !== deal.validUntil || deal.expiresOriginal !== deal.validUntil
     || deal.expiryDisplayText !== 'bis 05.01.2027' || deal.validityText !== deal.expiryDisplayText
