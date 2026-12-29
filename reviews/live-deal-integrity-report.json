@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T22:54:43.341Z",
+  "checkedAt": "2026-12-29T22:55:51.189Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
-    "original": 40,
+    "original": 41,
     "partial": 40,
     "conflict": 0,
     "information": 4,
-    "open": 84,
+    "open": 85,
     "missingEvidence": 40,
     "informationReview": 4,
     "rows": [
@@ -17,7 +17,15 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "48afdb660e96828ae25e3a35aae5376e6286df482392947385efa1286287dc9b",
+        "receipt": "5e38b880deb6ec3411bfe1509a2d5538aeaee9dbb79ddecfbe85369df320b0d2",
+        "verifiedAt": "2026-12-29T21:51:38.493Z"
+      },
+      {
+        "id": "flight-f73a72dba5bc442b5ef5",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "23a0114bf9a62d539dc09da804e6ed01749425a0f4bd904e2586e9d3bb7fe49e",
         "verifiedAt": "2026-12-29T21:51:38.493Z"
       },
       {
@@ -810,11 +818,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-79268545ed40693e7cbf",
-  "assessedCount": 96,
-  "finalCount": 96,
+  "inputFeedVersion": "ff1-f33e866a3999422bf23b",
+  "assessedCount": 97,
+  "finalCount": 97,
   "assessedIds": [
     "flight-0dab97d50e8cb9191b4f",
+    "flight-f73a72dba5bc442b5ef5",
     "meta-ig-17888338026528890",
     "g2-1v82iwl",
     "flight-edb97cf1902cf8dd42ce",
@@ -913,6 +922,7 @@
   ],
   "finalIds": [
     "flight-0dab97d50e8cb9191b4f",
+    "flight-f73a72dba5bc442b5ef5",
     "meta-ig-17888338026528890",
     "g2-1v82iwl",
     "flight-edb97cf1902cf8dd42ce",
@@ -1009,10 +1019,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "36df7374b937e0040a4de6c527230d48fde409c38a4aca4154b9811e61b1de94",
+  "finalAssessedCoreHash": "65aec51b0cbecb2eb8d08213553e8bc6aa9e147ab441e94b3df06b92c2c47642",
   "source": [
     {
       "id": "flight-0dab97d50e8cb9191b4f",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-f73a72dba5bc442b5ef5",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2542,6 +2567,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-f73a72dba5bc442b5ef5",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-17888338026528890",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -3079,14 +3109,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 96,
+      "assessedCount": 97,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 96,
+      "keptCount": 97,
       "assessments": [
         {
           "id": "flight-0dab97d50e8cb9191b4f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-f73a72dba5bc442b5ef5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3665,14 +3701,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 96,
+      "assessedCount": 97,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 96,
+      "keptCount": 97,
       "assessments": [
         {
           "id": "flight-0dab97d50e8cb9191b4f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-f73a72dba5bc442b5ef5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -4270,7 +4312,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-29T22:54:43.341Z",
+      "at": "2026-12-29T22:55:51.189Z",
       "method": "current-lieferando-offer"
     },
     {
@@ -4290,7 +4332,7 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "at": "2026-12-29T22:54:43.341Z",
+      "at": "2026-12-29T22:55:51.189Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -4372,6 +4414,7 @@
   },
   "reviewIds": [
     "flight-0dab97d50e8cb9191b4f",
+    "flight-f73a72dba5bc442b5ef5",
     "meta-ig-17888338026528890",
     "g2-1v82iwl",
     "flight-edb97cf1902cf8dd42ce",
