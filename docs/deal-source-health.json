@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T14:44:43.917Z",
+  "generatedAt": "2026-12-29T15:12:42.047Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -612,7 +612,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 64,
+        "healthScore": 62,
         "totalDeals": 5
       },
       {
@@ -644,7 +644,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 67,
+        "missionFitScore": 63,
         "totalDeals": 5
       },
       {
@@ -679,7 +679,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 76,
         "totalDeals": 64,
-        "fresh1dCount": 10
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "events",
@@ -713,7 +713,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 69,
+        "precisionScore": 67,
         "totalDeals": 5
       },
       {
@@ -737,16 +737,16 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 5
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 55,
         "totalDeals": 64
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 54,
+        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok",
@@ -755,16 +755,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 46,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "sourceWeightScore": 43,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 43,
-        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -852,7 +852,7 @@
       "uniqueDeals": 2,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 2,
+      "fresh1dCount": 1,
       "fresh7dCount": 5,
       "viennaCount": 4,
       "foodDrinkCount": 5,
@@ -907,7 +907,7 @@
       },
       "uniqueRate": 0.4,
       "duplicateRate": 0.6,
-      "fresh1dRate": 0.4,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 1,
@@ -933,11 +933,11 @@
       "issues": [
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 64,
-      "missionFitScore": 67,
-      "coverageScore": 16,
-      "precisionScore": 69,
-      "sourceWeightScore": 56
+      "healthScore": 62,
+      "missionFitScore": 63,
+      "coverageScore": 15,
+      "precisionScore": 67,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "instagram-apify",
@@ -1030,7 +1030,7 @@
       "uniqueDeals": 61,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 10,
+      "fresh1dCount": 9,
       "fresh7dCount": 58,
       "viennaCount": 45,
       "foodDrinkCount": 25,
@@ -1072,7 +1072,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
@@ -1117,14 +1117,114 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 46,
+      "missionFitScore": 44,
       "coverageScore": 76,
-      "precisionScore": 59,
-      "sourceWeightScore": 56
+      "precisionScore": 58,
+      "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "joe",
+      "file": "deals-pending-joe.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "jö Bonus Club",
+      "totalDeals": 9,
+      "uniqueDeals": 9,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 9,
+      "promoCount": 6,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis Cherry Cream Latte mit jö",
+        "Gratis Ube Coconut Latte mit jö",
+        "Gratis Double Caramel Latte mit jö"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-29T15:10:52.258Z",
+        "finishedAt": "2026-12-29T15:11:10.614Z",
+        "observedAt": "2026-12-29T15:11:10.614Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-joe.json",
+        "counts": {
+          "rawCandidates": 9,
+          "normalizedCandidates": 9,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 9,
+          "rejectedDeals": 0
+        },
+        "durationMs": 18356,
+        "rejectedByReason": {},
+        "errorCount": 3,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80.3,
+      "topCategories": [
+        {
+          "value": "supermarkt",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "gratis",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 55,
+      "coverageScore": 17,
+      "precisionScore": 53,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "instagram-ai",
@@ -1870,106 +1970,6 @@
       "coverageScore": 28,
       "precisionScore": 34,
       "sourceWeightScore": 28
-    },
-    {
-      "sourceKey": "joe",
-      "file": "deals-pending-joe.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "jö Bonus Club",
-      "totalDeals": 9,
-      "uniqueDeals": 9,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 9,
-      "promoCount": 6,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis Cherry Cream Latte mit jö",
-        "Gratis Ube Coconut Latte mit jö",
-        "Gratis Double Caramel Latte mit jö"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-27T20:25:36.410Z",
-        "finishedAt": "2026-12-27T20:25:56.960Z",
-        "observedAt": "2026-12-27T20:25:56.960Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "deal-pipeline-last-run-joe.json",
-        "counts": {
-          "rawCandidates": 9,
-          "normalizedCandidates": 9,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 9,
-          "rejectedDeals": 0
-        },
-        "durationMs": 20550,
-        "rejectedByReason": {},
-        "errorCount": 3,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 80.3,
-      "topCategories": [
-        {
-          "value": "supermarkt",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
-        "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 55,
-      "coverageScore": 17,
-      "precisionScore": 53,
-      "sourceWeightScore": 39
     },
     {
       "sourceKey": "vienna-websites",
