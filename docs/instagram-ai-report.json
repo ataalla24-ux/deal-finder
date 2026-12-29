@@ -1,14 +1,14 @@
 {
-  "lastUpdated": "2026-12-29T09:55:31.560Z",
+  "lastUpdated": "2026-12-29T22:27:48.727Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52495441720",
-    "headSha": "ec8ecfcf89550b8fa316fbecd228cf1baff3866a",
-    "checkoutSha": "ec8ecfcf89550b8fa316fbecd228cf1baff3866a",
+    "runId": "52627003990",
+    "headSha": "c050295cab3fc359f1d2ca51a99b16dc2f3c564e",
+    "checkoutSha": "23b9b39498dfcf4369e7660ae1b35511c0dd44d6",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52495441720"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52627003990"
   },
   "config": {
     "maxCandidates": 120,
@@ -42,24 +42,24 @@
     "rateLimitedDuringRun": false
   },
   "watchlistAccounts": 88,
-  "discoveredCandidates": 1,
+  "discoveredCandidates": 2,
   "processing": {
-    "opening": 755,
-    "received": 554,
-    "added": 9,
-    "repeated": 545,
-    "closed": 1,
-    "merged": 0,
-    "pending": 762,
+    "opening": 767,
+    "received": 529,
+    "added": 20,
+    "repeated": 509,
+    "closed": 2,
+    "merged": 2,
+    "pending": 782,
     "awaitingDelivery": 1
   },
   "modelPending": 5,
   "retainedDeals": 1,
-  "beforeKnownPostFilter": 184,
+  "beforeKnownPostFilter": 175,
   "knownPostsSkipped": {
-    "already-queued-in-slack": 110,
-    "already-live": 19,
-    "seen-in-slack": 2
+    "already-queued-in-slack": 99,
+    "already-live": 21,
+    "seen-in-slack": 1
   },
   "acceptedDeals": 1,
   "recognizedFromPreviousOutput": 1,
@@ -69,19 +69,20 @@
     "reasons": {}
   },
   "heuristicAccepted": 0,
-  "heuristicAcceptedBeforeAi": 0,
-  "heuristicVetoedByAi": 0,
+  "heuristicAcceptedBeforeAi": 1,
+  "heuristicVetoedByAi": 1,
   "aiFreshnessVetoesIgnored": 0,
   "aiAccepted": 0,
-  "aiRescueCandidates": 0,
+  "aiRescueCandidates": 1,
   "aiRescued": 0,
   "aiUsage": {
-    "inputTokens": 0,
-    "outputTokens": 0,
-    "totalTokens": 0
+    "inputTokens": 13689,
+    "outputTokens": 8654,
+    "totalTokens": 22343
   },
   "aiHealth": {
     "status": "partial",
+    "requestMode": "background",
     "receiptPending": 5
   },
   "moderation": {
@@ -90,38 +91,30 @@
     "removedDeals": []
   },
   "search": {
-    "attemptedQueries": 0,
-    "stoppedReason": "search-cooldown",
-    "nextRetryAt": "2026-12-29T20:40:37.516Z",
-    "lastAttemptAt": "2026-12-28T20:40:37.349Z",
-    "nextQueryIndex": 44,
+    "attemptedQueries": 1,
+    "stoppedReason": "search-unavailable",
+    "nextRetryAt": "2026-12-30T22:26:27.840Z",
+    "lastAttemptAt": "2026-12-29T22:26:27.706Z",
+    "nextQueryIndex": 45,
     "boundedRetry": {
       "reason": "challenge-without-retry-after",
       "failures": 2,
-      "failedAt": "2026-12-28T20:40:37.516Z"
+      "failedAt": "2026-12-29T22:26:27.840Z"
     },
     "enabled": true,
     "queries": [
-      "site:instagram.com/reel wien schüler studenten essen gratis",
-      "site:instagram.com \"tastyfood.vienna\" wien angebot",
-      "site:instagram.com/p vienna brunch deal",
-      "site:instagram.com \"tastyfood.vienna\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com/reel wien gratis essen",
-      "site:instagram.com \"shaysfoodblog\" wien angebot",
-      "site:instagram.com/p wien gratis essen",
-      "site:instagram.com \"shaysfoodblog\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien gratis kaffee",
-      "site:instagram.com \"lisa.maria.b\" wien angebot",
+      "site:instagram.com \"viennafoodstories\" wien angebot",
       "site:instagram.com/p vienna free coffee",
-      "site:instagram.com \"lisa.maria.b\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"viennafoodstories\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel vienna free food",
-      "site:instagram.com \"auradoener.wien\" wien angebot",
+      "site:instagram.com \"koreanfoodvienna\" wien angebot",
       "site:instagram.com/p wien 1+1 restaurant",
-      "site:instagram.com \"auradoener.wien\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"koreanfoodvienna\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien 2 fuer 1 essen",
-      "site:instagram.com \"h11_grill\" wien angebot",
+      "site:instagram.com \"merkezrestaurant.at\" wien angebot",
       "site:instagram.com/p wien gratis frühstück eröffnung",
-      "site:instagram.com \"h11_grill\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"merkezrestaurant.at\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien neueroeffnung gratis",
       "site:instagram.com \"ciosgrill\" wien angebot",
       "site:instagram.com/p wien neueroeffnung gratis",
@@ -143,26 +136,43 @@
       "site:instagram.com/p wien kebab angebot",
       "site:instagram.com \"zushimarket\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien 1+1 pizza",
-      "site:instagram.com \"centimeter_vienna\" wien angebot",
+      "site:instagram.com \"huhu.hotpot_vienna\" wien angebot",
       "site:instagram.com/p wien zweiter kaffee gratis",
-      "site:instagram.com \"centimeter_vienna\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"huhu.hotpot_vienna\" gratis OR aktion OR \"1+1\"",
       "site:instagram.com/reel wien gratis burger neueröffnung",
-      "site:instagram.com \"vapiano_austria\" wien angebot",
+      "site:instagram.com \"schnitzelhomechicken\" wien angebot",
       "site:instagram.com/p wien mittagsmenü angebot",
-      "site:instagram.com \"vapiano_austria\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com \"santos.mex.vienna\" wien angebot",
-      "site:instagram.com \"santos.mex.vienna\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com \"honu.tikibowls\" wien angebot",
-      "site:instagram.com \"honu.tikibowls\" gratis OR aktion OR \"1+1\"",
-      "site:instagram.com \"radatzwien\" wien angebot",
-      "site:instagram.com \"radatzwien\" gratis OR aktion OR \"1+1\""
+      "site:instagram.com \"schnitzelhomechicken\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien schüler studenten essen gratis",
+      "site:instagram.com \"yu.noodle_hotpot_vienna\" wien angebot",
+      "site:instagram.com/p vienna brunch deal",
+      "site:instagram.com \"yu.noodle_hotpot_vienna\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com/reel wien gratis essen",
+      "site:instagram.com \"alpizena.pizza\" wien angebot",
+      "site:instagram.com/p wien gratis essen",
+      "site:instagram.com \"alpizena.pizza\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"auradoener.wien\" wien angebot",
+      "site:instagram.com \"auradoener.wien\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"h11_grill\" wien angebot",
+      "site:instagram.com \"h11_grill\" gratis OR aktion OR \"1+1\"",
+      "site:instagram.com \"tastyfood.vienna\" wien angebot",
+      "site:instagram.com \"tastyfood.vienna\" gratis OR aktion OR \"1+1\""
     ],
     "discovered": 0,
-    "errors": []
+    "errors": [
+      {
+        "query": "site:instagram.com/reel wien gratis essen",
+        "error": "Search challenge; no bypass attempted",
+        "httpStatus": 403,
+        "retryAt": "",
+        "retryAfterProvided": false
+      }
+    ]
   },
-  "existingCandidates": 297,
+  "existingCandidates": 270,
   "tavilyIndexLeads": 20,
-  "awaitingWebAccess": 14,
+  "awaitingWebAccess": 24,
+  "localGraphOriginals": 0,
   "deferredWebLinks": [],
   "seedUrls": 0,
   "profileDiscovery": {
@@ -182,16 +192,16 @@
   "previewFetch": {
     "attempted": 0,
     "structuredEvidence": 0,
-    "deferred": 1,
+    "deferred": 2,
     "stoppedReason": "web-access-cooldown",
     "nextRetryAt": "2026-12-31T19:10:39.890Z"
   },
   "duplicateReview": {
-    "checked": 14,
-    "exact": 0,
-    "held": 14,
-    "merged": 0,
-    "webHeld": 14
+    "checked": 19,
+    "exact": 2,
+    "held": 17,
+    "merged": 2,
+    "webHeld": 24
   },
   "webAccess": {
     "all": {
@@ -210,7 +220,8 @@
   ],
   "aiErrors": [],
   "rejectionReasons": {
-    "kein starkes Gratis-/Deal-Signal im Instagram-Post": 1
+    "LLM hat Kandidat abgelehnt: Restaurantempfehlung mit Gerichtspreis, aber ohne ausgewiesenen Rabatt oder sonstige Aktion.": 1,
+    "LLM hat Kandidat abgelehnt: Der kostenlose Online-Check ist konkret beschrieben, aber Wien erscheint nur als Schlagwort. Ein Wiener Bezug des Angebots ist nicht belegt.": 1
   },
   "terminalRejected": [
     {
@@ -27815,23 +27826,48 @@
   ],
   "freshRejected": [
     {
-      "url": "https://www.instagram.com/reel/DhdkKHnv_9f/",
-      "score": 57,
-      "source": "instagram-apify, meta-instagram, wien-combined, instagram-apify, meta-instagram",
-      "reason": "kein starkes Gratis-/Deal-Signal im Instagram-Post",
+      "url": "https://www.instagram.com/p/DhhxP56Ao5q/",
+      "score": 98,
+      "source": "meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Der kostenlose Online-Check ist konkret beschrieben, aber Wien erscheint nur als Schlagwort. Ein Wiener Bezug des Angebots ist nicht belegt.",
       "reasons": [
         "vienna-instagram-post",
+        "deal-signal",
         "food-drink",
+        "current-language",
         "existing-source-context",
         "known-source",
-        "age-1d"
+        "age-0d"
       ],
-      "pubDate": "2026-12-27T18:25:37.000Z",
-      "ageDays": 1,
-      "ageDaysExact": 1.65,
+      "pubDate": "2026-12-29T09:35:59.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.54,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "Gold essen für 1.60 €? Das geht bei 📍 Momoya Sushi Deli, 1030 \".",
-      "textSample": "Gold essen für 1.60€? Das geht bei 📍 Momoya Sushi Deli, 1030 #asianfood #sushi #wien #vienna #viennafood Gold essen für 1.60 €? Das geht bei 📍 Momoya Sushi Deli, 1030 \". Gold essen für 1.60€? Das geht bei 📍 Momoya Sushi Deli, 1030 #asianfood #sushi #wien #vienna #viennafood",
+      "title": "Dann schauen wir uns Ihren Auftritt kostenlos an",
+      "textSample": "Kurze Frage: Was steht heute bei Google, wenn jemand nach Ihrem Betrieb sucht? Gerade zwischen den Feiertagen schauen viele schnell nach, wer offen hat. Drei Tage sollten Sie jetzt eintragen: 31. Dezember, 1. Jänner und 6. Jänner. Der letzte wird gern vergessen. 😉 Wie es geht, sehen Sie auf Bild 3. Der Kaffee läuft inzwischen durch. ☕ Sie geben das lieber a",
+      "ownerUsername": "",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/reel/DhiK6M2xbnF/",
+      "score": 76,
+      "source": "meta-instagram, wien-combined, meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Restaurantempfehlung mit Gerichtspreis, aber ohne ausgewiesenen Rabatt oder sonstige Aktion.",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "existing-source-context",
+        "known-source",
+        "age-0d"
+      ],
+      "pubDate": "2026-12-29T13:21:50.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.38,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 € 📍 Only Noodle",
+      "textSample": "Mit der U4 nach China? 🇨🇳 Bei Only Noodle in Hietzing wird der Teig mit der Hand gezogen, und die Biang Biang Nudeln sind so breit wie mein Gürtel 😳 An jedem Bissen hängt diese würzige Soße, bisschen ölig, ja, aber extremst lecker. Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 €",
       "ownerUsername": "",
       "ownerRole": "merchant",
       "scoutUsername": "",
@@ -27840,23 +27876,48 @@
   ],
   "rejected": [
     {
-      "url": "https://www.instagram.com/reel/DhdkKHnv_9f/",
-      "score": 57,
-      "source": "instagram-apify, meta-instagram, wien-combined, instagram-apify, meta-instagram",
-      "reason": "kein starkes Gratis-/Deal-Signal im Instagram-Post",
+      "url": "https://www.instagram.com/reel/DhiK6M2xbnF/",
+      "score": 76,
+      "source": "meta-instagram, wien-combined, meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Restaurantempfehlung mit Gerichtspreis, aber ohne ausgewiesenen Rabatt oder sonstige Aktion.",
       "reasons": [
         "vienna-instagram-post",
-        "food-drink",
+        "deal-signal",
         "existing-source-context",
         "known-source",
-        "age-1d"
+        "age-0d"
       ],
-      "pubDate": "2026-12-27T18:25:37.000Z",
-      "ageDays": 1,
-      "ageDaysExact": 1.65,
+      "pubDate": "2026-12-29T13:21:50.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.38,
       "postDateSource": "instagram-graph-timestamp",
-      "title": "Gold essen für 1.60 €? Das geht bei 📍 Momoya Sushi Deli, 1030 \".",
-      "textSample": "Gold essen für 1.60€? Das geht bei 📍 Momoya Sushi Deli, 1030 #asianfood #sushi #wien #vienna #viennafood Gold essen für 1.60 €? Das geht bei 📍 Momoya Sushi Deli, 1030 \". Gold essen für 1.60€? Das geht bei 📍 Momoya Sushi Deli, 1030 #asianfood #sushi #wien #vienna #viennafood",
+      "title": "Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 € 📍 Only Noodle",
+      "textSample": "Mit der U4 nach China? 🇨🇳 Bei Only Noodle in Hietzing wird der Teig mit der Hand gezogen, und die Biang Biang Nudeln sind so breit wie mein Gürtel 😳 An jedem Bissen hängt diese würzige Soße, bisschen ölig, ja, aber extremst lecker. Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 €",
+      "ownerUsername": "",
+      "ownerRole": "merchant",
+      "scoutUsername": "",
+      "merchantUsername": ""
+    },
+    {
+      "url": "https://www.instagram.com/p/DhhxP56Ao5q/",
+      "score": 98,
+      "source": "meta-instagram",
+      "reason": "LLM hat Kandidat abgelehnt: Der kostenlose Online-Check ist konkret beschrieben, aber Wien erscheint nur als Schlagwort. Ein Wiener Bezug des Angebots ist nicht belegt.",
+      "reasons": [
+        "vienna-instagram-post",
+        "deal-signal",
+        "food-drink",
+        "current-language",
+        "existing-source-context",
+        "known-source",
+        "age-0d"
+      ],
+      "pubDate": "2026-12-29T09:35:59.000Z",
+      "ageDays": 0,
+      "ageDaysExact": 0.54,
+      "postDateSource": "instagram-graph-timestamp",
+      "title": "Dann schauen wir uns Ihren Auftritt kostenlos an",
+      "textSample": "Kurze Frage: Was steht heute bei Google, wenn jemand nach Ihrem Betrieb sucht? Gerade zwischen den Feiertagen schauen viele schnell nach, wer offen hat. Drei Tage sollten Sie jetzt eintragen: 31. Dezember, 1. Jänner und 6. Jänner. Der letzte wird gern vergessen. 😉 Wie es geht, sehen Sie auf Bild 3. Der Kaffee läuft inzwischen durch. ☕ Sie geben das lieber a",
       "ownerUsername": "",
       "ownerRole": "merchant",
       "scoutUsername": "",
