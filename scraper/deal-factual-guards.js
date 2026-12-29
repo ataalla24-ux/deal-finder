@@ -1,3 +1,5 @@
+import { organicFoodPhrase } from './social-food-signals.js';
+
 const text = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 
 export function locationConflictReason(deal = {}) {
@@ -37,6 +39,17 @@ export function isDirectMessageInstruction(value) {
   return /\b(?:per|via|als|by|direkt\s+per)\s+DM\b|\bDM\s+(?:me|us|to|for|your|zur|für|fuer|anmeldung|details?|infos?|booking)\b/i.test(text(value));
 }
 
+function originalZeroPrice(deal, caption) {
+  if (deal.source !== 'Instagram' || !['Apify 2 Vienna Food Discovery','Meta Instagram Business Discovery',
+      'Meta Instagram Hashtag API','Meta Instagram Tagged Media API'].includes(deal.originSource)) return false;
+  const original = deal.originalCaption || deal.caption;
+  if (!original || text(original) !== caption || deal.metaGraphCaption && text(deal.metaGraphCaption) !== caption) return false;
+  const phrase = organicFoodPhrase(original);
+  return phrase?.type === 'gratis' && /(?:für|fuer) 0(?:[.,]00)? *(?:euro?|€)$/iu.test(phrase.evidence)
+    && [phrase.evidence, caption].includes(text(deal.title))
+    && !/(?:€|\beuro?\b|%)/iu.test(caption.replace(phrase.evidence,''));
+}
+
 export function normalizeDealFacts(deal = {}) {
   const result = { ...deal };
   const caption = text(deal.description || deal.evidence?.textSample);
@@ -44,7 +57,7 @@ export function normalizeDealFacts(deal = {}) {
     const merchant = explicitFoodMerchant(deal);
     if (merchant) result.brand = merchant;
   }
-  if (deal.type === 'gratis' && /(?:\d\s*€|€\s*\d|\d\s*Euro\b)/i.test(deal.title || '')
+  if (deal.type === 'gratis' && /(?:\d\s*€|€\s*\d|\d\s*Euro\b)/i.test(deal.title || '') && !originalZeroPrice(deal,caption)
     && !/\b(?:gratis|kostenlos\w*|free|geschenkt|1\s*\+\s*1|2\s*(?:für|for)\s*1)\b/i.test(`${deal.title || ''} ${caption}`)) result.type = 'rabatt';
   return result;
 }

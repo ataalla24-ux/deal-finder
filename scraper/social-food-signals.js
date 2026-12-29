@@ -23,9 +23,47 @@ export function isSocialRepost(raw) {
     || /(?:^|[\s#])(?:repost(?:ed)?|regram|throwback|rückblick|rueckblick)(?=[\s:@.!#]|$)/iu.test(raw?.caption || '');
 }
 
+// Product and benefit must be adjacent in the original organic caption.
+// The alias is only for re-running the existing classifiers. Never use it
+// as evidence, copy, a calculated saving or a substitute for the original.
+const item = '(?:pizza|burger|kaffee|coffee|espresso|döner|kebab|kebap|croissant|sushi|bowl|eis|falafel)';
+const pairItem = '(?:pizzen|kaffees|burgers|coffees|pizzas|' + item + ')';
+const flags = 'iu';
+const pair = new RegExp('^(?:2|zwei) (' + pairItem + ') zum preis von (?:1|ein(?:em|er|es))\\b', flags);
+const buyGet = new RegExp('^buy one (' + item + '),? get one free\\b', flags);
+const second = new RegExp('^(' + item + ') kaufen,? zweite[rs]? \\1 (?:gratis|kostenlos)\\b', flags);
+const gift = new RegExp('^(?:ein(?:e|en)? )?(' + item + ') (?:geschenkt\\b|(?:geht )?aufs haus\\b|(?:für|fuer) 0(?:[.,]00)? *(?:euro?\\b|€))', flags);
+const reduction = new RegExp('^(' + item + ') (?:zum halben preis|um die hälfte (?:reduziert|günstiger|billiger)|(?:um )?([1-9]\\d?) *% billiger)\\b', flags);
+const negatedGift = new RegExp('\\b(?:kein[ersn]?|nicht|nie)\\s+' + item + '\\s+(?:geschenkt|für 0|aufs haus)\\b', flags);
+const uncertainGift = new RegExp('\\b' + item + '\\s+geschenkt\\s*\\?', flags);
+
+export function organicFoodPhrase(caption) {
+  if (typeof caption !== 'string' || caption.length > 4000 || isSocialRepost({caption})
+      || /[?<>]|\b(?:kein\w*|nicht|nie|not|no|never|vielleicht|wenn|wäre|könnte\w*|gewinn\w*|verlos\w*|glück|beispiel|chance|giveaway|raffle|win|vorbei|abgelaufen|beendet|ausverkauft|expired|ended|sold out|gestern|yesterday|bisher|früher|statt|aufpreis|zuschlag|gebühr\w*|pfand|mindest\w*|liefer\w*|versand|job\w*|mitarbeiter\w*|firmen\w*|b2b|nur für)\b|\bab \d+\s*(?:eur|€)/iu.test(caption)) return null;
+  const text = caption.trim().replace(/[^\S\n\r]+/gu, ' ')
+    .replace(/^(?:[^\p{L}\d#@/_\r\n-]+)?(?:(?:wien|vienna|nur heute|heute|jetzt)[: ]+)?/iu, '');
+  const two = text.match(pair) || text.match(buyGet) || text.match(second);
+  const free = text.match(gift);
+  const match = two || free || text.match(reduction);
+  if (!match) return null;
+  const after = text.slice(match[0].length);
+  if (after && !/^(?:[.,!;](?=\s|$)|[\r\n]| (?:in|bis|am|heute|nur heute|für alle|bei uns)\b)/iu.test(after)) return null;
+  // A second price or benefit may belong to a different menu item.
+  if (/[€%$]|\b(?:eur(?:o)?|gratis|kostenlos\w*|free|geschenkt|1\s*\+\s*1|bogo|halben preis|rabatt|discount)\b/iu.test(after)) return null;
+  if (free && /\b(?:kauf\w*|bestell\w*|mitglied\w*|ab|beim|buchung|abo|vertrag|zu jedem|gratis dazu|konsumation|verzehr|hauptgericht|hauptspeise|stempel\w*|zweite\w*|bezahlt\w*)\b/iu.test(caption)) return null;
+  const product = ({pizzen:'Pizza',pizzas:'Pizza',kaffees:'Kaffee',burgers:'Burger',coffees:'Coffee'})[match[1].toLowerCase()] || match[1];
+  if (two) return { type:'bogo', evidence:match[0], alias:'1+1 '+product };
+  if (free) return { type:'gratis', evidence:match[0], alias:'Gratis '+product };
+  const percent = Number(match[2] || 50);
+  return { type:'rabatt', evidence:match[0], alias:product+' '+percent+' % günstiger', percent };
+}
+
 export function ambiguousFoodOffer(text) {
   // A pair for €1 or €1.99 is a bundle price, not proof of a free second item.
   if (/\b2\s*(?:f[üu]r|fuer|for)\s*1(?:[.,]\d+|(?:,[-–])?\s*(?:€|eur(?:o)?\b|\$))/iu.test(text)) return 'ambiguous-bundle-price';
+  if (/\b(?:2|zwei|two)\s+[\p{L}]+(?:\s+to go)?\s+(?:zum preis von|for the price of)\s+1(?:[.,]\s*\d|(?:,\s*[-–])?\s*(?:€|eur(?:o)?\b|\$|usd\b))/iu.test(text)) return 'ambiguous-bundle-price';
+  if (negatedGift.test(text)) return 'negated-offer';
+  if (uncertainGift.test(text)) return 'ambiguous-gift';
   if (/\b(?:kein(?:e|en|er|es)?|nicht|nie|no|not|never)\s+(?:mehr\s+|longer\s+)?(?:gratis\w*|kostenlos\w*|free|rabatt|discount|1\s*\+\s*1|2\s*(?:für|fuer|for)\s*1|bogo)\b/iu.test(text))
     return 'negated-offer';
   // A dated exception inside a weekly flyer cannot inherit the weekly end.
@@ -92,7 +130,9 @@ export function foodReviewPriority(row) {
       const prices = pair && (text.match(/€|\beur(?:o)?\b/giu)||[]).length===2
         && Number(pair[1].replace(',','.'))>0 && Number(pair[1].replace(',','.'))<=0.6*Number(pair[2].replace(',','.'));
       const extra = /\b(?:1\s*\+\s*1|bogo|gratis|kostenlos\w*|free)\b(?!\s*(?:versand|lieferung|delivery|shipping|wifi|wlan|download|flow)\b)/iu.test(text.replace(/\b(?:gluten|sugar|alcohol|nut|dairy|fat)[- ]free\b/giu,''));
-      const benefit = foodOfferIntent(text)>0 || (food && (high || prices || extra)) || (low && (launch || short || hasDiscountHint(text)));
+      const explicit = organicFoodPhrase(text);
+      const benefit = foodOfferIntent(text)>0 || (explicit && (explicit.percent ?? 100) >= 40)
+        || (food && (high || prices || extra)) || (low && (launch || short || hasDiscountHint(text)));
       if(benefit) best=Math.max(best,4+2*Number(short)+Number(launch));
       else if(launch && hasDiscountHint(text)) best=Math.max(best,1);
     }

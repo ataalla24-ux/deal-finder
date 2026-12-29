@@ -8,7 +8,7 @@ import { evaluateInstagramOfferTiming } from './instagram-ai-validity-utils.js';
 import { parseExpiryShape } from './expiry-utils.js';
 import { relativeCaptionValidity } from '../apify/instagram-vienna-food-offers/src/validity-utils.js';
 import { concreteFoodOfferTitle, socialOfferDisplayText } from './offer-title-utils.js';
-import { ambiguousFoodOffer, isSocialRepost, socialFoodDraft } from './social-food-signals.js';
+import { ambiguousFoodOffer, isSocialRepost, organicFoodPhrase, socialFoodDraft } from './social-food-signals.js';
 import { isViennaFoodGuide, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { coverageUsername } from './instagram-daily-coverage.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
@@ -266,8 +266,14 @@ export function classifyDiscoveryPost(raw, { now = new Date(), registry = {}, oc
   if (/\b(?:kein\w*|nicht|no|not)\s+(?:1\s*[+&]\s*1|2\s*(?:für|fuer|for)\s*1|bogo)\b/i.test(signal)) {
     return { deal: null, rejectReason: 'negated-offer' };
   }
-  // Inflected German product names are classification aliases, never rewritten evidence.
-  const foodReason = getAdFoodBenefitRejection(signal.replace(/\bBurgers\b/gi, 'Burger').replace(/\bKaffees\b/gi, 'Kaffee'));
+  // Only a complete original caption can supply a new product phrase.
+  // Preserve all exclusions, terms, evidence and the existing OCR path.
+  const offer = !ocrText && organicFoodPhrase(raw.caption);
+  const phrase = offer && signal.includes(offer.evidence) ? offer : null;
+  const foodCheck = text => getAdFoodBenefitRejection(text.replace(/\bBurgers\b/gi, 'Burger').replace(/\bKaffees\b/gi, 'Kaffee'));
+  let foodReason = foodCheck(signal);
+  if (phrase && ['no-consumer-food-benefit','non-food-ad'].includes(foodReason))
+    foodReason = foodCheck(signal.replace(phrase.evidence, phrase.alias));
   if (foodReason) return { deal: null, rejectReason: foodReason };
   const location = plain(raw.locationName);
   const trusted = account?.accountType === 'merchant' && account.viennaVerified === true;
@@ -281,11 +287,11 @@ export function classifyDiscoveryPost(raw, { now = new Date(), registry = {}, oc
   const until = viennaBoundary(relative?.validUntil || timing.offerWindow?.endDate || captionDate.validUntil || captionDate.validOn, true);
   const from = viennaBoundary(relative?.validFrom || timing.offerWindow?.startDate || captionDate.validFrom || captionDate.validOn, false);
   if (timing.yesterdayOnly || (until && Date.parse(until) < +now)) return { deal: null, rejectReason: 'expired-offer' };
-  const bogo = /\b(?:1\s*[+&]\s*1|2\s*(?:für|fuer|for)\s*1|bogo)\b/i.test(signal);
+  const bogo = phrase?.type === 'bogo' || /\b(?:1\s*[+&]\s*1|2\s*(?:für|fuer|for)\s*1|bogo)\b/i.test(signal);
   const benefitText = signal
     .replace(/\b(?:gluten|sugar|lactose|dairy|alcohol|caffeine|cruelty|plastic|smoke|fat|nut|gmo)[- ]free\b/gi, '')
     .replace(/\b(?:gratis|kostenlos\w*|free)\s+(?:wifi|wlan|parking|lieferung|versand|shipping|delivery)\b/gi, '');
-  const free = /\b(?:gratis|kostenlos\w*|geschenkt|free|umsonst)\b/i.test(benefitText);
+  const free = phrase?.type === 'gratis' || /\b(?:gratis|kostenlos\w*|geschenkt|free|umsonst)\b/i.test(benefitText);
   const result = normalizeApifyItem({
     url: raw.url || raw.postUrl, postPublishedAt: published,
     caption: signal, description: signal, ownerUsername: username, ownerFullName: raw.ownerFullName,
@@ -294,7 +300,10 @@ export function classifyDiscoveryPost(raw, { now = new Date(), registry = {}, oc
     ...(trusted ? { viennaEvidence: { type: 'merchant-registry', values: [username] } } : {}),
   }, { now });
   if (!result.deal) return result;
-  const title = (trusted && !ocrText && socialFoodDraft(raw.caption)?.title)
+  // Keep the paid quantity visible. A later reader must not infer a free
+  // single item from "buy one pizza, get one free".
+  const phraseTitle = phrase?.type === 'bogo' ? '1+1 – ' + phrase.evidence : phrase?.evidence;
+  const title = (trusted && !ocrText && socialFoodDraft(raw.caption)?.title) || phraseTitle
     || concreteFoodOfferTitle(signal) || result.deal.title;
   const qualityScore = Math.min(95, (bogo || free ? 80 : 65) + (until ? 5 : 0) + (trusted || vienna(location) ? 5 : 0));
   const expires = until || new Date(Date.parse(published) + 3 * DAY).toISOString();

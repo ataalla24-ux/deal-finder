@@ -7,7 +7,7 @@ import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequest
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { retryAfterAt } from './source-http-policy.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
-import { ambiguousFoodOffer, isSocialRepost, socialFoodDraft, withoutStoreHours } from './social-food-signals.js';
+import { ambiguousFoodOffer, isSocialRepost, organicFoodPhrase, socialFoodDraft, withoutStoreHours } from './social-food-signals.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
@@ -907,13 +907,26 @@ export function findViennaEvidence(candidate, account = null, config = {}) {
 
 // Expand only unambiguous product spellings in organic Instagram evidence.
 // Re-run all existing checks. Never infer prices from portions or add-ons.
-function classifyInstagramFoodText(text) {
+function classifyInstagramFoodText(text, originalCaption) {
   const result = classifyPromotion(text);
+  if (originalCaption && (result.reason === 'no-concrete-offer' || result.accepted)) {
+    const phrase = organicFoodPhrase(originalCaption);
+    if (phrase?.type === 'bogo' && result.type === 'bogo' && text.includes(phrase.evidence))
+      return { ...result, evidence: phrase.evidence, pairedProduct: true };
+    if (phrase && text.includes(phrase.evidence) && (!result.accepted
+        || result.type === 'gratis' && phrase.type === 'bogo'
+        || result.type === 'rabatt' && phrase.type === 'gratis')) {
+      const checked = classifyPromotion(text.replace(phrase.evidence, phrase.alias));
+      if (checked.accepted && checked.type === phrase.type)
+        return { ...checked, evidence: phrase.evidence, pairedProduct: phrase.type === 'bogo',
+          quotedFood: phrase.type !== 'bogo' };
+    }
+  }
   if (result.accepted || !['no-concrete-offer', 'general-recommendation'].includes(result.reason)) return result;
   const raw = cleanText(text, 6000);
   if (/\b(?:kein\w*|nicht|nie|niemals|gewinn\w*|verlos\w*|chance|vielleicht|gesucht|job\w*|beispiel|wäre|könnte\w*|aufpreis|zuschlag|extra|statt|ab|pro\s+\w+|not|never|no|win|giveaway|raffle|might|could|previously|ended|vorbei|ausverkauft)\b/iu.test(raw)) return result;
   const pair = raw.match(/\b(?:two|2)\s+(coffees?|cappuccinos?|espressos?|pizzas?|burgers?|kebabs?|kebaps?|mocktails?|bubble teas?)(?:\s+to go)?\s+for the price of (?:one|1)\b|\b(?:zwei|2)\s+(kaffees?|cappuccinos?|espressos?|pizzen|burger|döner|kebabs?|kebaps?|mocktails?)\s+zum preis (?:von (?:einem|einer|1)|eines|einer)\b/iu);
-  if (pair) {
+  if (pair && /^(?:$|[.,!;](?=\s|$)|\s*\p{Extended_Pictographic}|\s+(?:in|bei|am|bis|für|nur|heute|mit|ab|on|at|until|with|for|today)\b)/iu.test(raw.slice(pair.index + pair[0].length))) {
     const checked = classifyPromotion(raw.replace(pair[0], '1+1 ' + (pair[1] || pair[2])));
     if (checked.accepted && checked.type === 'bogo') return { ...checked, evidence: pair[0], pairedProduct: true };
   }
@@ -1018,6 +1031,7 @@ function inferCategory(text) {
 }
 
 function inferTitle(text, brand, promotion) {
+  if (promotion.quotedFood) return promotion.evidence;
   if (promotion.freeProduct) {
     const product = promotion.freeProduct[0].toUpperCase() + promotion.freeProduct.slice(1);
     text = text.replace(promotion.evidence, 'Gratis ' + product);
@@ -1324,7 +1338,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const ai = mediaEvidence.ai && typeof mediaEvidence.ai === 'object' ? mediaEvidence.ai : null;
   const aiConfidenceThreshold = Number(config.mediaLlmMinConfidence || 0.82);
   const aiConfidence = Number(ai?.confidence || 0);
-  const captionPromotion = classifyInstagramFoodText(captionProse);
+  const captionPromotion = classifyInstagramFoodText(captionProse, raw?.caption);
   const ocrPromotion = classifyInstagramFoodText(ocrText);
   const trustedAiOffer = ai?.isDeal === true
     && aiConfidence >= aiConfidenceThreshold

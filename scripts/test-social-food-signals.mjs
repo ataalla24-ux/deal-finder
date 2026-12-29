@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildConfig, classifyPromotion, normalizeGraphMediaItem, retainMetaOutbox } from '../scraper/meta-instagram-deals.js';
-import { socialFoodDraft, foodOfferIntent } from '../scraper/social-food-signals.js';
+import { socialFoodDraft, foodOfferIntent, organicFoodPhrase } from '../scraper/social-food-signals.js';
+import { classifyDiscoveryPost } from '../scraper/apify-food-discovery-policy.js';
+import { automaticSlackOfferAssessment } from '../scraper/deal-discovery-policy.js';
+import { normalizeDealWithGraphEvidence, validateAndDedupeDealsForSlack } from '../scraper/slack-notify.js';
 import { offerRank } from '../scraper/instagram-media-order.js';
 import { rankTikTokPreviews } from '../scraper/tiktok-preview-ranking.js';
 import { processDiscoveryItems } from '../scraper/apify-food-discovery.js';
@@ -162,4 +165,87 @@ test('food review orders independent evidence after OCR without joining unrelate
   for(const terms of ['Mindestbestellwert 20 €','2 € Liefergebühr','Bis zu 50 %','Nur für Mitglieder'])
     assert.ok(score({...photo('Kaffee gratis'),terms})<4);
   assert.ok(score({...photo('Kaffee gratis'),terms:'Ohne Mindestbestellwert'})>=4);
+});
+
+const offerClock = new Date('2026-12-29T09:00:00Z');
+const offerConfig = buildConfig({ META_INSTAGRAM_DAILY_COVERAGE:'1', META_INSTAGRAM_FOOD_SOURCES_ONLY:'1' }, offerClock);
+function socialDrafts(caption, { timestamp='2026-12-29T06:00:00Z', ocrText='', isRepost=false } = {}) {
+  const username='cafe_example', permalink='https://www.instagram.com/p/DhhYiBmAAAA/';
+  const item={ id:'12345678901234567', caption, timestamp, username, permalink, media_type:'IMAGE', isRepost };
+  const ctx={ sourceType:'account', sourceName:'@'+username, account:{username, accountType:'merchant'} };
+  return [
+    normalizeGraphMediaItem({ ...item, _mediaEvidence:{ocrText} }, ctx, offerConfig, offerClock).deal,
+    classifyDiscoveryPost({ ...item, ownerUsername:username, url:permalink }, { now:offerClock, ocrText }).deal,
+  ];
+}
+
+test('organic food phrases preserve the original through both collectors and the normal Slack checks', async () => {
+  const inspectDealUrlHealth = async url => ({ ok:true, status:200, finalUrl:url, checkedAt:offerClock.toISOString(),
+    dateHints:{}, contentHints:{} });
+  for (const [type,examples] of Object.entries({
+    gratis:['Ein Kaffee geschenkt','Kaffee für 0 Euro','Ein Kaffee geht aufs Haus'],
+    bogo:['2 Pizza zum Preis von 1','Zwei Pizzen zum Preis von einer','Pizza kaufen, zweite Pizza gratis','Buy one pizza, get one free'],
+    rabatt:['Pizza zum halben Preis','Pizza um die Hälfte reduziert','Pizza 50 % billiger'],
+  })) for (const example of examples) {
+    const caption = example+'. In Wien bis 31.12.2026.';
+    const drafts = socialDrafts(caption);
+    for (const raw of drafts) {
+      assert.equal(raw?.type, type, example);
+      assert.equal(raw.caption || raw.originalCaption, caption);
+      assert.equal(raw.description, caption);
+      assert.ok(!raw.approvedAt && !raw.pipelineLifecycle?.manualDecision && !raw.publishedAt);
+      const card = normalizeDealWithGraphEvidence(raw,raw.originSource,new Map());
+      assert.equal(card.type, type, example);
+      assert.match(card.title,/Kaffee|Pizz/iu);
+      assert.equal(normalizeDealRecord(card).type, type, example);
+      assert.ok(foodReviewPriority(card) >= 4, example);
+      assert.ok(!['hold','exclude'].includes(automaticSlackOfferAssessment(card).status), example);
+      const result = await validateAndDedupeDealsForSlack([card], { now:offerClock, inspectDealUrlHealth });
+      assert.equal(result.allowedDeals.length,1,example);
+    }
+    assert.equal(drafts[1].reviewRequired,true);
+    assert.ok(caption.includes(drafts[0].promotionEvidence));
+  }
+});
+
+test('organic aliases exclude amount prices, unrelated products, suggestions and separate evidence blocks', () => {
+  for (const phrase of ['Zwei Pizzen zum Preis von 1,99 €','2 Pizza zum Preis von 1 Euro','2 Pizza zum Preis von 1, - €',
+    'Zwei Pizzen zum Preis von einem Burger','Kein Kaffee geschenkt','Ein Kaffee geschenkt?',
+    'Zweite Pizza zum halben Preis','Pizza zum halben Preis für Mitarbeiter','Pizza 50 % billiger als eine Jacke',
+    'Pizza 130 % billiger','Pizza zum halben Preis?','#Pizza zum halben Preis','Pizza\nzum halben Preis',
+    'Pizza zum halben Preis. Aktion beendet']) {
+    const caption = phrase+'. In Wien bis 31.12.2026.';
+    assert.deepEqual(socialDrafts(caption),[null,null],phrase);
+  }
+  for (const caption of ['Kaffee für 0,50 €','Kaffee für 0 Euro bei Bestellung','Ein Kaffee geschenkt beim Kauf einer Pizza',
+    'Buy one pizza, get one free delivery','Buy one pizza, get one free topping','Ein Kaffee geschenkt bei Gewinnspiel',
+    'Pizza zum halben Preis. Kaffee gratis!','Kaffee für 0 Euro. Nur ab 10 € Bestellwert.']) {
+    assert.equal(organicFoodPhrase(caption),null,caption);
+  }
+  assert.deepEqual(socialDrafts('Pizza in Wien.',{ocrText:'Zum halben Preis'}),[null,null]);
+  assert.equal(organicFoodPhrase('Pizza zum halben Preis!').evidence,'Pizza zum halben Preis');
+  assert.equal(classifyPromotion('Pizza zum halben Preis in Wien').accepted,false,'paid ad classifier is unchanged');
+});
+
+test('both organic routes still require local, current, original evidence', () => {
+  const today = 'Nur heute Pizza zum halben Preis. In Wien.';
+  assert.deepEqual(socialDrafts(today,{ timestamp:'2026-12-28T15:00:00Z' }),[null,null]);
+  assert.deepEqual(socialDrafts(today,{ isRepost:true }),[null,null]);
+  for (const caption of ['Pizza zum halben Preis','Pizza zum halben Preis. Nur in Graz.',
+    'Ein Kaffee geschenkt. In Wien bis 27.12.2026.','Pizza zum halben Preis. Gewinnspiel in Wien.']) {
+    assert.deepEqual(socialDrafts(caption),[null,null],caption);
+  }
+});
+
+test('a zero price needs a matching original, no other price and an unchanged draft', () => {
+  const caption='Kaffee für 0 Euro. In Wien bis 31.12.2026.';
+  const [meta, apify] = socialDrafts(caption);
+  const type = row => normalizeDealWithGraphEvidence(row, row.originSource, new Map()).type;
+  for (const draft of [meta, apify]) {
+    for (const changes of [{ title:'Kaffee für 10 Euro' }, { description:'Kaffee für 2 Euro.' },
+      { description:caption+' Bei Konsumation.', caption:caption+' Bei Konsumation.', originalCaption:caption+' Bei Konsumation.' },
+      { description:caption+' Menüs um 5 €.', caption:caption+' Menüs um 5 €.', originalCaption:caption+' Menüs um 5 €.' },
+      { originalCaption:'Nur Kaffee.' }, { metaGraphCaption:'Kaffee für 5 Euro' }, { originSource:'Text' },
+      { caption:null, originalCaption:null }]) assert.equal(type({ ...draft, ...changes }), 'rabatt');
+  }
 });
