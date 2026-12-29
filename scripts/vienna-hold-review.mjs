@@ -1,4 +1,4 @@
-// Local provenance only. No imports from this file into the admission path.
+// Provenance only. No imports from this file into the admission path.
 // The ordered snapshot fingerprints identify historical batches. They cannot
 // prove a page response or that a task was never started.
 import fs from 'node:fs';
@@ -23,7 +23,10 @@ export function historicalHolds(ledger, groups=snapshot.groups, verify) {
     if(!Number.isSafeInteger(g.slot)||g.slot<=prior||Math.floor(Date.parse(g.reservedAt)/3600000)!==g.slot
        || ![g.claim,g.previous,g.next].every(c=>/^[a-f0-9]{40}$/.test(c))
        || !Number.isSafeInteger(g.count)||g.count<1||!Number.isSafeInteger(g.targets)||g.targets<0
-       || g.targets && g.targets<g.count)throw Error('Invalid Vienna audit batch');
+       || g.targets && g.targets<g.count || g.reviewTargets!==undefined && (!g.targets
+         || !Array.isArray(g.reviewTargets) || g.reviewTargets.length!==g.count
+         || new Set(g.reviewTargets).size!==g.count || g.reviewTargets.some(t=>!/^[a-f0-9]{64}$/.test(t))))
+      throw Error('Invalid Vienna audit batch');
     const ids=ledger.unconfirmed.slice(start,start+g.count);
     start+=g.count;
     prior=g.slot;
@@ -41,11 +44,44 @@ export function historicalHolds(ledger, groups=snapshot.groups, verify) {
         || previous.lastSlot>=g.slot||after.lastSlot<=g.slot|| (claim?.targets?.length??0)!==g.targets
         || (claim && (claim.slot!==g.slot||claim.version!==1||new Set(claim.targets).size!==g.targets))
         || (claim?.hosts && JSON.stringify(claim.hosts)!==JSON.stringify(all.slice(-g.targets)))
+        || g.reviewTargets?.some((key,i)=>claim?.targets[all.slice(-g.targets).indexOf(ids[i])]!==key)
         || ids.some(id=>old.has(id)||!owner.has(id)||!newer.has(id)))throw Error('Inconsistent Vienna audit evidence '+g.slot);
     }
     for(const id of ids)history.set(id,g);
   }
   return history;
+}
+
+// Run only after publication. Count host-level leads in the already opened
+// private queue, not responses. Even an exact URL and same-hour observation
+// say nothing about later requests, Retry-After or an authenticated finish.
+export function historicalObservationCounts(ledger,rows,now,groups=snapshot.groups) {
+  const history=historicalHolds(ledger,groups), {assigned}=reservationGroups(ledger);
+  const targets=new Map(), indexes=new Map();
+  for(const [host,group] of history) {
+    const index=indexes.get(group)??0;
+    indexes.set(group,index+1);
+    if(group.reviewTargets)targets.set(host,group.reviewTargets[index]);
+  }
+  const lanes={homepage:'websites',city:'websites',offer:'offers',sitemap:'sitemaps'};
+  const sameSlot=new Set(), exact=new Set(), later=new Set(), legacy=new Set();
+  for(const row of rows) {
+    const item=row?.item;
+    if(typeof item?.url!=='string'||row.key!=='page:'+item.url)continue;
+    let host;
+    try {host=digest(siteHost(item.url));} catch {continue;}
+    const batch=history.get(host);
+    if(!batch||assigned.has(host))continue;
+    const time=Date.parse(item.observedAt||item.checkedAt);
+    if(!(time>=Date.parse(batch.reservedAt)&&time<=+now))continue;
+    if(Math.floor(time/3600000)!==batch.slot){later.add(host);continue;}
+    sameSlot.add(host);
+    if(!hasTargets(batch)) legacy.add(host);
+    if(Object.hasOwn(lanes,item.kind) && targets.get(host)===digest(JSON.stringify([item.url,lanes[item.kind]])))exact.add(host);
+  }
+  return {unassignedWithHistory:[...history.keys()].filter(h=>!assigned.has(h)).length,
+    sameHourHostHints:sameSlot.size,sameHourTaskHints:exact.size,
+    sameHourLegacyHints:legacy.size,laterHostHints:later.size};
 }
 
 export function reviewHolds(ledger, directory, events, live, history=historicalHolds(ledger)) {

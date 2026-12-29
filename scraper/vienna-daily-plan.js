@@ -399,7 +399,8 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
 }
 
 const dailyLane=task=>task.sitemap?'sitemaps':task.merchant?'offers':'websites';
-const dailyTaskKey=(url,lane)=>hash(JSON.stringify([url,lane]));
+export const dailyTaskKey=(url,lane)=>hash(JSON.stringify([url,lane]));
+export const dailyHostKey=url=>hash(siteHost(url));
 const taskKey=task=>dailyTaskKey(task.url,dailyLane(task));
 
 // Keep only hashes in the public ledger. A later hourly claim must not
@@ -415,10 +416,10 @@ function activeManifest(ledger) {
   return {slot:r.slot,claim:discoveryContentHash(ledger),day:ledger.report.day,reservedAt:ledger.reservedAt,
     targets:r.targets,hosts,resolved:{}};
 }
-function claimBinding({slot,day,reservedAt,targets,hosts}) {
+export function claimBinding({slot,day,reservedAt,targets,hosts}) {
   return discoveryContentHash({slot,day,reservedAt,targets,hosts});
 }
-function heldClaims(ledger) {
+export function heldClaims(ledger) {
   const claims=ledger.heldReservations||[];
   const active=activeManifest(ledger);
   return active?[...claims,active]:claims;
@@ -432,7 +433,7 @@ export function reserveDaily(ledger,plan,now) {
   const history=ledger.report?.day===localDay ? ledger.previousDay : ledger.report;
   const totals=ledger.report?.day===localDay ? ledger.report.totals : {};
   const recoveryTotals=ledger.report?.day===localDay ? ledger.report.recoveryTotals : undefined;
-  const targets=tasks.map(taskKey),hosts=tasks.map(task=>hash(siteHost(task.url)));
+  const targets=tasks.map(taskKey),hosts=tasks.map(task=>dailyHostKey(task.url));
   const unconfirmed=[...(ledger.unconfirmed||[]),...hosts];
   if(new Set(hosts).size!==hosts.length||hosts.some(host=>ledger.unconfirmed?.includes(host)))
     throw Error('Repeated Vienna host reservation');

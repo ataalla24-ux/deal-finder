@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {openPageIntake} from '../scraper/discovery-page-work.js';
 import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
 import { dailyPath, dailyCompletion, interruptedCompletion, recordDailyStart, recordDailyCompletion, sealDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
+import { inspectDailyJournals, replaceDailyJournal } from '../scraper/vienna-completion-history.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
 import { discoveryCandidateHash, discoveryDeliveryReceipt } from '../scraper/discovery-work-handoff.js';
 import {reviewViennaMedia,mediaPagePriorities,linkedMerchantPages} from '../scraper/vienna-daily-media.js';
@@ -301,7 +302,8 @@ export function saveInterruptedDaily(reservation,live,cursor,options={}) {
   const source='vienna-websites';
   const state=loadDiscoveryState(source,options);
   if(!state || state.version!==1 || state.source!==source) throw Error('Missing Vienna checkpoint');
-  state.completion=interruptedCompletion(reservation,live,state.completion,cursor);
+  const journal=interruptedCompletion(reservation,live,state.completion,cursor);
+  replaceDailyJournal(reservation,state,journal,new Date());
   saveDiscoveryState(source,state,options);
 }
 
@@ -347,7 +349,9 @@ async function main(mode) {
   if(mode==='--run' && !runnerAllowed(env)) throw Error('Daily runner required');
   preflight(read,now);
   const original=read(dailyPath);
-  const ledger=work ? recoverDailyCompletion(original,work.store.completion,now) : original;
+  const recovery=work ? inspectDailyJournals(original,work,now) : null;
+  const ledger=recovery?.ledger??original;
+  if(recovery)console.log('Vienna private journal counts',JSON.stringify(recovery.counts));
   let claim;
   const intake=work&&prepareDailyIntake(work);
   const research=readResearchInputs(read);
@@ -364,7 +368,9 @@ async function main(mode) {
     daily:{ledger,city:true,preview:mode==='--plan',intake,checkpoint:data=>{
       publish(data,true);
       claim=data.reservation;
-      work.store.completion=dailyCompletion(data);
+      const history=replaceDailyJournal(data,work.store,dailyCompletion(data),now);
+      Object.assign(recovery.counts,history);
+      if(history.historyLimited)console.warn('Vienna backup journal capacity reached. Existing holds are unchanged.');
     },interrupted:(reservation,cursor)=>joinedDailyRecovery(reservation,work.store.completion,cursor,new Date(),{
       save:(claim,journal,n)=>{
         saveInterruptedDaily(claim,journal,n);
@@ -398,9 +404,20 @@ async function main(mode) {
     }
     publish(result);
   }
+  if(mode==='--run') {
+    // Informational only, after the last write. A missing or changed snapshot
+    // must not disrupt unrelated collection, receipts or source restrictions.
+    try {
+      const {historicalObservationCounts}=await import('./vienna-hold-review.mjs');
+      const observed=[...work.evidenceRows(),...Object.values(work.store.decisions||{})];
+      Object.assign(recovery.counts,historicalObservationCounts(original,observed,now));
+      console.log('Vienna post-run journal counts',JSON.stringify(recovery.counts));
+    } catch {console.warn('Vienna historical comparison unavailable.');}
+  }
   console.log('Vienna daily summary',JSON.stringify(result.report));
   if(mode==='--run' && env.GITHUB_STEP_SUMMARY)
-    fs.appendFileSync(env.GITHUB_STEP_SUMMARY,'## Vienna daily websites\n\n    '+JSON.stringify(result.report)+'\n');
+    fs.appendFileSync(env.GITHUB_STEP_SUMMARY,'## Vienna daily websites\n\n    '+JSON.stringify(result.report)
+      +'\n\nPrivate journal counts\n\n    '+JSON.stringify(recovery.counts)+'\n');
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   main(process.argv[2]).catch(error=>{console.error(error.message);process.exitCode=1;});
