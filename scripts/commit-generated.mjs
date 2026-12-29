@@ -972,6 +972,35 @@ async function includeOverdueIntegrityFeed(options, dealsPath) {
   }
 }
 
+// commit-meta-instagram may encounter a reviewed card-only SEO edit after
+// checkout. Only its isolated local staging repo can defer optional feed
+// maintenance. The outer publisher checks the exact parent and output delta.
+function metaSeoStage(options,baseRef) {
+  const env=process.env;
+  if (!env.META_INSTAGRAM_SEO_STAGE_PARENT) return false;
+  const worker=env.INSTAGRAM_MEDIA_WORKER==='1';
+  const saved=env.INTAKE_PERSISTED==='true', verified=env.CANDIDATES_VERIFIED==='true';
+  const state='docs/meta-instagram-state.json';
+  const files=worker ? [state] : ['docs/meta-instagram-report.json','docs/meta-instagram-auth-health.json',
+    'docs/meta-instagram-alert-state.json',state,'docs/instagram-merchant-registry.json'];
+  if (saved && !worker) files.push('docs/meta-instagram-scan-state.json');
+  if (verified) files.push('docs/deals-pending-meta-instagram.json','docs/instagram-graph-post-evidence.json');
+  if (verified && worker) files.push('source-state/instagram-media-report.json');
+  const args=['--message',options.message,'--files',...files];
+  if (env.META_INSTAGRAM_SEO_STAGE_PARENT!==baseRef || env.GIT_ALLOW_PROTOCOL!=='file'
+      || env.GITHUB_ACTIONS!=='true' || env.GITHUB_REPOSITORY!=='ataalla24-ux/deal-finder'
+      || env.GITHUB_REF!=='refs/heads/main' || env.GITHUB_WORKFLOW!==(worker?'Instagram Media Review':'Meta Instagram Deal Discovery')
+      || ![env.INTAKE_PERSISTED,env.CANDIDATES_VERIFIED].every(v=>['true','false'].includes(v)) || (verified&&!saved)
+      || !/^Meta Instagram deals \d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(options.message)
+      || options.remote!=='origin' || options.branch!=='main' || process.argv.length!==args.length+2
+      || args.some((arg,i)=>process.argv[i+2]!==arg)
+      || gitOutput(['remote','get-url','origin']).trim()!=='.' || gitOutput(['remote','get-url','--push','origin']).trim()!=='.'
+      || gitOutput(['rev-parse','--abbrev-ref','HEAD']).trim()!=='HEAD'
+      || gitOutput(['rev-parse','refs/heads/main']).trim()!==baseRef)
+    throw Error('Invalid Meta Instagram SEO staging scope');
+  return true;
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const baseRef = cleanText(gitOutput(['rev-parse', 'HEAD']));
@@ -988,7 +1017,8 @@ async function main() {
   // This narrowly allowlisted durability write must never publish a feed that
   // earlier maintenance steps have not finished. Ordinary publications retain
   // the existing opportunistic integrity audit and every feed safety guard.
-  if (!options.liveReviewCheckpointOnly && !options.viennaDailyOnly) await includeOverdueIntegrityFeed(options, dealsPath);
+  if (!metaSeoStage(options,baseRef) && !options.liveReviewCheckpointOnly && !options.viennaDailyOnly)
+    await includeOverdueIntegrityFeed(options, dealsPath);
   const includesDealsFeed = options.patterns
     .map(normalizeRepoPath)
     .includes(dealsPath);

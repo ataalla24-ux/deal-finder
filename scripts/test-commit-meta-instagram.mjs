@@ -132,10 +132,88 @@ test('recalculates the due integrity audit on current main in a real shallow che
   assert.equal(f.read(state).mediaHoldUntil,at(3600000));
 });
 
-test('worker commits only its media fields, counters and verified candidates to a fresh parent',t=>{
-  const f=fixture(t);
+const seoPath='scripts/generate-seo-deals-page.mjs', seoTest='scripts/test-seo-deals-page.mjs';
+const producer={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',
+  GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW:'Meta Instagram Deal Discovery'};
+// The six-line display case from c27cf01. Use a self-contained snapshot so
+// the regression runs in shallow checkouts even after the guide is retired.
+const displayCase=`  if (deal.id === 'meta-ig-17888338026528890' && deal.sourceUrl === 'https://www.instagram.com/reel/DhXTt53BAzu/'
+      && deal.brand === '@blejmarkt' && deal.title === '10% Rabatt bei @blejmarkt' && deal.expiryDay === '2027-01-03'
+      && ['-10 % auf alles', '-15 % auf Süßwaren', 'Buchengasse 74, 1100 Wien', 'www.blej.at'].every(part => deal.description?.includes(part))) {
+    return { displayTitle: '10 % auf das Sortiment, 15 % auf Süßwaren',
+      displayLocation: 'Buchengasse 74, 1100 Wien', districts: ['1100'] };
+  }
+`;
+const priorSeo='throw Error("must not execute the SEO generator");\nfunction cardDetails(deal, article) {\n  return {};\n}\n';
+const updatedSeo=priorSeo.replace('  return {};', displayCase+'  return {};');
+const seoChanges={[seoPath]:updatedSeo,[seoTest]:'throw Error("must not run the SEO tests");',
+  'docs/angebote-wien-heute.html':'new offers page'};
+
+test('only the upstream Meta producer can retain a concurrent SEO display card without running the overdue feed sweep',t=>{
+  const f=fixture(t,{[seoPath]:priorSeo,[seoTest]:'// prior tests'});
+  const parent=f.advance(seoChanges);
+  for(const scope of [{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REF:'refs/heads/feature'},{GITHUB_REPOSITORY:'other/repo'}]){
+    const refused=f.run(all,{...producer,...scope});
+    assert.equal(refused.status,1,refused.log);
+    assert.match(refused.log,/publication inputs changed on main/);
+    assert.equal(f.main(),parent);
+  }
+  const outside=f.run(all,{...producer,META_INSTAGRAM_SEO_STAGE_PARENT:f.base},'scripts/commit-generated.mjs');
+  assert.equal(outside.status,1,outside.log);
+  assert.match(outside.log,/Invalid Meta Instagram SEO staging scope/);
+  const ok=f.run(all,producer);
+  assert.equal(ok.status,0,ok.log);
+  assert.match(ok.log,/Optional feed audit deferred/);
+  assert.equal(ok.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.equal(f.git(f.remote,'show','main:'+seoPath),updatedSeo.trim());
+  assert.equal(f.git(f.remote,'show','main:'+seoTest),seoChanges[seoTest]);
+  assert.equal(f.git(f.remote,'show','main:docs/angebote-wien-heute.html'),'new offers page');
+  assert.ok(f.git(f.remote,'diff','--name-only',parent,'main').split('\n').every(file=>all.slice(3).includes(file)));
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+});
+
+test('SEO display exception refuses executable additions, expiry changes, private data and collector conflicts',t=>{
+  const f=fixture(t,{[seoPath]:priorSeo,[seoTest]:'// prior tests'});
+  for(const text of [
+    updatedSeo.replace('displayTitle:', 'expiryLabel:'),
+    updatedSeo.replace('Buchengasse 74, 1100 Wien\', districts', "Buchengasse ' + runCode() + '74', districts"),
+    updatedSeo.replace("deal.expiryDay ===", "deal.expiryDay ="),
+    updatedSeo.replace('  return {};', '  return computeEligibility(deal);'),
+    updatedSeo.replace('function cardDetails', 'function selectDeals() { return []; }\nfunction cardDetails'),
+    updatedSeo+'\nrunCode();\n',
+  ]) {
+    const parent=f.advance({...seoChanges,[seoPath]:text});
+    const result=f.run(all,producer);
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed on main/);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+  }
+  const clean=f.advance(seoChanges);
+  write(f.local,state,{version:4,sessionid:'123456'+':'+'z'.repeat(30)});
+  const secret=f.run(all,producer);
+  assert.equal(secret.status,1,secret.log);
+  assert.match(secret.log,/Private data must not be published/);
+  assert.equal(secret.receipt,'');
+  assert.equal(f.main(),clean);
+  const parent=f.advance({[scan]:{version:9}});
+  const conflict=f.run(all,producer);
+  assert.equal(conflict.status,1,conflict.log);
+  assert.match(conflict.log,/publication inputs changed on main/);
+  assert.equal(f.main(),parent);
+});
+
+for(const seo of [false,true])test('worker commits only its media fields, counters and verified candidates to a fresh parent, SEO change: '+seo,t=>{
+  const f=fixture(t,seo?{[seoPath]:priorSeo,[seoTest]:'// prior tests'}:{});
+  if(seo)f.advance({...seoChanges,[seoPath]:priorSeo.replace('  return {};',[
+    "  if (deal.id === 'power-coffee') {",
+    "    return { displayTitle: 'Kaffee zum halben Preis' };",
+    "  }",
+    "  return {};",
+  ].join('\n'))});
   const args=['--message','Meta Instagram deals 2026-12-22T11:42Z','--files',report,state,pending,evidence];
-  const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411'};
+  const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411',
+    ...(seo?{...producer,GITHUB_WORKFLOW:'Instagram Media Review'}:{})};
   write(f.local,state,{version:4,hashtagIds:{fake:'fake'},mediaBacklog:[],mediaEvidence:{a:{privateWork:true}}});
   write(f.local,report,{status:'degraded',generatedAt:at(0),finishedAt:at(1000),runProvenance:{runId:'4411'},
     mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',configured:{adLibrary:false},
