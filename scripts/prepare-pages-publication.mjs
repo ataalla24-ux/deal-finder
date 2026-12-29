@@ -45,6 +45,7 @@ export const PAGES_WRITER_IDENTITIES = [
   {"name": "Member Benefits Scraper", "path": ".github/workflows/member-benefits.yml", "workflowId": 271884310},
   {"name": "Meta Instagram Deal Discovery", "path": ".github/workflows/meta-instagram-deals.yml", "workflowId": 317412650},
   {"name": "Pending Deal Edit", "path": ".github/workflows/pending-deal-edit.yml", "workflowId": 371901461},
+  {"name": "Power Pending Recovery", "path": ".github/workflows/power-pending-recovery.yml", "workflowId": 473672526},
   {"name": "Power Scraper", "path": ".github/workflows/power-scraper.yml", "workflowId": 262554955},
   {"name": "Refresh Pending Food Photos", "path": ".github/workflows/refresh-pending-food-photos.yml", "workflowId": 437126660},
   {"name": "Repair Queued Slack Deal", "path": ".github/workflows/repair-slack-queued-deal.yml", "workflowId": 344570623},
