@@ -202,7 +202,7 @@ export function discoveryRejection(value) {
   if (value?.originSource === 'vienna-merchant-website') {
     // A restaurant directory can link to a mall or an international hotel site.
     // Its category/address must not turn unrelated offers into Vienna food deals.
-    const food = FOOD.test(text) || /\b(?:kinder(?:menues?|menu)|menuepass|backhuhn|salat|chicken|fish|fisch|backfisch|lachs|garnelen|weckerl|baguettes?|brezeln?|strudel|waffeln?|snacks?|breakfast|dumplings?|gyoza|bao|knopferl|topfini|schoko|mozartkugeln?|trueffel|schokoladen?|kostproben?|(?:tee|kaffee|schokoladen)?verkostung(?:en)?|mittagsangebote?)\b/.test(text);
+    const food = FOOD.test(text) || /\b(?:pizzen|kinder(?:menues?|menu)|menuepass|backhuhn|salat|chicken|fish|fisch|backfisch|lachs|garnelen|weckerl|baguettes?|brezeln?|strudel|waffeln?|snacks?|breakfast|dumplings?|gyoza|bao|knopferl|topfini|schoko|mozartkugeln?|trueffel|schokoladen?|kostproben?|(?:tee|kaffee|schokoladen)?verkostung(?:en)?|mittagsangebote?)\b/.test(text);
     if (!food) return 'non-food-merchant-offer';
     if (/\b(?:connecting rooms|your stay|hotelaufenthalt|uebernachtung\w*|\d+\s+(?:nacht|naechte|nights?))\b/.test(text)) return 'hotel-package-not-food-offer';
     if (/\b(?:prague|prag|alcron)\b/.test(text) && !/\b(?:wien|vienna)\b/.test(text)) return 'non-vienna-merchant-offer';
@@ -275,16 +275,18 @@ const foodNoun = '(?:kaffee|coffee|espresso|pizza|pizzen|burger|doener|kebab|keb
 const explicitPair = new RegExp('\\b(?:(?:2|zwei) '+foodNoun+' zum preis von (?:1(?![.,]\\d| *(?:€|eur|\\$))|ein(?:em|er|es))|2 *(?:for|fuer) *1 (?:auf )?'+foodNoun+'|'+foodNoun+' 2 *(?:for|fuer) *1(?![.,]\\d| *(?:€|eur|\\$)))\\b','u');
 const freeItem = new RegExp('\\b'+foodNoun+' (?:(?:geht |gehen )?aufs haus\\b|fuer 0(?:[.,]00)? *(?:euro?\\b|€))','u');
 
+const reducedItem = new RegExp('\\b'+foodNoun+' (?:zum halben preis|[1-9]\\d? *% *billiger)\\b','u');
+
 // A product and its explicit benefit must occur together. Do not construct
 // a free product from a tag, a generated summary or two unrelated fragments.
-export function concreteFoodPhrase(deal) {
+export function concreteFoodPhrase(deal, { freeOnly = false } = {}) {
   const sources = [deal.metaGraphCaption,deal.originalCaption,deal.caption,deal.evidence?.textSample]
     .filter(text => typeof text === 'string' && text.trim());
   const blocks = sources.length ? sources : [deal.description || deal.title];
   return blocks.some(text => typeof text === 'string' && text.split(/[!?;\n]|[.](?=\s|$)/u).some(part => {
     const clause = normalize(part.replace(/https?:\/\/\S+|[#@][\p{L}\d_.]+/giu,' '));
-    if (/\b(?:kein\w*|nicht|nie|no|not|never|beispiel|versand|lieferung|gewinnspiel|ausverkauft|beendet|abgelaufen|aufpreis)\b/u.test(clause)) return false;
-    return explicitPair.test(clause) || freeItem.test(clause);
+    if (/\b(?:kein\w*|nicht|nie|no|not|never|beispiel|versand\w*|lieferung|liefergebuehr\w*|lieferkosten|zustellung|pfand|zuschlag|gewinn\w*|verlos\w*|ausverkauft|beendet|abgelaufen|aufpreis)\b/u.test(clause)) return false;
+    return freeItem.test(clause) || (!freeOnly && (explicitPair.test(clause) || reducedItem.test(clause)));
   }));
 }
 

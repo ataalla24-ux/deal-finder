@@ -1,3 +1,4 @@
+import { foodBenefitPhrase, misleadingFoodPrice, unavailableFoodPromotion } from './merchant-benefit-signals.js';
 import { validLinkPath } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
 import { merchantCards, merchantOneDay } from './merchant-offer-cards.js';
@@ -89,7 +90,9 @@ export function readMerchantHomeOffer(html, url, now) {
 
 const genericTitle = /Angebot\s*[–—-]\s*Details ansehen/i;
 const nonProductBenefit = /(?:nicht|kein(?:e[rmns]?)?)\s+(?:mehr\s+)?(?:gratis|kostenlos|geschenkt|rabatt)|lächeln|nette[nr]? worte|von herzen geschenkt|early[ -]check[ -]in|late[ -]check[ -]out|(?:gratis|kostenlos\w*)\s*(?:wlan|wi-fi|newsletter|versand|parkplatz)|(?:newsletter|wlan|versand)\s+(?:gratis|kostenlos\w*)/i;
-const tangibleBenefit = /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s*\+\s*\d+|\b2\s*(?:für|fuer|for)\s*1|\b\d+(?:[.,]\d+)?\s*%\s*(?:rabatt|sparen|ersparnis|günstiger|billiger|discount|off|auf)\b|\b(?:rabatt|ersparnis)\s+(?:von\s+)?\d+\s*%|\d+[.,]?\d*\s*(?:euro|eur|€)?\s*statt\s*(?:€\s*)?\d+|(?:€\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*(?:euro|€))\s*(?:rabatt|günstiger)|\b(?:aktionspreis|vorteilspreis|sonderpreis)\b.{0,20}(?:\d|€)/i;
+const benefitPattern = /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s*\+\s*\d+|\b\d+(?:[.,]\d+)?\s*%\s*(?:rabatt|sparen|ersparnis|günstiger|billiger|discount|off|auf)\b|\b(?:rabatt|ersparnis)\s+(?:von\s+)?\d+\s*%|\d+[.,]?\d*\s*(?:euro|eur|€)?\s*statt\s*(?:€\s*)?\d+|(?:€\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*(?:euro|€))\s*(?:rabatt|günstiger)|\b(?:aktionspreis|vorteilspreis|sonderpreis)\b.{0,20}(?:\d|€)/i;
+
+const tangibleBenefit = { test: text => benefitPattern.test(text) || foodBenefitPhrase(text || '', FOOD_PRODUCT) };
 
 function merchantOfferTitle(deal) {
   const text = deal.evidence?.textSample || '';
@@ -195,17 +198,7 @@ function misleadingPeriod(deal) {
 }
 
 function misleadingPromotion(deal) {
-  const text = deal.description;
-  if (misleadingPeriod(deal)) return true;
-  const comparison = /\b(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:euro|eur|€)?\s*statt\s*(?:€\s*)?(\d{1,3}(?:[.,]\d{1,2})?)\b/gi;
-  for (const [, price, former] of text.matchAll(comparison)) {
-    if (Number(price.replace(',', '.')) >= Number(former.replace(',', '.'))) return true;
-  }
-  for (const [, value] of text.matchAll(/\b(\d+(?:[.,]\d+)?)\s*%\s*(?:rabatt|auf|sparen|off)\b/gi)) {
-    const discount = Number(value.replace(',', '.'));
-    if (discount <= 0 || discount > 100) return true;
-  }
-  return false;
+  return misleadingPeriod(deal) || misleadingFoodPrice(deal.description || '');
 }
 
 function spacedText(node) {
@@ -250,7 +243,7 @@ function explicitHomepageBenefit(deal) {
   const price = /(?:€\s*\d{1,3}(?:[.,]\d{1,2})?|\d{1,3}(?:[.,]\d{1,2})?\s*(?:€|EUR\b|Euro\b))/i;
   // Homepages mix promotions with the ordinary menu. "Special Burger" and
   // "100 % Rindfleisch" must not turn a normal menu price into a discount.
-  return /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s*\+\s*\d+\b|\b2\s*(?:für|fuer|for)\s*1\b/i.test(text)
+  return foodBenefitPhrase(text, FOOD_PRODUCT) || /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s*\+\s*\d+\b/i.test(text)
     || /(?:[-−]\s*|\b)[1-9]\d?(?:[.,]\d+)?\s*%\s*(?:rabatt|sparen|ersparnis|günstiger|billiger|discount|off|auf)\b/i.test(text)
     || (price.test(text) && /\b(?:rabatt|ersparnis|billiger|günstiger|statt|aktionspreis|sonderpreis|vorteilspreis|kombiaktion|kaffeejause|bäckerjause|mittagsaktion)\b|\bhappy\s*hour\b/i.test(text));
 }
@@ -432,6 +425,7 @@ function rejectionClass(reason) {
     case 'missing-offer-context': return 'context';
     case 'non-vienna-location': case 'outside-vienna': case 'non-vienna-merchant-offer': return 'location';
     case 'offer-expired': return 'expired';
+    case 'inactive-promotion': return 'inactive';
     case 'invalid-campaign-start': return 'date';
     case 'not-food-drink': case 'non-food-merchant-offer': case 'non-food-free-service': return 'product';
     case 'no-concrete-benefit': return 'benefit';
@@ -654,7 +648,7 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
     if (!validMerchantWindow(deal,now)) return reject('date');
     const title = merchantOfferTitle(deal);
     if (!title || ((homepage || linked) && !explicitHomepageBenefit(deal))) return reject('benefit');
-    if ((promotion || proof || pickup) && misleadingPromotion(deal)) {
+    if ((homepage || promotion || proof || pickup) && misleadingPromotion(deal)) {
       return reject(misleadingPeriod(deal) ? 'date' : 'benefit');
     }
     if ((benefitKind || promotion || proof) && unavailableOffer.test(deal.description)) return reject('inactive');
@@ -707,6 +701,11 @@ function currentDayOffer(deal, now) {
     && deal.evidence?.weekdaySourceText?.startsWith(weekday(now) + ' ');
 }
 
+function staleBenefit(deal) {
+  return [deal?.title, deal?.description, deal?.evidence?.textSample].some(text =>
+    typeof text === 'string' && (unavailableFoodPromotion(text) || misleadingFoodPrice(text)));
+}
+
 export function currentMerchantCandidates(state, now, websiteState = {}) {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
   const fresh = row => row.status === 'ok'
@@ -716,7 +715,7 @@ export function currentMerchantCandidates(state, now, websiteState = {}) {
       .filter(deal => deal.evidence?.discoveryPageKind === 'homepage' && isMerchantWebsiteReview(deal, now))]
     .flatMap(deal => {
       const title = merchantOfferTitle(deal);
-      return title && currentDayOffer(deal, now) && !discoveryRejection(deal)
+      return title && !staleBenefit(deal) && currentDayOffer(deal, now) && !discoveryRejection(deal)
         && (!(deal.evidence?.merchantCard || deal.evidence?.linkPath || deal.url === perleHome) || isMerchantWebsiteReview(deal, now)) ? [{ ...deal, title }] : [];
     })
     .filter(deal => /^\d{4}-\d{2}-\d{2}$/.test(deal.validUntil || '')
@@ -765,11 +764,13 @@ export function isMerchantWebsiteReview(deal, now = new Date()) {
     || evidence.merchantLeadSource !== 'official-offer-page' || !currentCardEvidence(deal, now))) return false;
   return deal?.originSource === 'vienna-merchant-website'
     && evidence?.source === 'official-merchant-page'
+    && !staleBenefit(deal)
     && ((!Object.hasOwn(evidence, 'recoveredHomepage') && !Object.hasOwn(evidence, 'merchantCard') && !Object.hasOwn(evidence, 'linkPath')) || currentCardEvidence(deal, now))
     && evidence?.candidateLane === 'merchant-website-review' && Boolean(merchantOfferTitle(deal)) && currentDayOffer(deal, now)
     && Number.isFinite(checked) && checked <= +now && checked >= +now - 8 * DAY
     && Boolean(evidence?.discoveryPageKind === 'homepage'
       ? explicitHomepageBenefit(deal) && canonicalHomepageUrl(deal.url, evidence?.directoryLead?.website)
+        && !misleadingPeriod(deal)
       : evidence?.linkPath ? (validLinkPath(evidence.linkPath,deal.url,evidence?.directoryLead?.website)
         && explicitHomepageBenefit(deal) && !misleadingPromotion(deal) && !unavailableOffer.test(deal.description))
         : canonicalOfferUrl(deal.url, evidence?.directoryLead?.website))

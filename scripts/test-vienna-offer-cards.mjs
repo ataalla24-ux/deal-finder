@@ -224,3 +224,60 @@ test('a visible percentage on a named food item is scoped to its explicit mercha
     valid.replace('Wien','Wien. Abgelaufen'),valid.replace('Bei Abholung in Wien','Nur in Graz'),
     valid.replace('<p>', '<p hidden>')]) assert.deepEqual(read(html,''),[]);
 });
+
+test('merchant homepage and campaign cards retain 24 food benefits and reject 12 lookalikes in both layouts', () => {
+  const cases = {
+    gratis:['Gratis Kaffee für alle','Kostenloser Kaffee für alle','Ein Kaffee geht aufs Haus',
+      'Kaffee für 0 Euro','Ein Kaffee geschenkt','Free coffee for everyone'],
+    bogo:['1+1 gratis auf Pizza','1 + 1 auf Pizza','2 für 1 auf Pizza','Zwei Pizzen zum Preis von einer',
+      'Pizza kaufen, zweite Pizza gratis','Buy one pizza, get one free','2 Pizza zum Preis von 1','2for1 Pizza','BOGO auf Pizza'],
+    rabatt:['50 % Rabatt auf Pizza','Pizza zum halben Preis','Pizza um 50 % günstiger','−50 % auf Pizza',
+      '-50 % auf Pizza','Pizza 5 € statt 10 €','Pizza 50 % billiger','Pizza um die Hälfte reduziert','50 % off pizza'],
+    reject:['Gratis WLAN beim Kaffee','Gratis Lieferung bei Pizza','Gratis Pizza gewinnen','Nur in Graz: Gratis Kaffee',
+      'Kein Rabatt auf Pizza','Gluten-free Pizza','50 % mehr Käse auf Pizza','Pizza für 10 € statt 5 €','30 % Aufpreis auf Pizza',
+      'Gratis Newsletter der Pizzeria','Gratis Kaffee – Aktion beendet','Gratis Kaffee bis 01.01.2026'],
+  };
+  for (const [type,phrases] of Object.entries(cases)) for (const phrase of phrases) {
+    const terms = phrase.includes('Graz') ? 'Nur in Graz bis 31.12.2026.'
+      : phrase.includes('01.01.2026') ? 'In Wien.' : 'In Wien bis 31.12.2026.';
+    for (const path of ['aktionen', '']) for (const html of [
+      '<article><h2>'+phrase+'</h2><p>'+terms+'</p></article>', '<p>'+phrase+'. '+terms+'</p>',
+    ]) {
+      const rows = read(html,path);
+      const entry = path+' '+html;
+      assert.equal(rows.length,type === 'reject' ? 0 : 1,entry);
+      if (type === 'reject') continue;
+      const [row] = rows;
+      assert.equal(row.type,type,entry);
+      assert.ok(row.reviewRequired && !row.approvedAt && isMerchantWebsiteReview(row,now),entry);
+      assert.ok(row.description.includes(phrase) && row.evidence.textSample === row.description,entry);
+      assert.equal(row.validUntil,'2026-12-31',entry);
+    }
+  }
+});
+
+test('fees, missing products, cancelled claims and unit prices never become free meals or 2-for-1 offers', () => {
+  for (const path of ['', 'aktionen']) {
+    const offer = phrase => read('<article><h2>'+phrase+'</h2><p>In Wien bis 31.12.2026.</p></article>',path);
+    for (const phrase of [
+      'Kaffee für 0 Euro Liefergebühr','Kaffee für 0 Euro Pfand','Kaffee für 0 Euro Versandkosten',
+      'Kaffee für 0,99 €','No free coffee','Sugar free coffee','Free coffee cancelled','Free coffee not available',
+      'Kein kostenloser Kaffee','Kein BOGO auf Pizza','Kaffee nicht zum halben Preis','Pizza 150 % billiger',
+      'Kaffee. BOGO auf Schuhe.','Schuhe zum halben Preis','Free coffee. Aktionsende: 01.01.2026.',
+      '2 für 1,99 € auf Pizza','Pizza 2 für 1 Euro','2 Pizza zum Preis von 1,99 €',
+    ]) assert.deepEqual(offer(phrase),[],phrase);
+    for (const phrase of [
+      '2. Pizza zum halben Preis','Pizza bis zu 50 % billiger','Kaffee für 0 Euro bei Bestellung',
+      'Free coffee with purchase','Kostenloser Kaffee bei Kauf von Kuchen','Gratis Kaffee ab 3 Pizzen',
+    ]) {
+      const [row] = offer(phrase);
+      assert.equal(row?.type,'rabatt',phrase);
+      assert.ok(row.description.includes(phrase),phrase);
+    }
+    const [current] = offer('Kaffee geht aufs Haus');
+    for (const changed of ['Kaffee geht aufs Haus. Aktion beendet.', 'Kaffee 5 € statt 4 €']) {
+      assert.equal(isMerchantWebsiteReview({...current,description:changed},now),false);
+      assert.equal(isMerchantWebsiteReview({...current,evidence:{...current.evidence,textSample:changed}},now),false);
+    }
+  }
+});

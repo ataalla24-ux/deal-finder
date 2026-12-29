@@ -350,3 +350,18 @@ test('free museum admission in either word order still requires an affirmative, 
     assert.equal((await validate({...museum,title,description:title},false)).allowedDeals.length,0,title);
   }
 });
+
+test('the original food clause supports explicit price reductions without assuming a saving for a different product',async()=>{
+  const {concreteFoodPhrase}=await import('../scraper/deal-discovery-policy.js');
+  for(const text of ['Pizza zum halben Preis','Pizza 50 % billiger']) {
+    const d={...card,title:text,description:text,caption:text};
+    assert.equal(concreteFoodPhrase(d),true,text);
+    assert.equal(concreteFoodPhrase(d,{freeOnly:true}),false,text);
+    assert.equal((await validate(d,false)).allowedDeals.length,1,text);
+  }
+  for(const caption of ['Pizza. Zum halben Preis.', 'Pizza 0 % billiger','Pizza 150 % billiger',
+    'Keine Pizza zum halben Preis','Kaffee für 0 Euro Pfand','Kaffee für 0 Euro Liefergebühr',
+    'Versandkosten für Pizza 50 % billiger','Pizza zum halben Preis gewinnen']) {
+    assert.equal(concreteFoodPhrase({title:'Pizza zum halben Preis',caption}),false,caption);
+  }
+});

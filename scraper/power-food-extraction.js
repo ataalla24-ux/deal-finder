@@ -3,6 +3,7 @@ import { load } from "cheerio";
 import crypto from "node:crypto";
 import { extractLowFoodPrice } from "./food-discovery-utils.js";
 import { parseExpiryDetails } from "./expiry-utils.js";
+import { foodBenefitPhrase, foodGift, isTwoForOne, misleadingFoodPrice, nonProductFreebie, unavailableFoodPromotion } from "./merchant-benefit-signals.js";
 import { discoveryRejection } from "./deal-discovery-policy.js";
 import {
   getNonGuaranteedPromotionReason,
@@ -12,12 +13,13 @@ import {
 import { isAllowedFoodUrl } from "./power-food-sources.js";
 
 const FOOD =
-  /weckerl|laugenring|mohnschnecke|baguette|dinkel|kornspitz|kaffee|coffee|cappuccino|espresso|melange|matcha|tee\b|kakao|heißgetränk|heissgetraenk|mocktail|cocktail|drink|spritz|bier|beer|wein|limonade|getränk|burger|pizza|pasta|spaghetti|\bsteak\b|pommes|fries|kebab|kebap|döner|doener|schnitzel|hot.?dog|frühstück|breakfast|jause|brot|br[eö]t|breze|gebäck|semmel|knopferl|topfini|croissant|kuchen|strudel|dessert|eis\b|menü|menu|gericht|hauptspeise|teller|bällchen|waffel|sandwich|falafel|sushi|ramen|fish|fisch|backfisch|lachs|schollen|garnelen|chicken|backhuhn|backhendl|snack|minis\s*xxl|schoko|mozartkugel|trüffel|süßwaren|kostprobe|verkostung|mittagsangebot|bowl|\bcola\b/i;
+  /weckerl|laugenring|mohnschnecke|baguette|dinkel|kornspitz|kaffee|coffee|cappuccino|espresso|melange|matcha|tee\b|kakao|heißgetränk|heissgetraenk|mocktail|cocktail|drink|spritz|bier|beer|wein|limonade|getränk|burger|pizza|pizzen|pasta|spaghetti|\bsteak\b|pommes|fries|kebab|kebap|döner|doener|schnitzel|hot.?dog|frühstück|breakfast|jause|brot|br[eö]t|breze|gebäck|semmel|knopferl|topfini|croissant|kuchen|strudel|dessert|(?<!pr)eis\b|menü|menu|gericht|hauptspeise|teller|bällchen|waffel|sandwich|falafel|sushi|ramen|fish|fisch|backfisch|lachs|schollen|garnelen|chicken|backhuhn|backhendl|snack|minis\s*xxl|schoko|mozartkugel|trüffel|süßwaren|kostprobe|verkostung|mittagsangebot|bowl|\bcola\b/i;
 export { FOOD as FOOD_PRODUCT };
 const PRICE =
   /(?:(?:€|\bEUR\b)\s*\d{1,3}(?:[,.]\d{1,2})?|\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|EUR\b|Euro\b))/i;
 const BENEFIT =
-  /(?:-\s*\d+\s*%|\d+\s*%\s*(?:rabatt|sparen|günstiger|off|discount))|\d+\s*\+\s*\d+|\b2\s*(?:für|for)\s*1\b|\b(?:gratis|kostenlos|geschenkt|statt|rabatt|discount)\b|\bkostenlos(?:e[rmns]?)?\s+(?:verkostung(?:en)?|kostproben?)\b/i;
+  /(?:[-−]\s*\d+\s*%|\d+\s*%\s*(?:rabatt|sparen|günstiger|billiger|off|discount))|\d+\s*\+\s*\d+|\b(?:gratis|kostenlos|geschenkt|statt|rabatt|discount)\b|\bkostenlos(?:e[rmns]?)?\s+(?:verkostung(?:en)?|kostproben?)\b/i;
+const hasBenefit = text => BENEFIT.test(text) || foodBenefitPhrase(text, FOOD);
 const PROMO =
   /aktion|angebot|special|happy\s*hour|vappy\s*hour|sonderpreis|vorteilspreis|aktionspreis|preiskracher|deal[- ]preis|kombiaktion|kaffeejause|bäckerjause/i;
 const VIENNA = /\bwien\b|\bvienna\b|\b1(?:0[1-9]|1[0-9]|2[0-3])0\b/i;
@@ -176,7 +178,7 @@ export function extractFoodExpiry(text, now) {
       : "";
   };
   const end = text.match(
-    /\bbis\s+(?:(?:zum|inklusive|inkl\.)\s+)?(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d{2})?/i,
+    /\b(?:bis\s+|(?:ablauf(?:datum)?|aktionsende)\s*:\s*)(?:(?:zum|inklusive|inkl\.)\s+)?(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d{2})?/i,
   );
   const compact = text.match(
     /(\d{1,2})\.\s*[-–]\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d{2})/,
@@ -323,7 +325,7 @@ export function extractFoodOffers(html, source, options = {}) {
       const text = foodText(image.attr("alt"));
       const link = image.closest("a").attr("href") || "";
       if (text.length < 18 || text.length > 1600 || /jobs|karriere|gewinnspiel/i.test(link)) return;
-      if (FOOD.test(text) && ((PROMO.test(text) && PRICE.test(text)) || BENEFIT.test(text))) {
+      if (FOOD.test(text) && ((PROMO.test(text) && PRICE.test(text)) || hasBenefit(text))) {
         blocks.push({ text, title: text, method: "official-image-alt" });
       }
     });
@@ -385,7 +387,7 @@ export function extractFoodOffers(html, source, options = {}) {
     // containing a benefit and product; never stitch adjacent offers together.
     if (!source.selector)
       $('h1,h2,h3,h4,p,[class*="heading"],.featured-title').each((i, e) => {
-        if (!PROMO.test($(e).text()) && !BENEFIT.test($(e).text())) return;
+        if (!PROMO.test($(e).text()) && !hasBenefit($(e).text())) return;
         let node = $(e);
         for (
           let depth = 0;
@@ -397,7 +399,7 @@ export function extractFoodOffers(html, source, options = {}) {
           if (txt.length > 2400) break;
           if (
             FOOD.test(txt) &&
-            (BENEFIT.test(txt) || (PROMO.test(txt) && PRICE.test(txt))) &&
+            (hasBenefit(txt) || (PROMO.test(txt) && PRICE.test(txt))) &&
             txt.length > 30
           ) {
             add(node, "semantic-block", $(e).text());
@@ -424,10 +426,12 @@ export function extractFoodOffers(html, source, options = {}) {
         (b.method === "merchant-card" && source.currentOffers)) &&
       PRICE.test(t);
     if (!b.confirmedFood && !FOOD.test(t)) reason = "not-food-drink";
-    else if (!b.confirmedDiscount && !percentCard && !BENEFIT.test(t) && !pricePromotion && !extractLowFoodPrice(t))
+    else if (unavailableFoodPromotion(t)) reason = "inactive-promotion";
+    else if (misleadingFoodPrice(t)) reason = "no-concrete-benefit";
+    else if (!b.confirmedDiscount && !percentCard && !hasBenefit(t) && !pricePromotion && !extractLowFoodPrice(t))
       reason = "no-concrete-benefit";
     else if (
-      /(?:gratis|kostenlos(?:er|e)?)\s+(?:versand|lieferung|abholung|wlan)/i.test(
+      nonProductFreebie.test(t) || /(?:gratis|kostenlos(?:er|e)?)\s+(?:versand|lieferung|abholung|wlan)/i.test(
         t,
       )
     )
@@ -515,13 +519,13 @@ export function extractFoodOffers(html, source, options = {}) {
       title = headings.find((h) => /\d+\s*%|\d+\s*\+\s*\d+/.test(h)) || title;
     }
     // Retain source wording; do not invent a summary or silently truncate it.
-    if ((!b.confirmedFood && !FOOD.test(title)) || (!BENEFIT.test(title) && !PRICE.test(title))) {
+    if ((!b.confirmedFood && !FOOD.test(title)) || (!hasBenefit(title) && !PRICE.test(title))) {
       const clause = t
         .split(/(?<=[.!?])\s/)
         .find(
           (s) =>
             FOOD.test(s) &&
-            (BENEFIT.test(s) || PRICE.test(s)) &&
+            (hasBenefit(s) || PRICE.test(s)) &&
             s.length <= 160,
         );
       if (clause && !/\d+\s*%|\d+\s*\+\s*\d+/.test(title)) title = clause;
@@ -539,14 +543,17 @@ export function extractFoodOffers(html, source, options = {}) {
         : /cocktail|spritz|drink|getränk|bier|beer/i.test(title)
           ? "trinken"
           : source.category;
-    const bogo = b.method === 'official-campaign-footnote' || /\d+\s*\+\s*\d+|\b2\s*(?:für|for)\s*1\b/i.test(t);
+    const bogo = b.method === 'official-campaign-footnote' || /\d+\s*\+\s*\d+/.test(t) || isTwoForOne(t);
     const conditional =
-      b.conditional === true || /\b(?:kauf|bestell|mitglied|punkte|coupon|markerl|ab einem|zu jedem|zweite|zweiten)\w*/i.test(
+      b.conditional === true || /\b(?:kauf|bestell|mitglied|punkte|coupon|markerl|ab einem|zu jedem|zweite|zweiten|mindestbestellwert|stempelkarte|ab \d+|bei anmeldung|bei registrierung|with purchase|when you buy)\w*/i.test(
         t,
       );
+    // A printed zero is the benefit itself. Other prices and purchase
+    // requirements keep the offer out of the unconditional free category.
+    const paid = PRICE.test(t.replace(/\b(?:für|fuer)\s+0(?:[,.]00)?\s*(?:€|eur(?:o)?\b)/gi, ' '));
     const type = bogo
       ? "bogo"
-      : /gratis|kostenlos/i.test(t) && !conditional && !PRICE.test(t)
+      : (/\b(?:gratis|kostenlos\w*|geschenkt)\b/i.test(t) || foodGift(t)) && !conditional && !paid
         ? "gratis"
         : "rabatt";
     const key = titleKey(t);
