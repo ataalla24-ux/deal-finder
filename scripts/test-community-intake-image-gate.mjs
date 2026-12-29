@@ -283,13 +283,21 @@ const railway={id:'railway',category:'reisen',brand:'Technisches Museum Wien',
   title:'Winterexpress im Museum gratis für Kinder unter 4 Jahren',
   description:'Im Museum fährt der Winterexpress. Die Fahrt kostet ab vier Jahren 2 €.'};
 
+const monthlyCard=(brand,url,date)=>({id:'admission-'+date,brand,url,originSource:'vienna-official-culture',
+  category:'kultur',type:'gratis',title:brand+' – Eintritt frei am '+date,description:'Am '+date+' ist der Eintritt frei.',
+  evidence:{sourceUrl:url,extractionMethod:'vienna-official-monthly-admission',recurrence:{heading:brand}}});
+const armyMuseum=monthlyCard('Heeresgeschichtliches Museum',
+  'https://www.hgm.at/besuch/heeresgeschichtliches-museum/oeffnungszeiten-und-preise','03.01.2027');
+const kunsthalle=monthlyCard('Kunsthalle Wien','https://kunsthallewien.at/besuch/eintrittspreise','31.01.2027');
+
 test('irrelevant gift, city and art scenes yield new text reviews with mandatory image checks',async t=>{
   const {previewSelectionVersion,dealImageAssetKeyForSelection}=await import('../scraper/deal-image-subject.js');
   const {catalogKey}=await import('../scraper/automatic-photo-approval.js');
   const calls=[];
   t.mock.method(globalThis,'fetch',async()=>{calls.push('network');throw Error('offline');});
   for(const [d,prior] of [[skating,'gift'],[{...skating,category:'freizeit'},'city'],
-    [{...skating,title:'Drei: 50 % Rabatt (Eislaufplatz Schönbrunn)'},'gift'],[icedTea,'gift'],[railway,'museum']]) {
+    [{...skating,title:'Drei: 50 % Rabatt (Eislaufplatz Schönbrunn)'},'gift'],[icedTea,'gift'],[railway,'museum'],
+    [armyMuseum,'museum'],[kunsthalle,'gift']]) {
     assert.equal(previewSelectionVersion(d),12);
     assert.equal(catalogKey(d),'');
     assert.equal(dealImageAssetKeyForSelection(d,{catalogVersion:2,selectionVersion:4}),prior);
@@ -321,7 +329,7 @@ test('irrelevant gift, city and art scenes yield new text reviews with mandatory
 test('stock veto preserves delivered receipts, distinct products and unrelated activities',async()=>{
   const {previewSelectionVersion}=await import('../scraper/deal-image-subject.js');
   const {prepareDealImagePreview}=await import('../scraper/deal-image-pilot.js');
-  for (const d of [skating,icedTea,railway]) {
+  for (const d of [skating,icedTea,railway,armyMuseum,kunsthalle]) {
     const old=await prepareDealImagePreview(d,{now,enabled:true,selectionVersion:4,checkPreview:async()=>true});
     const sent={...old,slackTs:'1796038200.02',pendingDealImage:{...old.pendingDealImage,slackMessageTs:'1796038200.02'}};
     const snapshot=structuredClone(sent);
@@ -336,6 +344,10 @@ test('stock veto preserves delivered receipts, distinct products and unrelated a
     {...icedTea,metaGraphCaption:'Limonade'},{...icedTea,title:'Ein Geschenk zum Didi Eistee'},
     {...icedTea,description:'Didi Eistee'},{...icedTea,description:'Didi Eistee 0,1 Liter'},
     {...icedTea,url:'https://www.instagram.com.example/p/fixture/'},
+    {...armyMuseum,originSource:'manual'},{...armyMuseum,description:'Führung im Museum'},
+    {...armyMuseum,url:kunsthalle.url},{...armyMuseum,type:'rabatt'},
+    {...kunsthalle,brand:'Wien Museum'},{...kunsthalle,evidence:{...kunsthalle.evidence,sourceUrl:armyMuseum.url}},
+    {...kunsthalle,url:kunsthalle.url+'-other',evidence:{...kunsthalle.evidence,sourceUrl:kunsthalle.url+'-other'}},
     {...railway,url:'https://www.technischesmuseum.at/event/winterexpress-show'},
     {...railway,title:'Gemälde im Museum'},{...railway,description:'Winterexpress im Museum'}]) {
     assert.notEqual(previewSelectionVersion(d),12);

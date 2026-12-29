@@ -451,7 +451,7 @@ function namedProductPhoto(deal) {
   return '';
 }
 
-// A narrow veto for three documented mismatches. Keep v4 resolution intact
+// A narrow veto for documented mismatches. Keep v4 resolution intact
 // for historical receipts and use the ordinary text review for fresh offers.
 // This is neither a source verification nor a substitute image approval.
 export const NO_MATCHING_PREVIEW_VERSION = 12;
@@ -462,6 +462,17 @@ function mismatchedStockScene(deal, key) {
   const title = normalized(deal?.title);
   const description = normalized(deal?.description);
   if (/\b(?:geschenk\w*|verlosung|gewinnspiel|gutscheinbox)\b/.test(title)) return false;
+  if (deal?.originSource === 'vienna-official-culture' && deal.category === 'kultur' && deal.type === 'gratis'
+    && deal.evidence?.extractionMethod === 'vienna-official-monthly-admission'
+    && deal.evidence.sourceUrl === deal.url && deal.evidence.recurrence?.heading === deal.brand
+    && /\beintritt frei am\b/.test(title) && /\beintritt frei\b/.test(description)) {
+    // A landscape painting gallery is not the military history museum,
+    // and a free exhibition day at the Kunsthalle is not a gift box.
+    return key === 'museum' && deal.brand === 'Heeresgeschichtliches Museum'
+        && deal.url === 'https://www.hgm.at/besuch/heeresgeschichtliches-museum/oeffnungszeiten-und-preise'
+      || key === 'gift' && deal.brand === 'Kunsthalle Wien'
+        && deal.url === 'https://kunsthallewien.at/besuch/eintrittspreise';
+  }
   if (key === 'museum') {
     return /^https:\/\/www\.technischesmuseum\.at\/event\/winterexpress\/?(?:\?[^#\s]*)?$/.test(deal?.url)
       && /\bwinterexpress\b/.test(title) && /\bwinterexpress\b/.test(description)
