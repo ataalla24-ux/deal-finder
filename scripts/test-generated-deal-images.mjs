@@ -374,3 +374,44 @@ test('a tasting brief requiring a person stops before generation, without retry 
   assert.equal(read(root).entries[generatedDealImageKey(draft,{unlabelled:true})].reason,'subject-unproven');
   await validatePreparedGeneratedImages({root});
 }));
+
+test('photo job reports only allowed deferral counts and preserves exact staged bytes, wait and limits',fixture(async dir=>{
+  const {makePhotos}=await import('./automatic-photo-jobs.mjs');
+  for(const [stage,budgetReason,transportCode,kind] of [
+    ['review','provider-transport-unavailable','TimeoutError','timeout'],
+    ['brief','provider-transport-unavailable','ECONNRESET','transport'],
+    ['brief','shared-spend-limit',null,'spend-limit'],
+    ['brief','photo-stage-retry-held',null,'cooldown'],
+    ['brief','shared-storage-unavailable','private','storage'],
+    ['brief','model-provider-pause',null,'provider-pause'],
+    ['brief','private@example.test','private','other'],
+    ['image','image-generation-already-dispatched',null,'attempt-limit'],
+  ]) {
+    const root=path.join(dir,kind), f=provider({unlabelled:true}), diagnostic={};
+    const stages=[], request=async(url,init,call)=>{
+      stages.push(call.dealPhotoJob.stage);
+      if(call.dealPhotoJob.stage===stage) throw Object.assign(Error('sensitive fixture'),{
+        code:'free_credit_budget_deferred',budgetReason,transportCode});
+      return f.request(url,init,call);
+    };
+    const plan=[{draft:deal}], opts={...options(root),request};
+    const counts=await makePhotos(plan,opts,diagnostic);
+    assert.deepEqual(diagnostic,{[stage+'-'+kind]:1});
+    assert.deepEqual(counts,{[kind==='attempt-limit'?'review-held':'budget-paused']:1});
+    assert.deepEqual(stages,['brief','image','review'].slice(0,stage==='brief'?1:stage==='image'?2:3));
+    const row=read(root).entries[freshKey];
+    assert.equal(row.nextAttemptAt,new Date(+now+3600000).toISOString());
+    assert.doesNotMatch(JSON.stringify({row,counts,diagnostic}),/private@example|sensitive fixture/);
+    const unchanged={};
+    await makePhotos(plan,{...opts,now:new Date(+now+3599999)},unchanged);
+    assert.deepEqual(unchanged,{});
+    assert.deepEqual(read(root).entries[freshKey],row);
+    if(stage==='review') {
+      const after=await makePhotos(plan,{...opts,now:new Date(+now+3600001),request:f.request},unchanged);
+      assert.deepEqual(after,{'waiting-publication':1});
+      assert.deepEqual(unchanged,{});
+      assert.equal(read(root).entries[freshKey].sha256,row.stagingSha256);
+      assert.deepEqual(f.calls.map(c=>c.opts.dealPhotoJob.stage),['brief','image','review']);
+    }
+  }
+}));

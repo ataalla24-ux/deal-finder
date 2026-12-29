@@ -3,6 +3,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {automaticPhotosEnabled,jobMatches,photoDraft,loadPhotoRows} from '../scraper/automatic-photo-approval.js';
 import {generatedDealImageKey,prepareGeneratedDealImagePreview} from '../scraper/generated-deal-images.js';
+import {freeCreditOpenAiFetch} from '../scraper/ai-credit-budget.js';
 import {filterModeratedDeals,loadDealModeration} from '../scraper/deal-moderation-utils.js';
 import {privateCommunityRow} from './community-public-boundary.mjs';
 
@@ -24,11 +25,42 @@ export function planPhotos(deals,{live=[],rows={},now=new Date(),allowed=null}={
   return planned;
 }
 
-export async function makePhotos(plan,options={}) {
+// The shared credit guard also defers on transport failures. Distinguish those
+// from actual spending limits in aggregate job logs only. No raw exception,
+// offer identifier or request payload belongs in a public Actions log.
+function deferralKind(error) {
+  switch (error?.budgetReason) {
+    case 'provider-transport-unavailable':
+      return ['TimeoutError','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT',
+        'UND_ERR_BODY_TIMEOUT'].includes(error.transportCode) ? 'timeout' : 'transport';
+    case 'shared-spend-limit': case 'photo-rolling-spend-limit': case 'request-cost-limit':
+    case 'pending-deal-correction-priority': return 'spend-limit';
+    case 'shared-github-storage-unavailable': case 'shared-storage-unavailable':
+    case 'ledger-unavailable': return 'storage';
+    case 'photo-stage-retry-held': return 'cooldown';
+    case 'photo-stage-exhausted': case 'image-generation-already-dispatched': return 'attempt-limit';
+    case 'model-provider-pause': case 'astra-provider-pause': return 'provider-pause';
+    default: return 'other';
+  }
+}
+
+export async function makePhotos(plan,options={},deferrals={}) {
   const batch={used:0,paused:false}, counts={};
+  const {request=freeCreditOpenAiFetch}=options;
+  const observedRequest=async (url,init,call)=>{
+    try { return await request(url,init,call); }
+    catch (error) {
+      if (error?.code==='free_credit_budget_deferred') {
+        const stage=call?.dealPhotoJob?.stage;
+        const key=(['brief','image','review'].includes(stage)?stage:'unknown')+'-'+deferralKind(error);
+        deferrals[key]=(deferrals[key]||0)+1;
+      }
+      throw error;
+    }
+  };
   for (const {draft} of plan.slice(0,2)) {
     if (batch.paused) break;
-    const result=await prepareGeneratedDealImagePreview(draft,{...options,batch,unlabelled:true});
+    const result=await prepareGeneratedDealImagePreview(draft,{...options,request:observedRequest,batch,unlabelled:true});
     const state=result.imagePreparationState || 'unknown';
     counts[state]=(counts[state]||0)+1;
   }
@@ -53,8 +85,10 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT,'photos='+plan.map(p=>p.fingerprint).join(',')+'\nprivate_photo='+plan.some(p=>p.private)+'\n');
     console.log('Illustrations due after verified Slack approval: '+plan.length);
   } else {
-    const counts=await makePhotos(plan);
+    const deferrals={};
+    const counts=await makePhotos(plan,{},deferrals);
     console.log('Illustration preparation: '+JSON.stringify(counts));
+    if (Object.keys(deferrals).length) console.log('Illustration deferrals: '+JSON.stringify(deferrals));
     if (counts['model-access-unavailable'] || counts['storage-unavailable']) process.exitCode=1;
   }
 }
