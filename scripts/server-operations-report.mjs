@@ -1,3 +1,4 @@
+import { privateCommunityRow } from './community-public-boundary.mjs';
 import { campaignReport,formatCampaignReport } from './offer-audit/report.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -216,16 +217,40 @@ export function updatePublicationPilot(previous, queue, { now = new Date(), even
   return state;
 }
 
-export function buildPublicationReviewPack(live, pending, queue, {now=new Date()}={}) {
+function shareablePilotQueue(pending, queue) {
+  const hidden = new Set(pending.filter(d=>privateCommunityRow(d) || d.submissionId || d.communityPhotoRefresh).map(d=>d.id));
+  return queue.filter(row=>!hidden.has(row.id));
+}
+
+export function buildPublicationReviewPack(live, pending, queue, {now=new Date(), pilot}={}) {
   const counts=countBy(pending.map(d=>d.id)), current=new Map(pending.filter(d=>counts[d.id]===1).map(d=>[d.id,d]));
-  const groups=new Map();
-  for(const row of queue){
-    const key=row.priority+'|'+row.source;
-    groups.set(key,[...(groups.get(key)||[]),row]);
-  }
+  const eligible = shareablePilotQueue(pending,queue);
   const selected=[];
-  while(selected.length<50 && [...groups.values()].some(rows=>rows.length)){
-    for(const group of groups.values())if(group.length && selected.length<50)selected.push(group.shift());
+  if (pilot !== undefined) {
+    // The persistent cohort can differ from a fresh draw, even when both
+    // are 50 rows long. Never refill a stale or labelled case with a peer.
+    const queued = new Map(eligible.map(row=>[row.id,row]));
+    const multiplicity = countBy(eligible.map(row=>row.id));
+    const seen = new Set();
+    for (const sample of pilot.samples) {
+      const row = queued.get(sample.id);
+      if (!row || counts[row.id]!==1 || multiplicity[row.id]!==1 || seen.has(row.id)
+          || sample.currentFingerprintMatches!==true || sample.expected!==null
+          || sample.reviewStatus!=='awaiting-independent-human-label'
+          || sample.fingerprint!==(row.sampleFingerprint||row.fingerprint)) continue;
+      seen.add(row.id);
+      selected.push(row);
+      if (selected.length===50) break;
+    }
+  } else {
+    const groups=new Map();
+    for(const row of eligible){
+      const key=row.priority+'|'+row.source;
+      groups.set(key,[...(groups.get(key)||[]),row]);
+    }
+    while(selected.length<50 && [...groups.values()].some(rows=>rows.length)){
+      for(const group of groups.values())if(group.length && selected.length<50)selected.push(group.shift());
+    }
   }
   return {version:1,checkedAt:now.toISOString(),feedHash:hash(live),pendingHash:hash(pending),
     purpose:'Independent human review input; no labels or approvals inferred from model output or feed presence.',
@@ -464,7 +489,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   qualitySnapshot.status = qualitySnapshot.feedMatches && qualitySnapshot.mapContextMatches && qualitySnapshot.sourceEvidenceMatches
     && Number.isFinite(age) && age >= 0 && age < 86400000 ? 'current' : 'stale-or-missing';
   const currentQuality = qualitySnapshot.status === 'current' ? quality : {};
-  const pilot = updatePublicationPilot(read(root,'reviews/automatic-publication-pilot.json',null),queue,
+  const pilot = updatePublicationPilot(read(root,'reviews/automatic-publication-pilot.json',null),shareablePilotQueue(pending,queue),
     {now,event,runId:process.env.GITHUB_RUN_ID,sha:process.env.GITHUB_SHA});
   const prior = read(root,'reviews/server-operations-report.json',null);
   const feedback = read(root,'docs/deal-review-feedback.json',null);
@@ -494,7 +519,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     byPhotoRecovery:countBy(queue.flatMap(row=>row.photoRecovery ? [row.photoRecovery.status] : [])),
     bySource:countBy(queue.map(row=>row.source)), rows:queue };
   const enrichment = buildEnrichmentQueue(live,maintenance,read(root,'reviews/maintenance-source-report.json',{}),now);
-  const reviewPack=buildPublicationReviewPack(live,pending,queue,{now});
+  const reviewPack=buildPublicationReviewPack(live,pending,queue,{now,pilot});
   const mapRows=live.map(deal=>({id:deal.id,...reviewDealMap(deal,mapContext)}));
   const lastScheduledQualitySlot = qualitySlotReceipt(prior?.lastScheduledQualitySlot,
     event === 'schedule' || event === 'workflow_run' || (event === 'workflow_dispatch' && sourceEnv.QUALITY_RECOVER_DUE_ONLY === 'true')

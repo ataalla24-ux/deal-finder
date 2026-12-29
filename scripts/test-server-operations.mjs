@@ -724,3 +724,25 @@ test('editorial photo hints detect normalization drift without changing the save
     {approvalBlock:{reasons:['Bildfreigabe ausstehend']}},{pipelineLifecycle:{}},{rejectedAt:now.toISOString()},
     {validUntil:'2026-11-05'}]) assert.doesNotMatch(get(patch).hints.join(),/Textaufbereitung/);
 });
+
+test('review pack follows frozen pilot IDs and evidence, not a second selection from the queue',()=>{
+  const pending=Array.from({length:70},(_,i)=>({...ready,id:String(i),title:'Gratis Kaffee im Cafe '+i,url:ready.url+'/'+i}));
+  const queue=buildRecoveryQueue([],pending,{mapContext,now});
+  const pilot=updatePublicationPilot(null,queue,{now});
+  const ordered=[...queue].reverse();
+  const pack=buildPublicationReviewPack([],pending,ordered,{now,pilot});
+  assert.equal(pack.cases.length,50);
+  assert.deepEqual(pack.cases.map(d=>d.id),pilot.samples.map(d=>d.id));
+  assert(pack.cases.every((d,i)=>d.sampleFingerprint===pilot.samples[i].fingerprint && d.expected===null));
+  const next=structuredClone(pilot);
+  next.samples[0].fingerprint='changed';
+  next.samples[1].expected='hold';
+  next.samples[2].currentFingerprintMatches=false;
+  next.samples.push(next.samples[3]);
+  const privateRows=pending.map(d=>d.id===next.samples[4].id?{...d,submittedContent:'confidential'}:d);
+  const reduced=buildPublicationReviewPack([],privateRows,ordered,{now,pilot:next});
+  assert.equal(reduced.cases.length,46);
+  assert(!reduced.cases.some(d=>d.id===next.samples[4].id));
+  assert.equal(reduced.automaticPublicationEnabled,false);
+  assert.equal(buildPublicationReviewPack([],pending,ordered,{now,pilot:{samples:[]}}).cases.length,0);
+});
