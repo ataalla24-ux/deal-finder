@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T19:57:59.569Z",
+  "generatedAt": "2026-12-29T20:01:47.595Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -610,6 +610,12 @@
     "duplicateClusters": 5,
     "topHealthySources": [
       {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 66,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 62,
@@ -711,16 +717,16 @@
         "totalDeals": 8
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
         "precisionScore": 64,
         "totalDeals": 1
       },
       {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
         "precisionScore": 64,
-        "totalDeals": 2
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -743,16 +749,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 47,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 46,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "sourceWeightScore": 44,
-        "totalDeals": 8
       }
     ],
     "topSourcesToFix": [
@@ -832,6 +838,93 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Technischesmuseumwien: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-29T19:55:19.791Z",
+        "finishedAt": "2026-12-29T19:57:59.270Z",
+        "observedAt": "2026-12-29T19:57:59.270Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 16,
+          "normalizedCandidates": 12,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 5,
+          "retained": 0
+        },
+        "durationMs": 159479,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 3,
+          "wrong-owner": 2
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-29T19:57:59.270Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 66,
+      "missionFitScore": 43,
+      "coverageScore": 11,
+      "precisionScore": 64,
+      "sourceWeightScore": 47
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -2570,94 +2663,6 @@
       "healthScore": 25,
       "missionFitScore": 43,
       "coverageScore": 12,
-      "precisionScore": 64,
-      "sourceWeightScore": 36
-    },
-    {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 0,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Technischesmuseumwien: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-27T18:39:59.491Z",
-        "finishedAt": "2026-12-27T18:44:39.351Z",
-        "observedAt": "2026-12-27T18:44:39.351Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 2,
-          "retained": 0
-        },
-        "durationMs": 279860,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 1,
-          "wrong-owner": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-27T18:44:39.351Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84,
-      "topCategories": [
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 43,
-      "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
