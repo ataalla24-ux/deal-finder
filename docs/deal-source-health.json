@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T09:18:05.859Z",
+  "generatedAt": "2026-12-29T10:02:40.373Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-29T03:11:45.598Z",
+        "observedAt": "2026-12-29T09:55:31.560Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-29T20:40:37.516Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-29T03:11:45.598Z",
+        "observedAt": "2026-12-29T09:55:31.560Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-29T03:11:45.598Z",
+        "observedAt": "2026-12-29T09:55:31.560Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 367,
-    "uniqueCandidates": 356,
-    "distinctCandidates": 361,
+    "totalCandidates": 365,
+    "uniqueCandidates": 354,
+    "distinctCandidates": 359,
     "duplicateClusters": 5,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 64,
-        "totalDeals": 67
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -638,6 +632,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 27,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 6,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -676,35 +676,35 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 82,
+        "coverageScore": 84,
         "totalDeals": 63,
         "fresh1dCount": 35
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 78,
-        "totalDeals": 67,
-        "fresh1dCount": 12
+        "coverageScore": 79,
+        "totalDeals": 65,
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 38,
+        "coverageScore": 39,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 36,
+        "coverageScore": 37,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 35,
+        "coverageScore": 36,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -743,16 +743,16 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 67
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 56,
         "totalDeals": 5
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 56,
+        "totalDeals": 65
       },
       {
         "sourceKey": "tiktok",
@@ -842,6 +842,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -849,110 +850,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 67,
-      "uniqueDeals": 64,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 12,
-      "fresh7dCount": 59,
-      "viennaCount": 49,
-      "foodDrinkCount": 26,
-      "promoCount": 42,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district",
-        "POV: Sie holt sich ihren Gratis Bird Burger in Wien 1150 🍔🔥 eat.hendl ⠀ So geht’s bei Hendl: 1️⃣ Reservly Rewards App runterladen 2️⃣ Bei",
-        "Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-29T02:03:15.460Z",
-        "finishedAt": "2026-12-29T02:28:48.522Z",
-        "observedAt": "2026-12-29T02:28:48.522Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3464,
-          "freshlyVerified": 8,
-          "retained": 59,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-29T02:28:48.522Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 63,
-        "confirmedApproved": 3,
-        "observedPublic": 3
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.7,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 29
-        },
-        {
-          "value": "essen",
-          "count": 24
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 37
-        },
-        {
-          "value": "rabatt",
-          "count": 30
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 46,
-      "coverageScore": 78,
-      "precisionScore": 59,
-      "sourceWeightScore": 60
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1131,6 +1028,111 @@
       "sourceWeightScore": 50
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 65,
+      "uniqueDeals": 62,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 13,
+      "fresh7dCount": 59,
+      "viennaCount": 46,
+      "foodDrinkCount": 26,
+      "promoCount": 40,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Dann schauen wir uns Ihren Auftritt kostenlos an",
+        "10% if you use the code CASEY) you can attend two coached classes - reformer pilates",
+        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-29T09:39:15.271Z",
+        "finishedAt": "2026-12-29T10:01:11.860Z",
+        "observedAt": "2026-12-29T10:01:11.860Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3397,
+          "freshlyVerified": 9,
+          "retained": 56,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-29T02:28:48.522Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 63,
+        "confirmedApproved": 3,
+        "observedPublic": 3
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.7,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 26
+        },
+        {
+          "value": "essen",
+          "count": 23
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 36
+        },
+        {
+          "value": "rabatt",
+          "count": 29
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 46,
+      "coverageScore": 79,
+      "precisionScore": 59,
+      "sourceWeightScore": 56
+    },
+    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
@@ -1152,12 +1154,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-29T03:11:45.598Z",
-        "observedAt": "2026-12-29T03:11:45.598Z",
+        "finishedAt": "2026-12-29T09:55:31.560Z",
+        "observedAt": "2026-12-29T09:55:31.560Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 4,
+          "discoveredCandidates": 1,
           "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1470,7 +1472,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 13,
-      "coverageScore": 82,
+      "coverageScore": 84,
       "precisionScore": 21,
       "sourceWeightScore": 32
     },
@@ -1542,7 +1544,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 39,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1610,9 +1612,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 37,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "freikirchen",
@@ -1678,7 +1680,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 35,
+      "coverageScore": 36,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1746,7 +1748,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 32,
+      "coverageScore": 33,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1848,7 +1850,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 32,
+      "coverageScore": 33,
       "precisionScore": 38,
       "sourceWeightScore": 32
     },
@@ -1955,7 +1957,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 29,
+      "coverageScore": 30,
       "precisionScore": 50,
       "sourceWeightScore": 36
     },
