@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T19:03:02.349Z",
+  "generatedAt": "2026-12-29T19:57:59.569Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,19 +594,19 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-29T19:00:41.365Z",
+      "feedbackUpdatedAt": "2026-12-29T19:15:12.279Z",
       "lastPublicCheck": "2026-12-29T18:53:50.838Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 4,
+        "confirmedSlack": 6,
         "confirmedApproved": 2,
         "observedPublic": 2
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 336,
-    "uniqueCandidates": 325,
-    "distinctCandidates": 330,
+    "totalCandidates": 335,
+    "uniqueCandidates": 324,
+    "distinctCandidates": 329,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -638,8 +638,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 56,
-        "totalDeals": 9
+        "missionFitScore": 61,
+        "totalDeals": 8
       },
       {
         "sourceKey": "joe",
@@ -705,6 +705,12 @@
         "totalDeals": 5
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "precisionScore": 67,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 64,
@@ -715,12 +721,6 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "precisionScore": 64,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -749,10 +749,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 43,
-        "totalDeals": 1
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "sourceWeightScore": 44,
+        "totalDeals": 8
       }
     ],
     "topSourcesToFix": [
@@ -1893,14 +1893,14 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 9,
-      "uniqueDeals": 9,
+      "totalDeals": 8,
+      "uniqueDeals": 8,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 4,
-      "foodDrinkCount": 7,
+      "foodDrinkCount": 6,
       "promoCount": 7,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1911,17 +1911,17 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-28T19:10:17.556Z",
-        "finishedAt": "2026-12-28T19:10:56.389Z",
-        "observedAt": "2026-12-28T19:10:56.389Z",
+        "startedAt": "2026-12-29T19:55:25.589Z",
+        "finishedAt": "2026-12-29T19:56:30.262Z",
+        "observedAt": "2026-12-29T19:56:30.262Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
-          "attemptedPages": 63,
-          "successfulPages": 14,
+          "attemptedPages": 33,
+          "successfulPages": 29,
           "homepageCandidates": 0,
-          "offerPageCandidates": 1,
-          "retained": 6
+          "offerPageCandidates": 4,
+          "retained": 3
         },
         "lastSuccessfulAt": null
       },
@@ -1942,23 +1942,23 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.4,
+      "viennaRate": 0.5,
       "foodDrinkRate": 0.8,
-      "promoRate": 0.8,
+      "promoRate": 0.9,
       "missingUrlRate": 0,
-      "averageQualityScore": 61.8,
+      "averageQualityScore": 63.5,
       "topCategories": [
         {
           "value": "essen",
           "count": 5
         },
         {
-          "value": "kaffee",
+          "value": "kultur",
           "count": 2
         },
         {
-          "value": "kultur",
-          "count": 2
+          "value": "kaffee",
+          "count": 1
         }
       ],
       "topTypes": [
@@ -1967,11 +1967,11 @@
           "count": 6
         },
         {
-          "value": "rabatt",
-          "count": 2
+          "value": "freebie",
+          "count": 1
         },
         {
-          "value": "freebie",
+          "value": "rabatt",
           "count": 1
         }
       ],
@@ -1982,10 +1982,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 56,
+      "missionFitScore": 61,
       "coverageScore": 19,
-      "precisionScore": 62,
-      "sourceWeightScore": 41
+      "precisionScore": 67,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "flights",
