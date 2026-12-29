@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -159,6 +160,8 @@ test('merchant retries consume one ordinary slot, expose next due and bounded ba
   assert.equal(failed.status, 'completed-with-errors');
   assert.equal(failed.sourceFailures[0].failureKind, 'transient-source-error');
   assert.equal(failed.nextSourceRetryAt, new Date(+now + 6 * HOUR).toISOString());
+  assert.equal(failed.sourceRetriesDue, 0);
+  assert.equal(failed.sourceRetriesDueRestricted, 0);
   const held = await runDiscovery({ ...options, now: new Date(+now + HOUR), fetchPage: noRequest });
   assert.equal(held.status, 'no-pages-due');
   assert.equal(held.sourceRetrySchedule[0].url, merchant.website);
@@ -172,9 +175,75 @@ test('merchant retries consume one ordinary slot, expose next due and bounded ba
   assert.equal(recovered.status, 'completed');
   assert.equal(recovered.failedPages, 0);
   assert.equal(recovered.sourceRetrySchedule.length, 0);
+  assert.equal(recovered.nextSourceRetryAt, null);
+  assert.equal(recovered.sourceRetriesDue, 0);
   assert.equal(files['reviews/vienna-merchant-website-state.json'][merchant.website].retryAt, undefined);
   assert.equal(files['docs/deals-pending-vienna-websites.json'].deals.length, 0);
   let row;
   for (let i = 0; i < 10; i++) row = { status: 'deferred', ...merchantFailureRecovery(new Error('Request timeout'), row, now, true) };
   assert.equal(row.retryAt, new Date(+now + 72 * HOUR).toISOString());
+});
+
+test('merchant reports include past and exact due dates without advertising them as a future retry or requesting old URLs', async () => {
+  const future = new Date(+now + HOUR).toISOString();
+  const receipt = retryAt => ({ ...recordedTimeout, recoveryVersion: 1, retryAt });
+  const homes = {
+    'https://older.at/': recordedTimeout,
+    'https://reserved.at/': receipt(now.toISOString()),
+  };
+  const offers = { 'https://older.at/aktionen': receipt(future) };
+  const files = {
+    'reviews/vienna-merchant-directory.json': { generatedAt: now.toISOString(), merchants: [{ name: 'No website' }] },
+    'reviews/vienna-merchant-website-state.json': homes,
+    'reviews/vienna-merchant-offer-state.json': offers,
+    'docs/power-scraper-report.json': { sources: [{ url: 'https://reserved.at/' }] },
+  };
+  const options = { curatedPages: [], read: (file, fallback) => files[file] || fallback,
+    save: () => {}, fetchPage: noRequest, fetchImpl: noRequest, log: () => {} };
+  const mixed = await runDiscovery({ ...options, now });
+  assert.equal(mixed.totalPageSlotsUsed, 0);
+  assert.equal(mixed.sourceRetrySchedule.length, 3);
+  assert.equal(mixed.sourceRetrySchedule[0].url, 'https://older.at/');
+  assert.equal(mixed.sourceRetriesDue, 2);
+  assert.equal(mixed.sourceRetriesDueRestricted, 1);
+  assert.equal(mixed.nextSourceRetryAt, future);
+  const elapsed = await runDiscovery({ ...options, now: new Date(future) });
+  assert.equal(elapsed.totalPageSlotsUsed, 0);
+  assert.equal(elapsed.sourceRetriesDue, 3);
+  assert.equal(elapsed.sourceRetriesDueRestricted, 1);
+  assert.equal(elapsed.nextSourceRetryAt, null);
+  assert.deepEqual(elapsed.sourceRetrySchedule, mixed.sourceRetrySchedule);
+});
+
+test('a fresh host refusal restricts an older due offer while leaving the page timer intact', async () => {
+  const files = {
+    'reviews/vienna-merchant-directory.json': { generatedAt: now.toISOString(), merchants: [merchant] },
+    'reviews/vienna-merchant-offer-state.json': { [merchant.website + 'aktionen']: recordedTimeout },
+  };
+  const calls = [];
+  const report = await runDiscovery({ now, curatedPages: [], read: (file, fallback) => files[file] || fallback,
+    save: () => {}, fetchImpl: noRequest, wait: async () => {}, log: () => {},
+    fetchPage: async url => { calls.push(url); return { status: 429, headers: {}, body: '' }; } });
+  assert.deepEqual(calls, [merchant.website + 'robots.txt']);
+  assert.equal(report.sourceRetriesDue, 1);
+  assert.equal(report.sourceRetriesDueRestricted, 1);
+  assert.equal(report.nextSourceRetryAt, new Date(+now + 30 * DAY).toISOString());
+  assert.equal(report.sourceRetrySchedule[0].retryAt, new Date(Date.parse(recordedTimeout.checkedAt) + 6 * HOUR).toISOString());
+});
+
+test('an elapsed timer on an unconfirmed daily reservation stays restricted and unmodified', async () => {
+  const held = createHash('sha256').update(new URL(merchant.website).hostname).digest('hex');
+  const ledger = { version: 1, websites: {}, offers: {}, unconfirmed: [held] };
+  const files = {
+    'reviews/vienna-merchant-directory.json': { generatedAt: now.toISOString(), merchants: [merchant] },
+    'reviews/vienna-merchant-website-state.json': { [merchant.website]: recordedTimeout },
+    'source-state/vienna-daily.json': ledger,
+  };
+  const report = await runDiscovery({ now, curatedPages: [], read: (file, fallback) => files[file] || fallback,
+    save: () => {}, fetchPage: noRequest, fetchImpl: noRequest, log: () => {} });
+  assert.equal(report.totalPageSlotsUsed, 0);
+  assert.equal(report.sourceRetriesDue, 1);
+  assert.equal(report.sourceRetriesDueRestricted, 1);
+  assert.equal(report.nextSourceRetryAt, null);
+  assert.deepEqual(ledger.unconfirmed, [held]);
 });

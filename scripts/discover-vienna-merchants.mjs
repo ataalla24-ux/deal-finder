@@ -566,11 +566,19 @@ export async function runDiscovery(options = {}) {
       url, pageKind, failureKind: row.failureKind || 'legacy-source-error',
       retryAt: new Date(merchantPageDueAt(row, pageKind === 'homepage', now)).toISOString(),
     }))).sort((a, b) => a.retryAt.localeCompare(b.retryAt) || a.url.localeCompare(b.url));
+  // Distinguish elapsed page timers from future deadlines. The restricted
+  // count is a subset of due timers, including fresh host refusals from
+  // this run. Neither count implies directory membership or a fetch grant.
+  const dueRetries = sourceRetrySchedule.filter(row => Date.parse(row.retryAt) <= +now);
+  const currentRules = siteRestrictions(state, offerState, powerReport, now, inputs.checks);
+  const restrictedRetries = dueRetries.filter(({ url }) =>
+    !merchantCoverageWebsite(url, 'tracking') || !confirmed(url) || !currentRules.available(url));
   const report = { startedAt: now.toISOString(), finishedAt: new Date(+now + Date.now() - startTime).toISOString(),
     status: !tasks.length ? 'no-pages-due' : successfulPages === tasks.length ? 'completed' : 'completed-with-errors',
     successfulPages, failedPages: sourceFailures.length+lookups.filter(t=>t.result?.status==='deferred').length,
     sourceFailures, sourceRetrySchedule,
-    nextSourceRetryAt: sourceRetrySchedule[0]?.retryAt || null,
+    sourceRetriesDue: dueRetries.length, sourceRetriesDueRestricted: restrictedRetries.length,
+    nextSourceRetryAt: sourceRetrySchedule.find(row => Date.parse(row.retryAt) > +now)?.retryAt || null,
     generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
     sitesAttemptedThisRun: sites.length+lookups.length, offerPagesAttemptedThisRun: offerTasks.length,
     venueChecks:{planned:lookups.length,verified:lookups.filter(t=>t.result?.status==='verified').length,
