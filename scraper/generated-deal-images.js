@@ -70,6 +70,20 @@ const briefSchema={type:'object',additionalProperties:false,properties:{
 const verdictFields=['matchesSubject','specificEnough','noContradictions','cropComplete','labelReadable','notMisleading'];
 const verdictSchema=fields=>({type:'object',additionalProperties:false,properties:Object.fromEntries(fields.map(key=>[key,{type:'boolean'}])),required:fields});
 
+// Internal diagnostics only, after the existing verdict gate has rejected a
+// crop. Never store provider-supplied names, values, messages or image data.
+function visualReviewIssues(verdict,checks) {
+  if(!verdict || typeof verdict!=='object' || Array.isArray(verdict)) return ['invalid-verdict'];
+  const issues=[];
+  for(const field of checks) {
+    if(!Object.hasOwn(verdict,field)) issues.push('missing:'+field);
+    else if(verdict[field]===false) issues.push('false:'+field);
+    else if(verdict[field]!==true) issues.push('not-boolean:'+field);
+  }
+  if(Object.keys(verdict).some(key=>!checks.includes(key))) issues.push('unexpected-field');
+  return issues;
+}
+
 async function structured({request,apiKey,system,content,schema,name}) {
   const model=modelForTask('vision');
   const response=await request('https://api.openai.com/v1/chat/completions',{
@@ -281,7 +295,8 @@ export async function prepareGeneratedDealImagePreview(deal,{root=process.cwd(),
         ...(unlabelled?{brand:deal.brand,category:deal.category}:{}),subject:row.brief})},
         {type:'image_url',image_url:{url:`data:image/jpeg;base64,${prepared.bytes.toString('base64')}`,detail:'high'}}]});
     if(!checks.every(key=>verdict?.[key]===true)||unlabelled&&Object.keys(verdict).length!==checks.length) {
-      saveRow(root,generationKey,{...row,status:'held',reason:'visual-review-failed'});
+      saveRow(root,generationKey,{...row,status:'held',reason:'visual-review-failed',
+        visualReviewIssues:visualReviewIssues(verdict,checks)});
       return deferred('review-held');
     }
     prepared.review.generatedVisualReview={version:unlabelled?2:1,model,checkedAt:now.toISOString(),imageSha256:hash(prepared.bytes),inputHash,

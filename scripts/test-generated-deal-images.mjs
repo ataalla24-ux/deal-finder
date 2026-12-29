@@ -45,6 +45,7 @@ test('specific image is generated, visually checked, published first and reused 
   assert.equal(f.calls.length,3);
   const row=read(root).entries[generatedDealImageKey(deal)];
   assert.equal(row.status,'ready');
+  assert.equal(Object.hasOwn(row,'visualReviewIssues'),false);
   assert.ok(row.generatedDealImage.visualSubject.includes('donut'));
   const validated=await validatePreparedGeneratedImages({root});
   assert.equal(validated.inputs.length,3);
@@ -64,6 +65,7 @@ test('a rejected product/crop never reaches Slack and is not regenerated on each
   assert.equal(result.imagePreparationState,'review-held');
   assert.equal(result.pendingDealImage,undefined);
   assert.equal(read(root).entries[generatedDealImageKey(deal)].status,'held');
+  assert.deepEqual(read(root).entries[generatedDealImageKey(deal)].visualReviewIssues,['false:matchesSubject']);
   await validatePreparedGeneratedImages({root});
   await prepareGeneratedDealImagePreview(deal,{...options(root),request:async()=>assert.fail('held generation must not spend again')});
 }));
@@ -73,6 +75,7 @@ test('a successful generation survives a later review-budget pause without buyin
   assert.equal((await prepareGeneratedDealImagePreview(deal,{...options(root),request:first.request})).imagePreparationState,'budget-paused');
   const row=read(root).entries[generatedDealImageKey(deal)];
   assert.equal(row.status,'generated');
+  assert.equal(Object.hasOwn(row,'visualReviewIssues'),false);
   assert.ok(fs.existsSync(path.join(root,row.stagingFile)));
   await validatePreparedGeneratedImages({root});
   const second=provider();
@@ -206,17 +209,62 @@ test('unlabelled generation has an independent, metered key and checks exactly t
 test('missing, negative or contradictory evidence never becomes an unlabelled approval',fixture(async base=>{
   const failures=[{noLogos:false},{noText:false},{noText:'true'},{noText:undefined},{labelReadable:true},
     {cropComplete:false},{notMisleading:false},{specificEnough:false},{matchesSubject:false},{noContradictions:false}];
+  const reasons=['false:noLogos','false:noText','not-boolean:noText','missing:noText','unexpected-field',
+    'false:cropComplete','false:notMisleading','false:specificEnough','false:matchesSubject','false:noContradictions'];
   for(const [index,override] of failures.entries()) {
     const root=path.join(base,String(index));
     const f=provider({...unlabelled,override});
     const opts={...options(root),...unlabelled,request:f.request};
     assert.equal((await prepareGeneratedDealImagePreview(deal,opts)).imagePreparationState,'review-held');
     assert.equal(read(root).entries[freshKey].reason,'visual-review-failed');
+    assert.deepEqual(read(root).entries[freshKey].visualReviewIssues,[reasons[index]]);
     assert.equal((await validatePreparedGeneratedImages({root})).inputs.length,2);
     assert.equal((await prepareGeneratedDealImagePreview(deal,opts)).pendingDealImage,undefined);
     assert.equal(f.calls.length,3,'no unbounded generation after a failed review');
     assert.equal(fs.existsSync(path.join(root,'docs')),false);
   }
+}));
+
+test('only fixed internal review codes survive malformed fields; an older hold stays byte-identical',fixture(async root=>{
+  const override={matchesSubject:false,cropComplete:undefined,noText:{note:'provider-note'},
+    noLogos:null,'unexpected-provider-key':'private-provider-value'};
+  const f=provider({...unlabelled,override});
+  const opts={...options(root),...unlabelled,request:f.request};
+  const result=await prepareGeneratedDealImagePreview(deal,opts);
+  assert.equal(result.imagePreparationState,'review-held');
+  assert.equal(Object.hasOwn(result,'visualReviewIssues'),false);
+  const cache=read(root),row=cache.entries[freshKey];
+  assert.deepEqual(row.visualReviewIssues,['false:matchesSubject','missing:cropComplete',
+    'not-boolean:noText','not-boolean:noLogos','unexpected-field']);
+  assert.doesNotMatch(JSON.stringify(cache),/provider-note|unexpected-provider-key|private-provider-value/);
+  assert.equal(row.visualReview,undefined);
+  assert.equal(row.preparedReview.generatedVisualReview,undefined);
+  assert.equal(row.stagingSha256,photoDigest(fs.readFileSync(path.join(root,row.stagingFile))));
+  await validatePreparedGeneratedImages({root});
+  // Simulate a pre-diagnostics held fixture, without changing its decision.
+  delete row.visualReviewIssues;
+  const file=path.join(root,GENERATED_IMAGE_CACHE),old=JSON.stringify(cache);
+  fs.writeFileSync(file,old);
+  await validatePreparedGeneratedImages({root});
+  assert.equal((await prepareGeneratedDealImagePreview(deal,{...opts,now:new Date(+now+2*3600000)})).imagePreparationState,'review-held');
+  assert.equal(fs.readFileSync(file,'utf8'),old);
+  assert.equal(f.calls.length,3);
+}));
+
+test('invalid verdict shape is distinct from interrupted review and contains no response text',fixture(async root=>{
+  const f=provider(unlabelled);
+  const opts={...options(root),...unlabelled,request:async(url,init,call)=>{
+    const response=await f.request(url,init,call);
+    if(call.dealPhotoJob.stage!=='review') return response;
+    const body=await response.json();
+    body.choices[0].message.content=JSON.stringify(['unexpected-provider-payload']);
+    return Response.json(body);
+  }};
+  assert.equal((await prepareGeneratedDealImagePreview(deal,opts)).imagePreparationState,'review-held');
+  assert.deepEqual(read(root).entries[freshKey].visualReviewIssues,['invalid-verdict']);
+  assert.doesNotMatch(JSON.stringify(read(root)),/unexpected-provider-payload/);
+  assert.equal(f.calls.length,3);
+  await validatePreparedGeneratedImages({root});
 }));
 
 test('cache-only, capped, and ambiguous offers cannot spend on an image',fixture(async root=>{
