@@ -727,3 +727,38 @@ test('ambiguous transparent ScrapingBee 403 stops both provider and alternate-pr
   assert.equal(state.providerPauses.scraperapi, undefined);
   assert.deepEqual(state.reservations[0].unspent, [1]);
 });
+
+test('expired trials are excluded before account checks while the recurring free tier still requires confirmation', async () => {
+  const later = new Date('2026-12-29T10:00:00Z');
+  const available = await planFoodProviderRun(empty(), { ...power(), finishedAt: later.toISOString() },
+    'scan', later, '910', async providers => {
+      assert.deepEqual(providers, ['scraperapi']);
+      return { scraperapi: { ...usages.scraperapi, maximum: 1000 } };
+    });
+  assert.ok(available.tasks.length > 0 && available.tasks.every(t => t.provider === 'scraperapi'));
+  for (const provider of ['scrapingbee', 'zyte'])
+    assert.ok(available.skipped.some(row => row.provider === provider && /expired/.test(row.reason)));
+});
+
+test('redirects to covered or paused pages stop before a second request or provider spend', async t => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  for (const held of [true, false]) {
+    const report = power(), state = empty();
+    const tasks = [{ provider: 'scraperapi', source: source.name, url: source.url + 'aktion/alias', cap: 10 }];
+    state.reservations.push({ runId: '911', mode: 'scan', at: now.toISOString(), tasks });
+    if (held) state.pages = { [taskKey({ source: source.name, url: source.url })]: { retryAt: new Date(+now + DAY).toISOString() } };
+    else report.sources.find(s => s.source === source.name).pages = [{ url: source.url, status: 'ok' }];
+    let reads = 0;
+    globalThis.fetch = async () => {
+      reads++;
+      return new Response('', { status: 302, headers: { location: source.url + '?utm_source=test' } });
+    };
+    const output = await collectPlan({ runId: '911', mode: 'scan', tasks }, state, report, { now,
+      clientFor: () => assert.fail('an alias must not trigger an account check or render') });
+    assert.equal(reads, 1);
+    assert.equal(output.results[0].status, held ? 'page-paused' : 'covered-by-power');
+    assert.deepEqual(state.reservations[0].unspent, [0]);
+    assert.deepEqual(output.candidates, []);
+  }
+});

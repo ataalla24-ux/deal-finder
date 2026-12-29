@@ -3,6 +3,8 @@ import '../sentry/instrument.mjs';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
+import { load } from 'cheerio';
+import { parseExpiryDetails } from './expiry-utils.js';
 import { disabledViennaFoodReport } from './vienna-food-benefits.js';
 import { CARRIER_SOURCES, collectCarrierBenefits, createCarrierFetcher, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
 import { collectCentreOffers, offerKey } from './centre-offers.js';
@@ -170,6 +172,7 @@ function absolutizeUrl(href, baseUrl) {
 
 async function fetchHtml(url) {
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
     headers: {
       'user-agent': 'Mozilla/5.0 (compatible; FreeFinderBenefitsBot/1.0; +https://freefinder.app)',
       accept: 'text/html,application/xhtml+xml',
@@ -296,24 +299,40 @@ function extractHrefFromBlock(block, baseUrl) {
 
 function extractHeadingCandidates(html, source) {
   const candidates = [];
-  const headingRegex = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
-  const matches = [...html.matchAll(headingRegex)];
-
-  for (let index = 0; index < matches.length; index += 1) {
-    const match = matches[index];
-    const title = cleanText(match[2], 120).replace(/\.$/, '');
+  const $ = load(html, { sourceCodeLocationInfo: true });
+  const headings = $('h1,h2,h3,h4,h5,h6').toArray();
+  let structured = false;
+  for (const [index, node] of headings.entries()) {
+    const heading = $(node);
+    if (heading.closest('template, [hidden], [aria-hidden=true]').length) {
+      structured = true;
+      continue;
+    }
+    const title = cleanText(heading.html(), 120).replace(/\.$/, '');
     if (!title || title.length < 2 || title.length > 95) continue;
 
-    const start = match.index + match[0].length;
-    const end = matches[index + 1]?.index || Math.min(html.length, start + 2200);
+    // The following ÖAMTC card can start with a discount badge *before*
+    // its heading. Never attach that badge or the next link to this offer.
+    const card = heading.closest('article,li,.card,[class$="-card"],[class*="-card "],[data-offer-id],[data-benefit-id]');
+    const link = heading.closest('a[href]');
+    const wrapped = link.length && cleanText(link.html()) !== title;
+    const boundary = card[0] || (wrapped ? link[0] : null);
+    if (boundary) structured = true;
+    const start = node.sourceCodeLocation?.endTag?.endOffset;
+    if (!start) continue;
+    const end = Math.min(headings[index + 1]?.sourceCodeLocation?.startOffset ?? start + 2200,
+      boundary?.sourceCodeLocation?.endTag?.startOffset ?? html.length);
     const block = html.slice(start, end);
-    const description = trimSentence(block);
+    const description = trimSentence(block).replace(/…\s+(?:\d{1,3}\s*[%€]|Ticketservice|Vorteilspartner)$/, '…');
     if (!description || !isDealLike(title, description)) continue;
 
-    const rawUrl = extractHrefFromBlock(block, source.url) || source.url;
-    candidates.push({ brand: title, description, url: rawUrl });
+    const wrapperUrl = absolutizeUrl(link.attr('href'), source.url);
+    const rawUrl = extractHrefFromBlock(block, source.url)
+      || (wrapperUrl && new URL(wrapperUrl).origin === new URL(source.url).origin ? wrapperUrl : source.url);
+    const brand = /^specials?$/i.test(title) ? source.source : title;
+    candidates.push({ brand, description, url: rawUrl });
   }
-  return candidates;
+  return { candidates, structured };
 }
 
 function extractCompactTextCandidates(html, source) {
@@ -330,13 +349,24 @@ function extractCompactTextCandidates(html, source) {
   return candidates;
 }
 
-function normalizeCandidate(candidate, source) {
+function expiredMembershipOffer(description, now) {
+  // Do not infer the year from an old listing or treat a start date as expiry.
+  const ends = [...description.matchAll(/\bbis\s+(?:einschließlich\s+)?(\d{1,2}\.\s*(?:\d{1,2}\.|[a-zäöü]+\s+)\s*20\d\d)\b/gi)];
+  if (ends.length !== 1) return false;
+  const end = parseExpiryDetails(ends[0][1], { now });
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  return end?.precision === 'day' && Number.isFinite(+end.date) && end.date.toISOString().slice(0, 10) < today;
+}
+
+function normalizeCandidate(candidate, source, now) {
   const description = trimSentence(candidate.description);
   const brand = cleanText(candidate.brand, 90)
     .replace(/\s+-\s+.*$/, '')
     .replace(/^(Aktion|Top|Neu)\s+/i, '')
     .trim();
-  if (!brand || !description) return null;
+  if (!brand || !description || expiredMembershipOffer(description, now)) return null;
+  if (source.key === 'oeamtc-vorteilspartner' && /\b(?:Salzburg|Bad Gastein|Graz|Innsbruck|Linz|Klagenfurt|Villach)\b/i.test(brand)
+      && !/(?:\bWien\b|\bVienna\b|österreichweit|bundesweit|online[- ]?shop)/i.test(description)) return null;
   if (brand.split(/\s+/).length > 9) return null;
   if (NOISE_PATTERNS.some((pattern) => pattern.test(brand))) return null;
   if (GENERIC_TITLE_PATTERNS.some((pattern) => pattern.test(brand))) return null;
@@ -392,15 +422,16 @@ export function dedupeDeals(deals) {
   return [...byKey.values()].sort((left, right) => right.qualityScore - left.qualityScore || left.source.localeCompare(right.source));
 }
 
-async function scrapeSource(source, fetchPage) {
+async function scrapeSource(source, fetchPage, now) {
   console.log(`🔎 ${source.source}: ${source.url}`);
   const html = await fetchPage(source.url);
-  const headingCandidates = extractHeadingCandidates(html, source);
-  const compactCandidates = source.allowCompactCandidates || headingCandidates.length === 0
+  const { candidates: headingCandidates, structured } = extractHeadingCandidates(html, source);
+  // Flattening a structured list would rejoin the separate cards above.
+  const compactCandidates = source.allowCompactCandidates || (!structured && headingCandidates.length === 0)
     ? extractCompactTextCandidates(html, source)
     : [];
   const candidates = [...headingCandidates, ...compactCandidates];
-  const deals = dedupeDeals(candidates.map((candidate) => normalizeCandidate(candidate, source)).filter(Boolean));
+  const deals = dedupeDeals(candidates.map((candidate) => normalizeCandidate(candidate, source, now)).filter(Boolean));
   console.log(`   ↳ ${deals.length} Angebote`);
   return deals;
 }
@@ -419,7 +450,7 @@ export function mergeCarrierPending(previous, carrierDeals, sources = CARRIER_SO
 }
 
 export async function runMemberBenefitsScraper({ root = ROOT, scope = process.env.MEMBER_BENEFITS_SCOPE,
-  fetchPage = fetchHtml, fetchCarrierPage, carrierPausePath,
+  fetchPage = fetchHtml, fetchCarrierPage, carrierPausePath, now = new Date(),
   intake=openPageIntake('member-benefits',{root}) } = {}) {
   console.log('🎟️ MEMBER BENEFITS SCRAPER');
   console.log('========================================');
@@ -458,7 +489,7 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   let centreReport=previous.centreReport;
   if (!carrierOnly && client) {
     const indexed=readJson(path.join(root,'docs','deals-pending-gastro2.json'),{}).centreOfferLinks;
-    const now=new Date(), observations=new Map(), current=Array.isArray(live)?live:live.deals||[];
+    const observations=new Map(), current=Array.isArray(live)?live:live.deals||[];
     const plan=westfieldPlan(root,now);
     const result=await collectCentreOffers({client,previous,live:current,now,observations,monitorLive:plan.links,
       moderation:readJson(path.join(root,'docs','deal-moderation.json'),{}),
@@ -477,7 +508,7 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   for (const source of SOURCES.filter(source => !CARRIER_SOURCES.some(carrier => carrier.key === source.key))) {
     if (carrierOnly) continue;
     try {
-      allDeals.push(...await scrapeSource(source, fetchPage));
+      allDeals.push(...await scrapeSource(source, fetchPage, now));
     } catch (error) {
       intake.check();
       errors.push({ source: source.source, url: source.url, error: error.message });

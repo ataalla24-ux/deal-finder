@@ -735,7 +735,7 @@ async function main() {
     const sourceStartedAt = Date.now();
     if (source.officialFood) {
       const result = await crawlFoodSource(source, {
-        fetchPage: url => fetchOfficialFoodPage(url, source),
+        fetchPage: url => fetchOfficialFoodPage(url, source, { powerScan: true }),
         renderPage: process.env.POWER_BROWSER_FALLBACK === '1'
           ? url => fetchHTMLWithBrowser(url, {
             ...(url === source.url ? {

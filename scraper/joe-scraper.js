@@ -322,7 +322,7 @@ function browserHost(url) {
 // Keep only status and timing, never response bodies or account URLs. A
 // first-party bootstrap or API refusal applies to the next page on that host.
 function browserWait(page, host, clock) {
-  const wait = { limited: false, retryAt: '' };
+  const wait = { limited: false, denied: false, retryAt: '' };
   const recorded = new WeakSet();
   const record = (response, document = false) => {
     const status = response?.status();
@@ -331,6 +331,10 @@ function browserWait(page, host, clock) {
     if (!document && (!url || browserHost(url) !== host)) return;
     recorded.add(response);
     if (status === 429) wait.limited = true;
+    // A missing image or font says nothing about account access. Keep
+    // respecting all explicit Retry-After headers and rate-limit responses.
+    const type = response.request?.()?.resourceType?.();
+    if (status === 403 && (document || !type || ['document', 'script', 'xhr', 'fetch'].includes(type))) wait.denied = true;
     const retryAt = retryAfterAt(response.headers?.()['retry-after'], new Date(clock()));
     if (Date.parse(retryAt) > (Date.parse(wait.retryAt) || 0)) wait.retryAt = retryAt;
   };
@@ -346,7 +350,7 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
       bundleNetworkError: null, failedOwnRequests: 0, firstOwnHttpError: null, firstOwnScriptError: null };
     const { wait, record } = browserWait(page, 'joe-club.at', clock);
     const unavailable = () => {
-      const denied = [technical.documentStatus, technical.bundleStatus].includes(403);
+      const denied = wait.denied || [technical.documentStatus, technical.bundleStatus].includes(403);
       const status = wait.limited ? 'provider-rate-limited' : denied ? 'provider-access-denied' : 'provider-unavailable';
       return { deals: [], health: { status, authenticated: false, readableOffers: 0, technical,
         ...(wait.retryAt ? { retryAt: wait.retryAt } : {}) } };
@@ -388,17 +392,17 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
       technical.documentStatus = response?.status() ?? null;
       record(response, true);
       // Rejected entry documents and bootstrap scripts do not prove a bad login.
-      if (wait.limited || !response || technical.documentStatus >= 400) return unavailable();
+      if (wait.limited || wait.denied || !response || technical.documentStatus >= 400) return unavailable();
       await page.waitForTimeout(1500);
-      if (wait.limited || technical.bundleStatus >= 400) return unavailable();
+      if (wait.limited || wait.denied || technical.bundleStatus >= 400) return unavailable();
       const result = await extractLoggedInJoeBenefitsPage(page, { signalsOnly, intake });
-      if (wait.limited || technical.bundleStatus >= 400) return unavailable();
+      if (wait.limited || wait.denied || technical.bundleStatus >= 400) return unavailable();
       if (wait.retryAt) result.health.retryAt = wait.retryAt;
       result.health.technical = technical;
       return result;
     } catch (error) {
       intake?.check();
-      if (wait.limited || wait.retryAt) return unavailable();
+      if (wait.limited || wait.denied || wait.retryAt) return unavailable();
       throw error;
     }
   } finally { await context.close(); }
@@ -937,10 +941,17 @@ export function savedPrivateAccessPause(previous, now) {
     observedAt: new Date(observed).toISOString(), providerWaitRecorded: providerDeadline > observed } : null;
 }
 
-function accessPause(retryAt, observedAt) {
+function accessPause(retryAt, observedAt, { previous, denied = false } = {}) {
+  // A second refusal after the daily wait calls for a longer rest. Only an
+  // actual refused read advances the counter. Skipped runs reuse the deadline.
+  const prior = previous ? Math.max(1, Number(previous.consecutiveRefusals) || 1) : 0;
+  const consecutiveRefusals = Math.min(4, prior + 1);
+  const days = Math.min(7, (denied ? 3 : 1) * 2 ** (consecutiveRefusals - 1));
   const providerWaitRecorded = Date.parse(retryAt) > +observedAt;
-  return { reason: 'provider-rate-limited', observedAt: observedAt.toISOString(), providerWaitRecorded,
-    retryAt: providerWaitRecorded ? retryAt : new Date(+observedAt + PRIVATE_RATE_LIMIT_MS).toISOString() };
+  const deadline = Math.max(+observedAt + days * PRIVATE_RATE_LIMIT_MS, Date.parse(retryAt) || 0);
+  return { reason: denied ? 'provider-access-denied' : 'provider-rate-limited',
+    observedAt: observedAt.toISOString(), providerWaitRecorded, consecutiveRefusals,
+    retryAt: new Date(deadline).toISOString() };
 }
 
 // Only retain a public browser row from its own failed source for at most
@@ -996,17 +1007,20 @@ export async function runJoeScraper(options = {}) {
     let auth = { status: 'not-configured', authenticated: false, readableOffers: 0 };
     let privateDeals = [];
     if (pauses.has(joeHost)) {
-      auth = { status: 'provider-rate-limit-cooldown', authenticated: false, readableOffers: 0, retryAt: pauses.get(joeHost).retryAt };
+      const pause = pauses.get(joeHost);
+      auth = { status: pause.reason === 'provider-access-denied' ? 'provider-access-denied' : 'provider-rate-limit-cooldown',
+        authenticated: false, readableOffers: 0, retryAt: pause.retryAt };
     } else if (hasFile(storagePath)) {
       try {
         const result = await (options.readBenefits || readJoeBenefits)(browser, storagePath, { clock,intake });
         auth = result.health;
-        if (auth.status === 'provider-rate-limited' || auth.retryAt) {
-          const pause = accessPause(auth.retryAt, new Date(clock()));
+        const denied = auth.status === 'provider-access-denied';
+        if (auth.status === 'provider-rate-limited' || denied || auth.retryAt) {
+          const pause = accessPause(auth.retryAt, new Date(clock()), { previous: previous.privateAccessPause, denied });
           pauses.set(joeHost, pause);
           auth = { ...auth, retryAt: pause.retryAt };
         }
-        if (auth.authenticated && auth.status !== 'provider-rate-limited') privateDeals = result.deals;
+        if (auth.authenticated && !pauses.has(joeHost)) privateDeals = result.deals;
       } catch {
         intake.check();
         auth = { status: 'auth-read-error', authenticated: false, readableOffers: 0 };
@@ -1031,7 +1045,7 @@ export async function runJoeScraper(options = {}) {
         entry.httpStatus = response?.status() ?? null;
         if (!(entry.httpStatus >= 200 && entry.httpStatus < 300)) throw Error('document-unavailable');
         await page.waitForTimeout(1500);
-        if (wait.limited || wait.retryAt) throw Error('provider-wait');
+        if (wait.limited || wait.denied || wait.retryAt) throw Error('provider-wait');
         let deals = [],observation;
         const observe=raw=>{observation=intake.capture('partner:'+source.key,raw,{url:source.url});};
         if (source.key === 'billa-actions') {
@@ -1043,7 +1057,7 @@ export async function runJoeScraper(options = {}) {
         } else if (source.key === 'bipa-joe') {
           deals = await extractBipaJoePage(page, source,observe);
         }
-        if (wait.limited || wait.retryAt) throw Error('provider-wait');
+        if (wait.limited || wait.denied || wait.retryAt) throw Error('provider-wait');
         for (const deal of deals) {
           const old = previousById.get(deal.id);
           // A recurring benefit with unchanged terms was not published anew.
@@ -1061,7 +1075,10 @@ export async function runJoeScraper(options = {}) {
         entry.error = entry.httpStatus >= 400 ? `HTTP ${entry.httpStatus}` : 'page-unreadable';
       } finally {
         await page?.close();
-        if (wait?.limited || wait?.retryAt) pauses.set(host, accessPause(wait.retryAt, new Date(clock())));
+        if (wait?.limited || wait?.denied || wait?.retryAt) {
+          pauses.set(host, accessPause(wait.retryAt, new Date(clock()), { denied: wait.denied,
+            previous: host === joeHost ? previous.privateAccessPause : undefined }));
+        }
         if (pauses.has(host)) entry.cooldown = pauses.get(host);
       }
     }
