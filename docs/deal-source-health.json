@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T06:11:53.265Z",
+  "generatedAt": "2026-12-29T07:39:35.283Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,22 +604,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 364,
+    "totalCandidates": 366,
     "uniqueCandidates": 355,
-    "distinctCandidates": 359,
-    "duplicateClusters": 4,
+    "distinctCandidates": 360,
+    "duplicateClusters": 5,
     "topHealthySources": [
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 66,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 64,
         "totalDeals": 67
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 64,
+        "totalDeals": 5
       },
       {
         "sourceKey": "food3",
@@ -648,6 +648,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 67,
+        "totalDeals": 5
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 65,
@@ -664,12 +670,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 59,
         "totalDeals": 7
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "missionFitScore": 55,
-        "totalDeals": 9
       }
     ],
     "topCoverageSources": [
@@ -683,9 +683,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 80,
+        "coverageScore": 78,
         "totalDeals": 67,
-        "fresh1dCount": 14
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "events",
@@ -723,10 +723,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "precisionScore": 64,
-        "totalDeals": 1
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 69,
+        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok-browser",
@@ -735,10 +735,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 62,
-        "totalDeals": 7
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "precisionScore": 64,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -747,6 +747,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 60,
         "totalDeals": 67
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 56,
+        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok",
@@ -758,12 +764,6 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 52,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 47,
         "totalDeals": 1
       },
       {
@@ -850,102 +850,15 @@
   },
   "sources": [
     {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 0,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Technischesmuseumwien: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-27T18:39:59.491Z",
-        "finishedAt": "2026-12-27T18:44:39.351Z",
-        "observedAt": "2026-12-27T18:44:39.351Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 2,
-          "retained": 0
-        },
-        "durationMs": 279860,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 1,
-          "wrong-owner": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-27T18:44:39.351Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84,
-      "topCategories": [
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 66,
-      "missionFitScore": 43,
-      "coverageScore": 11,
-      "precisionScore": 64,
-      "sourceWeightScore": 47
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 67,
-      "uniqueDeals": 65,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 14,
+      "uniqueDeals": 64,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 12,
       "fresh7dCount": 61,
       "viennaCount": 49,
       "foodDrinkCount": 26,
@@ -1036,9 +949,105 @@
       ],
       "healthScore": 64,
       "missionFitScore": 46,
-      "coverageScore": 80,
+      "coverageScore": 78,
       "precisionScore": 59,
       "sourceWeightScore": 60
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 5,
+      "uniqueDeals": 2,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 2,
+      "fresh7dCount": 5,
+      "viennaCount": 4,
+      "foodDrinkCount": 5,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to districts 2, 3, 20, 21 & 22 🥤 Free Pepsi with direct order",
+        "Hack: buy it from the take-away window for €7 instead of €12.90 sitting inside",
+        "Gold essen für 1.60 €?"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-29T07:36:27.473Z",
+        "finishedAt": "2026-12-29T07:38:23.563Z",
+        "observedAt": "2026-12-29T07:38:23.563Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 56,
+          "normalizedCandidates": 3,
+          "verifiedCandidates": 3,
+          "previousDeals": 0,
+          "acceptedDeals": 3,
+          "rejectedDeals": 56,
+          "retained": 2
+        },
+        "durationMs": 116090,
+        "rejectedByReason": {
+          "no-concrete-offer": 36,
+          "excluded-promotion-type": 2,
+          "alcohol-offer": 5,
+          "general-recommendation": 4,
+          "weak-food-offer": 2,
+          "post-too-old": 7
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-29T07:38:23.563Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 64,
+      "missionFitScore": 67,
+      "coverageScore": 16,
+      "precisionScore": 69,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -2498,101 +2507,6 @@
       "sourceWeightScore": 30
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 3,
-      "uniqueDeals": 1,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 2,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Budget Bites = only €1–10 eats",
-        "20% Rabatt auf deine Online-Bestellung bei FLAMA Jetzt Lieblingsgerichte, frisch gebackenes Bro",
-        "🌯 7 Döner kaufen und den 8. GRATIS bekommen!"
-      ],
-      "lastRun": {
-        "status": "deferred",
-        "outcome": "deferred",
-        "startedAt": "2026-12-28T22:55:11.444Z",
-        "finishedAt": "2026-12-28T22:55:16.731Z",
-        "observedAt": "2026-12-28T22:55:16.731Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0,
-          "retained": 3
-        },
-        "durationMs": 5287,
-        "rejectedByReason": {},
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-27T22:38:01.024Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 82.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 48,
-      "coverageScore": 12,
-      "precisionScore": 60,
-      "sourceWeightScore": 37
-    },
-    {
       "sourceKey": "tiktok-browser",
       "file": "deals-pending-tiktok-browser.json",
       "inventoryAvailable": true,
@@ -2659,6 +2573,94 @@
       "healthScore": 25,
       "missionFitScore": 43,
       "coverageScore": 12,
+      "precisionScore": 64,
+      "sourceWeightScore": 36
+    },
+    {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Technischesmuseumwien: ... kostenlos Museumseintritt: Kinder und Jugendliche unter 19 Jahren frei ... kostenloswien #weihnachten familienausflug mann"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-27T18:39:59.491Z",
+        "finishedAt": "2026-12-27T18:44:39.351Z",
+        "observedAt": "2026-12-27T18:44:39.351Z",
+        "evidenceFreshness": "stale",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 31,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 2,
+          "retained": 0
+        },
+        "durationMs": 279860,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 1,
+          "wrong-owner": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-27T18:44:39.351Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector-Bericht älter als 36 Stunden",
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 43,
+      "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
