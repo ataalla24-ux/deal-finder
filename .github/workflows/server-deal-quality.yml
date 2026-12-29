@@ -39,6 +39,8 @@ on:
       - 'scripts/offer-audit/**'
       - 'scripts/test-offer-audit.mjs'
       - 'scripts/editorial-revisit.mjs'
+      - 'scripts/instagram-local-review.mjs'
+      - 'scripts/test-instagram-local-review.mjs'
       - 'scraper/editorial-priority.js'
       - 'scripts/offer-terms.mjs'
       - 'scripts/vienna-quality-slot.mjs'
@@ -166,6 +168,11 @@ jobs:
           node --test scripts/test-automatic-deal-photos.mjs
           node scripts/validate-original-deal-photos.mjs
           node scripts/test-queue-workflow-safety.mjs
+          node --test scripts/test-instagram-local-review.mjs
+      - name: Flag local participation evidence to review
+        if: steps.slot.outputs.run == 'true'
+        run: |
+          node scripts/instagram-local-review.mjs >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Instagram-Ortsprüfung nicht verfügbar'
       - name: Refresh conditions from known official offer pages
         if: steps.slot.outputs.run == 'true'
         env:
