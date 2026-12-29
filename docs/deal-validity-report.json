@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T15:45:14.098Z",
+  "generatedAt": "2026-12-29T16:34:53.853Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 27,
-    "allowed": 0,
+    "total": 30,
+    "allowed": 3,
     "blocked": 27,
-    "warnings": 0,
+    "warnings": 3,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 7,
       "nicht eindeutig in Wien": 11,
@@ -32,6 +32,20 @@
       "kein konkreter Deal": 2
     },
     "sourceCounts": {
+      "Firecrawl Gastro #2": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
+      },
+      "Firecrawl Gastro #2 Search": {
+        "total": 2,
+        "allowed": 2,
+        "blocked": 0,
+        "warnings": 2,
+        "reasonCategoryCounts": {}
+      },
       "Gutscheine.at": {
         "total": 7,
         "allowed": 0,
@@ -114,7 +128,60 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "g2-1v82iwl",
+      "title": "cigkoftem_20: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ...",
+      "brand": "cigkoftem_20",
+      "source": "Firecrawl Gastro #2 Search",
+      "url": "https://www.instagram.com/p/DhXvUWUDZxC/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-25T12:06:42.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 4,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "g2-1hmbxa8",
+      "title": "vienna_honest_testing: gratis #döner #eat #wien *Einladung* ...",
+      "brand": "vienna_honest_testing",
+      "source": "Firecrawl Gastro #2 Search",
+      "url": "https://www.instagram.com/reel/DhVjD-KN27R/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-24T15:41:07.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 5,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "g2-jmkx85",
+      "title": "15 % Rabatt auf Süßes & Snacks, Panettone, Pandoro und Cannoli; 10 % Rabatt auf Pasta, Saucen, Kaffee, Öl, Konserven, Getränke, Drogerie und Geschenkboxen (ausgenommen Gutscheine und Frischeprodukte)",
+      "brand": "BLEJ Gusto Italiano",
+      "source": "Firecrawl Gastro #2",
+      "url": "https://www.instagram.com/p/DhWcqAAOvbr/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
+      ],
+      "sourceDate": "2026-12-25T00:04:23.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 4,
+      "expiryDate": "2027-01-03",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-650332",
@@ -629,8 +696,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-29",
-    "input": 162,
-    "selected": 27,
+    "input": 165,
+    "selected": 30,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -640,11 +707,12 @@
   "campaigns": [],
   "consumerOfferScreen": {
     "exclusions": {
+      "non-offer-content": 1,
       "alcohol-offer": 1,
       "non-customer-free-claim": 1
     },
     "held": {
-      "sale-without-saving": 2,
+      "sale-without-saving": 4,
       "price-without-offer": 11,
       "ticket-price-without-saving": 1,
       "matching-service-without-offer": 1,
@@ -655,23 +723,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52554841385",
-    "headSha": "578713461e1e12e653b1850694af17af03e63c48",
-    "checkoutSha": "37e8d410cab3d6b4112cc07d98d0ea12802df54a",
+    "runId": "52564537321",
+    "headSha": "b9dbcaa9e4e066135a8e3000ce890a88ff3777d3",
+    "checkoutSha": "b9dbcaa9e4e066135a8e3000ce890a88ff3777d3",
     "triggeringRun": {
-      "runId": "52554583453",
-      "headSha": "b030cae6e4f6bc3989f88ec84906444ebd887396",
+      "runId": "52563084787",
+      "headSha": "5adcdec75d9c081ef78c9d3498986f8f0f91703e",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-29T15:38:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52554583453"
+      "name": "Firecrawl Key 1 - Gastro",
+      "startedAt": "2026-12-29T16:24:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52563084787"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52554841385"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52564537321"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-29T15:45:14.123Z",
+    "checkedAt": "2026-12-29T16:35:09.498Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -694,7 +762,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-29T15:45:14.124Z",
+    "checkedAt": "2026-12-29T16:35:09.498Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
