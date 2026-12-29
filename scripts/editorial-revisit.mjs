@@ -1,6 +1,10 @@
 // Local, read-only view over the existing public pending file. No Slack API,
 // state updates, publication grants, raw reason text or private queue imports.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { generatedPhotoInputHash, unlabelledPhotoKey } from './deal-photo-contract.mjs';
+import { jobFingerprint } from '../scraper/automatic-photo-approval.js';
+import { DEAL_IMAGE_GENERATION_MODEL } from '../scraper/ai-credit-budget.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { privateCommunityRow } from './community-public-boundary.mjs';
@@ -20,6 +24,69 @@ const names = { pair:'1+1', free:'Gratis-Hinweis', conditional:'Gratis mit Bedin
 const list = rows => Array.isArray(rows) ? rows : [];
 const safe = value => String(value || '').replace(/https?:\/\/\S+|\S+@\S+|@\S+|(?:\+?\d[ ()/-]*){7,}/gu,'…')
   .replace(/[\p{C}|<>`*_\[\]\\]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,84);
+const digest = value => createHash('sha256').update(value).digest('hex');
+const actions = {
+  'verify-binding':'Bild und Angebotsfassung stimmen nicht sicher überein. Bindung neu prüfen.',
+  'subject':'Das Produkt ist für eine Abbildung nicht eindeutig belegt. Originalmotiv und Variante klären.',
+  'visual':'Die visuelle Prüfung hat das Bild abgelehnt. Neues passendes Motiv separat prüfen.',
+  'held':'Bild zurückgestellt. Grund an der Originalkarte prüfen.',
+  'budget':'Bildprüfung pausiert. Reguläre Budgetprüfung abwarten.',
+  'retry':'Technische Bildprüfung ausstehend. Gespeicherte Aufnahme erneut prüfen lassen.',
+  'prepared':'Bild vorbereitet. Zuordnung, aktuelle Freigabe und Live-Beleg prüfen.',
+};
+function photoDiagnosis(d, cache) {
+  const block=d.approvalBlock;
+  if (!block?.automaticPhoto || !d.id || d.pipelineLifecycle?.manualDecision!=='approved') return null;
+  if (block.automaticPhoto!==jobFingerprint(d)) return 'verify-binding';
+  const inputHash=generatedPhotoInputHash(d);
+  const key=unlabelledPhotoKey(DEAL_IMAGE_GENERATION_MODEL,inputHash);
+  const row=cache?.version===1 ? cache.entries?.[key] : null;
+  if (!row) return null;
+  if (row.generationKey!==key || row.inputHash!==inputHash || row.dealHash!==digest(d.id)
+      || row.model!==DEAL_IMAGE_GENERATION_MODEL || row.generationVersion!==2) return 'verify-binding';
+  if(row.status==='held') {
+    if (row.reason==='subject-unproven') return 'subject';
+    if (row.reason==='visual-review-failed') return 'visual';
+    return 'held';
+  }
+  if(row.status==='ready') return 'prepared';
+  if(!['new','brief-ready','generated'].includes(row.status)) return null;
+  return row.reason==='budget-paused' ? 'budget' : 'retry';
+}
+
+// The short list is a reading order, never a delivery limit or a grant.
+// Same-provider variants stay independent. The daily sample is deterministic
+// for the same set of IDs, including across data refreshes and restarts.
+function reviewBlock(rows, visible, day) {
+  const pool=rows.filter(r=>r.id && !r.blocked && !r.approved && r.active && r.stage!=='closed'
+    && r.period.status!=='conflict' && r.signal.kind!=='conflict'
+    && !r.hints.some(h=>['Ausschluss prüfen','Dublettenverdacht','Graph-Widerspruch'].includes(h)));
+  const provider=r=>String(visible[r.position-1].brand||r.id).normalize('NFKC').trim().toLowerCase();
+  const focus=[],owners=new Set();
+  for(const firstPass of [true,false]) {
+    for(const r of pool) {
+      if(focus.length>=5) break;
+      if(!['urgent','focus'].includes(r.stage)||focus.includes(r)) continue;
+      if(firstPass && owners.has(provider(r))) continue;
+      owners.add(provider(r));
+      focus.push(r);
+    }
+  }
+  const sample=pool.filter(r=>!focus.includes(r) && r.stage!=='urgent')
+    .map(r=>[digest(JSON.stringify(['editorial-v1',day,r.id])),r])
+    .sort(([a],[b])=>a.localeCompare(b)).slice(0,2).map(([,r])=>r);
+  const groups=new Map();
+  for(const r of rows.filter(r=>r.id && r.stage!=='closed' && !r.hints.includes('ID mehrfach oder ungültig'))) {
+    const d=visible[r.position-1];
+    if(!d.brand || typeof d.url!=='string' || !d.url.startsWith('https://')) continue;
+    const key=JSON.stringify([provider(r),d.url]);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(r.id);
+  }
+  return {focus:focus.map(r=>r.id),sample:sample.map(r=>r.id),
+    samePage:[...groups.values()].filter(ids=>ids.length>1)};
+}
+
 const reasonHints = [
   [/abgelaufen|offer-expired|\bexpired\b/i, 'Ablauf gemeldet'],
   [/älter als|post-too-old|veraltet/iu, 'Quelle zu alt'],
@@ -50,6 +117,7 @@ function nextStep(row, d) {
   if (period.expired || hints.includes('Ablauf gemeldet')) return 'Nur mit neuem Zeitraum und neuem Original erneut prüfen.';
   if (hints.includes('ID mehrfach oder ungültig')) return 'Identität vor Bearbeitung trennen.';
   if (signal.kind === 'conflict' || hints.includes('Ausschluss prüfen')) return 'Ausschluss oder Widerspruch am Original klären.';
+  if (row.imageReview && hints.includes('Bildfreigabe offen')) return actions[row.imageReview];
   if (hints.includes('Bildfreigabe offen')) return 'Passendes Motiv separat prüfen. Bildfreigabe einholen.';
   if (hints.includes('Autorisierter Center-Beleg fehlt')) return 'Autorisierte Center-Quelle und teilnehmende Filiale prüfen.';
   if (signal.nordsee) return 'Coupon und Wiener Teilnahme prüfen. Filialausschlüsse übernehmen.';
@@ -70,7 +138,7 @@ function nextStep(row, d) {
   return row.blocked ? 'Sperrgrund mit neuem Beleg klären.' : 'Original, Einlöseweg und Zeitraum prüfen.';
 }
 
-export function buildEditorialRevisit(live, pending, {now = new Date()} = {}) {
+export function buildEditorialRevisit(live, pending, {now = new Date(), photoCache} = {}) {
   const liveIds = new Set(live.map(d => d.id).filter(Boolean));
   const visible = pending.filter(d => !privateCommunityRow(d) && !d.submissionId && !d.communityPhotoRefresh);
   const ids = new Map();
@@ -79,7 +147,7 @@ export function buildEditorialRevisit(live, pending, {now = new Date()} = {}) {
     const id = /^[\w.:-]{1,140}$/u.test(d.id || '') ? d.id : null;
     const period = editorialPeriod(d,now), signal = editorialSignal(d);
     const status = diagnosis(d,!id || ids.get(id)>1);
-    const rejected = d.pipelineLifecycle?.manualDecision === 'rejected' || d.pipelineLifecycle?.stage === 'manually-rejected';
+    const rejected = Boolean(d.rejectedAt) || d.manualDecision==='rejected' || d.pipelineLifecycle?.manualDecision === 'rejected' || d.pipelineLifecycle?.stage === 'manually-rejected';
     const isLive = liveIds.has(id);
     const active = !isLive && !rejected;
     const featured = signal.nordsee || signal.museum || signal.strength >= 3;
@@ -94,6 +162,7 @@ export function buildEditorialRevisit(live, pending, {now = new Date()} = {}) {
       approved:d.pipelineLifecycle?.manualDecision === 'approved', isLive, rejected,
       queuedDay:Number.isFinite(queued) && queued<=+now ? viennaDay(new Date(queued)) : '',
       automaticPublicationAllowed:false };
+    row.imageReview = id ? photoDiagnosis(d,photoCache) : null;
     row.action = nextStep(row,d);
     return row;
   });
@@ -105,6 +174,7 @@ export function buildEditorialRevisit(live, pending, {now = new Date()} = {}) {
     || (b.signal.discount || 0)-(a.signal.discount || 0)
     || (a.queuedDay || 'z').localeCompare(b.queuedDay || 'z') || a.position-b.position);
   return { checkedAt:now.toISOString(), day:viennaDay(now), total:rows.length,
+    reviewBlock:reviewBlock(rows, visible, viennaDay(now)),
     byStage:Object.fromEntries(order.map(stage => [stage,rows.filter(r=>r.stage===stage).length])),
     blocked:rows.filter(r=>r.blocked).length, approvedBlocked:rows.filter(r=>r.approved && r.blocked).length,
     nordsee:rows.filter(r=>r.signal.nordsee).length, museums:rows.filter(r=>r.signal.museum).length,
@@ -123,6 +193,17 @@ export function formatEditorialRevisit(report) {
     'Wien, '+report.day+' · '+report.total+' Karten · '+report.blocked+' mit Sperre oder Klärungsbedarf zur ID · '+report.approvedBlocked+' davon mit gespeicherter Zustimmung.',
     '',report.nordsee+' NORDSEE-Karten und '+report.museums+' Museumsbezüge im gesamten Bestand. Die Sortierung bevorzugt 1+1, konkrete Gratis-Hinweise und Rabatte ab '+MIN_EDITORIAL_DISCOUNT+' %. Bedingungen und Kaufpflicht immer am Original prüfen.',
     '', 'Zur Bearbeitung die ID der bestehenden Karte in Slack suchen. Datumsangaben sind gespeicherte Hinweise. Interne Prüffristen sind kein Aktionsende. Kein Versand und keine automatische Freigabe.',''];
+  if (report.reviewBlock) {
+    const cards=new Map(report.rows.map(r=>[r.id,r]));
+    const block=report.reviewBlock;
+    for(const [ids,head] of [[block.focus,'Zuerst prüfen'],[block.sample,'Tägliche Stichprobe aus dem übrigen Bestand']]) {
+      if (ids.length) out.push('### '+head,'', ...ids.map(id=>' - `'+id+'` '+cards.get(id).label+' · '+when(cards.get(id).period)), '');
+    }
+    const selected=new Set([...block.focus,...block.sample]);
+    const pages=block.samePage.filter(ids=>ids.some(id=>selected.has(id)));
+    if(pages.length) out.push('Weitere Karten derselben Originalseite einzeln prüfen.', '',
+      ...pages.map(ids=>'- '+ids.map(id=>'`'+id+'`').join(' · ')), '');
+  }
   for (const [stage,label] of Object.entries(stages)) {
     const n=report.byStage[stage];
     if (!n) continue;
@@ -149,6 +230,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   };
   const at=process.argv.find(arg=>arg.startsWith('--at='));
   const now=at ? new Date(at.slice(5)) : new Date();
-  const report=buildEditorialRevisit(read('deals'),read('deals-pending-all'),{now});
+  const cache='reviews/generated-deal-images.json';
+  const photoCache=fs.existsSync(cache) ? JSON.parse(fs.readFileSync(cache,'utf8')) : null;
+  const report=buildEditorialRevisit(read('deals'),read('deals-pending-all'),{now,photoCache});
   process.stdout.write(process.argv.includes('--json') ? JSON.stringify(report,null,2)+'\n' : formatEditorialRevisit(report));
 }

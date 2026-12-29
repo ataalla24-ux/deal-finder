@@ -336,7 +336,8 @@ test('editorial priorities accept BOGO spellings and 30 percent savings, excludi
   }
   for(const title of ['-30 % auf Pizza','30% Rabatt','Pizza 7 € statt 10 €','Pizza 0,00 €']) assert.ok(rank(title)>0,title);
   for(const title of ['-29 % auf Pizza','29,99% Rabatt','Rabatt bis zu 60 % auf Pizza','Pizza 7,01 € statt 10 €',
-    '2 Pizza zum Preis von 1,99 €','Pizza 5,0 €']) assert.equal(rank(title),0,title);
+    '2 Pizza zum Preis von 1,99 €','Pizza 5,0 €','50 % auf die zweite Pizza','50 % auf das 2. Ticket',
+    '50 % Rabatt ab dem zweiten Artikel','50 % nur für jedes zweite Stück']) assert.equal(rank(title),0,title);
 });
 
 test('free museum admission in either word order still requires an affirmative, non-contest claim',async()=>{

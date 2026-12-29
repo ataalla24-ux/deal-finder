@@ -604,3 +604,62 @@ test('same ID cannot merge separate review cards, and no title can supply a priv
   assert.ok(q.rows.every(d=>d.blocked && d.hints.includes('ID mehrfach oder ungültig')));
   assert.equal(new Set(q.rows.map(d=>d.position)).size,2);
 });
+
+test('five priority cards plus a daily control pair keep every other queue entry reachable',async()=>{
+  const { buildEditorialRevisit, formatEditorialRevisit }=await import('./editorial-revisit.mjs');
+  const at=new Date('2026-12-29T11:00:00Z');
+  const base={brand:'Kitchen A',url:'https://example.test/secret-coupon',title:'1+1 Pizza',validUntil:'2026-12-29'};
+  const rows=Array.from({length:7},(_,i)=>({...base,id:'a'+i}));
+  rows.push({...base,brand:'Kitchen B',id:'b'});
+  for(let i=0;i<30;i++) rows.push({id:'r'+i,title:'Test'});
+  for(const [id,patch] of Object.entries({expired:{validUntil:'2026-12-28'},blocked:{approvalBlock:{}},
+    rejected:{rejectedAt:'2026-12-20'},manual:{manualDecision:'rejected'},private:{submissionId:'priv'},
+    invalid:{validUntil:'2026-02-31'},conflict:{title:'Gewinnspiel 1+1 Pizza'},duplicate:{},paid:{pipelineLifecycle:{manualDecision:'approved'}}})) {
+    rows.push({...base,id,...patch});
+  }
+  rows.push({...base,id:'duplicate'});
+  const read=(now,pending=rows)=>buildEditorialRevisit([],pending,{now});
+  const first=read(at), block=first.reviewBlock;
+  assert.equal(first.total,rows.length-1);
+  assert.equal(first.byStage.urgent,9);
+  assert.equal(block.focus.length,5);
+  assert(block.focus.includes('b'));
+  assert.equal(block.sample.length,2);
+  assert(block.sample.every(id=>/^r\d+$/.test(id)));
+  assert.equal(new Set([...block.sample,...block.focus]).size,7);
+  assert.equal(first.rows.filter(d=>d.id==='duplicate').length,2);
+  assert(block.samePage.some(group=>['a0','a1','a2','a3','a4','a5','a6'].every(id=>group.includes(id))));
+  assert.deepEqual(block.sample,read(new Date('2026-12-29T20:00Z'),rows.slice().reverse()).reviewBlock.sample);
+  assert.notDeepEqual(block.sample,read(new Date('2026-12-30T12:00Z')).reviewBlock.sample);
+  assert.doesNotMatch(JSON.stringify(first)+formatEditorialRevisit(first),/secret-coupon|private/);
+});
+
+test('photo diagnostics bind the exact current job and never grant, requeue or expose reviewer text',async()=>{
+  const {buildEditorialRevisit,formatEditorialRevisit}=await import('./editorial-revisit.mjs');
+  const {generatedPhotoInputHash,unlabelledPhotoKey,photoDigest}=await import('./deal-photo-contract.mjs');
+  const {jobFingerprint}=await import('../scraper/automatic-photo-approval.js');
+  const {DEAL_IMAGE_GENERATION_MODEL:model}=await import('../scraper/ai-credit-budget.js');
+  const d={id:'a',title:'Gratis Wrap',pipelineLifecycle:{manualDecision:'approved'},approvalBlock:{reasons:['Bildfreigabe ausstehend']}};
+  d.approvalBlock.automaticPhoto=jobFingerprint(d);
+  const inputHash=generatedPhotoInputHash(d),key=unlabelledPhotoKey(model,inputHash);
+  const cache={version:1,entries:{[key]:{model,status:'held',inputHash,generationKey:key,generationVersion:2,dealHash:photoDigest(d.id)}}};
+  const get=(patch,edit={})=>{
+    const photoCache=structuredClone(cache);
+    Object.assign(photoCache.entries[key],patch);
+    const before=JSON.stringify(photoCache);
+    const report=buildEditorialRevisit([],[{...d,...edit}],{now,photoCache});
+    assert.equal(before,JSON.stringify(photoCache));
+    assert.equal(report.rows[0].automaticPublicationAllowed,false);
+    assert.deepEqual(report.reviewBlock.focus,[]);
+    assert.doesNotMatch(JSON.stringify(report)+formatEditorialRevisit(report),/secret-text|private-token/);
+    return report.rows[0].imageReview;
+  };
+  assert.equal(get({reason:'visual-review-failed'}),'visual');
+  assert.equal(get({reason:'subject-unproven'}),'subject');
+  assert.equal(get({reason:'secret-text',visualReviewIssues:['private-token']}),'held');
+  assert.equal(get({status:'generated',reason:'budget-paused'}),'budget');
+  assert.equal(get({status:'generated'}),'retry');
+  assert.equal(get({status:'ready'}),'prepared');
+  assert.equal(get({status:'ready',dealHash:'wrong'}),'verify-binding');
+  assert.equal(get({status:'ready'},{title:'Anderer Wrap'}),'verify-binding');
+});

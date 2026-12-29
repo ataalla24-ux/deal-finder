@@ -58,7 +58,7 @@ export function editorialSignal(deal) {
   }
   const rate = parts.map(p => p.match(percent)).find(Boolean);
   if (rate) {
-    if (any(/\b(?:bis zu|up to|günstigsten|billigsten)\b|(?:zweite\w*|2\.)\s+\w+.{0,15}\d+\s*%/iu)) return info('limited',1,+rate[1]);
+    if (any(/\b(?:bis zu|up to|günstigsten|billigsten)\b|\b(?:auf|ab|für|nur für)\s+(?:(?:den|die|das|dem|der|jeden|jede|jedes)\s+)?(?:zweite\w*\b|2\.(?!\d))|(?:zweite\w*|2\.)\s+\w+.{0,15}\d+\s*%/iu)) return info('limited',1,+rate[1]);
     return info('discount',+rate[1] >= MIN_EDITORIAL_DISCOUNT ? 3 : 1,+rate[1]);
   }
   const prices = title.match(/(?:^|[^\d.,])(\d{1,4}(?:[.,]\d\d?)?)\s*€\s+statt\s+(\d{1,4}(?:[.,]\d\d?)?)\s*€/iu);
