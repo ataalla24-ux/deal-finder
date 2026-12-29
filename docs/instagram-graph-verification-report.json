@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-29T20:45:58.023Z",
+  "generatedAt": "2026-12-29T20:53:38.650Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "degraded-cooldown",
+  "status": "ok",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -57,7 +57,7 @@
     },
     "deals-pending-firecrawl2.json": {
       "deals": 1,
-      "candidates": 0
+      "candidates": 1
     },
     "deals-pending-firecrawl4.json": {
       "deals": 1,
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 64,
+      "deals": 58,
       "candidates": 0
     },
     "deals-pending-power.json": {
@@ -172,13 +172,18 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 1,
-  "candidateAccounts": 1,
+  "candidatePosts": 2,
+  "candidateAccounts": 2,
   "skippedAccountCooldowns": 1,
-  "selectedAccounts": [],
-  "fetchedPosts": 0,
-  "exactMatches": 0,
-  "retainedEvidencePosts": 1998,
+  "selectedAccounts": [
+    {
+      "username": "mamafocus.at",
+      "candidates": 1
+    }
+  ],
+  "fetchedPosts": 25,
+  "exactMatches": 1,
+  "retainedEvidencePosts": 2000,
   "errors": [],
   "accountFailures": {
     "unter_den_linden": {
@@ -190,20 +195,20 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 0,
+    "requests": 1,
+    "reserved": 5,
+    "stopped": true,
+    "reason": "Meta usage headroom",
+    "highestUsagePercent": 96,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-29T21:03:42.344Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "headroom"
   },
-  "blockedEvidencePosts": 139,
+  "blockedEvidencePosts": 135,
   "unmatchedCandidatePosts": 1,
-  "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "message": "1/2 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
