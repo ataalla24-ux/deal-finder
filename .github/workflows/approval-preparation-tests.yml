@@ -7,6 +7,7 @@ on:
       - 'scripts/test-workflow-preflight-source.mjs'
       - 'scripts/test-slack-approval-pages-dispatch.mjs'
       - 'scripts/test-queue-workflow-safety.mjs'
+      - 'scripts/test-approval-fallback-rotation.mjs'
       - 'scripts/test-community-intake-dispatch.mjs'
       - '.github/workflows/approve-deals.yml'
       - '.github/workflows/community-submissions.yml'
@@ -143,6 +144,7 @@ on:
       - 'scripts/test-workflow-preflight-source.mjs'
       - 'scripts/test-slack-approval-pages-dispatch.mjs'
       - 'scripts/test-queue-workflow-safety.mjs'
+      - 'scripts/test-approval-fallback-rotation.mjs'
       - 'scripts/test-community-intake-dispatch.mjs'
       - '.github/workflows/approve-deals.yml'
       - '.github/workflows/community-submissions.yml'
@@ -290,6 +292,7 @@ jobs:
         run: |
           node --test scripts/test-workflow-preflight-source.mjs scripts/test-community-intake-dispatch.mjs scripts/test-slack-approval-pages-dispatch.mjs
           node scripts/test-queue-workflow-safety.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-approval-fallback-rotation.mjs
       - run: >-
           node --test scripts/test-approval-source-copy.mjs scripts/test-approved-copy.mjs
           scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-source-bogo-campaign.mjs

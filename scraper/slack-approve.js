@@ -1,3 +1,4 @@
+import { editorialPeriod, editorialSignal } from './editorial-priority.js';
 import {isDeepStrictEqual} from 'node:util';
 import {readMenuPhotoEvidence,menuPhotoSuggestion,menuPhotoProduct,currentMenuPrices} from './menu-photo-evidence.js';
 import {communityApprovalVersionMatches} from './community-single-approval.js';
@@ -1693,10 +1694,14 @@ async function getThreadMessages(threadTs) {
   return messages;
 }
 
-async function getReactions(messageTs, channelId = SLACK_CHANNEL_ID, fallback = []) {
+async function getReactions(messageTs, channelId = SLACK_CHANNEL_ID, fallback = [], binding = null) {
   const url = `https://slack.com/api/reactions.get?channel=${encodeURIComponent(channelId)}&timestamp=${encodeURIComponent(messageTs)}`;
   const data = await slackApi(url);
   if (!data.ok || !data.message) return fallback;
+  // A reply for another timestamp is never a decision for this message,
+  // even when an event fallback or a thread snapshot supplied a reaction.
+  if (data.message.ts && data.message.ts !== messageTs) throw new UnreadableSlackResponse();
+  if (binding && !exactFallbackCards([binding.deal], [data.message], binding.botUserId).length) return [];
   return ensureArray(data.message?.reactions);
 }
 
@@ -2039,6 +2044,86 @@ export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT
   return { approvalRetries, photoHolds };
 }
 
+// Fallback only. Keep the retry seats and at least 7/8 of the ordinary
+// newest-first window. The other seats rotate through still-open cards.
+// Older threads never act as a way to rediscover deleted or superseded cards.
+export function planFallbackThreads(threads, retries, queued, {
+  limit = APPROVE_FULL_SCAN_MAX_THREADS, runNumber = Number(process.env.GITHUB_RUN_NUMBER),
+  now = new Date(), ttlDays = PENDING_QUEUE_TTL_DAYS,
+} = {}) {
+  const all = [...new Set(threads.filter(Boolean))].sort((a,b) => slackTsNumber(b)-slackTsNumber(a));
+  const rotated = new Map();
+  if (!(limit > 0) || all.length <= limit) return { threads: all, rotated };
+  const retry = [...new Set(retries)].filter(ts => all.includes(ts));
+  const order = [...new Set([...retry, ...all])];
+  const newest = order.slice(0,limit);
+  const seats = Math.min(3, Math.floor((newest.length-retry.length)/8));
+  if (seats <= 0) return { threads: newest, rotated };
+  const older = new Set(order.slice(limit));
+  const byThread = new Map(), strong = new Set();
+  const ids = new Set(), stamps = new Set(), duplicate = new Set();
+  for (const row of queued) {
+    if (ids.has(row.id)) duplicate.add('id:'+row.id);
+    if (stamps.has(row.slackTs)) duplicate.add('ts:'+row.slackTs);
+    ids.add(row.id);
+    stamps.add(row.slackTs);
+  }
+  for (const row of queued) {
+    const ts = row.slackThreadTs;
+    if (!older.has(ts) || !row.id || !row.url || !/^\d+\.\d+$/.test(row.slackTs)
+      || !/^\d+\.\d+$/.test(ts) || duplicate.has('id:'+row.id)
+      || duplicate.has('ts:'+row.slackTs) || String(row.id).startsWith('community:')
+      || row.originSource === 'community-submission' || row.submissionId
+      || row.approvalBlock || row.pipelineLifecycle?.manualDecision
+      || row.pipelineLifecycle?.stage !== 'slack-sent') continue;
+    const age = +now - slackTsNumber(row.slackTs)*1000;
+    if (age < 0 || !Number.isFinite(age) || !(ttlDays > 0) || age > ttlDays*86400000) continue;
+    const period = editorialPeriod(row,now);
+    if (period.expired || period.status === 'conflict') continue;
+    if (!byThread.has(ts)) byThread.set(ts,[]);
+    byThread.get(ts).push(row);
+    if (editorialSignal(row).strength >= 3) strong.add(ts);
+  }
+  const pool = [...older].filter(ts => byThread.has(ts));
+  const priority = pool.filter(ts => strong.has(ts));
+  const run = Number.isSafeInteger(runNumber) && runNumber > 0 ? runNumber : Math.floor(+now/900000);
+  // Targeted runs share the counter. Change phase after each cycle to
+  // avoid repeated parity bias when scheduled and targeted runs alternate.
+  function choose(list) {
+    if (!list.length) return;
+    const offset = (run + Math.floor(run/list.length)) % list.length;
+    const ts = (list.slice(offset).concat(list.slice(0,offset))).find(t => !rotated.has(t));
+    if (ts) rotated.set(ts,byThread.get(ts));
+  }
+  if (seats > 1 || run % 2 === 0) choose(priority);
+  for (let n=rotated.size; n<seats; n++) choose(pool);
+  // Alternate which part of the tail yields seats. Otherwise the same
+  // boundary threads could sit forever between the newest and older groups.
+  const tail = (run + Math.floor(run/2)) % 2 ? rotated.size : 0;
+  newest.splice(newest.length-tail-rotated.size,rotated.size);
+  return { threads: [...newest, ...rotated.keys()], rotated };
+}
+
+export function exactFallbackCards(rows, messages, botUserId) {
+  if (!botUserId || messages.incomplete) return [];
+  // Bot card, thread, posting timestamp, ID and URL must still agree.
+  // Leave edits to the normal direct path when their target could have
+  // changed due to a missing peer or a newer card.
+  if (messages.some(msg => parseSlackEditCommand(extractSlackMessageText(msg)))) return [];
+  return rows.flatMap(row => {
+    const matches = messages.filter(msg => msg.ts === row.slackTs);
+    if (matches.length !== 1) return [];
+    const msg = matches[0];
+    if (msg.user !== botUserId || (msg.thread_ts || msg.ts) !== row.slackThreadTs
+        || !ensureArray(msg.reactions).length) return [];
+    const [parsed] = extractDealsFromThreadMessages([msg],{pendingQueue:[]});
+    if (parsed?.id !== row.id || parsed.url !== row.url) return [];
+    if ((parsed.imageApprovalRequired && !row.imageApprovalRequired) ||
+        (parsed.imagePreparationState && parsed.imagePreparationState !== row.imagePreparationState)) return [];
+    return [row];
+  });
+}
+
 async function main() {
   console.log('🔍 SLACK APPROVE - strict approved-only mode');
 
@@ -2092,17 +2177,9 @@ async function main() {
   const retryKeys = new Set(approvalRetries.map(pendingApprovalKey));
   const queueThreadTs = [...new Set(queuedDeals.map((deal) => cleanText(deal.slackThreadTs)).filter(Boolean))];
   const recentThreadTs = [...new Set(await findRecentDigestThreadTs())].filter(Boolean);
-  let threadCandidates = [...new Set([...queueThreadTs, ...recentThreadTs])]
-    .filter(Boolean)
-    .sort((left, right) => slackTsNumber(right) - slackTsNumber(left));
-
-  if (APPROVE_FULL_SCAN_MAX_THREADS > 0 && threadCandidates.length > APPROVE_FULL_SCAN_MAX_THREADS) {
-    console.log(
-      `🧭 limiting fallback scan to newest ${APPROVE_FULL_SCAN_MAX_THREADS}/${threadCandidates.length} thread(s); ` +
-      'older pending deals stay queued for direct reaction events'
-    );
-    threadCandidates = [...new Set([...retryThreads, ...threadCandidates])].slice(0, APPROVE_FULL_SCAN_MAX_THREADS);
-  }
+  const {threads: threadCandidates, rotated} = planFallbackThreads(
+    [...queueThreadTs, ...recentThreadTs], retryThreads, queuedDeals);
+  if (rotated.size) console.log('Rotating queued fallback threads within existing limit:',rotated.size);
 
   if (threadCandidates.length === 0) {
     console.log('ℹ️ Kein offener Digest- oder Community-Thread gefunden');
@@ -2132,6 +2209,10 @@ async function main() {
       if (msg?.ts) messageByTs.set(String(msg.ts), msg);
     }
 
+    if (rotated.has(threadTs)) {
+      pendingDeals.push(...exactFallbackCards(rotated.get(threadTs), threadMessages, botUserId));
+      continue;
+    }
     const queueDealsForThread = queuedDeals.filter((deal) => cleanText(deal.slackThreadTs) === threadTs);
     const parsedDeals = extractDealsFromThreadMessages(threadMessages).filter(deal => (
       !String(deal.id || '').startsWith('community:')
@@ -2225,9 +2306,11 @@ async function main() {
       && !existingApprovedDeals.some(row=>row.id===deal.id)
       && recovery.recoverableTextCard(deal,{messages:[...messageByTs.values()],botUserId,
         incomplete:incompleteThreads.has(deal.slackThreadTs),events:reviewFeedback.events});
-    if ((isRetry || reactions.length === 0) && deal.slackTs) {
+    if ((isRetry || rotated.has(deal.slackThreadTs) || reactions.length === 0) && deal.slackTs) {
       try {
-        reactions = await getReactions(proof?.ts || deal.slackTs);
+        reactions = rotated.has(deal.slackThreadTs)
+          ? await getReactions(deal.slackTs, SLACK_CHANNEL_ID, [], {deal,botUserId})
+          : await getReactions(proof?.ts || deal.slackTs);
       } catch (error) {
         // Only a single failed fallback read is deferrable. Never use the
         // thread snapshot, an older photo grant or a targeted event for it.
