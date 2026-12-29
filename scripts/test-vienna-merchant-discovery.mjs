@@ -120,7 +120,8 @@ async function revisitHomepage({ at, body = '', responseStatus = 200, finalUrl =
     fetchPage: async url => {
       requests.push(url);
       if (url.endsWith('/robots.txt')) return { status: 200, body: robotsBody, headers: {} };
-      return { status: responseStatus, url: finalUrl, body, headers: { 'content-type': 'text/html', 'retry-after': '172800' } };
+      return { status: responseStatus, url: finalUrl, body, headers: { 'content-type': 'text/html',
+        ...(responseStatus === 429 ? { 'retry-after': '172800' } : {}) } };
     },
   });
   return { files, requests, report, deals: files['docs/deals-pending-vienna-websites.json'].deals };

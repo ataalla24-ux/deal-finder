@@ -314,10 +314,16 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
     const priority=base+(inputs.outcomes?.bonus(task.url)||0)+(mediaTie?0.01:0);
     return {task,paths:load.get(siteHost(task.url)),priority,at:Date.parse(row?.checkedAt)||0};
   }
-  // Distribute the remaining queue across the hours actually left. Missed
-  // schedules increase the next shares, never beyond the bounded catch-up.
+  // Hourly triggers can arrive several hours apart. Only a completed slice
+  // today is evidence for catching up. Do not expand an interrupted or
+  // overloaded plan, and cap any extra intake at the cold-start batch size.
   const left=24-localHour;
-  const fair=Math.ceil(pending.length/left);
+  const completed=ledger.report?.status==='completed' && ledger.report.day===localDay
+    && ledger.report.slot===ledger.lastSlot && ledger.report.run?.notStarted===0
+    && Math.floor(Date.parse(ledger.reservedAt)/hourMs)===ledger.lastSlot;
+  const cadence=completed?Math.min(4,slot-ledger.lastSlot):1;
+  const catchUp=Math.ceil(pending.length/Math.ceil(left/cadence));
+  const fair=Math.max(Math.ceil(pending.length/left),Math.min(180,catchUp));
   const cap=ledger.lastSlot?360:180;
   const limit=Math.min(cap,Math.max(fair,[...load.values()].filter(n=>n>=left).length));
   const ranked=pending.map(rank).sort((a,b)=>b.paths-a.paths || b.priority-a.priority || a.at-b.at || a.task.url.localeCompare(b.task.url));

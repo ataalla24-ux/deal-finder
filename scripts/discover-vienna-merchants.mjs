@@ -297,7 +297,7 @@ export async function runDiscovery(options = {}) {
         const robots = pinned || daily
           ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl,{},false,false,intake?.check)
           : await fetchPage(robotsUrl);
-        if ([401,403,429].includes(robots.status) || (daily && (![200,404].includes(robots.status) || robots.headers?.['retry-after'])))
+        if (![200,404].includes(robots.status) || robots.headers?.['retry-after'])
           throw httpError(robots);
         if (daily && (robots.url!==robotsUrl || (robots.status===200 && /<html|<!doctype html/i.test(robots.body))))
           throw robots.url!==robotsUrl ? redirectError(robotsUrl,robots.url) : new Error('Robots HTML deferred');
@@ -346,8 +346,8 @@ export async function runDiscovery(options = {}) {
         intake?.check();
         const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf,Boolean(task.sitemap),intake?.check);
         if ((daily || pinned) && !pageAllowed(page.url)) throw redirectError(url, page.url);
+        if(page.headers?.['retry-after']) throw httpError(page);
         if(daily) {
-          if(page.headers?.['retry-after']) throw httpError(page);
           if(intake && (page.status===200 || page.status===304)) {
             observation=intake.capture(task,page,clock());
             if(page.status===304 && missingOriginal)observation.missingOriginal=previous.dailyCache;
@@ -485,12 +485,12 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         const failedAt=clock();
-        const recovery=merchantFailureRecovery(error,previous,failedAt,!task.merchant,daily ? failurePhase : undefined);
+        const recovery=merchantFailureRecovery(error,previous,failedAt,!task.merchant,failurePhase);
         targetState[url] = { checkedAt: failedAt.toISOString(), policyVersion: 2, status: 'deferred',
-          reason: daily ? recovery.failureKind : error.message, ...previousCoverage,...recovery,
+          reason: recovery.failureKind, ...previousCoverage,...recovery,
           ...(daily && !task.merchant && !task.route && error.permanentWww===true
             && recovery.failureDetail==='redirect-www' ? {permanentWww:true} : {}),
-          ...(daily && (error.hostWait || error.retryAt || [401,403,429].includes(recovery.httpStatus)) ? {dailyHostUntil:recovery.retryAt} : {}) };
+          ...(error.hostWait || error.retryAt || (daily && [401,403,429].includes(recovery.httpStatus)) ? {dailyHostUntil:recovery.retryAt} : {}) };
         if(task.route && previous?.recoveryProof && recovery.failureKind==='transient-source-error')
           targetState[url].recoveryProof=previous.recoveryProof;
       } finally {
@@ -559,6 +559,7 @@ export async function runDiscovery(options = {}) {
     const row = (task.merchant ? offerState : state)[task.url];
     return row?.status === 'deferred' ? [{ url: task.url, pageKind: task.merchant ? 'offer' : 'homepage',
       reason: row.reason, failureKind: row.failureKind, httpStatus: row.httpStatus,
+      failurePhase: row.failurePhase, failureDetail: row.failureDetail,
       retryAt: row.retryAt, consecutiveFailures: row.consecutiveFailures }] : [];
   });
   const sourceRetrySchedule = [[state, 'homepage'], [offerState, 'offer']].flatMap(([rows, pageKind]) =>
