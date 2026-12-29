@@ -127,7 +127,8 @@ const result = await runWienDealsCombined({
     WIEN_COMBINED_GRAPH_HASHTAGS: 'gratiswien,missingtag,zweittag,heavyhashtag,alwaysheavy',
     OPENAI_API_KEY: 'test-openai-key',
   },
-  enrichGraphMedia: async (entries) => {
+  enrichGraphMedia: async (entries, config, clock, options) => {
+    assert.equal(options.prioritizeOffers, true);
     assert.deepEqual(entries.map((entry) => entry.item.id), ['image-only-deal']);
     entries[0].item._mediaEvidence = {
       analyzedAt: now.toISOString(),

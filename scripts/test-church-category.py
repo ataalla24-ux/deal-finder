@@ -3,6 +3,7 @@ import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from pathlib import Path
+from datetime import date
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from wien_deals import church_scraper as churches
@@ -23,6 +24,21 @@ class ChurchCategoryTests(unittest.TestCase):
                 self.assertEqual(deal["title"], "Test title")
                 self.assertEqual(deal["description"], "Test description")
 
+
+    def test_free_events_need_one_explicit_future_date_and_their_own_benefit(self):
+        source = Source("test", "Gemeinde Wien", "https://church.example")
+        url = source.homepage + "/termine"
+        event = "Gospelkonzert am 14. Jänner 2027 um 18:00 Uhr. Eintritt frei!"
+        pages = [(url, event + "\nWorkshop 05.02.2027, Teilnahme kostenlos"), (source.homepage, event)]
+        results = churches.dated_events(source, pages, date(2026, 12, 29))
+        self.assertEqual([x["validOn"] for x in results], ["2027-01-14", "2027-02-05"])
+        self.assertEqual([x["url"] for x in results], [url, url])
+        self.assertEqual(results[0]["id"], churches.dated_events(source, pages, date(2026, 12, 30))[0]["id"])
+        self.assertEqual(churches.dated_events(source, pages, date(2027, 2, 6)), [])
+        for bad in ["Konzert 31.02.2027 Eintritt frei", event + " Abgesagt", event + " 15.01.2027",
+                    "Eintritt frei\nKonzert am 14.01.2027", "Konzert Eintritt frei für Kinder, sonst 10 Euro",
+                    "Gottesdienst am Sonntag 10:30", "Konzert 14.01.2027 kein freier Eintritt"]:
+            self.assertEqual(churches.dated_events(source, [(url, bad)], date(2026, 12, 29)), [], bad)
 
     def test_only_observed_evidence_counts_and_advent_is_not_a_denomination(self):
         for source in churches.SOURCES:

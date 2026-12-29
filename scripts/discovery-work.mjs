@@ -5,7 +5,7 @@ import {reservationGroups} from '../scraper/vienna-reservation-status.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadDiscoveryState,listDiscoverySources,hasDiscoveryStateKey,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
-import {stageDiscoveryOutboxes,discoveryPendingSources,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
+import {stageDiscoveryOutboxes,discoveryPendingSources,discoveryDeliveryReceipt,discoveryDeliverySelection} from '../scraper/discovery-work-handoff.js';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const DAY=86400000;
 function expectedSources(env=process.env) {
@@ -355,7 +355,15 @@ export function buildDiscoveryProcessingReport(options={}) {
   // already stored for them remains included and can still fail the target.
   const sources=[...new Set([...(options.expected||expectedSources(env)),...stored])].sort();
   const slackToday=new Set();
-  const rows=sources.map(source=>discoveryProcessingSummary(source,loadDiscoveryState(source,options),now,slackToday));
+  const rows=sources.map(source=>{
+    const state=loadDiscoveryState(source,options);
+    const row=discoveryProcessingSummary(source,state,now,slackToday);
+    if (state?.outbox?.length) {
+      try {row.deliverySelection=discoveryDeliverySelection(source,state,{...options,now});}
+      catch {row.deliverySelection={status:'unknown'};}
+    }
+    return row;
+  });
   const intakeToday={newVersions:0,finalDecisions:0,merged:0,awaitingDelivery:0,delivered:0,unresolved:0};
   for(const row of rows) {
     intakeToday.newVersions+=row.daily?.newVersions||0;

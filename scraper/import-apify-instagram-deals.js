@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeCategoryForScraper } from './category-utils.js';
+import { discoveryCandidateHash } from './discovery-work-handoff.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import {
   getEditorialRoundupPromotionReason,
@@ -130,7 +131,9 @@ export function collectDirectPostSeedUrls({ output = {}, report = {}, limit = 32
   ];
   const urls = [];
   const seen = new Set();
-  const excluded = new Set(excludeUrls.map(normalizePostUrl).filter(Boolean));
+  // Instagram can expose one case-sensitive shortcode as /p/, /tv/ or
+  // /reel/. Never pay to inspect a second alias of a known post.
+  const excluded = new Set(excludeUrls.map(normalizePostUrl).map(postShortcode).filter(Boolean));
   const candidates = targeted ? rows.filter(row => {
     const published = Date.parse(row?.pubDate || row?.sourcePublishedAt || row?.timestamp || '');
     const signal = `${row?.title || ''} ${row?.description || row?.caption || ''}`;
@@ -142,8 +145,9 @@ export function collectDirectPostSeedUrls({ output = {}, report = {}, limit = 32
   for (const row of candidates) {
     if (isVorteilsclubDeal(row) || isVorteilsclubDeal(row?.postUrl)) continue;
     const url = normalizePostUrl(row?.url || row?.postUrl || row);
-    if (!url || seen.has(url) || targeted && excluded.has(url)) continue;
-    seen.add(url);
+    const key = postShortcode(url);
+    if (!key || seen.has(key) || targeted && excluded.has(key)) continue;
+    seen.add(key);
     urls.push(url);
     if (urls.length >= toBoundedInt(limit, 32, 1, 100)) break;
   }
@@ -730,9 +734,24 @@ function countRejections(results) {
   return counts;
 }
 
+// A review deadline is local, never a new end date inferred from the post.
+// Old checkpoints used the collection time for expires and a later processing
+// time for validUntil. Keep the earliest deadline down to the millisecond.
+function alignReviewDeadline(deal,firstSeenAt) {
+  if (deal?.expiryKind!=='review-ttl') return deal;
+  const deadlines=[deal.expires,deal.validUntil,deal.expiresOriginal]
+    .map(value=>Date.parse(value||'')).filter(Number.isFinite);
+  if (!deadlines.length) return deal;
+  const observed=[firstSeenAt,deal.discoveredAt].map(value=>Date.parse(value||'')).filter(Number.isFinite);
+  const end=Math.min(...deadlines,...observed.map(at=>at+UNKNOWN_EXPIRY_TTL_HOURS*3600000));
+  const expires=new Date(end).toISOString();
+  if (deal.expires===expires && deal.validUntil===expires && deal.expiresOriginal===expires) return deal;
+  return {...deal,expires,validUntil:expires,expiresOriginal:expires};
+}
+
 export function mergeTargetedApifyOutbox(freshDeals, previousDeals, now = new Date()) {
   const updated=new Set(freshDeals.map(deal=>normalizePostUrl(deal.url)));
-  const retained = ensureArray(previousDeals).filter((deal) => {
+  const retained = ensureArray(previousDeals).map(deal=>alignReviewDeadline(deal)).filter((deal) => {
     if (!deal || typeof deal !== 'object' || isVorteilsclubDeal(deal)) return false;
     const published = Date.parse(deal.pubDate || '');
     const expires = Date.parse(deal.validUntil || deal.expires || '');
@@ -741,7 +760,9 @@ export function mergeTargetedApifyOutbox(freshDeals, previousDeals, now = new Da
       && published >= now.getTime() - MAX_POST_AGE_DAYS * 86400000
       && Number.isFinite(expires) && expires > now.getTime();
   });
-  return dedupeDeals([...freshDeals, ...retained]);
+  const fresh=freshDeals.map(deal=>alignReviewDeadline(deal))
+    .filter(deal=>deal.expiryKind!=='review-ttl' || Date.parse(deal.expires)>+now);
+  return dedupeDeals([...fresh, ...retained]);
 }
 
 export function registerApifyImport(work, records) {
@@ -767,12 +788,15 @@ export function resumeApifyImport(work,previous,now=new Date()) {
       else work.close(row,rejectReason);
       continue;
     }
-    if (deal.expiryKind==='review-ttl') {
-      const end=Date.parse(row.firstSeenAt)+UNKNOWN_EXPIRY_TTL_HOURS*3600000;
-      if (end<=+now) {work.defer(row,'review-window-ended');continue;}
-      deal.expires=new Date(end).toISOString();
+    deal.discoveredAt=row.firstSeenAt;
+    const aligned=alignReviewDeadline(deal,row.firstSeenAt);
+    if (aligned.expiryKind==='review-ttl' && !(Date.parse(aligned.expires)>+now)) {
+      work.defer(row,'review-window-ended');continue;
     }
-    additions.push({row,deal});
+    additions.push({row,deal:aligned});
+  }
+  for (const old of work.outgoing()) if (!affected.has(old.key)) {
+    old.deal=alignReviewDeadline(old.deal,old.firstSeenAt);
   }
   const retained=[...work.outgoing().map(row=>row.deal),...previous]
     .filter(deal=>!affected.has(normalizePostUrl(deal?.url)))
@@ -786,6 +810,38 @@ export function resumeApifyImport(work,previous,now=new Date()) {
     else work.defer(row,'conflicting-offer');
   }
   return {deals:output,processing:work.checkpoint()};
+}
+
+// A deferred timestamp can become valid while no posts need paid
+// enrichment. Do not copy previously withheld outbox entries into output
+// or refresh the provider timestamp when resuming an interrupted import.
+export function resumeIdleApifyImport(work,prior,now=new Date()) {
+  // Change the selected file and encrypted handoff together. Never select
+  // a withheld revision merely because it has the same Instagram URL.
+  const outgoing=new Map(work.outgoing().map(row=>[row.key,row]));
+  let alignedReviews=0;
+  prior=prior.map(deal=>{
+    const row=outgoing.get(deal?.url);
+    if (!row || deal.expiryKind!=='review-ttl') return deal;
+    const aligned=alignReviewDeadline(deal,row.firstSeenAt);
+    const staged=alignReviewDeadline(row.deal,row.firstSeenAt);
+    if ((aligned===deal && staged===row.deal) || discoveryCandidateHash(aligned)!==discoveryCandidateHash(staged)) return deal;
+    alignedReviews++;
+    if (!(Date.parse(aligned.expires)>+now)) {
+      work.park(row,'review-window-ended');
+      return null;
+    }
+    row.deal=staged;
+    return aligned;
+  }).filter(Boolean);
+  const ready=new Set(work.pending().filter(row=>!row.parked && normalizeApifyItem(row.item,{now}).deal)
+    .map(row=>row.key));
+  if (!ready.size) return alignedReviews ? {deals:prior,processing:work.checkpoint(),restored:0,alignedReviews} : null;
+  const result=resumeApifyImport(work,prior,now);
+  const restored=result.deals.filter(deal=>ready.has(deal.url));
+  const remaining=new Set(result.deals.map(deal=>deal.url));
+  const retained=prior.filter(deal=>remaining.has(deal?.url));
+  return {deals:mergeTargetedApifyOutbox(restored,retained,now),processing:result.processing,restored:restored.length,alignedReviews};
 }
 
 export function classifyApifyRunHealth({ summary, rawDatasetItems, acceptedDeals, datasetRecords = [], normalizedResults = [] }) {
@@ -909,7 +965,8 @@ export async function main() {
     targeted: process.env.APIFY_INSTAGRAM_DIRECT_ONLY === '1',
     excludeUrls: [
       ...ensureArray(readJsonIfExists(path.join(DOCS_DIR, 'deals.json'), {}).deals),
-      ...ensureArray(readJsonIfExists(OUTPUT_PATH, {}).deals),
+      ...prior,
+      ...work.outgoing().map(row=>row.deal),
     ].map(deal => deal.url),
   });
   const baseInput = {
@@ -950,7 +1007,13 @@ export async function main() {
   console.log(`Posts per source: ${input.maxPostsPerSource}; max age: ${input.maxPostAgeDays} days`);
 
   if (process.env.APIFY_INSTAGRAM_DIRECT_ONLY === '1' && !input.seedPostUrls.length) {
+    const replay=resumeIdleApifyImport(work,prior);
+    if (replay?.restored || replay?.alignedReviews) {
+      const saved=readJsonIfExists(OUTPUT_PATH,{});
+      writeJson(OUTPUT_PATH,{...saved,source:'instagram-apify',totalDeals:replay.deals.length,deals:replay.deals});
+    }
     writeJson(REPORT_PATH, { updatedAt: new Date().toISOString(), status: 'SKIPPED', operationalStatus: 'no-targeted-posts', usable: false,
+      ...(replay && {processing:replay.processing,restoredDeals:replay.restored,alignedReviews:replay.alignedReviews}),
       reason: 'No recent food post requires targeted enrichment; no paid Actor run started.', shard });
     return;
   }

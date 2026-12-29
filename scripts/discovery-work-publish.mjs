@@ -31,11 +31,47 @@ export function discoverySourceChanged(names,root) {
     return true;
   });
 }
-// A rotation is considered generated only on a verified remote snapshot.
-// Local edits, code, policies and other collectors still fail closed.
+// These read-only tools are not loaded by collection, the encryption layer
+// or the generated-file publisher. Do not waive local preflight or apply
+// this to an entire directory: a new file, policy or runtime is protected.
+const independentReports=new Set([
+  'scripts/editorial-revisit.mjs','scripts/test-server-operations.mjs',
+  'scripts/instagram-local-review.mjs','scripts/test-instagram-local-review.mjs',
+  'scripts/merchant-shadow/README.md','scripts/merchant-shadow/report.py',
+  'scripts/merchant-shadow/test_shadow.py','scripts/merchant-shadow/test_unbound.py',
+  'scripts/merchant-shadow/store.py','scripts/merchant-shadow/vienna.py',
+  'scripts/merchant-shadow/unbound-reference.json',
+  'scripts/vienna-archive/claims.json','scripts/vienna-archive/test.mjs',
+  'scripts/vienna-archive/compare.mjs','scripts/vienna-archive/prepare.py',
+  '.github/workflows/vienna-archive-audit.yml','.github/workflows/merchant-shadow.yml',
+]);
+function independentRemoteInputs(inputs,root,base,head,metaProducer) {
+  if(!inputs.length || ![base,head].every(ref=>/^[0-9a-f]{40}$/.test(ref))) return false;
+  // Central executes slack-notify. Only the two upstream Instagram jobs
+  // can finish across edits to that renderer or the public submission UI.
+  const upstream=metaProducer && process.env.GITHUB_ACTIONS==='true'
+    && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
+    && process.env.GITHUB_REF==='refs/heads/main'
+    && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
+  if(!inputs.every(file=>independentReports.has(file) ||
+    (upstream && ['scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
+      'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
+  const check=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,
+    env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
+  if(check('merge-base','--is-ancestor',base,head).status!==0) return false;
+  const diff=check('diff','--raw','--no-renames','-z',base,head,'--',...inputs);
+  if(diff.status!==0) return false;
+  const rows=diff.stdout.split('\0'),pending=new Set(inputs);
+  if(rows.pop()!=='' || rows.length!==2*pending.size) return false;
+  for(let i=0;i<rows.length;i+=2) {
+    if(!/^:(?:100644|000000) (?:100644|000000) [0-9a-f]+ [0-9a-f]+ [AMD]$/.test(rows[i])
+      || !pending.delete(rows[i+1])) return false;
+  }
+  return pending.size===0;
+}
 export function instagramRemoteSourceChanged(files,root,base,head) {
   const inputs=[...files].filter(file=>file && isWorkflowPreflightSource(file));
-  if(!inputs.length) return false;
+  if(!inputs.length || independentRemoteInputs(inputs,root,base,head,true)) return false;
   return inputs.length!==1 || inputs[0]!=='reviews/feed-rotation.json'
     || !isGeneratedInstagramRotation({root,base,head});
 }
@@ -207,7 +243,7 @@ export function publishDiscoveryCheckpoint(source,options={}) {
   for (let attempt=0; ; attempt++) {
     try {return publishOnce(source,options,rejected,attempt===0);}
     catch(error) {
-      if ((!['meta-instagram','vienna-websites'].includes(source) && !firecrawlSources.has(source)) || !error?.[raced] || attempt>=2) throw error;
+      if (!error?.[raced] || attempt>=2) throw error;
       rejected=error[raced];
     }
   }
@@ -268,12 +304,13 @@ function publishOnce(source,options,rejected,firstAttempt) {
     const changedFiles=['diff','--no-renames','--name-only','-z','HEAD'];
     if(discoverySourceChanged(git([...changedFiles,'--']))
       ||discoverySourceChanged(git(['ls-files','--others','--exclude-standard','-z']),root)) throw Error('uncommitted-discovery-source');
-    // Saving a merged Instagram snapshot before a rejected push puts the
+    // Saving a merged snapshot before a rejected push puts the
     // previous remote intake on disk. It is not a second local producer.
     // Only rebase the exact authenticated merge staged by this invocation.
-    if(instagram && rejected && (!snapshot.digest || snapshot.digest!==rejected.digest))
+    if(rejected && (instagram ? !snapshot.digest || snapshot.digest!==rejected.digest
+        : json(local)!==json(rejected.state)))
       throw Error('concurrent-discovery-producer-change');
-    const base=instagram && rejected ? rejected.head : receipt?.head||git(['rev-parse','HEAD']).trim();
+    const base=rejected ? rejected.head : receipt?.head||git(['rev-parse','HEAD']).trim();
     function stateAt(ref,label) {
       const prefix='source-state/discovery-work/'+source+'/';
       const entries=git(['ls-tree',vienna?'-rl':'-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
@@ -352,7 +389,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
       const names=changes.split('\0');
       const inputs=names.filter(name=>name && isWorkflowPreflightSource(name));
       const generated=instagram ? !instagramRemoteSourceChanged(names,root,checkout,remote)
-        : firecrawlRegistryChange(source,inputs,root,checkout,remote)
+        : independentRemoteInputs(inputs,root,checkout,remote,false)
+        || firecrawlRegistryChange(source,inputs,root,checkout,remote)
         || vienna && inputs.length===1 && inputs[0]==='reviews/feed-rotation.json'
           && isGeneratedViennaRotation({root,base:checkout,head:remote,completion:local.completion});
       if(!generated) throw Error('changed-discovery-source');
@@ -400,8 +438,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
     if(tree!==git(['rev-parse',remote+'^{tree}']).trim()) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
-      pushParent={head:remote,digest};
-      const push=['push',...(instagram||vienna||firecrawlSources.has(source)?['--porcelain']:[]),'origin',head+':refs/heads/main'];
+      pushParent={head:remote,digest,state:instagram?null:merged};
+      const push=['push','--porcelain','origin',head+':refs/heads/main'];
       progress.phase='push';
       try {git(push);}
       catch(error) {

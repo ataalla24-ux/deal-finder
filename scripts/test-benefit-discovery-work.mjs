@@ -119,3 +119,23 @@ test('partial voucher update keeps only current offers from unread pages without
   assert.equal(result.status,'completed');
   assert.deepEqual(result.deals,[]);
 });
+
+test('ÖAMTC keeps partner, URL and benefit on one card, excludes expired and out-of-area offers', async t => {
+  const x = setup(t, 'member-benefits');
+  const html = `
+    <article><h3>Partner ohne Angebot</h3></article>
+    <article><span>5 Gratis-Abfragen</span><h3>Automesse Salzburg</h3><p>10 % Rabatt auf Tickets.</p></article>
+    <article><h3>Felsentherme Bad Gastein</h3><p>10 % Rabatt auf den Eintritt.</p></article>
+    <article><h3>FlixBus</h3><p>10% Rabatt auf alle Tickets. Codes gültig für Reisen von 7. Jänner bis 18. Dezember 2026.</p></article>
+    <article><a href="/vorteilspartner/museum"><h3>Museum Wien</h3><p>20 % Rabatt auf Tickets bis 29.12.2026.</p></a></article>
+    <article><span>15 %</span><h3>Tournee Innsbruck</h3><p>15 % Rabatt auf Tickets auch in Wien bis 3. Jänner 2027.</p></article>
+    <article hidden><h3>Versteckt</h3><p>10 % Rabatt auf Tickets.</p></article>`;
+  const result = await runMemberBenefitsScraper({ ...x, scope: 'all', now: new Date('2026-12-29T17:00:00Z'),
+    carrierPausePath: path.join(x.root, 'pauses.json'),
+    fetchPage: async url => url.includes('oeamtc.at') ? html : '<main></main>',
+    fetchCarrierPage: async url => ({ html: '<html></html>', finalUrl: url }) });
+  assert.deepEqual(result.deals.map(d => d.brand).sort(), ['Museum Wien', 'Tournee Innsbruck']);
+  const museum = result.deals.find(d => d.brand === 'Museum Wien');
+  assert.equal(museum.url, 'https://www.oeamtc.at/vorteilspartner/museum');
+  assert.doesNotMatch(museum.description, /15\s*%/);
+});

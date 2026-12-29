@@ -78,16 +78,27 @@ export function validateLedger(state) {
   }
 }
 
+// Only ScraperAPI has a separately verified recurring free tier. Never poll a
+// trial-only account once its reviewed window has closed.
+export function trialWindowIssue(provider, now) {
+  if (provider === 'scrapingbee' && +now >= Date.parse(BEE_TRIAL_END))
+    return 'scrapingbee-trial-unverified-or-expired';
+  if (provider === 'zyte' && (+now < Date.parse(ZYTE_TRIAL_CHECK.checkedAt) || +now >= Date.parse(ZYTE_TRIAL_CHECK.validUntil)))
+    return 'zyte-trial-guard-unverified-or-expired';
+  return '';
+}
+
 export function freeBudget(provider, usage, state, amount, now = new Date(), mode = 'scan') {
   validateLedger(state);
   if (!Object.hasOwn(CAPS, provider) || !Number.isFinite(amount) || amount < 0 || !Number.isFinite(+now)) return 'invalid-budget-request';
   if (Date.parse(state.providerPauses[provider] || '') > +now) return 'provider-paused';
+  const trialIssue = trialWindowIssue(provider, now);
+  if (trialIssue) return trialIssue;
   const all = state.reservations.flatMap(r => r.tasks.filter((t, i) => t.provider === provider && !r.unspent?.includes(i)).map(t => ({ at: r.at, cap: t.cap })));
   const spent = since => all.filter(t => Date.parse(t.at) > since).reduce((sum, t) => sum + t.cap, 0);
   if (provider === 'zyte') {
     if (!usage?.credentialPresent || usage.trialKeyBound !== true
-      || usage.status !== 'provider-blocking-limit-not-live-usage'
-      || +now < Date.parse(ZYTE_TRIAL_CHECK.checkedAt) || +now >= Date.parse(ZYTE_TRIAL_CHECK.validUntil)) return 'zyte-trial-guard-unverified-or-expired';
+      || usage.status !== 'provider-blocking-limit-not-live-usage') return 'zyte-trial-guard-unverified-or-expired';
     if (spent(0) + amount > 3.9 + 1e-9) return 'zyte-local-trial-cap';
     return '';
   }
@@ -105,7 +116,7 @@ export function freeBudget(provider, usage, state, amount, now = new Date(), mod
       if (spent(since) + amount > 900) return 'scraperapi-local-credit-cap';
     }
   } else {
-    if (usage.maximum !== 1000 || +now >= Date.parse(BEE_TRIAL_END)) return 'scrapingbee-trial-unverified-or-expired';
+    if (usage.maximum !== 1000) return 'scrapingbee-trial-unverified-or-expired';
     if (spent(0) + amount > 900) return 'scrapingbee-local-trial-cap';
   }
   return '';

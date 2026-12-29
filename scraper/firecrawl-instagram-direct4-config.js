@@ -31,6 +31,10 @@ export const ROTATING_HASHTAG_TARGETS = [
   'gratisprobewien', 'lunchdealwien', 'neueröffnungwien', 'eröffnungwien',
 ].map(hashtagTarget);
 
+// Cross-collector substitutes stay restricted to concrete local food topics.
+export const FOOD_TAG_ALTERNATIVES = ROTATING_HASHTAG_TARGETS.filter(t =>
+  ['#viennafood', '#viennafoodie', '#viennarestaurant', '#restaurantvienna', '#allyoucaneatvienna'].includes(t.label));
+
 const DAILY_ACCOUNTS = [
   'tastyfood.vienna',
 ].map(accountTarget);

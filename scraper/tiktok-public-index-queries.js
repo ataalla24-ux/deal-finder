@@ -141,9 +141,17 @@ const foodDealTerms = [
 
 export function buildTavilyTikTokQueries(now = new Date()) {
   const period = viennaMonth.format(now);
+  // Test local food tags in every fifth food topic. The provider's weekly
+  // time filter still applies even when the month is absent from the query.
+  // Leave the four keyless terms, topics and rotation positions intact.
+  const tags = ['#wienessen', '#viennafood', '#wienfood'];
   return [
     ...keylessTerms.map(terms => `${terms} ${period}`),
-    ...foodDealTerms.map(terms => `Wien ${terms} ${period}`),
+    ...foodDealTerms.map((terms, index) => {
+      if (index % 5 !== 0) return `Wien ${terms} ${period}`;
+      const topic = terms.replace(/^Wien /, '').replace(/\s+#\w+/g, '');
+      return `Wien ${tags[(index / 5) % tags.length]} ${topic}`;
+    }),
   ];
 }
 import fs from 'node:fs';

@@ -5,6 +5,7 @@ import '../sentry/instrument.mjs';
 // ============================================
 
 import {normalizeConsumablesCandidate} from './firecrawl-consumables-candidate.js';
+import { gastroIndexRecorder, gastroYield, stopFirecrawl } from './firecrawl-gastro-yield.js';
 import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
@@ -16,7 +17,6 @@ import {
   verifyFirecrawlDeals,
 } from './firecrawl-post-verifier.js';
 import {
-  isFirecrawlRateOrCreditError,
   positiveInteger,
   accountAgentUsage,
   runBoundedFirecrawlAgent,
@@ -149,18 +149,26 @@ async function main() {
   for (const targetUrl of ACTIVE_DISCOVERY_URLS) {
     const retailOwner = RETAIL.get(targetUrl);
     const stat = { url: targetUrl, status: 'started', rawCandidates: 0, searchCandidates: 0, creditsUsed: 0 };
+    // Narrowing the two general freebie tags can produce an empty index.
+    // Never turn those empty slots into additional billed agent requests.
+    if (targetUrl.includes('/explore/tags/')) stat.searchOnly = true;
     let stopAfterTarget = false;
     try {
-      const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
-        onIndexRows: work.index(),
+      const rows = await searchFreshInstagramPosts(firecrawl, targetUrl, {
+        onIndexRows: gastroIndexRecorder(stat, work.index()),
         now: RUN_STARTED_AT,
         requireOwner: Boolean(retailOwner),
+        consumablesFocus: true,
+        requireWebResults: true,
         limit: 12,
-      })).filter(isConcreteFirecrawlSearchResult);
+      });
+      stat.validUrls = rows.length;
+      const searchPosts = rows.filter(isConcreteFirecrawlSearchResult);
+      stat.concreteUrls = searchPosts.length;
       stat.searchCandidates = searchPosts.length;
-      if (searchPosts.length > 0) {
+      if (searchPosts.length > 0 || stat.searchOnly) {
         rawPosts += searchPosts.length;
-        stat.status = 'completed-search';
+        stat.status = searchPosts.length > 0 ? 'completed-search' : 'completed-search-empty';
         stat.rawCandidates = searchPosts.length;
         completedSources += 1;
         console.log(`   ${targetUrl} → ${searchPosts.length} direkte Posts via Firecrawl Search`);
@@ -179,6 +187,13 @@ async function main() {
         break;
       }
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
+      if (stopFirecrawl(error) || stat.searchOnly) {
+        stat.status = 'failed-search';
+        runErrors.push(error.message);
+        sourceStats.push(stat);
+        if (stopFirecrawl(error)) break;
+        continue;
+      }
     }
     try {
       const result = await runBoundedFirecrawlAgent(firecrawl, {
@@ -210,7 +225,7 @@ async function main() {
       totalCreditsUsed += accountAgentUsage(stat, error);
       runErrors.push(`${targetUrl}: ${error.message}`);
       console.log(`   ${targetUrl} → ⚠️ ${error.message}`);
-      stopAfterTarget = error.cancelled === false || isFirecrawlRateOrCreditError(error.message);
+      stopAfterTarget = stopFirecrawl(error);
     }
     sourceStats.push(stat);
     if (stopAfterTarget) break;
@@ -265,6 +280,7 @@ async function main() {
     rejected,
     diagnostics: {
       work: workSummary,
+      gastroYield: gastroYield(sourceStats, deals, verifiedDeals, previousOutput.deals, RUN_STARTED_AT),
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
       configuredSources: DISCOVERY_URLS.length + RETAIL.size,

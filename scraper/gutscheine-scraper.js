@@ -12,6 +12,8 @@ import fs from 'fs';
 import path from 'node:path';
 import { pathToFileURL } from 'url';
 import {openPageIntake} from './discovery-page-work.js';
+import {discoveryCandidateHash,discoveryDeliveryReceipt} from './discovery-work-handoff.js';
+import {discoveryReceiptKey} from './discovery-work-state.js';
 
 // ============================================
 // CONFIG
@@ -457,6 +459,61 @@ function parseDeals(html, options = {}) {
 
 
 const viennaDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
+// Only the collector's own dated card is eligible. A different page, quote,
+// price or other material field must keep its own delivery identity.
+function datedVoucher(deal,now) {
+  const c=deal?.evidence?.couponOfferPeriod;
+  const match=/^Gültig\s+bis:\s*(\d{1,2})\.(\d{1,2})\.(20\d\d)$/i.exec(c?.quote||'');
+  if (!match || deal.source!=='Gutscheine.at' || !/^\d+$/.test(c.voucherId) || deal.id!=='gs-'+c.voucherId
+      || deal.voucherId!==c.voucherId || deal.brand!==c.brand || deal.url!==c.offerUrl || deal.title!==c.title
+      || !PAGES_TO_SCRAPE.some(p=>p.url===c.sourceUrl) || deal.expires!=='Bis '+match.slice(1).join('.')
+      || c.capturedAt!==deal.pubDate || !(Date.parse(c.capturedAt)<=+now)
+      || deal.slackTs || deal.approvedAt || deal.pipelineLifecycle || deal.submissionId || deal.businessSubmissionId) return;
+  const day=match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
+  if (!Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0,10)!==day) return;
+  const at=time=>({...deal,pubDate:time,evidence:{...deal.evidence,couponOfferPeriod:{...c,capturedAt:time}}});
+  return {day,at,edition:discoveryCandidateHash(at(null)),page:c.sourceUrl};
+}
+
+// Changing a neighbouring voucher changes the list HTML, not this offer.
+// Keep the exact, authenticated observation instead of opening a new Slack
+// handoff on each scrape. Never restore an unverified retained snapshot.
+function voucherHistory(work,now) {
+  const latest=new Map(),rows=[];
+  for (const row of work.outgoing()) {
+    const proof=datedVoucher(row.deal,now),hash=discoveryCandidateHash(row.deal);
+    if (!proof || row.key!==proof.page+'#offer-'+hash || hash!==discoveryCandidateHash(row.item?.deal)
+        || work.store.receipts[discoveryReceiptKey(row.key,row.version)]) continue;
+    rows.push({row,proof});
+    const stamp=row.deal.pubDate;
+    if (!latest.has(proof.edition) || Date.parse(latest.get(proof.edition))<Date.parse(stamp)) latest.set(proof.edition,stamp);
+  }
+  const delivered=Object.entries(work.store.receipts).filter(([token,r])=>discoveryDeliveryReceipt(token,r)
+    && !r.reusedFrom && !r.verifiedCandidateHash && Date.parse(r.firstSeenAt)<=Date.parse(r.at) && Date.parse(r.at)<=+now);
+  return {
+    original(deal) {
+      const proof=datedVoucher(deal,now);
+      if (!proof) return deal;
+      for (const [,r] of delivered) {
+        if (r.key!==proof.page+'#offer-'+r.candidateHash || Date.parse(r.firstSeenAt)>Date.parse(deal.pubDate)) continue;
+        const draft=proof.at(r.firstSeenAt);
+        if (discoveryCandidateHash(draft)===r.candidateHash) return draft;
+      }
+      const prior=latest.get(proof.edition);
+      return Date.parse(prior)<=Date.parse(deal.pubDate)?proof.at(prior):deal;
+    },
+    reconcile(fresh,today) {
+      const selected=new Map(fresh.map(d=>[datedVoucher(d,now)?.edition,d.pubDate]));
+      for (const {row,proof} of rows) {
+        // Keep the original open, including its parent and exact candidate
+        // hash. A concurrent Slack receipt can still settle that version.
+        if (proof.day<today) work.park(row,'review-window-ended');
+        else if (Date.parse(selected.get(proof.edition))>Date.parse(row.deal.pubDate))
+          work.park(row,'superseded-version');
+      }
+    },
+  };
+}
 function currentVoucher(deal,day) {
   const match=/^Bis (\d{1,2})\.(\d{1,2})\.(\d{4})$/i.exec(deal.expires||'');
   if(!match) return true;
@@ -480,6 +537,7 @@ async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gut
 
   const outputPath = path.join(root,'docs/deals-pending-gutscheine.json');
   const today=viennaDay.format(now);
+  const history=voucherHistory(intake.work,now);
   const allDeals=[], pages=[], observed=new Set();
   for (const page of PAGES_TO_SCRAPE) {
     try {
@@ -492,7 +550,7 @@ async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gut
       const incomplete=cards.some(c=>!ids.has(c.voucherId));
       const empty=!cards.length && explicitlyEmpty(html);
       const eligible=parsed.filter(d=>currentVoucher(d,today));
-      const distinct=eligible.filter(d=>!observed.has(d.voucherId));
+      const distinct=eligible.filter(d=>!observed.has(d.voucherId)).map(history.original);
       intake.parsed(receipt,distinct,{
         ...(incomplete||(!cards.length&&!empty)?{incomplete:'media-or-evidence-missing'}:{}),
         empty:empty?'parsed-no-concrete-offer':eligible.length?'duplicate-voucher':'expired',
@@ -570,6 +628,7 @@ async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gut
     deals: finalDeals,
   };
 
+  history.reconcile(fresh,today);
   intake.finish(fresh);
   const temporary=outputPath+'.'+process.pid+'.tmp';
   try {

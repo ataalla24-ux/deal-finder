@@ -94,7 +94,7 @@ const SEARCH_PACKS = [
 const VIENNA_PATTERNS = [
   /\bwien\b/i,
   /\bvienna\b/i,
-  /\b1\d{3}\b/i,
+  /\b1(?:0[1-9]|1\d|2[0-3])0\b/,
 ];
 
 const CONFLICT_LOCATION_PATTERNS = [
@@ -298,12 +298,6 @@ function hasViennaSignal(value) {
   return VIENNA_PATTERNS.some((pattern) => pattern.test(value));
 }
 
-function hasLocationConfidence(value, pack) {
-  if (hasViennaSignal(value)) return true;
-  if (!String(pack.query || '').toLowerCase().includes('wien')) return false;
-  return !CONFLICT_LOCATION_PATTERNS.some((pattern) => pattern.test(value));
-}
-
 function getHost(url) {
   try {
     return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
@@ -445,7 +439,17 @@ export function createCandidate(item, pack, now = new Date(), diagnostics={}) {
   const categoryMatch = pack.required.some((pattern) => pattern.test(normalizedSignal));
   const currentSignal = CURRENT_SIGNAL_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
 
-  const hasLocationSignal = hasLocationConfidence(normalizedSignal, pack);
+  // The text of our search is not proof of the article's location.
+  // Leave ambiguous headlines available for later verification.
+  if (!hasViennaSignal(normalizedSignal) || CONFLICT_LOCATION_PATTERNS.some(re=>re.test(normalizedSignal))
+      || /\b(?:Wiener Neustadt|St\.? Pölten|Kärnten|Niederösterreich|Oberösterreich)\b/i.test(normalizedSignal)) {
+    diagnostics.reason='location-unverified';
+    return null;
+  }
+  if (/\b(?:gewinnspiel|verlosung|archivmeldung|abgesagt|ausverkauft|betrugswarnung)\b/i.test(normalizedSignal)) {
+    diagnostics.reason='promotion-unverified';
+    return null;
+  }
 
   const expiryText = extractExpiryText(normalizedSignal);
   const brand = extractBrandCandidate(titleCore);
@@ -475,7 +479,7 @@ export function createCandidate(item, pack, now = new Date(), diagnostics={}) {
     originSource: 'Google News RSS',
     url: item.link || sourceUrl,
     expires: expiryText,
-    distance: sourceName ? `${hasLocationSignal ? 'Wien' : 'Ort unklar'} • ${sourceName}` : (hasLocationSignal ? 'Wien' : 'Ort unklar'),
+    distance: sourceName ? `Wien • ${sourceName}` : 'Wien',
     hot: type === 'gratis' || type === 'bogo',
     isNew: true,
     qualityScore,
@@ -497,8 +501,20 @@ export function createCandidate(item, pack, now = new Date(), diagnostics={}) {
   return deal;
 }
 
-function feedUrl(query) {
-  return `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${FEED_LANGUAGE}&gl=${FEED_REGION}&ceid=${encodeURIComponent(FEED_EDITION)}`;
+export function feedUrl(query) {
+  // Keep the persisted pack identity stable for encrypted work in progress.
+  // Search for alternatives in the same request instead of requiring
+  // unrelated products to all occur in a single article.
+  const variants={
+    'wien gratis burger pizza kebab aktion':'Wien gratis (Burger OR Pizza OR Kebab OR Kebap)',
+    'wien gratis kaffee aktion eroeffnung':'Wien ("gratis Kaffee" OR "Gratiskaffee" OR "Kaffee gratis")',
+    'wien gratis getraenk aktion standort':'Wien ("gratis Getränk" OR "Getränk gratis" OR "Gratisgetränk")',
+    'wien 1+1 brunch restaurant deal':'Wien ("1+1" OR "2 für 1") (Restaurant OR Brunch)',
+    'wien gratis eis freebie neueroeffnung':'Wien ("gratis Eis" OR "Eis gratis" OR "Gratiseis")',
+    'wien supermarkt gratis verkostung aktion':'Wien (Gratisverkostung OR Produktprobe OR "gratis Verkostung")',
+  };
+  const search=variants[query]||query;
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(search)}&hl=${FEED_LANGUAGE}&gl=${FEED_REGION}&ceid=${encodeURIComponent(FEED_EDITION)}`;
 }
 
 export function receivePromoFeed(work,xml,pack=SEARCH_PACKS[0]) {
@@ -549,11 +565,15 @@ async function main() {
 
   const work=openCollectorState('vienna-promo-radar');
 
+  let validFeeds=0;
   for (const pack of SEARCH_PACKS) {
     let xml;
     try {
       console.log(`Searching: ${pack.query}`);
       xml=await fetchText(feedUrl(pack.query));
+      if (!/<rss[\s>]/i.test(xml) || !/<channel[\s>]/i.test(xml) || !/<\/rss>/i.test(xml))
+        throw Error('Invalid RSS response');
+      validFeeds++;
     } catch (error) {
       console.log(`  Error: ${error.message}`);
       continue;
@@ -561,6 +581,7 @@ async function main() {
     console.log('  Feed items:',receivePromoFeed(work,xml,pack));
   }
 
+  if (!validFeeds) throw Error('No valid RSS feeds. Preserving previous output.');
   const finalDeals = resumePromoFeed(work)
     .sort((left, right) => {
       if ((right.qualityScore || 0) !== (left.qualityScore || 0)) {

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { FoodProviderClient, ProviderError } from './food-provider-client.js';
-import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, coveredPowerPages, canonicalPage, taskKey, nonHtmlProviderTarget } from './food-provider-policy.js';
+import { DAY, SCAN_PROVIDERS, trialWindowIssue, isDirectOnlyTarget, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, coveredPowerPages, canonicalPage, taskKey, nonHtmlProviderTarget } from './food-provider-policy.js';
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { extractFoodOffers, discoverFoodLinks } from './power-food-extraction.js';
 import { fetchOfficialFoodPage, verifyOfficialFoodDeal } from './power-food-verification.js';
@@ -101,7 +101,8 @@ export async function planFoodProviderRun(state, powerReport, mode, now, runId, 
   const skipUsage = (mode === 'scan' && !targets.length)
     || preflight.skipped.some(row => row.reason === 'already-reserved-no-replay')
     || (mode === 'benchmark' && preflight.skipped.every(row => row.reason === 'no-eligible-distinct-source'));
-  const availableProviders = SCAN_PROVIDERS.filter(provider => !(Date.parse(state.providerPauses[provider]) > +now));
+  const availableProviders = SCAN_PROVIDERS.filter(provider => !trialWindowIssue(provider, now)
+    && !(Date.parse(state.providerPauses[provider]) > +now));
   const usage = skipUsage || !availableProviders.length ? {} : await readUsages(availableProviders);
   for (const provider of availableProviders) {
     const account = usage[provider];
@@ -241,9 +242,23 @@ export async function collectPlan(plan, state, powerReport, {
       unspent(); await save(); continue;
     }
     let stage = 'direct-request';
+    // Aliases can redirect to a page already processed or paused. Re-check
+    // before each redirected request and before handing a final URL to a client.
+    const checkRedirect = value => {
+      const target = canonicalPage(value, source);
+      if (!target || isDirectOnlyTarget(source, target) || nonHtmlProviderTarget(source, target))
+        throw Object.assign(new Error('redirect-ineligible'), { redirectStatus: 'redirect-ineligible' });
+      const held = state.pages?.[taskKey({ source: source.name, url: target })]?.retryAt;
+      if (Date.parse(held) > +currentTime() || !powerPageAvailable(source, powerReport, target, currentTime()))
+        throw Object.assign(new Error('page-paused'), { redirectStatus: 'page-paused' });
+      const report = powerReport.sources.find(s => s.source === source.name && s.url === source.url);
+      if (plan.mode === 'scan' && coveredPowerPages(source, report).has(target))
+        throw Object.assign(new Error('covered-by-power'), { redirectStatus: 'covered-by-power' });
+    };
     try {
-      if (!direct.has(url)) direct.set(url, await fetchPage(url, source));
+      if (!direct.has(url)) direct.set(url, await fetchPage(url, source, { checkRedirect }));
       const baseline = direct.get(url);
+      if (baseline.finalUrl !== url) checkRedirect(baseline.finalUrl);
       stage = 'direct-processing';
       const parsedDirect = parsePage(baseline,source,'direct');
       row.directCandidates = parsedDirect.deals.length;
@@ -282,6 +297,10 @@ export async function collectPlan(plan, state, powerReport, {
       if (Date.parse(state.providerPauses[task.provider]) > +currentTime()) {
         results.push({ ...row, status: 'budget-stopped', reason: 'provider-paused' }); unspent(); continue;
       }
+      const trialIssue = trialWindowIssue(task.provider, currentTime());
+      if (trialIssue) {
+        results.push({ ...row, status: 'budget-stopped', reason: trialIssue }); unspent(); continue;
+      }
       stage = 'account-usage';
       if (!clients.has(task.provider)) clients.set(task.provider, clientFor(task.provider));
       const client = clients.get(task.provider);
@@ -318,7 +337,11 @@ export async function collectPlan(plan, state, powerReport, {
     } catch (error) {
       intake.check();
       if (!chargedAttempted && !reservation.unspent?.includes(index)) unspent();
-      results.push({ ...row, ...recordTaskFailure(state, source, task, url, stage, error, currentTime()) });
+      if (stage === 'direct-request' && error.redirectStatus) {
+        results.push({ ...row, status: error.redirectStatus });
+      } else {
+        results.push({ ...row, ...recordTaskFailure(state, source, task, url, stage, error, currentTime()) });
+      }
     } finally {
       // Only proven pre-request skips are released. Failed, timed-out or
       // interrupted requests keep their full reservation, even if likely free.

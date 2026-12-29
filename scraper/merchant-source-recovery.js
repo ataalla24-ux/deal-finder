@@ -90,8 +90,14 @@ export function merchantFailureRecovery(error, previous, now, homepage, phase) {
   }
   const count = previous?.status === 'deferred' && previous.failureKind === kind
     ? Math.min(6, (Number(previous.consecutiveFailures) || 0) + 1) : 1;
+  // Keep the ordinary retry ladder for isolated DNS errors. At its ceiling
+  // only consecutive missing-name observations justify a weekly recheck.
+  // Older directory scans recorded the DNS error without structured detail.
+  const missingAgain = count === 6 && diagnostics?.failureDetail === 'dns-missing'
+    && (previous?.failureDetail === 'dns-missing'
+      || (!previous?.failureDetail && /^queryA ENOTFOUND(?:\s|$)/.test(previous?.reason || '')));
   const delay = kind === 'transient-source-error'
-    ? Math.min(72, 6 * 2 ** (count - 1)) * HOUR : (homepage ? 30 : 14) * DAY;
+    ? (missingAgain ? 7 * DAY : Math.min(72, 6 * 2 ** (count - 1)) * HOUR) : (homepage ? 30 : 14) * DAY;
   return { ...fields, ...diagnostics, recoveryVersion: 1, failureKind: kind, consecutiveFailures: count,
     retryAt: new Date(Math.max(+now + delay, Date.parse(fields.retryAt) || 0,
       Date.parse(previous?.retryAt) || 0)).toISOString() };

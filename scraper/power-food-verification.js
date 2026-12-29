@@ -153,19 +153,27 @@ function reviewedKfcTitleMatches(extracted, deal, source) {
     && extracted.evidence.contentHash === 'fbcfc52691ccdb4bed424b086cb6b1830d52aabdd0bba3da2e31b75b4631576b';
 }
 
-export async function fetchOfficialFoodPage(url, source) {
+export async function fetchOfficialFoodPage(url, source, { powerScan = false, checkRedirect } = {}) {
   // Check every redirect before requesting it; a merchant must not redirect
   // this evidence verifier to an arbitrary host or a non-Austrian market.
   // Mussty's dynamic lunch page occasionally needs more than eight seconds.
   // Trade a redirect slot for that first response, reducing the aggregate
   // allowance from 4 × 8 s to 12 + 8 + 8 s. Never retry a failed request.
   const lunch = source.name === 'Mussty' && url === source.url && url === 'https://www.mussty.at/spezialangebot/';
+  // Slow landing pages can use a portion of the redirect budget. Keep the
+  // same four-request, 32 s ceiling, no retry and no change to verification.
+  const slowLanding = powerScan && url === source.url && !lunch;
+  const deadline = performance.now() + 32000;
   for (let hop = 0; hop < (lunch ? 3 : 4); hop++) {
     if (!isAllowedFoodUrl(url, source))
       throw new Error("Untrusted official-food URL");
+    if (hop > 0) checkRedirect?.(url);
+    const perHop = (lunch || slowLanding) && hop === 0 ? 12000 : 8000;
+    const timeoutMs = slowLanding ? Math.min(perHop, Math.floor(deadline - performance.now())) : perHop;
+    if (timeoutMs <= 0) throw new DOMException('Food request budget exhausted', 'TimeoutError');
     const response = await fetch(url, {
       redirect: "manual",
-      signal: AbortSignal.timeout(lunch && hop === 0 ? 12000 : 8000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         "user-agent": "FreeFinder/1.0 (+https://freefinder.at)",
         "accept-language": "de-AT,de;q=0.9",

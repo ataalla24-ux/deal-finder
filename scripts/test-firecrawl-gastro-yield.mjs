@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Firecrawl from '@mendable/firecrawl-js';
-import { chooseGastroFallbacks, gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl } from '../scraper/firecrawl-gastro-yield.js';
+import { rotateEmptyFoodTag, chooseGastroFallbacks, gastroIndexRecorder, gastroYield, gastroSearchVariant, stopFirecrawl } from '../scraper/firecrawl-gastro-yield.js';
 import { replayFallbacks, summarize } from './firecrawl-gastro-report.mjs';
 import { buildFreshInstagramDealSearchQuery, buildFreshWebDealSearchQuery, inferFirecrawlSearchDealType, isConcreteFirecrawlSearchResult, searchFreshWebDeals } from '../scraper/firecrawl-search-utils.js';
 import { selectScrapeTargets } from '../scraper/firecrawl-instagram-direct4-config.js';
@@ -88,6 +88,29 @@ if (fixture) {
     }
     assert.equal(stopFirecrawl({cancelled:false}),true);
     assert.equal(stopFirecrawl({message:'unexpected payload'}),false);
+  });
+
+  test('one quiet food tag can borrow a productive index slot, never a new endpoint, agent budget or failed attempt', () => {
+    const tag = name => ({ kind: 'instagram-hashtag', url: 'https://www.instagram.com/explore/tags/' + name + '/' });
+    const quiet = tag('quiet'), other = tag('other'), proven = tag('viennafoodie');
+    const slots = [quiet,other];
+    const record = (days, target, n, status = 'completed-search') => ({
+      startedAt: new Date(+now - days * 86400000).toISOString(),
+      diagnostics: { sourceStats: [{ ...target, status, rawCandidates: n, searchCandidates: n }] },
+    });
+    const blanks = [1,2,3].map(d => record(d, quiet, 0, 'search-empty'));
+    const peers = [record(2, proven, 2), record(7, tag('unknown'), 12)];
+    const run = (history, otherRuns = peers) => rotateEmptyFoodTag(slots,[proven],history,otherRuns,now);
+    assert.deepEqual(run(blanks), [{ ...proven, searchOnly: true, replaces: quiet.url },other]);
+    assert.deepEqual(run(blanks.slice(1).concat(record(1,quiet,0,'failed-search'))),slots);
+    assert.deepEqual(run(blanks.concat(record(.5,quiet,1))),slots);
+    assert.deepEqual(run(blanks,peers.concat(record(.5,proven,1))),slots);
+    assert.deepEqual(run([7,8,9].map(n => record(n,quiet,0))),slots);
+    assert.deepEqual(run(blanks,[]),slots);
+    const measured = [{url:proven.url}];
+    const verified = {id:'offer',url:'post',discoveredAt:now.toISOString(),discoveryTarget:proven.url};
+    gastroYield(measured,[verified],[verified],[],now);
+    assert.equal(measured[0].newVerified,1);
   });
 
   test('Index recorder preserves source rows and storage failures, and detects invalid results', async () => {

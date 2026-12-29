@@ -308,3 +308,73 @@ test('a malformed commercial response isolates the lane while shared provider ho
     assert.equal(result.newCandidates,0);
   }
 });
+
+test('plain Ads 500 preserves only the completed Commercial batch without retrying Ads or publishing private data',async t=>{
+  for (const failureAt of [1,2,3,4]) {
+    const {params,state,out}=fixture(t);
+    const cloud={key:'bb'.repeat(32),media:true};
+    const inputs={discovery:'test-discovery',advertiserId:'451',key:'test-key',secret:'test-secret'};
+    fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},lastUpdated:now.toISOString()}));
+    let calls=0;
+    const fetchImpl=async target=>{
+      if(target.pathname.endsWith('/trending_list/'))return Response.json({code:0,data:{list:[]}});
+      if(target.pathname.endsWith('/oauth/token/'))return Response.json({access_token:'private-fixture'});
+      if(target.pathname.includes('commercial_content'))return Response.json({error:{code:'ok'},data:{commercial_contents:[{
+        id:'private-content',create_timestamp:seconds-86400,creator:{username:'cafewien'},
+        videos:[{url:'https://example.tiktokcdn.com/creator?sign=private'}],
+      }]}});
+      assert.ok(target.pathname.endsWith('/ad/query/'));
+      if(++calls<failureAt)return Response.json({error:{code:'ok'},data:{
+        ads:[{ad:{id:'1234567890123456789',first_shown_date:20261122,status:'active',videos:[{url:'https://example.tiktokcdn.com/ad?sign=private'}]}}],
+        has_more:true,search_id:'private-cursor-'+calls}});
+      return new Response('private-response',{status:500});
+    };
+    const plan={...params,cloud,inputs,fetchImpl};
+    const first=await collectStep(plan);
+    assert.equal(calls,failureAt);
+    assert.deepEqual(first.lanes.ads,{status:'http-error',records:0,
+      failure:{httpStatus:500,request:calls,stage:failureAt<=2?'query':'continuation',isolated:true}});
+    assert.equal(first.lanes.commercial.status,'completed');
+    assert.equal(first.media.selected,1);
+    assert.equal(first.media.status,'pending');
+    const clips=JSON.parse(fs.readFileSync(path.join(params.temp,'tiktok-private-clips.json'))).clips;
+    assert.deepEqual(clips.map(c=>c.kind),['commercial']);
+    await mediaStep({...plan,fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
+      analyze:async()=>({status:'completed',frames:8,ocr:'Wien.'})});
+    const result=await reviewStep(plan);
+    assert.equal(result.status,'degraded');
+    assert.equal(result.media.analyzed,1);
+    assert.equal(result.newCandidates,0);
+    assert.equal(fs.existsSync(out),false);
+    assert.deepEqual(fs.readdirSync(params.temp),[]);
+    assert.doesNotMatch(fs.readFileSync(state,'utf8'),/private-(?:response|cursor|content|fixture)|cafewien|tiktokcdn|sign=private/);
+  }
+});
+
+test('authorization, quota, redirect, challenge and transport failures still block already buffered Commercial media',async t=>{
+  for (const [status,headers] of [[401],[403],[429],[500,{'Retry-After':'60'}],[500,{Location:'/login'}],
+    [500,{'CF-Mitigated':'challenge'}],[500,{'WWW-Authenticate':'Bearer'}],[503],[0]]) {
+    const {params,state}=fixture(t);
+    const cloud={key:'bb'.repeat(32),media:true};
+    const inputs={discovery:'test-discovery',advertiserId:'451',key:'test-key',secret:'test-secret'};
+    fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},lastUpdated:now.toISOString()}));
+    let ads=0;
+    const first=await collectStep({...params,cloud,inputs,fetchImpl:async target=>{
+      if(target.pathname.endsWith('/trending_list/'))return Response.json({code:0,data:{list:[]}});
+      if(target.pathname.endsWith('/oauth/token/'))return Response.json({access_token:'private-fixture'});
+      if(target.pathname.includes('commercial_content'))return Response.json({error:{code:'ok'},data:{commercial_contents:[{
+        id:'private-content',create_timestamp:seconds-86400,creator:{username:'cafewien'},
+        videos:[{url:'https://example.tiktokcdn.com/creator?sign=private'}],
+      }]}});
+      ads++;
+      if(!status)throw Error('private-error');
+      return new Response(null,{status,headers});
+    }});
+    assert.equal(ads,1);
+    assert.equal(first.media.available,1);
+    assert.equal(first.media.selected,0);
+    assert.equal(first.media.status,'api-unavailable');
+    assert.equal(first.lanes.ads.failure?.isolated,undefined);
+    assert.equal(fs.existsSync(path.join(params.temp,'tiktok-private-clips.json')),false);
+  }
+});

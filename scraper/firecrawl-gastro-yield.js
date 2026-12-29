@@ -22,13 +22,52 @@ export function gastroSearchVariant(url, now, experiment) {
 
 // No extra HTTP requests. A missing or malformed local history supplies no ranking evidence.
 export function readGastroHistory(source) {
-  if (!['firecrawl4','firecrawl5'].includes(source)) throw Error('Unsupported history');
+  if (!['firecrawl4','firecrawl5','food3'].includes(source)) throw Error('Unsupported history');
   try {
     const data = JSON.parse(readFileSync('docs/deal-pipeline-runs-' + source + '.json', 'utf8'));
     return Array.isArray(data?.runs) ? data.runs.slice(0,90) : [];
   } catch {
     return [];
   }
+}
+
+// Replace at most one repeatedly empty hashtag using only the supplied
+// allowlist. Keep a weekly recheck. Neither errors nor skips count as zeros.
+// The substitute is index-only, so a change cannot add a paid agent pass.
+export function rotateEmptyFoodTag(selected, alternatives, history, peers, now) {
+  const observations = runs => runs.flatMap(run => {
+    const at = Date.parse(run?.startedAt);
+    if (!Number.isFinite(at) || at >= +now || +now - at > 21 * dayMs) return [];
+    return targetStats(run).filter(row => row?.url && !row.error && !row.searchError
+      && ['completed', 'completed-search', 'completed-search-empty', 'search-empty'].includes(row.status)
+      && Number.isInteger(row.rawCandidates) && row.rawCandidates >= 0)
+      .map(row => ({ ...row, at }));
+  }).sort((a,b) => b.at - a.at);
+  const own = observations(history);
+  const quiet = selected.find(target => {
+    if (target.kind !== 'instagram-hashtag') return false;
+    const days = new Set();
+    for (const row of own.filter(row => row.url === target.url)) {
+      if (row.rawCandidates || row.newVerified || row.normalizedCandidates) return false;
+      if (!days.size && +now - row.at >= 7 * dayMs) return false;
+      days.add(day(row.at));
+      if (days.size === 3) return true;
+    }
+    return false;
+  });
+  if (!quiet) return selected;
+  const recent = [...own, ...observations(peers)];
+  const available = alternatives.filter(t => t.kind === 'instagram-hashtag' &&
+    !selected.some(s => s.url === t.url) && !recent.some(s => s.url === t.url && +now - s.at < dayMs));
+  const ranked = available.map(target => {
+    const rows = recent.filter(s => s.url === target.url);
+    return { target, last: Math.max(0, ...rows.map(s => s.at)),
+      verified: rows.some(s => s.newVerified > 0),
+      hits: rows.filter(s => s.searchCandidates > 0).length };
+  }).filter(s => s.verified || s.hits > 0)
+    .sort((a, b) => b.verified - a.verified || a.last - b.last || b.hits - a.hits);
+  if (!ranked.length) return selected;
+  return selected.map(t => t === quiet ? { ...ranked[0].target, searchOnly: true, replaces: quiet.url } : t);
 }
 
 export function stopFirecrawl(error) {
@@ -116,9 +155,9 @@ export function gastroYield(stats, normalized, verified, previous, now) {
       total.successfulIndexes++;
       for (const field of ['indexRows','validUrls','concreteUrls','searchCandidates']) total[field] += stat[field] || 0;
     }
-    const rows = firstSeen.filter(d => d.discoveryTarget === stat.id);
+    const rows = firstSeen.filter(d => d.discoveryTarget === (stat.id || stat.url));
     const fresh = new Set(rows.map(key));
-    const local = checked.filter(d => d.discoveryTarget === stat.id && fresh.has(key(d)));
+    const local = checked.filter(d => d.discoveryTarget === (stat.id || stat.url) && fresh.has(key(d)));
     const added = local.filter(d => !old.has(key(d)));
     const unique = list => new Set(list.map(key)).size;
     stat.freshNormalized = fresh.size;

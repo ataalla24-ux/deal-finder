@@ -300,3 +300,38 @@ test('an ambiguous transport failure is never replayed or reported as successful
   assert.equal(result.receipt,'');
   assert.equal(f.main(),parent);
 });
+
+test('Meta producer can finish across isolated reports and a downstream Slack edit only',t=>{
+  const f=fixture(t);
+  const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',
+    GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW:'Meta Instagram Deal Discovery'};
+  const changes={'scripts/editorial-revisit.mjs':'// report only',
+    'scripts/merchant-shadow/vienna.py':'# separate report',
+    'scripts/vienna-archive/compare.mjs':'// archive comparison',
+    'scripts/test-server-operations.mjs':'// report tests',
+    'docs/deal-melden.js':'// public form',
+    'scripts/test-business-draft.mjs':'// public form test',
+    'scripts/test-automatic-photo-entrypoint.mjs':'// preview tests',
+    'scraper/slack-notify.js':'throw Error("downstream must not run");'};
+  const parent=f.advance(changes);
+  for(const scope of [{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REF:'refs/heads/feature'}]){
+    const refused=f.run(all,{...env,...scope});
+    assert.equal(refused.status,1,refused.log);
+    assert.equal(f.main(),parent);
+  }
+  const done=f.run(all,env);
+  assert.equal(done.status,0,done.log);
+  assert.equal(f.git(f.remote,'rev-parse','main^'),parent);
+  assert.equal(f.git(f.remote,'show','main:scraper/slack-notify.js'),changes['scraper/slack-notify.js']);
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+});
+test('unrelated reports never authorize a mixed runtime change or a symlink',t=>{
+  const f=fixture(t);
+  const parent=f.advance({'scripts/editorial-revisit.mjs':'// report','scraper/meta-instagram-deals.js':'// changed'});
+  assert.equal(f.run().status,1);assert.equal(f.main(),parent);
+  f.git(f.other,'checkout','HEAD^','--','scraper/meta-instagram-deals.js');
+  fs.unlinkSync(path.join(f.other,'scripts/editorial-revisit.mjs'));
+  fs.symlinkSync('commit-generated.mjs',path.join(f.other,'scripts/editorial-revisit.mjs'));
+  const next=f.advance({});
+  assert.equal(f.run().status,1);assert.equal(f.main(),next);
+});

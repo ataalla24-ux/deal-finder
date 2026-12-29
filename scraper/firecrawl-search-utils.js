@@ -77,8 +77,9 @@ export function buildFreshInstagramDealSearchQuery(targetUrl, options = {}) {
   const scope = target.kind === 'hashtag'
     ? `("#${target.value}" OR "${target.value}")`
     : `("@${target.value}" OR "${target.value}")`;
-  const foodScope = options.foodFocus && target.kind !== 'account'
-    ? ` (Wien OR Vienna) ${FOOD_SEARCH_SCOPE}` : '';
+  const foodScope = options.consumablesFocus && target.kind === 'hashtag'
+    ? ' (Wien OR Vienna) (Lebensmittel OR Kaffee OR Snacks OR Getränke OR Gratisprobe OR Drogerie OR Kosmetik OR Beauty OR Haushalt OR Waschmittel)'
+    : options.foodFocus && target.kind !== 'account' ? ` (Wien OR Vienna) ${FOOD_SEARCH_SCOPE}` : '';
   const terms = options.gastroVariant === 'pair' ? PAIR_SCOPE
     : '(gratis OR kostenlos OR free OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein)';
   return `(site:instagram.com/p/ OR site:instagram.com/reel/) ${scope}${foodScope} ${terms} after:${since}`;
@@ -95,6 +96,11 @@ export function buildFreshWebDealSearchQuery(targetUrl, options = {}) {
     hostname = new URL(targetUrl).hostname.replace(/^www\./, '');
   } catch {
     hostname = cleanText(targetUrl, 200);
+  }
+  // Generic discount pages often mention food in navigation only. Restrict
+  // this one marketplace slot to food deal titles, retaining the date gate.
+  if (options.focusFoodTitles && hostname === 'preisjaeger.at') {
+    return `site:preisjaeger.at/deals/ (Wien OR Vienna) (intitle:Restaurant OR intitle:Pizza OR intitle:Kaffee OR intitle:Burger OR intitle:Döner OR intitle:Sushi OR intitle:Frühstück OR intitle:Menü OR intitle:Lebensmittel OR intitle:BILLA OR intitle:SPAR) (gratis OR Rabatt OR "1+1" OR Gutschein OR Aktion OR "2 für 1") after:${since}`;
   }
   const foodScope = options.foodFocus ? ` ${FOOD_SEARCH_SCOPE}` : '';
   const terms = options.gastroVariant === 'pair' ? PAIR_SCOPE

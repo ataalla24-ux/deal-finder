@@ -115,6 +115,13 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
               && response.status >= 100 && response.status <= 599) {
             error.library = { httpStatus: response.status, request: requests[kind],
               stage: kind === 'token' ? 'authorization' : body?.search_id ? 'continuation' : 'query' };
+            // Still stop the entire API group. Only an ordinary Ads 500 can
+            // leave a previously completed Commercial Content batch usable.
+            if (kind === 'ads' && response.status === 500 && !response.redirected
+                && (!response.url || response.url === url.href)
+                && !['location','cf-mitigated','www-authenticate','proxy-authenticate'].some(k => response.headers.has(k))) {
+              error.library.isolated = true;
+            }
           }
           throw error;
         }

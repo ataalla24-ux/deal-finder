@@ -31,6 +31,51 @@ async function scan({ ledger = { version: 1, websites: {}, offers: {} }, h = 0, 
   return { calls, ledger: next, row: next.websites[home] };
 }
 
+test('merchant scans defer robots outages without fetching content and honor Retry-After on both requests', async () => {
+  for (const [policy, content, phase, delay] of [
+    [{ status: 503 }, ok, 'robots', 6],
+    [{ status: 503, headers: { 'retry-after': '345600' } }, ok, 'robots', 96],
+    [{ status: 404, headers: { 'retry-after': '3456000' } }, ok, 'robots', 960],
+    [{ status: 404 }, { ...ok, headers: { 'retry-after': '3456000' } }, 'page', 960],
+    [{ status: 200, body: 'User-agent: *\nDisallow: /' }, ok, 'robots', 720],
+    [network('ENOTFOUND'), ok, 'robots', 6],
+  ]) {
+    const calls = [], files = { 'reviews/vienna-merchant-directory.json': {
+      generatedAt: start.toISOString(), merchants: [merchant] } };
+    const options = { centreSources: [], curatedPages: [], wait: async () => {}, log: () => {},
+      read: (path, fallback) => files[path] ?? fallback, save: (path, data) => { files[path] = data; },
+      fetchImpl: () => assert.fail('Unexpected API request'), fetchPage: async url => {
+        calls.push(url);
+        const reply = url === robots ? policy : content;
+        if (reply instanceof Error) throw reply;
+        return { url, headers: {}, body: '', ...reply };
+      } };
+    const result = await runDiscovery({ ...options, now: start });
+    const row = files['reviews/vienna-merchant-website-state.json'][home];
+    assert.equal(result.sourceFailures[0].failurePhase, phase);
+    assert.equal(row.status, 'deferred');
+    assert.equal(row.retryAt, at(delay).toISOString());
+    if (row.failureDetail === 'retry-after') assert.equal(row.dailyHostUntil, row.retryAt);
+    assert.ok(!JSON.stringify([result, row]).includes(secret));
+    await runDiscovery({ ...options, now: at(1) });
+    assert.deepEqual(calls, phase === 'robots' ? [robots] : [robots, home]);
+  }
+});
+
+test('only repeated missing names at the retry ceiling back off weekly and longer existing pauses survive', () => {
+  const retry = previous => merchantFailureRecovery(network('ENOTFOUND'), previous, start, true, 'robots');
+  let row;
+  for (const wait of [6, 12, 24, 48, 72, 168]) {
+    row = { status: 'deferred', ...retry(row) };
+    assert.equal(row.retryAt, at(wait).toISOString());
+  }
+  const legacy = { ...row, reason: 'queryA ENOTFOUND example', failureDetail: undefined, retryAt: '' };
+  assert.equal(retry(legacy).retryAt, at(168).toISOString());
+  assert.equal(retry({ ...legacy, reason: 'Request timeout' }).retryAt, at(72).toISOString());
+  assert.equal(retry({ ...row, retryAt: at(1000).toISOString() }).retryAt, at(1000).toISOString());
+  assert.equal(retry({ status: 'ok' }).retryAt, at(6).toISOString());
+});
+
 test('new daily transport codes use the existing bounded exponential delays, fresh robots and a single same-day retry', async () => {
   const first = await scan({ policy: network('ETIMEOUT') });
   assert.deepEqual(first.calls, ['claim', robots]);

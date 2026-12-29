@@ -540,6 +540,44 @@ test('OCR adds evidence while caption, conditions and actual publication date su
   assert.equal(Date.parse(result.deal.sourcePublishedAt), Date.parse(raw.timestamp));
   assert.equal(classifyDiscoveryPost(raw, { now, ocrText: 'Gratis Pizza und Wein' }).deal, null);
 });
+test('gallery-only assets contribute evidence once, respecting path, access and completeness checks', async () => {
+  const first='https://s.cdninstagram.com/a.jpg', last='https://s.cdninstagram.com/b.jpg';
+  const raw=post({type:'Sidecar',caption:'Unsere Aktion in Wien.',displayUrl:first,
+    images:[first+'?signed=1','https://foreign.invalid/unsafe.jpg',last]});
+  const calls=[];
+  const ocr=async item=>{
+    calls.push(item.displayUrl);
+    return {ocrText:item.displayUrl===last?'1+1 Pizza mit Gutschein. Nur fuer die ersten 20 Kunden.':'Wien'};
+  };
+  const result=await processDiscoveryItems([raw],{now,ocr});
+  assert.deepEqual(calls,[first,last]);
+  assert.equal(result.report.freshAcceptedDeals,1);
+  assert.match(result.deals[0].description,/ersten 20/);
+  assert.doesNotMatch(JSON.stringify(result.deals),/cdninstagram/);
+  const blank=await processDiscoveryItems([raw],{now,ocr:async()=>({ocrText:'Wien'})});
+  assert.equal(blank.report.candidateAudit[0].reason,'ocr-gallery-incomplete');
+  const work=collectorState('apify-discovery',null,{now});
+  await processDiscoveryItems([raw],{now,work,allowMedia:false,ocr});
+  const held=await processDiscoveryItems([{...raw,childPosts:[{isPrivate:true,displayUrl:last}]}],{now,work,ocr});
+  assert.equal(held.report.candidateAudit[0].reason,'private-or-blocked-account');
+  assert.deepEqual(calls,[first,last]);
+});
+test('a deferred gallery keeps its first slot and a single-image offer can still finish', async () => {
+  const work=collectorState('apify-discovery',null,{now});
+  const images=Array.from({length:9},(_,i)=>`https://s.cdninstagram.com/slide${i}.jpg`);
+  const gallery=post({caption:'Unser Mittagstisch in Wien',childPosts:images.map(displayUrl=>({displayUrl}))});
+  const fresh=post({url:'https://www.instagram.com/p/QuickCoffee/',displayUrl:'https://s.cdninstagram.com/fresh.jpg'});
+  const calls=[];
+  const ocr=async item=>{ calls.push(item.displayUrl);return {ocrText:'Wien'}; };
+  await processDiscoveryItems([gallery],{now,work,allowMedia:false,ocr});
+  assert.equal(calls.length,0);
+  const result=await processDiscoveryItems([fresh],{now,work,ocr});
+  assert.deepEqual(calls,[...images.slice(0,7),fresh.displayUrl]);
+  assert.equal(result.report.freshAcceptedDeals,1);
+  assert.equal(result.report.candidateAudit[0].reason,'ocr-deferred');
+  await processDiscoveryItems([],{now,work,ocr});
+  assert.deepEqual(calls.slice(8),images.slice(7));
+});
 test('media fetch is CDN-only, image-only, no redirects or access-error retries', async () => {
   for (const url of ['http://s.cdninstagram.com/a', 'https://127.0.0.1/a', 'https://cdninstagram.com.evil.test/a', 'https://a:b@s.fbcdn.net/a']) assert.equal(safeMediaUrl(url), '');
   const url = 'https://s.cdninstagram.com/image.jpg';

@@ -401,7 +401,7 @@ test('offline Git transport replays a racing ACK, preserves all newly collected 
         return success('');
       case 'write-tree':return success('5'.repeat(40));
       case '-c':assert.equal(args[args.indexOf('-p')+1],remote);return success(published);
-      case 'push':assert.deepEqual(args,['push','origin',published+':refs/heads/main']);return success('');
+      case 'push':assert.deepEqual(args,['push','--porcelain','origin',published+':refs/heads/main']);return success('');
       default:assert.fail('unexpected Git operation');
     }
   };
@@ -641,3 +641,44 @@ test('operational, blocked, historic and delivery ages partition the backlog wit
   assert.deepEqual(history.backlogAlerts,{operational:false,historical:true,blocked:false,delivery:false,unknownAge:false});
   assert.equal(history.allCollectedResultsEvaluated,false);
 });
+
+for(const mode of ['unrelated','concurrent-ack','local-edit','new-code','refused','transport']) {
+  test('ordinary collector retries only a confirmed main race with the original submission: '+mode,t=>{
+    const {options,git,clone,producer}=gitFixture(t);
+    const source='power',queue=[{key:'retained',version:'c'.repeat(64),firstSeenAt:at,item:{caption:'New'}}];
+    saveDiscoveryState(source,base,options);
+    if(mode==='concurrent-ack') {
+      publishDiscoveryCheckpoint(source,options);
+      saveDiscoveryState(source,{...base,queue},options);
+    }
+    const other=clone('rival');
+    const actual=childProcess.spawnSync;
+    let attempts=0;
+    t.after(()=>{childProcess.spawnSync=actual;syncBuiltinESMExports();});
+    childProcess.spawnSync=(cmd,args,opts)=>{
+      if(cmd==='git' && args[0]==='push' && opts.cwd===producer && ++attempts===1) {
+        if(mode==='transport')return {status:128,stderr:'error: RPC failed; HTTP 502',stdout:''};
+        if(mode==='refused')return {status:1,stdout:'!\tref:refs/heads/main\t[remote rejected] (access denied)'};
+        fs.mkdirSync(path.join(other.root,'scripts'),{recursive:true});
+        fs.writeFileSync(path.join(other.root,'scripts',mode==='new-code'?'runtime.mjs':'editorial-revisit.mjs'),'// update');
+        if(mode==='concurrent-ack')saveDiscoveryState(source,delivered,other);
+        git(other.root,['add','.']);git(other.root,['commit','-m','Concurrent writer']);
+        git(other.root,['push','origin','main']);
+        if(mode==='local-edit')saveDiscoveryState(source,{...base,queue:[{key:'altered'}]},options);
+      }
+      return actual(cmd,args,opts);
+    };
+    syncBuiltinESMExports();
+    const publish=()=>publishDiscoveryCheckpoint(source,options);
+    if(['unrelated','concurrent-ack'].includes(mode)) {
+      assert.equal(publish().published,true);
+      assert.equal(attempts,2);
+      assert.deepEqual(loadDiscoveryState(source,clone('result')),mode==='concurrent-ack'?{...delivered,queue}:base);
+    } else {
+      assert.throws(publish,mode==='new-code'?/changed-discovery-source/:mode==='local-edit'
+        ?/concurrent-discovery-producer-change/:/discovery-git-push-/);
+      assert.equal(attempts,1);
+      assert.ok(!fs.existsSync(path.join(producer,'.discovery-work-local/power.json')));
+    }
+  });
+}

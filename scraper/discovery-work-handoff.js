@@ -84,13 +84,36 @@ function pendingHashes(source,options) {
   }
   return hashes;
 }
-function referenceIndex(options,requirePending) {
+// A selected version still has to pass moderation, duplicate checks and
+// validation. An unselected outbox row is never permission to send it.
+export function discoveryDeliverySelection(source,state,options={}) {
+  const pending=pendingHashes(source,options),now=+new Date(options.now??Date.now());
+  const result={selected:0,notSelected:0,over24HoursSelected:0,over24HoursNotSelected:0};
+  for (const row of state.outbox||[]) {
+    const selected=!!selectedHash(source,state,row,pending);
+    result[selected?'selected':'notSelected']++;
+    if (now-Date.parse(row.firstSeenAt)>=86400000) result[selected?'over24HoursSelected':'over24HoursNotSelected']++;
+  }
+  return result;
+}
+function referenceIndex(options,requirePending,delivered) {
   const index=new Map();
   if(!hasDiscoveryStateKey(options.key??process.env.DISCOVERY_STATE_KEY)) return index;
   for(const source of options.sources||listDiscoverySources(options)) {
     const pending=requirePending?pendingHashes(source,options):null;
     if(pending&&!pending.size) continue;
     const state=loadDiscoveryState(source,options);if(!state) continue;
+    if (delivered) for (const [token,r] of Object.entries(state.receipts||{})) {
+      if (!discoveryDeliveryReceipt(token,r) || r.reusedFrom || r.verifiedCandidateHash
+          || !pending.has(r.candidateHash)) continue;
+      const stamp=Math.floor(Number(r.slackTs)*1000);
+      if (Math.abs(stamp-Date.parse(r.at))>300000) continue;
+      for (const suffix of [discoveryPendingSources[source]].flat()) {
+        const key=suffix+':'+r.candidateHash;
+        const at=Math.max(stamp,Date.parse(r.at));
+        if (at>(delivered.get(key)||0)) delivered.set(key,at);
+      }
+    }
     for(const row of state.outbox||[]) {
       const hash=selectedHash(source,state,row,pending);
       if(!hash)continue;
@@ -117,12 +140,23 @@ export function attachDiscoveryReceipts(deals,options={}) {
 // compare current authenticated state before accepting any delivery.
 export function createDiscoveryLookup(options={}) {
   let index;
-  return input=>{
+  const delivered=new Map();
+  const lookup=input=>{
     if(!identifiable(input)) return;
     if(attached.has(input)) return attached.get(input);
-    index??=referenceIndex(options,true);
+    index??=referenceIndex(options,true,delivered);
     return index.get(discoveryCandidateHash(input));
   };
+  // The shared queue and the encrypted source checkpoint can commit
+  // independently. An exact, recent delivery in the latter still suppresses
+  // a duplicate if the former was lost. This never creates a receipt.
+  lookup.alreadyDelivered=(input,suffix,now,days)=>{
+    if (!identifiable(input)) return false;
+    index??=referenceIndex(options,true,delivered);
+    const age=+now-delivered.get(suffix+':'+discoveryCandidateHash(input));
+    return age>=0 && age<days*86400000;
+  };
+  return lookup;
 }
 export function acknowledgeDiscoveryOutbox(deal,options={}) {
   const refs=options.lookup?.(deal) || attached.get(deal);

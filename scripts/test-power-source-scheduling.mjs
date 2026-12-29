@@ -162,6 +162,23 @@ try {
   globalThis.fetch = async ()=>new Response('',{status:500,headers:{'retry-after':'172800'}});
   await assert.rejects(fetchOfficialFoodPage(mussty.url,mussty), e=>e.httpStatus===500 && Date.parse(e.retryAt)>Date.now()+47*hour);
   assert.equal(deadlines.length,5,'single-attempt on server error');
+  const kfc = ACTIVE_SOURCES.find(row => row.name === 'KFC');
+  const clock = performance.now;
+  let elapsed = 0;
+  try {
+    performance.now = () => elapsed;
+    globalThis.fetch = async () => {
+      elapsed += 10000;
+      return new Response('', { status: 302, headers: { location: kfc.url } });
+    };
+    await assert.rejects(fetchOfficialFoodPage(kfc.url, kfc, { powerScan: true }), /Redirect limit/);
+    assert.deepEqual(deadlines.slice(-4), [12000, 8000, 8000, 2000], 'admitted Power scan shares the original 32 s ceiling');
+    globalThis.fetch = async () => new Response('', { status: 429, headers: { 'retry-after': '172800' } });
+    const before = deadlines.length;
+    await assert.rejects(fetchOfficialFoodPage(kfc.url, kfc, { powerScan: true }), e => e.httpStatus === 429 && Boolean(e.retryAt));
+    await assert.rejects(fetchOfficialFoodPage(kfc.url, kfc), e => e.httpStatus === 429);
+    assert.deepEqual(deadlines.slice(before), [12000, 8000], 'no retry, verification budget unchanged');
+  } finally { performance.now = clock; }
   globalThis.fetch = async (url,opts)=>{
     assert.equal(opts.redirect,'manual');
     assert.equal(url,'https://www.apple.com/at-edu/store');

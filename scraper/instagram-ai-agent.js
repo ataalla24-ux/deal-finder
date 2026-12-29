@@ -21,6 +21,8 @@ import {openCollectorState,collectorState,discoveryVersion} from './discovery-co
 import {needsSettlement} from './discovery-archive.js';
 import {discoveryReceiptKey,loadDiscoveryState,saveDiscoveryState} from './discovery-work-state.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
+import { loadInstagramGraphEvidence } from './instagram-graph-evidence.js';
+import { isSocialRepost } from './social-food-signals.js';
 import {
   instagramAbsoluteDate, instagramDocumentSnapshot, instagramPageHasAccessWall, isInstagramOpenGraphHeaderOnly,
   normalizeInstagramPublicPostUrl, readInstagramBoundStructuredCaption, readInstagramBoundVisibleCaption,
@@ -2878,6 +2880,57 @@ export async function prepareInstagramInputs(work,candidates,rows,known,options=
   return {active,ready,previewErrors,renderErrors};
 }
 
+function webLead(candidate) {
+  return (candidate.source || '').split(', ').some(source => source === 'duckduckgo'
+    || source === INSTAGRAM_TAVILY_SOURCE || source === 'deferred-web' || source.startsWith('profile:'));
+}
+
+// During a website pause only an independently accepted original can turn
+// a URL-only lead into evidence. Never combine a search snippet with Meta's
+// date or let a cached post replace a preview, a model result or a receipt.
+export function recoverInstagramGraphLeads(work,rows,knownPosts,byKey,now=new Date()) {
+  const held=new Set([...work.outgoing(),...work.pending().filter(row=>row.model || instagramSettlementPending(work,row))]
+    .map(row=>row.key));
+  const recovered=[];
+  for (const [key,row] of rows) {
+    const item=row.item, post=byKey.get(key);
+    if (!post || held.has(key) || knownPosts.has(key) || row.parked || !webLead(item)
+        || item.preview || item.sourcePublishedAt || Object.keys(item.sourceDeal||{}).length
+        || post.postKey!==key || canonicalInstagramPostKey(normalizeInstagramPublicPostUrl(post.url))!==key
+        || post.graphAccepted!==true || post.graphRejection || post.blockingReason
+        || post.isRepost!==false || isSocialRepost(post) || typeof post.mediaId!=='string' || !/^\d{8,25}$/.test(post.mediaId)
+        || typeof post.ownerUsername!=='string' || !/^[a-z0-9._]{2,30}$/i.test(post.ownerUsername)
+        || item.sourceAccount && String(item.sourceAccount).toLowerCase()!==post.ownerUsername.toLowerCase()
+        || item.source.split(', ').some(source=>source.startsWith('profile:')
+          && source.slice(8).toLowerCase()!==post.ownerUsername.toLowerCase())
+        || post.sourcePublishedAtSource!=='instagram-graph-timestamp'
+        || typeof post.caption!=='string' || !post.caption.trim() || post.caption.length>=1800
+        || isInstagramOpenGraphHeaderOnly(post.caption)) continue;
+    const published=Date.parse(instagramAbsoluteDate(post.sourcePublishedAt));
+    const verified=Date.parse(instagramAbsoluteDate(post.verifiedAt));
+    if (!(published<=verified && verified<=+now && +now-verified<=36*HOUR_MS
+        && +now-published<=CONFIG.maxAgeDays*DAY_MS)) continue;
+    const candidate=makeCandidate({url:item.url,source:item.source,sourceDeal:{
+      url:post.url,originSource:'Meta Instagram Graph Evidence',ownerUsername:post.ownerUsername,
+      sourceAccountType:post.sourceAccountType,description:post.caption,
+      ...(post.sourceAccountType==='merchant' && Array.isArray(post.sourceTypes) && post.sourceTypes.includes('account')
+        && {brand:instagramUsernameDisplayName(post.ownerUsername)}),
+      sourcePublishedAt:post.sourcePublishedAt,sourcePublishedAtSource:post.sourcePublishedAtSource,
+      metaGraphVerified:true,metaGraphVerifiedAt:post.verifiedAt,metaGraphMediaId:post.mediaId,
+    }});
+    if (candidate) recovered.push(candidate);
+  }
+  if (!recovered.length) return 0;
+  const updated=registerInstagramInputs(work,recovered,knownPosts,rows);
+  let count=0;
+  for (const candidate of recovered) {
+    const key=canonicalInstagramPostKey(candidate.url), row=updated.get(key);
+    if (!exactInstagramInput(candidate,row)) rows.delete(key);
+    else {rows.set(key,row);count++;}
+  }
+  return count;
+}
+
 async function discoverCandidates(accounts, knownPosts, work) {
   const map = new Map();
   const previousReport = readJson(REPORT_PATH, {});
@@ -2900,6 +2953,9 @@ async function discoverCandidates(accounts, knownPosts, work) {
     // Do not spend preview or model slots on exact posts already delivered or live.
     const { skipped } = filterKnownInstagramCandidates([...map.values()], knownPosts);
     const rows=registerInstagramInputs(work,map.values(),knownPosts);
+    const paused = WEB_ACCESS.pause();
+    stats.localGraphOriginals=paused ? recoverInstagramGraphLeads(work,rows,knownPosts,
+      loadInstagramGraphEvidence(path.join(DOCS_DIR,'instagram-graph-post-evidence.json')).byKey) : 0;
     // A web cooldown must not overwrite an outstanding receipt/retention reason.
     const remaining=[...rows.values()].filter(row=>!instagramSettlementPending(work,row))
       .map(row=>structuredClone(row.item));
@@ -2908,12 +2964,7 @@ async function discoverCandidates(accounts, knownPosts, work) {
     const ranked = rankCandidatesForScan(remaining,rows);
     // Keep unavailable URL-only leads out of the model/offer selection while
     // other sources can still provide their own dated, structured evidence.
-    const paused = WEB_ACCESS.pause();
-    const available = paused ? ranked.filter(row => {
-      const webLead = (row.source || '').split(', ').some(source => source === 'duckduckgo'
-        || source === INSTAGRAM_TAVILY_SOURCE || source === 'deferred-web' || source.startsWith('profile:'));
-      return !webLead || postSignal(row);
-    }) : ranked;
+    const available = paused ? ranked.filter(row => !webLead(row) || postSignal(row)) : ranked;
     stats.awaitingWebAccess = ranked.length - available.length;
     for (const candidate of ranked) if (!available.includes(candidate)) {
       const row=rows.get(canonicalInstagramPostKey(candidate.url));
@@ -3225,6 +3276,7 @@ async function main() {
     existingCandidates: stats.existingCandidates,
     tavilyIndexLeads: stats.tavilyIndexLeads,
     awaitingWebAccess: stats.awaitingWebAccess,
+    localGraphOriginals: stats.localGraphOriginals,
     deferredWebLinks: deferredLinks(outputTime),
     seedUrls: stats.seedUrls,
     profileDiscovery: stats.profileDiscovery,

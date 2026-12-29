@@ -75,11 +75,12 @@ export function originalHistory(previous, now) {
     throw Error('invalid-original-history');
   const retained = {};
   for (const [hash,entry] of Object.entries(input)) {
-    const {at,until} = entry || {};
+    const {at,until,unresolvedAttempts} = entry || {};
     if (!/^[a-f0-9]{32}$/.test(hash) || !Number.isSafeInteger(at) || at > +now || at <= 0 ||
+        (unresolvedAttempts !== undefined && (!Number.isSafeInteger(unresolvedAttempts) || unresolvedAttempts < 1 || unresolvedAttempts > 3)) ||
         !Number.isSafeInteger(until) || until > at+7*day || until < at)
       throw Error('invalid-original-history');
-    if (at+7*day > +now) retained[hash] = {at,until};
+    if (at+7*day > +now) retained[hash] = {at,until,...(unresolvedAttempts && {unresolvedAttempts})};
   }
   return retained;
 }
@@ -110,6 +111,9 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
       if ((requests.original||0)+(requests.robots||0)+(requests.embed||0) >= limit) break;
       if (policy.isAllowed(row.url,userAgent) !== true) { increment('outcomes','robots-disallowed'); continue; }
       await wait(interval);
+      // A retry can fail before the parser runs. It must remain in the
+      // encrypted continuation even if an older check exists for the ID.
+      row.inspected = false;
       const html = await client.publicDocument(row.url,userAgent);
       const result = html === null ? {status:'unavailable'} : parseOfficialOriginal(html,row.url,now);
       let outcome = result.status;
@@ -117,7 +121,6 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
       // distinct from verified, expired and non-offer records.
       // Old publication time alone does not establish an expired offer.
       // Retain the private reference under its existing retry policy.
-      row.inspected = false;
       if (outcome === 'access-denied') client.stopPublic();
       if (result.post) {
         if (row.createTime && row.createTime !== result.post.createTime) {
@@ -140,10 +143,16 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
       increment('outcomes',outcome);
       // Persist only opaque retry keys. A confirmed candidate must survive
       // review failures and will be deduplicated by the actual outbox.
-      const ttl = ['old','expired','restricted'].includes(outcome) ? 7*day
-        : ['no-offer','no-vienna','unconfirmed','future'].includes(outcome) ? day/4 : outcome==='eligible' ? 0 : day/24;
       const key = checksKey(row.id);
-      if (prior[key] || Object.keys(prior).length < 2000) prior[key] = {at:+now,until:+now+ttl};
+      // Repeated inconclusive reads otherwise consume the same seven slots
+      // twice a day. Keep the original queued and cool off for 1h, 24h, 48h.
+      const unresolvedAttempts = ['unverified','mismatch','undated','no-caption'].includes(outcome)
+        ? Math.min(3,(prior[key]?.unresolvedAttempts || 0)+1) : 0;
+      const ttl = unresolvedAttempts ? [0,day/24,day,2*day][unresolvedAttempts]
+        : ['old','expired','restricted'].includes(outcome) ? 7*day
+        : ['no-offer','no-vienna','unconfirmed','future'].includes(outcome) ? day/4 : outcome==='eligible' ? 0 : day/24;
+      if (prior[key] || Object.keys(prior).length < 2000)
+        prior[key] = {at:+now,until:+now+ttl,...(unresolvedAttempts && {unresolvedAttempts})};
     }
     if (stats.outcomes['robots-disallowed'] && !requests.original) stats.status = 'robots-disallowed';
     else if (['mismatch','unverified','undated','invalid'].some(reason=>stats.outcomes[reason])) stats.status='partial';

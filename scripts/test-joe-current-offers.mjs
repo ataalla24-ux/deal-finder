@@ -277,7 +277,7 @@ function browserReplay(t) {
       collectPublic: async () => ({ deals: parseOmvPromotion(html, url, new Date(at)).deals, report: { pages: [] } }),
       readBenefits: async () => {
         calls.push('/vorteile');
-        return { deals: [], health: { status: code === 429 ? 'provider-rate-limited' : 'authenticated-no-readable-offers',
+        return { deals: [], health: { status: code === 429 ? 'provider-rate-limited' : code === 403 ? 'provider-access-denied' : 'authenticated-no-readable-offers',
           authenticated: code === 200, readableOffers: 0 } };
       } });
   };
@@ -344,4 +344,49 @@ test('an own API 429 preserves the longest Retry-After even when main navigation
   assert.equal(result.health.status, 'provider-rate-limited');
   assert.equal(result.health.retryAt, '2026-11-06T17:00:00.000Z');
   assert(!JSON.stringify(result).includes('redacted'));
+});
+
+test('repeated jö throttles back off across restarts without refreshing the pause on skipped runs', async t => {
+  const { calls, run } = browserReplay(t);
+  let at = '2026-12-12T08:00:00.000Z';
+  for (const days of [1, 2, 4, 7, 7]) {
+    const { report } = await run(at);
+    const deadline = new Date(Date.parse(at) + days * 86400000).toISOString();
+    assert.equal(report.privateAccessPause.retryAt, deadline);
+    const reads = calls.filter(path => path === '/vorteile').length;
+    const skip = await run(new Date(Date.parse(deadline) - 1));
+    assert.deepEqual(skip.report.privateAccessPause, report.privateAccessPause);
+    assert.equal(calls.filter(path => path === '/vorteile').length, reads);
+    assert.deepEqual(skip.report.sources.map(row => row.status), ['ok', 'ok', 'deferred', 'deferred']);
+    at = deadline;
+  }
+  const recovered = await run(at, { code: 200, partner: 200 });
+  assert.equal(recovered.report.privateAccessPause, undefined);
+  const next = await run(new Date(Date.parse(at) + 86400000));
+  assert.equal(next.report.privateAccessPause.consecutiveRefusals, 1);
+});
+
+test('jö access denial pauses partner pages and respects a longer server deadline', async t => {
+  const { calls, run } = browserReplay(t);
+  const denied = await run('2026-12-12T08:00:00Z', { code: 403 });
+  assert.equal(denied.report.privateAccessPause.reason, 'provider-access-denied');
+  assert.equal(denied.report.privateAccessPause.retryAt, '2026-12-15T08:00:00.000Z');
+  assert.ok(calls.every(path => !path.startsWith('/partner/')));
+  const later = await run(denied.report.privateAccessPause.retryAt, { code: 200, partner: 403, retryAfter: '864000' });
+  assert.equal(later.report.privateAccessPause.retryAt, '2026-12-25T08:00:00.000Z');
+  assert.equal(later.report.sources[3].status, 'deferred');
+});
+
+test('only a refused document, script or API call indicates jö access denial', async () => {
+  for (const resource of ['image', 'xhr', 'script']) {
+    const page = new EventEmitter();
+    page.goto = async () => {
+      const request = { url: () => 'https://www.joe-club.at/example', resourceType: () => resource };
+      page.emit('response', { request: () => request, status: () => 403, headers: () => ({}) });
+      return null;
+    };
+    const browser = { newContext: async () => ({ newPage: async () => page, close: async () => {} }) };
+    const result = await readJoeBenefits(browser, undefined, { clock: () => +now });
+    assert.equal(result.health.status, resource === 'image' ? 'provider-unavailable' : 'provider-access-denied');
+  }
 });

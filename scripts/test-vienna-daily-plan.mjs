@@ -63,6 +63,20 @@ test('3,321 independent websites fit one Vienna day in 24 bounded hourly slices 
   assert.deepEqual(seen,new Set(urls));
 });
 
+test('missed hours catch up after completed slices today, with no extra reads on an incomplete plan',()=>{
+  const data=base(sites(240));
+  const {done}=run(data,blank(),at(10));
+  assert.equal(done.report.remaining,222);
+  assert.equal(prepare(data,done,at(11)).plan.tasks.length,Math.ceil(222/13));
+  assert.equal(prepare(data,done,at(14)).plan.tasks.length,Math.ceil(222/3));
+  const partial=structuredClone(done);
+  partial.report.run.notStarted=1;
+  assert.equal(prepare(data,partial,at(14)).plan.tasks.length,Math.ceil(222/10));
+  assert.equal(prepare(data,done,at(24)).plan.tasks.length,10);
+  const many=base(sites(900)), first=run(many,blank(),at(10));
+  assert.equal(prepare(many,first.done,at(14)).plan.tasks.length,180);
+});
+
 test('late start and skipped slots respect startup and recovery limits, reporting remaining work truthfully',()=>{
   const data=base(sites(900));
   const a=run(data,blank(),at(20));
