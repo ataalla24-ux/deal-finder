@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-29T03:08:12.462Z",
+  "generatedAt": "2026-12-29T03:13:10.854Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-28T20:40:41.149Z",
+        "observedAt": "2026-12-29T03:11:45.598Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-29T20:40:37.516Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-28T20:40:41.149Z",
+        "observedAt": "2026-12-29T03:11:45.598Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-28T20:40:41.149Z",
+        "observedAt": "2026-12-29T03:11:45.598Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 363,
-    "uniqueCandidates": 354,
-    "distinctCandidates": 358,
+    "totalCandidates": 364,
+    "uniqueCandidates": 355,
+    "distinctCandidates": 359,
     "duplicateClusters": 4,
     "topHealthySources": [
       {
@@ -648,6 +648,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 65,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 63,
@@ -664,12 +670,6 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
-        "missionFitScore": 50,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -717,6 +717,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 76,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "precisionScore": 64,
@@ -733,12 +739,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 7
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 60,
-        "totalDeals": 3
       }
     ],
     "topWeightedSources": [
@@ -755,6 +755,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 52,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "sourceWeightScore": 47,
@@ -765,12 +771,6 @@
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 46,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 45,
-        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -804,16 +804,6 @@
         "sampleTitles": []
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "healthScore": 0,
-        "issues": [
-          "Collector meldet teilweise Abdeckung",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
         "sourceKey": "instagram-apify2",
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
@@ -830,6 +820,16 @@
         "healthScore": 0,
         "issues": [
           "Collector-Bericht älter als 36 Stunden",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "vienna-promo-radar",
+        "sourceLabel": "Vienna Promo Radar",
+        "healthScore": 0,
+        "issues": [
+          "kein datierter Collector-Lauf belegt",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -1138,6 +1138,82 @@
       "coverageScore": 17,
       "precisionScore": 53,
       "sourceWeightScore": 46
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis zum Wiener Silvesterpfad am 31. Dezember"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-29T03:11:45.598Z",
+        "observedAt": "2026-12-29T03:11:45.598Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 4,
+          "acceptedDeals": 1
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98,
+      "topCategories": [
+        {
+          "value": "veranstaltung",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 65,
+      "coverageScore": 12,
+      "precisionScore": 76,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "food3",
@@ -3007,70 +3083,6 @@
       "topTypes": [],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-28T20:40:41.149Z",
-        "observedAt": "2026-12-28T20:40:41.149Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 1,
-          "acceptedDeals": 0
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
