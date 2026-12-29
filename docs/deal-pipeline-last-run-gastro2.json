@@ -2,78 +2,74 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52330723881",
-    "headSha": "6c0dfb160e1f894f158e338e905fccd39cc9f04f",
-    "checkoutSha": "6c0dfb160e1f894f158e338e905fccd39cc9f04f",
+    "runId": "52563084787",
+    "headSha": "5adcdec75d9c081ef78c9d3498986f8f0f91703e",
+    "checkoutSha": "5adcdec75d9c081ef78c9d3498986f8f0f91703e",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52330723881"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52563084787"
   },
-  "runId": "gastro2-2026-12-28T16:04:13.924Z",
+  "runId": "gastro2-2026-12-29T16:31:37.379Z",
   "sourceKey": "gastro2",
   "sourceLabel": "Firecrawl Key 1 - Gastro",
-  "status": "completed",
-  "startedAt": "2026-12-28T15:55:28.410Z",
-  "finishedAt": "2026-12-28T16:04:13.924Z",
-  "durationMs": 525514,
+  "status": "completed-with-errors",
+  "startedAt": "2026-12-29T16:25:17.466Z",
+  "finishedAt": "2026-12-29T16:31:37.379Z",
+  "durationMs": 379913,
   "outputFile": "docs/deals-pending-gastro2.json",
   "counts": {
-    "rawCandidates": 32,
-    "normalizedCandidates": 170,
-    "verifiedCandidates": 5,
-    "previousDeals": 5,
-    "acceptedDeals": 5,
+    "rawCandidates": 33,
+    "normalizedCandidates": 39,
+    "verifiedCandidates": 9,
+    "previousDeals": 2,
+    "acceptedDeals": 9,
     "rejectedDeals": 0
   },
   "rejectedByReason": {},
   "rejectedSamples": [],
   "diagnostics": {
     "work": {
-      "opening": 208,
-      "received": 35,
-      "added": 30,
-      "repeated": 5,
+      "opening": 238,
+      "received": 44,
+      "added": 32,
+      "repeated": 12,
       "closed": 0,
       "merged": 0,
-      "pending": 221,
-      "awaitingDelivery": 17,
-      "observed": 35,
+      "pending": 247,
+      "awaitingDelivery": 23,
+      "observed": 44,
       "pendingByReason": {
-        "outside-post-verification-window": 42,
-        "original-evidence-required": 32,
-        "missing-original-url": 25,
-        "centre-original-required": 1,
-        "original-page-required": 91,
-        "child-pending": 8,
-        "graph-blocked": 2,
-        "missing-original-offer": 14,
-        "missing-original-vienna": 5,
-        "original-page-unavailable": 1
-      }
+        "missing-original-offer": 15,
+        "original-evidence-required": 8,
+        "missing-original-vienna": 1,
+        "outside-post-verification-window": 1,
+        "original-page-required": 1
+      },
+      "heldAgentResults": 0
     },
     "searchOnly": false,
     "configuredSources": 16,
-    "attemptedSources": 16,
-    "completedSources": 12,
+    "attemptedSources": 14,
+    "completedSources": 9,
     "searchTargets": 12,
     "broadAgentPasses": 4,
     "agentTimeoutSeconds": 420,
     "maxCreditsPerAgent": 500,
     "totalCreditsUsed": 0,
     "retainedPreviousDeals": 1,
-    "prunedPreviousDeals": 1,
+    "prunedPreviousDeals": 0,
     "excludedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 3,
+    "duplicateCandidatesMerged": 1,
     "sourceStats": [
       {
         "id": "search:1",
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/gratiswien/",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
-        "normalizedCandidates": 1,
+        "rawCandidates": 4,
+        "searchCandidates": 4,
+        "normalizedCandidates": 3,
         "creditsUsed": 0
       },
       {
@@ -81,9 +77,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/wienfood/",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
-        "normalizedCandidates": 1,
+        "rawCandidates": 7,
+        "searchCandidates": 7,
+        "normalizedCandidates": 6,
         "creditsUsed": 0
       },
       {
@@ -91,9 +87,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/wienessen/",
         "status": "completed-search",
-        "rawCandidates": 2,
-        "searchCandidates": 2,
-        "normalizedCandidates": 2,
+        "rawCandidates": 8,
+        "searchCandidates": 8,
+        "normalizedCandidates": 8,
         "creditsUsed": 0
       },
       {
@@ -111,9 +107,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/schnäppchenwien/",
         "status": "completed-search",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "normalizedCandidates": 0,
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "normalizedCandidates": 1,
         "creditsUsed": 0
       },
       {
@@ -121,9 +117,9 @@
         "kind": "fresh-search",
         "url": "https://www.instagram.com/explore/tags/gutscheinwien/",
         "status": "completed-search",
-        "rawCandidates": 4,
-        "searchCandidates": 4,
-        "normalizedCandidates": 4,
+        "rawCandidates": 7,
+        "searchCandidates": 7,
+        "normalizedCandidates": 2,
         "creditsUsed": 0
       },
       {
@@ -133,7 +129,7 @@
         "normalizedCandidates": 0,
         "creditsUsed": 0,
         "locations": 3,
-        "leads": 2,
+        "leads": 0,
         "status": "completed-search"
       },
       {
@@ -153,7 +149,7 @@
         "normalizedCandidates": 0,
         "creditsUsed": 0,
         "locations": 3,
-        "leads": 1,
+        "leads": 0,
         "status": "completed-search"
       },
       {
@@ -181,9 +177,9 @@
         "kind": "fresh-search",
         "url": "https://www.marktguru.at/c/essensgutscheine",
         "status": "completed-search",
-        "rawCandidates": 4,
-        "searchCandidates": 4,
-        "normalizedCandidates": 3,
+        "rawCandidates": 3,
+        "searchCandidates": 3,
+        "normalizedCandidates": 1,
         "creditsUsed": 0
       },
       {
@@ -200,46 +196,30 @@
         "id": "broad-agent:2",
         "kind": "broad-agent",
         "label": "Breite Suche 2",
-        "status": "completed-agent",
-        "rawCandidates": 4,
-        "normalizedCandidates": 4,
-        "creditsUsed": 0,
-        "creditsFinal": true
-      },
-      {
-        "id": "broad-agent:3",
-        "kind": "broad-agent",
-        "label": "Breite Suche 3",
-        "status": "completed-agent",
-        "rawCandidates": 7,
-        "normalizedCandidates": 7,
-        "creditsUsed": 0,
-        "creditsFinal": true
-      },
-      {
-        "id": "broad-agent:4",
-        "kind": "broad-agent",
-        "label": "Breite Suche 4",
-        "status": "completed-agent",
-        "rawCandidates": 6,
-        "normalizedCandidates": 6,
-        "creditsUsed": 0,
-        "creditsFinal": true
+        "status": "failed",
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "creditsUsed": null,
+        "error": "Agent status is temporarily unavailable. Retry the request.",
+        "creditsFinal": false,
+        "agentCancellationConfirmed": false
       }
     ],
-    "uncertainAgentCharges": 0,
+    "uncertainAgentCharges": 1,
     "verifier": {
       "statusCounts": {
-        "verified-meta-graph": 2,
-        "verified-original-post": 2,
+        "verified-original-post": 7,
+        "verified-meta-graph": 1,
         "not-recorded": 1
       },
-      "verifiedOriginalPosts": 2,
+      "verifiedOriginalPosts": 7,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
       "registryViennaEvidence": 0
     }
   },
   "constraints": {},
-  "errors": []
+  "errors": [
+    "Breite Suche 2: Agent status is temporarily unavailable. Retry the request."
+  ]
 }
