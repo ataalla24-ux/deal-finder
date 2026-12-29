@@ -68,6 +68,50 @@ for(const change of [{id:'unrelated'}, {title:'Zwei Schnitzel um 8 €'}, {metaG
 }
 assert.equal(matchChainRule(xxx,productionRules,'2026-12-09'),null);
 const productionCatalog=JSON.parse(readFileSync(new URL('../reviews/map-location-catalog.json',import.meta.url)));
+// Confirmed on 2026-12-29 against https://www.ikea.com/at/de/stores/ and each
+// store page. The officialLocationId here is the store page slug. One Wien Nord
+// store is used both by the exact breakfast address and by the Family rule.
+const ikeaCatalog = { ...productionCatalog, chainRules: productionRules };
+const ikeaLive = JSON.parse(readFileSync(new URL('../docs/deal-map-locations.json', import.meta.url))).locations;
+for (const [id, slug, address] of [
+  ['ikea-westbahnhof', 'wien-westbahnhof', 'Europaplatz 1, 1150 Wien'],
+  ['ikea-wien-nord', 'wien-nord', 'Sverigestraße 1A, 1220 Wien'],
+]) {
+  const branch = productionCatalog.locations.find(row => row.id === id);
+  assert.equal(branch.address, address);
+  for (const list of [productionCatalog.locations, ikeaLive]) {
+    const matches = list.filter(row => row.id === id || (row.chainId === 'ikea-vienna-area'
+      && (row.name === branch.name || row.officialLocationId === slug)));
+    // A branch can leave the public map when its last offer expires.
+    assert.ok(matches.length <= 1, 'Duplicate IKEA branch ' + slug);
+    for (const row of matches) {
+      assert.equal(row.id, id);
+      assert.equal(row.officialLocationId, slug);
+      assert.equal(row.address, address);
+      assert.equal(row.latitude, branch.latitude);
+      assert.equal(row.longitude, branch.longitude);
+    }
+  }
+}
+const ikeaFixtures = [
+  { id: 'test-ikea-family', brand: 'IKEA', title: 'IKEA Family: Kaffee oder Tee gratis',
+    url: 'https://www.ikea.com/at/de/ikea-family/benefits/', distance: 'Wien, ausgenommen IKEA Wien Westbahnhof' },
+  { id: 'test-ikea-breakfast', brand: 'IKEA', title: 'Frühstück', address: 'Sverigestraße 1A, 1220 Wien' },
+  { id: 'test-ikea-west', brand: 'IKEA', title: 'Restaurant', distance: 'IKEA Wien Westbahnhof' },
+  { id: 'test-ikea-named', brand: 'IKEA', title: 'Restaurant', distance: 'IKEA Wien Nord' },
+];
+const ikeaInput = { deals: ikeaFixtures, map: { locations: [] }, catalog: ikeaCatalog,
+  now: new Date('2026-12-29T12:00:00Z'), maxRequests: 0 };
+const ikeaResult = await enrichMap(ikeaInput);
+assert.equal(ikeaResult.requests, 0);
+const pinsFor = id => ikeaResult.map.locations.filter(pin => pin.dealIds.includes(id)).map(pin => pin.id).sort();
+assert.deepEqual(pinsFor('test-ikea-family'), ['ikea-voesendorf', 'ikea-wien-nord']);
+assert.deepEqual(pinsFor('test-ikea-breakfast'), ['ikea-wien-nord']);
+assert.deepEqual(pinsFor('test-ikea-named'), ['ikea-wien-nord']);
+assert.deepEqual(pinsFor('test-ikea-west'), ['ikea-westbahnhof']);
+assert.deepEqual((await enrichMap({ ...ikeaInput, map: ikeaResult.map,
+  catalog: { ...ikeaResult.catalog, chainRules: productionRules } })).map, ikeaResult.map);
+
 // Scheduled venues must not be inherited by unrelated campaigns, including
 // after the location and a dated binding have already been published.
 const marketRule = productionRules.find(row => row.id === 'schoenbrunn-lebkuchen-2026-12-12');
