@@ -348,6 +348,9 @@ function hasNonViennaPostalCode(value) {
   // A calendar year in an offer date is not an Austrian postal code.
   // Bare address postcodes (including 20xx) must still remain conflicting.
   const locationText = cleanText(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    // A year can also occur in prose or attached to a calendar hashtag.
+    // Keep unlabelled four-digit values and explicit address postcodes.
+    .replace(/\b(?:jahr(?:es)?|year|silvester|neujahr|jahreswechsel|new[ -]?year)[\s_-]*20\d{2}\b/gi, ' ')
     .replace(/\b20\d{2}-\d{2}-\d{2}(?=T|\b)/gi, ' ')
     .replace(/\b[0-3]?\d[./][01]?\d[./]20\d{2}\b/g, ' ')
     .replace(/\b(?:janner|jaenner|januar|january|jan|februar|february|feb|marz|maerz|march|mar|april|apr|mai|may|juni|june|jun|juli|july|jul|august|aug|september|sept?|oktober|october|okt|oct|november|nov|dezember|december|dez|dec)\.?\s+20\d{2}\b/gi, ' ');
@@ -698,9 +701,15 @@ function hasExactGraphViennaHashtag(deal, graphEvidence, now) {
   if (!post || post.postKey !== postKey || canonicalInstagramPostKey(post.url) !== postKey
       || post.sourcePublishedAtSource !== 'instagram-graph-timestamp' || !cleanText(post.mediaId)
       || post.isRepost === true || post.blockingReason) return false;
+  if ([deal.evidence?.mediaId,deal.metaGraphMediaId].some(id=>id && String(id)!==String(post.mediaId))) return false;
+  if (post.ownerUsername && [deal.evidence?.username,deal.ownerUsername].some(owner=>
+    owner && cleanText(owner).replace(/^@/,'').toLowerCase()!==cleanText(post.ownerUsername).toLowerCase())) return false;
   const publishedAt = Date.parse(post.sourcePublishedAt);
   const verifiedAt = Date.parse(post.verifiedAt);
   if (!(publishedAt <= verifiedAt && verifiedAt <= +now)) return false;
+  const place=[deal.address,deal.ort,deal.postalCode,deal.zip,deal.city,locationValueToText(deal.location)]
+    .map(cleanText).filter(Boolean).join(' ');
+  if (hasNonViennaPostalCode(place) || NON_VIENNA_PLACE_PATTERN.test(place)) return false;
   const caption = cleanText(post.caption);
   return Boolean(originalViennaHashtag(caption))
     && !/\b(?:repost|regram|throwback|rückblick|rueckblick)\b/i.test(caption)

@@ -71,6 +71,8 @@ const SOURCE_INPUTS = [
 ];
 const GIT_ENV = {
   ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+  // The isolated file:// fixture has only main, even in a branch CI run.
+  GIT_GENERATED_BRANCH: 'main',
   GIT_AUTHOR_NAME: 'Map Consistency Test',
   GIT_AUTHOR_EMAIL: 'map-test@example.com',
   GIT_COMMITTER_NAME: 'Map Consistency Test',
@@ -228,8 +230,8 @@ test('metadata integrity fallback accepts only a fresh bound status and honors t
   assert.throws(() => integrityFallbackDue({ policy: { ...policy, expectedCheckIntervalMinutes: 0 }, deals, now }), /Invalid integrity fallback policy/);
 });
 
-test('overdue metadata publication applies the full offline audit and derives feed, map, featured and status atomically', t => {
-  const now = new Date(), end = new Date(+now - 3 * 86400000).toISOString().slice(0, 10);
+function feedWithExpiredDeal(now) {
+  const end = new Date(+now - 3 * 86400000).toISOString().slice(0, 10);
   const day = end.split('-').reverse().join('.');
   const expired = { id: 'expired', brand: 'Testcafé', title: 'Kaffee für 3 €', description: 'Kaffee im Testcafé.',
     url: 'https://merchant.example/expired', approvedAt: new Date(+now - 7 * 86400000).toISOString(),
@@ -237,7 +239,11 @@ test('overdue metadata publication applies the full offline audit and derives fe
   expired.approvedExpiryEvidence = captureApprovedExpiryEvidence(expired, { now,
     verifiedAt: expired.approvedAt, sourceText: `Kaffee für 3 €. Gültig bis ${day}.` });
   assert.ok(expired.approvedExpiryEvidence);
-  const deals = [{ id: 'base', title: 'Base deal' }, expired];
+  return [{ id: 'base', title: 'Base deal' }, expired];
+}
+
+test('overdue metadata publication applies the full offline audit and derives feed, map, featured and status atomically', t => {
+  const now = new Date(), deals = feedWithExpiredDeal(now);
   const f = fixture(t, { integrity: true, initialDeals: deals,
     integrityStatus: statusFor(deals, new Date(+now - 61 * 60000).toISOString()) });
   denyNetwork(f);
@@ -818,14 +824,74 @@ test('captured blob IDs match repository Git for absent, empty, Unicode, binary 
   } finally { fs.rmSync(parent,{recursive:true,force:true}); }
 });
 
+const powerOutputs=['docs/deals-pending-power.json','docs/power-scraper-report.json',
+  'docs/deal-pipeline-last-run-power.json','docs/deal-pipeline-runs-power.json'];
+const graphEvidence='docs/instagram-graph-post-evidence.json';
+
+for (const mode of ['collector','pending only','push retry']) {
+  test('Power keeps only its original files across a Central Graph refresh: '+mode, t=>{
+    const raced=mode==='push retry';
+    const f=fixture(t,{integrity:true,initialDeals:raced?feedWithExpiredDeal(new Date()):undefined}); denyNetwork(f);
+    const changed=mode==='pending only'?powerOutputs.slice(0,1):powerOutputs;
+    for (const file of changed) write(f.local,file,file===powerOutputs[0]?{deals:[{id:'fresh'}]}:{run:'fresh'});
+    // Public paths changed between f119a74f9e and 3edc4c99 in run 52629430098,
+    // plus review feedback which may also move when Central actually sends.
+    for (const name of ['deal-candidates-index','deal-source-health','deal-validity-report',
+      'deals-pending-firecrawl2','deals-pending-firecrawl4','deals-pending-firecrawl5',
+      'deals-pending-food3','deals-pending-gastro2','deals-review-social-food','discovery-processing-report',
+      'instagram-graph-verification-report','instagram-merchant-registry','social-food-candidate-audit',
+      'vienna-coverage-funnel','deal-review-feedback']) write(f.concurrent,'docs/'+name+'.json',{from:'Central'});
+    write(f.concurrent,graphEvidence,{posts:[],generatedAt:'2026-12-29T22:41:55.000Z'});
+    if (!raced) publishRemote(f,'README.md','Central dispatch');
+    const before=raced?arrangePushRace(f,'README.md'):remoteHead(f);
+    const result=generate(f,powerOutputs,raced?['--retries','1']:[]);
+    assert.equal(result.status,0,result.output);
+    if (raced) {
+      assert.match(result.output,/Push attempt 1 failed/);
+      assert.match(result.output,/1 expired/);
+      assert.equal(JSON.parse(remoteText(f,FEED)).deals.length,2,'discard all of the stale feed and map update');
+    }
+    assert.match(result.output,/Power.*integrity audit deferred/);
+    assert.equal(run('git',['rev-parse','main^'],f.remote),before);
+    assert.deepEqual(run('git',['diff','--name-only',before,remoteHead(f)],f.remote).split('\n'),changed.slice().sort());
+    for (const file of changed) assert.equal(remoteText(f,file),fs.readFileSync(path.join(f.local,file),'utf8').trim());
+    assert.equal(JSON.parse(remoteText(f,graphEvidence)).generatedAt,'2026-12-29T22:41:55.000Z');
+  });
+}
+
+for (const mode of ['power conflict','history conflict','feed','policy','status','mixed','override','other collector']) {
+  test('Power Graph refresh cannot bypass publication guards: '+mode, t=>{
+    const f=fixture(t,{integrity:true}); denyNetwork(f);
+    const files=mode==='other collector'?powerOutputs.filter(p=>p!==powerOutputs[1]).map(p=>p.replace('power','food3')):powerOutputs.slice();
+    if(mode==='mixed') files.push('reviews/unrelated.json');
+    for(const file of mode==='history conflict'?files.slice(0,1):files)write(f.local,file,{deals:[],run:'local'});
+    const competing={'power conflict':powerOutputs[0],'history conflict':powerOutputs[3],feed:FEED,policy:'reviews/live-deal-integrity-policy.json',
+      status:'docs/deal-integrity-status.json'}[mode];
+    if(competing)write(f.concurrent,competing,{deals:[],run:'other'});
+    publishRemote(f,graphEvidence,{posts:[],generatedAt:'2026-12-29T22:41:55.000Z'});
+    const before=remoteHead(f),result=generate(f,files,mode==='override'?['--skip-conflicts']:[]);
+    assert.equal(result.status,1,result.output);
+    assert.match(result.output,/Remote changed the same generated file|consistency (?:check )?failed/);
+    assert.equal(remoteHead(f),before);
+  });
+}
+
+test('Power without a competing observation still completes the due integrity audit', t=>{
+  const f=fixture(t,{integrity:true}); denyNetwork(f);
+  write(f.local,powerOutputs[0],{deals:[{id:'fresh'}]});
+  const result=generate(f,powerOutputs);
+  assert.equal(result.status,0,result.output);
+  assert.equal(JSON.parse(remoteText(f,'docs/deal-integrity-status.json')).assessedCount,1);
+  assert.equal(JSON.parse(remoteText(f,powerOutputs[0])).deals[0].id,'fresh');
+});
+
 for (const mode of ['power','member','conflict','stale','mixed']) {
   test('a completed competing audit only supersedes optional maintenance for a standalone collector: '+mode, t=>{
     const f=fixture(t,{integrity:true}); denyNetwork(f);
     const files=mode==='member'
       ? ['docs/deals-pending-member-benefits.json','docs/vienna-food-benefit-pause.json',
         'docs/carrier-benefit-pause.json','docs/carrier-benefit-coverage.json']
-      : ['docs/deals-pending-power.json','docs/power-scraper-report.json',
-        'docs/deal-pipeline-last-run-power.json','docs/deal-pipeline-runs-power.json'];
+      : powerOutputs.slice();
     const audit=generate({...f,local:f.concurrent},[FEED]);
     assert.equal(audit.status,0,audit.output);
     if(['stale','conflict'].includes(mode)) {

@@ -27,7 +27,7 @@ function write(root, file, value) {
   fs.writeFileSync(target,typeof value==='string'?value:JSON.stringify(value)+'\n');
 }
 
-function fixture(t) {
+function fixture(t,initialFiles={}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'instagram-publisher-test-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const local = path.join(root,'local'), other = path.join(root,'other'), remote = path.join(root,'main.git');
@@ -77,7 +77,7 @@ function fixture(t) {
   write(other,'source-state/instagram-media-report.json',{version:1,status:'not-run'});
   write(other,pending,{deals:[]});
   write(other,evidence,graph(0,post('removed'),post('updated')));
-  advance({[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
+  advance({...initialFiles,[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
   git(root,'clone','--depth','1','--branch','main',pathToFileURL(remote).href,'local');
   fs.symlinkSync(fs.realpathSync(path.join(repository,'node_modules')),path.join(local,'node_modules'),'dir');
   const base=git(local,'rev-parse','HEAD');
@@ -132,10 +132,88 @@ test('recalculates the due integrity audit on current main in a real shallow che
   assert.equal(f.read(state).mediaHoldUntil,at(3600000));
 });
 
-test('worker commits only its media fields, counters and verified candidates to a fresh parent',t=>{
-  const f=fixture(t);
+const seoPath='scripts/generate-seo-deals-page.mjs', seoTest='scripts/test-seo-deals-page.mjs';
+const producer={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',
+  GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW:'Meta Instagram Deal Discovery'};
+// The six-line display case from c27cf01. Use a self-contained snapshot so
+// the regression runs in shallow checkouts even after the guide is retired.
+const displayCase=`  if (deal.id === 'meta-ig-17888338026528890' && deal.sourceUrl === 'https://www.instagram.com/reel/DhXTt53BAzu/'
+      && deal.brand === '@blejmarkt' && deal.title === '10% Rabatt bei @blejmarkt' && deal.expiryDay === '2027-01-03'
+      && ['-10 % auf alles', '-15 % auf Süßwaren', 'Buchengasse 74, 1100 Wien', 'www.blej.at'].every(part => deal.description?.includes(part))) {
+    return { displayTitle: '10 % auf das Sortiment, 15 % auf Süßwaren',
+      displayLocation: 'Buchengasse 74, 1100 Wien', districts: ['1100'] };
+  }
+`;
+const priorSeo='throw Error("must not execute the SEO generator");\nfunction cardDetails(deal, article) {\n  return {};\n}\n';
+const updatedSeo=priorSeo.replace('  return {};', displayCase+'  return {};');
+const seoChanges={[seoPath]:updatedSeo,[seoTest]:'throw Error("must not run the SEO tests");',
+  'docs/angebote-wien-heute.html':'new offers page'};
+
+test('only the upstream Meta producer can retain a concurrent SEO display card without running the overdue feed sweep',t=>{
+  const f=fixture(t,{[seoPath]:priorSeo,[seoTest]:'// prior tests'});
+  const parent=f.advance(seoChanges);
+  for(const scope of [{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REF:'refs/heads/feature'},{GITHUB_REPOSITORY:'other/repo'}]){
+    const refused=f.run(all,{...producer,...scope});
+    assert.equal(refused.status,1,refused.log);
+    assert.match(refused.log,/publication inputs changed on main/);
+    assert.equal(f.main(),parent);
+  }
+  const outside=f.run(all,{...producer,META_INSTAGRAM_SEO_STAGE_PARENT:f.base},'scripts/commit-generated.mjs');
+  assert.equal(outside.status,1,outside.log);
+  assert.match(outside.log,/Invalid Meta Instagram SEO staging scope/);
+  const ok=f.run(all,producer);
+  assert.equal(ok.status,0,ok.log);
+  assert.match(ok.log,/Optional feed audit deferred/);
+  assert.equal(ok.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.equal(f.git(f.remote,'show','main:'+seoPath),updatedSeo.trim());
+  assert.equal(f.git(f.remote,'show','main:'+seoTest),seoChanges[seoTest]);
+  assert.equal(f.git(f.remote,'show','main:docs/angebote-wien-heute.html'),'new offers page');
+  assert.ok(f.git(f.remote,'diff','--name-only',parent,'main').split('\n').every(file=>all.slice(3).includes(file)));
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+});
+
+test('SEO display exception refuses executable additions, expiry changes, private data and collector conflicts',t=>{
+  const f=fixture(t,{[seoPath]:priorSeo,[seoTest]:'// prior tests'});
+  for(const text of [
+    updatedSeo.replace('displayTitle:', 'expiryLabel:'),
+    updatedSeo.replace('Buchengasse 74, 1100 Wien\', districts', "Buchengasse ' + runCode() + '74', districts"),
+    updatedSeo.replace("deal.expiryDay ===", "deal.expiryDay ="),
+    updatedSeo.replace('  return {};', '  return computeEligibility(deal);'),
+    updatedSeo.replace('function cardDetails', 'function selectDeals() { return []; }\nfunction cardDetails'),
+    updatedSeo+'\nrunCode();\n',
+  ]) {
+    const parent=f.advance({...seoChanges,[seoPath]:text});
+    const result=f.run(all,producer);
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed on main/);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+  }
+  const clean=f.advance(seoChanges);
+  write(f.local,state,{version:4,sessionid:'123456'+':'+'z'.repeat(30)});
+  const secret=f.run(all,producer);
+  assert.equal(secret.status,1,secret.log);
+  assert.match(secret.log,/Private data must not be published/);
+  assert.equal(secret.receipt,'');
+  assert.equal(f.main(),clean);
+  const parent=f.advance({[scan]:{version:9}});
+  const conflict=f.run(all,producer);
+  assert.equal(conflict.status,1,conflict.log);
+  assert.match(conflict.log,/publication inputs changed on main/);
+  assert.equal(f.main(),parent);
+});
+
+for(const seo of [false,true])test('worker commits only its media fields, counters and verified candidates to a fresh parent, SEO change: '+seo,t=>{
+  const f=fixture(t,seo?{[seoPath]:priorSeo,[seoTest]:'// prior tests'}:{});
+  if(seo)f.advance({...seoChanges,[seoPath]:priorSeo.replace('  return {};',[
+    "  if (deal.id === 'power-coffee') {",
+    "    return { displayTitle: 'Kaffee zum halben Preis' };",
+    "  }",
+    "  return {};",
+  ].join('\n'))});
   const args=['--message','Meta Instagram deals 2026-12-22T11:42Z','--files',report,state,pending,evidence];
-  const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411'};
+  const env={INSTAGRAM_MEDIA_WORKER:'1',GITHUB_RUN_ID:'4411',
+    ...(seo?{...producer,GITHUB_WORKFLOW:'Instagram Media Review'}:{})};
   write(f.local,state,{version:4,hashtagIds:{fake:'fake'},mediaBacklog:[],mediaEvidence:{a:{privateWork:true}}});
   write(f.local,report,{status:'degraded',generatedAt:at(0),finishedAt:at(1000),runProvenance:{runId:'4411'},
     mediaWorker:true,backlogOnly:true,replayMode:'stored-originals',configured:{adLibrary:false},
@@ -334,4 +412,75 @@ test('unrelated reports never authorize a mixed runtime change or a symlink',t=>
   fs.symlinkSync('commit-generated.mjs',path.join(f.other,'scripts/editorial-revisit.mjs'));
   const next=f.advance({});
   assert.equal(f.run().status,1);assert.equal(f.main(),next);
+});
+
+const district='scripts/blog-district-guides.mjs';
+const beforeGuide=[
+  "export const districtReviewDay = '2026-12-03';",
+  'export const newDistrictGuides = [',
+  '  {',
+  "    code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'indian-meal', short: 'Abholrabatt',",
+  "    modified: '2026-12-27', modifiedLabel: '27. Dezember 2026', freeReviewedOn: '2026-12-27',",
+  "    focus: 'Abholen',",
+  "    intro: 'Alter Text',",
+  '    deals: [',
+  '    ],',
+  '    free: [',
+  '    ],',
+  '  },',
+  '].map(guide => ({ ...guide, slug: guide.key }));',
+  'export const districtGuideLinks = newDistrictGuides.map(g => [g.code,g.slug,g.short]);',
+  '',
+].join('\n');
+const afterGuide=beforeGuide.replace("modified: '2026-12-27', modifiedLabel: '27.", "modified: '2026-12-29', modifiedLabel: '29.")
+  .replace("focus: 'Abholen'", "focus: 'Buffet'").replace('Alter Text','Neuer Text')
+  .replace('    free: [',[
+    '    extraSections: [',
+    "      ['essen', 'Buffet am Bahnhof?', `<p>Am Pius-Parsch-Platz</p>`],",
+    '    ],',
+    '    free: [',
+  ].join('\n'));
+
+test('Meta commit across the Vienna blog and SEO test changes preserves the guide and the new authenticated candidates',t=>{
+  const f=fixture(t,{[district]:beforeGuide});
+  const changes={[district]:afterGuide,'docs/blog/index.html':'new blog','docs/sitemap.xml':'<sitemap/>'};
+  for(const name of ['blog-archive-review','blog-vienna-guides','generate-topic-guides','restaurant-guides',
+    'test-blog-catchup','test-blog-weekend','test-vienna-seo-pages']) {
+    changes['scripts/'+name+'.mjs']='throw Error("unrelated blog script must never run");\n';
+  }
+  const parent=f.advance(changes);
+  const result=f.run();
+  assert.equal(result.status,0,result.log);
+  assert.equal(result.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.equal(f.git(f.remote,'show','main:'+district),afterGuide.trim());
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+  assert.equal(f.read(scan).version,2);
+});
+
+test('guide changes cannot conceal runtime edits, altered district metadata, a policy change or a competing scan',t=>{
+  const f=fixture(t,{[district]:beforeGuide});
+  const rejected=changes=>{
+    const parent=f.advance({'scripts/test-blog-weekend.mjs':'// article tests',...changes});
+    const result=f.run();
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed on main/);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+  };
+  for(const unsafe of [
+    afterGuide.replace('Buffet am Bahnhof?', "x' + dangerousCall() + 'x"),
+    afterGuide.replace('Am Pius-Parsch-Platz','${dangerousCall()}'),
+    afterGuide.replace("short: 'Abholrabatt'", "short: 'Changed listing'"),
+    afterGuide.replace('guide.key','guide.name'),
+    afterGuide+'throw Error("unrelated");\n',
+  ]) rejected({[district]:unsafe});
+  for(const file of ['scripts/test-blog-new.mjs','scripts/generate-seo-deals-page.mjs','docs/deal-moderation.json',scan]) {
+    rejected({[district]:afterGuide,[file]:'changed'});
+    f.git(f.other,'restore','--source=HEAD^','--staged','--worktree','--',file);
+    f.advance({});
+  }
+  write(f.local,district,afterGuide);
+  const local=f.run();
+  assert.equal(local.status,1,local.log);
+  assert.match(local.log,/publication source changed locally/);
 });

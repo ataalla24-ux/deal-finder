@@ -47,7 +47,8 @@ for (const overdueIntegrity of [false, true]) test(`Churches wildcard and Slack 
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'church-committer-no-deps-'));
   const repo=path.join(temp,'repo');
   const remote=path.join(temp,'remote.git');
-  const env={...process.env,GIT_AUTHOR_NAME:'Offline test',GIT_AUTHOR_EMAIL:'test@example.invalid',
+  // Publish only to the fixture's local main branch, regardless of the CI ref.
+  const env={...process.env,GIT_GENERATED_BRANCH:'main',GIT_AUTHOR_NAME:'Offline test',GIT_AUTHOR_EMAIL:'test@example.invalid',
     GIT_COMMITTER_NAME:'Offline test',GIT_COMMITTER_EMAIL:'test@example.invalid'};
   const run=(command,args,cwd=repo)=>{
     const result=spawnSync(command,args,{cwd,env,encoding:'utf8',timeout:30000});

@@ -45,6 +45,72 @@ const independentReports=new Set([
   'scripts/vienna-archive/compare.mjs','scripts/vienna-archive/prepare.py',
   '.github/workflows/vienna-archive-audit.yml','.github/workflows/merchant-shadow.yml',
 ]);
+// The topic guide generator and its tests are run by the blog/website jobs.
+// Neither the collectors nor commit-generated load these entry points.
+// Keep shared rendering, policy, photo and publication utilities protected.
+const guideScripts=new Set([
+  'scripts/blog-archive-review.mjs','scripts/blog-vienna-guides.mjs',
+  'scripts/generate-topic-guides.mjs','scripts/restaurant-guides.mjs',
+  'scripts/test-blog-catchup.mjs','scripts/test-blog-weekend.mjs','scripts/test-vienna-seo-pages.mjs',
+]);
+const districtGuides='scripts/blog-district-guides.mjs';
+const seoPage='scripts/generate-seo-deals-page.mjs';
+const seoTest='scripts/test-seo-deals-page.mjs';
+export const changedInstagramSeo=changes=>[seoPage,seoTest].filter(file=>changes.has(file));
+function scriptBlob(check,id) {
+  const blob=check('cat-file','blob',id);
+  return blob.status===0 && !/[\0\r\u2028\u2029\ufffd]/.test(blob.stdout) ? blob.stdout : null;
+}
+// Only the upstream Instagram jobs can defer the optional SEO rebuild. The
+// generator is compared as data, never imported. Strip only complete card
+// overrides made of equality/description checks and literal presentation
+// fields. Code before/after cardDetails and all other logic must be identical.
+function seoCardCopyOnly(check,before,after) {
+  function snapshot(id) {
+    const text=scriptBlob(check,id);
+    if(!text) return null;
+    const signature='\nfunction cardDetails(deal, article) {\n';
+    const start=text.indexOf(signature)+signature.length, end=text.indexOf('\n}\n',start);
+    if(start<signature.length || end<=start || end-start>16384) return null;
+    const body=text.slice(start,end+1).replace(/^  if \([\s\S]*?^  \}\n/gm,block=>{
+      // NUL cannot occur in a source blob. Use it as the sole literal marker
+      // so unquoted identifiers, escapes and interpolated values fail closed.
+      const plain=block.replace(/'[^'\\\n]*'|"[^"\\\n]*"/g,'\0').replace(/\s+/g,' ').trim();
+      const parts=/^if \(([^{};]+)\) \{ return \{ ([^{};]+) \}; \}$/.exec(plain);
+      if(!parts) return block;
+      const condition=term=>/^(?:article|deal\.(?:id|sourceUrl|brand|title|expiryDay)) === \0$/.test(term)
+        || /^deal\.description\??\.includes\(\0\)$/.test(term)
+        || /^\[\0(?:, \0)*\]\.every\(part => deal\.description\??\.includes\(part\)\)$/.test(term);
+      const fields=parts[2].replace(/districts: \[\0(?:, \0)*\]/g,'districts: \0');
+      if(!parts[1].split(' && ').every(condition)
+          || !fields.split(', ').every(field=>/^(?:displayTitle|displayLocation|description|caveat|brand|districts): \0$/.test(field))) return block;
+      return '';
+    });
+    return text.slice(0,start)+body+text.slice(end+1);
+  }
+  const original=snapshot(before);
+  return original!==null && original===snapshot(after);
+}
+// An overdue integrity sweep can regenerate the SEO page in the final Meta
+// commit. That page and the visual catalogue import the district module, but
+// use only its links, district identity, short labels and photos. Compare the
+// complete blobs except for literal article copy. Never evaluate remote JS.
+function districtCopyOnly(check,before,after) {
+  function snapshot(id) {
+    const text=scriptBlob(check,id);
+    if(!text) return null;
+    const start=text.indexOf('\nexport const newDistrictGuides = [\n');
+    const end=text.indexOf('\n].map(guide =>',start);
+    if(start<0 || end<=start) return null;
+    const body=text.slice(start,end)
+      .replace(/^    (intro|focus): '[^'\\\n]*',$/gm, "    $1: '',")
+      .replace(/^    modified: '\d{4}-\d\d-\d\d', modifiedLabel: '\d{1,2}\. [\p{L}]+ \d{4}',/gmu, "    modified: '', modifiedLabel: '',")
+      .replace(/^    extraSections: \[\n(?:      \['[a-z0-9-]+', '[^'\\\n]+', `[^`$\\\n]+`\],\n){1,8}    \],\n(?=    free: \[\n)/gm,'');
+    return text.slice(0,start)+body+text.slice(end);
+  }
+  const original=snapshot(before);
+  return original!==null && original===snapshot(after);
+}
 function independentRemoteInputs(inputs,root,base,head,metaProducer) {
   if(!inputs.length || ![base,head].every(ref=>/^[0-9a-f]{40}$/.test(ref))) return false;
   // Central executes slack-notify. Only the two upstream Instagram jobs
@@ -53,19 +119,23 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
     && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
     && process.env.GITHUB_REF==='refs/heads/main'
     && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
-  if(!inputs.every(file=>independentReports.has(file) ||
-    (upstream && ['scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
+  if(!inputs.every(file=>independentReports.has(file) || guideScripts.has(file) || file===districtGuides ||
+    (upstream && [seoPage,seoTest,'scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
       'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
   const check=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,
     env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
   if(check('merge-base','--is-ancestor',base,head).status!==0) return false;
-  const diff=check('diff','--raw','--no-renames','-z',base,head,'--',...inputs);
+  const diff=check('diff','--raw','--no-abbrev','--no-renames','-z',base,head,'--',...inputs);
   if(diff.status!==0) return false;
   const rows=diff.stdout.split('\0'),pending=new Set(inputs);
   if(rows.pop()!=='' || rows.length!==2*pending.size) return false;
   for(let i=0;i<rows.length;i+=2) {
-    if(!/^:(?:100644|000000) (?:100644|000000) [0-9a-f]+ [0-9a-f]+ [AMD]$/.test(rows[i])
-      || !pending.delete(rows[i+1])) return false;
+    const file=rows[i+1];
+    const match=/^:(?:100644|000000) (?:100644|000000) ([0-9a-f]{40}) ([0-9a-f]{40}) ([AMD])$/.exec(rows[i]);
+    if(!match || !pending.delete(file)) return false;
+    if((guideScripts.has(file) || file===seoTest) && match[3]==='D') return false;
+    if(file===seoPage && (match[3]!=='M' || !seoCardCopyOnly(check,match[1],match[2]))) return false;
+    if(file===districtGuides && (match[3]!=='M' || !districtCopyOnly(check,match[1],match[2]))) return false;
   }
   return pending.size===0;
 }

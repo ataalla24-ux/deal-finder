@@ -661,6 +661,8 @@ for(const mode of ['unrelated','concurrent-ack','local-edit','new-code','refused
         if(mode==='refused')return {status:1,stdout:'!\tref:refs/heads/main\t[remote rejected] (access denied)'};
         fs.mkdirSync(path.join(other.root,'scripts'),{recursive:true});
         fs.writeFileSync(path.join(other.root,'scripts',mode==='new-code'?'runtime.mjs':'editorial-revisit.mjs'),'// update');
+        fs.writeFileSync(path.join(other.root,'scripts/test-blog-catchup.mjs'),'// independent blog tests');
+        fs.writeFileSync(path.join(other.root,'scripts/blog-vienna-guides.mjs'),'// Vienna editorial copy');
         if(mode==='concurrent-ack')saveDiscoveryState(source,delivered,other);
         git(other.root,['add','.']);git(other.root,['commit','-m','Concurrent writer']);
         git(other.root,['push','origin','main']);
