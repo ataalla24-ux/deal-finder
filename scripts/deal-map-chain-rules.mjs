@@ -26,6 +26,8 @@ export function matchChainRule(deal,rules=[],today) {
     &&Array.isArray(rule.sourceUrls)&&rule.sourceUrls.some(source=>sourceKey(source)===url)
     &&Array.isArray(rule.titleTerms)&&rule.titleTerms.length&&rule.titleTerms.some(term=>fold(term)&&fold(deal.title).includes(fold(term)))
     &&(!rule.dealIds||(Array.isArray(rule.dealIds)&&rule.dealIds.includes(deal.id)))
+    &&(rule.expectedTitle===undefined||rule.expectedTitle===deal.title)
+    &&(rule.expectedValidFrom===undefined||(!deal.validOn && rule.expectedValidFrom===deal.validFrom))
     &&(rule.expectedValidUntil===undefined||rule.expectedValidUntil===deal.validUntil)
     &&(rule.expectedDistance===undefined||rule.expectedDistance===deal.distance)
     &&(rule.expectedDescriptionSha256===undefined

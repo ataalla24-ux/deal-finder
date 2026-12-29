@@ -48,6 +48,32 @@ function currentOfferVerification(deal, match, source, response, transport, now)
     contentHash: match.evidence.contentHash };
 }
 
+// Location participation was independently checked at both restaurants on
+// 29 Dec. Use it only with a fresh visible match of the exact official card.
+// See reviews/map-chain-rules.json for both local campaign pages. Never copy
+// an address from the caller or generalize the Family drinks rule.
+function reviewedRestaurantLocations(match, deal, response, transport, now) {
+  if (deal.id !== match.id || deal.evidence?.media || response.status !== 200 || response.finalUrl !== match.url
+    || transport?.response !== response || transport.checkedAt !== now.toISOString()
+    || transport.requestedUrl !== match.url || deal.url !== match.url || !preservesKnownPeriod(deal, match, now)
+    || match.evidence?.contentHash !== '0d33fe11afafec6997b029bd8ed1f696051cff360c59f10c0235475e8b2d588d'
+    || match.id !== 'power-food-9e109bce4885' || match.brand !== 'IKEA' || match.source !== 'IKEA Food'
+    || match.title !== 'IKEA Family Angebot: Gratis Kindermenü*' || match.url !== 'https://www.ikea.com/at/de/food/'
+    || match.type !== 'rabatt' || match.category !== 'essen' || match.validOn || match.distance !== 'Ort prüfen'
+    || match.validFrom !== '2026-12-18' || match.validUntil !== '2027-01-09'
+    || now < new Date('2026-12-29T18:15:40Z') || now >= new Date('2027-01-09T23:00:00Z')) return match;
+  // The detailed legal text is collapsed on the live page. In addition
+  // require the complete visible campaign paragraph. This location-only
+  // evidence never substitutes for general freshness or age verification.
+  const $ = load(response.html);
+  $('template,script,style,noscript,[hidden],[aria-hidden="true"]').remove();
+  $('[style]').filter((_, node) => /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(node).attr('style'))).remove();
+  const heading = $('main section h2').filter((_, node) => $(node).text().trim() === match.title);
+  if (heading.length !== 1 || heading.next('p').text().replace(/\s+/g,' ').trim() !==
+    'Als IKEA Family Mitglied genießt du unser Angebot: Vom 18.12.2026 bis 09.01.2027 erhält 1 Kind (bis 12 Jahre) einen Kinderteller gratis, wenn du im schwedischen Restaurant ein warmes Hauptgericht ab € 4,99 konsumierst') return match;
+  return { ...match, distance: 'Schwedische Restaurants bei IKEA Wien Nord und IKEA Wien Westbahnhof' };
+}
+
 function couponTitleMatches(extracted, displayed) {
   const normalize = value => String(value).normalize('NFC').toLowerCase()
     .replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
@@ -289,11 +315,12 @@ export async function verifyOfficialFoodDeal(deal, options = {}) {
       }
     }
   }
+  const proof = currentOfferVerification(deal, match, source, response, fetches.get(key), now);
   return {
     ok: true,
     current,
-    currentOfferVerification: currentOfferVerification(deal, match, source, response, fetches.get(key), now),
-    deal: match,
+    currentOfferVerification: proof,
+    deal: reviewedRestaurantLocations(match, deal, response, fetches.get(key), now),
     ...(couponDisplay ? { couponDisplay } : {}),
     viennaBranchEvidence,
     branchEvidenceUrl: source.branchEvidenceUrl || "",

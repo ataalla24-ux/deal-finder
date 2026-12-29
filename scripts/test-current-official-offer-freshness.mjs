@@ -160,3 +160,39 @@ test('social posts and non-current-offer sources keep their previous freshness r
   assert.equal((await verify(deal, response(body, source.url))).currentOfferVerification, undefined);
   assert.equal(ageBlocked(await validate(deal, response(body, source.url))), true);
 });
+
+test('two reviewed restaurant pages support only the unchanged child meal and only after a fresh visible read',async()=>{
+  const {inspectDealLocation}=await import('./deal-map-enrichment.mjs');
+  const {matchChainRule}=await import('./deal-map-chain-rules.mjs');
+  const read=file=>JSON.parse(readFileSync(new URL('../reviews/'+file,import.meta.url)));
+  const catalog={...read('map-location-catalog.json'),chainRules:read('map-chain-rules.json').rules};
+  const source=POWER_FOOD_SOURCES.find(d=>d.name==='IKEA Food');
+  const title='IKEA Family Angebot: Gratis Kindermenü*';
+  const terms='*Angebot gültig vom 18.12.2026 bis 09.01.2027. Pro erwachsenem IKEA Family Mitglied, das ein warmes Hauptgericht ab € 4,99 konsumiert, erhält maximal 1 Kind (bis 12 Jahre) einen Kinderteller gratis dazu. Aktion gültig nur für Kinderteller. Keine Barablöse möglich. Solange der Vorrat reicht. Druck- und Satzfehler vorbehalten.';
+  const legal='<div aria-hidden="true"><div class="legal__accordion__item__text__fixture"><h2>'+title+'</h2><p>'+terms+'</p></div></div>';
+  const main='<main><section><h2>'+title+'</h2><p>Als IKEA Family Mitglied genießt du unser Angebot: Vom 18.12.2026 bis 09.01.2027 erhält 1 Kind (bis 12 Jahre) einen Kinderteller gratis, wenn du im schwedischen Restaurant ein warmes Hauptgericht ab € 4,99 konsumierst</p></section></main>';
+  const html=main+legal;
+  const now=new Date('2026-12-29T18:16:00Z'),today='2026-12-29';
+  const extract=body=>extractFoodOffers(body,source,{now,pageUrl:source.url}).deals[0];
+  const row=extract(html);
+  assert.equal(row.distance,'Ort prüfen');
+  const recheck=(body,deal=row,extra={})=>verifyOfficialFoodDeal(deal,{now,fetchPage:async()=>response(body,source.url),...extra});
+  const result=await recheck(html,{...row,address:'Falsche Filiale',distance:'Anderes Lokal'});
+  assert.equal(result.currentOfferVerification,undefined,"a visible summary cannot prove hidden full terms");
+  assert.equal(result.deal.address,undefined);
+  assert.equal(result.deal.distance,'Schwedische Restaurants bei IKEA Wien Nord und IKEA Wien Westbahnhof');
+  const checked=inspectDealLocation(result.deal,{catalog,today});
+  assert.deepEqual(checked.locationIds,['ikea-wien-nord','ikea-westbahnhof']);
+  for(const patch of [{validFrom:''},{validUntil:'2027-01-10'},{validOn:'2026-12-31'},{description:'Gratis für alle'},
+    {title:title+' ohne Einkauf'},{distance:'Andere Filialen'},{id:'different'}]) {
+    assert.equal(matchChainRule({...result.deal,...patch},catalog.chainRules,today),null);
+  }
+  assert.equal(matchChainRule(result.deal,catalog.chainRules,'2027-01-10'),null);
+  assert.equal((await recheck(legal)).deal.distance,'Ort prüfen');
+  assert.equal((await recheck(main.replace('<section>','<section hidden>')+legal)).deal.distance,'Ort prüfen');
+  assert.equal((await recheck(main+legal.replace('4,99','5,99'),extract(main+legal.replace('4,99','5,99')))).deal.distance,'Ort prüfen');
+  const changed=html.replace('4,99','5,99');
+  assert.equal((await recheck(changed,extract(changed))).deal.distance,'Ort prüfen');
+  assert.equal((await recheck('<template>'+html+'</template>')).deal?.distance??'Ort prüfen','Ort prüfen');
+  assert.equal((await recheck(html,row,{now:new Date('2026-12-28T15:00:00Z')})).deal.distance,'Ort prüfen');
+});
