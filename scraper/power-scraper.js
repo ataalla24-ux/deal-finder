@@ -692,7 +692,7 @@ export function summarizePowerSources(rows) {
     else throw Error('Unknown Power source result');
     const degraded = ['degraded','rate-limited'].includes(row.operationalStatus);
     if (degraded) counts.degradedSources++;
-    const warning = degraded || row.operationalStatus === 'cooldown';
+    const warning = degraded || ['cooldown', 'coupon-tools-unavailable'].includes(row.operationalStatus);
     if (warning) counts.warningSources++;
     if (warning || row.status !== 'ok') affected.push(row);
   }
@@ -799,8 +799,10 @@ async function main() {
       };
     }
   };
+  const couponRuntime = { available: process.env.COUPON_TOOLS_AVAILABLE !== '0',
+    stage: process.env.COUPON_TOOLS_STAGE, missing: process.env.COUPON_TOOLS_MISSING };
   const sourceResults = await mapWithConcurrency(ACTIVE_SOURCES, FETCH_CONCURRENCY,
-    source => runScheduledPowerSource(source, previousReport, collectSource));
+    source => runScheduledPowerSource(source, previousReport, collectSource, new Date(), couponRuntime));
   if (browserInstance) {
     await browserInstance.close();
     browserInstance = null;

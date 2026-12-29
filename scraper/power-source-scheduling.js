@@ -14,7 +14,11 @@ function cooldownFor(result, previous, now) {
   const blocked = statuses.some(status => status === 401 || status === 403);
   const missing = statuses.some(status => status === 404 || status === 410);
   const limited = statuses.includes(429);
-  const count = Math.min(10, Math.max(0, Number(previous?.consecutiveFailures) || 0) + 1);
+  const local = failures.every(row => row.error === 'coupon-tools-unavailable' && !httpStatus(row) && !row.retryAt);
+  // Old reports counted failed runner setups as repeated merchant outages.
+  // Respect their existing deadline, but don't multiply the next real outage.
+  const previousLocal = previous?.lastError === 'coupon-tools-unavailable' && ['source-error', 'local-tools-unavailable'].includes(previous.reason);
+  const count = local || previousLocal ? 1 : Math.min(10, Math.max(0, Number(previous?.consecutiveFailures) || 0) + 1);
   const baseHours = blocked || missing ? 72 : limited ? 24 : 6;
   const delay = Math.min(7 * 24, baseHours * 2 ** (count - 1)) * HOUR;
   // A merchant's Retry-After is a minimum, even when longer than our backoff cap.
@@ -23,7 +27,7 @@ function cooldownFor(result, previous, now) {
     consecutiveFailures: count,
     lastAttemptAt: now.toISOString(),
     nextRetryAt: new Date(next).toISOString(),
-    reason: blocked ? 'access-denied' : missing ? 'missing-endpoint' : limited ? 'rate-limited' : 'source-error',
+    reason: blocked ? 'access-denied' : missing ? 'missing-endpoint' : limited ? 'rate-limited' : local ? 'local-tools-unavailable' : 'source-error',
     lastError: result.error || failures[0].error,
   };
 }
@@ -50,7 +54,7 @@ export function prioritizePowerSources(sources) {
   return [...sources].sort((a, b) => Number(isFood(b)) - Number(isFood(a)));
 }
 
-export async function runScheduledPowerSource(source, previousReport, collect, now = new Date()) {
+export async function runScheduledPowerSource(source, previousReport, collect, now = new Date(), couponRuntime) {
   const sameMerchant = previousReport?.sources?.filter(item => item.source === source.name) || [];
   const previous = sameMerchant.find(item => item.url === source.url)
     || sameMerchant.find(item => ['access-denied', 'rate-limited'].includes(item.cooldown?.reason)
@@ -69,6 +73,18 @@ export async function runScheduledPowerSource(source, previousReport, collect, n
   }
   const pageCooldowns = Object.fromEntries(Object.entries(previous?.pageCooldowns || {})
     .filter(([, value]) => timestamp(value.nextRetryAt) > +now));
+  // The Austrian coupon index only leads to media. Don't spend a request
+  // when this runner cannot verify it. Keep prior merchant state unchanged.
+  if (source.couponMedia === 'nordsee-at-v1' && couponRuntime?.available === false) {
+    return withSeedMaintenance(source, {
+      source: source.name, url: source.url, sourceKind: 'official-food', status: 'deferred',
+      operationalStatus: 'coupon-tools-unavailable', error: 'coupon-tools-unavailable',
+      deals: 0, rows: [], durationMs: 0, cooldown, pageCooldowns,
+      localTools: { stage: /^(packages|ffmpeg|ffprobe|pdfimages|pdfinfo|pdftotext|pdftoppm|tesseract)$/.test(couponRuntime.stage)
+        ? couponRuntime.stage : 'unknown', retryOnNextEligibleRun: true,
+        missingPackages: (couponRuntime.missing || '').split(' ').filter(pkg => /^(ffmpeg|poppler-utils|tesseract-ocr(?:-deu|-eng)?)$/.test(pkg)) },
+    }, previous?.seedMaintenance);
+  }
   const previousDetailUrl = source.cashbackCampaigns ? previous?.pages?.findLast(page => page.url !== source.url)?.url : undefined;
   // Only a local PDF layout failure qualifies, and only on a later admitted
   // run. Provider denials, rate limits and transport failures never switch URL.

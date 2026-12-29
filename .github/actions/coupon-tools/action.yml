@@ -16,11 +16,12 @@ runs:
         import fs from 'node:fs';
         import { inspectCouponTools } from './scripts/coupon-tools-preflight.mjs';
         let needed = process.env.FORCE_COUPON_TOOLS === 'true';
-        for (const f of fs.readdirSync('docs').filter(f=>/^deals-pending.*\.json$/.test(f))) {
+        for (const f of fs.readdirSync('docs').filter(f=>/^deals(?:-pending.*)?\.json$/.test(f))) {
           const b = JSON.parse(fs.readFileSync('docs/'+f,'utf8'));
           if ((Array.isArray(b)?b:b.deals||[]).some(d=>d.evidence?.media)) needed = true;
         }
         const inspection = inspectCouponTools(undefined, { retryProbe: true });
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, `requested=${needed}\n`);
         const installed = inspection.available;
         if (installed) needed = false;
         fs.appendFileSync(process.env.GITHUB_OUTPUT,`needed=${needed}\npackages=${inspection.packages.join(' ')}\n`);
@@ -56,12 +57,13 @@ runs:
       run: |
         node --input-type=module <<'NODE'
         import fs from 'node:fs';
-        import { inspectCouponTools } from './scripts/coupon-tools-preflight.mjs';
-        const result = inspectCouponTools(undefined, { retryProbe: true });
-        fs.appendFileSync(process.env.GITHUB_ENV, `COUPON_TOOLS_AVAILABLE=${result.available ? '1' : '0'}\nCOUPON_TOOLS_MISSING=${result.packages.join(' ')}\n`);
-        if (!result.available && '${{ steps.need.outputs.needed }}' === 'true') {
-          console.log('::warning::Coupon verification deferred until the next eligible run. Missing packages: ' + result.packages.join(', '));
+        import { inspectCouponRuntime } from './scripts/coupon-tools-preflight.mjs';
+        const result = inspectCouponRuntime();
+        fs.appendFileSync(process.env.GITHUB_ENV, `COUPON_TOOLS_AVAILABLE=${result.available ? '1' : '0'}\nCOUPON_TOOLS_MISSING=${result.packages.join(' ')}\nCOUPON_TOOLS_STAGE=${result.stage}\n`);
+        const reason = result.packages.length ? 'missing ' + result.packages.join(', ') : 'local fixture failed at ' + result.stage;
+        if (!result.available && '${{ steps.need.outputs.requested }}' === 'true') {
+          console.log('::warning::Coupon verification deferred until the next eligible run: ' + reason);
         }
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, result.available
-          ? 'Coupon media tools ready.\n' : 'Coupon media verification deferred: missing ' + result.packages.join(', ') + '. No media offer may bypass verification.\n');
+          ? 'Local coupon PDF rendering and OCR verified in German and English.\n' : 'Coupon media verification deferred: ' + reason + '. No media offer may bypass verification.\n');
         NODE

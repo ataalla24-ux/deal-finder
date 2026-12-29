@@ -9,7 +9,7 @@ import {POWER_FOOD_SOURCES,isAllowedFoodUrl} from '../scraper/power-food-sources
 import {verifyOfficialFoodDeal} from '../scraper/power-food-verification.js';
 import {crawlFoodSource} from '../scraper/power-food-crawler.js';
 import {runScheduledPowerSource} from '../scraper/power-source-scheduling.js';
-import {inspectCouponTools} from './coupon-tools-preflight.mjs';
+import {inspectCouponTools,inspectCouponRuntime} from './coupon-tools-preflight.mjs';
 import {applyCardEditorial} from '../scraper/deal-card-editor.js';
 import {reviewedRestaurantCards, allowedRestaurantCouponAsset} from '../scraper/reviewed-restaurant-coupons.js';
 import fs from 'node:fs';
@@ -43,6 +43,54 @@ test('coupon preflight retries only transient local probes and never accepts a f
   assert.equal(runs.filter(c=>c==='pdfimages').length,2);
   assert.equal(runs.filter(c=>c==='ffmpeg').length,1);
   assert.deepEqual(result.packages,['tesseract-ocr-deu','tesseract-ocr-eng']);
+});
+
+test('coupon preflight exercises PDF conversion and both OCR data files, and fails closed on bad output', t=>{
+  const outputs = {pdfinfo:'Pages: 1',pdfimages:'page num',pdftotext:'Gratis Kaffee',pdftoppm:'PNG',
+    ffprobe:'720x280', ffmpeg:'gray',tesseract:'Kaffee Coffee'};
+  const probe = failure=>inspectCouponRuntime((cmd,args,options)=>{
+    if(args.includes('--list-langs')) return {status:0,stderr:'deu\neng\n'};
+    if(!options.input) return {status:0};
+    assert.ok(options.timeout<=8000);
+    if(cmd.startsWith('pdf')) assert.ok(String(options.input).startsWith('%PDF-'));
+    return {status:0,stdout:(failure===cmd || args.includes(failure))?'wrong-data':outputs[cmd]};
+  });
+  assert.equal(probe('eng').stage,'tesseract');
+  assert.equal(probe('deu').available,false);
+  assert.equal(probe('pdftotext').stage,'pdftotext');
+  assert.equal(probe('none').available,true);
+  assert.equal(inspectCouponRuntime(()=>({status:1})).stage,'packages');
+  if(!inspectCouponTools().available && process.env.REQUIRE_COUPON_PIXEL_TEST!=='1') return t.diagnostic('Native OCR unavailable, simulated stages tested');
+  const result=inspectCouponRuntime();
+  assert.ok(result.available,result.stage);
+});
+
+test('local runner outage costs no merchant requests or extra backoff and never shortens a merchant pause',async()=>{
+  const at=new Date('2026-12-29T10:00:00Z');
+  const unavailable={available:false,stage:'tesseract',missing:'untrusted tesseract-ocr-deu'};
+  const never=()=>assert.fail('no merchant request');
+  let state={sources:[]};
+  for(let i=0;i<3;i++) {
+    const row=await runScheduledPowerSource(source,state,never,new Date(+at+i*3600000),unavailable);
+    assert.equal(row.status,'deferred');
+    assert.equal(row.cooldown,null);
+    assert.equal(row.operationalStatus,'coupon-tools-unavailable');
+    assert.deepEqual(row.localTools,{stage:'tesseract',retryOnNextEligibleRun:true,missingPackages:['tesseract-ocr-deu']});
+    state={sources:[row]};
+  }
+  const recovered=new Date(+at+3*3600000);
+  const fail=async()=>({source:source.name,url:source.url,status:'error',error:'timeout'});
+  const result=await runScheduledPowerSource(source,state,fail,recovered,{available:true});
+  assert.equal(result.cooldown.consecutiveFailures,1);
+  const legacy={...result,cooldown:{...result.cooldown,lastError:'coupon-tools-unavailable',consecutiveFailures:3}};
+  const afterLegacy=await runScheduledPowerSource(source,{sources:[legacy]},fail,new Date(result.cooldown.nextRetryAt));
+  assert.equal(afterLegacy.cooldown.consecutiveFailures,1);
+  const blocked=await runScheduledPowerSource(source,{},async()=>({...await fail(),error:'HTTP 429',retryAt:'2027-01-02T00:00:00Z'}),at);
+  const held=await runScheduledPowerSource(source,{sources:[blocked]},never,recovered,unavailable);
+  assert.deepEqual(held.cooldown,blocked.cooldown);
+  assert.equal(held.cooldown.nextRetryAt,'2027-01-02T00:00:00.000Z');
+  const stale=await runScheduledPowerSource(source,{sources:[held]},never,new Date(held.cooldown.nextRetryAt),unavailable);
+  assert.deepEqual(stale.cooldown,blocked.cooldown);
 });
 
 test('missing coupon tools defer before download, then retry the PDF once at the next permitted Power slot', async()=>{
