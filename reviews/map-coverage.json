@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "totalDeals": 99,
-  "mappedDeals": 58,
+  "mappedDeals": 59,
   "onlineDeals": 29,
-  "unresolvedDeals": 12,
-  "locations": 205,
+  "unresolvedDeals": 11,
+  "locations": 206,
   "deals": [
     {
       "id": "flight-0dab97d50e8cb9191b4f",
@@ -53,13 +53,13 @@
       "brand": "Heeresgeschichtliches Museum",
       "title": "Heeresgeschichtliches Museum – Eintritt frei am 03.01.2027",
       "url": "https://www.hgm.at/besuch/heeresgeschichtliches-museum/oeffnungszeiten-und-preise",
-      "place": "Wien · Standort folgt",
-      "status": "needs-review",
-      "reason": "missing-exact-address",
+      "place": "Arsenal 1, 1030 Wien | Heeresgeschichtliches Museum | Arsenal 1, 1030 Wien",
+      "status": "mapped",
+      "reason": "named-venue",
       "channel": "onsite-or-unknown",
-      "locationCount": 0,
-      "needsReview": true,
-      "fingerprint": "7b2b2dbe69a7b803c13a5ae2",
+      "locationCount": 1,
+      "needsReview": false,
+      "fingerprint": "8c3fb5a4a45583c3e6c3f08d",
       "failures": []
     },
     {
@@ -75,7 +75,8 @@
       "needsReview": true,
       "fingerprint": "e7bdae1cafeb8fedf2dfea3d",
       "failures": [
-        "request-budget"
+        "geocode-cooldown",
+        "no-exact-coordinate-match"
       ]
     },
     {
@@ -1398,11 +1399,11 @@
   "regularDeals": 99,
   "businessDeals": 0,
   "sourceDiscovery": {
-    "generatedAt": "2026-12-29T23:20:38.912Z",
+    "generatedAt": "2026-12-29T23:28:09.559Z",
     "totalDeals": 99,
     "enrichedDeals": 0,
     "candidateDeals": 0,
-    "cacheHits": 7,
+    "cacheHits": 9,
     "requests": 0,
     "deals": [
       {
@@ -1435,10 +1436,10 @@
       {
         "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
         "brand": "Heeresgeschichtliches Museum",
-        "status": "needs-review",
-        "reason": "evidence-not-current",
+        "status": "mapped",
+        "reason": "named-venue",
         "cacheHit": false,
-        "fingerprint": "7b2b2dbe69a7b803c13a5ae2",
+        "fingerprint": "8c3fb5a4a45583c3e6c3f08d",
         "candidates": []
       },
       {
@@ -1658,8 +1659,8 @@
         "id": "power-food-9b26ff9591c7",
         "brand": "NORDSEE",
         "status": "needs-review",
-        "reason": "request-budget",
-        "cacheHit": false,
+        "reason": "offer-heading-mismatch",
+        "cacheHit": true,
         "fingerprint": "b64253481a8d6b20b6cffaec",
         "candidates": [],
         "sourceUrl": "https://www.nordsee.com/at/coupons"
@@ -1975,8 +1976,8 @@
         "id": "power-food-eca409ce31f3",
         "brand": "NORDSEE",
         "status": "needs-review",
-        "reason": "request-budget",
-        "cacheHit": false,
+        "reason": "offer-heading-mismatch",
+        "cacheHit": true,
         "fingerprint": "44838e14b1463e364e740760",
         "candidates": [],
         "sourceUrl": "https://www.nordsee.com/at/coupons"
