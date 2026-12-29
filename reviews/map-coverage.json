@@ -1,11 +1,25 @@
 {
   "schemaVersion": 2,
-  "totalDeals": 99,
+  "totalDeals": 100,
   "mappedDeals": 59,
   "onlineDeals": 29,
-  "unresolvedDeals": 11,
+  "unresolvedDeals": 12,
   "locations": 206,
   "deals": [
+    {
+      "id": "benefit-drei-plus-bc9830c4ee323086",
+      "brand": "Eislaufplatz Schönbrunn",
+      "title": "Drei: 50 % auf zwei Eislauftickets in Schönbrunn",
+      "url": "https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/",
+      "place": "Wien · Standort folgt",
+      "status": "needs-review",
+      "reason": "missing-exact-address",
+      "channel": "onsite-or-unknown",
+      "locationCount": 0,
+      "needsReview": true,
+      "fingerprint": "3f616c0ba0abf5a7d56c7bc2",
+      "failures": []
+    },
     {
       "id": "flight-0dab97d50e8cb9191b4f",
       "brand": "Ryanair",
@@ -75,7 +89,7 @@
       "needsReview": true,
       "fingerprint": "e7bdae1cafeb8fedf2dfea3d",
       "failures": [
-        "Address service HTTP 500",
+        "geocode-cooldown",
         "no-exact-coordinate-match"
       ]
     },
@@ -1396,16 +1410,26 @@
       "failures": []
     }
   ],
-  "regularDeals": 99,
+  "regularDeals": 100,
   "businessDeals": 0,
   "sourceDiscovery": {
-    "generatedAt": "2026-12-29T23:46:10.816Z",
-    "totalDeals": 99,
+    "generatedAt": "2026-12-29T23:49:18.697Z",
+    "totalDeals": 100,
     "enrichedDeals": 0,
     "candidateDeals": 0,
     "cacheHits": 9,
     "requests": 0,
     "deals": [
+      {
+        "id": "benefit-drei-plus-bc9830c4ee323086",
+        "brand": "Eislaufplatz Schönbrunn",
+        "status": "needs-review",
+        "reason": "request-budget",
+        "cacheHit": false,
+        "fingerprint": "3f616c0ba0abf5a7d56c7bc2",
+        "candidates": [],
+        "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/eislaufplatz-schoenbrunn/"
+      },
       {
         "id": "flight-0dab97d50e8cb9191b4f",
         "brand": "Ryanair",
