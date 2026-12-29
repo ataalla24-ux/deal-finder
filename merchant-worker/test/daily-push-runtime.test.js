@@ -85,6 +85,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/deal-removal-recovery.js',
     'referrals-worker/src/scheduled-source-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
+    'referrals-worker/src/community-offer-identity.js',
     'referrals-worker/src/deal-push-copy.js', 'referrals-worker/src/deal-tip-time.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
     'referrals-worker/src/editorial-push.js', 'referrals-worker/src/alert-selection.js', 'referrals-worker/src/alert-preferences.js',
