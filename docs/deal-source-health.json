@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-29T22:28:12.367Z",
+  "generatedAt": "2026-12-29T22:32:15.817Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-29T09:55:31.560Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-29T20:40:37.516Z",
-        "attempted": 0,
+        "observedAt": "2026-12-29T22:27:48.727Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-30T22:26:27.840Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-29T09:55:31.560Z",
+        "observedAt": "2026-12-29T22:27:48.727Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-29T09:55:31.560Z",
+        "observedAt": "2026-12-29T22:27:48.727Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 325,
-    "uniqueCandidates": 314,
-    "distinctCandidates": 319,
+    "totalCandidates": 328,
+    "uniqueCandidates": 317,
+    "distinctCandidates": 322,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -659,34 +659,34 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 74,
-        "totalDeals": 57,
+        "totalDeals": 60,
         "fresh1dCount": 4
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 56,
+        "coverageScore": 54,
         "totalDeals": 29,
         "fresh1dCount": 29
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 44,
+        "coverageScore": 42,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 42,
+        "coverageScore": 40,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 41,
+        "coverageScore": 39,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -734,7 +734,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 54,
-        "totalDeals": 57
+        "totalDeals": 60
       },
       {
         "sourceKey": "tiktok",
@@ -934,43 +934,43 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 57,
-      "uniqueDeals": 53,
+      "totalDeals": 60,
+      "uniqueDeals": 56,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 4,
-      "fresh7dCount": 56,
-      "viennaCount": 41,
-      "foodDrinkCount": 21,
+      "fresh7dCount": 58,
+      "viennaCount": 43,
+      "foodDrinkCount": 23,
       "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Davor holt euch das Popcorn Chicken, richtig knusprig und heiß 🔥onlynoodle_ ⠀ 🍜 Biang Biang Nudeln mit Garnelen um 15,90 € 📍 Only Noodle",
-        "10 % auf alles 🍫 -15 % auf Süßwaren",
-        "15 % auf Süßes & Snacks, Panettone, Pandoro & Cannoli –10 % auf Pasta, Saucen, Kaffee, Öl"
+        "❤️ 🔥 Silvester-Grillplatte für 4 Personen ▪️ Köstliche Grillspezialitäten ▪️ 4 Somun ▪️ 2x Kajmak ▪️ 2x Ajvar 💰 Alles zusammen für nur 100",
+        "📅 Angebot gültig vom 24.12. bis 31.12.2026. ⚠️ **Das Angebot gilt ausschließlich bei Selbstabholung im Geschäft – keine Lieferung!** 📍 Çiğ",
+        "17:00 Uhr 5 Gänge um 49 € (vegetarisch 44 €) Das ganze Menü, nur früher"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-29T20:51:59.356Z",
-        "finishedAt": "2026-12-29T20:52:28.486Z",
-        "observedAt": "2026-12-29T20:52:28.486Z",
+        "startedAt": "2026-12-29T22:10:37.137Z",
+        "finishedAt": "2026-12-29T22:29:26.563Z",
+        "observedAt": "2026-12-29T22:29:26.563Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 4,
+          "freshPostsFetched": 3893,
+          "freshlyVerified": 6,
           "retained": 54,
-          "newCollectorIds": 3
+          "newCollectorIds": 2
         },
         "lastSuccessfulAt": "2026-12-29T02:28:48.522Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
+        "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 1,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -986,15 +986,15 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
+      "averageQualityScore": 86.7,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 23
+          "count": 24
         },
         {
           "value": "essen",
-          "count": 17
+          "count": 19
         },
         {
           "value": "kultur",
@@ -1015,12 +1015,12 @@
       ],
       "topTypes": [
         {
-          "value": "gratis",
-          "count": 29
+          "value": "rabatt",
+          "count": 31
         },
         {
-          "value": "rabatt",
-          "count": 28
+          "value": "gratis",
+          "count": 29
         }
       ],
       "issues": [
@@ -1130,7 +1130,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1156,12 +1156,12 @@
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-29T09:55:31.560Z",
-        "observedAt": "2026-12-29T09:55:31.560Z",
+        "finishedAt": "2026-12-29T22:27:48.727Z",
+        "observedAt": "2026-12-29T22:27:48.727Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 1,
+          "discoveredCandidates": 2,
           "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1384,9 +1384,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 44,
+      "coverageScore": 42,
       "precisionScore": 35,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gemeinde",
@@ -1452,9 +1452,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 42,
+      "coverageScore": 40,
       "precisionScore": 36,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "freikirchen",
@@ -1520,7 +1520,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 39,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1588,9 +1588,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gutscheine",
@@ -1671,7 +1671,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 56,
+      "coverageScore": 54,
       "precisionScore": 28,
       "sourceWeightScore": 32
     },
@@ -1782,7 +1782,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 39,
+      "coverageScore": 38,
       "precisionScore": 48,
       "sourceWeightScore": 37
     },
@@ -1884,9 +1884,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 40,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 42,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "vienna-websites",
@@ -1983,7 +1983,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 61,
-      "coverageScore": 20,
+      "coverageScore": 19,
       "precisionScore": 67,
       "sourceWeightScore": 44
     },
@@ -2062,7 +2062,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 58,
       "sourceWeightScore": 38
     },
@@ -2129,7 +2129,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 26,
       "sourceWeightScore": 21
     },
@@ -2195,7 +2195,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 13,
+      "coverageScore": 12,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },
@@ -2261,7 +2261,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 13,
+      "coverageScore": 12,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },
@@ -2327,7 +2327,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 13,
+      "coverageScore": 12,
       "precisionScore": 54,
       "sourceWeightScore": 32
     },

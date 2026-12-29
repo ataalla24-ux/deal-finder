@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T22:31:09.455Z",
+  "checkedAt": "2026-12-29T22:34:18.516Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-28T22:31:09.455Z",
-      "untilExclusive": "2026-12-29T22:31:09.455Z",
+      "from": "2026-12-28T22:34:18.516Z",
+      "untilExclusive": "2026-12-29T22:34:18.516Z",
       "total": {
         "slack": 6,
         "approved": 1,
@@ -94,8 +94,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-15T22:31:09.455Z",
-      "untilExclusive": "2026-12-29T22:31:09.455Z",
+      "from": "2026-12-15T22:34:18.516Z",
+      "untilExclusive": "2026-12-29T22:34:18.516Z",
       "total": {
         "slack": 138,
         "approved": 16,
@@ -213,7 +213,7 @@
     ],
     "instagram": {
       "intake": {
-        "asOf": "2026-12-29T22:10:37.137Z",
+        "asOf": "2026-12-29T22:32:53.926Z",
         "stale": false,
         "balanced": true,
         "openOperational": 477,
@@ -245,7 +245,36 @@
         "accepted": 4,
         "missingOriginal": 21
       },
-      "repeatReads": null
+      "repeatReads": {
+        "asOf": "2026-12-29T22:10:37.137Z",
+        "stale": false,
+        "control": {
+          "profiles": 0,
+          "scouts": 0,
+          "exactWeekday": 0,
+          "approaching": 0,
+          "shifted": 0,
+          "attempts": 0,
+          "reads": 0,
+          "nearTarget": 0,
+          "newerPosts": 0,
+          "withinHour": 0,
+          "lagMinutes": 0
+        },
+        "timed": {
+          "profiles": 0,
+          "scouts": 0,
+          "exactWeekday": 0,
+          "approaching": 0,
+          "shifted": 0,
+          "attempts": 0,
+          "reads": 0,
+          "nearTarget": 0,
+          "newerPosts": 0,
+          "withinHour": 0,
+          "lagMinutes": 0
+        }
+      }
     },
     "sourceChecks": {
       "measured": 17,
@@ -256,13 +285,13 @@
     },
     "elapsedEndDates": 0,
     "media": {
-      "open": 58,
+      "open": 183,
       "over24h": 1,
       "fresh": true,
-      "postsFetched": 0,
+      "postsFetched": 3893,
       "analyzed": 0,
       "ocr": 0,
-      "cached": 0,
+      "cached": 39,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -283,9 +312,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-29T22:28:12.367Z",
-    "inventoryCandidates": 325,
-    "inventoryDistinct": 319,
+    "observedAt": "2026-12-29T22:32:15.817Z",
+    "inventoryCandidates": 328,
+    "inventoryDistinct": 322,
     "sources": [
       {
         "source": "wien-combined",
@@ -316,23 +345,23 @@
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-29T20:52:28.486Z",
-        "startedAt": "2026-12-29T20:51:59.356Z",
-        "finishedAt": "2026-12-29T20:52:28.486Z",
+        "observedAt": "2026-12-29T22:29:26.563Z",
+        "startedAt": "2026-12-29T22:10:37.137Z",
+        "finishedAt": "2026-12-29T22:29:26.563Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 4,
+          "freshPostsFetched": 3893,
+          "freshlyVerified": 6,
           "retained": 54,
-          "newCollectorIds": 3
+          "newCollectorIds": 2
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 3,
+          "uniqueCollectorCandidates": 2,
           "currentVienna": null,
-          "confirmedSlack": 1,
-          "confirmedApproved": 1,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
           "observedPublic": null
         }
       },
@@ -364,13 +393,13 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-29T09:55:31.560Z",
+        "observedAt": "2026-12-29T22:27:48.727Z",
         "startedAt": null,
-        "finishedAt": "2026-12-29T09:55:31.560Z",
+        "finishedAt": "2026-12-29T22:27:48.727Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "discoveredCandidates": 1,
+          "discoveredCandidates": 2,
           "acceptedDeals": 1
         },
         "matched": {
@@ -977,18 +1006,18 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-29T22:29:29.550Z",
-    "runId": "52621505283",
-    "checked": 26,
+    "observedAt": "2026-12-29T22:33:15.741Z",
+    "runId": "52621539354",
+    "checked": 27,
     "sourceValid": 0,
-    "blocked": 26,
+    "blocked": 27,
     "reasonOccurrences": {
       "source-url-invalid": 7,
-      "vienna-unproven": 10,
+      "vienna-unproven": 11,
       "contest": 6,
       "outside-source-age": 7,
       "expired": 7,
-      "other": 4,
+      "other": 5,
       "excluded-source": 1,
       "offer-not-proven": 2
     },
@@ -1302,15 +1331,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-29T22:27:48.727Z",
+      "retryAt": "2026-12-30T22:26:27.840Z"
+    },
+    {
       "lane": "instagram-profiles",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-29T09:55:31.560Z",
+      "observedAt": "2026-12-29T22:27:48.727Z",
       "retryAt": "2026-12-31T19:10:39.890Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-29T09:55:31.560Z",
+      "observedAt": "2026-12-29T22:27:48.727Z",
       "retryAt": "2026-12-31T19:10:39.890Z"
     }
   ],
