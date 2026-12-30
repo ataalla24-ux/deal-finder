@@ -2,9 +2,147 @@
   "schemaVersion": 1,
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "updatedAt": "2026-12-28T15:12:12.621Z",
+  "updatedAt": "2026-12-30T16:27:06.758Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "52791030366",
+        "headSha": "50d3df4aade30cf9f66ecf849018bb7caf95d5d6",
+        "checkoutSha": "50d3df4aade30cf9f66ecf849018bb7caf95d5d6",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52791030366"
+      },
+      "runId": "food3-2026-12-30T16:27:06.758Z",
+      "sourceKey": "food3",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "status": "completed",
+      "startedAt": "2026-12-30T16:25:16.197Z",
+      "finishedAt": "2026-12-30T16:27:06.758Z",
+      "durationMs": 110561,
+      "outputFile": "docs/deals-pending-food3.json",
+      "counts": {
+        "rawCandidates": 3,
+        "normalizedCandidates": 4,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "work": {
+          "opening": 74,
+          "received": 3,
+          "added": 1,
+          "repeated": 2,
+          "closed": 0,
+          "merged": 0,
+          "pending": 72,
+          "awaitingDelivery": 3,
+          "observed": 3,
+          "pendingByReason": {
+            "missing-original-offer": 1
+          },
+          "heldAgentResults": 0
+        },
+        "gastroYield": {
+          "schemaVersion": 1,
+          "indexRows": 3,
+          "successfulIndexes": 3,
+          "validUrls": 3,
+          "concreteUrls": 3,
+          "searchCandidates": 3,
+          "freshNormalized": 1,
+          "freshVerified": 0,
+          "newVerified": 0,
+          "newVerifiedPairs": 0
+        },
+        "agentStatus": "completed",
+        "creditsUsed": 0,
+        "configuredSources": 6,
+        "attemptedSources": 3,
+        "completedSources": 3,
+        "targetsPerRun": 3,
+        "agentTimeoutSeconds": 120,
+        "maxCreditsPerTarget": 300,
+        "sourceStats": [
+          {
+            "url": "https://www.instagram.com/explore/tags/fruehstuecksdealwien/",
+            "status": "completed",
+            "rawCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "creditsFinal": true,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/allyoucaneatvienna/",
+            "status": "completed-search",
+            "rawCandidates": 1,
+            "searchCandidates": 1,
+            "creditsUsed": 0,
+            "searchOnly": true,
+            "replaces": "https://www.instagram.com/explore/tags/lunchdealwien/",
+            "indexRows": 1,
+            "validUrls": 1,
+            "concreteUrls": 1,
+            "normalizedCandidates": 1,
+            "freshNormalized": 1,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
+            "status": "completed-search",
+            "rawCandidates": 2,
+            "searchCandidates": 2,
+            "creditsUsed": 0,
+            "indexRows": 2,
+            "validUrls": 2,
+            "concreteUrls": 2,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          }
+        ],
+        "uncertainAgentCharges": 0,
+        "retainedPreviousDeals": 0,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 0,
+        "verifier": {
+          "statusCounts": {},
+          "verifiedOriginalPosts": 0,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 0
+        }
+      },
+      "constraints": {},
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -13529,250 +13667,6 @@
       "errors": [
         "https://www.instagram.com/explore/tags/lunchdealwien/: Firecrawl Agent nach 120s abgebrochen",
         "https://www.instagram.com/explore/tags/neueröffnungwien/: Firecrawl Agent nach 120s abgebrochen"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "food3-2026-09-26T07:21:39.298Z",
-      "sourceKey": "food3",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "status": "completed-with-errors",
-      "startedAt": "2026-09-26T07:19:20.773Z",
-      "finishedAt": "2026-09-26T07:21:39.298Z",
-      "durationMs": 138525,
-      "outputFile": "docs/deals-pending-food3.json",
-      "counts": {
-        "rawCandidates": 16,
-        "normalizedCandidates": 16,
-        "verifiedCandidates": 5,
-        "previousDeals": 3,
-        "acceptedDeals": 5,
-        "rejectedDeals": 13
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 13
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-12n466b",
-            "title": "Instagram: Kommt vorbei und überzeugt euch selbst vom Geschmack, über den ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddi7seUIwKD/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-lik98i",
-            "title": "Instagram: Probiere die vegetarische Variante unserer borderless Pizza Address",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdqybXao8fP/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1d95fu9",
-            "title": "Instagram: Nothing to see here, just a terrace, some crispy classics, guilt-free ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdjpjYxDYYB/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-qk8vqp",
-            "title": "Instagram: Der Moment, wenn alles draufkommt. Saftiges Fleisch, Gemüse, Sauce ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdoAxhbjUSB/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-b2x6m",
-            "title": "Instagram: Ein Frühstück, nach dem du kein Mittagessen mehr ... - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddt1vmPjSDZ/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-19a3v5g",
-            "title": "Instagram: Bahn Kebab & Pizza, Favoritenstraße 74, 1040 Wien #wien ... - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddobs4vjbJk/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-6x1uln",
-            "title": "Instagram: Weihnachtsfeier mal anders. Gemeinsam feiern ... - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdmI4BGCmTm/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-g093he",
-            "title": "Instagram: ️ Mittagspause im Schlossquadrat Gutes Essen, entspannte ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddg3bDtilOt/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-lik98i",
-            "title": "Instagram: Probiere die vegetarische Variante unserer borderless Pizza Address",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdqybXao8fP/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-7lzfoi",
-            "title": "Instagram: Chickenplus Wien on Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddd4gbqIwGW/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1d95fu9",
-            "title": "Instagram: Nothing to see here, just a terrace, some crispy classics, guilt-free ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdjpjYxDYYB/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-2pfqua",
-            "title": "Instagram: A hearty lunch is always a good idea Wenn der Tag lang ist, darf das ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Dds382-Af7X/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-7yo7gu",
-            "title": "Instagram: hellenicmarket.at Besuche uns hier: 1. Filiale Wiedner ... - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdhDjjfCCWT/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "agentStatus": "completed-with-errors",
-        "creditsUsed": 0,
-        "configuredSources": 6,
-        "attemptedSources": 3,
-        "completedSources": 2,
-        "targetsPerRun": 3,
-        "agentTimeoutSeconds": 120,
-        "maxCreditsPerTarget": 300,
-        "sourceStats": [
-          {
-            "url": "https://www.instagram.com/explore/tags/wienessen/",
-            "status": "completed-search",
-            "rawCandidates": 9,
-            "searchCandidates": 9,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/viennafood/",
-            "status": "completed-search",
-            "rawCandidates": 7,
-            "searchCandidates": 7,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
-            "status": "failed",
-            "rawCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0,
-            "error": "Firecrawl Agent nach 120s abgebrochen"
-          }
-        ],
-        "retainedPreviousDeals": 3,
-        "prunedPreviousDeals": 0,
-        "duplicateCandidatesMerged": 3,
-        "verifier": {
-          "statusCounts": {
-            "verified-meta-graph": 3,
-            "verified-original-post": 2
-          },
-          "verifiedOriginalPosts": 2,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 1
-        }
-      },
-      "constraints": {},
-      "errors": [
-        "https://www.instagram.com/explore/tags/fooddealsvienna/: Firecrawl Agent nach 120s abgebrochen"
       ]
     }
   ]
