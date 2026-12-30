@@ -5,7 +5,7 @@ import { offerTerms } from './offer-terms.mjs';
 import { reviewedRedemption } from './reviewed-redemption.mjs';
 import { polishHtml } from './polish-website.mjs';
 import { dealPhoto } from './deal-photos.mjs';
-import { websiteDealArticle, reviewedViennaListing } from './website-deal-articles.mjs';
+import { websiteDealArticle, reviewedViennaListing, needsViennaListing } from './website-deal-articles.mjs';
 import { districtGuideLinks } from './blog-district-guides.mjs';
 import { matchingScheduledOffer, viennaInstant } from '../scraper/explicit-offer-period.js';
 import path from 'path';
@@ -140,13 +140,55 @@ function afterDay(day) {
   return parseDate(viennaInstant(tomorrow, '00:00'));
 }
 
-function currentValidity(deal, now, listing = null) {
-  if (deal.validity?.status === 'blocked' || deal.pipelineLifecycle?.manualDecision === 'rejected') return null;
-  const publishedTwoStage = isPublishedTwoStage(deal, now);
-  if (deal.approvalPublicationMode === 'two-stage-v1' && !publishedTwoStage) return null;
+// The committed app feed is the source of truth. A URL or a future
+// expiry alone is not a publication decision. Older records without a
+// lifecycle need an exact, previously reviewed listing or article match.
+function websiteCandidates(feed, now, mappedAddresses) {
   const today = dateOnly(now);
+  return feed.deals.flatMap(deal => {
+    if (!deal?.id || deal.hidden || isFlightDeal(deal) || deal.approvalBlock
+      || deal.metaGraphBlockingReason || deal.metaGraphIsRepost
+      || (deal.validity?.status && !['ok', 'warning'].includes(deal.validity.status))) return [];
+    const publishedTwoStage = Boolean(isPublishedTwoStage(deal, now));
+    const listing = reviewedViennaListing(deal, today);
+    if ((!listing && needsViennaListing(deal.id)) || (listing?.calendar && !publishedTwoStage)) return [];
+    if (!publishedTwoStage) {
+      if (deal.approvalPublicationMode) return [];
+      const lifecycle = deal.pipelineLifecycle;
+      if (lifecycle) {
+        if (lifecycle.stage !== 'published' || lifecycle.manualDecision !== 'approved'
+          || !(Date.parse(lifecycle.publishedAt || deal.publishedAt) <= +now)) return [];
+      } else if (!listing && !websiteDealArticle(deal, BLOG_DIR, +now)) return [];
+    }
+    const sourceUrl = safeUrl(deal.url);
+    const displayTitle = cleanTitle(deal.title, deal.brand);
+    if (!sourceUrl || displayTitle.length < 8 || (Number(deal.qualityScore || 0) <= 0
+      && /:[a-z0-9_+-]+:|#[^\s#]+|\.{3,}/i.test(String(deal.title || '')))) return [];
+    // Only verified map points bound to this ID may supply a missing city.
+    const local = deal.viennaVerified === true || mappedAddresses.has(deal.id);
+    if (deal.city && !/\b(?:Wien|Vienna)\b/i.test(deal.city) && !listing && !local) return [];
+    if (!isViennaDeal(deal) && !/\bWien\b/.test(listing?.location || '') && !local) return [];
+    const calendar = listing?.calendar;
+    const schedule = deal.expirySource === 'approved-original-schedule' ? matchingScheduledOffer(deal) : null;
+    const datedBenefit = publishedTwoStage && local
+      && ['gratis', 'freebie', 'bogo', 'gutschein', 'rabatt'].includes(deal.type)
+      && (schedule || calendarDate(deal.validOn) || (calendarDate(deal.validFrom) && calendarDate(deal.validUntil)));
+    const category = String(deal.category || '').toLowerCase();
+    if (EXCLUDED_CATEGORIES.has(category) && !(category === 'events' && (calendar || datedBenefit))) return [];
+    if (['info', 'event'].includes(deal.type)) return [];
+    return [{ ...deal, listing, publishedTwoStage, sourceUrl, displayTitle, schedule,
+      preview: Boolean(calendar || datedBenefit) }];
+  });
+}
+
+function currentValidity(deal, now, listing = null) {
+  const { publishedTwoStage } = deal;
+  const today = dateOnly(now);
+  const exactClock = ['minute', 'time'].includes(deal.expiresPrecision);
+  if (exactClock && (!calendarDate(deal.expires) || !(Date.parse(deal.expires) > +now))) return null;
+  if (listing?.calendar && !listing.calendar.days.includes(today)) return null;
   if (deal.expirySource === 'approved-original-schedule') {
-    const schedule = matchingScheduledOffer(deal);
+    const schedule = deal.schedule;
     if (!schedule?.days.includes(today)) return null;
     const end = schedule.endTime ? viennaInstant(today, schedule.endTime) : '';
     if (schedule.startTime && (+now < Date.parse(viennaInstant(today, schedule.startTime))
@@ -171,14 +213,26 @@ function currentValidity(deal, now, listing = null) {
     });
     if (starts.some(start => start > today)) return null;
   }
+  // A separately verified closing time can be earlier than the app's
+  // day-level expiry. Never treat a synthetic noon stamp as a closing time.
+  const closingTime = listing?.calendar?.endTimes?.[today];
+  if (closingTime) {
+    const closing = viennaInstant(today, closingTime);
+    if (!closing || +now >= Date.parse(closing)) return null;
+    const exact = exactClock && parseDate(deal.expires);
+    const cutoff = exact && +exact < Date.parse(closing) ? exact : parseDate(closing);
+    if (+cutoff <= +now || (validOn && validOn !== today) || (validUntil && validUntil < today)) return null;
+    return { expiryDate: cutoff, expiryRaw: cutoff.toISOString(), expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: true };
+  }
   // Day-only sentinels must keep the Vienna calendar day. An explicit
   // earlier time on that same day wins, even for legacy recurring records.
   const day = validOn || validUntil;
   const end = parseDate(deal.expires);
-  if (day && end && dateOnly(end) === day && /T\d\d:\d\d/.test(deal.expires)
-    && !/T23:59:59(?:\.999)?Z$/.test(deal.expires)
-    && (['time', 'minute'].includes(deal.expiresPrecision) || deal.expiryKind === 'recurring'
-      || (!deal.expiresPrecision && !/:59:59(?:\.999)?Z$/.test(deal.expires)))) {
+  const earlierClock = day && end && (exactClock ? +end < +afterDay(day)
+    : dateOnly(end) === day && /T\d\d:\d\d/.test(deal.expires)
+      && !/T23:59:59(?:\.999)?Z$/.test(deal.expires)
+      && (deal.expiryKind === 'recurring' || (!deal.expiresPrecision && !/:59:59(?:\.999)?Z$/.test(deal.expires))));
+  if (earlierClock) {
     if (+now >= +end || (validOn && validOn !== today)) return null;
     return { expiryDate: end, expiryRaw: deal.expires, expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: true };
   }
@@ -198,6 +252,11 @@ function currentValidity(deal, now, listing = null) {
   if (!unknownEnd && /^\d{4}-\d{2}-\d{2}$/.test(deal.expires)) {
     if (deal.expires < today) return null;
     return { expiryDate: afterDay(deal.expires), expiryRaw: deal.expires, expiryDay: deal.expires, expiryLabel: 'Gültig bis' };
+  }
+  if (expiryDate && !unknownEnd && deal.expiresPrecision === 'day') {
+    const expiryDay = calendarDate(deal.expires);
+    if (!expiryDay || expiryDay < today) return null;
+    return { expiryDate: afterDay(expiryDay), expiryRaw: expiryDay, expiryDay, expiryLabel: 'Gültig bis' };
   }
   if (expiryDate && expiryDate.getTime() <= now.getTime()) return null;
   if (expiryDate && !unknownEnd) {
@@ -385,36 +444,16 @@ function combineVariants(deals) {
   return deals.filter(deal => !others.includes(deal));
 }
 
-function selectDeals(feed, now, mappedAddresses) {
-  const today = dateOnly(now);
-  const deals = (Array.isArray(feed.deals) ? feed.deals : [])
-    .filter((deal) => !isFlightDeal(deal))
-    .flatMap((deal) => {
-      if (deal.hidden) return [];
-      const listing = reviewedViennaListing(deal, today);
-      if (listing?.calendar && !listing.calendar.days.includes(today)) return [];
-      let validity = currentValidity(deal, now, listing);
-      if (!validity) return [];
-      const sourceUrl = safeUrl(deal.url);
-      const appliedReview = validity.expiryUnknown ? reviewedOffer(deal, now) : null;
-      if (appliedReview) validity = currentValidity({ ...deal, ...appliedReview.fields }, now);
-      if (!validity) return [];
-      return [{
-        ...deal,
-        ...validity,
-        listing,
-        ...appliedReview?.fields,
-        publishedTwoStage: Boolean(isPublishedTwoStage(deal, now)),
-        sourceUrl: appliedReview?.sourceUrl || sourceUrl,
-        displayTitle: cleanTitle(deal.title, deal.brand),
-      }];
-    })
-    .filter((deal) => deal.sourceUrl)
-    .filter(deal => !EXCLUDED_CATEGORIES.has(String(deal.category || '').toLowerCase())
-      || (deal.category === 'events' && deal.listing?.calendar))
-    .filter(deal => isViennaDeal(deal) || /\bWien\b/.test(deal.listing?.location || ''))
-    .filter((deal) => !(Number(deal.qualityScore || 0) <= 0 && /:[a-z0-9_+-]+:|#[^\s#]+|\.{3,}/i.test(String(deal.title || ''))))
-    .filter((deal) => deal.displayTitle.length >= 8)
+function selectDeals(candidates, now, mappedAddresses) {
+  const deals = candidates.flatMap(deal => {
+    let validity = currentValidity(deal, now, deal.listing);
+    if (!validity) return [];
+    const appliedReview = validity.expiryUnknown ? reviewedOffer(deal, now) : null;
+    if (appliedReview) validity = currentValidity({ ...deal, ...appliedReview.fields }, now);
+    if (!validity) return [];
+    return [{ ...deal, ...validity, ...appliedReview?.fields,
+      sourceUrl: appliedReview?.sourceUrl || deal.sourceUrl }];
+  })
     .map(deal => {
       const article = websiteDealArticle(deal, BLOG_DIR, now.getTime());
       deal = reviewedRedemption(deal, now);
@@ -522,7 +561,7 @@ function eligibleDays(deal) {
   if (/freitag und samstag/i.test(text)) return '56';
   if (/samstags und sonntags/i.test(text)) return '60';
   if (/donnerstags/i.test(text)) return '4';
-  if (/(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|wochenende|(?:mo|di|mi|do|fr|sa|so)[-–])/i.test(text)) return '';
+  if (/(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|wochenende|(?<![\p{L}\p{M}\p{N}])(?:mo|di|mi|do|fr|sa|so)[-–])/iu.test(text)) return '';
   return '0123456';
 }
 
@@ -550,12 +589,14 @@ function renderDealCard(deal, index, now) {
   const review = deal.listing?.reviewThrough;
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"' + (review ? ` data-review-through="${review}"` : '')
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
+  const validDays = deal.listing?.calendar?.days;
+  const datesAttribute = validDays ? ` data-valid-days="${validDays.join(' ')}"` : '';
   const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel + added)
     : deal.exactEnd
       ? `Gültig bis <time datetime="${deal.expiryDate.toISOString()}">${formatDate(deal.expiryDate)}, ${deal.expiryDate.toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit' })} Uhr</time>`
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
-        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute} data-days="${eligibleDays(deal)}" data-paid="${deal.paid}" data-app="${deal.needsApp}" data-member="${deal.needsMember}" data-purchase="${deal.withPurchase}">
+        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute}${datesAttribute} data-days="${eligibleDays(deal)}" data-paid="${deal.paid}" data-app="${deal.needsApp}" data-member="${deal.needsMember}" data-purchase="${deal.withPurchase}">
           ${deal.aliases.map(alias => `<span id="deal-${safeId(alias)}" aria-hidden="true"></span>`).join('')}<div class="deal-card-top${photo ? ' has-photo' : ''}">
             ${photo ? `<picture class="deal-photo"><img src="${photo.src}" srcset="${photo.srcset}" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 950px) calc((100vw - 66px) / 2), 360px" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></picture>` : `<span class="deal-brand-image" aria-hidden="true">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="52" height="52" loading="lazy">` : `<span>${escapeHtml(initials)}</span>`}</span>`}
             <div class="deal-card-heading">
@@ -578,31 +619,42 @@ function renderDealCard(deal, index, now) {
 }
 
 // Dated previews are separate from current results, filters and the ItemList.
-function renderUpcoming(feed, now) {
+function renderUpcoming(candidates, now) {
   const today = dateOnly(now);
-  const items = (feed.deals || []).flatMap(deal => {
-    const review = reviewedViennaListing(deal, today);
-    if (!review?.calendar || !isPublishedTwoStage(deal, now) || !isViennaDeal(deal)) return [];
-    const { label, title, note, days } = review.calendar;
-    if (days.includes(today)) return [];
-    const day = days.find(date => date > today);
-    const url = safeUrl(review.sourceUrl || deal.url);
-    if (!day || !url || !currentValidity(deal, new Date(day + 'T09:00:00+01:00'))) return [];
-    const end = Math.min(+afterDay(days.at(-1)), deal.expiresPrecision === 'minute' ? Date.parse(deal.expires) : Infinity);
-    if (!(end > +now)) return [];
+  const items = candidates.flatMap(deal => {
+    if (!deal.preview || !deal.publishedTwoStage || currentValidity(deal, now, deal.listing)) return [];
+    const calendar = deal.listing?.calendar;
+    // Keep multi-day campaigns separate from single dates. Do not infer a
+    // preview from an end date, a review date or an ambiguous range.
+    const single = calendarDate(deal.validOn);
+    const first = calendarDate(deal.validFrom);
+    if (!calendar && single && first && single !== first) return [];
+    const days = calendar?.days || deal.schedule?.days || [single || first];
+    const clock = deal.schedule?.startTime || '00:00';
+    const day = days.find(date => date >= today && Date.parse(viennaInstant(date, clock)) > +now);
+    if (!day) return [];
+    const start = new Date(viennaInstant(day, clock));
+    const validity = currentValidity(deal, start, deal.listing);
+    if (!validity?.expiryDate) return [];
+    const label = calendar?.label || ((single || deal.schedule ? '' : 'Ab ') + formatDate(start)
+      + (deal.schedule?.startTime ? ' · ' + clock + ' Uhr' : ''));
+    const title = calendar?.title || deal.displayTitle;
+    const note = calendar?.note || [deal.brand, deal.address || deal.location || deal.distance].filter(Boolean).join(' · ');
+    const url = safeUrl(deal.listing?.sourceUrl || deal.url);
+    if (!url) return [];
+    const end = Math.min(+afterDay(day), +validity.expiryDate);
     return [{ day, html: `<a data-calendar-end="${end}" id="termin-${safeId(deal.id)}" href="${escapeHtml(url)}" rel="noopener" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand)}"><span>${escapeHtml(label)}<strong>${escapeHtml(title)}</strong>${escapeHtml(note)}</span>${icon('chevron-right')}</a>` }];
   }).sort((a,b) => a.day.localeCompare(b.day));
   if (!items.length) return '';
   return `<section class="deals-guides" id="termine" aria-labelledby="terminTitle">
       <div class="deals-width">
-        <div class="deals-guides-heading"><p class="eyebrow">Wien im Winter 2026/27</p><h2 id="terminTitle">Wiener Termine zum Vormerken</h2></div>
+        <div class="deals-guides-heading"><p class="eyebrow">Demnächst in Wien</p><h2 id="terminTitle">Wiener Termine zum Vormerken</h2></div>
         <nav aria-labelledby="terminTitle">${items.map(row => row.html).join('\n          ')}</nav>
       </div>
     </section>`;
 }
 
-function renderPage(feed, deals, now) {
-  const upcoming = renderUpcoming(feed, now);
+function renderPage(feed, deals, now, upcoming, modified) {
   const weekendFile = path.join(BLOG_DIR, 'gratis-wien-wochenende.html');
   const weekendHtml = fs.existsSync(weekendFile) ? fs.readFileSync(weekendFile, 'utf8') : '';
   const weekendEnd = weekendHtml.match(/<main\b[^>]*data-deal-expires="([^"]+)"/)?.[1];
@@ -610,7 +662,6 @@ function renderPage(feed, deals, now) {
     ? `href="/blog/gratis-wien-wochenende.html" data-weekend-end="${escapeHtml(weekendEnd)}">Gratis in Wien am Wochenende`
     : 'href="/blog/kostenlose-freizeitangebote-wien.html">Kostenlose Ausflüge in Wien';
   const updated = parseDate(feed.lastUpdated) || now;
-  const modified = dateOnly(updated);
   const itemList = deals.map((deal, index) => ({
     '@type': 'ListItem',
     position: index + 1,
@@ -672,7 +723,7 @@ function renderPage(feed, deals, now) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=9">
-  <script defer src="/deals.js?v=11"></script>
+  <script defer src="/deals.js?v=12"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
@@ -681,7 +732,7 @@ function renderPage(feed, deals, now) {
   <!-- Generated from docs/deals.json and docs/deal-map-locations.json by scripts/generate-seo-deals-page.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html" aria-current="page">Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
   <main>
-    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Angebote in Wien</h1><p>Unsere Web-Auswahl für Wien. Alle Deals findest du in der App.</p><div class="deals-intro-links"><a class="deals-weekend" href="#angebote">Zu den Angeboten ${icon('chevron-right')}</a><a class="deals-weekend" ${weekend} ${icon('chevron-right')}</a>${upcoming ? `<a class="deals-weekend" id="terminLink" href="#termine">Termine vormerken ${icon('chevron-right')}</a>` : ''}<a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
+    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Angebote in Wien</h1><p>Unsere Web-Auswahl für Wien. Alle Deals findest du in der App.</p><div class="deals-intro-links"><a class="deals-weekend" href="#angebote">Zu den Angeboten ${icon('chevron-right')}</a><a class="deals-weekend" ${weekend} ${icon('chevron-right')}</a>${upcoming ? `<a class="deals-weekend" id="terminLink" href="#termine">Termine vormerken ${icon('chevron-right')}</a>` : ''}<a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(dateOnly(updated))}">${escapeHtml(formatDate(updated))}</time></div></div></header>
     <section class="deal-hub" id="angebote" aria-labelledby="dealHubTitle">
       <form class="deal-filters" role="search" aria-label="Angebote filtern" hidden>
         <div class="deal-filter-fields">
@@ -730,13 +781,31 @@ function renderPage(feed, deals, now) {
 const feed = JSON.parse(fs.readFileSync(INPUT_PATH, 'utf8'));
 const map = fs.existsSync(MAP_PATH) ? JSON.parse(fs.readFileSync(MAP_PATH, 'utf8')) : {};
 const now = parseDate(process.env.SEO_NOW) || new Date();
-const deals = selectDeals(feed, now, mapAddressesByDeal(Array.isArray(map.locations) ? map.locations : []));
-fs.writeFileSync(OUTPUT_PATH, polishHtml(renderPage(feed, deals, now), 'angebote-wien-heute.html', now.getTime()));
+if (!Array.isArray(feed.deals)) throw new Error('Cannot refresh website without the app deals array');
+const addresses = mapAddressesByDeal(Array.isArray(map.locations) ? map.locations : []);
+const candidates = websiteCandidates(feed, now, addresses);
+const deals = selectDeals(candidates, now, addresses);
+const upcoming = renderUpcoming(candidates, now);
+// Preserve the true page modification date on a no-op hourly run. The app
+// data date displayed in the header remains the original feed timestamp.
+const previous = fs.existsSync(OUTPUT_PATH) ? fs.readFileSync(OUTPUT_PATH, 'utf8') : '';
+const previousDay = previous.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)?.[1];
+const today = dateOnly(now);
+let modified = previousDay && previousDay <= today ? previousDay : today;
+const render = () => polishHtml(renderPage(feed, deals, now, upcoming, modified), 'angebote-wien-heute.html', now.getTime());
+let html = render();
+if (html !== previous) {
+  if (modified !== today) {
+    modified = today;
+    html = render();
+  }
+  fs.writeFileSync(OUTPUT_PATH, html);
+}
 const sitemap = fs.readFileSync(SITEMAP_PATH, 'utf8');
 const currentDealsUrl = 'https://freefinder.at/angebote-wien-heute.html';
 const updatedSitemap = sitemap.replace(
   new RegExp(`(<loc>${currentDealsUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/loc>\\s*<lastmod>)[^<]+`),
-  `$1${dateOnly(parseDate(feed.lastUpdated) || now)}`,
+  `$1${modified}`,
 );
-fs.writeFileSync(SITEMAP_PATH, updatedSitemap);
+if (updatedSitemap !== sitemap) fs.writeFileSync(SITEMAP_PATH, updatedSitemap);
 console.log(`Generated ${path.relative(ROOT, OUTPUT_PATH)} with ${deals.length} current Vienna deals and refreshed its sitemap date`);

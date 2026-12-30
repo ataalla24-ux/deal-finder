@@ -114,10 +114,13 @@
     for (const card of cards) {
       // Only server-admitted, published cards receive this explicit marker.
       // A real date always wins; the review schedule is never an offer expiry.
-      const active = card.dataset.expiryDay ? card.dataset.expiryDay >= today
+      const unexpired = card.dataset.expiryDay ? card.dataset.expiryDay >= today
         : card.dataset.expiry !== undefined ? Number(card.dataset.expiry) > now
           : card.dataset.expiryUnknown === 'true'
             && (!card.dataset.reviewThrough || card.dataset.reviewThrough >= today);
+      // Separate event dates can have gaps, even on the same weekday.
+      const { validDays } = card.dataset;
+      const active = unexpired && (validDays === undefined || validDays.split(/\s+/).includes(today));
       if (active && !card.dataset.expiryDay) next = Math.min(next, expiryOrder(card));
       if (active && linked && (card === linked || card.contains?.(linked)) && linkStatus) linkStatus.hidden = true;
       const inScope = active && (!paid || Number(card.dataset.paid) === paid)
@@ -125,7 +128,7 @@
         && (!app?.checked || card.dataset.app === 'true')
         && (!member?.checked || card.dataset.member === 'true')
         && (!purchase?.checked || card.dataset.purchase === 'true')
-        && (!todayOnly?.checked || card.dataset.days?.includes(weekday))
+        && (!todayOnly?.checked || validDays !== undefined || card.dataset.days?.includes(weekday))
         && (district.value === 'all' || card.dataset.districts.split(' ').includes(district.value))
         && terms.every(term => searchable.get(card).includes(term));
       if (inScope) {

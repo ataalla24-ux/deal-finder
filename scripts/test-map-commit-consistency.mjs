@@ -13,6 +13,8 @@ import { createLieferandoOfferObservation, lieferandoClaimHash } from '../scrape
 const SCRIPT_PATH = fileURLToPath(new URL('./commit-generated.mjs', import.meta.url));
 const FEED = 'docs/deals.json';
 const MAP = 'docs/deal-map-locations.json';
+const WEBSITE = 'docs/angebote-wien-heute.html';
+const REFRESH_PAGE = '--refresh-deals-page';
 const COVERAGE = 'reviews/map-coverage.json';
 const OPTIONAL_OUTPUTS = [
   'reviews/map-location-catalog.json',
@@ -495,6 +497,81 @@ test('large unchanged source caches do not break map-only writers', t => {
   const result = generate(f);
   assert.equal(result.status, 0, result.output);
   assert.deepEqual(JSON.parse(remoteText(f, MAP)), { generated: 'local' });
+});
+
+test('hourly website reconciliation uses the existing serialized writer and publication bridge', () => {
+  const workflow = name => fs.readFileSync(new URL('../.github/workflows/' + name + '.yml', import.meta.url), 'utf8');
+  const sync = workflow('deal-map-sync');
+  assert.match(sync, /cron: '23 \* \* \* \*'/);
+  assert.match(sync, /group: deal-state-writer\s+cancel-in-progress: false\s+queue: max/);
+  assert.match(sync, /node scripts\/test-seo-deals-page\.mjs[\s\S]*node scripts\/commit-generated\.mjs --refresh-deals-page [^\n]*\s+--files docs\/deals\.json docs\/deal-map-locations\.json/);
+  assert.match(workflow('pages-publication'), /- 'Deal Map Reconciliation'/);
+});
+
+test('an unchanged feed can refresh the website without stamping, remapping or hourly commits', t => {
+  const f = fixture(t);
+  denyNetwork(f);
+  const before = remoteHead(f);
+  const ordinary = generate(f, [FEED, MAP]);
+  assert.equal(ordinary.status, 0, ordinary.output);
+  assert.equal(remoteHead(f), before, 'ordinary clean feed writers remain no-ops');
+  const refreshed = generate(f, [FEED, MAP], [REFRESH_PAGE]);
+  assert.equal(refreshed.status, 0, refreshed.output);
+  const updated = remoteHead(f);
+  assert.deepEqual(run('git', ['diff', '--name-only', before, updated], f.remote).split('\n'), [WEBSITE, 'docs/sitemap.xml']);
+  assert.match(remoteText(f, WEBSITE), /Local fixture/);
+  assert.equal(run('git', ['diff', '--name-only', '--', FEED, MAP], f.local), '');
+  // The writer uses a temporary index. The next hourly job has a new checkout.
+  run('git', ['pull', '--ff-only', 'origin', 'main'], f.concurrent);
+  const repeat = generate({ ...f, local: f.concurrent }, [FEED, MAP], [REFRESH_PAGE]);
+  assert.equal(repeat.status, 0, repeat.output);
+  assert.match(repeat.output, /No generated file changes/);
+  assert.equal(remoteHead(f), updated);
+});
+
+test('a map edit also publishes the website while retaining the original app feed', t => {
+  const f = fixture(t);
+  denyNetwork(f);
+  const feed = remoteText(f, FEED);
+  changeMap(f, [MAP]);
+  const result = generate(f, [FEED, MAP], [REFRESH_PAGE]);
+  assert.equal(result.status, 0, result.output);
+  assert.equal(remoteText(f, FEED), feed);
+  assert.deepEqual(JSON.parse(remoteText(f, MAP)), { generated: 'local' });
+  assert.match(remoteText(f, WEBSITE), /Local fixture/);
+});
+
+for (const file of [FEED, MAP, 'scripts/website-deal-articles.mjs', 'docs/deals.js']) {
+  test('website-only reconciliation rejects a concurrent change to ' + file, t => {
+    const f = fixture(t);
+    denyNetwork(f);
+    publishRemote(f, file, file.endsWith('.json') ? { revision: 'newer' } : '// newer source\n');
+    const head = remoteHead(f);
+    expectRejected(f, generate(f, [FEED, MAP], [REFRESH_PAGE]), head, file);
+  });
+}
+
+test('website-only reconciliation rechecks source edits after a rejected push', t => {
+  const f = fixture(t);
+  denyNetwork(f);
+  const file = 'scripts/public-offer-window.mjs';
+  const head = arrangePushRace(f, file);
+  const result = generate(f, [FEED, MAP], [REFRESH_PAGE, '--retries', '1']);
+  assert.match(result.output, /Push attempt 1 failed/);
+  expectRejected(f, result, head, file);
+});
+
+test('a website renderer cannot mutate the feed or map', t => {
+  for (const file of [FEED, MAP]) {
+    const f = fixture(t);
+    denyNetwork(f);
+    const head = remoteHead(f);
+    write(f.local, 'scripts/generate-seo-deals-page.mjs', `import fs from 'node:fs'; fs.writeFileSync('${file}', '{}');`);
+    const result = generate(f, [FEED, MAP], [REFRESH_PAGE]);
+    assert.equal(result.status, 1, result.output);
+    assert.ok(result.output.includes('Website refresh mutated ' + file), result.output);
+    assert.equal(remoteHead(f), head);
+  }
 });
 
 test('feed writers retain the final stamped feed and every map hook output', t => {

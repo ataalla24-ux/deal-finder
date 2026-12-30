@@ -59,8 +59,9 @@ const fields = ['brand', 'title', 'description', 'url', 'address', 'location', '
 // A review deadline limits our publication, never the validity of the offer.
 const viennaListings = new Map([
   ['wien-20261230-mak', {
-    digest: "a66993e5a6b15c4672c5cdea4f5c03d464e52f6496bb4671e4f8c7b87741cacd",
+    digest: "11901b4e4acd28a58cecf665c55289973d035422220acc247930fc2a7da2da31",
     category: "kultur",
+    previousSnapshot: { category: "kultur", digest: "a66993e5a6b15c4672c5cdea4f5c03d464e52f6496bb4671e4f8c7b87741cacd" },
     rawType: "gratis",
     calendar: {"label":"1. Jänner · 11.15 Uhr","title":"Neujahrskonzert im MAK mitverfolgen","note":"Im Pyjama oder im festlichen Outfit sind Übertragung und Ausstellungen gratis. Begrenzte Plätze.","days":["2027-01-01"]},
   }],
@@ -68,29 +69,32 @@ const viennaListings = new Map([
     digest: "c242d8776aaf8bdca6589d5fea59be616ec174487ab78e12bd10f6c06364c461",
     category: "fitness",
     rawType: "gratis",
-    calendar: {"label":"7., 14. und 21. Jänner · 19.30 Uhr","title":"Einmal gratis Yoga bei Sivananda","note":"90 Minuten für Einsteiger in der Prinz-Eugen-Straße. Vorab anmelden und eine Matte oder ein großes Handtuch mitbringen.","days":["2027-01-07","2027-01-14","2027-01-21"]},
+    calendar: {"label":"7., 14. und 21. Jänner · 19.30 Uhr","title":"Einmal gratis Yoga bei Sivananda","note":"90 Minuten für Einsteiger in der Prinz-Eugen-Straße. Vorab anmelden und eine Matte oder ein großes Handtuch mitbringen.","days":["2027-01-07","2027-01-14","2027-01-21"],"endTimes":{"2027-01-07":"21:00","2027-01-14":"21:00","2027-01-21":"21:00"}},
   }],
   ['wien-20261230-free-friday', {
-    digest: "c56193541c60efdf3ade8758535f56ee81ed767956eb165c3bbe962265c7d799",
+    digest: "9cd1e11feb70513d45255ddfac2b9ff3d8a5a1097363dce32a603c1e7d1edefb",
     category: "kultur",
+    previousSnapshot: { category: "kultur", digest: "c56193541c60efdf3ade8758535f56ee81ed767956eb165c3bbe962265c7d799" },
     rawType: "gratis",
-    calendar: {"label":"15. Jänner · 18–21 Uhr","title":"Gratis ins Obere Belvedere","note":"Du brauchst ein kostenloses Zeitfensterticket. Die Buchung beginnt am 8. Jänner um 9 Uhr.","days":["2027-01-15"]},
+    calendar: {"label":"15. Jänner · 18–21 Uhr","title":"Gratis ins Obere Belvedere","note":"Du brauchst ein kostenloses Zeitfensterticket. Die Buchung beginnt am 8. Jänner um 9 Uhr.","days":["2027-01-15"],"endTimes":{"2027-01-15":"21:00"}},
   }],
   ['wien-20261230-doebling', {
-    digest: "dd61bd43ca7ecbdc1f09721bce71fc19fce020b4a93ebd5aecdc2ad715cd2cdc",
-    category: "events",
+    digest: "48bbd286f3573e7c4b1cc0e94c0a362d6ec9778a2a649228350c00d7f7d47978",
+    category: "kultur",
+    previousSnapshot: { category: "events", digest: "dd61bd43ca7ecbdc1f09721bce71fc19fce020b4a93ebd5aecdc2ad715cd2cdc" },
     rawType: "gratis",
-    calendar: {"label":"16. Jänner · 11–12 Uhr","title":"Neujahrskonzert in der Villa Wertheimstein","note":"Freier Eintritt ins Bezirksmuseum Döbling. Du brauchst keine Anmeldung.","days":["2027-01-16"]},
+    calendar: {"label":"16. Jänner · 11–12 Uhr","title":"Neujahrskonzert in der Villa Wertheimstein","note":"Freier Eintritt ins Bezirksmuseum Döbling. Du brauchst keine Anmeldung.","days":["2027-01-16"],"endTimes":{"2027-01-16":"12:00"}},
   }],
   ['wien-20261230-gemaeldegalerie', {
     digest: "b97467c4240d7739997aec86caff9169b4f5ec6c55fb5dff637fda12a95efda7",
     category: "kultur",
     rawType: "gratis",
-    calendar: {"label":"21.–24. Jänner","title":"Gratis in die Gemäldegalerie am Schillerplatz","note":"Beim Rundgang der Akademie ist der Eintritt am Donnerstag von 16 bis 22 Uhr und Freitag bis Sonntag von 10 bis 18 Uhr frei.","days":["2027-01-21","2027-01-22","2027-01-23","2027-01-24"]},
+    calendar: {"label":"21.–24. Jänner","title":"Gratis in die Gemäldegalerie am Schillerplatz","note":"Beim Rundgang der Akademie ist der Eintritt am Donnerstag von 16 bis 22 Uhr und Freitag bis Sonntag von 10 bis 18 Uhr frei.","days":["2027-01-21","2027-01-22","2027-01-23","2027-01-24"],"endTimes":{"2027-01-21":"22:00","2027-01-22":"18:00","2027-01-23":"18:00","2027-01-24":"18:00"}},
   }],
   ['wien-20261230-winterfest', {
-    digest: "ae757a0eb665b292d99d1d3461a4976980f04aed071bd8ba38d68c50d00d200f",
-    category: "events",
+    digest: "2136fe5646dd39eb8658756409996df38976e58433df6ae702dc51eea85822ac",
+    category: "kultur",
+    previousSnapshot: { category: "events", digest: "ae757a0eb665b292d99d1d3461a4976980f04aed071bd8ba38d68c50d00d200f" },
     rawType: "gratis",
     calendar: {"label":"22. Jänner · ab 16 Uhr","title":"Winterfest im Belvedere 21","note":"Lesung, Konzert und DJ-Set bei freiem Eintritt. Kein Zeitfensterticket nötig.","days":["2027-01-22"]},
   }],
@@ -112,7 +116,7 @@ const viennaListings = new Map([
     description: "Am Sonntag, 3. Jänner 2027, ist der Eintritt von 9 bis 17 Uhr für alle frei. Die Säle zum Dreißigjährigen Krieg und zu Maria Theresia sind wegen Sanierung geschlossen. Für Wochenendführungen brauchst du ein eigenes Ticket um 4 €, ermäßigt 2,50 €.",
     location: "Arsenal 1, 1030 Wien",
     guide: "gratis-museen-wien-erster-sonntag",
-    calendar: {"label":"3. Jänner · 9–17 Uhr","title":"Freier Eintritt ins Heeresgeschichtliche Museum","note":"Arsenal 1, 1030 Wien. Einzelne Säle sind gesperrt. Führungen kosten extra.","days":["2027-01-03"]},
+    calendar: {"label":"3. Jänner · 9–17 Uhr","title":"Freier Eintritt ins Heeresgeschichtliche Museum","note":"Arsenal 1, 1030 Wien. Einzelne Säle sind gesperrt. Führungen kosten extra.","days":["2027-01-03"],"endTimes":{"2027-01-03":"17:00"}},
   }],
   ['gs-648929', {
     digest: "d997b84ba64160bc12a78b9ba6b72bc21563aa6858a06c0921d7a49515de6225",
@@ -325,13 +329,24 @@ const viennaListings = new Map([
   }],
 ]);
 
+// These cards depend on verified individual days or a finite editorial
+// review. Do not lose that restriction by falling back to a generic range.
+export function needsViennaListing(id) {
+  const row = viennaListings.get(id);
+  return Boolean(row?.calendar || row?.reviewThrough);
+}
+
 export function reviewedViennaListing(deal, today) {
   const match = viennaListings.get(deal.id);
-  if (!match || match.category !== deal.category || match.rawType !== deal.type
+  if (!match || match.rawType !== deal.type
       || deal.hidden || deal.validity?.status === 'blocked' || deal.pipelineLifecycle?.manualDecision === 'rejected'
-      || (match.reviewThrough && today > match.reviewThrough)
-      || match.digest !== fingerprintOf(deal)) return null;
-  return match;
+      || (match.reviewThrough && today > match.reviewThrough)) return null;
+  const digest = fingerprintOf(deal);
+  if (match.category === deal.category && match.digest === digest) return match;
+  // Keep the reviewed category and fingerprint paired across feed normalizations.
+  const previous = match.previousSnapshot;
+  return previous && previous.category === deal.category && previous.digest === digest
+    ? { ...match, ...previous } : null;
 }
 
 for (const [id, row] of viennaListings) {

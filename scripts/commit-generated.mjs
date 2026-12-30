@@ -18,6 +18,16 @@ const DEFAULT_BRANCH = process.env.GIT_GENERATED_BRANCH || process.env.GITHUB_RE
 const DEFAULT_RETRIES = Number(process.env.GIT_GENERATED_PUSH_RETRIES || 4);
 const DEFAULT_AUTHOR_NAME = process.env.GIT_AUTHOR_NAME || process.env.GIT_COMMITTER_NAME || 'Deal Bot';
 const DEFAULT_AUTHOR_EMAIL = process.env.GIT_AUTHOR_EMAIL || process.env.GIT_COMMITTER_EMAIL || 'bot@freefinder.wien';
+const DEALS_PAGE_OUTPUTS = ['docs/angebote-wien-heute.html', 'docs/sitemap.xml'];
+const DEALS_PAGE_INPUTS = [
+  'docs/deals.json', 'docs/deal-map-locations.json', 'docs/deals.js',
+  'scripts/generate-seo-deals-page.mjs', 'scripts/website-deal-articles.mjs',
+  'scripts/public-offer-window.mjs', 'scripts/reviewed-redemption.mjs', 'scripts/offer-terms.mjs',
+  'scraper/explicit-offer-period.js', 'scraper/firecrawl-offer-type.js',
+  'scripts/polish-website.mjs', 'scripts/blog-district-guides.mjs', 'scripts/deal-photos.mjs',
+  'docs/assets/deal-photos/sources.json', 'docs/assets/blog/photos/sources.json',
+  'docs/blog/gratis-wien-wochenende.html',
+];
 const MAP_GENERATED_FILES = [
   'docs/deal-map-locations.json',
   'reviews/map-geocode-cache.json',
@@ -245,6 +255,8 @@ function parseArgs(argv) {
       parsed.skipConflicts = true;
     } else if (arg === '--replace-conflicts') {
       parsed.replaceConflicts = true;
+    } else if (arg === '--refresh-deals-page') {
+      parsed.refreshDealsPage = true;
     } else if (arg === '--live-review-checkpoint-only') {
       parsed.liveReviewCheckpointOnly = true;
     } else if (arg === '--retry-photo-fetch') {
@@ -276,6 +288,10 @@ function parseArgs(argv) {
   }
   if (parsed.patterns.length === 0) {
     throw new Error('Missing --files <path> [path...]');
+  }
+  if (parsed.refreshDealsPage && (!parsed.patterns.includes('docs/deals.json')
+      || !parsed.patterns.includes('docs/deal-map-locations.json') || parsed.skipConflicts || parsed.replaceConflicts)) {
+    throw new Error('Website refresh requires the feed and map without conflict overrides');
   }
   if (parsed.liveReviewCheckpointOnly && (parsed.skipConflicts || parsed.replaceConflicts
       || parsed.patterns.length !== LIVE_REVIEW_CHECKPOINT_FILES.length
@@ -518,23 +534,29 @@ function captureMapReadInputs() {
     .map(file => [file, localFileHash(file)]));
 }
 
-function captureMapConsistency(states, baseRef, readInputs) {
-  const outputs = states.filter(state => MAP_GENERATED_FILES.includes(state.path));
+function captureMapConsistency(states, baseRef, readInputs, pageInputs) {
+  const outputs = states.filter(state => MAP_GENERATED_FILES.includes(state.path)
+    || (pageInputs && DEALS_PAGE_OUTPUTS.includes(state.path)));
   if (outputs.length === 0) return null;
-  const baseHashes = mapInputHashes(baseRef);
+  // A time-only refresh can change just HTML. Still check its source snapshot
+  // on every push attempt, without making unrelated map writers guard the site.
+  const files = new Set(outputs.some(state => MAP_GENERATED_FILES.includes(state.path)) ? MAP_INPUT_FILES : []);
+  if (pageInputs) for (const file of pageInputs.keys()) files.add(file);
+  const baseHashes = mapInputHashes(baseRef, [...files]);
   return {
     outputs,
-    inputs: MAP_INPUT_FILES.map(file => ({
+    inputs: [...files].map(file => ({
       path: file,
       baseHash: baseHashes.get(file),
-      hash: readInputs?.has(file) ? readInputs.get(file) : localFileHash(file),
+      hash: readInputs?.has(file) ? readInputs.get(file)
+        : pageInputs?.has(file) ? pageInputs.get(file) : localFileHash(file),
     })),
   };
 }
 
 function assertMapRemoteInputs(guard, headRef, reportApprovalConflict = false) {
   if (!guard) return;
-  const hashes = mapInputHashes(headRef);
+  const hashes = mapInputHashes(headRef, guard.inputs.map(input => input.path));
   const changed = guard.inputs.filter(input => hashes.get(input.path) !== input.baseHash);
   if (changed.length > 0) {
     if (reportApprovalConflict && process.env.GITHUB_OUTPUT) {
@@ -1075,7 +1097,8 @@ async function main() {
   // A day change can be the only update. For a dirty feed, wait until any
   // new approval that failed its photo checks has been isolated.
   const rotationOnly = rotateFeed && !statusChanged(dealsPath) && rotateFeed();
-  if (includesDealsFeed && statusChanged(dealsPath)) {
+  const feedChanged = includesDealsFeed && statusChanged(dealsPath);
+  if (feedChanged) {
     const manifest = 'reviews/deal-redemptions.json';
     const routeInputs = [manifest, 'scripts/deal-redemptions.mjs'];
     if (statusChanged(manifest)) routeInputs.push('docs/deals-pending-power.json',
@@ -1204,7 +1227,13 @@ async function main() {
     if (cleanText(featuredSync.stdout)) console.log(cleanText(featuredSync.stdout));
     options.patterns.push('docs/deal-of-the-day.json');
     options.patterns.push('docs/deal-of-the-week.json');
+  }
 
+  // The hourly writer also advances Vienna date windows on a clean feed.
+  // Rendering alone must never re-stamp the app feed or rebuild its map.
+  let pageInputs;
+  if (feedChanged || options.refreshDealsPage) {
+    pageInputs = new Map(DEALS_PAGE_INPUTS.map(file => [file, localFileHash(file)]));
     const generated = spawnSync(process.execPath, ['scripts/generate-seo-deals-page.mjs'], {
       cwd: process.cwd(),
       env: process.env,
@@ -1214,8 +1243,11 @@ async function main() {
       throw new Error(`SEO deals page generation failed: ${cleanText(generated.stderr || generated.stdout)}`);
     }
     if (cleanText(generated.stdout)) console.log(cleanText(generated.stdout));
-    options.patterns.push('docs/angebote-wien-heute.html');
-    options.patterns.push('docs/sitemap.xml');
+    for (const file of [dealsPath, 'docs/deal-map-locations.json']) {
+      if (localFileHash(file) !== pageInputs.get(file)) throw Error(`Website refresh mutated ${file}`);
+    }
+    for (const file of DEALS_PAGE_OUTPUTS) pageInputs.set(file, localFileHash(file));
+    options.patterns.push(...DEALS_PAGE_OUTPUTS);
   }
   if (integrity?.enabled) {
     const { finalizeIntegrityStatus, INTEGRITY_OUTPUTS } = await import('./live-deal-integrity.mjs');
@@ -1274,7 +1306,7 @@ async function main() {
   const liveReviewInputs = options.liveReviewCheckpointOnly
     ? await captureLiveReviewCheckpointInputs(baseRef) : null;
   const viennaInputs = options.viennaDailyOnly ? captureViennaDailyInputs(states, baseRef) : null;
-  const mapConsistency = captureMapConsistency(states, baseRef, mapReadInputs);
+  const mapConsistency = captureMapConsistency(states, baseRef, mapReadInputs, pageInputs);
   const blogConsistency = captureBlogConsistency(states, baseRef);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-generated-'));
   console.log(`Preparing generated commit for ${states.length} file(s): ${states.map((state) => state.path).join(', ')}`);
