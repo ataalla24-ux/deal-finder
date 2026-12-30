@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:28:42.835Z",
+  "generatedAt": "2026-12-30T16:34:19.900Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 331,
-    "uniqueCandidates": 320,
-    "distinctCandidates": 325,
+    "totalCandidates": 332,
+    "uniqueCandidates": 321,
+    "distinctCandidates": 326,
     "duplicateClusters": 5,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 65,
+        "totalDeals": 70
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -652,14 +658,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 80,
-        "totalDeals": 69,
-        "fresh1dCount": 9
+        "coverageScore": 81,
+        "totalDeals": 70,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 49,
+        "coverageScore": 48,
         "totalDeals": 28,
         "fresh1dCount": 22
       },
@@ -721,8 +727,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 69
+        "sourceWeightScore": 61,
+        "totalDeals": 70
       },
       {
         "sourceKey": "wien-combined",
@@ -820,7 +826,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "food-providers",
@@ -829,6 +834,109 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 70,
+      "uniqueDeals": 67,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 10,
+      "fresh7dCount": 64,
+      "viennaCount": 57,
+      "foodDrinkCount": 32,
+      "promoCount": 34,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "50 % Rabatt",
+        "1 + 1 Döner GRATIS🔥 An Silvester🎆📍nur in der Rußbergstraße 9, 1210 Wien ⏰ 31.12.2026",
+        "10% Rabattcode LISA10 auf alle Erlebnisse bei crimeclub_alleskrimi Ein spannender Kriminalfall"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-30T16:28:05.233Z",
+        "finishedAt": "2026-12-30T16:31:03.016Z",
+        "observedAt": "2026-12-30T16:31:03.016Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 250,
+          "freshlyVerified": 11,
+          "retained": 59,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-30T16:31:03.016Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 50,
+        "confirmedApproved": 5,
+        "observedPublic": 5
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 27
+        },
+        {
+          "value": "shopping",
+          "count": 26
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 41
+        },
+        {
+          "value": "gratis",
+          "count": 29
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 65,
+      "missionFitScore": 46,
+      "coverageScore": 81,
+      "precisionScore": 61,
+      "sourceWeightScore": 61
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -928,111 +1036,6 @@
       "coverageScore": 14,
       "precisionScore": 69,
       "sourceWeightScore": 53
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 69,
-      "uniqueDeals": 66,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 9,
-      "fresh7dCount": 64,
-      "viennaCount": 56,
-      "foodDrinkCount": 31,
-      "promoCount": 33,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "50 % Rabatt",
-        "10% Rabattcode LISA10 auf alle Erlebnisse bei crimeclub_alleskrimi Ein spannender Kriminalfall",
-        "10% Rabatt mit dem Code “wienmalanders11” bei wienmalanders auf alle original Erlebnisse 🤝"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-30T15:22:13.004Z",
-        "finishedAt": "2026-12-30T15:24:17.023Z",
-        "observedAt": "2026-12-30T15:24:17.023Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 4,
-          "retained": 64,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-30T14:00:48.718Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 50,
-        "confirmedApproved": 5,
-        "observedPublic": 5
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 26
-        },
-        {
-          "value": "shopping",
-          "count": 26
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 41
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 42,
-      "coverageScore": 80,
-      "precisionScore": 58,
-      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
@@ -1707,9 +1710,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "gutscheine",
@@ -1782,7 +1785,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 49,
+      "coverageScore": 48,
       "precisionScore": 24,
       "sourceWeightScore": 27
     },
@@ -1885,7 +1888,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 42,
       "sourceWeightScore": 32
     },
