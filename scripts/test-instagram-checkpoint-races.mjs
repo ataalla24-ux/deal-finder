@@ -91,7 +91,11 @@ function setup(t,advance) {
         if(advance==='ack'||advance==='guides-ack')saveDiscoveryState(source,acked,{root:rival,key});
         if(advance.startsWith('seo-')) {
           fs.writeFileSync(path.join(rival,'scripts/test-seo-deals-page.mjs'),'throw Error("must never run");');
-          fs.writeFileSync(path.join(rival,seo),prior.replace('  return {};',[
+          if(advance==='seo-blog') {
+            for(const test of ['blog-backfill','blog-catchup','blog-held-recheck','blog-november',
+              'server-blog-publication','server-blog-revision','vienna-seo-pages'])
+              fs.writeFileSync(path.join(rival,'scripts/test-'+test+'.mjs'),'throw Error("unrelated blog test");');
+          } else fs.writeFileSync(path.join(rival,seo),prior.replace('  return {};',[
             "  if (article === '/blog/coffee.html') {",
             "    return { caveat: 'Nur bei Abholung' };",
             "  }",
@@ -133,7 +137,7 @@ test('consecutive collector updates during receipt publication preserve the late
   assert.equal(f.receipt(),true);
   assert.deepEqual(f.read(),{data:{...acked,queue:[...stored.queue,{key:'next-1'},{key:'next-2'}]},feed:{revision:2}});
 });
-for(const mode of ['seo-copy','seo-central','seo-runtime'])test('isolated SEO publication guard on checkpoint retry: '+mode,t=>{
+for(const mode of ['seo-copy','seo-blog','seo-central','seo-runtime'])test('isolated SEO publication guard on checkpoint retry: '+mode,t=>{
   const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',GITHUB_REF:'refs/heads/main',
     GITHUB_WORKFLOW:mode==='seo-central'?'Central Deal Dispatch':'Meta Instagram Deal Discovery'};
   for(const [name,value] of Object.entries(env)) {
@@ -142,11 +146,12 @@ for(const mode of ['seo-copy','seo-central','seo-runtime'])test('isolated SEO pu
     process.env[name]=value;
   }
   const f=setup(t,mode);
-  if(mode==='seo-copy') {
+  const allowed=mode==='seo-copy'||mode==='seo-blog';
+  if(allowed) {
     assert.equal(f.publish().published,true);
     assert.deepEqual(f.read(),{data:stored,feed:{revision:1}});
   } else assert.throws(f.publish,/changed-discovery-source/);
-  assert.equal(f.receipt(),mode==='seo-copy');
+  assert.equal(f.receipt(),allowed);
 });
 for(const [mode,code] of [['receipt-race-edited','concurrent-discovery-producer-change'],
     ['receipt-race-terms','conflicting-discovery-candidate']])test('receipt publication rejects '+mode,t=>{

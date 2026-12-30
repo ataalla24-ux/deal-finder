@@ -6,6 +6,7 @@ on:
       - "scraper/*discovery*.js"
       - "scripts/discovery-work*.mjs"
       - "scripts/test-discovery-*.mjs"
+      - "scripts/test-central-pages-checkpoint.mjs"
       - "scripts/test-consumer-offer-assessment.mjs"
       - "scripts/test-firecrawl-work.mjs"
       - "scripts/test-discovery-registry.mjs"
@@ -139,6 +140,7 @@ on:
       - "scraper/*discovery*.js"
       - "scripts/discovery-work*.mjs"
       - "scripts/test-discovery-*.mjs"
+      - "scripts/test-central-pages-checkpoint.mjs"
       - "scripts/test-consumer-offer-assessment.mjs"
       - "scripts/test-firecrawl-work.mjs"
       - "scripts/test-discovery-registry.mjs"
@@ -285,6 +287,7 @@ jobs:
         env:
           SENTRY_DISABLED: '1'
         run: |
+          node --test scripts/test-central-pages-checkpoint.mjs
           node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs scripts/test-discovery-collectors.mjs scripts/test-firecrawl-work.mjs scripts/test-discovery-registry.mjs scripts/test-consumer-offer-assessment.mjs scripts/test-power-discovery-work.mjs scripts/test-power-recover-pending.mjs
           node --test scripts/test-discovery-pages.mjs scripts/test-discovery-social-work.mjs scripts/test-discovery-workflows.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
           node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
