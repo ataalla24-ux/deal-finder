@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T14:42:13.008Z",
+  "generatedAt": "2026-12-30T14:44:25.026Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "degraded-cooldown",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -174,27 +174,37 @@
   },
   "candidatePosts": 1,
   "candidateAccounts": 1,
-  "skippedAccountCooldowns": 1,
-  "selectedAccounts": [],
+  "skippedAccountCooldowns": 0,
+  "selectedAccounts": [
+    {
+      "username": "unter_den_linden",
+      "candidates": 1
+    }
+  ],
   "fetchedPosts": 0,
   "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "unter_den_linden",
+      "message": "Meta API 400: Invalid user id for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28unter_den_linden%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+    }
+  ],
   "accountFailures": {
     "unter_den_linden": {
-      "count": 5,
-      "lastAt": "2026-12-29T14:44:17.104Z",
-      "cooldownUntil": "2026-12-30T14:44:17.104Z"
+      "count": 6,
+      "lastAt": "2026-12-30T14:44:25.026Z",
+      "cooldownUntil": "2026-12-31T14:44:25.026Z"
     }
   },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 1,
+    "reserved": 5,
     "stopped": false,
     "reason": "",
-    "highestUsagePercent": 0,
+    "highestUsagePercent": 8,
     "waitedMs": 0,
     "pacingMs": 0,
     "retryAt": "",
