@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T08:22:20.699Z",
+  "checkedAt": "2026-12-30T08:34:33.895Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
@@ -827,10 +827,11 @@
       },
       {
         "id": "wien-202612-ca-willkommen",
+        "review": "terms",
         "level": "partial",
-        "kind": "unbound",
-        "reason": "independent-bound-source-unavailable",
-        "receipt": "ce161b6dbb461608a6b23d2deebf1bb4c32d63ca0b91b8ab961e93a1f97647d1",
+        "kind": "bound-official-offer-card",
+        "reason": "terms-not-covered",
+        "receipt": "e0ab05e1894a1998327d7ef80e802df2c2dc34a7a9b9f37a73a91c9a6c1bcd7c",
         "verifiedAt": null
       },
       {
@@ -950,10 +951,11 @@
       },
       {
         "id": "wien-202612-ikea-nord-kinderteller",
+        "review": "terms",
         "level": "partial",
-        "kind": "unbound",
-        "reason": "independent-bound-source-unavailable",
-        "receipt": "6acaf5754b406a2e7b19e201e1103310b76b8b334451fe7aaddc04cab782ed9c",
+        "kind": "bound-official-offer-card",
+        "reason": "terms-not-covered",
+        "receipt": "624767790ba7238ddf66d4bc2196e45799ef861eb9b82fd381398f077df9737d",
         "verifiedAt": null
       },
       {
@@ -1015,7 +1017,7 @@
         "level": "partial",
         "kind": "bound-official-offer-card",
         "reason": "terms-not-covered",
-        "receipt": "4cd21599ce94bf7a1f9571ac15ac48d560f2229787c551ff0dcbe2b0d47fa7a7",
+        "receipt": "925d1103af651386fbbabc59e6f8dbb1b67ac97e65ab49638b5920099b9b2f2e",
         "verifiedAt": null
       },
       {
@@ -1070,7 +1072,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-7921c84103ca0ccc7e0b",
+  "inputFeedVersion": "ff1-bf13aa0c13dcef5f9f25",
   "assessedCount": 126,
   "finalCount": 126,
   "assessedIds": [
@@ -1329,7 +1331,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "58ba2f0eaaffdaf624b4ba60f672e9447e2d0b321f2284f9b6c298987f0e69f3",
+  "finalAssessedCoreHash": "6615eba5774d92cc588697db3f00dd4ef9273e519e6ea6139d6c40af6d573b69",
   "source": [
     {
       "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -2950,7 +2952,13 @@
       "id": "wien-202612-ca-willkommen",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -2959,7 +2967,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "bound-official-offer-card",
+        "sourceUrl": "https://www.c-and-a.com/at/de/shop/foryou",
+        "sourceHash": "7f7e064a5088067712ff3474090dbbf91bb5b0e2a7eec0a77d4b8bab34af439c",
+        "verifiedAt": "2026-12-29T23:49:18.362Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "wien-202612-larte-abholung",
@@ -3273,7 +3288,7 @@
     },
     {
       "id": "wien-202612-ikea-nord-kinderteller",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -3284,7 +3299,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "bound-official-offer-card",
+        "sourceUrl": "https://www.ikea.com/at/de/offers/",
+        "sourceHash": "6a8d09c4890823270625d706fffbf0068e085d3ed91408115bf66e4f51f41aa7",
+        "verifiedAt": "2026-12-29T23:47:31.190Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "wien-202612-filmcasino-montag",
@@ -4106,8 +4128,8 @@
       },
       {
         "id": "wien-202612-ikea-nord-kinderteller",
-        "action": "review",
-        "reason": "manual-protection"
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "wien-202612-filmcasino-montag",
@@ -4193,11 +4215,6 @@
         "reason": "manual-protection"
       },
       {
-        "leftId": "b1-s5vhj5",
-        "rightId": "wien-202612-ikea-nord-kinderteller",
-        "reason": "manual-protection"
-      },
-      {
         "leftId": "g2-1gbztrr",
         "rightId": "g2-ofa4nm",
         "reason": "manual-protection"
@@ -4220,11 +4237,6 @@
       {
         "leftId": "g2-1gkjf0g",
         "rightId": "fc4g-vqsqje",
-        "reason": "manual-protection"
-      },
-      {
-        "leftId": "fc4g-vqsqje",
-        "rightId": "wien-202612-ikea-nord-kinderteller",
         "reason": "manual-protection"
       },
       {
@@ -5774,61 +5786,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-29T18:23:58.235Z",
-        "checkedAt": "2026-12-29T18:23:58.235Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2026-12-30T08:22:20.699Z",
-      "method": "current-lieferando-offer"
-    },
-    {
-      "id": "g2-mpwntm",
-      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
-      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-        "verifiedAt": "2026-12-29T17:26:12.494Z",
-        "checkedAt": "2026-12-29T17:26:12.494Z",
-        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "currentRead": true
-      },
-      "at": "2026-12-30T08:22:20.699Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -5838,9 +5803,6 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -5857,12 +5819,8 @@
       },
       {
         "id": "g2-mpwntm",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -5872,9 +5830,6 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
-        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
-        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
@@ -5990,7 +5945,6 @@
     "wien-202612-monkipark-abend",
     "wien-202612-kunsthalle-sonntag",
     "wien-202612-lovisa-schmuck",
-    "wien-202612-ikea-nord-kinderteller",
     "wien-202612-filmcasino-montag",
     "wien-202612-belushis-wings",
     "wien-202612-boulderbar-hauptbahnhof",
@@ -6004,6 +5958,7 @@
     "wien-202612-hard-rock-oeamtc",
     "wien-202612-guess-donauzentrum",
     "wien-202612-m-lounge-burger",
+    "wien-202612-ikea-nord-kinderteller",
     "wien-202612-stags-head-mittwoch",
     "wien-202612-stern16-pizza"
   ],
