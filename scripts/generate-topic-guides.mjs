@@ -8,6 +8,7 @@ import { backfillGuides } from './blog-backfill-20261018.mjs';
 import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
+import { winterEdition } from './seasonal-guides.mjs';
 import { viennaGuides } from './blog-vienna-guides.mjs';
 import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
 import { archiveReview, revisedGuides, reviewDay, weeklyState } from './blog-archive-review.mjs';
@@ -143,6 +144,15 @@ function silvesterpfadPlan() {
 }
 
 const dailyGuides = [
+  ...winterEdition.map(guide => {
+    const visual = blogVisual(guide.slug);
+    return {
+      ...guide, refreshCard: true,
+      published: '2026-12-30', publishedLabel: '30. Dezember 2026',
+      modified: '2026-12-30', modifiedLabel: '30. Dezember 2026',
+      image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
+    };
+  }),
   {
   "ids": [
     "meta-ig-17971980297233407"
@@ -1187,34 +1197,36 @@ const dailyGuides = [
     related: [['Abra Kebapra: Angebot und Bedingungen', 'abra-kebapra-kebab-getraenk-5-euro-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10'], ['Kleines Frühstück in Wien', 'guenstig-fruehstuecken-wien.html']],
   },
   {
-    slug: 'guenstig-fruehstuecken-wien', topic: 'kaffee',
-    title: 'Günstig frühstücken in Wien: 4 Adressen von 1 bis 6,20 €',
-    meta: 'Vier kleine Frühstücke in Wien: IKEA ab 1 €, Kaffee und Croissant beim Ronacher, Frühstück am Hauptbahnhof und im Alsergrund. Mit Zeiten und Preisen.',
-    eyebrow: 'Kleines Frühstück · 4 Wiener Bezirke',
-    headline: 'Günstig frühstücken in Wien: 4 Adressen bis 6,20 €',
-    intro: 'Ob Kaffee und Croissant zum Mitnehmen oder ein kleines Frühstück zum Hinsetzen: Diese vier Wiener Adressen nennen konkrete Preise. Der Vergleich zeigt dir auch, wo Kaffee extra kostet und wann du dort frühstücken kannst.',
-    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    slug: 'guenstig-fruehstuecken-wien', topic: 'kaffee', refreshCard: true,
+    title: 'Günstig frühstücken in Wien – Preise mit und ohne Kaffee',
+    meta: 'Kaffee mit Brioche um 6,20 € oder Espresso mit Croissant um 6,30 €? Wiener Frühstückspreise für eine und zwei Personen und die Zeiten fürs 1-Euro-Frühstück.',
+    eyebrow: 'Kleines Frühstück · Wien',
+    headline: 'Wo kannst du in Wien günstig frühstücken?',
+    intro: 'Im Naschsalon sind Kaffee und Brioche um 6,20 € zu haben. Im Espresso in der Burggasse kostet die Kombination aus Espresso und Sauerteigcroissant zehn Cent mehr. Beim Vergleich mit dem 1-Euro-Frühstück in Wien Nord lohnt sich ein Blick auf die Uhr.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-30', modifiedLabel: '30. Dezember 2026',
     cardLinkLabel: 'Frühstückspreise und Uhrzeiten ansehen',
     image: '/assets/blog/photos/cafe-breakfast.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kaffee und Croissant im Café',
     sections: [
-      ['preise', 'Vier kleine Frühstücke: Preis, Adresse und Uhrzeit', `
-        <p><strong>Quellenstand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Die Preise stammen aus den Speisekarten, der Händlerankündigung und der offiziellen IKEA-Standortseite. Es geht um kleine Portionen und Kombis, nicht um Brunchbuffets.</p>
-        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Lokal und Adresse</th><th scope="col">Frühstück, Preis und Zeiten</th></tr></thead><tbody>
-        <tr><th scope="row">IKEA Wien Nord · 1220<br>Sverigestraße 1A</th><td><strong>1 €</strong> statt 2,99 € im Schwedischen Restaurant, bis <strong>2. Jänner 2027</strong>, solange der Vorrat reicht. Fr 09:00–10:30, Sa 08:30–10:30. Am 25. und 26. Dezember sowie 1. Jänner geschlossen; nicht mit anderen Aktionen kombinierbar. Ein Kaffee ist im Angebotstext nicht als Bestandteil ausgewiesen. <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">Angebot und Zeiten bei IKEA</a>.</td></tr>
-        <tr><th scope="row">PANDA EIS · 1010<br>Seilerstätte 16</th><td><strong>4,90 €</strong> für Kaffee und Croissant zum Mitnehmen von <strong>07:30 bis 10:00 Uhr</strong>. In der Ankündigung stehen kein fixes Ende und keine einzelnen Wochentage; bei einem Wochenendbesuch vorher nachfragen. <a href="https://www.instagram.com/reel/DgLlgHFBEHY/embed/captioned/" rel="noopener">Originalankündigung</a>.</td></tr>
-        <tr><th scope="row">Pergola · 1100<br>Sonnwendgasse 15</th><td><strong>5,20 €</strong> für zwei kleine Croissants mit Butter und Marmelade oder Bircher-Müsli mit Beeren. Jeweils ohne Getränk. Frühstück laut Karte täglich <strong>07:00–12:00 Uhr</strong>; Eingang über die Lobby des Hotels Zeitgeist beim Hauptbahnhof. <a href="https://www.zeitgeist-vienna.com/restaurants/speisekarte/" rel="noopener">Speisekarte der Pergola</a>.</td></tr>
-        <tr><th scope="row">Café Naschsalon · 1090<br>Liechtensteinstraße 38A</th><td><strong>6,20 €</strong> für das Guten-Morgen-Frühstück mit Kaffee, Brioche und Marillenmarmelade. Größere Getränke wie Caffè latte kosten laut Karte 1 € extra. Frühstück Mo–Fr 08:00–11:00, Sa 09:00–14:00, So 09:00–17:00; feiertags geschlossen. <a href="https://www.naschsalon.at/speisekarte/" rel="noopener">Aktuelle Karte</a> · <a href="https://www.naschsalon.at/fruehstueck/" rel="noopener">Adresse und Zeiten</a>.</td></tr>
+      ['preise', 'Was bekommst du für dein Geld?', `
+        <p>Wir haben am <time datetime="2026-12-30">30. Dezember 2026</time> die Speisekarten und die Aktion in Wien Nord für den Jahreswechsel verglichen. Die Preise gelten pro Person. Bei PANDA EIS gibt es nur eine ältere Ankündigung. Deshalb steht das Angebot gesondert am Ende der Tabelle.</p>
+        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table class="guide-compare"><thead><tr><th scope="col">Lokal und Adresse</th><th scope="col">Frühstück, Preis und Zeiten</th></tr></thead><tbody>
+        <tr><th scope="row">IKEA Wien Nord · 1220<br>Sverige&shy;straße 1A</th><td><strong>1 €</strong> statt 2,99 € im Schwedischen Restaurant. Freitag 09:00–10:30, Samstag 08:30–10:30. Am 1. Jänner ist geschlossen. Für Samstag, den 2. Jänner 2027, vor der Fahrt den <a href="https://www.ikea.com/at/de/stores/wien-nord/ikea-wien-nord-angebote-pub8b612eff/" rel="noopener">Aktionspreis</a> prüfen. Er gilt bis auf Widerruf. Kaffee wird im Angebot nicht als Bestandteil genannt. <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">Restaurantzeiten</a>.</td></tr>
+        <tr><th scope="row">Pergola · 1100<br>Sonnwend&shy;gasse 15</th><td><strong>5,20 €</strong> für zwei kleine Croissants mit Butter und Marmelade oder Bircher-Müsli mit Beeren. Jeweils ohne Getränk. Frühstück täglich 07:00–12:00 Uhr. Der Eingang ist in der Lobby des Hotels Zeitgeist beim Hauptbahnhof. <a href="https://www.zeitgeist-vienna.com/restaurants/speisekarte/" rel="noopener">Speisekarte der Pergola</a>.</td></tr>
+        <tr><th scope="row">Café Naschsalon · 1090<br>Liechtenstein&shy;straße 38A</th><td><strong>6,20 €</strong> für das Guten-Morgen-Frühstück mit Kaffee, Brioche und Marillenmarmelade. Caffè latte kostet 1 € extra. Frühstück Mo–Fr 08:00–11:00, Sa 09:00–14:00, So 09:00–17:00 Uhr. Feiertags geschlossen. <a href="https://www.naschsalon.at/speisekarte/" rel="noopener">Karte</a> und <a href="https://www.naschsalon.at/fruehstueck/" rel="noopener">Frühstückszeiten</a>.</td></tr>
+        <tr><th scope="row">Espresso · 1070<br>Burggasse 57</th><td><strong>6,30 €</strong> für ein Sauerteigcroissant um 3,50 € und einen Espresso um 2,80 €. Beides einzeln bestellt. Das Lokal öffnet Mo–Fr um 07:30 Uhr, Samstag und Sonntag um 10 Uhr. <a href="https://espresso-wien.at/" rel="noopener">Karte und Öffnungszeiten im Espresso</a>.</td></tr>
+        <tr><th scope="row">PANDA EIS · 1010<br>Seilerstätte 16</th><td><strong>4,90 €</strong> laut <a href="https://www.instagram.com/reel/DgLlgHFBEHY/embed/captioned/" rel="noopener">früherer Ankündigung</a> für Kaffee und Croissant zum Mitnehmen von 07:30 bis 10:00 Uhr. Für Jänner 2027 unbestätigt. Frag vor Ort nach, wenn du ohnehin beim Ronacher bist.</td></tr>
         </tbody></table></div>`],
-      ['auswahl', 'Welches günstige Frühstück passt zu deinem Morgen?', `
-        <p><strong>Kaffee und Gebäck unter 5 €:</strong> PANDA EIS ist die Option zum Mitnehmen in der Innenstadt. Wer länger sitzen oder erst am späten Sonntagvormittag frühstücken will, findet beim Naschsalon eine Kombi mit Kaffee. Das Angebot bei PANDA EIS endet schon um 10 Uhr.</p>
-        <p><strong>Vor einer Zugfahrt:</strong> In der Pergola gibt es auch früh etwas Kleines; rechne ein Getränk separat. <strong>Für den Samstagseinkauf:</strong> Der 1-Euro-Preis bei IKEA ist eine befristete Aktion und gilt nur bis 10:30 Uhr. Nach dem 2. Jänner zuerst auf der Filialseite nachsehen, statt vom Aktionspreis auszugehen.</p>
-        <p>Kontrolliere bei Feiertagen und geänderten Karten die verlinkte Originalquelle. Die Preise sind online nachgelesen; es wurden keine Testbestellungen durchgeführt.</p>`],
+      ['auswahl', 'Wie weit kommst du mit 15 € für zwei?', `
+        <p><strong>Am Sonntag um neun</strong> bekommt ihr im Naschsalon zwei Frühstücke mit Kaffee um zusammen 12,40 €. Selbst wenn ihr beide einen Caffè latte wählt, kommt ihr mit 14,40 € aus.</p>
+        <p><strong>Ab zehn in der Burggasse</strong> kosten zwei Croissants mit zwei Espressi 12,60 €. Nehmt ihr stattdessen zwei Melangen um je 3,90 €, zahlt ihr zusammen 14,80 €.</p>
+        <p><strong>Vor einem frühen Zug</strong> könnt ihr in der Pergola schon um sieben frühstücken. Zwei Portionen kosten 10,40 €. Für den Rest des Budgets geht sich ein kleiner Schwarzer um 3,90 € aus. Mit zwei kleinen Schwarzen zahlt ihr 18,20 €.</p>
+        <p>Die Summen haben wir aus den verlinkten Karten berechnet. Wir haben keine Testbestellungen gemacht. Für Feiertage können andere Zeiten gelten.</p>`],
     ],
     faqs: [
-      ['Wo gibt es Kaffee mit Croissant unter 5 € in Wien?', 'PANDA EIS in der Seilerstätte 16 nennt 4,90 € für Kaffee und Croissant zum Mitnehmen von 07:30 bis 10:00 Uhr. Ein fixes Ende ist nicht angegeben.'],
-      ['Gibt es sonntags günstiges Frühstück in Wien?', 'Die Pergola nennt täglich Frühstück von 07:00 bis 12:00 Uhr. Das Café Naschsalon nennt Sonntag von 09:00 bis 17:00 Uhr, ausgenommen Feiertage. Das 1-Euro-Angebot bei IKEA Wien Nord ist nicht für Sonntag vorgesehen.'],
+      ['Was kostet ein Frühstück mit Melange beim Hauptbahnhof?', 'In der Pergola zahlst du für die kleinen Croissants oder das Bircher-Müsli 5,20 € und für eine Melange 4,90 €. Das ergibt 10,10 € pro Person.'],
+      ['Kann ich am 1. Jänner 2027 bei IKEA Wien Nord um 1 € frühstücken?', 'Nein, am Neujahrstag ist geschlossen. Am Samstag öffnet das Restaurant regulär um 8:30 Uhr. Die Frühstücksaktion läuft bis 10:30 Uhr und kann widerrufen werden.'],
     ],
-    related: [['Ströck: kleiner Kaffee um 1 Euro nach Newsletter-Anmeldung', 'stroeck-newsletter-kaffee-1-euro-wien.html'], ['Frühstück bei PANDA EIS am Ronacher', 'panda-eis-fruehstueck-kaffee-wien-ronacher.html'], ['IKEA Wien Nord: 1-Euro-Frühstück', 'ikea-1-euro-fruehstueck-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10']],
+    related: [['Ideen für den Valentinstag unter 20 € zu zweit', 'valentinstag-wien-unter-20-euro.html'], ['Buffets unter 15 €', 'all-you-can-eat-wien-unter-15-euro.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10']],
   },
   {
   "ids": [
@@ -2657,7 +2669,7 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     eyebrow: 'Geburtstagsangebote · Wien',
     headline: 'Was ist am Geburtstag in Wien gratis?',
     intro: 'Drei Wiener Attraktionen schenken dir den Eintritt ohne Einkauf: Donauturm, Madame Tussauds und 3D PicArt Museum. Für ein Geburtstagsbuffet bei Watertuin musst du reservieren und jemanden mitbringen, der den Vollpreis zahlt.',
-    modified: '2026-12-29', modifiedLabel: '29. Dezember 2026',
+    modified: '2026-12-30', modifiedLabel: '30. Dezember 2026',
     topic: 'geburtstag', refreshCard: true,
     birthdayPlanner: true,
     jump: ['terminplaner', 'Direkt zum Terminplaner'],
@@ -2666,6 +2678,13 @@ const historicalGuides = [...editorialGuides, ...timelyGuides, ...recentDealGuid
     sections: [
       ['ohne-begleitung', 'Wo gibt es am Geburtstag in Wien gratis Eintritt?', `<ul><li><strong><a href="#donauturm-ticketkauf">Donauturm, 1220 Wien:</a></strong> Eintritt und eine Rutschenfahrt sind für das Geburtstagskind kostenlos. Bis zwei Tage davor oder danach; gültigen Lichtbildausweis vor dem Ticketkauf am Front Desk zeigen. Für die Rutsche gelten eigene Sicherheitsregeln. Eine zahlende Begleitperson ist in den Angebotsbedingungen nicht verlangt. <a href="https://www.donauturm.at/de/events-news-and-kulinarik/events/geburtstag-am-donauturm-wien/" rel="noopener">Originalangebot</a></li><li><strong><a href="#madame-tussauds">Madame Tussauds, 1020 Wien:</a></strong> Gratis-Eintritt genau am Geburtstag mit amtlichem Lichtbildausweis. Die offizielle Regel nennt keine Kaufpflicht oder Begleitperson. <a href="https://www.madametussauds.com/wien/plane-deinen-besuch/vor-deinem-besuch/informationen-zum-besuch/" rel="noopener">Besucherinformationen</a></li><li><strong><a href="#picart">3D PicArt Museum, 1010 Wien:</a></strong> Dein Ticket ist genau am Geburtstag gratis. Die <a href="https://3dpicart-museum.at/happy-birthday/" rel="noopener">Einladung des Museums</a> nennt keine Kaufpflicht. Bring einen Altersnachweis mit und kläre vorab, welchen Beleg das Museum akzeptiert.</li></ul><p>Diese drei Eintrittsregeln wurden am <time datetime="2026-12-26">26. Dezember 2026</time> mit den Anbieterseiten abgeglichen. Begleitpersonen erhalten dadurch keinen Gratiseintritt.</p>`],
       ['terminplaner', 'Wann ist der Geburtstag gratis? Einlösefenster berechnen', `<p>Wähle deinen Geburtstag im geplanten Besuchsjahr. Die sechs Zeitfenster berücksichtigen keine Schließtage oder freien Plätze.</p><div class="birthday-planner" data-birthday-planner data-clarity-mask="True"><div class="birthday-planner-controls" data-birthday-controls hidden><label for="birthdayVisitDate">Geburtstag im geplanten Besuchsjahr<input id="birthdayVisitDate" type="date" min="1900-01-01" max="2099-12-31" autocomplete="off" aria-describedby="birthdayDateHint"></label><p id="birthdayDateHint">Nimm das Jahr, in dem du feiern möchtest, nicht dein Geburtsjahr.</p><button type="button">Einlösefenster berechnen</button><p role="status" aria-live="polite">Wähle ein Datum. Die berechneten Tage erscheinen in der Tabelle.</p></div><div class="table-scroll" role="region" aria-label="Sechs Geburtstagsangebote mit Zeitfenstern und Teilnahmebedingungen" tabindex="0"><table><thead><tr><th scope="col">Angebot und Kalendertage</th><th scope="col">Veröffentlichte Regel und Voraussetzung</th></tr></thead><tbody><tr><th scope="row"><a href="#madame-tussauds">Madame Tussauds</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>Genau am Geburtstag; jedes Alter, amtlicher Lichtbildausweis. Begleitpersonen separat.</td></tr><tr><th scope="row"><a href="#picart">3D PicArt Museum</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>Genau am Geburtstag; Nachweis vorher erfragen. Regulärer Besuch ohne Reservierung, Gruppen und Upgrades ausgenommen.</td></tr><tr><th scope="row"><a href="#watertuin-kosten">Watertuin</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>Genau am Geburtstag; Dienstag-Geburtstage am folgenden Mittwoch oder Donnerstag. Reservierung und mindestens eine erwachsene vollzahlende Begleitung.</td></tr><tr><th scope="row"><a href="#donauturm-ticketkauf">Donauturm</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>Zwei Tage davor bis zwei Tage danach; gültiger Lichtbildausweis am Front Desk, vor dem Ticketkauf. Rutschenbedingungen separat beachten.</td></tr><tr><th scope="row"><a href="#minigolf">Balls&amp;Clubs</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>Sieben Tage davor bis sieben Tage danach; mindestens vier Personen insgesamt. Begleitpreis widersprüchlich, Endpreis vor Buchung bestätigen.</td></tr><tr><th scope="row"><a href="#cineplexx">Cineplexx Kindergeburtstag</a><span class="birthday-window" data-birthday-window hidden>Noch kein Datum gewählt</span></th><td>14 Tage davor bis 14 Tage danach, einmal jährlich; mindestens vier Freunde zusätzlich. Altersgrenze bis zum 13. Geburtstag, Grenzfall am 13. Geburtstag mit Kino klären; Reservierung und Kauf an der Kassa.</td></tr></tbody></table></div><noscript><p>Die Vergleichstabelle funktioniert ohne JavaScript. Für persönlich berechnete Kalendertage ist JavaScript erforderlich.</p></noscript></div><details><summary>Was der Planer nicht abdeckt</summary><p>Für <a href="#starbucks">Starbucks</a>, <a href="#xxxlutz">XXXLutz</a> und <a href="#mcdonalds">McDonald’s</a> gilt die Frist auf deinem persönlichen Gutschein. <a href="#nowayout">NoWayOut</a> fehlt wegen widersprüchlicher Datumsangaben. Öffnungszeiten, Plätze und die Fortführung eines Angebots musst du beim Anbieter prüfen.</p><div class="article-note"><strong>Quellenstand: 28. Oktober 2026</strong>Die Datumsauswahl wird vom Planer weder gespeichert noch übermittelt.</div></details>`],
+      ['geburtstag-2027', 'Geburtstag 2027 zu zweit oder mit sechs Freunden feiern', `
+        <p><strong>Wenn du am Dienstag, 12. Jänner 2027, Geburtstag hast,</strong> kannst du bei Watertuin das Geburtstagsbuffet am Mittwoch, 13. Jänner, oder Donnerstag, 14. Jänner, nutzen. Reserviere für euch beide. Eine erwachsene Begleitperson zahlt den vollen Preis. Die <a href="https://www.watertuin.at/aktionen" rel="noopener">Dienstagsregel von Watertuin</a> lässt sich nicht auf andere Wochentage übertragen.</p>
+        <h3>Eine Mission durch die Innenstadt für sieben Personen</h3>
+        <p>Bei <a href="https://secretmission.at/geburtstagskind-gratis-wien/" rel="noopener">Secret Mission Vienna</a> spielt das Geburtstagskind gratis mit, wenn sechs andere Personen bezahlen. Für sieben Erwachsene bucht ihr laut Anbieter nur die sechs zahlenden Plätze. Das Geburtstagskind kommt ohne eigene Buchung und ohne Rabattcode dazu.</p>
+        <p>Bei sechs Tickets um je 99,90 € kostet die Gruppe <strong>599,40 €</strong>. Schenken dir deine Freunde den Ausflug, zahlt jeder von ihnen 99,90 €. Teilt ihr die Rechnung durch sieben, sind es rund 85,63 € pro Person. Auch andere Gäste können zum Team dazukommen.</p>
+        <p>Treffpunkt ist der Haupteingang der Peterskirche im 1. Bezirk. Laut <a href="https://secretmission.at/geburtstag/" rel="noopener">Ablauf und Terminen</a> spielt ihr am Samstag oder Sonntag ab 14 Jahren. Wer unter 16 ist, braucht eine erwachsene Begleitung mit bezahltem Platz. Klärt vor dem Buchen, wie weit der Termin vom Geburtstag entfernt sein darf und welchen Nachweis ihr braucht. Diese Frist ist im Planer oben deshalb nicht enthalten.</p>
+        <p>Die Bedingungen für diese beiden Beispiele haben wir am <time datetime="2026-12-30">30. Dezember 2026</time> online geprüft. Freie Plätze hängen vom Termin ab.</p>`],
       ['kaffee-essen-geburtstag', 'Geburtstagsangebote für Kaffee und Essen', `
         <p><strong><a href="#starbucks">Starbucks:</a> Ein handgemachtes Getränk gratis mit aktivem Gold-Status.</strong> In Österreich wird der Reward am hinterlegten Geburtstag gutgeschrieben und ist ab Ausstellung 30 Tage gültig. Eine Neuanmeldung reicht nicht. <a href="https://www.starbucks.at/de/rewards/rewards-terms-and-conditions" rel="noopener">Österreichische Rewards-Bedingungen</a>.</p>
         <ul>
