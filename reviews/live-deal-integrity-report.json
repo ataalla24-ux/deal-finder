@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T19:39:49.457Z",
+  "checkedAt": "2026-12-30T19:41:16.734Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 16,
+    "current": 17,
     "original": 43,
     "partial": 91,
     "conflict": 0,
@@ -1313,12 +1313,20 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
+      },
+      {
+        "id": "g2-mpwntm",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "adb13c19788ac331ff8c32169050f53334c1c14fb19bff5b9dc97deb4912383a",
+        "verifiedAt": "2026-12-30T19:41:06.270Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-cc6ee7244c32d70cd11f",
+  "inputFeedVersion": "ff1-28ab43d15e951613d87d",
   "assessedCount": 154,
-  "finalCount": 154,
+  "finalCount": 155,
   "assessedIds": [
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1629,9 +1637,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "g2-mpwntm"
   ],
-  "finalAssessedCoreHash": "4ebcb9d6f5bc507ff0dc65c025924fd893509ceda9843ccd04b692660358b345",
+  "finalAssessedCoreHash": "6a1045f422580b0df21854caa8dff7b73d0a1a6d96563694fa222a2fda8c2adf",
   "source": [
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -4535,6 +4544,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-mpwntm",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -5307,6 +5331,11 @@
       },
       {
         "id": "jesuszentrum-events",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "g2-mpwntm",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -6337,11 +6366,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 154,
+      "assessedCount": 155,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 154,
+      "keptCount": 155,
       "assessments": [
         {
           "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -7266,16 +7295,92 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-mpwntm",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "g2-mpwntm",
+      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
+      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+        "verifiedAt": "2026-12-30T19:41:06.270Z",
+        "checkedAt": "2026-12-30T19:41:06.270Z",
+        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "currentRead": true
+      },
+      "at": "2026-12-30T19:41:16.734Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
-    "assessments": [],
-    "restored": [],
+    "assessments": [
+      {
+        "id": "g2-mpwntm",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        },
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-30T19:41:06.270Z",
+          "checkedAt": "2026-12-30T19:41:06.270Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-30T19:41:06.270Z"
+        }
+      }
+    ],
+    "restored": [
+      {
+        "id": "g2-mpwntm",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-30T19:41:06.270Z",
+          "checkedAt": "2026-12-30T19:41:06.270Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -7404,6 +7509,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "g2-mpwntm",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "wien-202612-deichmann-plus",
     "wien-202612-mak-dienstag",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "totalDeals": 154,
+  "totalDeals": 155,
   "mappedDeals": 111,
-  "onlineDeals": 28,
+  "onlineDeals": 29,
   "unresolvedDeals": 15,
   "locations": 261,
   "deals": [
@@ -103,7 +103,7 @@
       "needsReview": true,
       "fingerprint": "df815507b7c840e19b6c3051",
       "failures": [
-        "Address service HTTP 500",
+        "geocode-cooldown",
         "no-exact-coordinate-match"
       ]
     },
@@ -120,7 +120,7 @@
       "needsReview": true,
       "fingerprint": "e7bdae1cafeb8fedf2dfea3d",
       "failures": [
-        "Unexpected token '<', \"<Exception\"... is not valid JSON",
+        "geocode-cooldown",
         "no-exact-coordinate-match"
       ]
     },
@@ -2167,17 +2167,31 @@
       "needsReview": false,
       "fingerprint": "5fa59077a3e85ee8ce06d70a",
       "failures": []
+    },
+    {
+      "id": "g2-mpwntm",
+      "brand": "Marden",
+      "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+      "url": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+      "place": "1120 Wien",
+      "status": "online-only",
+      "reason": "online-only",
+      "channel": "online",
+      "locationCount": 0,
+      "needsReview": false,
+      "fingerprint": "9d6d9cf2503d3e5c2bb0ebf8",
+      "failures": []
     }
   ],
-  "regularDeals": 154,
+  "regularDeals": 155,
   "businessDeals": 0,
   "sourceDiscovery": {
-    "generatedAt": "2026-12-30T19:39:39.602Z",
-    "totalDeals": 154,
+    "generatedAt": "2026-12-30T19:41:19.404Z",
+    "totalDeals": 155,
     "enrichedDeals": 0,
     "candidateDeals": 0,
-    "cacheHits": 8,
-    "requests": 2,
+    "cacheHits": 9,
+    "requests": 0,
     "deals": [
       {
         "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -2301,7 +2315,7 @@
         "brand": "MediaMarkt",
         "status": "needs-review",
         "reason": "offer-heading-mismatch",
-        "cacheHit": false,
+        "cacheHit": true,
         "fingerprint": "a68028c1bc589541ddb39440",
         "candidates": [],
         "sourceUrl": "https://www.mediamarkt.at/de/campaign/hisense-soundbar"
@@ -3572,6 +3586,15 @@
         "reason": "existing-registry",
         "cacheHit": false,
         "fingerprint": "5fa59077a3e85ee8ce06d70a",
+        "candidates": []
+      },
+      {
+        "id": "g2-mpwntm",
+        "brand": "Marden",
+        "status": "online-only",
+        "reason": "online-only",
+        "cacheHit": false,
+        "fingerprint": "9d6d9cf2503d3e5c2bb0ebf8",
         "candidates": []
       }
     ]
