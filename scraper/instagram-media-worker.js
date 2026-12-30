@@ -231,6 +231,15 @@ export function mediaDownloadsToday(previous,finishedAt,runId,downloads) {
   }
   return {day,workerRuns:1,originalDownloads:downloads};
 }
+// Keep only the timestamps needed by automatic admission. Repeated
+// selections must neither advance the full-review clock nor erase it.
+function lastFullReview(previous, generatedAt) {
+  const full=previous?.targetedReview===true ? previous.lastFullReview : previous;
+  const start=Date.parse(full?.generatedAt),end=Date.parse(full?.finishedAt);
+  if (!(start<=end && end<=Date.parse(generatedAt))) return null;
+  return {generatedAt:new Date(start).toISOString(),finishedAt:new Date(end).toISOString()};
+}
+
 export function workerSummary(report, state, runId, previous) {
   const graph=report?.sources?.instagramGraph;
   const media=graph?.mediaEvidence;
@@ -263,6 +272,7 @@ export function workerSummary(report, state, runId, previous) {
   const originalsToday=mediaDownloadsToday(previous,report.finishedAt,runId,media.originalDownloads);
   return {version:1,runId,generatedAt:report.generatedAt,finishedAt:report.finishedAt,
     ...(originalsToday&&{originalsToday}),
+    ...(report.targetedReview===true && {targetedReview:true,lastFullReview:lastFullReview(previous,report.generatedAt)}),
     status,graphReads:0,adReads:0,newCandidates:report.newDeals,
     analyzed:media.analyzed,withOcrText:media.withOcrText,modelCalls:media.totalModelCalls,
     visionCalls:media.visionCalls,totalTokens:media.totalTokens,accepted:media.aiAccepted,
