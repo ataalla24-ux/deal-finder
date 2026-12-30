@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
-import { rankDailyFeaturedDeals } from '../scraper/daily-featured-policy.js';
+import { featuredFreshness, rankDailyFeaturedDeals } from '../scraper/daily-featured-policy.js';
 
 const viennaDay = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -10,6 +10,31 @@ const merchant = value => String(value || '').normalize('NFKD').toLowerCase().re
 const slots = [9997, 9998, 9999]; // Last supported editorial ranks, behind explicit owner placements.
 export const rotationPath = 'reviews/feed-rotation.json';
 const DAY = 86400000;
+
+// The broad discovery scorer also finds hotel stays mentioning restaurant credit.
+// Editorial food positions require the offer itself to be food or drink.
+const foodCategories = new Set(['essen', 'kaffee', 'trinken', 'getranke', 'getraenke', 'bars', 'food', 'drinks']);
+const organicFood = d => foodCategories.has(merchant(d.category))
+  && !d.flight && !d.sponsored && !d.isSponsored && !d.isAd && !d.isBusiness
+  && !d.campaignId && !d.isBusinessAdvertisement && d.source !== 'Business-Anzeige'
+  && !String(d.id).startsWith('merchant-');
+const editedField = (d, key) => d.liveEditedFields?.includes(key) || d.slackEditedFields?.includes(key);
+
+// Mobile clients rank hot above popularity even after an offer has left the
+// three editorial positions. Retire only old, open-ended automatic boosts.
+function retireOldBoost(deal, now) {
+  if (deal.hot !== true || !organicFood(deal) || deal.pinnedRank > 0
+      || editedField(deal, 'hot') || editedField(deal, 'pinnedRank')
+      || deal.expires || deal.validUntil || deal.validOn || deal.validity?.expiryDate) return deal;
+  const { firstSeenAt } = featuredFreshness(deal, now);
+  return firstSeenAt && +now - Date.parse(firstSeenAt) > 30 * DAY ? { ...deal, hot: false } : deal;
+}
+
+// Approved photos may have different deal-specific prefixes but identical content.
+function photoKey(deal) {
+  const url = String(deal.photoUrl || '').trim();
+  return url.match(/-([a-f0-9]{64})[.](?:jpe?g|png|webp)(?:[?#]|$)/i)?.[1]?.toLowerCase() || url;
+}
 
 // Compare Vienna calendar dates, never the number of hours since midnight.
 // Use the original first appearance returned by the existing featured policy.
@@ -48,6 +73,7 @@ function compareRecommendations(a, b, firstSlot) {
     || (firstSlot ? Number(a.leadYesterday) - Number(b.leadYesterday) : 0)
     || Number(a.repeated) - Number(b.repeated)
     || Number(a.streak) - Number(b.streak)
+    || (!a.fresh ? Number(a.shown <= 2) - Number(b.shown <= 2) : 0)
     || b.score - a.score
     || Number(a.seen) - Number(b.seen)
     || b.shown - a.shown
@@ -62,17 +88,25 @@ export function rotateRecommendations(deals, state, featured, now) {
   }
   // The reversible marker travels with a quarantined/restored deal. An explicit
   // owner edit always takes precedence, even one assigning the same rank.
-  const edited = d => d.liveEditedFields?.includes('pinnedRank') || d.slackEditedFields?.includes('pinnedRank');
+  const edited = d => editedField(d, 'pinnedRank');
   const owned = d => slots.includes(d.pinnedRank) && d.feedRotationRank === d.pinnedRank && !edited(d);
   const manual = deals.filter(d => d.pinnedRank > 0 && !owned(d));
   const excluded = new Set([...featured.map(f => f.dealId), ...manual.map(d => d.id)]);
-  const used = new Set([...featured, ...deals.filter(d => excluded.has(d.id))].map(d => merchant(d.brand)));
+  // A replaced weekly pick must not immediately pop up again in a normal
+  // recommendation under a different coupon ID from that merchant.
+  for (const pick of featured) {
+    if (pick.week && Array.isArray(pick.selectionHistory)) {
+      for (const row of pick.selectionHistory) if (row.week === pick.week) excluded.add(row.dealId);
+    }
+  }
+  const reserved = [...featured, ...deals.filter(d => excluded.has(d.id))];
+  const used = new Set(reserved.map(d => merchant(d.brand)));
+  const photos = new Set(reserved.map(photoKey).filter(Boolean));
   const availableSlots = slots.filter(rank => !manual.some(d => d.pinnedRank === rank));
   const eligible = deals.filter(d => d.id && merchant(d.brand) && !excluded.has(d.id)
     && !used.has(merchant(d.brand)) && !d.expiryEstimated && !d.queueValidationBlocked
     && !edited(d) && !d.isProOnly && !d.proOnly && !d.requiresPro
-    && !d.flight && !d.sponsored && !d.isSponsored && !d.isAd && !d.isBusiness
-    && d.source !== 'Business-Anzeige' && !d.id.startsWith('merchant-'));
+    && organicFood(d));
   const recent = state.recent.filter(row => Date.parse(day) - Date.parse(row.day) <= 7 * DAY);
   // Today's picks are for tomorrow's rotation. Penalizing them now would
   // make identical publication runs continually displace each other.
@@ -90,12 +124,13 @@ export function rotateRecommendations(deals, state, featured, now) {
       if (prior === undefined) return 2;
       return prior < rank ? 1 : 3;
     };
-    const best = candidates.filter(c => !used.has(c.brand)).sort((a, b) =>
+    const best = candidates.filter(c => !used.has(c.brand) && !photos.has(photoKey(c.deal))).sort((a, b) =>
       compareRecommendations(a, b, picks.length === 0)
       || tie(a.deal.id) - tie(b.deal.id)
       || a.deal.id.localeCompare(b.deal.id))[0];
     if (!best) break;
     used.add(best.brand);
+    if (photoKey(best.deal)) photos.add(photoKey(best.deal));
     picks.push({ id: best.deal.id, merchant: best.brand, rank });
   }
   // When the only fresh merchant already led yesterday, keep that offer
@@ -107,11 +142,11 @@ export function rotateRecommendations(deals, state, featured, now) {
   const result = deals.map(deal => {
     const rank = ranks.get(deal.id);
     if (rank) return { ...deal, pinnedRank: rank, feedRotationRank: rank };
-    if (!Object.hasOwn(deal, 'feedRotationRank')) return deal;
+    if (!Object.hasOwn(deal, 'feedRotationRank')) return retireOldBoost(deal, now);
     const next = { ...deal };
     delete next.feedRotationRank;
     if (owned(deal)) delete next.pinnedRank;
-    return next;
+    return retireOldBoost(next, now);
   });
   for (const { id, merchant, rank } of picks) {
     const first = rank === picks[0].rank;

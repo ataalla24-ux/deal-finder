@@ -194,3 +194,55 @@ test('same-day ties keep their positions and a displaced incumbent wins a tie wi
   assert.deepEqual(ids(better),['X','B','A']);
   assert.deepEqual(rotate(better.deals,better.state),better);
 });
+
+test('hotel discounts with a restaurant extra stay in the feed, outside the food slots', () => {
+  const hotel = fresh('hotel', {category:'reisen', title:'20 % auf Hotelaufenthalte 2027 in Wien',
+    description:'Bei Direktbuchung gibt es zusätzlich ein Guthaben für das Restaurant.', type:'rabatt',
+    pinnedRank:9997,feedRotationRank:9997});
+  const result = rotate([hotel,...pool]);
+  assert.equal(result.deals[0].pinnedRank,undefined);
+  assert.equal(result.deals[0].title,hotel.title);
+  assert.equal(ids(result).length,3);
+  assert.ok(!ids(result).includes(hotel.id));
+});
+
+test('same photo with a different deal prefix cannot repeat across the featured and regular cards', () => {
+  const photo = (id, hash) => 'https://freefinder.at/assets/approved-deal-photos/'+id+'-'+hash.repeat(64)+'.jpg';
+  const deals = [fresh('a',{photoUrl:photo('01','a')}),fresh('b',{photoUrl:photo('02','a')}),
+    fresh('c',{photoUrl:photo('03','b')}),fresh('day',{photoUrl:photo('04','b')}), ...pool];
+  const result = rotate(deals,empty,now,[{dealId:'day'}]);
+  assert.deepEqual(ids(result),['a','0','1']);
+  assert.deepEqual(rotate(result.deals,result.state,now,[{dealId:'day'}]),result);
+});
+
+test('replaced weekly merchant stays out of automatic slots until the next Vienna week', () => {
+  const deals = [fresh('another',{brand:'Same shop'}),offer('previous',{brand:'Same shop'}),...pool];
+  const week = {week:'2026-12-14',dealId:'weekly',selectionHistory:[{week:'2026-12-14',dealId:'previous'}]};
+  const result = rotate(deals,empty,now,[week]);
+  assert.deepEqual(ids(result),['0','1','2']);
+  const monday = rotate(result.deals,result.state,new Date('2026-12-20T23:01Z'),[{...week,week:'2026-12-21'}]);
+  assert.equal(ids(monday)[0],'another');
+});
+
+test('switch up older standbys for two days if enough alternatives exist, keep fresh offers first', () => {
+  const history = { ...empty, recent:[{day:'2026-12-15',id:'star',merchant:'pizzeriastar',first:true}] };
+  const star = offer('star',{title:'Pizza gratis',type:'gratis'});
+  assert.deepEqual(ids(rotate([star,...pool],history)),['0','1','2']);
+  assert.equal(ids(rotate([star],history))[0],'star');
+  assert.equal(ids(rotate([{...star,approvedAt:'2026-12-14T06:00:00Z'},...pool],history))[0],'star');
+});
+
+test('only automatic hot flags for undated organic food lapse after 30 days, without editing the offer', () => {
+  const old = offer('coffee',{title:'Kaffee und Kuchen', category:'kaffee',hot:true,
+    validUntil:'',expiryKind:'unknown',approvedAt:'2026-10-31T09:32:11Z',updatedAt:now.toISOString()});
+  const protectedRows = [{pinnedRank:5},{liveEditedFields:['hot']},{slackEditedFields:['hot']},
+    {isBusinessAdvertisement:true},{campaignId:'promo'},{isAd:true},{isSponsored:true},{category:'reisen'},
+    {expires:'2026-12-31'},{validUntil:'2026-12-31'},{validOn:'2026-12-17'},{validity:{expiryDate:'2026-12-31'}},
+    {approvedAt:undefined},{approvedAt:new Date(+now-30*86400000).toISOString()}]
+    .map((fields,i)=>({...old,...fields,id:'keep'+i}));
+  const deals = [old, ...protectedRows];
+  const result = rotate(deals);
+  assert.deepEqual(result.deals,[{...old,hot:false},...protectedRows]);
+  assert.equal(old.hot,true);
+  assert.deepEqual(rotate(result.deals,result.state),result);
+});
