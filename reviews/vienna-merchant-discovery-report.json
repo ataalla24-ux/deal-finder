@@ -1,45 +1,97 @@
 {
-  "startedAt": "2026-12-29T19:55:25.589Z",
-  "finishedAt": "2026-12-29T19:56:30.262Z",
+  "startedAt": "2026-12-30T20:25:55.459Z",
+  "finishedAt": "2026-12-30T20:27:35.959Z",
   "status": "completed-with-errors",
-  "successfulPages": 29,
-  "failedPages": 4,
+  "successfulPages": 45,
+  "failedPages": 8,
   "sourceFailures": [
     {
-      "url": "https://www.hervis.at/shop/Sale/Sale/c/1_outlet_abverkauf",
+      "url": "https://snackshop.at/collections/sale",
       "pageKind": "offer",
-      "reason": "Cross-origin offer redirect deferred",
+      "reason": "policy-deferred",
       "failureKind": "policy-deferred",
       "httpStatus": 0,
-      "retryAt": "2027-01-12T19:55:25.589Z",
-      "consecutiveFailures": 2
-    },
-    {
-      "url": "https://www.ludwig-burger.at/angebote",
-      "pageKind": "offer",
-      "reason": "Request timeout",
-      "failureKind": "transient-source-error",
-      "httpStatus": 0,
-      "retryAt": "2026-12-30T01:55:25.589Z",
+      "failurePhase": "page",
+      "failureDetail": "redirect-path",
+      "retryAt": "2027-01-13T20:25:55.459Z",
       "consecutiveFailures": 1
     },
     {
-      "url": "https://www.martinsschloessl.at/",
+      "url": "https://www.myindigo.com/",
       "pageKind": "homepage",
-      "reason": "socket hang up",
+      "reason": "transient-source-error",
       "failureKind": "transient-source-error",
       "httpStatus": 0,
-      "retryAt": "2026-12-30T07:55:25.589Z",
+      "failurePhase": "robots",
+      "failureDetail": "connection-reset",
+      "retryAt": "2027-01-02T20:25:55.459Z",
+      "consecutiveFailures": 6
+    },
+    {
+      "url": "https://chilicheesy.at/",
+      "pageKind": "homepage",
+      "reason": "transient-source-error",
+      "failureKind": "transient-source-error",
+      "httpStatus": 0,
+      "failurePhase": "robots",
+      "failureDetail": "dns-missing",
+      "retryAt": "2027-01-06T20:25:55.459Z",
+      "consecutiveFailures": 6
+    },
+    {
+      "url": "https://cafedonjoaco.com/",
+      "pageKind": "homepage",
+      "reason": "transient-source-error",
+      "failureKind": "transient-source-error",
+      "httpStatus": 0,
+      "failurePhase": "page",
+      "failureDetail": "request-timeout",
+      "retryAt": "2026-12-31T08:25:55.459Z",
       "consecutiveFailures": 2
     },
     {
-      "url": "https://ganesharestaurant.at/",
+      "url": "https://www.sling.at/",
       "pageKind": "homepage",
-      "reason": "Request timeout",
+      "reason": "transient-source-error",
       "failureKind": "transient-source-error",
       "httpStatus": 0,
-      "retryAt": "2026-12-30T07:55:25.589Z",
-      "consecutiveFailures": 2
+      "failurePhase": "robots",
+      "failureDetail": "request-timeout",
+      "retryAt": "2026-12-31T02:25:55.459Z",
+      "consecutiveFailures": 1
+    },
+    {
+      "url": "https://www.liscooking.at/",
+      "pageKind": "homepage",
+      "reason": "transient-source-error",
+      "failureKind": "transient-source-error",
+      "httpStatus": 0,
+      "failurePhase": "robots",
+      "failureDetail": "dns-timeout",
+      "retryAt": "2026-12-31T02:25:55.459Z",
+      "consecutiveFailures": 1
+    },
+    {
+      "url": "https://www.mango.com/",
+      "pageKind": "homepage",
+      "reason": "access-paused",
+      "failureKind": "access-paused",
+      "httpStatus": 403,
+      "failurePhase": "robots",
+      "failureDetail": "http-status",
+      "retryAt": "2027-01-29T20:25:55.459Z",
+      "consecutiveFailures": 1
+    },
+    {
+      "url": "https://www.fritto1070.at/",
+      "pageKind": "homepage",
+      "reason": "transient-source-error",
+      "failureKind": "transient-source-error",
+      "httpStatus": 0,
+      "failurePhase": "robots",
+      "failureDetail": "dns-missing",
+      "retryAt": "2027-01-06T20:25:55.459Z",
+      "consecutiveFailures": 6
     }
   ],
   "sourceRetrySchedule": [
@@ -2096,18 +2148,6 @@
       "retryAt": "2026-12-29T13:05:10.860Z"
     },
     {
-      "url": "https://chilicheesy.at/cc/Menu",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-29T16:11:10.586Z"
-    },
-    {
-      "url": "https://www.fritto1070.at/menue/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-29T16:11:35.998Z"
-    },
-    {
       "url": "https://www.lafornace.at/mittagsmenu/",
       "pageKind": "offer",
       "failureKind": "policy-deferred",
@@ -2118,48 +2158,6 @@
       "pageKind": "offer",
       "failureKind": "policy-deferred",
       "retryAt": "2026-12-29T17:25:49.624Z"
-    },
-    {
-      "url": "https://www.lin8.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-29T20:30:45.263Z"
-    },
-    {
-      "url": "https://www.weinbau-leitner.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T00:11:55.140Z"
-    },
-    {
-      "url": "https://castilloseis.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T01:05:10.873Z"
-    },
-    {
-      "url": "https://www.ludwig-burger.at/angebote",
-      "pageKind": "offer",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T01:55:25.589Z"
-    },
-    {
-      "url": "https://ganesharestaurant.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T07:55:25.589Z"
-    },
-    {
-      "url": "https://www.martinsschloessl.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T07:55:25.589Z"
-    },
-    {
-      "url": "https://www.saloon.co.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T13:12:15.271Z"
     },
     {
       "url": "https://www.collina.wien/speisekarte/",
@@ -2174,28 +2172,16 @@
       "retryAt": "2026-12-30T16:27:29.046Z"
     },
     {
-      "url": "https://chilicheesy.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T18:25:27.606Z"
-    },
-    {
-      "url": "https://www.fritto1070.at/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T18:25:27.606Z"
-    },
-    {
-      "url": "https://www.myindigo.com/",
-      "pageKind": "homepage",
-      "failureKind": "transient-source-error",
-      "retryAt": "2026-12-30T18:25:27.606Z"
-    },
-    {
       "url": "https://www.broeselei.at/events",
       "pageKind": "offer",
       "failureKind": "page-unavailable",
       "retryAt": "2026-12-30T20:26:53.753Z"
+    },
+    {
+      "url": "https://www.ropp.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-30T21:12:55.007Z"
     },
     {
       "url": "https://www.restaurantbukowina.at/",
@@ -2210,16 +2196,100 @@
       "retryAt": "2026-12-30T21:28:43.351Z"
     },
     {
+      "url": "https://pizzabuongiorno.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-30T22:13:17.314Z"
+    },
+    {
+      "url": "https://paddysco.at/dick-macks",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-30T22:13:20.240Z"
+    },
+    {
       "url": "https://www.subway.com/de-at",
       "pageKind": "homepage",
       "failureKind": "transient-source-error",
       "retryAt": "2026-12-30T22:26:26.560Z"
     },
     {
+      "url": "https://www.tsutenkaku.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-30T23:13:58.471Z"
+    },
+    {
+      "url": "https://www.sektcomptoir.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T00:12:39.012Z"
+    },
+    {
+      "url": "https://www.wiener-steirerhof.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T00:12:39.029Z"
+    },
+    {
+      "url": "https://two-lounge.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T01:13:10.248Z"
+    },
+    {
+      "url": "https://viennaschnitzel.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T01:13:10.267Z"
+    },
+    {
+      "url": "https://www.schnitzelwirt.co.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T01:13:10.288Z"
+    },
+    {
+      "url": "https://piotrowski.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T02:12:04.400Z"
+    },
+    {
+      "url": "https://www.hagenthaler.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T02:12:04.409Z"
+    },
+    {
+      "url": "https://www.liscooking.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T02:25:55.459Z"
+    },
+    {
+      "url": "https://www.sling.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T02:25:55.459Z"
+    },
+    {
+      "url": "https://cafedonjoaco.com/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T08:25:55.459Z"
+    },
+    {
       "url": "https://www.dadangelo.at/",
       "pageKind": "homepage",
       "failureKind": "transient-source-error",
       "retryAt": "2026-12-31T08:27:28.468Z"
+    },
+    {
+      "url": "https://ganesharestaurant.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2026-12-31T08:28:24.510Z"
     },
     {
       "url": "https://finteflinte.org/",
@@ -3104,6 +3174,12 @@
       "retryAt": "2026-12-31T19:10:17.556Z"
     },
     {
+      "url": "https://castilloseis.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-01T01:12:13.523Z"
+    },
+    {
       "url": "https://www.tchibo.at/categories/sale/deals-der-woche/deal-1",
       "pageKind": "offer",
       "failureKind": "source-unavailable",
@@ -3140,6 +3216,18 @@
       "retryAt": "2027-01-01T18:12:08.413Z"
     },
     {
+      "url": "https://www.saloon.co.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-02T13:15:01.444Z"
+    },
+    {
+      "url": "https://www.myindigo.com/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-02T20:25:55.459Z"
+    },
+    {
       "url": "https://www.asman.at/",
       "pageKind": "homepage",
       "failureKind": "access-paused",
@@ -3174,6 +3262,30 @@
       "pageKind": "homepage",
       "failureKind": "policy-deferred",
       "retryAt": "2027-01-06T04:39:46.055Z"
+    },
+    {
+      "url": "https://chilicheesy.at/cc/Menu",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-06T19:12:36.430Z"
+    },
+    {
+      "url": "https://www.fritto1070.at/menue/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-06T19:13:10.361Z"
+    },
+    {
+      "url": "https://chilicheesy.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-06T20:25:55.459Z"
+    },
+    {
+      "url": "https://www.fritto1070.at/",
+      "pageKind": "homepage",
+      "failureKind": "transient-source-error",
+      "retryAt": "2027-01-06T20:25:55.459Z"
     },
     {
       "url": "https://www.wrapstars.at/studentenrabatt/",
@@ -4386,6 +4498,12 @@
       "pageKind": "homepage",
       "failureKind": "policy-deferred",
       "retryAt": "2027-01-13T20:25:49.550Z"
+    },
+    {
+      "url": "https://snackshop.at/collections/sale",
+      "pageKind": "offer",
+      "failureKind": "policy-deferred",
+      "retryAt": "2027-01-13T20:25:55.459Z"
     },
     {
       "url": "https://www.pizzakaiser.at/",
@@ -11334,48 +11452,52 @@
       "pageKind": "homepage",
       "failureKind": "source-unavailable",
       "retryAt": "2027-01-28T10:39:19.440Z"
+    },
+    {
+      "url": "https://www.mango.com/",
+      "pageKind": "homepage",
+      "failureKind": "access-paused",
+      "retryAt": "2027-01-29T20:25:55.459Z"
     }
   ],
   "sourceRetriesDue": 346,
-  "sourceRetriesDueRestricted": 312,
-  "nextSourceRetryAt": "2026-12-29T20:30:45.263Z",
-  "generatedAt": "2026-12-29T19:55:25.589Z",
+  "sourceRetriesDueRestricted": 313,
+  "nextSourceRetryAt": "2026-12-30T20:26:53.753Z",
+  "generatedAt": "2026-12-30T20:25:55.459Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52601108983",
-    "headSha": "6e7f557e33b75044411ef73c36c70269b3608b55",
-    "checkoutSha": "6e7f557e33b75044411ef73c36c70269b3608b55",
+    "runId": "52833004369",
+    "headSha": "ed3a942374cb78819de49bee68e96788869bbd97",
+    "checkoutSha": "ed3a942374cb78819de49bee68e96788869bbd97",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52601108983"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52833004369"
   },
-  "venues": 7196,
-  "websites": 3357,
-  "sitesAttemptedThisRun": 27,
-  "offerPagesAttemptedThisRun": 6,
+  "venues": 7194,
+  "websites": 3381,
+  "sitesAttemptedThisRun": 32,
+  "offerPagesAttemptedThisRun": 21,
   "venueChecks": {
     "planned": 0,
     "verified": 0,
     "deferred": 0
   },
   "chainPagesAttemptedThisRun": 0,
-  "benefitPagesAttemptedThisRun": {
-    "newsletter": 1
-  },
-  "totalPageSlotsUsed": 33,
+  "benefitPagesAttemptedThisRun": {},
+  "totalPageSlotsUsed": 53,
   "pageSlotBudget": 200,
   "districtRotation": {
     "selectedByDistrict": {
       "1": 4,
-      "2": 2,
-      "3": 0,
-      "4": 1,
-      "5": 0,
-      "6": 1,
-      "7": 0,
-      "8": 1,
-      "9": 3,
+      "2": 1,
+      "3": 1,
+      "4": 3,
+      "5": 2,
+      "6": 6,
+      "7": 6,
+      "8": 0,
+      "9": 0,
       "10": 1,
       "11": 0,
       "12": 0,
@@ -11385,29 +11507,29 @@
       "16": 1,
       "17": 0,
       "18": 1,
-      "19": 1,
-      "20": 1,
+      "19": 2,
+      "20": 0,
       "21": 0,
       "22": 0,
-      "23": 1,
-      "sharedOrUnknown": 15
+      "23": 0,
+      "sharedOrUnknown": 25
     },
-    "districtsSelected": 12,
-    "newOrOpeningSelected": 0
+    "districtsSelected": 11,
+    "newOrOpeningSelected": 4
   },
   "centreMerchants": {
     "coverage": {
       "donauzentrum": {
         "restaurants": 45,
         "stores": 20,
-        "attempted": 10,
-        "successful": 9
+        "attempted": 17,
+        "successful": 15
       },
       "scs": {
         "restaurants": 39,
         "stores": 24,
-        "attempted": 12,
-        "successful": 10
+        "attempted": 22,
+        "successful": 21
       }
     },
     "rows": [
@@ -11417,33 +11539,8 @@
         "centres": [
           "scs"
         ],
-        "url": "https://www.ikea.com/at/de/offers/",
+        "url": "https://www.ikea.com/at/de/rooms/bathroom/how-to/entdecke-angebote-nur-im-ikea-einrichtungshaus-pxm6IbCXRCsKfN5xX4bzLNDSD/",
         "status": "ok",
-        "candidates": 2,
-        "retailHints": 0,
-        "retailReview": []
-      },
-      {
-        "name": "LIVINGROOM im ARCOTEL DONAUZENTRUM",
-        "kind": "food",
-        "centres": [
-          "donauzentrum"
-        ],
-        "url": "https://donauzentrum.arcotel.com/de/newsletter/",
-        "status": "ok",
-        "candidates": 0,
-        "retailHints": 0,
-        "retailReview": []
-      },
-      {
-        "name": "HERVIS",
-        "kind": "retail",
-        "centres": [
-          "donauzentrum",
-          "scs"
-        ],
-        "url": "https://www.hervis.at/shop/Sale/Sale/c/1_outlet_abverkauf",
-        "status": "deferred",
         "candidates": 0,
         "retailHints": 0,
         "retailReview": []
@@ -11455,6 +11552,32 @@
           "scs"
         ],
         "url": "https://www.ludwig-burger.at/angebote",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Juliana Nails",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://juliana-nails.com/angebote/",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "SnackShop",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://snackshop.at/collections/sale",
         "status": "deferred",
         "candidates": 0,
         "retailHints": 0,
@@ -11467,7 +11590,7 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.atombody.com/at/",
+        "url": "https://www.atombody.com/at/Angebot/Produkte-im-Angebot/",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11480,7 +11603,32 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.bipa.at/",
+        "url": "https://www.bipa.at/cp/aktionen-uebersicht",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Calzedonia",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.calzedonia.com/at/damen/sale/",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "CHRIST",
+        "kind": "retail",
+        "centres": [
+          "scs"
+        ],
+        "url": "https://www.christ.at/category/special-offer-sale/index.html",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11493,7 +11641,20 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.deichmann.com/de-at/",
+        "url": "https://www.deichmann.com/de-at/c/sale-477",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Drei",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.drei.at/n/angebote",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11505,7 +11666,20 @@
         "centres": [
           "scs"
         ],
-        "url": "https://www.dstrct.at/",
+        "url": "https://www.dstrct.at/special-offers/",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Fielmann",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.fielmann.at/brillen/sale/",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11518,7 +11692,7 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.hartlauer.at/",
+        "url": "https://www.hartlauer.at/sale-pct/",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11531,7 +11705,32 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.humanic.net/at",
+        "url": "https://www.humanic.net/at/sale",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "INTERSPORT",
+        "kind": "retail",
+        "centres": [
+          "scs"
+        ],
+        "url": "https://www.intersport.at/angebote/",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Intimissimi",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.intimissimi.com/at/damen/int_woman_sales_de_de-at/",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11544,7 +11743,20 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.magenta.at/",
+        "url": "https://www.magenta.at/angebote",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Pearle",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.pearle.at/angebote",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11557,7 +11769,7 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.soliver.at/",
+        "url": "https://www.soliver.at/c/damen/sale/",
         "status": "ok",
         "candidates": 0,
         "retailHints": 0,
@@ -11570,8 +11782,45 @@
           "donauzentrum",
           "scs"
         ],
-        "url": "https://www.tezenis.com/at/",
+        "url": "https://www.tezenis.com/at/damen/sale/",
         "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Tom Tailor",
+        "kind": "retail",
+        "centres": [
+          "donauzentrum",
+          "scs"
+        ],
+        "url": "https://www.tom-tailor.at/de/sale",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "Tchibo",
+        "kind": "retail",
+        "centres": [
+          "scs"
+        ],
+        "url": "https://www.tchibo.at/",
+        "status": "ok",
+        "candidates": 0,
+        "retailHints": 0,
+        "retailReview": []
+      },
+      {
+        "name": "my Indigo",
+        "kind": "food",
+        "centres": [
+          "donauzentrum"
+        ],
+        "url": "https://www.myindigo.com/",
+        "status": "deferred",
         "candidates": 0,
         "retailHints": 0,
         "retailReview": []
@@ -11579,29 +11828,24 @@
     ]
   },
   "offerCandidates": 7,
-  "offerPagesDeferredThisRun": 2,
+  "offerPagesDeferredThisRun": 1,
   "homepageCandidatesThisRun": 0,
   "homepageCandidateIdsThisRun": [],
-  "offerPageCandidatesThisRun": 4,
-  "offerPageCandidateIdsThisRun": [
-    "merchant-web-9e7b5a50692013311b50",
-    "merchant-web-6b3c311f6bd1246da818",
-    "merchant-web-9935f512e1795b593d1c",
-    "merchant-web-3d5815a2569095e6efa1"
-  ],
-  "retainedCandidateCount": 3,
-  "websitesChecked": 3808,
-  "websitesReadable": 1968,
-  "instagramAccounts": 901,
-  "websiteLinkedAccounts": 515,
+  "offerPageCandidatesThisRun": 0,
+  "offerPageCandidateIdsThisRun": [],
+  "retainedCandidateCount": 7,
+  "websitesChecked": 3832,
+  "websitesReadable": 1980,
+  "instagramAccounts": 903,
+  "websiteLinkedAccounts": 516,
   "districtCoverage": {
-    "1010": 550,
-    "1020": 310,
-    "1030": 284,
+    "1010": 549,
+    "1020": 312,
+    "1030": 282,
     "1040": 187,
     "1050": 139,
-    "1060": 205,
-    "1070": 304,
+    "1060": 206,
+    "1070": 305,
     "1080": 167,
     "1090": 228,
     "1100": 210,
@@ -11618,7 +11862,7 @@
     "1210": 176,
     "1220": 236,
     "1230": 125,
-    "unknown": 2856
+    "unknown": 2853
   },
   "note": "Discovery leads, not verified offers. No live feed writes. TheFork excluded. Existing Graph quotas apply."
 }
