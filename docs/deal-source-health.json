@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T05:59:42.686Z",
+  "generatedAt": "2026-12-30T06:03:08.114Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 327,
-    "distinctCandidates": 332,
+    "totalCandidates": 339,
+    "uniqueCandidates": 328,
+    "distinctCandidates": 333,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -614,12 +614,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 59,
-        "totalDeals": 68
       },
       {
         "sourceKey": "firecrawl4",
@@ -665,35 +659,35 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 78,
-        "totalDeals": 68,
+        "totalDeals": 69,
         "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 51,
+        "coverageScore": 50,
         "totalDeals": 29,
         "fresh1dCount": 29
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 38,
+        "coverageScore": 37,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 36,
+        "coverageScore": 35,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "freikirchen",
-        "sourceLabel": "Freikirchen Wien",
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
         "coverageScore": 35,
-        "totalDeals": 32,
+        "totalDeals": 30,
         "fresh1dCount": 0
       }
     ],
@@ -739,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 68
+        "sourceWeightScore": 54,
+        "totalDeals": 69
       },
       {
         "sourceKey": "tiktok",
@@ -830,6 +824,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -940,44 +935,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 68,
-      "uniqueDeals": 64,
+      "totalDeals": 69,
+      "uniqueDeals": 65,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 10,
       "fresh7dCount": 64,
-      "viennaCount": 50,
-      "foodDrinkCount": 30,
+      "viennaCount": 51,
+      "foodDrinkCount": 31,
       "promoCount": 35,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €!",
         "Say hola to our Lunch Deal",
-        "30 % Rabatt auf ALLE Desserts",
-        "und Tiere (!!) zu Hause lassen, danke 👌🙏 Live-Übertragung Neujahrskonzert 🎻🎶 📅 Fr, 1. Jan 2027 ⏰ 11:00-13:30 🗺️ Wintermarkt am Riesenr"
+        "30 % Rabatt auf ALLE Desserts"
       ],
       "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-30T04:28:06.970Z",
-        "finishedAt": "2026-12-30T04:48:57.282Z",
-        "observedAt": "2026-12-30T04:48:57.282Z",
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-30T05:42:27.899Z",
+        "finishedAt": "2026-12-30T05:58:55.974Z",
+        "observedAt": "2026-12-30T05:58:55.974Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3355,
-          "freshlyVerified": 8,
-          "retained": 60,
-          "newCollectorIds": 4
+          "freshPostsFetched": 2812,
+          "freshlyVerified": 5,
+          "retained": 64,
+          "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2026-12-30T04:48:57.282Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
-        "currentVienna": null,
-        "confirmedSlack": 2,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 66,
@@ -992,11 +987,11 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 25
+          "count": 26
         },
         {
           "value": "shopping",
@@ -1022,7 +1017,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 37
+          "count": 38
         },
         {
           "value": "gratis",
@@ -1030,15 +1025,16 @@
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 59,
+      "healthScore": 50,
       "missionFitScore": 41,
       "coverageScore": 78,
       "precisionScore": 55,
-      "sourceWeightScore": 56
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
@@ -1397,9 +1393,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 37,
       "precisionScore": 35,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gemeinde",
@@ -1465,7 +1461,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1533,7 +1529,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1795,7 +1791,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 51,
+      "coverageScore": 50,
       "precisionScore": 28,
       "sourceWeightScore": 31
     },
