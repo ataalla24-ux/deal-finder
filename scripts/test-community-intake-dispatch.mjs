@@ -99,7 +99,11 @@ test('the actual opt-in shell and sender read only private Community intake with
     fs.copyFileSync(path.join(root, 'reviews', name), path.join(directory, 'reviews', name));
   }
   const write = (name, value) => fs.writeFileSync(path.join(directory, name), JSON.stringify(value));
-  const now = new Date().toISOString();
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+  const nowSeconds = Math.floor(nowMs / 1000);
+  // Slack queue age is based on the message timestamp, not the current pubDate.
+  const queuedTs = secondsAgo => `${nowSeconds - secondsAgo}.000001`;
   const community = {id: 'community:offline-concert', submissionId: 'offline-concert', originSource: 'community-submission',
     title: 'Kostenloses Weihnachtskonzert', brand: 'Fixture Veranstalter', category: 'kultur', type: 'gratis',
     description: 'Eine eingereichte Veranstaltung zur manuellen Prüfung.', distance: 'Wien', url: '', submittedAt: now, pubDate: now};
@@ -113,8 +117,10 @@ test('the actual opt-in shell and sender read only private Community intake with
   write('docs/deals-review-social-food.json', {deals: [{...foreign, id: 'foreign-social', socialFoodReview: true}], generatedAt: now});
   write('docs/slack-seen-posts.json', {generatedAt: now, suppressionDays: 30, seenPostKeys: []});
   write('.community-internal/intake.json', {deals: [community]});
-  write('.community-internal/queue.json', {deals: [{...foreign, id: 'existing-queued', slackTs: '1796038200.01',
-    slackThreadTs: '1796038100.01', queueValidationCheckedAt: now, cardEditorial: {version: 1, status: 'pending'}}]});
+  write('.community-internal/queue.json', {deals: [{...foreign, id: 'existing-queued', slackTs: queuedTs(60),
+    slackThreadTs: queuedTs(120), queueValidationCheckedAt: now, cardEditorial: {version: 1, status: 'pending'}},
+    {...foreign, id: 'stale-queued', url: 'https://example.invalid/stale-queue', slackTs: queuedTs(31 * 86400), slackThreadTs: queuedTs(31 * 86400 + 60),
+      queueValidationCheckedAt: now, cardEditorial: {version: 1, status: 'pending'}}]});
   fs.writeFileSync(path.join(directory, '.env'), 'OPENAI_API_KEY=offline-local-model-sentinel\n');
   const trace = path.join(directory, 'trace.jsonl');
   fs.writeFileSync(path.join(directory, 'scripts/community-private-state.mjs'),
@@ -126,7 +132,7 @@ let serial=0; globalThis.fetch=async (url,options={})=>{
   const target=new URL(url),body=options.body?JSON.parse(options.body):null;
   fs.appendFileSync(process.env.OFFLINE_TRACE,JSON.stringify({url:target.href,body})+'\\n');
   if(target.hostname!=='slack.com') throw Error('Offline test forbids non-Slack network');
-  if(target.pathname.endsWith('/chat.postMessage')) return Response.json({ok:true,ts:'1796038300.'+String(++serial).padStart(6,'0')});
+  if(target.pathname.endsWith('/chat.postMessage')) return Response.json({ok:true,ts:'${nowSeconds}.'+String(++serial).padStart(6,'0')});
   if(target.pathname.endsWith('/chat.update')) return Response.json({ok:true});
   throw Error('Offline test forbids unexpected Slack endpoint');
 };`);
@@ -146,7 +152,7 @@ let serial=0; globalThis.fetch=async (url,options={})=>{
     assert.ok(posts.every(row => !/foreign|public-must-not-load/.test(row.body.text)));
     assert.match(result.stdout, /Found 0 pending deal files/);
     const queue = JSON.parse(fs.readFileSync(path.join(directory, '.community-internal/queue.json'), 'utf8')).deals;
-    assert.deepEqual(new Set(queue.map(deal => deal.id)), new Set(['existing-queued', community.id]));
+    assert.deepEqual(new Set(queue.map(deal => deal.id)), new Set(['existing-queued', community.id]), 'recent queue item retained, 31-day stale non-Community item pruned');
     const posted = queue.find(deal => deal.id === community.id);
     assert.ok(posted.slackTs);
     assert.equal(posted.imageApprovalRequired, true);
