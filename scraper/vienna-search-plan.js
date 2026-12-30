@@ -2,7 +2,9 @@ import { locationKey, researchLocations, readResearchInputs, researchUrl } from 
 import { merchantProfileEvidence, merchantCoverageProfile } from './vienna-merchant-discovery.js';
 import { searchAddress, hasDirectoryAddress } from './vienna-search-addresses.js';
 import { lookupVenueHints } from './vienna-search-catalog.js';
-import { activeDealCounts } from './vienna-district-deals.js';
+import { districtDealCounts } from './vienna-district-deals.js';
+import { districtSupply } from './vienna-district-rotation.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const day=86400000;
 const object=value=>value!==null && typeof value==='object' && !Array.isArray(value);
@@ -74,7 +76,7 @@ export function openVenues(data,now,ids) {
     const meta=overlay.info.get(row.id);
     const key=locationKey(row);
     const pending=meta?.source==='verified-search' && data.checks.entries[key]?.next;
-    if (!meta || meta.reason || meta.conflict || (meta.website && !pending) || profiles.has(row.sourceUrl)
+    if (isVorteilsclubDeal(row.name) || isVorteilsclubDeal(row.website) || !meta || meta.reason || meta.conflict || (meta.website && !pending) || profiles.has(row.sourceUrl)
       || !overlay.allowed('',row) || !recent(row.observedAt,now) || row.instagramConflict
       || typeof row.name!=='string' || row.name.length>110 || !row.name.trim()) continue;
     const address=searchAddress(row,data.addresses);
@@ -92,6 +94,7 @@ function cleanTerm(s) {
 }
 export function searchTerm(venue) {
   const {row,address,district}=venue;
+  if (isVorteilsclubDeal(row.name) || isVorteilsclubDeal(row.website)) return '';
   const name=cleanTerm(row.name).slice(0,68);
   if (distinctive(name).length<4 || !/[a-z]{3}/.test(distinctive(name))) return '';
   const addressTerm=cleanTerm(address).replace(/\b(?:wien|vienna)\b/gi,'').trim().slice(0,74);
@@ -163,7 +166,7 @@ export function reserveVenues(data,now,role,nonce) {
     return !!(v.direct||v.phone) && ((scan?.next && recent(scan.at,now,21) && !(Date.parse(scan.retryAt)>+now))
       || (hit?.urls?.length && recent(hit.at,now,21) && !(Date.parse(scan?.at)>=Date.parse(hit.at))));
   });
-  const counts=data.feed && data.map ? activeDealCounts(data.feed,data.map,now) : Array(24).fill(0);
+  const counts=data.feed && data.map ? districtSupply(districtDealCounts(data.feed,data.map,now)) : Array(24).fill(0);
   const available=rows.filter(v=>!recent(data.checks.entries[v.key]?.at,now,7));
   const freshDistricts=new Set(available.map(v=>v.district));
   const onlyPending=new Set(pending.map(v=>v.district).filter(d=>d && !freshDistricts.has(d)));
@@ -238,6 +241,7 @@ export function venueWebLeads(venue,results,now) {
   for(const hit of results.slice(0,12)){
     const raw=hit?.url||hit?.metadata?.sourceURL;
     if(typeof raw!=='string' || !/^https:\/\//.test(raw) || token.length<4) continue;
+    if (isVorteilsclubDeal({url:raw,title:hit.title,description:hit.description})) continue;
     const text=normalize(String(hit.title||'').slice(0,200)+' '+String(hit.description||'').slice(0,600));
     const words=normalize(venue.row.name).split(' ').filter(x=>!generic.test(x));
     if(!words.length || ![words.join(' '),normalize(venue.row.name)].some(phrase=>(' '+text+' ').includes(' '+phrase+' '))

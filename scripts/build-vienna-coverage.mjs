@@ -1,6 +1,6 @@
-import { districtAccountReads } from '../scraper/vienna-district-accounts.js';
-import { activeDealCounts } from '../scraper/vienna-district-deals.js';
-import { districtReport, districtWebsites } from '../scraper/vienna-district-rotation.js';
+import { districtAccountEvidence } from '../scraper/vienna-district-accounts.js';
+import { districtDealCounts } from '../scraper/vienna-district-deals.js';
+import { districtReport, districtSummary, districtWebsites } from '../scraper/vienna-district-rotation.js';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { officialInventory } from '../scraper/vienna-official-categories.js';
 import { coverageSnapshot } from './vienna-coverage-snapshot.mjs';
@@ -11,8 +11,8 @@ const root = new URL('../', import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && !['--write','--summary','--inventory'].includes(args[0]))) {
-  throw new Error('Usage: node scripts/build-vienna-coverage.mjs [--write|--summary|--inventory]');
+if (args.length > 1 || (args.length && !['--write','--summary','--inventory','--districts'].includes(args[0]))) {
+  throw new Error('Usage: node scripts/build-vienna-coverage.mjs [--write|--summary|--inventory|--districts]');
 }
 
 const now = new Date();
@@ -24,10 +24,10 @@ if(scan.report?.status==='completed') {
 const power=read('docs/power-scraper-report.json');
 report.officialCategories=officialInventory(scan,power,now);
 const research=readResearchInputs(read);
-const audit = auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
+const audit = args[0]==='--districts' ? null : auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
   offers:inputs.offerState, power,
   scans:inputs.instagramScanState, inputs:research, now});
-report.locationResearch = audit.summary;
+if(audit) report.locationResearch = audit.summary;
 const plan=read(paths.plan);
 const web=read(paths.web).entries;
 const checks=read(paths.checks).entries;
@@ -38,9 +38,9 @@ const {directory}=researchLocations(inputs.directory,research,now);
 const webEvidence=districtWebsites(directory,inputs.websiteState,now);
 const optional=file=>{try {return read(file);} catch {return null;}};
 const feed=optional('docs/deals.json'), map=optional('docs/deal-map-locations.json');
-const counts=Array.isArray(feed?.deals) && Array.isArray(map?.locations) ? activeDealCounts(feed,map,now) : null;
-const accounts=districtAccountReads(optional('docs/vienna-discovery-accounts.json'),inputs.instagramScanState,now);
-report.dailyDistricts={day:today,...districtReport(webEvidence,counts,accounts)};
+const counts=Array.isArray(feed?.deals) && Array.isArray(map?.locations) ? districtDealCounts(feed,map,now) : null;
+const accounts=districtAccountEvidence(optional('docs/vienna-discovery-accounts.json'),inputs.instagramScanState,now);
+report.dailyDistricts={day:today,...districtReport(webEvidence,counts?.active,accounts,counts?.strong)};
 const inDay=entry=>entry && Number.isFinite(Date.parse(entry.at)) && Date.parse(entry.at)<=+now
   && clockDay(new Date(entry.at))===today;
 const items=validPlan(plan,now)?plan.items:[];
@@ -73,15 +73,14 @@ if (args[0] === '--write') {
     for (const item of files) rmSync(item.temp, { force: true });
   }
 }
-if (args[0]==='--summary') {
+// Only the explicit, read-only audit lists source URLs and accounts.
+if (args[0]==='--districts') {
+  const sources=report.dailyDistricts.rows.map(r=>({...r,
+    websites:webEvidence.evidence[r.district],accounts:accounts[r.district]}));
+  console.log(JSON.stringify({...report.dailyDistricts,rows:sources},null,2));
+} else if (args[0]==='--summary') {
   const c=audit.summary;
-  const coverage=report.dailyDistricts;
-  console.log(coverage.day+' · Erfolgreiche Abrufe in '+coverage.covered+' von 23 Bezirken (Website oder vollständiger Instagram-Abruf).');
-  if(coverage.missing.length) console.log('Noch ohne bestätigten Abruf: '+coverage.missing.join(', ')+'.');
-  console.log('\n| Bezirk | Lokale Deals laut Feed | Websites geprüft | Lesbar | Vollständige Profilabrufe |');
-  console.log('| --- | ---: | ---: | ---: | ---: |');
-  for(const r of coverage.rows) console.log('| '+[r.district,r.activeDeals??'–',r.websiteChecks,r.readableWebsites,r.completedAccounts].join(' | ')+' |');
-  console.log('');
+  console.log(districtSummary(report.dailyDistricts));
   if(report.dailyWebsites) {
     const r=report.dailyWebsites;
     console.log(r.day+' · '+r.checked+' von '+r.paths+' Seiten geprüft, '+r.readable+' lesbar, '+
@@ -90,7 +89,7 @@ if (args[0]==='--summary') {
   console.log('## Wiener Gastronomie · '+new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna'}).format(now));
   console.log(c.locations+' Standorte, davon '+c.withoutEligibleSource+' ohne geeignete Quelle und '+c.withoutRecentRead+' ohne erfolgreichen Abruf in den letzten 45 Tagen.');
   console.log(c.newEntries+' neue Einträge, '+c.changedNames+' Namensänderungen, '+c.possibleOpenings+' mögliche Neueröffnungen.');
-  console.log(daily.localChecks+' von maximal 50 Lokalen abgeglichen, '+daily.withLocalHints+' mit lokalen Hinweisen. '+
+  console.log(daily.localChecks+' von maximal 50 Lokalen eingeplant, '+daily.withLocalHints+' mit lokalen Hinweisen. '+
     daily.webSearches+' in erfolgreichen Websuchen, '+daily.failed+' in fehlgeschlagenen Suchen. '+
     daily.pageChecks+' Seitenprüfungen, '+daily.verified+' mit Beleg, '+daily.conflicts+' mit Konflikt, '+daily.deferred+' zurückgestellt.');
   console.log('\n| Bezirk | Standorte | Website | Instagram | Ohne Quelle | Ohne aktuellen Abruf |');

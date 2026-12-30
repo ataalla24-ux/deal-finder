@@ -263,3 +263,30 @@ test('active deals affect both the local sample and scarce web places, never an 
     assert.deepEqual(checks.history,plan.history);
   }
 });
+
+test('the retired Vienna Club cannot take a district slot or become a search term or lead',()=>{
+  const club=row(1,{name:'Vorteilsclub der Stadt Wien'});
+  const legacy=row(2,{website:'https://vorteilsclub.wien.at/meine-vorteile/'});
+  const cafe=row(3,{name:'Café Jasmin'});
+  const data=fixture([club,legacy,cafe]);
+  assert.deepEqual(reserve(data).items.map(v=>v.id),[cafe.id]);
+  assert.equal(searchTerm({row:club,district:1}),'');
+  const venue=openVenues(data,now).get(cafe.id);
+  const result=venueWebLeads(venue,[{url:'https://jasmin.at/',title:'Café Jasmin Wien – Vorteilsclub der Stadt Wien'}],now);
+  assert.deepEqual(result.urls,[]);
+});
+
+test('one current strong offer weighs more than many small offers when choosing web slots',()=>{
+  const data=fixture(Array.from({length:230},(_,i)=>row(1+i,{postcode:String(1010+10*(i%23))})));
+  data.map={locations:[]};
+  data.feed={deals:[]};
+  for(let d=1;d<=23;d++) for(let i=0;i<(d<=11?1:8);i++) {
+    data.feed.deals.push({id:'deal-'+d+'-'+i,postalCode:String(1000+d*10),validUntil:'2026-12-20',
+      title:d<=11?'1+1 Pizza':'10 % Rabatt auf Pizza'});
+  }
+  const plan=reserve(data);
+  assert.equal(plan.items.length,50);
+  assert.equal(plan.items.filter(i=>i.web).length,12);
+  assert.ok(plan.items.filter(i=>i.web).every(i=>i.district>=12));
+  assert.equal(new Set(plan.items.map(i=>i.district)).size,23);
+});

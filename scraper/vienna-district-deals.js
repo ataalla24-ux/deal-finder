@@ -1,4 +1,7 @@
-import { internalReviewDeadline, readDate, viennaDay } from './editorial-priority.js';
+import { editorialPeriod, editorialSignal, internalReviewDeadline, MIN_EDITORIAL_DISCOUNT,
+  readDate, viennaDay } from './editorial-priority.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
+import { firecrawlQuantity } from './firecrawl-offer-type.js';
 import { onlineOnly, verifiedLocation } from '../scripts/deal-map-enrichment.mjs';
 
 const rows = value => Array.isArray(value) ? value : [];
@@ -80,12 +83,36 @@ function localOffer(deal) {
   return !/\b(?:nur (?:für die |bei )?lieferung|nur im (?:online-?shop|webshop)|im liefershop)\b/i.test(copy);
 }
 
+// Only the published offer can justify the stronger scheduling signal. Ignore
+// unrelated promos in source captions, inferred savings and raw category tags.
+function strongOffer(deal, now) {
+  const title = text(deal.title), description = text(deal.description);
+  if (!title || deal.approvalBlock || deal.queueValidationBlocked || isVorteilsclubDeal(deal)
+      || deal.membershipRequired || deal.carrierProvider || deal.redemption?.method === 'public_code') return false;
+  const period = editorialPeriod(deal, now);
+  if (period.expired || ['estimated','conflict'].includes(period.status)) return false;
+  const copy = title + ' ' + description;
+  const member = /\b(?:vorteils[- ]?club|bonus[- ]?club|ikea family|drei[- ]kund|magenta[- ]kund|app-neuanmeldung|treuekarte|kundenkarte|mitglied|gegen punkte)|\bjö(?!\p{L})/iu;
+  if (member.test(copy.replace(/\b(?:keine|ohne) mitgliedschaft\b/gi,''))
+      || /\b(?:cashback|gewinnspiel|gibt es nicht|nicht gültig|zum kauf|gegen vorlage einer clubkarte)\b/i.test(copy)
+      || /\b(?:gutscheincode|rabattcode|aktionscode|mit (?:dem )?code|(?:gratis[- ]?)?(?:lieferung|versand|zustellung))\b/i.test(title)
+      || /^(?:1\s*\+\s*1|bogo)(?: gratis)?$/i.test(copy.trim())) return false;
+  const signal = editorialSignal({title,description});
+  if (signal.kind === 'pair') return firecrawlQuantity(copy) === 'pair';
+  if (signal.kind === 'discount') return signal.discount >= MIN_EDITORIAL_DISCOUNT;
+  if (signal.kind === 'free') return !/\b(?:geburtstag|jedes zehnte|vollzahlend|mit gratis[- ])/i.test(title);
+  // The editorial product list focuses on food. Also recognise explicitly
+  // named local activities, e.g. "Gratis eislaufen", without a paid bundle.
+  return signal.kind === 'other' && !signal.restricted && deal.type === 'gratis'
+    && /\b(?:gratis|kostenlos) (?:eislaufen|schwimmen|boxen|trainieren|krapfen|sushi|semmel|cappuccino)\b/i.test(title);
+}
+
 // Advisory search signal only. Never amend the public map or the feed.
 // Explicit branch links take precedence over a chain's contact postcode,
 // including when the linked branch is outside Vienna or no longer active.
-export function activeDealCounts(feed, map, now) {
-  const ids = Array.from({length:24}, () => new Set());
-  if (!(now instanceof Date) || !Number.isFinite(+now)) return Array(24).fill(0);
+export function districtDealCounts(feed, map, now) {
+  const active = Array(24).fill(0), strong = Array(24).fill(0);
+  if (!(now instanceof Date) || !Number.isFinite(+now)) return {active,strong};
   const today = viennaDay(now), date = new Date(today);
   const branches = new Map();
   for (const pin of rows(map?.locations)) {
@@ -101,10 +128,25 @@ export function activeDealCounts(feed, map, now) {
       if (usable) branches.get(id).add(d);
     }
   }
+  const seen = new Set();
   for (const deal of rows(feed?.deals)) {
     const id = text(deal?.id);
     if (!id || !current(deal,today,now) || !localOffer(deal) || !scheduled(deal,date)) continue;
-    for (const d of branches.get(id) ?? [district(deal)]) if (d) ids[d].add(id);
+    const good = strongOffer(deal,now);
+    for (const d of branches.get(id) ?? [district(deal)]) {
+      if (!d || seen.has(d+':'+id)) continue;
+      seen.add(d+':'+id);
+      active[d]++;
+      if (good) strong[d]++;
+    }
   }
-  return ids.map(set => set.size);
+  return {active,strong};
+}
+
+export function activeDealCounts(feed,map,now) {
+  return districtDealCounts(feed,map,now).active;
+}
+
+export function strongDealCounts(feed,map,now) {
+  return districtDealCounts(feed,map,now).strong;
 }

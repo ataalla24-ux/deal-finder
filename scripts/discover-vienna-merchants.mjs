@@ -1,5 +1,6 @@
-import { activeDealCounts } from '../scraper/vienna-district-deals.js';
-import { districtWebsites, districtReport } from '../scraper/vienna-district-rotation.js';
+import { districtDealCounts } from '../scraper/vienna-district-deals.js';
+import { districtContentProblem } from '../scraper/vienna-district-evidence.js';
+import { districtWebsites, districtReport, districtSupply } from '../scraper/vienna-district-rotation.js';
 import { mapDeclaration,readMapPage,currentRobots } from '../scraper/vienna-yield-map-state.js';
 import { linkReceipt } from '../scraper/vienna-yield-links.js';
 import { viennaYieldOutcomes } from '../scraper/vienna-yield-outcomes.js';
@@ -212,10 +213,14 @@ export async function runDiscovery(options = {}) {
   // local snapshots, not publication dependencies or source permissions.
   try {
     const feed=read('docs/deals.json',null), map=read('docs/deal-map-locations.json',null);
-    if(Array.isArray(feed?.deals) && Array.isArray(map?.locations))
-      inputs.activeDeals=activeDealCounts(feed,map,now);
+    if(Array.isArray(feed?.deals) && Array.isArray(map?.locations)) {
+      const counts=districtDealCounts(feed,map,now);
+      inputs.activeDeals=counts.active;
+      inputs.strongDeals=counts.strong;
+      inputs.supply=districtSupply(counts);
+    }
   } catch { /* Missing optional ranking input: keep fair rotation. */ }
-  const rotation = districtRotation(directory, now, inputs.activeDeals);
+  const rotation = districtRotation(directory, now, inputs.supply);
   const rules = siteRestrictions(state, offerState, powerReport, now, inputs.checks);
   const homepageMerchants = new Map();
   const imported = new Map();
@@ -457,6 +462,8 @@ export async function runDiscovery(options = {}) {
           } : previousCoverage;
           state[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'ok',
             handles, offerUrls, ...currentCoverage, homepageDeals };
+          const issue=districtContentProblem(page.body);
+          if(issue) state[url].districtContentProblem=issue;
           homepageCandidatesThisRun.push(...(retail?.deals || homepageDeals));
         }
         if(daily) {
@@ -533,7 +540,7 @@ export async function runDiscovery(options = {}) {
     // Failures use the actual response time. Keep the claim's Vienna date
     // even if the last response arrived just after midnight.
     const observed=districtWebsites(directory,state,now,options.now||new Date());
-    out.report.districtWebsites=districtReport(observed,inputs.activeDeals);
+    out.report.districtWebsites=districtReport(observed,inputs.activeDeals,undefined,inputs.strongDeals);
     if(intake?.capacityHeld)out.report.storageDeferred=tasks.length-completed.length;
     measureYield({out,ledger,legacyHomes,legacyOffers,now,homepageMerchants,outcomes:inputs.outcomes});
     return out;

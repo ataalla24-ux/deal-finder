@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeDealCounts } from '../scraper/vienna-district-deals.js';
+import { activeDealCounts, districtDealCounts, strongDealCounts } from '../scraper/vienna-district-deals.js';
 
 const now = new Date('2026-12-30T12:00:00Z'); // Wednesday in Vienna
 const zero = Array(24).fill(0);
@@ -78,4 +78,56 @@ test('unambiguous weekday and weekend constraints follow the local day', () => {
   assert.deepEqual(counts(deals),zero.with(2,5));
   assert.deepEqual(counts(deals,[],new Date('2027-01-03T11:00:00Z')),zero.with(2,3));
   assert.deepEqual(counts(deals,[],new Date('2027-01-10T11:00:00Z')),zero.with(2,2));
+});
+
+test('1110 and 1220 retain their full counts while only strong live offers guide prioritisation', () => {
+  const feed = {deals:[
+    offer('pair',{validFrom:'2026-12-28',validUntil:'2026-12-31',title:'1+1 Chips'}),
+    offer('small',{postalCode:1110,type:'rabatt',title:'29 % Rabatt auf Pizza'}),
+    offer('free',{postalCode:1220,type:'gratis',title:'Gratis Kaffee',validOn:'2026-12-30'}),
+    offer('voucher',{postalCode:1220,title:'1+1 Schnitzel mit Gutschein',validUntil:'2026-12-31'}),
+    offer('future',{postalCode:1110,title:'BOGO Pizza',validFrom:'2026-12-31'}),
+    offer('ended',{postalCode:1110,validUntil:'2026-12-29'}),
+    offer('weekday',{postalCode:1220,title:'Donnerstags 1+1 Sushi'}),
+    offer('online',{postalCode:1220,onlineOnly:true})
+  ]};
+  const map = {locations:[pin(1110,['pair']),pin(1220,['pair']),pin(1220,['pair','pair'])]};
+  const active = zero.with(11,2).with(22,3);
+  const strong = zero.with(11,1).with(22,3);
+  assert.deepEqual(districtDealCounts(feed,map,now),{active,strong});
+  assert.deepEqual(activeDealCounts(feed,map,now),active);
+  assert.deepEqual(strongDealCounts(feed,map,now),strong);
+  const thursday = new Date('2026-12-30T23:00:00Z');
+  assert.deepEqual(strongDealCounts(feed,map,thursday),zero.with(11,2).with(22,3));
+  assert.deepEqual(strongDealCounts(feed,map,new Date('2026-12-31T23:00:00Z')),zero.with(11,1));
+  assert.deepEqual(districtDealCounts(null,map,now),{active:zero,strong:zero});
+});
+
+test('explicit 1+1, free products and actual reductions from 30 percent qualify', () => {
+  for (const title of ['1+1 Burger','2 für 1 Pizza','BOGO Sushi','Zwei Pizzen zum Preis von einer',
+    'Eintritt frei im Museum','Gratis Kaffee','30 % Rabatt auf Pizza','Pizza 7 € statt 10 €']) {
+    const feed = {deals:[offer('a',{title,type:'rabatt',postalCode:'1110'})]};
+    assert.deepEqual(strongDealCounts(feed,null,now),zero.with(11,1), title);
+  }
+});
+
+test('labels, private source text, weak, indirect and club offers do not inflate strong supply', () => {
+  for (const fields of [
+    {type:'gratis',title:'Pizza um 10 €'}, {type:'bogo',title:'Zwei Gerichte für 20 €'},
+    {title:'Tagesangebot',metaGraphCaption:'1+1 Pizza'}, {title:'Rabattcode PIZZA'},
+    {title:'30 % Rabatt mit Code PIZZA'}, {redemption:{method:'public_code'}},
+    {title:'Gratis Versand für Pizza'}, {title:'Gratis Lieferung für Pizza'}, {title:'35 % Rabatt auf Versand'},
+    {title:'Gratis Kaffee zum Kauf eines Kuchens'}, {title:'BOGO'}, {title:'1+1 nicht gültig'},
+    {title:'50 % auf Pizza für Mitglieder'}, {title:'Gratis Kaffee mit Kundenkarte'},
+    {title:'Gratis Kaffee ab 10 € Mindestwert'}, {title:'3+1 Kaffee gratis'},
+    {title:'Bis zu 50 % Rabatt'}, {title:'50 % auf die zweite Pizza'}, {title:'Pizza 7,01 € statt 10 €'},
+    {title:'Gewinnspiel um Gratis Kaffee'}, {title:'Kein 1+1 beim Mittagsmenü'},
+    {title:'Pizza 2 für 1,99 €'}, {title:'Gratis Kaffee mit der Bonusclub-App'},
+    {membershipRequired:true}, {title:'Drei-Kunden: 1+1 Pizza'}, {source:'Vorteilsclub Wien'},
+    {url:'https://vorteilsclub.wien.at/aktion'}, {expiryEstimated:true}, {expiryKind:'review-ttl'},
+    {queueValidationBlocked:true}, {approvalBlock:true}
+  ]) {
+    const feed = {deals:[offer('a',{...fields,postalCode:1220})]};
+    assert.deepEqual(strongDealCounts(feed,null,now),zero,JSON.stringify(fields));
+  }
 });

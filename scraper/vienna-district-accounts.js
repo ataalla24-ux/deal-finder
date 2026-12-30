@@ -3,6 +3,7 @@
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' });
 const maxProfileAge = 45 * 86400000; // same as discoveryAccounts
 const complete = new Set(['exhausted', 'age-window', 'known-pages']);
+const partial = new Set(['page-limit', 'request-budget', 'invalid-cursor', 'cursor-loop', 'cursor-rejected', 'page-error']);
 const profileSources = new Set(['directory-tag', 'directory-and-website-link']);
 
 function instant(value) {
@@ -26,27 +27,43 @@ function singleDistrict(account, fresh) {
   return district;
 }
 
-function readToday(source, today, now) {
+function receipt(username, source, today, now) {
   const { checkpoint, report, rows } = source ?? {};
-  // scanGraphPages retains a previous success on a partial read. Cached
-  // replays must not advance the original observation into a new local day.
-  if (report?.incomplete !== false || report.cacheHit || !complete.has(report.stopReason) ||
-      !Number.isInteger(report.pages) || report.pages < 1 ||
-      !Array.isArray(rows) || rows.length !== report.uniquePosts || checkpoint?.resumeAfter) return false;
-  const at = instant(checkpoint?.lastSuccessfulAt);
-  return at <= now && at === instant(checkpoint.lastAttemptAt) && at === instant(source.updatedAt)
-    && viennaDay.format(at) === today;
+  const at = instant(checkpoint?.lastAttemptAt);
+  // The scan store holds the latest observation per source, not a log of
+  // attempts. Failures before the first page leave no receipt in this file.
+  if (!(at <= now) || at !== instant(source.updatedAt) || viennaDay.format(at) !== today ||
+      report?.cacheHit || report?.skipped || !Number.isInteger(report?.pages) || report.pages < 1 ||
+      !(complete.has(report.stopReason) || partial.has(report.stopReason))) return null;
+
+  // Count only original rows actually present. Zero posts is meaningful,
+  // but a non-empty response is not evidence that a deal was found.
+  const posts = Array.isArray(rows) && rows.length === report.uniquePosts ? rows.length : null;
+  let status = 'incomplete';
+  let reason = partial.has(report.stopReason) ? report.stopReason
+    : posts === null ? 'unconfirmed-post-count' : 'unconfirmed-read';
+  if (report.stopReason === 'page-error' && report.incomplete === true) {
+    // scanGraphPages returns pageError, but the persisted report omits its
+    // HTTP status. A rejected cursor alone never proves an access block.
+    const http = source.pageError?.status;
+    status = [401, 403, 429].includes(http) ? 'blocked' : 'failed';
+    if (Number.isInteger(http) && http >= 400 && http <= 599) reason = 'http-' + http;
+  } else if (report.incomplete === false && complete.has(report.stopReason) &&
+      at === instant(checkpoint.lastSuccessfulAt) && !checkpoint.resumeAfter && !source.pageError && posts !== null) {
+    status = 'ok';
+  }
+  return { username, status, posts, at: new Date(at).toISOString(), ...(status === 'ok' ? {} : { reason }) };
 }
 
-export function districtAccountReads(discovery, scan, now) {
-  const counts = Array(24).fill(0);
+export function districtAccountEvidence(discovery, scan, now) {
+  const evidence = Array.from({ length: 24 }, () => []);
   if (!(now instanceof Date) || !Number.isFinite(+now) || !Array.isArray(discovery?.accounts) ||
-      !scan?.sources || typeof scan.sources !== 'object' || Array.isArray(scan.sources)) return counts;
+      !scan?.sources || typeof scan.sources !== 'object' || Array.isArray(scan.sources)) return evidence;
   const fresh = value => {
     const time = instant(value);
     return time <= +now && time >= +now - maxProfileAge;
   };
-  if (!fresh(discovery.generatedAt)) return counts;
+  if (!fresh(discovery.generatedAt)) return evidence;
   const today = viennaDay.format(now);
   const districts = new Map();
   for (const account of discovery.accounts) {
@@ -56,10 +73,16 @@ export function districtAccountReads(discovery, scan, now) {
     const district = singleDistrict(account, fresh);
     districts.set(name, districts.has(name) && districts.get(name) !== district ? 0 : district);
   }
-  for (const [name, district] of districts) {
+  for (const name of [...districts.keys()].sort()) {
+    const district = districts.get(name);
     const key = 'account:' + name;
-    if (district && Object.hasOwn(scan.sources, key) && readToday(scan.sources[key], today, +now))
-      counts[district]++;
+    if (!district || !Object.hasOwn(scan.sources, key)) continue;
+    const row = receipt(name, scan.sources[key], today, +now);
+    if (row) evidence[district].push(row);
   }
-  return counts;
+  return evidence;
+}
+
+export function districtAccountReads(discovery, scan, now) {
+  return districtAccountEvidence(discovery, scan, now).map(rows => rows.filter(row => row.status === 'ok').length);
 }

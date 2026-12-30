@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { districtAccountReads } from '../scraper/vienna-district-accounts.js';
+import { districtAccountEvidence, districtAccountReads } from '../scraper/vienna-district-accounts.js';
 
 const now = new Date('2026-12-30T06:00:00Z');
 const zero = Array(24).fill(0);
@@ -90,4 +90,68 @@ test('missing optional inputs and unrelated hashtag scans return zeroes', () => 
   assert.deepEqual(districtAccountReads(discovery, scan, new Date('invalid')), zero);
   assert.deepEqual(districtAccountReads({ ...discovery, generatedAt: '2026-11-01T00:00:00Z' }, scan, now), zero);
   assert.deepEqual(districtAccountReads(discovery, { sources: { 'hashtag:lokal_11': source() } }, now), zero);
+});
+
+test('evidence returns only bounded metadata, real UTC times and distinct zero versus unknown counts', () => {
+  const at = now.toISOString();
+  const discovery = { generatedAt: at, accounts: [account(22, 'z'), account(22, 'b'), account(22, 'a'), account(22, 'z')] };
+  const empty = source('2026-12-30T06:00:00Z'), full = source(), unknown = source();
+  full.rows.push({ id: '1', caption: 'private text', media_url: 'private URL' });
+  full.report.uniquePosts = 1;
+  full.metadata = { token: 'secret' };
+  unknown.report.uniquePosts = 12;
+  const scan = { sources: { 'account:z': full, 'account:b': unknown, 'account:a': empty } };
+  const result = districtAccountEvidence(discovery, scan, now);
+  assert.equal(result.length, 24);
+  assert.equal(result.flat().length, 3);
+  assert.deepEqual(result[0], []);
+  assert.deepEqual(result[22], [
+    { username: 'a', status: 'ok', posts: 0, at },
+    { username: 'b', status: 'incomplete', posts: null, at, reason: 'unconfirmed-post-count' },
+    { username: 'z', status: 'ok', posts: 1, at },
+  ]);
+  assert.equal(districtAccountReads(discovery, scan, now)[22], 2);
+});
+
+test('partial reads preserve the real attempt time and never turn a previous success into a new one', () => {
+  const at = now.toISOString();
+  const discovery = { generatedAt: at, accounts: [account(1)] };
+  for (const [stopReason, http, status, reason] of [
+    ['page-error', undefined, 'failed', 'page-error'],
+    ['page-error', 503, 'failed', 'http-503'],
+    ['page-error', 403, 'blocked', 'http-403'],
+    ['page-error', 429, 'blocked', 'http-429'],
+    ['cursor-rejected', 400, 'incomplete', 'cursor-rejected'],
+    ['request-budget', undefined, 'incomplete', 'request-budget'],
+    ['page-limit', undefined, 'incomplete', 'page-limit'],
+    ['cursor-loop', undefined, 'incomplete', 'cursor-loop'],
+  ]) {
+    const s = source();
+    s.checkpoint.lastSuccessfulAt = '2026-12-30T04:30:00Z';
+    s.checkpoint.resumeAfter = 'private cursor';
+    s.report.incomplete = true;
+    s.report.stopReason = stopReason;
+    if (http) s.pageError = { status: http, message: 'private error text' };
+    const scan = { sources: { 'account:lokal_1': s } };
+    assert.deepEqual(districtAccountEvidence(discovery, scan, now)[1], [
+      { username: 'lokal_1', status, posts: 0, at, reason },
+    ]);
+    assert.deepEqual(districtAccountReads(discovery, scan, now), zero);
+  }
+});
+
+test('no evidence for plans, cache hits, skips, arbitrary reason text or undated attempts', () => {
+  const discovery = { generatedAt: now.toISOString(), accounts: [account(1)] };
+  for (const change of [
+    s => { s.report = { pages: 0 }; }, s => { s.report.cacheHit = true; },
+    s => { s.report.skipped = true; }, s => { s.report.pages = 0; },
+    s => { s.report.stopReason = 'private error text'; }, s => { delete s.checkpoint; },
+    s => { s.updatedAt = '2026-12-30T05:30:00Z'; }, s => { delete s.report; },
+  ]) {
+    const s = source();
+    change(s);
+    const scan = { sources: { 'account:lokal_1': s } };
+    assert.deepEqual(districtAccountEvidence(discovery, scan, now).flat(), [], String(change));
+  }
+  assert.deepEqual(districtAccountEvidence(null, undefined, now), Array.from({ length: 24 }, () => []));
 });

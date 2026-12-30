@@ -13,6 +13,8 @@ const host=url=>new URL(url).hostname.replace(/^www\./,'');
 const home=i=>'https://restaurant-'+i+'.example/';
 const sites=n=>Array.from({length:n},(_,i)=>home(i+1));
 const ok=(time,more={})=>({checkedAt:time,status:'ok',policyVersion:2,...more});
+const homepageRead=(url,time)=>ok(time,{lastSuccessfulAt:time,homepageDeals:[],
+  coverageLinkEvidence:{basis:'same-merchant-host-response',observedAt:time,pageUrl:url,handles:[],offerUrls:[]}});
 const base=(urls,now=start)=> {
   const merchants=urls.map((website,i)=>({name:'Restaurant '+host(website),website,kind:'restaurant',
     observedAt:stamp(-12,now),id:'node/'+(i+1),sourceUrl:'https://www.openstreetmap.org/node/'+(i+1)}));
@@ -31,7 +33,8 @@ function run(data,ledger,now) {
   const claim=reserveDaily(ledger,plan,now);
   assert.equal(claim.report.status,'reserved');
   for(const task of plan.tasks) {
-    (task.merchant?offerState:state)[task.url]=ok(now.toISOString());
+    if(task.merchant) offerState[task.url]=ok(now.toISOString());
+    else state[task.url]=homepageRead(task.url,now.toISOString());
   }
   const done=finishDaily(ledger,claim,plan.tasks,state,offerState,{conditional:0,identical:0});
   assert.equal(done.report.status,'completed');
@@ -384,7 +387,7 @@ test('first ordinary slot spans 23 verified districts within the same share, nev
   const held=prepare(data,blank(),start,{[firstUrl]:ok(stamp(-4),{retryAt:stamp(2)})}).plan;
   assert.ok(held.tasks.every(t=>t.url!==firstUrl));
   assert.equal(held.tasks[0].homepageMerchant.rotationDistrict,6);
-  const recent=prepare(data,blank(),at(1),{[firstUrl]:ok(stamp(0))}).plan;
+  const recent=prepare(data,blank(),at(1),{[firstUrl]:homepageRead(firstUrl,stamp(0))}).plan;
   assert.equal(recent.tasks[0].homepageMerchant.rotationDistrict,13);
 });
 
@@ -514,7 +517,7 @@ test('one blocked district stays visible and a failed page cannot count for a ne
   rows.push({...rows[2],rotationDistrict:7});
   const state={
     [home(1)]:{status:'deferred',checkedAt:stamp(0),retryAt:stamp(12),httpStatus:429},
-    [home(3)]:ok(stamp(0)),[home(4)]:ok(stamp(0))
+    [home(3)]:homepageRead(home(3),stamp(0)),[home(4)]:homepageRead(home(4),stamp(0))
   };
   const {plan}=prepare(data,blank(),at(1),state);
   const c=plan.report.districtWebsites;

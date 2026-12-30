@@ -324,7 +324,7 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
   }
   const web=districtWebsites(directory,state,now);
   const offset=slot+Date.parse(localDay)/86400000;
-  const leads=districtLeads(ranked,web,inputs.activeDeals,offset,used,protectedHosts);
+  const leads=districtLeads(ranked,web,inputs.supply??inputs.activeDeals,offset,used,protectedHosts);
   // Fill missing districts across all slots of the local day. A failed
   // request is not coverage: try another eligible site on a later pass.
   const order=r=>r.paths>=left?0:expedite.has(r.task)?1:leads.get(r)?.first?2:3;
@@ -382,7 +382,7 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
     }
     report.queue.unused=cap-tasks.length;
   }
-  report.districtWebsites=districtReport(web,inputs.activeDeals);
+  report.districtWebsites=districtReport(web,inputs.activeDeals,undefined,inputs.strongDeals);
   report.selectedHomes=count(tasks)-(report.city?.selected||0);
   report.selectedOffers=tasks.length-report.selectedHomes-report.xml.selected-(report.city?.selected||0);
   return {tasks,report,slot,localDay,subpageQueue};

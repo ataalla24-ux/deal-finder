@@ -118,7 +118,7 @@ test('a sparse district gets more homepage checks with the same 200 slots and no
   const rows=Array.from({length:690},(_,i)=>merchant(i+1,{
     postcode:String(1010+i%23*10),website:'https://cafe'+i+'.example/',
   }));
-  const deals=Array.from({length:22*8},(_,i)=>({id:'deal-'+i,postalCode:1010+i%22*10,title:'Pizza 1+1'}));
+  const deals=Array.from({length:22*8},(_,i)=>({id:'deal-'+i,postalCode:1010+i%22*10,title:'Pizza 1+1',validUntil:'2026-12-19'}));
   const files={'docs/deals.json':{deals},'docs/deal-map-locations.json':{locations:[]}};
   const {report,calls}=await simulate({rows,research:{},files,response:url=>html(url,'<title>Café</title>')});
   const {districtsSelected,selectedByDistrict}=report.districtRotation;

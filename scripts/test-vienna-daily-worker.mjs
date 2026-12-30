@@ -1071,3 +1071,42 @@ test('district report counts verified reads rather than reservations, and uses t
   assert.equal(result.report.run.attempted,24);
   assert.equal(requests.length,48);
 });
+
+test('two failed districts get different eligible hosts in the next normal slice, no immediate retry or API',async()=>{
+  const merchants=Array.from({length:552},(_,i)=>({...merchant,id:'node/'+(i+1),postcode:String(1010+10*(i%23)),
+    sourceUrl:'https://www.openstreetmap.org/node/'+(i+1),website:'https://bezirk-'+(1+i%23)+'-'+i+'.example/'}));
+  const content=url=>url.startsWith('https://bezirk-11-') ? {...html(),status:403} :
+    url.startsWith('https://bezirk-22-') ? {...html(),status:503} : html();
+  const first=await fixture({merchants,n:-23/24,content}).run();
+  const report=first.result.report.districtWebsites;
+  assert.equal(first.requests.length,46);
+  assert.equal(report.covered,21);
+  assert.deepEqual(report.missing,[11,22]);
+  assert.equal(report.rows[10].blocked,1);
+  assert.equal(report.rows[21].failed,1);
+  assert.equal(report.rows[0].sitesWithoutCandidates,1);
+  assert.doesNotMatch(JSON.stringify(report),/https:|example/);
+  const next=await fixture({merchants,n:-22/24,ledger:first.result}).run();
+  assert.equal(next.requests.length,46);
+  assert.equal(next.claims[0].report.districtWebsites.covered,21);
+  assert.equal(next.result.report.districtWebsites.covered,23);
+  assert.equal(next.result.report.districtWebsites.rows[10].blocked,1);
+  assert.equal(next.result.report.districtWebsites.rows[21].failed,1);
+  assert.ok(next.urls.every(url=>!first.urls.includes(url)));
+});
+
+test('empty HTML, an HTTP 200 challenge and a 304 do not prove the district was scanned',async()=>{
+  for(const [body,kind] of [['<title>Just a moment...</title><p>Please wait</p>','blocked'],
+    ['<script>console.log("app")</script><div id="app"></div>','incomplete']]) {
+    const {result}=await fixture({content:html(body)}).run();
+    const report=result.report.districtWebsites;
+    assert.equal(report.covered,0);
+    assert.equal(report.rows[1][kind],1);
+    assert.equal(report.rows[1].sitesWithoutCandidates,0);
+  }
+  const first=await fixture().run();
+  const next=await fixture({ledger:first.result,n:1,content:notModified}).run();
+  assert.equal(first.result.report.districtWebsites.covered,1);
+  assert.equal(next.result.report.districtWebsites.covered,0);
+  assert.equal(next.result.report.districtWebsites.rows[1].incomplete,1);
+});

@@ -19,6 +19,7 @@ import { extractMerchantOfferCandidates, isMerchantWebsiteReview, merchantOfferB
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
 import { publishDiscoveryCheckpoint } from './discovery-work-publish.mjs';
+import { districtSummary } from '../scraper/vienna-district-rotation.js';
 import { runnerAllowed } from './vienna-daily-trigger.mjs';
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -415,9 +416,12 @@ async function main(mode) {
     } catch {console.warn('Vienna historical comparison unavailable.');}
   }
   console.log('Vienna daily summary',JSON.stringify(result.report));
-  if(mode==='--run' && env.GITHUB_STEP_SUMMARY)
+  if(mode==='--run' && env.GITHUB_STEP_SUMMARY) {
+    if(result.report.status==='completed' && result.report.districtWebsites)
+      fs.appendFileSync(env.GITHUB_STEP_SUMMARY,districtSummary({day:result.report.day,...result.report.districtWebsites},true)+'\n');
     fs.appendFileSync(env.GITHUB_STEP_SUMMARY,'## Vienna daily websites\n\n    '+JSON.stringify(result.report)
       +'\n\nPrivate journal counts\n\n    '+JSON.stringify(recovery.counts)+'\n');
+  }
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   main(process.argv[2]).catch(error=>{console.error(error.message);process.exitCode=1;});
