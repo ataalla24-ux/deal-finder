@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { timedWindow, timedChoices, personalChoices, suitableForRecap, tipDue } from '../src/deal-tip-time.js';
+import { earliestEventHour, timedWindow, timedChoices, personalChoices, suitableForRecap, tipDue } from '../src/deal-tip-time.js';
 import { campaignMessage, normalizePushRegistration, PUSH_APP_ID } from '../src/daily-push-policy.js';
 
 const day = '2026-12-18';
@@ -80,4 +80,24 @@ test('breakfast, lunch, dinner, concerts and all-day food keep their actual mean
   assert.deepEqual(personalChoices(choices, {endHour:10}, at('09:08')).rows, [breakfast,plate,event]);
   assert.deepEqual(personalChoices(choices, {endHour:18}, at('09:08')).rows, [breakfast]);
   assert.ok(!personalChoices(choices, {endHour:18}, at('17:08'), true).rows.includes(breakfast));
+});
+
+test('single-day listing with a dated next-day end retains every possible same-day start', () => {
+  const date = '2026-12-31';
+  const event = { category: 'veranstaltung', validOn: date, validUntil: date, expiryKind: 'single',
+    dateConfidence: 'high', expiryDisplayText: date + 'T00:00:00.000Z',
+    description: 'Das Programm beginnt am 31.12.2026 um 14 Uhr und endet am 1.1.2027 um 2 Uhr früh.' };
+  const hour = patch => earliestEventHour({ ...event, ...patch });
+  assert.equal(hour({}), 14);
+  assert.equal(hour({ title: 'Einlass um 10 Uhr' }), 10);
+  assert.equal(hour({ redemptionConditions: 'Kassa schließt um 9 Uhr' }), 9);
+  assert.equal(hour({ expiryDisplayText: 'Bis 8 Uhr' }), 8);
+  assert.equal(hour({ description: event.description + ' Einlass ab 11 Uhr.' }), 11);
+  for (const patch of [
+    { dateConfidence: '' }, { validOn: '2026-12-30' }, { validUntil: '2027-01-01' },
+    { expiryKind: 'range' }, { description: event.description.replace('1.1.2027', '2.1.2027') },
+    { description: event.description.replace('1.1.2027', '31.12.2026') },
+    { description: event.description.replace('am 1.1.2027 ', '') },
+    { description: event.description.replace('14 Uhr', '24 Uhr') },
+  ]) assert.ok(hour(patch) <= 2);
 });

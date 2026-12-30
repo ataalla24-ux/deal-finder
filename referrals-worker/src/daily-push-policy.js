@@ -1,3 +1,4 @@
+import { reviewedSilvester, silvesterCopy } from './silvester-2026.js';
 import { dealPushCopy } from './deal-push-copy.js';
 import { withAlertPreferences } from './alert-preferences.js';
 import { selectNativeDailyDeal } from '../../scraper/native-weekly-utils.js';
@@ -134,6 +135,8 @@ export function pickDigestDeals(feed, state, recentIds, now = Date.now(), type =
 }
 
 export function campaignMessage(campaign, language = 'de') {
+  if (campaign.type === 'daily_tip' && campaign.kind === 'silvester_2026' &&
+      reviewedSilvester(campaign.deal, campaign.day)) return silvesterCopy(language);
   return dealPushCopy(campaign, language, hours);
 }
 

@@ -86,7 +86,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/scheduled-source-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
     'referrals-worker/src/community-offer-identity.js',
-    'referrals-worker/src/deal-push-copy.js', 'referrals-worker/src/deal-tip-time.js',
+    'referrals-worker/src/silvester-2026.js', 'referrals-worker/src/deal-push-copy.js', 'referrals-worker/src/deal-tip-time.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
     'referrals-worker/src/editorial-push.js', 'referrals-worker/src/alert-selection.js', 'referrals-worker/src/alert-preferences.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/social-food-signals.js', 'scraper/category-utils.js',
@@ -1357,4 +1357,119 @@ test('a digest lists each offer once and its secondary item cannot reappear in a
   }
   await call('/batch');
   assert.equal((await call('/campaignLog')).length, 2);
+});
+
+// A frozen subset of the published card keeps the test independent of feed rotation.
+const nyeAt = hhmm => winter('2026-12-31', hhmm);
+const nyeCard = {
+  id: 'instagram-ai-b0aed63a60c8', brand: 'Silvesterpfad', title: 'Gratis zum Wiener Silvesterpfad am 31. Dezember',
+  description: 'Freier Eintritt an acht Orten in der Wiener Innenstadt und im Prater. Das Programm beginnt am 31.12.2026 um 14 Uhr und endet am 1.1.2027 um 2 Uhr früh. Ab 14 Uhr kannst du am Graben gratis Walzer lernen. Am Riesenradplatz beginnt das Bühnenprogramm um 18 Uhr, am Rathausplatz um 22 Uhr. Speisen und Getränke kosten extra.',
+  url: 'https://www.instagram.com/reel/DhfSwWURhEq/', category: 'events', type: 'gratis',
+  validOn: '2026-12-31', validUntil: '2026-12-31', expires: '2026-12-31T23:59:59.999Z',
+  expiryDisplayText: '2026-12-31T00:00:00.000Z', expiryKind: 'single', dateConfidence: 'high',
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published', publishedAt: '2026-12-29T23:20:23.000Z' },
+};
+const nyeSource = (deals = [nyeCard], dealId = null) => ({
+  feed: { lastUpdated: new Date(nyeAt('08:00')).toISOString(), deals },
+  state: { ok: true, overrides: [] }, featured: { date: '2026-12-31', dealId },
+});
+
+test('Silvester 2026: adaptive APNs and FCM share the normal day claim across alarms, races and uncertain results', async t => {
+  const call = await runtime(t, { ...digestFlags, TEST_CLOCK: '1' });
+  const raw = nyeSource();
+  const clock = (at, result = {}) => call('/fixture', { now: at, source: raw, ...result });
+  await clock(nyeAt('08:38'));
+  await timedPair(call, nyeAt('08:38'));
+  for (const hhmm of ['08:38', '09:00', '10:29']) {
+    await clock(nyeAt(hhmm));
+    await call('/batch');
+    assert.deepEqual((await call('/status')).silvester2026.deliveries, []);
+  }
+  for (const [i, hhmm] of ['10:38', '10:53', '11:08', '11:23'].entries()) {
+    const at = nyeAt(hhmm);
+    const outcome = i === 1 ? { unknown: true } : i === 2 ? { result: { ok: false, status: 503 } } : {};
+    await clock(at, outcome);
+    if (i) await registerEditorial(call, 601 + i, i % 2 ? 'fcm' : 'apns', 'free', false,
+      { ...dailyChoice(at), adaptiveTiming: true });
+    await call('/tick', {});
+    assert.equal(await call('/scheduledAt'), at + 1);
+    await clock(at + 1, outcome);
+    await call('/fireAlarm');
+    await Promise.all([call('/batch'), call('/batch')]);
+    const log = await call('/campaignLog');
+    assert.equal(log.length, 2 + i);
+    assert.ok(log.every(c => c.kind === 'silvester_2026' && c.type === 'daily_tip' && c.deal.id === nyeCard.id));
+    assert.equal(log.at(-1).expires, nyeAt(i < 2 ? '11:00' : '11:30'));
+    await call('/resetMemory');
+  }
+  await clock(nyeAt('11:30'));
+  await registerEditorial(call, 605, 'apns', 'free', false, { ...dailyChoice(nyeAt('11:30')), adaptiveTiming: true });
+  await call('/batch');
+  await clock(nyeAt('16:38'));
+  await call('/batch');
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation).sort(), [600,601,602,603,604].map(n => device(n).body.appDeviceId));
+  const status = (await call('/status')).silvester2026;
+  assert.deepEqual(status.deliveries.sort((a,b) => a.state.localeCompare(b.state)), [
+    { state: 'accepted', count: 3, status: 200 }, { state: 'rejected', count: 1, status: 503 },
+    { state: 'unknown', count: 1, status: 0 },
+  ]);
+  assert.doesNotMatch(JSON.stringify(status), /runtime-device|tokenHash|fcm-editorial-token|appDeviceId/i);
+});
+
+test('Silvester 2026: v5 fixed mornings, Pro choice, trial meal, personal filters and v4 stay distinct', async t => {
+  const call = await runtime(t, digestFlags);
+  const at = nyeAt('09:00');
+  const raw = editorialSource(at);
+  raw.feed.deals.push(nyeCard, { ...trialMeal, validFrom: '2026-12-30', validUntil: '2026-12-31',
+    pipelineLifecycle: { ...nyeCard.pipelineLifecycle, publishedAt: new Date(at - 60000).toISOString() } });
+  await call('/fixture', { now: at, source: raw });
+  const fixed = dailyChoice(at);
+  const adaptive = { ...fixed, adaptiveTiming: true };
+  const opted = await registerEditorial(call, 1, 'fcm', 'free', false, fixed);
+  const pro = await registerEditorial(call, 2, 'apns', 'pro', true, adaptive);
+  const trial = await registerEditorial(call, 3, 'fcm', 'plus', true, { ...adaptive, trialStartedAt: at - 60000 });
+  const profile = await registerEditorial(call, 4, 'apns', 'pro', false, { ...adaptive,
+    personalAlerts: { ...preferences, consentAt: at - 1000, places: [], categories: ['travel'], extra: true } });
+  const legacy = await registerEditorial(call, 5, 'fcm', 'free', false, { ...fixed, policyVersion: 4 });
+  await registerEditorial(call, 6, 'apns', 'free', false, { ...adaptive, marketingEnabled: false });
+  await registerEditorial(call, 7, 'apns', 'free', false, { ...adaptive, pushEnvironment: 'sandbox' });
+  const normal = (await call('/preview')).dailyTips.free;
+  await call('/batch');
+  const fixedTip = (await call('/campaignLog')).find(c => c.installation === opted);
+  assert.equal(fixedTip.kind, 'silvester_2026');
+  assert.equal(fixedTip.type, 'daily_tip');
+  assert.equal(fixedTip.deal.id, nyeCard.id);
+  assert.equal(fixedTip.expires, nyeAt('10:00'));
+  for (const hhmm of ['10:38', '11:23']) {
+    await call('/fixture', { now: nyeAt(hhmm), source: raw });
+    await call('/batch');
+  }
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation).sort(), [opted, pro, trial, legacy].sort());
+  assert.equal(log.find(c => c.installation === pro).deal.id, raw.featured.dealId);
+  assert.equal(log.find(c => c.installation === trial).kind, 'first_meal');
+  assert.ok(!log.some(c => c.installation === profile));
+  assert.equal(log.find(c => c.installation === legacy).deal.id, normal.dealIds[0]);
+  assert.deepEqual((await call('/status')).silvester2026.deliveries, [{ state: 'accepted', count: 1, status: 200 }]);
+});
+
+test('Silvester 2026: recheck locks, source freshness and moderation on each tick, then respect revocation', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now: nyeAt('10:38'), source: nyeSource() });
+  await timedPair(call, nyeAt('10:38'));
+  for (const [hhmm, raw] of [
+    ['10:38', nyeSource([nyeCard], nyeCard.id)],
+    ['10:53', { ...nyeSource(), feed: { deals: [nyeCard], lastUpdated: '2026-12-28T07:00:00Z' } }],
+    ['11:08', { ...nyeSource(), state: { ok: true, overrides: [{ dealId: nyeCard.id, hidden: true }] } }],
+  ]) {
+    await call('/fixture', { now: nyeAt(hhmm), source: raw });
+    await call('/batch');
+    assert.deepEqual((await call('/status')).silvester2026.deliveries, []);
+  }
+  const at = nyeAt('11:23');
+  await call('/fixture', { now: at, source: nyeSource() });
+  await registerEditorial(call, 601, 'fcm', 'free', false, { ...dailyChoice(at), adaptiveTiming: true, marketingEnabled: false });
+  await call('/batch');
+  assert.deepEqual(await call('/sent'), [{ id: device(600).body.appDeviceId, day: '2026-12-31' }]);
 });

@@ -36,9 +36,27 @@ function timeContext(deal) {
       (_, h, m, end, minutes) => h + ':' + (m || '00') + '–' + end + ':' + (minutes || '00'));
 }
 
+// An exact overnight interval proves that its end is on the next calendar
+// day. Leave all ambiguous dates, other clocks and fallback rules untouched.
+function eventClockText(deal) {
+  const day = deal.validOn;
+  if (deal.dateConfidence !== 'high' || deal.expiryKind !== 'single' || day !== deal.validUntil ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+      new Date(day).toISOString().slice(0, 10) !== day) return timeContext(deal);
+  const next = new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
+  const iso = (d, m, y) => [y, m.padStart(2, '0'), d.padStart(2, '0')].join('-');
+  const range = /\b(beginnt am (\d{1,2})\.(\d{1,2})\.(\d{4}) um (\d{1,2}) Uhr) und endet am (\d{1,2})\.(\d{1,2})\.(\d{4}) um (\d{1,2}) Uhr\b/i;
+  const match = range.exec(deal.description || '');
+  if (!match) return timeContext(deal);
+  const [, start, d, m, y, h, ed, em, ey, end] = match;
+  if (iso(d, m, y) !== day || iso(ed, em, ey) !== next || +h > 23 || +end >= +h) return timeContext(deal);
+  return timeContext({ ...deal, description: deal.description.replace(range, start),
+    expiryDisplayText: deal.expiryDisplayText === day + 'T00:00:00.000Z' ? '' : deal.expiryDisplayText });
+}
+
 export function earliestEventHour(deal) {
   let first = Infinity;
-  for (const [, h, m, dot] of timeContext(deal).matchAll(/\b(\d{1,2})(?::(\d{2})\b|(?:\.(\d{2}))?\s*(?:uhr|h)\b)/ig)) {
+  for (const [, h, m, dot] of eventClockText(deal).matchAll(/\b(\d{1,2})(?::(\d{2})\b|(?:\.(\d{2}))?\s*(?:uhr|h)\b)/ig)) {
     if (+h > 23 || +(m ?? dot ?? 0) > 59) return -1;
     first = Math.min(first, +h);
   }

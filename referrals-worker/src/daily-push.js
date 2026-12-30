@@ -1,3 +1,4 @@
+import { SILVESTER_DAY, SILVESTER_DEAL, silvesterChoices } from './silvester-2026.js';
 import { timedWindow, timedChoices, personalChoices, tipDue, suitableForRecap, PRO_MORNING, RECAP } from './deal-tip-time.js';
 import { alertChoices, chooseAlert } from './alert-selection.js';
 import { acceptsPersonal } from './alert-preferences.js';
@@ -157,6 +158,10 @@ export class DailyPushService {
           adaptiveWindows: ['08:30–09:00', '10:30–11:30', '16:30–18:00'], sundayRecap: '18:00–19:00' },
         marketingDays: ['Monday', 'Wednesday', 'Friday'], timeZone: 'Europe/Vienna', hour: 9,
         apnsReady: this.ready('apns'), fcmReady: this.ready('fcm'),
+        silvester2026: { day: SILVESTER_DAY, dealId: SILVESTER_DEAL,
+          deliveries: this.rows(`SELECT d.state, d.status, COUNT(*) AS count FROM alert_history h
+            JOIN deliveries d ON d.device=h.device AND d.day=h.slot
+            WHERE h.slot=? AND h.deal=? GROUP BY d.state, d.status`, SILVESTER_DAY, SILVESTER_DEAL) },
         devices: this.rows('SELECT provider, enabled, COUNT(*) AS count FROM devices GROUP BY provider, enabled'),
         audiences: this.rows(`SELECT provider, enabled,
           CASE WHEN json_extract(record, '$.plan') IN ('free', 'pro', 'plus') THEN json_extract(record, '$.plan') ELSE 'unknown' END AS plan,
@@ -332,7 +337,11 @@ export class DailyPushService {
       choices = personalChoices(choices, prefs, now, Boolean(first));
     }
     const meal = trial && chooseAlert(choices, allowed, recent, now, null, { firstMeal: true });
-    const choice = meal || chooseAlert(choices, allowed, recent, now, since);
+    const ordinary = meal || chooseAlert(choices, allowed, recent, now, since);
+    const candidates = !personal && !meal && silvesterChoices(choices, allowed, ordinary, day, hour, timing);
+    const event = candidates && chooseAlert(candidates, allowed, recent, now);
+    if (event && timing && timing.start !== 10 * 60 + 30) return;
+    const choice = event || ordinary;
     if (!choice) {
       // Filtered profiles keep looking until endHour. No generic fallback.
       if (!personal && !timing) this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', day, row.id, 'no_current_deal', 0);
@@ -343,7 +352,7 @@ export class DailyPushService {
     const campaign = {
       ...choice, day, expires: Math.min(timing?.expires ?? (Math.floor(now / 3600000) + 1) * 3600000, meal ? device.trialUntil : Infinity),
       type: personal ? (first ? 'personal_alert' : 'personal_tip') : (daily ? 'daily_deal' : 'daily_tip'),
-      kind: meal ? 'first_meal' : personal ? 'personal' : (daily ? 'daily' : 'highlight'),
+      kind: event ? 'silvester_2026' : meal ? 'first_meal' : personal ? 'personal' : (daily ? 'daily' : 'highlight'),
       ...(personal ? { profileId: prefs.id } : {}),
     };
     await this.claimAndSend(row, device, campaign, first ? day + ':extra' : day);
