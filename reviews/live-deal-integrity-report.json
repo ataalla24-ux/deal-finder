@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T17:49:49.523Z",
+  "checkedAt": "2026-12-30T18:11:38.503Z",
   "sourceAssessment": {
     "version": 1,
     "current": 18,
@@ -67,7 +67,7 @@
         "kind": "instagram-merchant-caption",
         "reason": "future-period",
         "receipt": "094dc58279ab430ded7e60f6813366170ed69373f6869e17479fe5c658e9655e",
-        "verifiedAt": "2026-12-30T11:27:32.473Z"
+        "verifiedAt": "2026-12-30T17:42:27.514Z"
       },
       {
         "id": "g2-1v82iwl",
@@ -82,7 +82,7 @@
         "level": "partial",
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
-        "receipt": "bd694b3ed2a4809bdc901a7fc154c0d8d6dede09e8b3b92c66dc8567991bff0f",
+        "receipt": "ab32238df1d3e8a992b516d357284c1332b94747618e72a76ef162b96b5124ae",
         "verifiedAt": null
       },
       {
@@ -1324,7 +1324,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-82ef65de5063aa7e1727",
+  "inputFeedVersion": "ff1-fd2f2315cbbc456e579c",
   "assessedCount": 155,
   "finalCount": 155,
   "assessedIds": [
@@ -1641,7 +1641,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "2728ab711e0d1c8bb708c03818f42f2126e2c182f85a036a34116cf64a3abbe6",
+  "finalAssessedCoreHash": "a5aef6d76bfca1beaa6c9be3402616bd7accf680da157fb5462432074a7902c0",
   "source": [
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -1754,7 +1754,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DhXTt53BAzu/",
         "sourceHash": "d63c010aad5468ad0ae7e9b00905ee7dd210c43b394b288003f372780ce46d89",
-        "verifiedAt": "2026-12-30T11:27:32.473Z",
+        "verifiedAt": "2026-12-30T17:42:27.514Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -1776,7 +1776,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/Dhi-r14gyWr/",
         "sourceHash": "4300fb862ab7a832430d9410d14bf01c57197f914394a6eafca8d8eecd2e816d",
-        "verifiedAt": "2026-12-30T11:27:32.473Z",
+        "verifiedAt": "2026-12-30T17:42:27.514Z",
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
@@ -7318,14 +7318,41 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-29T18:23:58.235Z",
+        "checkedAt": "2026-12-29T18:23:58.235Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2026-12-30T18:11:38.503Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -7335,6 +7362,9 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
