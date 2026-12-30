@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T04:43:26.804Z",
+  "generatedAt": "2026-12-30T04:49:03.178Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 25,
@@ -592,37 +592,51 @@
     },
     "held": {
       "sale-without-saving": 3,
+      "promotion-without-saving": 8,
       "price-without-offer": 12,
-      "promotion-without-saving": 7,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52680680123",
-    "headSha": "37c90842420c0631b39e22916db8af516b9251d8",
-    "checkoutSha": "37c90842420c0631b39e22916db8af516b9251d8",
+    "runId": "52680921533",
+    "headSha": "69a07cc4d43c8c7853d271999e9269111cb21157",
+    "checkoutSha": "9a758aa5180d7e418a89a76ac2063dc844662a60",
     "triggeringRun": {
-      "runId": "52680544122",
+      "runId": "52680550080",
       "headSha": "67d92b17fecd10d7955551fd93f3153465d5660a",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-30T04:38:58.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52680544122"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-30T04:39:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52680550080"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52680680123"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52680921533"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-30T04:43:26.829Z",
+    "checkedAt": "2026-12-30T04:49:03.207Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 1,
+    "extractedCandidates": 2,
     "counts": {
+      "discovery-excluded": 1,
       "already-seen-post": 1
     },
     "rows": [
+      {
+        "id": "instagram-ai-086f61df25cc",
+        "url": "https://www.instagram.com/p/DhfS2ilpVgi/",
+        "title": "Tagesgericht und Getränk um 18 € bei Lunchdeal",
+        "brand": "Lunchdeal",
+        "status": "discovery-excluded",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2026-12-28T10:31:53.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
       {
         "id": "instagram-ai-b0aed63a60c8",
         "url": "https://www.instagram.com/reel/DhfSwWURhEq/",
@@ -639,7 +653,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-30T04:43:26.829Z",
+    "checkedAt": "2026-12-30T04:49:03.208Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
