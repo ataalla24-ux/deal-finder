@@ -383,6 +383,31 @@ test('worker validates the actual outbox and Graph blocks before checkpoint, med
   assert.deepEqual(result.payload.deals,[]);
   assert.deepEqual(result.graphEvidence.posts,[post]);
 });
+test('manual selections preserve full-review timing without suppressing a newer Graph scan',async()=>{
+  const {report}=await reelFixture();
+  const base={event:'workflow_run',parent:'12',now:+at(.75),state:{version:4,mediaBacklog:[{}]},
+    scan:{runProvenance:{runId:'12'},mediaReviewDelegated:true,finishedAt:at(-.5).toISOString()}};
+  const full={generatedAt:at(-2).toISOString(),finishedAt:at(-1.5).toISOString()};
+  const batch={...report,targetedReview:true};
+  const first=workerSummary(batch,{mediaBacklog:[]},'12',{...full,other:'secret'});
+  const previous=workerSummary(batch,{mediaBacklog:[]},'12',first);
+  assert.deepEqual(previous.lastFullReview,full);
+  assert.equal(previous.targetedReview,true);
+  assert.ok(due({...base,previous}));
+  assert.ok(due({...base,event:'schedule',previous}));
+  assert.ok(!due({...base,previous,scan:{...base.scan,finishedAt:at(-3).toISOString()}}));
+  const recent=workerSummary(batch,{mediaBacklog:[]},'12',{generatedAt:at(-.2).toISOString(),finishedAt:at(-.1).toISOString()});
+  assert.ok(!due({...base,event:'schedule',previous:recent}));
+  assert.ok(!due({...base,previous:recent}));
+  const missing=workerSummary(batch,{mediaBacklog:[]},'12');
+  assert.equal(missing.lastFullReview,null);
+  assert.ok(due({...base,previous:missing}));
+  const normal=workerSummary(report,{mediaBacklog:[]},'12',previous);
+  assert.equal(normal.targetedReview,undefined);
+  assert.equal(normal.lastFullReview,undefined);
+  assert.ok(!due({...base,previous:normal}));
+});
+
 test('only current delegated scans can start an automatic follow-up and recovery ignores recent workers',()=>{
   const base={event:'workflow_run',parent:'12',now:+now,state:{version:4,mediaBacklog:[{}]},
     scan:{runProvenance:{runId:'12'},mediaReviewDelegated:true,finishedAt:at(-.5).toISOString()}};

@@ -3201,6 +3201,7 @@ export async function runMetaInstagramCollector(options = {}) {
     if (backlogOnly) {
       report.backlogOnly = true;
       if(worker) report.mediaWorker=true;
+      if(mediaBatch) report.targetedReview=true;
       report.replayMode = localOnly ? 'saved-text-only' : 'stored-originals';
     }
     // Keep actual fetch and quota counters. A repeated archived revision is

@@ -14,6 +14,8 @@ export function due({event,parent,parentStatus='success',scan,previous,state,now
     || scan.mediaReviewDelegated!==true || scan.backlogOnly || scan.discoveryWork?.publicationFailed)) return false;
   if(!['workflow_dispatch','workflow_run','schedule'].includes(event)) return false;
   if(event==='workflow_dispatch') return true;
+  // A selected batch does not cover the remainder of an incoming scan.
+  if(previous?.targetedReview===true) previous=previous.lastFullReview;
   // The fallback timer should not displace a just-finished regular worker.
   if(event==='schedule' && Date.parse(previous?.finishedAt)>now-60*60*1000) return false;
   if(event==='workflow_run' && Date.parse(previous?.generatedAt)>=Date.parse(scan.finishedAt)) return false;
