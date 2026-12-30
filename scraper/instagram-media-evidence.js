@@ -537,6 +537,40 @@ async function screenOriginal(item,config,options,budget) {
   return result;
 }
 
+// A photo album can exceed a single prompt although each normal vision
+// group fits. Require even the largest possible group to fit, with no
+// missing or previously shortened source text.
+function canGroupPhotoText(item, panels, config) {
+  const children=item.children?.data;
+  const limit=Math.min(config.mediaOcrMaxTextChars,visualTextLimit(''));
+  if (item.media_type!=='CAROUSEL_ALBUM' || !config.mediaVisionEnabled || !config.mediaOcrEnabled
+      || !children?.length || item.children.incomplete || item.children.paging?.next
+      || item.caption?.length>3000 || !distinctPanels(children) || panels?.truncatedText!==false
+      || panels.parts?.length!==children.length || !children.every((child,i)=>child.media_type==='IMAGE'
+        && panels.identities?.[i]?.[0]==='image' && /^[a-f0-9]{64}$/.test(panels.identities[i][3])
+        && typeof panels.parts[i]==='string' && panels.parts[i].length<config.mediaOcrMaxTextChars)) return false;
+  return panels.parts.map(t=>t.length+3).sort((a,b)=>b-a).slice(0,config.mediaVisionMaxImagesPerPost)
+    .reduce((n,length)=>n+length,-3)<limit;
+}
+
+// The digest includes the ordered files, all panel OCR, model, context
+// and caption. A prior global excerpt cannot count as a group review.
+function photoTextProof(panels, fileDigest) {
+  return createHash('sha256').update(JSON.stringify([
+    'photo-group-v1',fileDigest,panels.source,panels.at,panels.reviewed,
+  ])).digest('hex');
+}
+
+function photoGroupText(panels, config) {
+  const indexes=panels.indexes.slice(0,config.mediaVisionMaxImagesPerPost);
+  const text=indexes.map(i=>panels.parts[i]).filter(Boolean).join(' | ');
+  const room=Math.min(config.mediaOcrMaxTextChars,visualTextLimit(''))-text.length-3;
+  // Keep the strongest context from other panels in the remaining space.
+  const other=panels.parts.flatMap((body,i)=>indexes.includes(i) ? [] : [{text:body}]);
+  const context=room>=64 ? selectEvidenceWindows(other,room).text : '';
+  return [text,context].filter(Boolean).join(' | ');
+}
+
 async function analyzeOriginals(item, config, options, budget) {
   const now = options.now || new Date();
   const children = item.media_type==='CAROUSEL_ALBUM' && item.children?.data;
@@ -798,6 +832,11 @@ async function analyzeOriginals(item, config, options, budget) {
     speech=speechSelection.text;
     const available=Math.min(config.mediaOcrMaxTextChars,visualTextLimit(speech));
     const selected=selectEvidenceWindows(visual,available);
+    if (panels && fileDigest && selected.truncated && !truncatedText && !audio.length
+        && canGroupPhotoText(item,panels,identityConfig)) {
+      if (completed?.photoTextProof!==photoTextProof(panels,fileDigest)) panels.reviewed=[];
+      panels.photoTextProof=photoTextProof(panels,fileDigest);
+    } else if (panels && completed?.photoTextProof) panels.reviewed=[];
     if (!previous) ocrText=selected.text;
     truncatedText ||= selected.truncated || speechSelection.truncated || Boolean(previous && options.previousEvidence?.truncatedText);
     evidenceWindows={visual:selected.positions,speech:speechSelection.positions};
@@ -1550,14 +1589,24 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       continue;
     }
     if (all && cached?.segments) videoProgress.set(id,cached.segments);
-    if (all && !sourceChanged && cached?.panels) panelProgress.set(id,cached.panels);
+    // Older negatives may have exhausted the visual cursor while showing
+    // the same incomplete OCR each time. Recheck every group from scratch.
+    const retryPhotoText=all && !sourceChanged && cached?.reviewGap==='truncated-text'
+      && !cached.aiFailure && !cached.aiError && !cached.segments && cached.ai?.isDeal===false
+      && cached.mediaIdentity?.decision && canGroupPhotoText(entry.item,cached.panels,config);
+    if (all && !sourceChanged && cached?.panels) {
+      const {panels,mediaIdentity}=cached;
+      const damaged=panels.photoTextProof && (panels.photoTextProof!==photoTextProof(panels,mediaIdentity?.digest)
+        || cached.ai && previousMediaAnalysis(mediaIdentity?.digest,cached,config,now)?.reusedAi?.ai?.isDeal!==false);
+      panelProgress.set(id,retryPhotoText || damaged ? {...panels,reviewed:[]} : panels);
+    }
     // Older runs marked prepared images 'unreadable' when they exhausted
     // model admission. No classifier result exists. Re-read the original
     // under the same identity, retry, receipt and provider gates.
     const pendingVisual=all && cached?.reviewGap==='unreadable' && !cached.ai && !cached.aiFailure
       && !cached.localDecision && visionConfigured && !circuit && !deferReview
       && (cached.imageCount>0 || cached.videoFrameCount>0);
-    const continueMedia=renewPreview || pendingVisual || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
+    const continueMedia=renewPreview || pendingVisual || retryPhotoText || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
       .includes(cached?.reviewGap) || (all && cached?.reviewGap==='audio-unavailable' && config.mediaAudioReady);
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + (all && cached.aiPending ? 0 : 30 * 60 * 1000));
@@ -1609,7 +1658,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       // cursor age, all frame slots and audio before reusing local work.
       if (prior.segments && !entry.item.children?.data?.length) videoProgress.set(id,prior.segments);
     }
-    uncached.push(entry);
+    // A manual batch limits new reads, not the queue used by finish().
+    // Leave every unrelated record subject to the normal retention rules.
+    if (!options.mediaBatch || options.mediaBatch.has(id)) uncached.push(entry);
   }
 
   // Calculate scores once. Classification and parsing inside the sort
@@ -2159,7 +2210,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       try {
         const caption=all && entry.item.caption?.length>3000
           ? selectEvidenceWindows([{text:entry.item.caption}],3000).text : entry.item.caption;
-        const response = classify({ caption, ocrText: evidence.ocrText,
+        const grouped=all && evidence.mediaIdentity && evidence.panels?.photoTextProof
+          && evidence.panels.photoTextProof===photoTextProof(evidence.panels,evidence.mediaIdentity.digest);
+        const response = classify({ caption, ocrText: grouped ? photoGroupText(evidence.panels,config) : evidence.ocrText,
           ...(evidence.speech && {speech:evidence.speech}), visionImages }, config, {
           fetchImpl: options.openAiFetchImpl,
           ...(all && {budgetOptions: instagramProfile}),
@@ -2211,6 +2264,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
               && visionImages.length===Math.min(config.mediaVisionMaxImagesPerPost,evidence.panels.indexes.length)) {
             const panels=evidence.panels;
             panels.reviewed=[...new Set([...panels.reviewed,...panels.indexes.slice(0,visionImages.length)])];
+            if (grouped) {
+              panels.photoTextProof=photoTextProof(panels,evidence.mediaIdentity.digest);
+              // Only the aggregate was excerpted. Every image and its full
+              // original text have now had a confirmed negative response.
+              if (panels.parts.every((_,i)=>panels.reviewed.includes(i))) delete evidence.truncatedText;
+            }
           }
           const gap = mediaReviewGap(entry.item,evidence,config);
           if (gap) evidence.reviewGap=gap;

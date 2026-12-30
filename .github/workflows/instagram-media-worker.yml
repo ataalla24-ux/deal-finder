@@ -1,6 +1,11 @@
 name: Instagram Media Review
 on:
   workflow_dispatch:
+    inputs:
+      media_snapshot:
+        description: Optional full Git SHA of an earlier backlog. Restrict new media reads to its still-active IDs.
+        type: string
+        required: false
   workflow_run:
     workflows: ['Meta Instagram Deal Discovery']
     branches: [main]
@@ -38,6 +43,15 @@ jobs:
           PARENT_ID: ${{ github.event.workflow_run.id }}
         run: node scripts/instagram-media-admission.mjs
 
+      - name: Load only the historical media selection
+        if: steps.intake.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.media_snapshot != ''
+        env:
+          SNAPSHOT: ${{ inputs.media_snapshot }}
+        run: |
+          [[ "$SNAPSHOT" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git fetch --no-tags --depth=1 origin "$SNAPSHOT"
+          git cat-file -e "$SNAPSHOT:docs/meta-instagram-state.json"
+
       - name: Setup Node.js
         if: steps.intake.outputs.ready == 'true'
         uses: actions/setup-node@v4
@@ -59,7 +73,7 @@ jobs:
           node scripts/test-instagram-media-budget.mjs
           node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-reel-prefilter.mjs scripts/test-instagram-media-legacy.mjs
           node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs
-          node --test scripts/test-instagram-media-worker.mjs scripts/test-instagram-checkpoint-performance.mjs scripts/test-instagram-pack-equivalence.mjs scripts/test-instagram-checkpoint-revisions.mjs scripts/test-instagram-checkpoint-races.mjs scripts/test-commit-meta-instagram.mjs
+          node --test scripts/test-instagram-media-batch.mjs scripts/test-instagram-media-worker.mjs scripts/test-instagram-checkpoint-performance.mjs scripts/test-instagram-pack-equivalence.mjs scripts/test-instagram-checkpoint-revisions.mjs scripts/test-instagram-checkpoint-races.mjs scripts/test-commit-meta-instagram.mjs
           node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
@@ -67,6 +81,14 @@ jobs:
           node --test scripts/test-instagram-request-timeout.mjs
           npm run test:meta-ad-coverage
           npm run test:meta-recall
+
+      - name: Count the selected backlog before evaluation
+        if: steps.intake.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.media_snapshot != ''
+        env:
+          INSTAGRAM_MEDIA_SNAPSHOT: ${{ inputs.media_snapshot }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          SENTRY_DISABLED: '1'
+        run: node scripts/instagram-media-batch.mjs
 
       - name: Inspect Instagram media OCR tools
         if: steps.intake.outputs.ready == 'true'
@@ -101,6 +123,7 @@ jobs:
         id: media
         env:
           INSTAGRAM_MEDIA_WORKER: '1'
+          INSTAGRAM_MEDIA_SNAPSHOT: ${{ github.event_name == 'workflow_dispatch' && inputs.media_snapshot || '' }}
           DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
           DISCOVERY_STATE_REQUIRED: '1'
           DISCOVERY_STATE_DURABLE: '1'
@@ -167,3 +190,11 @@ jobs:
           pending=()
           if [ "$CANDIDATES_VERIFIED" = 'true' ]; then pending=(docs/deals-pending-meta-instagram.json docs/instagram-graph-post-evidence.json); fi
           node scripts/commit-meta-instagram.mjs --message "Meta Instagram deals $(date +%Y-%m-%dT%H:%MZ)" --files docs/meta-instagram-report.json docs/meta-instagram-state.json "${pending[@]}"
+
+      - name: Reconcile the selected backlog after successful publication
+        if: success() && steps.intake.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.media_snapshot != ''
+        env:
+          INSTAGRAM_MEDIA_SNAPSHOT: ${{ inputs.media_snapshot }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          SENTRY_DISABLED: '1'
+        run: node scripts/instagram-media-batch.mjs

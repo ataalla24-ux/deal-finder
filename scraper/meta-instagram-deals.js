@@ -2910,6 +2910,14 @@ export async function runMetaInstagramCollector(options = {}) {
     hashtagPerformance: {},
     discoveredAccounts: {},
   });
+  let mediaBatch;
+  if (env.INSTAGRAM_MEDIA_SNAPSHOT) {
+    if (!worker || env.GITHUB_EVENT_NAME!=='workflow_dispatch' || env.GITHUB_REF!=='refs/heads/main'
+        || env.GITHUB_WORKFLOW_REF!=='ataalla24-ux/deal-finder/.github/workflows/instagram-media-worker.yml@refs/heads/main')
+      throw Error('Invalid Instagram media batch scope');
+    const {batchSnapshot,batchSelection}=await import('../scripts/instagram-media-batch.mjs');
+    mediaBatch=batchSelection(batchSnapshot(env.INSTAGRAM_MEDIA_SNAPSHOT),state);
+  }
   const previousPayload = readJson(config.outputPath, null);
   const previousGraphEvidence = loadInstagramGraphEvidence(config.graphEvidencePath).payload;
   if (worker) validateMediaReplayInputs(previousPayload, previousGraphEvidence);
@@ -3272,7 +3280,7 @@ export async function runMetaInstagramCollector(options = {}) {
       cache: {...Object.fromEntries(Object.entries(state.mediaEvidence || {}).filter(([,e])=>!e?.privateWork)),
         ...resumed?.cache},
       checkpoint, modelCircuit:intakeSafety.modelHold,mediaHoldUntil:intakeSafety.mediaHoldUntil,
-      localOnly,deferReview,prioritizeOriginals:worker,
+      localOnly,deferReview,prioritizeOriginals:worker,mediaBatch,
       prioritizeOffers: true,
       // Leave the final part of the existing collector window for Ads.
       ...(config.mediaProcessAll && { deadline: adDeadline - Math.min(5, config.adRuntimeMinutes / 4) * 60000, clockStart }),

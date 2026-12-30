@@ -263,7 +263,7 @@ jobs:
           SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
           node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs
-          SENTRY_DISABLED=1 node --test scripts/test-instagram-media-complete.mjs scripts/test-instagram-reel-prefilter.mjs scripts/test-instagram-media-worker.mjs scripts/test-meta-instagram-video-recovery.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-instagram-media-batch.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-reel-prefilter.mjs scripts/test-instagram-media-worker.mjs scripts/test-meta-instagram-video-recovery.mjs
           SENTRY_DISABLED=1 node --test scripts/test-instagram-account-timing.mjs scripts/test-instagram-work-routing.mjs scripts/test-instagram-original-recovery.mjs scripts/test-meta-hashtag-fields.mjs scripts/test-meta-weak-offer.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
