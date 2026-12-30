@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T04:47:47.793Z",
+  "generatedAt": "2026-12-30T04:51:52.845Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 334,
-    "uniqueCandidates": 323,
-    "distinctCandidates": 328,
+    "totalCandidates": 338,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 332,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 59,
+        "totalDeals": 68
       },
       {
         "sourceKey": "firecrawl4",
@@ -658,35 +664,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 77,
-        "totalDeals": 64,
-        "fresh1dCount": 9
+        "coverageScore": 78,
+        "totalDeals": 68,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 52,
+        "coverageScore": 51,
         "totalDeals": 29,
         "fresh1dCount": 29
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 40,
+        "coverageScore": 38,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 38,
+        "coverageScore": 36,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 37,
+        "coverageScore": 35,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -733,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 64
+        "sourceWeightScore": 56,
+        "totalDeals": 68
       },
       {
         "sourceKey": "tiktok",
@@ -824,7 +830,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -935,43 +940,43 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 64,
-      "uniqueDeals": 60,
+      "totalDeals": 68,
+      "uniqueDeals": 64,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 9,
-      "fresh7dCount": 62,
-      "viennaCount": 47,
-      "foodDrinkCount": 27,
-      "promoCount": 34,
+      "fresh1dCount": 10,
+      "fresh7dCount": 64,
+      "viennaCount": 50,
+      "foodDrinkCount": 30,
+      "promoCount": 35,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Say hola to our Lunch Deal",
-        "Our private banquet room is now available for an exclusive celebration of up to 20 guests at a special price",
-        "Want to see Klimt’s “The Kiss” for FREE in Vienna?"
+        "30 % Rabatt auf ALLE Desserts",
+        "und Tiere (!!) zu Hause lassen, danke 👌🙏 Live-Übertragung Neujahrskonzert 🎻🎶 📅 Fr, 1. Jan 2027 ⏰ 11:00-13:30 🗺️ Wintermarkt am Riesenr"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-30T03:13:09.714Z",
-        "finishedAt": "2026-12-30T03:31:40.748Z",
-        "observedAt": "2026-12-30T03:31:40.748Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-30T04:28:06.970Z",
+        "finishedAt": "2026-12-30T04:48:57.282Z",
+        "observedAt": "2026-12-30T04:48:57.282Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3400,
-          "freshlyVerified": 5,
-          "retained": 58,
-          "newCollectorIds": 1
+          "freshPostsFetched": 3355,
+          "freshlyVerified": 8,
+          "retained": 60,
+          "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-30T00:51:39.489Z"
+        "lastSuccessfulAt": "2026-12-30T04:48:57.282Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "newDistinct": 3,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -982,28 +987,28 @@
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.1,
       "topCategories": [
         {
           "value": "essen",
-          "count": 23
+          "count": 25
         },
         {
           "value": "shopping",
           "count": 23
         },
         {
-          "value": "reisen",
+          "value": "kultur",
           "count": 5
         },
         {
-          "value": "kultur",
-          "count": 4
+          "value": "reisen",
+          "count": 5
         },
         {
           "value": "technik",
@@ -1011,30 +1016,29 @@
         },
         {
           "value": "kaffee",
-          "count": 2
+          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 35
+          "count": 37
         },
         {
           "value": "gratis",
-          "count": 29
+          "count": 31
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 50,
+      "healthScore": 59,
       "missionFitScore": 41,
-      "coverageScore": 77,
+      "coverageScore": 78,
       "precisionScore": 55,
-      "sourceWeightScore": 54
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -1393,7 +1397,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 38,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1461,9 +1465,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "freikirchen",
@@ -1529,9 +1533,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 35,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "power",
@@ -1640,7 +1644,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 37,
+      "coverageScore": 35,
       "precisionScore": 48,
       "sourceWeightScore": 36
     },
@@ -1708,7 +1712,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 32,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1791,7 +1795,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 52,
+      "coverageScore": 51,
       "precisionScore": 28,
       "sourceWeightScore": 31
     },
@@ -1893,7 +1897,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 40,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 42,
       "sourceWeightScore": 34
     },
@@ -1992,7 +1996,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 61,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 67,
       "sourceWeightScore": 44
     },
