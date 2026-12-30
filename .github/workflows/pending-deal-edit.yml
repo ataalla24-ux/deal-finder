@@ -104,7 +104,10 @@ jobs:
               && msg.text?.includes(id) && msg.text.includes(url) && msg.text.includes(desc)
               && msg.reactions?.length===1 && msg.reactions[0].name==='white_check_mark'
               && msg.reactions[0].count===1 && msg.reactions[0].users?.includes(original.pipelineLifecycle.manualDecisionUser)
-              && Array.isArray(msg.blocks) && !msg.attachments?.length,'Slack approval, identity or content changed');
+              && Array.isArray(msg.blocks),'Slack approval, identity or content changed');
+            // Omit attachments from chat.update to retain the original Instagram unfurl.
+            check(!msg.attachments?.length || (msg.attachments.length===1 && msg.attachments[0].title_link===url
+              && !msg.attachments[0].actions?.length), 'Unexpected link attachment');
             const blocks=structuredClone(msg.blocks), images=blocks.filter(b=>b.type==='image');
             check(images.length===1&&images[0].image_url===preview.image_url,'Slack preview changed');
             images[0].alt_text=preview.alt_text;
