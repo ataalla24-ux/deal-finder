@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:43:09.339Z",
+  "generatedAt": "2026-12-30T11:46:20.718Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 317,
-    "uniqueCandidates": 306,
+    "totalCandidates": 318,
+    "uniqueCandidates": 305,
     "distinctCandidates": 311,
-    "duplicateClusters": 5,
+    "duplicateClusters": 6,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -620,12 +620,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 6,
-        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -826,6 +820,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "firecrawl4",
         "gastro2",
         "instagram-apify2",
         "joe",
@@ -1228,9 +1223,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "uniqueDeals": 3,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 3,
@@ -1277,8 +1272,8 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
       "fresh1dRate": 0,
       "fresh7dRate": 0.9,
       "viennaRate": 0.4,
@@ -1321,11 +1316,11 @@
         "Wien-Signal ist zu schwach",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 45,
+      "healthScore": 40,
       "missionFitScore": 35,
       "coverageScore": 12,
-      "precisionScore": 43,
-      "sourceWeightScore": 35
+      "precisionScore": 41,
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "events",
@@ -2658,42 +2653,43 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 1,
+      "totalDeals": 2,
       "uniqueDeals": 0,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 2,
       "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ..."
+        "unter_den_linden: Es ist der 23. Dezember 🎄– falls dir noch eine Kleinigkeit ...",
+        "Döner: gratis #döner #eat #wien *Einladung* ..."
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-29T11:10:15.088Z",
-        "finishedAt": "2026-12-29T11:16:22.589Z",
-        "observedAt": "2026-12-29T11:16:22.589Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-30T11:40:11.624Z",
+        "finishedAt": "2026-12-30T11:44:50.787Z",
+        "observedAt": "2026-12-30T11:44:50.787Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 31,
-          "normalizedCandidates": 32,
-          "verifiedCandidates": 3,
+          "rawCandidates": 34,
+          "normalizedCandidates": 65,
+          "verifiedCandidates": 4,
           "previousDeals": 1,
-          "acceptedDeals": 3,
-          "rejectedDeals": 6,
+          "acceptedDeals": 4,
+          "rejectedDeals": 3,
           "retained": 0
         },
-        "durationMs": 367501,
+        "durationMs": 279163,
         "rejectedByReason": {
-          "non-guaranteed-prize": 4,
-          "excluded-downstream-source:NeoTaste": 2
+          "non-guaranteed-prize": 2,
+          "wrong-owner": 1
         },
-        "errorCount": 0,
+        "errorCount": 1,
         "lastSuccessfulAt": "2026-12-29T11:16:22.589Z"
       },
       "latestRunYield": {
@@ -2714,11 +2710,15 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 60,
       "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
         {
           "value": "shopping",
           "count": 1
@@ -2726,22 +2726,25 @@
       ],
       "topTypes": [
         {
+          "value": "gratis",
+          "count": 1
+        },
+        {
           "value": "rabatt",
           "count": 1
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 6,
-      "missionFitScore": 0,
-      "coverageScore": 1,
-      "precisionScore": 6,
-      "sourceWeightScore": 3
+      "healthScore": 24,
+      "missionFitScore": 32,
+      "coverageScore": 6,
+      "precisionScore": 29,
+      "sourceWeightScore": 24
     },
     {
       "sourceKey": "firecrawl2",
