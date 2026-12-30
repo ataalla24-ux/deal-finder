@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T02:00:29.576Z",
+  "checkedAt": "2026-12-30T02:27:04.850Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
@@ -58,7 +58,7 @@
         "level": "partial",
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
-        "receipt": "7086e705a5648c92d34522544acae5b332968159e66c9e5fe2102f033b25e5d0",
+        "receipt": "a70e86ca83a7b11cf3c6c86bc0bbcfeea13d17007f2af5968200da9bc669c730",
         "verifiedAt": null
       },
       {
@@ -1070,7 +1070,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-ee8a4d7b64393405f61a",
+  "inputFeedVersion": "ff1-e524419c90dd929b98f3",
   "assessedCount": 126,
   "finalCount": 126,
   "assessedIds": [
@@ -1329,7 +1329,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "8cc9dd2365931bbf218467e216487f713e2409b194af4af402264259e80aca9f",
+  "finalAssessedCoreHash": "68261651364c9e70ededcded5b4cf34d96a9d5cf49753dbdde2b2017cd1701ca",
   "source": [
     {
       "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -1571,7 +1571,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
         "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
-        "verifiedAt": "2026-12-29T09:39:15.271Z",
+        "verifiedAt": "2026-12-30T01:58:25.233Z",
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
@@ -5774,14 +5774,61 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-29T18:23:58.235Z",
+        "checkedAt": "2026-12-29T18:23:58.235Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2026-12-30T02:27:04.850Z",
+      "method": "current-lieferando-offer"
+    },
+    {
+      "id": "g2-mpwntm",
+      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
+      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+        "verifiedAt": "2026-12-29T17:26:12.494Z",
+        "checkedAt": "2026-12-29T17:26:12.494Z",
+        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "currentRead": true
+      },
+      "at": "2026-12-30T02:27:04.850Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -5791,6 +5838,9 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -5807,8 +5857,12 @@
       },
       {
         "id": "g2-mpwntm",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -5818,6 +5872,9 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
+        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "observationClaimHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
