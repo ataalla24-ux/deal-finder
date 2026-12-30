@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T19:12:58.128Z",
+  "checkedAt": "2026-12-30T19:39:49.457Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
@@ -25,7 +25,7 @@
         "level": "partial",
         "kind": "unbound",
         "reason": "community-draft-is-not-evidence",
-        "receipt": "3172ae02a17565d83f091f728863c6c949dd2988ec87d542fcbcac0ba4585ab5",
+        "receipt": "88149eb95b510d683143753fa7746507feae738e72e91671d66479087bc606fc",
         "verifiedAt": null
       },
       {
@@ -1316,7 +1316,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-0542eec5b49609a86976",
+  "inputFeedVersion": "ff1-cc6ee7244c32d70cd11f",
   "assessedCount": 154,
   "finalCount": 154,
   "assessedIds": [
@@ -1631,7 +1631,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "bda5b89c4bcaab654ec161ecfce4fc4f8c8195dcc27bfabb97565fa6fd586f6a",
+  "finalAssessedCoreHash": "4ebcb9d6f5bc507ff0dc65c025924fd893509ceda9843ccd04b692660358b345",
   "source": [
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -1663,7 +1663,7 @@
     },
     {
       "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1674,7 +1674,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "bound-official-offer-card",
+        "sourceUrl": "https://www.billa.at/unsere-aktionen/aktionen",
+        "sourceHash": "c743bed548b9b5000ad980247847bd916ecb80542a773abf7762c71345aa0baf",
+        "verifiedAt": "2026-12-30T08:38:57.477Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -4541,7 +4548,7 @@
       {
         "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
         "action": "review",
-        "reason": "different-offer-copy"
+        "reason": "manual-protection"
       },
       {
         "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -5071,7 +5078,7 @@
       {
         "id": "wien-20261230-kaese",
         "action": "review",
-        "reason": "different-offer-copy"
+        "reason": "manual-protection"
       },
       {
         "id": "wien-202612-larte-abholung",
@@ -5378,13 +5385,8 @@
       },
       {
         "leftId": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-        "rightId": "wien-20261230-jausenrabatt",
-        "reason": "different-offer-copy"
-      },
-      {
-        "leftId": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
         "rightId": "wien-20261230-kaese",
-        "reason": "different-offer-copy"
+        "reason": "manual-protection"
       },
       {
         "leftId": "wien-20261230-jausenrabatt",
@@ -7278,7 +7280,6 @@
   },
   "reviewIds": [
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
-    "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
     "flight-f73a72dba5bc442b5ef5",
@@ -7403,6 +7404,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "wien-202612-deichmann-plus",
     "wien-202612-mak-dienstag",
     "wien-20261230-therme",

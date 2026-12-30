@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "totalDeals": 154,
-  "mappedDeals": 110,
+  "mappedDeals": 111,
   "onlineDeals": 28,
-  "unresolvedDeals": 16,
-  "locations": 256,
+  "unresolvedDeals": 15,
+  "locations": 261,
   "deals": [
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -22,16 +22,16 @@
     },
     {
       "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-      "brand": "BILLA",
-      "title": "Kelly’s Chips 1+1 – zwei Packungen um 2,24 €",
+      "brand": "BILLA PLUS",
+      "title": "BILLA PLUS: Kelly’s Chips 1+1 für 2,24 €",
       "url": "https://www.billa.at/unsere-aktionen/aktionen",
       "place": "Swatoschgasse 3, 1110 Wien | Swatoschgasse 3, 1110 Wien | Swatoschgasse 3, 1110 Wien",
-      "status": "reviewed-offer-identity-mismatch",
-      "reason": "reviewed-offer-identity-mismatch",
+      "status": "mapped",
+      "reason": "verified-address-reuse",
       "channel": "onsite-or-unknown",
-      "locationCount": 0,
-      "needsReview": true,
-      "fingerprint": "73d776a0b313b4935e2dcb71",
+      "locationCount": 5,
+      "needsReview": false,
+      "fingerprint": "404934bb553f70fcbd6aae74",
       "failures": []
     },
     {
@@ -103,7 +103,8 @@
       "needsReview": true,
       "fingerprint": "df815507b7c840e19b6c3051",
       "failures": [
-        "request-budget"
+        "Address service HTTP 500",
+        "no-exact-coordinate-match"
       ]
     },
     {
@@ -119,7 +120,8 @@
       "needsReview": true,
       "fingerprint": "e7bdae1cafeb8fedf2dfea3d",
       "failures": [
-        "request-budget"
+        "Unexpected token '<', \"<Exception\"... is not valid JSON",
+        "no-exact-coordinate-match"
       ]
     },
     {
@@ -2170,12 +2172,12 @@
   "regularDeals": 154,
   "businessDeals": 0,
   "sourceDiscovery": {
-    "generatedAt": "2026-12-30T19:13:03.392Z",
+    "generatedAt": "2026-12-30T19:39:39.602Z",
     "totalDeals": 154,
     "enrichedDeals": 0,
     "candidateDeals": 0,
     "cacheHits": 8,
-    "requests": 0,
+    "requests": 2,
     "deals": [
       {
         "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -2188,11 +2190,11 @@
       },
       {
         "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-        "brand": "BILLA",
-        "status": "needs-review",
-        "reason": "reviewed-offer-identity-mismatch",
+        "brand": "BILLA PLUS",
+        "status": "mapped",
+        "reason": "verified-address-reuse",
         "cacheHit": false,
-        "fingerprint": "73d776a0b313b4935e2dcb71",
+        "fingerprint": "404934bb553f70fcbd6aae74",
         "candidates": []
       },
       {
@@ -2298,7 +2300,7 @@
         "id": "power-ddb79ed3095f",
         "brand": "MediaMarkt",
         "status": "needs-review",
-        "reason": "request-budget",
+        "reason": "offer-heading-mismatch",
         "cacheHit": false,
         "fingerprint": "a68028c1bc589541ddb39440",
         "candidates": [],
