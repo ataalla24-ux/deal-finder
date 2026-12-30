@@ -376,7 +376,9 @@ export function mergeDiscoveryPublication(base,remote,local) {
     // a second collector. Replay it on its parent and compare EVERY field.
     // Never ignore counts or infer a receipt from a shorter queue.
     if(instagram && !equal(a.counts,b.counts)) {
-      if(!b.counts || !a.receipts || !b.outbox?.length || a.outbox?.length>=b.outbox.length) return false;
+      // The exact draft can already be parked in the queue by the media
+      // worker. A receipt can consume it there, but not a raw observation.
+      if(!b.counts || !a.receipts || !(a.outbox?.length<b.outbox?.length || a.queue?.length<b.queue?.length)) return false;
       return equal(publishWithAcks(b,a.receipts),a);
     }
     const aReceipts={...(a?.receipts||{}),...(b?.receipts||{})};

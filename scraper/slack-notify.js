@@ -17,6 +17,7 @@ import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } f
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
 import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, voucherOfferKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
 import { automaticSlackOfferAssessment, consumerOfferAssessment, filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { graphFoodPriceOffer } from './instagram-food-price-offers.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
 import { communityHasHumanDecision, enrichCommunityCard, refreshQueuedCommunityCards, untouchedCommunityThread } from './community-card-enrichment.js';
@@ -1066,7 +1067,13 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
   const campaign = !isCommunitySubmission(deal) && merchantInstructionCampaign(deal);
   const similar = campaign && (liveDeals || loadLiveDeals()).find(other => other.id !== deal.id
     && other.ownerUsername === deal.ownerUsername && merchantInstructionCampaign(other)?.review === campaign.review);
-  const displayedType = deal.offerKind === 'low-price' ? 'Preis-Tipp (kein Rabatt behauptet)' : deal.type;
+  // A queued draft can predate bundle recognition. Render the quoted price
+  // without rewriting the draft bound to its delivery receipt or a human edit.
+  const bundle = !isCommunitySubmission(deal) && !deal.editedInSlack && !deal.pipelineLifecycle?.manualDecision
+    && deal.type === 'rabatt' && graphFoodPriceOffer(deal);
+  const priceTip = bundle?.kind === 'bundle' && bundle;
+  const uncertainYear = priceTip?.yearConflict;
+  const displayedType = deal.offerKind === 'low-price' || priceTip ? 'Preis-Tipp (kein Rabatt behauptet)' : deal.type;
   const displayedOfferDate = validity.status ? validity.sourceDate : deal.pubDate;
   const displayedStart = deal.validFrom || (deal.expiryKind === 'single' ? deal.validOn : '');
   const displayedExpiry = validity.expiryDate || deal.validUntil || deal.validOn || deal.expires;
@@ -1079,7 +1086,7 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
   const missingNote = Array.isArray(deal.missingFields) && deal.missingFields.length > 0
     ? `\n⚠️ FEHLT: ${deal.missingFields.join(', ')}`
     : '';
-  const validationDetails = formatValidationDetails(deal);
+  const validationDetails = formatValidationDetails(uncertainYear ? {...deal, validity:{...validity, expiryDate:''}} : deal);
   const editorial = deal.cardEditorial;
   const editorialNote = editorial ? [
     '\n✍️ Textentwurf: manuell prüfen, keine bestätigte Gültigkeit',
@@ -1089,7 +1096,7 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     ...(editorial.warnings || []).map(warning => `⚠️ ${warning}`),
   ].filter(Boolean).join('\n') : '';
   return [
-    `*${index}. ${deal.title}*`,
+    `*${index}. ${priceTip?.title || deal.title}*`,
     ...(similar ? [`⚠️ Mögliche Wiederholung von ${cleanText(similar.id)}. Der andere Originalpost nennt dieselben Einlösebedingungen, Zeiten und denselben Standort. Unterschiede vor der Freigabe prüfen.`] : []),
     ...(unspecifiedProduct ? ['⚠️ Das Produkt der 1+1-Aktion ist im Quelltext nicht eindeutig zugeordnet. Bitte am Original prüfen.'] : []),
     ...(clockMismatch ? [`⚠️ ${clockMismatch}`] : []),
@@ -1102,8 +1109,9 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
       : `📅 Quellendatum: ${formatDate(displayedOfferDate)}`,
     ...(showSourcePeriod || (isCommunitySubmission(deal) && deal.expiresOriginal)
       ? [`🗓️ Gültigkeit laut Text: ${literal}`] : []),
-    ...(displayedStart ? [`🚀 Startet am: ${formatDate(displayedStart)}`] : []),
-    `⏳ Gültig bis: ${!internalExpiry && displayedExpiry ? formatDate(displayedExpiry) : 'k.A.'}`,
+    ...(!uncertainYear && displayedStart ? [`🚀 Startet am: ${formatDate(displayedStart)}`] : []),
+    uncertainYear ? '⚠️ Aktionsjahr unklar. Bitte den Zeitraum im Original prüfen.'
+      : `⏳ Gültig bis: ${!internalExpiry && displayedExpiry ? formatDate(displayedExpiry) : 'k.A.'}`,
     ...(internalExpiry ? [`⚠️ Interne Prüffrist: ${formatDate(displayedExpiry)} (kein Angebotsende)`] : []),
     `🧭 Kategorie: ${deal.category} | Typ: ${displayedType}`,
     `🧩 Ursprung intern: ${deal.originSource || deal.source || 'k.A.'}`,

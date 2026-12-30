@@ -177,6 +177,23 @@ test('only an exact replay of the balanced receipt may be rebased over new media
   }
 });
 
+test('a late exact delivery can survive a second push after the worker parked the draft',()=>{
+  const start=graph(null,[[post,original]],first);
+  const worker=graph(start,[],later);
+  const {deal,...record}=worker.outbox.pop();
+  worker.queue.push({...record,parked:true,reason:'version-changed',parkedCandidateHash:discoveryCandidateHash(deal)});
+  worker.counts.pending++;
+  worker.counts.awaitingDelivery--;
+  const staged=mergeDiscoveryPublication(start,worker,delivered(start));
+  assert.equal(staged.queue.length,0);
+  assert.equal(staged.counts.closed,worker.counts.closed+1);
+  const next={...worker,owner:'next-run'};
+  assert.deepEqual(mergeDiscoveryPublication(worker,next,staged),{...staged,owner:next.owner});
+  const unbound=structuredClone(worker);
+  delete unbound.queue[0].parkedCandidateHash;
+  assert.throws(()=>mergeDiscoveryPublication(unbound,{...unbound,owner:next.owner},staged),/concurrent-discovery-producer-change/);
+});
+
 test('Central may finish the preceding draft while the collector is already preparing its replacement',()=>{
   const base=graph(null,[[post,original]],first);
   const remote=delivered(base);

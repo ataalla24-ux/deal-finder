@@ -57,7 +57,15 @@ test('a saved Graph row without new classifier fields gets the same year warning
   }, 'meta-instagram', new Map());
   const result=await check(filterDiscoveryDeals([row],{automatic:true}).deals);
   assert.equal(result.allowedDeals.length,1);
-  const card=buildSlackMessage(result.allowedDeals[0],1);
+  const draft=result.allowedDeals[0];
+  const saved=JSON.stringify(draft);
+  const card=buildSlackMessage(draft,1);
+  assert.equal(card.split('\n')[0],'*1. 3 Shawarmas um 10 €*');
+  assert.match(card,/Preis-Tipp.*kein Rabatt behauptet/);
+  assert.match(card,/Aktionsjahr unklar/);
+  assert.doesNotMatch(card,/Startet am:|Gültig bis:|Gefundene Gültigkeit:/);
+  assert.equal(JSON.stringify(draft),saved);
+  assert.equal(buildSlackMessage({...draft,editedInSlack:true,title:'Geprüfter Titel'},1).split('\n')[0],'*1. Geprüfter Titel*');
   assert.match(card,/Vor der Freigabe prüfen.*Neujahrsgruß/s);
   assert.equal((await check(result.allowedDeals,{communityApproval:true})).allowedDeals.length,0);
 });
