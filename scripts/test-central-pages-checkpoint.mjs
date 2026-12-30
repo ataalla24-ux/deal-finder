@@ -50,9 +50,9 @@ function fixture(t) {
     head_repository:repository,head_branch:'main',head_sha:env.GITHUB_SHA,id:52640793433,conclusion:'success'}});
   const git=(cwd,...args)=>execFileSync('git',args,{cwd,env,stdio:'pipe',encoding:'utf8'}).trim();
   const head=()=>git(remote,'rev-parse','main');
-  function advance(files) {
+  function advance(files,subject='Offline fixture') {
     for(const [file,value] of Object.entries(files))write(other,file,value);
-    git(other,'add','.');git(other,'commit','-m','Offline fixture');git(other,'push','origin','main');
+    git(other,'add','.');git(other,'commit','-m',subject);git(other,'push','origin','main');
     return head();
   }
   git(temp,'init','--initial-branch=main','--bare',remote);
@@ -107,6 +107,39 @@ test('Central publishes an exact delivery across the paired Pages insertion and 
     .every(file=>file.startsWith('source-state/discovery-work/power/')));
   f.git(f.temp,'clone',f.remote,'checked');
   assert.deepEqual(loadDiscoveryState(source,{root:path.join(f.temp,'checked'),key:f.key}),{...f.local,queue});
+});
+
+test('a concurrent Vienna directory publication permits only unchanged states or independently proven Slack receipts',t=>{
+  const f=fixture(t);
+  const registry='reviews/vienna-coverage-registry.json',report='docs/vienna-coverage-report.json';
+  const parent=f.advance({[registry]:{schemaVersion:1},[report]:{schemaVersion:1}},'Refresh Vienna merchant discovery');
+  f.refuse({GITHUB_WORKFLOW:'Instagram Media Review'});
+  f.refuse({},[source]);
+  write(f.root,'docs/deal-review-feedback.json',{events:[]});
+  f.refuse();
+  write(f.root,'docs/deal-review-feedback.json',{events:[feedback]});
+  saveDiscoveryState(source,{...f.local,queue:[{key:'producer'}]},f.options);
+  f.refuse();
+  saveDiscoveryState(source,f.local,f.options);
+  const result=f.run();
+  assert.equal(result.failures,0,JSON.stringify(result));
+  assert.equal(result.results.find(row=>row.source==='idle').reason,'unchanged');
+  assert.equal(f.git(f.remote,'rev-parse','main^'),parent);
+  assert.equal(f.git(f.remote,'rev-parse','main:'+registry),f.git(f.remote,'rev-parse',parent+':'+registry));
+  f.git(f.temp,'clone',f.remote,'checked');
+  assert.deepEqual(loadDiscoveryState(source,{root:path.join(f.temp,'checked'),key:f.key}),f.local);
+});
+
+test('a lone registry edit, a different writer or a simultaneous policy change stays blocked',t=>{
+  const registry='reviews/vienna-coverage-registry.json',report='docs/vienna-coverage-report.json';
+  const publication={[registry]:{},[report]:{}};
+  for(const [changes,label] of [[{[registry]:{}},'Refresh Vienna merchant discovery'],
+      [publication,'Manual edit'],[{...publication,'docs/instagram-watchlist.json':{}},'Refresh Vienna merchant discovery'],
+      [{...publication,'scraper/changed.js':'throw Error()'},'Refresh Vienna merchant discovery']]) {
+    const f=fixture(t);
+    f.advance(changes,label);
+    f.refuse();
+  }
 });
 
 test('wrong Central scope, misleading delivery evidence or a producer delta never advance a checkpoint',t=>{

@@ -1,6 +1,7 @@
 import { getNonOfferContentReason, getNonGuaranteedPromotionReason, conditionalPrize } from './promotion-quality-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { isKitchenApplianceOffer } from './category-utils.js';
+import { graphFoodPriceOffer } from './instagram-food-price-offers.js';
 
 function normalize(value) {
   return String(value || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe')
@@ -159,7 +160,7 @@ const directAdvantage = /\b(?:gratis|kostenlos\w*|kostenfrei\w*|free|geschenkt|a
 const publicBenefit = /\b(?:fuer\s+(?:alle|jeden)|jede[rns]?\s+(?:gast|kunde|kundin|besucher)|alle\s+(?:gaeste|kunden|besucher)|for\s+everyone|unabhaengig\s+(?:davon|vom|von)|ohne\s+teilnahme)\b/u;
 const sharedTerms = /\b(?:nur\s+(?:mit|bei|wenn|nach)|mindest\w+|voraussetzung|bedingung\w*|zusammen\s+mit|(?:beim|bei|nach|zum)\s+(?:dem\s+)?(?:kauf|bestell\w*|konsum\w*)|mitglieder|gegen\s+vorlage|teilnehmer\w*|wenn|only\s+with|with\s+purchase)\b/u;
 const containsAlcohol = text => ALCOHOL_PATTERN.test(withoutAlcoholFreeProducts(normalize(text)));
-const foodProduct = text => FOOD.test(text) || /\b(?:pizzen|pepsi|cola|waffel|doner|dueruem|burek|eiskugel|latte|pide|lahmacun)\b/u.test(text);
+const foodProduct = text => FOOD.test(text) || /\b(?:pizzen|pepsi|cola|waffel|doner|dueruem|sc?hawarmas?|burek|eiskugel|latte|pide|lahmacun)\b/u.test(text);
 const originalBlocks = d => [...new Set([d?.metaGraphCaption, d?.originalCaption, d?.caption,
   d?.evidence?.textSample, d?.description, d?.metaGraphOcrText, d?.evidence?.mediaEvidence?.ocrText,
   d?.redemptionConditions, d?.terms, d?.promotionEvidence].filter(s => typeof s === 'string' && s.trim()))];
@@ -313,7 +314,8 @@ export function consumerOfferAssessment(deal = {}) {
   if (independent && [deal.description,deal.promotionEvidence].some(s => s && (containsAlcohol(s) || hasContest(s)))) {
     return verdict('review','separate-offer-required','Welche unabhängig einlösbare Essensaktion ist im Original belegt? Bitte nur diese Aktion in den Kartentext übernehmen.');
   }
-  const food = /^(?:essen|kaffee|trinken|food|gastro)$/i.test(deal.category || '') || deal.socialFoodReview === true
+  const graphPrice = graphFoodPriceOffer(deal);
+  const food = graphPrice || /^(?:essen|kaffee|trinken|food|gastro)$/i.test(deal.category || '') || deal.socialFoodReview === true
     || foodProduct(normalize(deal.title));
   if (!food) return verdict('pass');
   const conflict = flyerConflict(deal, blocks);
@@ -322,11 +324,13 @@ export function consumerOfferAssessment(deal = {}) {
   const texts = originals.map(normalize);
   if (texts.some(t => /\b(?:nur|ausschliesslich|only)\s+(?:gueltig\s+)?(?:in|im|at)\s+(?:graz|salzburg|linz|innsbruck|berlin|muenchen|frankfurt|main[- ]taunus[- ]zentrum)\b/u.test(t)
       && !/\b(?:und|auch in|and)\s+(?:wien|vienna|scs|voesendorf)\b/u.test(t))) return verdict('exclude','non-vienna-location');
-  if (texts.some(t => /\b(?:kein\w*|nicht|nie|no|not|never)\s+(?:mehr\s+|longer\s+)?(?:gratis|kostenlos\w*|free|rabatt|discount|1\s*\+\s*1)\b/u.test(t))) {
+  if (texts.some(t => /\b(?:kein\w*|nicht|nie|no|not|never)\s+(?:mehr\s+|longer\s+)?(?:gratis|kostenlos\w*|free|rabatt|discount|angebot|aktion|1\s*\+\s*1)\b/u.test(t))) {
     return verdict('hold','negated-offer');
   }
   const evidence = texts.some(t => directAdvantage.test(t) || /\b(?:sonderpreis|aktionspreis|spezialpreis|coupon|gutschein|voucher|eroeffnungsangebot|rabatt|discount|zum\s+gleichen\s+preis|ohne\s+aufpreis|statt\s+€?\s*\d+)\b|[-−]\s*\d{1,2}\s*%/u.test(t));
-  if (!evidence && texts.some(t => foodProduct(t) && euroPrices(t).length) && !concreteFoodPhrase(deal)
+  if (graphPrice?.yearConflict)
+    return verdict('review','offer-year-conflict','Der Neujahrsgruß nennt ein anderes Jahr. Für welchen Jahreswechsel gilt die Aktion laut Anbieter?');
+  if (!graphPrice && !evidence && texts.some(t => foodProduct(t) && euroPrices(t).length) && !concreteFoodPhrase(deal)
       && deal.offerKind !== 'low-price' && !texts.some(t => /\b(?:eroeffnung|opening|aktion\w*|angebote?|deal|special|neukunden|statt|nur\s+€?\s*\d)\b/u.test(t))) {
     return verdict('hold','price-without-offer');
   }
@@ -452,6 +456,7 @@ export function automaticSlackOfferAssessment(deal = {}) {
   if (price && texts.some(t=>foodProduct(t) && /\baktion\b/.test(t) &&
       (/\b(?:obendrauf|dazu|inklusive)\b/u.test(t) || /\+\s*(?:\w+\s+)?(?:getraenk|pepsi|cola|ayran|kaffee|pommes|dessert)\b/u.test(t)
       || !menu && /\b\d{1,2}(?::\d\d)?\s*(?:[-–]|bis)\s*\d{1,2}(?::\d\d)?\s*uhr\b/u.test(t)))) return base;
+  if (price && graphFoodPriceOffer(deal)) return base;
   if (menu || (price && texts.some(t=>/\baktion\b/.test(t))))
     return verdict('hold','promotion-without-saving');
   const brand = normalize(deal.brand);

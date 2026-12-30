@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {randomBytes} from 'node:crypto';
 import {coverageSnapshot} from './vienna-coverage-snapshot.mjs';
 import {generatedRegistry} from './firecrawl-registry-snapshot.mjs';
-import {discoverySourceChanged,firecrawlRegistryChange,publishDiscoveryCheckpoint} from './discovery-work-publish.mjs';
+import {discoverySourceChanged,firecrawlRegistryChange,instagramRemoteSourceChanged,publishDiscoveryCheckpoint} from './discovery-work-publish.mjs';
 import {loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
 
 const registry='reviews/vienna-coverage-registry.json', report='docs/vienna-coverage-report.json';
@@ -90,6 +90,37 @@ test('replay the exact registry and daily evidence only for the five Firecrawl s
   assert.equal(scope('firecrawl2',[report]),false);
   assert.equal(scope('firecrawl2',[]),false);
   assert.equal(f.git(f.root,'rev-parse','HEAD'),f.base);
+});
+
+test('only the saved-media worker can replay the previous Instagram inputs of a concurrent Vienna update',t=>{
+  const f=fixture(t);
+  const scope={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',GITHUB_REF:'refs/heads/main',
+    GITHUB_WORKFLOW:'Instagram Media Review',GITHUB_JOB:'review'};
+  const previous=Object.entries(scope).map(([k])=>[k,process.env[k]]);
+  t.after(()=>{for(const [k,v] of previous){if(v===undefined)delete process.env[k];else process.env[k]=v;}});
+  const blocked=(head,extra={})=>{
+    Object.assign(process.env,scope,extra);
+    return instagramRemoteSourceChanged(f.at('diff','--name-only',f.base,head).split('\n'),f.root,f.base,head);
+  };
+  const instagram='docs/instagram-merchant-registry.json';
+  f.write(instagram,{generatedAt:checked});
+  f.commit('Central deal dispatch 2026-12-28T18:50Z');
+  const saved=f.build();
+  f.at('restore','--',registry,report);
+  f.write(instagram,{generatedAt:'2026-12-28T19:00:00.000Z'});
+  f.commit('Central deal dispatch 2026-12-28T19:00Z');
+  f.write(registry,saved.registry);f.write(report,saved.report);
+  const head=f.commit();
+  assert.equal(f.check(head),false);
+  assert.equal(blocked(head),false);
+  assert.equal(f.check(head),false,'the media proof is not a Firecrawl proof');
+  for(const delta of [{GITHUB_REF:'refs/heads/other'},{GITHUB_WORKFLOW:'Meta Instagram Deal Discovery'},
+    {GITHUB_JOB:'other'},{GITHUB_WORKFLOW:'Central Deal Dispatch'},{GITHUB_REPOSITORY:'other/repo'}])
+    assert.equal(blocked(head,delta),true);
+  f.write(registry,{...saved.registry,branches:[]});f.write(report,{...saved.report,changed:true});
+  assert.equal(blocked(f.commit()),true);
+  f.write('scraper/other.js','changed');
+  assert.equal(blocked(f.commit('Different producer')),true);
 });
 
 test('reject forged output, input drift, mismatched clocks and a bad intermediate revision',t=>{

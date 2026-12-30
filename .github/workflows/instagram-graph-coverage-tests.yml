@@ -71,6 +71,10 @@ on:
       - 'scripts/test-instagram-original-recovery.mjs'
       - 'scripts/test-meta-hashtag-fields.mjs'
       - 'scripts/test-meta-weak-offer.mjs'
+      - 'scripts/test-meta-gastro-offers.mjs'
+      - 'scripts/discovery-work-publish.mjs'
+      - 'scripts/test-instagram-checkpoint-*.mjs'
+      - 'scripts/test-commit-meta-instagram.mjs'
       - 'scripts/test-meta-instagram-video-recovery.mjs'
       - 'scraper/social-food-signals.js'
       - 'scripts/test-social-food-signals.mjs'
@@ -171,6 +175,10 @@ on:
       - 'scripts/test-instagram-original-recovery.mjs'
       - 'scripts/test-meta-hashtag-fields.mjs'
       - 'scripts/test-meta-weak-offer.mjs'
+      - 'scripts/test-meta-gastro-offers.mjs'
+      - 'scripts/discovery-work-publish.mjs'
+      - 'scripts/test-instagram-checkpoint-*.mjs'
+      - 'scripts/test-commit-meta-instagram.mjs'
       - 'scripts/test-meta-instagram-video-recovery.mjs'
       - 'scraper/social-food-signals.js'
       - 'scripts/test-social-food-signals.mjs'
@@ -227,6 +235,7 @@ jobs:
       - run: npm ci
       - name: Test pagination and both collector integrations without network credentials
         run: |
+          node --test scripts/test-meta-gastro-offers.mjs scripts/test-instagram-checkpoint-{races,revisions,performance}.mjs scripts/test-commit-meta-instagram.mjs
           node --test scripts/test-vienna-coverage-*.mjs experiments/vienna-deal-coverage-v2/test.mjs experiments/vienna-official-deals-v2/test.mjs
           node --test scripts/test-source-review-cache.mjs
           node --test scripts/test-live-deal-llm-resume.mjs scripts/test-discovery-source-recovery.mjs

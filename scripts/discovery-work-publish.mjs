@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {isDeepStrictEqual} from 'node:util';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
 import {isGeneratedInstagramRotation,isGeneratedViennaRotation} from './instagram-rotation-snapshot.mjs';
 import {discoveryCandidateHash,discoveryDeliveryReceipt,discoveryDeliverySelection,discoveryPendingSources} from '../scraper/discovery-work-handoff.js';
@@ -60,10 +61,40 @@ const districtGuides='scripts/blog-district-guides.mjs';
 const seoPage='scripts/generate-seo-deals-page.mjs';
 const seoTest='scripts/test-seo-deals-page.mjs';
 const ownerPhotos='reviews/owner-photo-replacements.json';
-export const isolatedInstagramInputs=changes=>[seoPage,seoTest,ownerPhotos].filter(file=>changes.has(file));
+// Standalone app notification code is not an input to Graph. Scope this
+// exception to the two upstream jobs, never to Central or to entire workers.
+const notificationFiles=new Set([
+  'merchant-worker/test/daily-push-runtime.test.js',
+  'referrals-worker/src/daily-push-policy.js','referrals-worker/src/daily-push.js',
+  'referrals-worker/src/deal-tip-time.js','referrals-worker/src/silvester-2026.js',
+  'referrals-worker/test/deal-tip-time.test.js',
+]);
+const dailyReview=/^reviews\/(20\d\d-\d\d-\d\d)-daily-blog\.json$/;
+const separatePublication=file=>notificationFiles.has(file)||dailyReview.test(file);
+export const isolatedInstagramInputs=changes=>[...changes].filter(file=>
+  [seoPage,seoTest,ownerPhotos].includes(file)||separatePublication(file));
 function scriptBlob(check,id) {
   const blob=check('cat-file','blob',id);
   return blob.status===0 && !/[\0\r\u2028\u2029\ufffd]/.test(blob.stdout) ? blob.stdout : null;
+}
+// Only new, dated editorial notes. Older review files can be bindings for
+// provider evidence. Refuse edits, other schemas and malformed references.
+function dailyReviewAddition(check,file,id) {
+  try {
+    const day=dailyReview.exec(file)[1];
+    if(day<'2026-12-30' || new Date(day).toISOString().slice(0,10)!==day) return false;
+    const text=scriptBlob(check,id);
+    if(!text || Buffer.byteLength(text)>131072) return false;
+    const value=JSON.parse(text);
+    return value.date===day && Object.keys(value).length===2
+      && Array.isArray(value.updates) && value.updates.length>0 && value.updates.length<=64
+      && value.updates.every(row=>Object.keys(row).length===4
+        && typeof row.slug==='string' && /^[a-z0-9-]{1,128}$/.test(row.slug)
+        && typeof row.change==='string' && row.change.trim().length>0
+        && typeof row.checkedAt==='string' && row.checkedAt.startsWith(day+'T') && Number.isFinite(Date.parse(row.checkedAt))
+        && Array.isArray(row.sourceUrls) && row.sourceUrls.length>0 && row.sourceUrls.length<=64
+        && row.sourceUrls.every(url=>typeof url==='string' && new URL(url).protocol==='https:'));
+  } catch {return false;}
 }
 // Only the upstream Instagram jobs can defer the optional SEO rebuild. The
 // generator is compared as data, never imported. Strip only complete card
@@ -214,8 +245,8 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
     && ['Meta Instagram Deal Discovery','Instagram Media Review'].includes(process.env.GITHUB_WORKFLOW);
   const photoOnly=upstream && inputs.length===1 && inputs[0]===ownerPhotos;
   if(!photoOnly && !inputs.every(file=>independentReports.has(file) || guideScripts.has(file) || file===districtGuides ||
-    (upstream && [seoPage,seoTest,'scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
-      'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file)))) return false;
+    (upstream && (separatePublication(file) || [seoPage,seoTest,'scraper/slack-notify.js','scripts/test-automatic-photo-entrypoint.mjs',
+      'docs/deal-melden.js','scripts/test-business-draft.mjs'].includes(file))))) return false;
   const options={cwd:root,timeout:15000,maxBuffer:4*1024*1024,
     env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}};
   const check=(...args)=>spawnSync('git',args,{...options,encoding:'utf8'});
@@ -229,6 +260,8 @@ function independentRemoteInputs(inputs,root,base,head,metaProducer) {
     const file=rows[i+1];
     const match=/^:(?:100644|000000) (?:100644|000000) ([0-9a-f]{40}) ([0-9a-f]{40}) ([AMD])$/.exec(rows[i]);
     if(!match || !pending.delete(file)) return false;
+    if(notificationFiles.has(file) && match[3]==='D') return false;
+    if(dailyReview.test(file) && (match[3]!=='A' || !dailyReviewAddition(check,file,match[2]))) return false;
     if((guideScripts.has(file) || file===seoTest) && match[3]==='D') return false;
     if(file===seoPage && (match[3]!=='M' || !seoCardCopyOnly(check,match[1],match[2]))) return false;
     if(file===districtGuides && (match[3]!=='M' || !districtCopyOnly(check,match[1],match[2]))) return false;
@@ -243,6 +276,17 @@ export function instagramRemoteSourceChanged(files,root,base,head) {
     'docs/meta-instagram-auth-health.json','docs/meta-instagram-alert-state.json','source-state/instagram-media-report.json',
   ].includes(file))) return true;
   if(!inputs.length || independentRemoteInputs(inputs,root,base,head,true)) return false;
+  // Only saved-media review is independent of venue discovery. Never let
+  // a collector selecting accounts or a central sender take this path.
+  if(inputs.length===1 && inputs[0]==='reviews/vienna-coverage-registry.json'
+      && process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF==='refs/heads/main'
+      && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder'
+      && process.env.GITHUB_WORKFLOW==='Instagram Media Review' && process.env.GITHUB_JOB==='review') {
+    try {
+      return !createRequire(import.meta.url)('./firecrawl-registry-snapshot.mjs')
+        .generatedRegistry({root,base,head,mediaReview:true});
+    } catch {return true;}
+  }
   return inputs.length!==1 || inputs[0]!=='reviews/feed-rotation.json'
     || !isGeneratedInstagramRotation({root,base,head});
 }
@@ -329,26 +373,41 @@ function publishWithAcks(payload,receipts) {
 }
 export function mergeDiscoveryPublication(base,remote,local) {
   if(base&&!remote) throw Error('missing-remote-discovery-checkpoint');
-  if(remote===base||json(remote)===json(base)) return publishWithAcks(local,remote?.receipts);
-  if(json(local)===json(base)) return publishWithAcks(remote,local?.receipts);
+  // The authenticated Graph snapshots are plain JSON. Compare them in memory
+  // instead of sorting and serializing the whole archive on every push retry.
+  const instagram=base?.source==='meta-instagram' && remote?.source===base.source && local?.source===base.source;
+  const equal=instagram?isDeepStrictEqual:(a,b)=>json(a)===json(b);
+  if(remote===base||equal(remote,base)) return publishWithAcks(local,remote?.receipts);
+  if(local===base||equal(local,base)) return publishWithAcks(remote,local?.receipts);
   // Only the producer owns working state. Central can acknowledge a delivered
   // exact version; it cannot overwrite a concurrently advanced collector.
   const compare=(a,b)=>{
+    // The first merge can close drafts and balance the producer counters.
+    // If main moves again, that exact staged ACK is still a delivery, not
+    // a second collector. Replay it on its parent and compare EVERY field.
+    // Never ignore counts or infer a receipt from a shorter queue.
+    if(instagram && !equal(a.counts,b.counts)) {
+      // The exact draft can already be parked in the queue by the media
+      // worker. A receipt can consume it there, but not a raw observation.
+      if(!b.counts || !a.receipts || !(a.outbox?.length<b.outbox?.length || a.queue?.length<b.queue?.length)) return false;
+      return equal(publishWithAcks(b,a.receipts),a);
+    }
     const aReceipts={...(a?.receipts||{}),...(b?.receipts||{})};
-    return json(withoutAcks(a?addAcks(a,aReceipts):null))===json(withoutAcks(b?addAcks(b,aReceipts):null));
+    return equal(withoutAcks(a?addAcks(a,aReceipts):null),withoutAcks(b?addAcks(b,aReceipts):null));
   };
   if(compare(remote,base)) return publishWithAcks(local,remote?.receipts);
   if(compare(local,base)) return publishWithAcks(remote,local?.receipts);
   throw Error('concurrent-discovery-producer-change');
 }
 
-// Only the regular Central CLI batch may finish a confirmed delivery when
-// Pages registers the very workflow which triggered it. Compare Git blobs
-// as data. Never load the new publication script or run its workflow.
-function centralPagesRegistration(inputs,checkout,remote,git) {
+// Only the regular Central CLI batch may finish an exact delivery here.
+// Never load a remote script or consume a newly generated registry.
+function centralDeliveryContext(inputs,checkout,remote,git) {
   const pages='.github/workflows/pages-publication.yml', script='scripts/prepare-pages-publication.mjs';
+  const registry='reviews/vienna-coverage-registry.json', report='docs/vienna-coverage-report.json';
+  const directory=inputs.length===1 && inputs[0]===registry;
   const e=process.env, repo='ataalla24-ux/deal-finder';
-  if(inputs.length!==2 || !inputs.includes(pages) || !inputs.includes(script)
+  if((!directory && (inputs.length!==2 || !inputs.includes(pages) || !inputs.includes(script)))
     || e.GITHUB_ACTIONS!=='true' || e.GITHUB_REPOSITORY!==repo || e.GITHUB_REF!=='refs/heads/main'
     || e.GITHUB_WORKFLOW!=='Central Deal Dispatch' || e.GITHUB_JOB!=='dispatch-deals'
     || e.GITHUB_WORKFLOW_REF!==repo+'/.github/workflows/daily-digest.yml@refs/heads/main'
@@ -375,6 +434,23 @@ function centralPagesRegistration(inputs,checkout,remote,git) {
     const workflow=blob(checkout,file);
     if(workflow!==blob(remote,file) || !['name: '+name,'name: "'+name+'"',"name: '"+name+"'"]
       .includes(workflow.match(/^name: .*$/gm)?.join('\n'))) return false;
+    if(directory) {
+      // Central never reads this directory for an ACK. A merchant refresh
+      // can coincide with a shallow checkout that lacks its earlier inputs.
+      // Permit only a no-op or the independent Slack proof checked below.
+      const range=checkout+'..'+remote;
+      const commit=read(['log','--format=%H',range,'--',registry]).trim();
+      if(!/^[a-f0-9]{40}$/.test(commit) || read(['rev-list','--merges','--max-count=1',range])
+        || read(['show','-s','--format=%s',commit]).trim()!=='Refresh Vienna merchant discovery'
+        || read(['diff','--name-only',checkout,remote,'--','docs/instagram-watchlist.json','docs/deal-moderation.json']))return false;
+      for(const path of [registry,report]) {
+        const entry=read(['ls-tree','-z',commit,'--',path]);
+        if(!/^100644 blob [a-f0-9]{40}\t/.test(entry) || !entry.endsWith('\t'+path+'\0')
+          || !read(['diff','--name-only',commit+'^',commit,'--',path])
+          || read(['diff','--name-only',commit,remote,'--',path]))return false;
+      }
+      return run;
+    }
     const insertion=(f,start,end,added)=>{
       const before=blob(checkout,f), after=blob(remote,f), index=before.indexOf(start);
       const begin=index+start.length, stop=before.indexOf(end,begin), at=after.indexOf(added);
@@ -695,7 +771,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
           throw Error('changed-discovery-source');
         const cached=snapshotRef.registration;
         const run=cached?.checkout===checkout && cached.remote===remote ? cached.run
-          : centralPagesRegistration(inputs,checkout,remote,git);
+          : centralDeliveryContext(inputs,checkout,remote,git);
         if(!run) throw Error('changed-discovery-source');
         snapshotRef.registration={checkout,remote,run};
         if(json(prior)===json(local))return {published:false,reason:'unchanged'};
@@ -732,7 +808,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     };
     // Same authenticated data can have a different IV on the remote. Do not
     // churn its ciphertext or initiate an unrelated write from Central.
-    if((!instagram||digest===latestDigest) && json(merged)===json(latest)) return remember(remote);
+    if(instagram ? digest===latestDigest && isDeepStrictEqual(merged,latest) : json(merged)===json(latest)) return remember(remote);
     progress.phase='stage';
     const index=path.join(tmp,'index');const env={GIT_INDEX_FILE:index};
     git(['read-tree',remote],{env});

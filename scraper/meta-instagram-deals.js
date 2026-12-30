@@ -8,6 +8,7 @@ import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { retryAfterAt } from './source-http-policy.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
 import { ambiguousFoodOffer, isSocialRepost, organicFoodPhrase, socialFoodDraft, withoutStoreHours } from './social-food-signals.js';
+import { instagramFoodPriceOffer } from './instagram-food-price-offers.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
@@ -907,8 +908,9 @@ export function findViennaEvidence(candidate, account = null, config = {}) {
 
 // Expand only unambiguous product spellings in organic Instagram evidence.
 // Re-run all existing checks. Never infer prices from portions or add-ons.
-function classifyInstagramFoodText(text, originalCaption) {
-  const result = classifyPromotion(text);
+function classifyInstagramFoodText(text, originalCaption, publishedAt) {
+  const graphPrice = instagramFoodPriceOffer(originalCaption, publishedAt);
+  const result = classifyPromotionEvidence(text, graphPrice && text.includes(graphPrice.evidence) ? graphPrice : null);
   if (originalCaption && (result.reason === 'no-concrete-offer' || result.accepted)) {
     const phrase = organicFoodPhrase(originalCaption);
     if (phrase?.type === 'bogo' && result.type === 'bogo' && text.includes(phrase.evidence))
@@ -951,6 +953,10 @@ function classifyInstagramFoodText(text, originalCaption) {
 }
 
 export function classifyPromotion(text) {
+  return classifyPromotionEvidence(text, null);
+}
+
+function classifyPromotionEvidence(text, price) {
   const original = cleanText(text, 6000);
   if (!original) {
     return { accepted: false, type: '', reason: 'missing-text' };
@@ -962,7 +968,7 @@ export function classifyPromotion(text) {
   const normalized = metaPromotionEvidenceText(original);
   const ambiguous = ambiguousFoodOffer(normalized);
   if (ambiguous) return { accepted: false, type: '', reason: ambiguous };
-  if (weakFoodPromotionReason(normalized)) return { accepted: false, type: '', reason: 'weak-food-offer' };
+  if (price?.kind !== 'comparison' && weakFoodPromotionReason(normalized)) return { accepted: false, type: '', reason: 'weak-food-offer' };
   if (getNonGuaranteedPromotionReason(normalized)
       || getEditorialRoundupPromotionReason(normalized)
       || getInboundForeignTravelPromotionReason(normalized)
@@ -992,7 +998,7 @@ export function classifyPromotion(text) {
   const strong = Boolean(strongMatch);
   const soft = Boolean(softMatch);
   const hasConcreteNumber = /(?:\d{1,3}\s*%|€\s*\d{1,3}(?:[,.]\d{1,2})?|\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|euro|eur)|\b\d\s*\+\s*\d\b)/i.test(normalized);
-  if (!strong && !birthdayEntryOffer && !lowPrice && !(soft && hasConcreteNumber)) {
+  if (!strong && !birthdayEntryOffer && !lowPrice && !price && !(soft && hasConcreteNumber)) {
     return { accepted: false, type: '', reason: 'no-concrete-offer' };
   }
 
@@ -1008,6 +1014,7 @@ export function classifyPromotion(text) {
   }
   if (birthdayEntryOffer) type = 'rabatt';
   if (bogoMatch) type = 'bogo';
+  if (price && type === 'rabatt') return { accepted: true, type, reason: '', evidence: price.evidence, foodPrice: price };
   const priceOnly = lowPrice && type === 'rabatt'
     && !/\b(?:rabatt|discount|off|gutschein|coupon|aktion|angebot|special|deal|statt|happy\s*hour)\b|\d\s*%/i.test(normalized);
   return {
@@ -1338,7 +1345,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const ai = mediaEvidence.ai && typeof mediaEvidence.ai === 'object' ? mediaEvidence.ai : null;
   const aiConfidenceThreshold = Number(config.mediaLlmMinConfidence || 0.82);
   const aiConfidence = Number(ai?.confidence || 0);
-  const captionPromotion = classifyInstagramFoodText(captionProse, raw?.caption);
+  const captionPromotion = classifyInstagramFoodText(captionProse, raw?.caption, raw?.timestamp);
   const ocrPromotion = classifyInstagramFoodText(ocrText);
   const trustedAiOffer = ai?.isDeal === true
     && aiConfidence >= aiConfidenceThreshold
@@ -1442,7 +1449,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
     : promotionText;
   const displayText = [...new Set([caption, trustedAiOffer, trustedAiLocation, trustedAiValidity].filter(Boolean))].join('\n');
   const categoryEvidence = [displayText, trustedAiOffer ? ocrText : ''].filter(Boolean).join(' ');
-  const category = inferCategory(categoryEvidence);
+  const category = promotion.foodPrice ? 'essen' : inferCategory(categoryEvidence);
   const translatedOffer = trustedAiOffer ? polishOfferTitle(trustedAiOffer) : '';
   const product = promotion.type === 'bogo' && /\bgilt für unser/iu.test(captionProse) && explicitBogoProduct(captionProse);
   // Read a complete original clause before inferTitle cuts off the caption.
@@ -1455,9 +1462,9 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
     && typeof raw.caption === 'string' && raw.caption.length <= 2000
     ? (phoneOffer && { title:'Pepsi gratis bei direkter telefonischer Bestellung', quote:phoneOffer[0] })
       || (entities.ownerRole === 'merchant' && socialFoodDraft(caption)) || structuredOfferTitle(caption) : null;
-  const title = offer && !publicationTitleIssue({title: offer.title, caption}) ? offer.title
+  const title = promotion.foodPrice?.title || (offer && !publicationTitleIssue({title: offer.title, caption}) ? offer.title
     : product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
-      ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);
+      ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText));
   const deal = buildDealBase({
     id: `meta-ig-${cleanText(raw?.id, 120) || stableHash(url)}`,
     brand,
@@ -1499,6 +1506,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   });
   // Reader copy may include AI/OCR additions; expiry needs the original post.
   deal.caption = caption;
+  if (promotion.foodPrice?.kind === 'bundle') deal.offerKind = 'low-price';
   if (pair) Object.assign(deal, pair);
   deal.promotionEvidence = promotion.evidence;
   if (+now - Date.parse(sourcePublishedAt) > 7 * DAY_MS) Object.assign(deal, originalRecord);

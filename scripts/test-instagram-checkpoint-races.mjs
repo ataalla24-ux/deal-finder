@@ -17,6 +17,10 @@ const receipt={key:candidate.key,version:candidate.version,at,stage:'slack-deliv
 const initial={source,version:1,queue:[],outbox:[candidate],receipts:{}};
 const acked={...initial,outbox:[],receipts:{[discoveryReceiptKey(candidate.key,candidate.version)]:receipt}};
 const stored={...initial,queue:[{key:'retained',version:'b'.repeat(64)}]};
+function counted(state) {
+  const added=state.queue.length;
+  return {...state,counts:{opening:1,received:added,repeated:0,added,pending:added,awaitingDelivery:1,closed:0}};
+}
 function setup(t,advance) {
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'meta-checkpoint-race-'));
   const root=path.join(temp,'collector'), rival=path.join(temp,'central'), remote=path.join(temp,'main.git');
@@ -34,15 +38,16 @@ function setup(t,advance) {
     fs.mkdirSync(path.join(rival,'scripts'));
     fs.writeFileSync(path.join(rival,seo),prior);
   }
-  saveDiscoveryState(source,initial,{root:rival,key});
+  const withCounts=advance.startsWith('receipt-race-counted')?counted:state=>state;
+  saveDiscoveryState(source,withCounts(initial),{root:rival,key});
   git(rival,'add','.');git(rival,'commit','-m','Initial state');
   git(rival,'remote','add','origin',remote);git(rival,'push','origin','main');
   git(temp,'clone','--depth=1','file://'+remote,root);
   const central=advance.startsWith('receipt-race');
-  saveDiscoveryState(source,central?acked:stored,{root,key});
+  saveDiscoveryState(source,withCounts(central?acked:stored),{root,key});
   if(central) {
     // The collector already advanced once before Central first fetches.
-    saveDiscoveryState(source,stored,{root:rival,key});
+    saveDiscoveryState(source,withCounts(stored),{root:rival,key});
     git(rival,'add','.');git(rival,'commit','-m','First collector batch');git(rival,'push','origin','main');
   }
   const actual=childProcess.spawnSync;
@@ -76,7 +81,7 @@ function setup(t,advance) {
       if(pushes===1 || advance==='busy' || (central && pushes===2)) {
         fs.writeFileSync(path.join(rival,'docs/deals.json'),JSON.stringify({revision:pushes}));
         if(central) {
-          saveDiscoveryState(source,{...stored,queue:[...stored.queue,...Array.from({length:pushes},(_,i)=>({key:'next-'+(i+1)}))]},{root:rival,key});
+          saveDiscoveryState(source,withCounts({...stored,queue:[...stored.queue,...Array.from({length:pushes},(_,i)=>({key:'next-'+(i+1)}))]}),{root:rival,key});
           if(advance==='receipt-race-edited') saveDiscoveryState(source,acked,{root,key});
           if(advance==='receipt-race-terms') saveDiscoveryState(source,{...stored,
             outbox:[{...candidate,deal:{...candidate.deal,price:'5'}}]},{root:rival,key});
@@ -130,6 +135,14 @@ function setup(t,advance) {
       return {data:loadDiscoveryState(source,{root:dest,key}),feed:fs.existsSync(feed)?JSON.parse(fs.readFileSync(feed)):null};
     }};
 }
+test('two more media checkpoints during a Slack ACK preserve the newest counts and close only the delivered draft',t=>{
+  const f=setup(t,'receipt-race-counted');
+  assert.equal(f.publish().published,true);
+  assert.equal(f.pushes(),3);
+  const queue=[...stored.queue,{key:'next-1'},{key:'next-2'}];
+  assert.deepEqual(f.read(),{data:{...acked,queue,counts:{opening:1,received:3,repeated:0,added:3,
+    pending:3,awaitingDelivery:0,closed:1}},feed:{revision:2}});
+});
 test('consecutive collector updates during receipt publication preserve the latest intake and the single Slack receipt',t=>{
   const f=setup(t,'receipt-race');
   assert.equal(f.publish().published,true);

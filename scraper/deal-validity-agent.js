@@ -14,6 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejection, weakFoodPromotionReason } from './food-discovery-utils.js';
 import { concreteFoodPhrase, consumerOfferAssessment, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { graphFoodPriceOffer } from './instagram-food-price-offers.js';
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
@@ -599,7 +600,8 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
   if (nonOfferContentReason) return { concrete: false, reason: nonOfferContentReason };
   const editorialListingReason = getEditorialPriceListingReason(deal, health);
   if (editorialListingReason) return { concrete: false, reason: editorialListingReason };
-  const weakFoodReason = weakFoodPromotionReason(offerText);
+  const graphPrice = graphFoodPriceOffer(deal);
+  const weakFoodReason = graphPrice?.kind !== 'comparison' && weakFoodPromotionReason(offerText);
   if (weakFoodReason) return { concrete: false, reason: weakFoodReason };
   const nonGuaranteedPromotionReason = getNonGuaranteedPromotionReason(offerText);
   if (nonGuaranteedPromotionReason) return { concrete: false, reason: nonGuaranteedPromotionReason };
@@ -660,6 +662,7 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
       /\b(?:freie[rnm]\s+eintritt|eintritt\s+frei)\b/iu.test(clause)
       && !/\b(?:kein\w*|nicht|nie|entfällt|verlos\w*|gewinn\w*|abgelaufen|beendet)\b/iu.test(clause)))
     || concreteFoodPhrase(deal)
+    || Boolean(graphPrice)
     || hasAdFoodBenefit
     || Boolean(extractLowFoodPrice(offerEvidenceText))
     || hasLowProductPrice(offerEvidenceText, reviewedCommunity)
@@ -1411,6 +1414,7 @@ async function validateDeal(deal, context) {
     if (metaNonOffer) reasons.push(`Kein konkreter Meta-Deal (${metaNonOffer})`);
   }
   const warnings = [];
+  if (assessment.reason === 'offer-year-conflict') warnings.push(assessment.question);
   if (reviewedOfficial && !reviewedOfficial.ok) reasons.push(`Offizielle Vergleichsquelle nicht bestätigt (${reviewedOfficial.reason})`);
   if (reviewedOfficial?.ok) warnings.push('Bestehender manuell bestätigter Originalpost: identische Aktion und Wiener Standort im aktuellen offiziellen Homepage-Angebotssegment erneut bestätigt; ursprüngliches Postdatum unverändert');
   if (currentOriginal && currentOriginal.ageDays > 7) warnings.push('Älterer Originalpost: konkretes Aktionsende mit Jahr frisch über Graph bestätigt; keine automatische Freigabe');
