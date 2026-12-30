@@ -128,23 +128,37 @@ assert.equal(aboutSitemapEntry.next('lastmod').text(), aboutSchema.dateModified)
 const index = load(read('docs/blog/index.html'));
 const flights = load(read('docs/blog/ryanair-fluege-ab-wien-jaenner-februar-2027.html'));
 const trips = flights('tr[data-valid-through]');
-assert.equal(trips.length, 15);
+assert.equal(trips.length, 22);
 const destinations = new Set();
+const itineraries = new Set();
 for (const row of trips.toArray()) {
   const link = new URL(flights(row).find('a').attr('href'));
   assert.equal(link.origin, 'https://www.ryanair.com');
+  assert.equal(link.pathname, '/gb/en/trip/flights/select');
   assert.equal(link.searchParams.get('originIata'), 'VIE');
+  assert.equal(link.searchParams.get('adults'), '1');
+  assert.equal(link.searchParams.get('isReturn'), 'true');
   const destination = link.searchParams.get('destinationIata');
+  assert.match(destination, /^[A-Z]{3}$/);
+  assert.ok(flights(row).find('th').text().endsWith(`(${destination})`));
   destinations.add(destination);
   const out = link.searchParams.get('dateOut');
   const back = link.searchParams.get('dateIn');
+  itineraries.add([destination, out, back].join('/'));
+  const nights = (Date.parse(back) - Date.parse(out)) / 86400000;
+  assert.ok(nights >= 2 && nights <= 6);
   assert.equal(flights(row).attr('data-valid-through'), out + 'T00:00:00+01:00');
   const dates = [out, back].map(value => value.slice(5).split('-').reverse().join('.') + '.');
   assert.deepEqual(flights(row).find('td').map((_, td) => flights(td).text()).get(),
-    [...dates, String((Date.parse(back) - Date.parse(out)) / 86400000)]);
+    [...dates, String(nights)]);
 }
-assert.equal(destinations.size, trips.length);
-assert.doesNotMatch(trips.text(), /€/, 'No unconfirmed fare promises');
+assert.equal(destinations.size, 20);
+assert.equal(itineraries.size, trips.length, 'Only distinct dates may repeat a destination');
+assert.ok(itineraries.has('CGN/2027-02-25/2027-03-01'));
+const lastDeparture = trips.map((_, row) => flights(row).attr('data-valid-through')).get().sort().at(-1);
+assert.equal(flights('main').attr('data-deal-expires'), lastDeparture);
+assert.equal(index('a[href="ryanair-fluege-ab-wien-jaenner-februar-2027.html"]').closest('article').attr('data-deal-expires'), lastDeparture);
+assert.doesNotMatch(flights('main').text(), /€|\bEuro\b/i, 'No unconfirmed fare promises');
 const privacyHtml = read('docs/privacy.html');
 const privacy = load(privacyHtml);
 assert.match(privacy('#addressBlock').text(), /Lotte-Hass-Weg 2\/23/);

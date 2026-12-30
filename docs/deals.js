@@ -16,6 +16,8 @@
   const reset = form.querySelector('[type="reset"]');
   const buttons = [...form.querySelectorAll('[data-deal-type]')];
   const weekend = document.querySelector('[data-weekend-end]');
+  const calendar = document.getElementById('termine');
+  const calendarLink = document.getElementById('terminLink');
   const viennaDay = new Intl.DateTimeFormat('en', {
     timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
   });
@@ -96,6 +98,16 @@
       weekend.hidden = !(end >= now);
       if (!weekend.hidden) next = Math.min(next, end + 1);
     }
+    if (calendar) {
+      let upcoming = 0;
+      for (const link of calendar.querySelectorAll('[data-calendar-end]')) {
+        const end = Number(link.dataset.calendarEnd);
+        link.hidden = !(end > now);
+        if (!link.hidden) { upcoming++; next = Math.min(next, end); }
+      }
+      calendar.hidden = !upcoming;
+      if (calendarLink) calendarLink.hidden = !upcoming;
+    }
     const requested = window.location?.hash?.slice(1) || '';
     const linked = /^deal-[a-z0-9-]{1,72}$/.test(requested) && document.getElementById(requested);
     if (linkStatus) linkStatus.hidden = !requested.startsWith('deal-');
@@ -104,7 +116,8 @@
       // A real date always wins; the review schedule is never an offer expiry.
       const active = card.dataset.expiryDay ? card.dataset.expiryDay >= today
         : card.dataset.expiry !== undefined ? Number(card.dataset.expiry) > now
-          : card.dataset.expiryUnknown === 'true';
+          : card.dataset.expiryUnknown === 'true'
+            && (!card.dataset.reviewThrough || card.dataset.reviewThrough >= today);
       if (active && !card.dataset.expiryDay) next = Math.min(next, expiryOrder(card));
       if (active && linked && (card === linked || card.contains?.(linked)) && linkStatus) linkStatus.hidden = true;
       const inScope = active && (!paid || Number(card.dataset.paid) === paid)

@@ -42,10 +42,10 @@ const birthdayFinder = `
 function decemberGuide(data) {
   const visual = blogVisual(data.slug);
   return {
+    modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
     ...data, headline: data.title, dealPage: true,
     jump: [data.sections[0][0], data.topic === 'ratgeber' ? 'Reisetermine vergleichen' : 'Details ansehen'],
     published: '2026-12-16', publishedLabel: '16. Dezember 2026',
-    modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
     image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
     related: [...data.related, ['Aktuelle Angebote in Wien', '/angebote-wien-heute.html']],
   };
@@ -59,15 +59,22 @@ const winterFlights = [
   ['FCO', 'Rom Fiumicino', '2027-01-14', '2027-01-16'],
   ['ALC', 'Alicante', '2027-01-14', '2027-01-16'],
   ['KRK', 'Krakau', '2027-01-15', '2027-01-18'],
+  ['EDI', 'Edinburgh', '2027-01-18', '2027-01-23'],
+  ['BNX', 'Banja Luka', '2027-01-23', '2027-01-29'],
+  ['LCA', 'Larnaka', '2027-01-24', '2027-01-29'],
   ['EIN', 'Eindhoven', '2027-01-25', '2027-01-27'],
   ['EDI', 'Edinburgh', '2027-01-25', '2027-01-30'],
+  ['ARN', 'Stockholm Arlanda', '2027-01-25', '2027-01-29'],
   ['MXP', 'Mailand Malpensa', '2027-01-27', '2027-02-01'],
   ['SKG', 'Thessaloniki', '2027-01-28', '2027-01-31'],
   ['DUB', 'Dublin', '2027-02-03', '2027-02-05'],
   ['PFO', 'Paphos', '2027-02-04', '2027-02-08'],
   ['BCN', 'Barcelona', '2027-02-06', '2027-02-10'],
+  ['AGP', 'Málaga', '2027-02-06', '2027-02-10'],
   ['LCA', 'Larnaka', '2027-02-07', '2027-02-12'],
   ['MAD', 'Madrid', '2027-02-10', '2027-02-16'],
+  ['PMI', 'Palma de Mallorca', '2027-02-12', '2027-02-14'],
+  ['CGN', 'Köln/Bonn', '2027-02-25', '2027-03-01'],
 ];
 function winterFlightTable(month) {
   const date = value => value.slice(5).split('-').reverse().join('.') + '.';
@@ -527,15 +534,16 @@ const dailyGuides = [
     related: [['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html']],
   }),
   decemberGuide({
-    slug: 'ryanair-fluege-ab-wien-jaenner-februar-2027', topic: 'ratgeber', expires: '2027-02-10T00:00:00+01:00',
-    title: 'Ryanair ab Wien: 15 Reiseideen für Jänner und Februar 2027',
-    meta: 'Flüge ab Wien für zwei bis sechs Nächte im Winter 2027. Vergleiche 15 Hin- und Rückflugtermine von Rom bis Barcelona direkt bei Ryanair.',
+    slug: 'ryanair-fluege-ab-wien-jaenner-februar-2027', topic: 'ratgeber', expires: '2027-02-25T00:00:00+01:00',
+    modified: '2026-12-30', modifiedLabel: '30. Dezember 2026',
+    title: `${winterFlights.length} Reiseideen mit Ryanair ab Wien für Jänner und Februar 2027`,
+    meta: 'Vergleiche Hin- und Rückflugtermine für 20 Ziele ab Wien. Prüfe bei Ryanair Preise und Verfügbarkeit für zwei bis sechs Nächte im Jänner und Februar 2027.',
     eyebrow: 'Reiseplanung · Abflug Wien-Schwechat',
-    intro: 'Zwei Nächte in Rom oder sechs in Madrid? Hier findest du 15 Datumspaare aus der FreeFinder-Flugsuche. Die Links führen zur Preisabfrage für eine erwachsene Person ab Wien. Es sind Reiseideen, keine bestätigten Flugpreise.',
+    intro: 'Zwei Nächte in Rom oder sechs in Madrid? Wähle ein Ziel in der Tabelle, um bei Ryanair nach Hin- und Rückflügen für eine erwachsene Person ab Wien zu suchen. Ob Plätze frei sind und was sie kosten, siehst du erst bei der Abfrage.',
     sections: [
-      ['jaenner', 'Kurztrips ab Wien im Jänner 2027', '<p>Für zwei Nächte bieten sich Rom und Alicante vom 14. bis 16. Jänner an. Wer lieber Freitag bis Montag verreist, kann für Krakau den 15. bis 18. Jänner prüfen. Die Rückreise aus Mailand fällt schon in den Februar.</p>' + winterFlightTable('2027-01')],
-      ['februar', 'Flugtermine für Februar 2027', '<p>Dublin ist mit zwei Nächten der kürzeste Vorschlag. Für Zypern stehen zwei unterschiedliche Flughäfen zur Wahl: Paphos mit vier und Larnaka mit fünf Nächten. Vergleiche die Fahrtzeit zur Unterkunft vor der Buchung.</p>' + winterFlightTable('2027-02')],
-      ['kosten', 'Wie viel kostet der Kurztrip tatsächlich?', '<p>Wähle in der Tabelle dein Ziel und kontrolliere beide Flughäfen, Daten und Flugzeiten. Öffnet sich nur die allgemeine Suche, trage die Daten von Hand ein. Addiere zum Preis für Hin- und Rückflug dein Gepäck, die Transfers an beiden Enden und die Übernachtungen. Bei zwei Nächten kann eine späte Ankunft und ein früher Rückflug einen ganzen Tag vor Ort kosten.</p><p>Quelle: FreeFinder-Flugtipps vom 16. Dezember 2026. Die verlinkten Suchen bei <a href="https://www.ryanair.com/" rel="noopener">Ryanair</a> sind keine Reservierungen. Die zuvor angezeigten Tarife ließen sich nicht als aktuelle Buchungspreise bestätigen.</p>'],
+      ['jaenner', 'Kurztrips ab Wien im Jänner 2027', '<p>Für zwei Nächte vom 14. bis 16. Jänner kannst du Rom und Alicante vergleichen. Für Edinburgh findest du zwei Termine mit je fünf Nächten, vom 18. bis 23. und vom 25. bis 30. Jänner. Die Rückreise aus Mailand fällt schon in den Februar.</p>' + winterFlightTable('2027-01')],
+      ['februar', 'Flugtermine für Februar 2027', '<p>Für zwei Nächte kannst du Dublin oder Palma prüfen. Vom 6. bis 10. Februar stehen Barcelona und Málaga in der Tabelle. Für Larnaka lohnt sich der Vergleich mit dem Jännertermin, beide Reisen dauern fünf Nächte. Die Rückreise ab Köln/Bonn fällt auf den 1. März.</p>' + winterFlightTable('2027-02')],
+      ['kosten', 'Wie viel kostet der Kurztrip tatsächlich?', '<p>Kontrolliere bei der Suche beide Flughäfen, Daten und Flugzeiten. Öffnet sich nur die allgemeine Suche, trage die Daten von Hand ein. Rechne Gepäck, Transfers und Übernachtungen zum Flugpreis dazu. Bei zwei Nächten können eine späte Ankunft und ein früher Rückflug einen ganzen Tag vor Ort kosten.</p><p>Die Redaktion hat die Reiseideen vom 16. Dezember am 30. Dezember 2026 um sieben Termine aus der FreeFinder-App ergänzt. Die Links öffnen eine Suche bei <a href="https://www.ryanair.com/" rel="noopener">Ryanair</a>. Dabei wird kein Platz reserviert.</p>'],
     ],
     faqs: [
       ['Wo starte ich?', 'Alle Suchen beginnen in Wien-Schwechat (VIE) und enthalten einen Rückflug nach Wien.'],

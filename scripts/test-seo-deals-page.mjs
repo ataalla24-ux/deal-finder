@@ -143,6 +143,99 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
 }
 
 try {
+  {
+    const hummel = {
+      id: "power-food-59969e313103",
+      title: "Kaffee für 2,50 €: Mo–Fr von 8–9 Uhr",
+      description: "Early-Hummel-Aktion: Montag bis Freitag von 08:00 bis 09:00 Uhr kostet jeder Kaffee 2,50 €. Im Café Hummel, Josefstädter Straße 66, 1080 Wien. Ein Enddatum nennt der Anbieter nicht.",
+      distance: "Josefstädter Straße 66, 1080 Wien",
+      address: "Josefstädter Straße 66, 1080 Wien",
+      brand: "Cafe Hummel",
+      expiryKind: "recurring",
+      city: "Wien",
+      url: "https://cafehummel.at/",
+      category: "kaffee",
+      type: "rabatt",
+    };
+    const mak = {
+      id: "wien-20261230-mak",
+      title: "Im Pyjama gratis ins MAK zur Konzertübertragung",
+      description: "Am 1. Jänner 2027 um 11.15 Uhr im MAK. Komm im Pyjama oder im festlichen Outfit. Dann sind die Liveübertragung des ORF-Neujahrskonzerts in der Säulenhalle und die aktuellen Ausstellungen gratis. Die Plätze sind begrenzt. Wer zuerst kommt, bekommt zuerst einen Platz.",
+      distance: "Stubenring 5, 1010 Wien",
+      location: "Stubenring 5, 1010 Wien",
+      address: "Stubenring 5, 1010 Wien",
+      brand: "MAK Wien",
+      validFrom: "2027-01-01",
+      validUntil: "2027-01-01",
+      expires: "2027-01-01T22:59:59.999Z",
+      expiryKind: "single",
+      city: "Wien",
+      url: "https://www.mak.at/veranstaltung/screening_orf-neujahrskonzert_2027_im_mak_2027-01-01_1115",
+      category: "kultur",
+      type: "gratis",
+      approvalPublicationMode: "two-stage-v1",
+      publishedAt: "2026-12-30T08:45:02.235Z",
+    };
+    const wrap = {
+      id: "benefit-drei-plus-aekytk",
+      title: "Drei-Kunden: 1+1 Thunfisch-Wrap gratis",
+      description: "Bei NORDSEE mit Drei Plus zwei Thunfisch-Wraps zum Preis von einem erhalten. Den QR-Gutschein über den Angebotslink öffnen und beim Kauf vorzeigen. Die aktuelle Sorte gilt bis 03.01.2027; danach wechselt der Aktions-Wrap. Pro Person und Einkauf einlösbar, in teilnehmenden Filialen in Österreich außer Autobahnraststätten.",
+      distance: "Teilnehmende NORDSEE-Filialen in Österreich",
+      location: "Teilnehmende Filialen, keine Autobahnraststätten",
+      brand: "NORDSEE",
+      validUntil: "2027-01-03",
+      expires: "2027-01-03T23:59:59.999Z",
+      expiryKind: "end",
+      url: "https://www.drei.at/de/dreiplus/ersparnisse/nordsee/",
+      category: "essen",
+      type: "bogo",
+    };
+    const cinema = {
+      id: "benefit-drei-plus-1g2bha9",
+      title: "Drei-Kunden: 1+1 Kinotickets am Donnerstag",
+      description: "Bei teilnehmenden Cineplexx-/Constantin-Film-Kinos donnerstags 2 Tickets zum Preis von 1. Für Drei-Handyverträge, außer up-Abo, Wertkarte und Internet-Tarifen. Code per SMS KINO an 2121 holen, an der Kinokassa zeigen; pro Person und Donnerstag ein nicht übertragbarer Code. Sondervorstellungen, Suiten und MX4D ausgenommen. Bei Überlänge, bestimmten Formaten und Sitzkategorien Zuschläge, auch für Ticket 2. Gültig bis auf Widerruf.",
+      distance: "Österreich",
+      brand: "Cineplexx / Constantin Film",
+      expiryKind: "unknown",
+      url: "https://www.drei.at/de/dreiplus/ersparnisse/kinodonnerstag/",
+      category: "kultur",
+      type: "bogo",
+    };
+    mak.validity = { status: 'ok' };
+    mak.pipelineLifecycle = { stage: 'published', manualDecision: 'approved', publishedAt: mak.publishedAt };
+    const winterDay = '2026-12-30T10:00:00+01:00';
+    const winter = generate([hummel, mak, wrap, cinema], winterDay);
+    assert.deepEqual(winter.ids.sort(), [hummel.id, wrap.id, cinema.id].sort());
+    assert.equal(winter.$('#termine [data-calendar-end]').length, 1);
+    assert.equal(winter.$('#termin-' + mak.id).attr('href'), mak.url);
+    assert.equal(winter.$('#deal-' + hummel.id).attr('data-expiry-unknown'), 'true');
+    assert.equal(winter.$('#deal-' + hummel.id + ' time').length, 0);
+    assert.equal(winter.$('#deal-' + cinema.id).attr('data-type'), 'rabatt');
+    assert.equal(winter.$('#deal-' + cinema.id).attr('data-paid'), '0');
+    assert.match(winter.$('#deal-' + cinema.id + ' h3').text(), /Zuschlag/);
+    assert.equal(winter.$('#deal-' + wrap.id).attr('data-expiry-day'), '2027-01-03');
+    const newYear = generate([mak], '2027-01-01T10:00:00+01:00');
+    assert.deepEqual(newYear.ids, [mak.id]);
+    assert.equal(newYear.$('#termine').length, 0);
+    const stale = generate([hummel, wrap, mak], '2027-01-30T10:00:00+01:00');
+    assert.deepEqual(stale.ids, []);
+    assert.equal(stale.$('#termine').length, 0);
+    assert.deepEqual(filterPage(winter.html, '2027-01-30T10:00:00+01:00').visible, []);
+    const unreviewed = generate([
+      { ...hummel, title: 'Neues Angebot in Wien' },
+      { ...hummel, url: 'https://example.org/' },
+      { ...hummel, validity: { status: 'blocked' } },
+      { ...hummel, pipelineLifecycle: { stage: 'pending' } },
+      { ...hummel, validFrom: '2027-01-01' },
+      { ...hummel, expiresOriginal: '2027-02-30' },
+      { ...hummel, hidden: true },
+      { ...mak, pipelineLifecycle: { ...mak.pipelineLifecycle, manualDecision:'rejected' } },
+      { ...mak, url: 'https://example.org/' },
+    ], winterDay);
+    assert.deepEqual(unreviewed.ids, []);
+    assert.equal(unreviewed.$('#termine').length, 0);
+  }
+
   const eligible = Array.from({ length: 30 }, (_, i) => deal('eligible-' + i));
   const allOffers = generate([...eligible, deal('expired', { validUntil: '2026-10-04' })], '2026-10-05T12:00Z');
   assert.deepEqual(new Set(allOffers.ids), new Set(eligible.map(item => item.id)), 'Do not truncate eligible offers at 24');
