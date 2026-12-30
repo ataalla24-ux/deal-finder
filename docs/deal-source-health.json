@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:39:50.866Z",
+  "generatedAt": "2026-12-30T11:43:09.339Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 314,
-    "uniqueCandidates": 303,
-    "distinctCandidates": 308,
+    "totalCandidates": 317,
+    "uniqueCandidates": 306,
+    "distinctCandidates": 311,
     "duplicateClusters": 5,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 64,
+        "totalDeals": 65
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -658,35 +664,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 80,
-        "totalDeals": 62,
-        "fresh1dCount": 9
+        "coverageScore": 83,
+        "totalDeals": 65,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 47,
+        "coverageScore": 46,
         "totalDeals": 23,
         "fresh1dCount": 23
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 41,
+        "coverageScore": 39,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 39,
+        "coverageScore": 37,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 38,
+        "coverageScore": 36,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -727,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 62
+        "sourceWeightScore": 62,
+        "totalDeals": 65
       },
       {
         "sourceKey": "wien-combined",
@@ -824,7 +830,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -832,6 +837,107 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 65,
+      "uniqueDeals": 61,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 12,
+      "fresh7dCount": 60,
+      "viennaCount": 52,
+      "foodDrinkCount": 30,
+      "promoCount": 32,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Want to see Klimt’s “The Kiss” for FREE in Vienna?",
+        "How to see the Klimt’s famous painting \"The Kiss” for FREE in Vienna: Instead of paying the €23 entrance fee, visit the Upper Belvedere duri",
+        "/ سنة جديدة سعيدة 2026 🎉 🔥 3 Shawarmas um 10 € / 3 شاورما بـ 10 يورو بس 🔥 📅 28 Dez - 01 Jan / من 28 ديسمبر حتى 1 يناير 📍 FIRST ONE - Se"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-30T11:27:32.473Z",
+        "finishedAt": "2026-12-30T11:41:02.145Z",
+        "observedAt": "2026-12-30T11:41:02.145Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1831,
+          "freshlyVerified": 20,
+          "retained": 45,
+          "newCollectorIds": 3
+        },
+        "lastSuccessfulAt": "2026-12-30T11:41:02.145Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 50,
+        "confirmedApproved": 5,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 25
+        },
+        {
+          "value": "shopping",
+          "count": 23
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 37
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        }
+      ],
+      "issues": [],
+      "healthScore": 64,
+      "missionFitScore": 48,
+      "coverageScore": 83,
+      "precisionScore": 61,
+      "sourceWeightScore": 62
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -932,110 +1038,6 @@
       "sourceWeightScore": 56
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 62,
-      "uniqueDeals": 58,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 9,
-      "fresh7dCount": 57,
-      "viennaCount": 49,
-      "foodDrinkCount": 30,
-      "promoCount": 30,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis-Eintritt zum Event bei @coco_bar_vienna",
-        "😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €!",
-        "Say hola to our Lunch Deal"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-30T10:15:19.772Z",
-        "finishedAt": "2026-12-30T10:35:29.008Z",
-        "observedAt": "2026-12-30T10:35:29.008Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3000,
-          "freshlyVerified": 2,
-          "retained": 60,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-30T08:26:41.489Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 50,
-        "confirmedApproved": 5,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 25
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 36
-        },
-        {
-          "value": "gratis",
-          "count": 26
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 46,
-      "coverageScore": 80,
-      "precisionScore": 60,
-      "sourceWeightScore": 57
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1130,7 +1132,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 18,
+      "coverageScore": 17,
       "precisionScore": 53,
       "sourceWeightScore": 46
     },
@@ -1393,7 +1395,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 41,
+      "coverageScore": 39,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1461,7 +1463,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 39,
+      "coverageScore": 37,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1529,9 +1531,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gottesdienste",
@@ -1597,7 +1599,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 35,
+      "coverageScore": 33,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1676,7 +1678,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 47,
+      "coverageScore": 46,
       "precisionScore": 28,
       "sourceWeightScore": 30
     },
@@ -1787,9 +1789,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 31,
+      "coverageScore": 30,
       "precisionScore": 50,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "member-benefits",
@@ -1885,9 +1887,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 36,
-      "coverageScore": 30,
+      "coverageScore": 29,
       "precisionScore": 40,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "vienna-websites",
@@ -2286,7 +2288,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
@@ -2499,7 +2501,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 49,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 49,
       "sourceWeightScore": 34
     },
