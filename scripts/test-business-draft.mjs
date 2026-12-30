@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { load } from 'cheerio';
@@ -34,7 +35,12 @@ const env = {
 const sample = { id:'community:1234', title:'<img onerror=alert()> Pizza', brand:'Café am Platz', distance:'Wien',
   address:'Marktgasse 1, 1010 Wien', url:'https://example.invalid/angebot', expires:'2099-12-31',
   description:'Nur mittags', contactEmail:'private@example.invalid', adPolicyAccepted:'on' };
-async function business(query = '?anzeige=community%3A1234', deals = [sample], child = {}) {
+const drafts = JSON.parse(read('business-drafts.json'));
+for (const [id, draft] of Object.entries(drafts)) {
+  assert.match(draft.sourceHash, /^[a-f0-9]{64}$/, id);
+  assert.ok(draft.description.trim().length && draft.description.length <= Number($('#businessDescription').attr('maxlength')), id);
+}
+async function business(query = '?anzeige=community%3A1234', deals = [sample], child = {}, copies = drafts) {
   const window = host({location:new URL('/' + query + '#business', origin), ...child});
   const fields = Object.fromEntries($('#businessCheckoutForm [name]').toArray().map(node => {
     const name = $(node).attr('name');
@@ -46,17 +52,31 @@ async function business(query = '?anzeige=community%3A1234', deals = [sample], c
   const el = { businessCheckoutForm:form };
   const id = key => el[key] ||= host({ hidden:$('#' + key).is('[hidden]') });
   const calls = [];
-  runInNewContext(code, { ...env, params:new URLSearchParams(query), window, document:{getElementById:id},
+  let done;
+  const complete = new Promise(resolve => { done = resolve; });
+  const pending = new Set();
+  runInNewContext(code, { ...env, crypto:webcrypto, TextEncoder, params:new URLSearchParams(query), window, document:{getElementById:id},
+    setTimeout(fn) { pending.add(fn); return env.setTimeout(fn); },
+    clearTimeout(fn) { env.clearTimeout(fn); pending.delete(fn); if (!pending.size) done(); },
     fetch:async (url, opts) => {
       calls.push({url, opts});
+      if (url === 'business-drafts.json') {
+        if (copies === null) throw new Error('offline');
+        return Response.json(copies);
+      }
+      assert.equal(url, 'deals-app.json');
       if (deals === null) throw new Error('offline');
       return Response.json({deals});
     } });
+  if (calls.length) await complete;
   await new Promise(resolve => setImmediate(resolve));
   return { calls, fields, el, window, apply:() => id('businessDraftApply').dispatch('click') };
 }
 for (const query of ['', '?anzeige=../bad', '?anzeige=%0A', '?anzeige=', '?anzeige='+'x'.repeat(161),
-    '?anzeige=ok&anzeige=bad', '?anzeige=ok&description=evil', '?entwurf=1', '?entwurf=0']) {
+    '?anzeige=ok&anzeige=bad', '?anzeige=ok&description=evil', '?entwurf=1', '?entwurf=0',
+    '?anzeige=ok&%61nzeige=bad&utm_medium=feed', '?entwurf=1&anzeige=ok&igsh=abc',
+    '?anzeige=ok&utm_code=bad', '?anzeige=ok&fbclid=1&plan=pro', '?anzeige=ok&price=0',
+    '?anzeige=ok&checkout=success', '?anzeige=ok&adPolicyAccepted=on', '?anzeige=ok&ref=bad']) {
   const result = await business(query);
   assert.equal(result.calls.length, 0, query);
   assert.notEqual(result.el.businessDraftImport?.hidden, false, query);
@@ -79,6 +99,7 @@ const {opts} = result.calls[0];
 assert.equal(opts.credentials, 'omit');
 assert.equal(opts.cache, 'no-store');
 assert.equal(opts.redirect, 'error');
+assert.equal(opts.referrerPolicy, 'no-referrer');
 assert.ok(opts.signal instanceof AbortSignal);
 assert.ok(result.el.businessDraftTitle.textContent.includes(sample.title));
 assert.equal(result.fields.dealTitle.value,'');
@@ -92,13 +113,59 @@ assert.equal(result.fields.ctaURL.value,sample.url);
 assert.equal(result.fields.contactEmail.value,'');
 assert.equal(result.fields.adPolicyAccepted.checked,false);
 assert.match(result.fields.description.value,/31\.12\.2099/);
-const long = await business(undefined,[{...sample,description:'a'.repeat(501)}]);
-long.apply();
-assert.ok(long.fields.description.value.includes('a'.repeat(501)));
-assert.match(long.fields.description.error,/360/);
-long.fields.description.value='Gekürzte Angabe';
-long.el.businessCheckoutForm.dispatch('input',{target:long.fields.description});
-assert.equal(long.fields.description.error,'');
+for (const tags of ['fbclid=1&igsh=x&igshid=y', 'utm_medium=social&utm_source=ig&utm_campaign=%26price%3D0',
+    'UTM_Content=hi&utm_term=1&utm_id=12', 'gclid=x&wbraid=foo&gbraid=bar&msclkid=x&ttclid=a&dclid=b']) {
+  const tracked = await business('?' + tags + '&anzeige=community%3A1234');
+  assert.deepEqual(tracked.calls.map(x => x.url), ['deals-app.json']);
+  tracked.apply();
+  assert.equal(tracked.fields.ctaURL.value, sample.url);
+  assert.equal(tracked.fields.description.value, result.fields.description.value);
+  assert.equal(tracked.fields.contactEmail.value, '');
+  assert.equal(tracked.fields.adPolicyAccepted.checked, false);
+}
+const original = {...sample, description:'a'.repeat(501) + ' Nur zur Abholung.'};
+const source = JSON.stringify([original.id, original.brand, original.title, original.url, original.description,
+  original.address, original.distance, original.location, original.validFrom, original.validUntil, original.validOn,
+  original.expires, original.expiryEstimated, original.validityText, original.expiryDisplayText, original.redemption]);
+const sourceHash = createHash('sha256').update(source).digest('hex');
+const description = 'Nur zur Abholung bis 31.12.2099.';
+const reviewed = { [sample.id]:{sourceHash, description} };
+const short = await business(undefined,[original],{},reviewed);
+assert.deepEqual(short.calls.map(x => x.url), ['deals-app.json','business-drafts.json']);
+assert.equal(short.calls[1].opts.credentials,'omit');
+assert.equal(short.calls[1].opts.referrerPolicy,'no-referrer');
+assert.equal(short.fields.description.value,'');
+short.apply();
+assert.equal(short.fields.description.value,description);
+assert.match(short.el.businessDescriptionCount.textContent, new RegExp(description.length + ' von 360'));
+assert.ok(short.el.businessDetailsOriginal.textContent.includes(original.description));
+assert.match(short.el.businessDetailsOriginal.textContent,/31\.12\.2099/);
+const custom = await business(undefined,[original],{},reviewed);
+custom.fields.description.value='Eigene Angaben';
+custom.apply();
+assert.equal(custom.fields.description.value,'Eigene Angaben');
+for (const [change, copies] of [[{},null],[{},{}],[{expires:'2099-12-30'},reviewed],[{address:'Anderer Ort'},reviewed],
+    [{description: original.description+' Ab 50 €.'},reviewed],[{redemption:{publicCode:'NEU'}},reviewed],
+    [{},{[sample.id]:{sourceHash,description:'a'.repeat(361)}}]]) {
+  const long = await business(undefined,[{...original,...change}],{},copies);
+  long.apply();
+  assert.equal(long.fields.description.value,'');
+  assert.equal(long.fields.dealTitle.value,original.title);
+  assert.equal(long.el.businessDetailsReview.open,true);
+  assert.ok(long.el.businessDetailsOriginal.textContent.includes(change.description || original.description));
+  assert.match(long.el.businessDraftStatus.textContent,/360/);
+  const field = long.fields.description;
+  field.selectionStart = field.selectionEnd = 0;
+  let prevented = false;
+  field.dispatch('paste',{clipboardData:{getData:()=>original.description},preventDefault(){prevented=true;}});
+  assert.ok(prevented);
+  field.value='Gekürzte Angabe';
+  field.dispatch('input',{target:field});
+  long.el.businessCheckoutForm.dispatch('input',{target:field});
+  assert.ok(!field.error);
+  assert.doesNotMatch(long.el.businessDraftStatus.textContent,/360/);
+  assert.match(long.el.businessDescriptionCount.textContent,/15 von 360/);
+}
 
 async function editor(receipt) {
   const opened = [];

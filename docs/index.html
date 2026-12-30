@@ -931,7 +931,11 @@
     .business-draft [hidden] { display: none; }
     .business-draft details { margin-top: 8px; }
     .business-draft summary { cursor: pointer; font-weight: 700; }
-    #businessDraftOriginal { white-space: pre-line; }
+    #businessDraftOriginal, #businessDetailsOriginal { white-space: pre-line; }
+    #businessDetailsReview { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    #businessDetailsReview summary { cursor: pointer; font-weight: 700; }
+    #businessDetailsOriginal { margin: 6px 0; color: var(--ink-soft); }
+    #businessDescriptionCount { text-align: right; color: var(--ink-soft); }
 
     .business-points {
       display: grid;
@@ -2536,7 +2540,12 @@
               </div>
               <div class="business-field full">
                 <label for="businessDescription">Details</label>
-                <textarea id="businessDescription" maxlength="360" name="description" placeholder="Was bekommen FreeFinder-Nutzer? Bedingungen, Zeitraum, Einlösung." required></textarea>
+                <details id="businessDetailsReview" data-clarity-mask="true" hidden>
+                  <summary>Vollständigen Angebotstext vergleichen</summary>
+                  <p id="businessDetailsOriginal" dir="auto"></p>
+                </details>
+                <textarea id="businessDescription" maxlength="360" name="description" aria-describedby="businessDescriptionCount" placeholder="Was bekommen FreeFinder-Nutzer? Bedingungen, Zeitraum, Einlösung." required></textarea>
+                <small id="businessDescriptionCount"></small>
               </div>
             </div>
             <p>Keine Alkoholwerbung und keine obszönen, pornografischen oder sexuell expliziten Inhalte. Verstöße werden entfernt. <a href="anzeigenrichtlinien.html" target="_blank" rel="noopener">Anzeigenrichtlinien lesen</a></p>
@@ -2975,8 +2984,26 @@
 
     // A public link carries only an ID. A new editorial offer never travels in a URL.
     function initBusinessDraft() {
-      if (!params.has("anzeige") && !params.has("entwurf")) return;
       const element = id => document.getElementById(id);
+      const descriptionField = element("businessCheckoutForm").elements.namedItem("description");
+      const limit = descriptionField.maxLength;
+      const count = element("businessDescriptionCount");
+      function updateCount() {
+        count.textContent = descriptionField.value.length + " von " + limit + " Zeichen";
+      }
+      updateCount();
+      descriptionField.addEventListener("input", updateCount);
+      // Native maxlength silently drops the end of long pasted terms.
+      descriptionField.addEventListener("paste", event => {
+        const pasted = event.clipboardData?.getData("text/plain") || "";
+        const selected = descriptionField.selectionEnd - descriptionField.selectionStart;
+        const excess = descriptionField.value.length - selected + pasted.replace(/\r\n?/g, "\n").length - limit;
+        if (excess > 0) {
+          event.preventDefault();
+          count.textContent = "Nicht eingefügt. Bitte den Text um " + excess + " Zeichen kürzen.";
+        }
+      });
+      if (!params.has("anzeige") && !params.has("entwurf")) return;
       const headline = element("businessDraftTitle");
       const note = element("businessDraftNote");
       const apply = element("businessDraftApply");
@@ -3011,7 +3038,34 @@
         });
       }
 
-      function present(deal) {
+      // Only public offers can have a reviewed alternative. Bind it to the
+      // exact source, including redemption terms and dates, even if an ID is reused.
+      async function reviewedDescription(deal) {
+        if (!deal.id || !globalThis.crypto?.subtle) return "";
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const response = await fetch("business-drafts.json", {
+            credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: controller.signal
+          });
+          if (!response.ok) return "";
+          const draft = (await response.json())?.[deal.id];
+          const copy = text(draft?.description);
+          if (!copy || copy.length > limit) return "";
+          const source = JSON.stringify([deal.id, deal.brand, deal.title, deal.url, deal.description,
+            deal.address, deal.distance, deal.location, deal.validFrom, deal.validUntil, deal.validOn,
+            deal.expires, deal.expiryEstimated, deal.validityText, deal.expiryDisplayText, deal.redemption]);
+          const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+          const hash = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+          return hash === draft.sourceHash ? copy : "";
+        } catch {
+          return "";
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function present(deal) {
         if (!deal || deal.hidden || deal.deleted || deal.expired || deal.active === false ||
             deal.visible === false || deal.published === false || deal.isHidden ||
             (deal.status && !["published", "active", "approved"].includes(deal.status)) ||
@@ -3035,7 +3089,10 @@
         const details = text(deal.description);
         const duplicateDate = /^bis \d{2}\.\d{2}\.\d{4}$/i.test(validity) && details.includes(validity.slice(4));
         const description = [details, details.includes(validity) || duplicateDate ? "" : validity].filter(Boolean).join("\n");
-        const values = { restaurantName, address, dealTitle, ctaURL, description };
+        const long = description.length > limit;
+        const copy = long ? await reviewedDescription(deal) : description;
+        if (expired(deal)) return unavailable();
+        const values = { restaurantName, address, dealTitle, ctaURL, description: copy };
         headline.textContent = dealTitle.toLocaleLowerCase("de-AT").includes(restaurantName.toLocaleLowerCase("de-AT"))
           ? dealTitle : restaurantName + " · " + dealTitle;
         note.textContent = (validity ? validity + ". " : "") +
@@ -3043,6 +3100,16 @@
         element("businessDraftOriginal").textContent = [address, description, ctaURL].filter(Boolean).join("\n");
         element("businessDraftDetails").hidden = false;
         element("businessDraftOffer").textContent = headline.textContent;
+        const status = element("businessDraftStatus");
+        if (long) {
+          element("businessDetailsOriginal").textContent = description;
+          element("businessDetailsReview").open = !copy;
+          element("businessDetailsReview").hidden = false;
+          status.textContent = copy
+            ? "Für die Details gibt es eine Kurzfassung. Bitte mit dem Original vergleichen. Wir füllen nur leere Felder aus."
+            : "Der Originaltext hat " + description.length + " Zeichen. Bitte formuliere die Details in höchstens " + limit +
+              " Zeichen. Das Original steht direkt beim Feld.";
+        }
         element("businessDraftImport").hidden = false;
         apply.addEventListener("click", () => {
           if (expired(deal)) {
@@ -3058,7 +3125,8 @@
             filled.push(field);
           }
           apply.hidden = true;
-          // The free form permits longer copy. Keep every condition visible until the owner edits it.
+          updateCount();
+          const shortened = long && filled.includes(descriptionField);
           const review = () => {
             const over = [];
             for (const field of filled) {
@@ -3067,27 +3135,35 @@
               field.setCustomValidity(warning);
               if (warning) over.push(warning);
             }
-            element("businessDraftStatus").textContent = over.length
+            if (long && !descriptionField.value.trim()) over.push("die Details mit allen Bedingungen in höchstens " + limit + " Zeichen eintragen");
+            status.textContent = over.length
               ? "Bitte " + over.join(" und ") + ". Die Angaben sind vollständig erhalten."
-              : "Bitte kontrolliere die Angaben, den Link und den Aktionszeitraum. Ergänze deine Kontakt-E-Mail und fehlende Felder.";
+              : (shortened ? "Bitte vergleiche die Kurzfassung mit dem Original und prüfe alle Bedingungen. " :
+                "Bitte kontrolliere die Angaben, den Link und den Aktionszeitraum. ") +
+                "Ergänze deine Kontakt-E-Mail und fehlende Felder.";
           };
           review();
           form.addEventListener("input", review);
-          (filled.find(field => field.value.length > field.maxLength) || element("businessContactEmail")).focus();
+          (filled.find(field => field.value.length > field.maxLength) ||
+            (long && !descriptionField.value ? descriptionField : element("businessContactEmail"))).focus();
         }, { once: true });
       }
 
-      if ([...params.keys()].length !== 1) return unavailable();
+      // Ignore only known attribution keys. Never use their values as offer data.
+      const attribution = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+        "utm_id", "utm_source_platform", "utm_creative_format", "utm_marketing_tactic", "igsh", "igshid",
+        "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid", "ttclid", "srsltid"]);
+      if ([...params.keys()].filter(key => !attribution.has(key.toLowerCase())).length !== 1) return unavailable();
       if (params.has("anzeige")) {
         const id = params.get("anzeige");
         if (!/^[a-z0-9][a-z0-9_.:-]{0,159}$/i.test(id) || id.includes("..")) return unavailable();
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 6000);
-        fetch("deals-app.json", { cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal })
+        fetch("deals-app.json", { cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: controller.signal })
           .then(response => response.ok ? response.json() : null)
           .then(feed => {
             const matches = Array.isArray(feed?.deals) ? feed.deals.filter(item => item?.id === id) : [];
-            present(matches.length === 1 ? matches[0] : null);
+            return present(matches.length === 1 ? matches[0] : null);
           }).catch(unavailable).finally(() => clearTimeout(timer));
         return;
       }
