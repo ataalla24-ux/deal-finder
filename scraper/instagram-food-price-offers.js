@@ -33,9 +33,10 @@ export function instagramFoodPriceOffer(caption, publishedAt) {
     if (number(current) >= number(regular) || prices.length !== (repeated ? 3 : 2)
         || (repeated && number(repeated[1]) !== number(current))
         || (terms && /\b(?:kinder\w*|erwachsene\w*|abends?|inklusive|exklusive|menü)\b/iu.test(terms))) return null;
-    const title = dish[0] + ' – Mittagsaktion: ' + current + ' €'
-      + (terms ? ' (' + terms + ')' : '') + ', regulär ' + regular + ' € pro Person';
-    return title.length <= 110 ? { kind: 'comparison', evidence: pair[0], title } : null;
+    // Fit the publication title before a preview or receipt binds it. The
+    // complete original clause, including exclusions, stays on the card.
+    const title = dish[0] + ' mittags ' + current + ' € statt ' + regular + ' € pro Person';
+    return title.length <= 60 ? { kind: 'comparison', evidence: pair[0], title } : null;
   }
 
   const match = text.match(bundle);

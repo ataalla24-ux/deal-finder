@@ -1069,9 +1069,11 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     && other.ownerUsername === deal.ownerUsername && merchantInstructionCampaign(other)?.review === campaign.review);
   // A queued draft can predate bundle recognition. Render the quoted price
   // without rewriting the draft bound to its delivery receipt or a human edit.
-  const bundle = !isCommunitySubmission(deal) && !deal.editedInSlack && !deal.pipelineLifecycle?.manualDecision
+  const graphPrice = !isCommunitySubmission(deal) && !deal.editedInSlack && !deal.pipelineLifecycle?.manualDecision
     && deal.type === 'rabatt' && graphFoodPriceOffer(deal);
-  const priceTip = bundle?.kind === 'bundle' && bundle;
+  const priceTip = graphPrice?.kind === 'bundle' && graphPrice;
+  const conditions = materialOfferConditions(deal);
+  const quotedLunch = graphPrice?.kind === 'comparison' && !conditions.includes(graphPrice.evidence);
   const uncertainYear = priceTip?.yearConflict;
   const displayedType = deal.offerKind === 'low-price' || priceTip ? 'Preis-Tipp (kein Rabatt behauptet)' : deal.type;
   const displayedOfferDate = validity.status ? validity.sourceDate : deal.pubDate;
@@ -1101,7 +1103,8 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     ...(unspecifiedProduct ? ['⚠️ Das Produkt der 1+1-Aktion ist im Quelltext nicht eindeutig zugeordnet. Bitte am Original prüfen.'] : []),
     ...(clockMismatch ? [`⚠️ ${clockMismatch}`] : []),
     ...(sourceProduct ? [`⚠️ Titel prüfen. Die Quelle nennt ein 1+1-Angebot für ${sourceProduct}.`] : []),
-    ...(materialOfferConditions(deal) ? [`*Wichtige Bedingungen:* ${slackTextPrefix(materialOfferConditions(deal), 900)}`] : []),
+    ...(quotedLunch ? [`*Mittagsangebot laut Original:* ${graphPrice.evidence}`] : []),
+    ...(conditions ? [`*Wichtige Bedingungen:* ${slackTextPrefix(conditions, 900)}`] : []),
     `🏷️ Marke/Restaurant: ${deal.brand || 'k.A.'}`,
     `📍 Ort: ${deal.address || deal.distance || 'k.A.'}`,
     isCommunitySubmission(deal)

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildConfig, normalizeGraphMediaItem } from '../scraper/meta-instagram-deals.js';
 import { automaticSlackOfferAssessment, filterDiscoveryDeals } from '../scraper/deal-discovery-policy.js';
 import { graphFoodPriceOffer, instagramFoodPriceOffer } from '../scraper/instagram-food-price-offers.js';
+import { publicationTitleIssue } from '../scraper/offer-title-utils.js';
 import { buildSlackMessage, normalizeDealWithGraphEvidence, validateAndDedupeDealsForSlack } from '../scraper/slack-notify.js';
 
 const now = new Date('2026-12-30T19:00:00Z');
@@ -78,7 +79,11 @@ test('two Graph originals for one explicit lunch comparison produce one card wit
     permalink:'https://www.instagram.com/reel/'+code+'/'}));
   for (const row of originals) {
     assert.ok(row);
-    assert.match(row.title,/15,90 €.*Mo–Do, 11–16 Uhr, außer Feiertage.*22,90 € pro Person/);
+    assert.equal(publicationTitleIssue(row),'');
+    assert.equal(row.title,'All You Can Eat mittags 15,90 € statt 22,90 € pro Person');
+    assert.match(row.promotionEvidence,/15,90 €.*Mo–Do, 11–16 Uhr, außer Feiertage.*22,90 € pro Person/);
+    assert.ok(buildSlackMessage(row,1).includes(row.promotionEvidence));
+    assert.ok(buildSlackMessage({...row,description:'All You Can Eat'},1).includes(row.promotionEvidence));
     assert.equal(row.description,lunch);
     assert.equal(automaticSlackOfferAssessment(row).status,'pass');
   }
