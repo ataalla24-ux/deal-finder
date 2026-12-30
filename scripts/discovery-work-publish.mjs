@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {isWorkflowPreflightSource} from './workflow-preflight-source.mjs';
 import {isGeneratedInstagramRotation,isGeneratedViennaRotation} from './instagram-rotation-snapshot.mjs';
-import {discoveryCandidateHash,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
+import {discoveryCandidateHash,discoveryDeliveryReceipt,discoveryDeliverySelection,discoveryPendingSources} from '../scraper/discovery-work-handoff.js';
 import {loadDiscoveryState,readInstagramPublicationState,saveDiscoveryState,discoveryStateFiles,canonicalDiscoveryJSON,discoveryReceiptKey,listDiscoverySources} from '../scraper/discovery-work-state.js';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
@@ -22,6 +22,7 @@ export function firecrawlRegistryChange(source,inputs,root,base,head) {
 }
 const checkpointProgress=Symbol('checkpoint-progress');
 const batchRemote=Symbol('batch-remote');
+const centralBatch=Symbol('central-pages');
 const json=canonicalDiscoveryJSON;
 const terminal=r=>['slack-delivered','review-delivered'].includes(r?.stage);
 export function discoverySourceChanged(names,root) {
@@ -52,6 +53,8 @@ const guideScripts=new Set([
   'scripts/blog-archive-review.mjs','scripts/blog-vienna-guides.mjs',
   'scripts/generate-topic-guides.mjs','scripts/restaurant-guides.mjs',
   'scripts/test-blog-catchup.mjs','scripts/test-blog-weekend.mjs','scripts/test-vienna-seo-pages.mjs',
+  'scripts/test-blog-backfill.mjs','scripts/test-blog-held-recheck.mjs','scripts/test-blog-november.mjs',
+  'scripts/test-server-blog-publication.mjs','scripts/test-server-blog-revision.mjs',
 ]);
 const districtGuides='scripts/blog-district-guides.mjs';
 const seoPage='scripts/generate-seo-deals-page.mjs';
@@ -338,6 +341,131 @@ export function mergeDiscoveryPublication(base,remote,local) {
   if(compare(local,base)) return publishWithAcks(remote,local?.receipts);
   throw Error('concurrent-discovery-producer-change');
 }
+
+// Only the regular Central CLI batch may finish a confirmed delivery when
+// Pages registers the very workflow which triggered it. Compare Git blobs
+// as data. Never load the new publication script or run its workflow.
+function centralPagesRegistration(inputs,checkout,remote,git) {
+  const pages='.github/workflows/pages-publication.yml', script='scripts/prepare-pages-publication.mjs';
+  const e=process.env, repo='ataalla24-ux/deal-finder';
+  if(inputs.length!==2 || !inputs.includes(pages) || !inputs.includes(script)
+    || e.GITHUB_ACTIONS!=='true' || e.GITHUB_REPOSITORY!==repo || e.GITHUB_REF!=='refs/heads/main'
+    || e.GITHUB_WORKFLOW!=='Central Deal Dispatch' || e.GITHUB_JOB!=='dispatch-deals'
+    || e.GITHUB_WORKFLOW_REF!==repo+'/.github/workflows/daily-digest.yml@refs/heads/main'
+    || e.COMMUNITY_ONLY_DISPATCH!=='false' || e.GITHUB_EVENT_NAME!=='workflow_run'
+    || !/^[1-9]\d*$/.test(e.GITHUB_RUN_ID) || !/^[1-9]\d*$/.test(e.GITHUB_RUN_ATTEMPT)
+    || !/^[a-f0-9]{40}$/.test(e.GITHUB_SHA)) return false;
+  try {
+    const event=JSON.parse(fs.readFileSync(e.GITHUB_EVENT_PATH)), run=event.workflow_run;
+    const {name,path:file,workflow_id:id}=run;
+    if(event.repository.full_name!==repo || run.head_repository.full_name!==repo || run.head_branch!=='main'
+      || run.conclusion!=='success' || event.action!=='completed' || !Number.isSafeInteger(id) || id<1
+      || !Number.isSafeInteger(run.id) || run.id<1 || !/^[a-f0-9]{40}$/.test(run.head_sha)
+      || !/^[A-Za-z0-9][A-Za-z0-9 +()._-]{0,99}$/.test(name)
+      || !/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(file)) return false;
+    const read=args=>git(args,{env:{GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'},maxBuffer:512*1024});
+    read(['merge-base','--is-ancestor',checkout,remote]);
+    const blob=(ref,f)=>{
+      const line=read(['ls-tree','-z',ref,'--',f]), match=/^100644 blob ([a-f0-9]{40})\t/.exec(line);
+      if(!match || line!==match[0]+f+'\0') throw Error('invalid-registration');
+      const raw=read(['cat-file','blob',match[1]]);
+      if(/[\0\r\u2028\u2029\ufffd]/.test(raw)) throw Error('invalid-registration');
+      return raw;
+    };
+    const workflow=blob(checkout,file);
+    if(workflow!==blob(remote,file) || !['name: '+name,'name: "'+name+'"',"name: '"+name+"'"]
+      .includes(workflow.match(/^name: .*$/gm)?.join('\n'))) return false;
+    const insertion=(f,start,end,added)=>{
+      const before=blob(checkout,f), after=blob(remote,f), index=before.indexOf(start);
+      const begin=index+start.length, stop=before.indexOf(end,begin), at=after.indexOf(added);
+      if(index<0 || before.lastIndexOf(start)!==index || at<begin || at>stop || before[at-1]!=='\n'
+          || after.slice(0,at)+after.slice(at+added.length)!==before) throw Error('invalid-registration');
+      return {lines:before.slice(begin,stop).trimEnd().split('\n'),
+        row:before.slice(begin,at).split('\n').length};
+    };
+    const yaml=insertion(pages,'  workflow_run:\n    workflows:\n','    branches: [main]\n',"      - '"+name+"'\n");
+    const writers=insertion(script,'export const PAGES_WRITER_IDENTITIES = [\n','];\n',
+      '  {"name": "'+name+'", "path": "'+file+'", "workflowId": '+id+'},\n');
+    if(yaml.row!==writers.row || yaml.lines.length!==writers.lines.length) return false;
+    for(const [i,line] of writers.lines.entries()) {
+      const writer=JSON.parse(line.slice(0,-1));
+      if(!line.endsWith(',') || yaml.lines[i]!=="      - '"+writer.name+"'" || writer.name===name
+        || writer.path===file || writer.workflowId===id) return false;
+    }
+    return run;
+  } catch {return false;}
+}
+
+// A terminal-looking record by itself is not evidence of delivery. Replay
+// the exact outbox removals against both authenticated snapshots and bind
+// each receipt to the selected deal and this dispatch's new Slack evidence.
+function centralDeliveryMerge({prior,local,latest,source,checkout,remote,root,git,run}) {
+  const check=value=>{if(!value)throw Error('invalid-discovery-delivery-receipt');};
+  const one=rows=>{check(rows.length===1);return rows[0];};
+  const read=file=>{
+    const name=path.join(root,'docs',file+'.json'), stat=fs.lstatSync(name);
+    check(fs.lstatSync(path.dirname(name)).isDirectory() && stat.isFile() && stat.size<=32*1024*1024);
+    return JSON.parse(fs.readFileSync(name));
+  };
+  const e=process.env, report=read('deal-validity-report'), proof=report.runProvenance;
+  check(proof?.repository===e.GITHUB_REPOSITORY && proof.checkoutSha===checkout && proof.headSha===e.GITHUB_SHA
+    && proof.runId===e.GITHUB_RUN_ID && proof.runAttempt===e.GITHUB_RUN_ATTEMPT && proof.event==='workflow_run'
+    && proof.triggeringRun?.runId===String(run.id) && proof.triggeringRun.name===run.name
+    && proof.triggeringRun.headSha===run.head_sha && prior?.source===source && latest?.source===source);
+  const suffix=discoveryPendingSources[source];
+  check(Object.hasOwn(discoveryPendingSources,source) && suffix);
+  const selection=[suffix].flat().map(s=>'docs/deals-pending-'+s+'.json');
+  const outputs=['docs/deals-pending-all.json','docs/deal-review-feedback.json','docs/deal-validity-report.json'];
+  check(!git(['diff','--no-renames','--name-only',checkout,remote,'--',...selection,...outputs])
+    && !git(['diff','--no-renames','--name-only',checkout,'--',...selection])
+    && !git(['ls-files','--others','--',...selection]));
+  const cards=read('deals-pending-all').deals, events=read('deal-review-feedback').events;
+  const old=outputs.slice(0,2).map(file=>JSON.parse(git(['cat-file','blob',checkout+':'+file])));
+  const used=new Set([...old[0].deals,...old[1].events].map(row=>row.slackTs));
+  const key=row=>discoveryReceiptKey(row.key,row.version);
+  const acks={};
+  for(const [token,r] of Object.entries(local.receipts||{})) {
+    if(Object.hasOwn(prior.receipts,token))continue;
+    check(discoveryDeliveryReceipt(token,r) && !used.has(r.slackTs));
+    const draft=one(prior.outbox.filter(row=>key(row)===token)), deal=draft.deal;
+    check(!Object.hasOwn(latest.receipts,token) && json(one(latest.outbox.filter(row=>key(row)===token)))===json(draft)
+      && !latest.queue.some(row=>key(row)===token) && /^[a-f0-9]{64}$/.test(draft.version)
+      && discoveryDeliverySelection(source,{outbox:[draft]},{root}).selected===1);
+    const {stage,slackTs,at}=r, {firstSeenAt,parent}=draft;
+    check(json(r)===json({key:draft.key,version:draft.version,firstSeenAt,stage,slackTs,at,
+      candidateHash:discoveryCandidateHash(deal),...(parent&&{parent})})
+      && Date.parse(firstSeenAt)<=Date.parse(at) && new Date(at).toISOString()===at
+      && Math.abs(Date.parse(at)-Number(slackTs)*1000)<=300000);
+    const card=one(cards.filter(row=>row.slackTs===slackTs)), event=one(events.filter(row=>row.slackTs===slackTs));
+    const same=row=>row.url===deal.url && row.title===deal.title && row.brand===deal.brand;
+    // The posted card has additional lifecycle and image fields. Compare
+    // its original offer fields, allowing the validation checklist to close.
+    const echoed=Object.fromEntries(Object.keys(deal).map(k=>[k,k==='missingFields'?deal[k]:card[k]]));
+    check(discoveryCandidateHash(echoed)===r.candidateHash && (!card.pendingDealImage
+      || (card.pendingDealImage.slackMessageTs===slackTs && card.pendingDealImage.sentAt===at)));
+    for(const field of ['price','originalPrice','discount','discountPercent','conditions','minimumOrder',
+      'membershipRequired','terms','minimumSpend','minOrderValue','couponCode','promoCode','code','eligibility'])
+      check(json(card[field])===json(deal[field]));
+    const sent=new Date(Math.floor(Date.parse(at)/1000)*1000).toISOString();
+    check(card.id===deal.id && event.dealId===deal.id && same(card) && same(event)
+      && /^\d{10}\.\d{6}$/.test(card.slackThreadTs) && event.slackThreadTs===card.slackThreadTs
+      && card.pipelineLifecycle?.stage==='slack-sent' && card.pipelineLifecycle.slackSentAt===sent && event.slackSentAt===sent);
+    const marker=card.firecrawlReviewQueuedAt || card.socialFoodReviewQueuedAt;
+    if(stage==='review-delivered') check(marker===at);
+    else {
+      const passed=one(report.allowed.filter(row=>row.id===deal.id));
+      check(!marker && same(passed) && passed.reasons?.length===0);
+    }
+    used.add(slackTs);
+    acks[token]=r;
+  }
+  check(Object.keys(acks).length>0);
+  const apply=state=>({...state,receipts:{...state.receipts,...acks},outbox:state.outbox.filter(row=>!Object.hasOwn(acks,key(row)))});
+  check(json(apply(prior))===json(local));
+  const merged=publishWithAcks(latest,acks);
+  check(json(merged)===json({...apply(latest),...(merged.counts&&{counts:merged.counts})}));
+  return merged;
+}
 // Central may have checked out an older tree than the website collector.
 // The merge can then retain pages authenticated only in stateAt's temporary
 // remote tree. Bring across just these detached originals before saving.
@@ -552,6 +680,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
       git(['merge-base','--is-ancestor',rejected.head,remote]);
     }
     const changes=git([...changedFiles,remote,'--']);
+    let delivery;
     if(discoverySourceChanged(changes)) {
       const checkout=git(['rev-parse','HEAD']).trim();
       const names=changes.split('\0');
@@ -561,7 +690,17 @@ function publishOnce(source,options,rejected,firstAttempt) {
         || firecrawlRegistryChange(source,inputs,root,checkout,remote)
         || vienna && inputs.length===1 && inputs[0]==='reviews/feed-rotation.json'
           && isGeneratedViennaRotation({root,base:checkout,head:remote,completion:local.completion});
-      if(!generated) throw Error('changed-discovery-source');
+      if(!generated) {
+        if(!options[centralBatch] || !snapshotRef || receipt || !prior || (rejected && !rejected.delivery))
+          throw Error('changed-discovery-source');
+        const cached=snapshotRef.registration;
+        const run=cached?.checkout===checkout && cached.remote===remote ? cached.run
+          : centralPagesRegistration(inputs,checkout,remote,git);
+        if(!run) throw Error('changed-discovery-source');
+        snapshotRef.registration={checkout,remote,run};
+        if(json(prior)===json(local))return {published:false,reason:'unchanged'};
+        delivery={checkout,run};
+      }
     }
     // Reuse a fully authenticated read only for an identical Git subtree.
     // A changed receipt or any other file requires the complete merge below.
@@ -569,7 +708,8 @@ function publishOnce(source,options,rejected,firstAttempt) {
       && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
     const latest=sameTree?prior:stateAt(remote,'remote');
     progress.phase='merge';
-    const merged=mergeDiscoveryPublication(prior,latest,local);
+    const merged=delivery ? centralDeliveryMerge({...delivery,prior,latest,local,source,remote,root,git})
+      : mergeDiscoveryPublication(prior,latest,local);
     // A concurrent receipt changes the canonical payload. In that case
     // discard the staged list, seal the actual merge and verify it again.
     if(prepared && json(merged)!==json(local)) {
@@ -606,7 +746,7 @@ function publishOnce(source,options,rejected,firstAttempt) {
     if(tree!==git(['rev-parse',remote+'^{tree}']).trim()) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
-      pushParent={head:remote,digest,state:instagram?null:merged};
+      pushParent={head:remote,digest,state:instagram?null:merged,delivery};
       const push=['push','--porcelain','origin',head+':refs/heads/main'];
       progress.phase='push';
       try {git(push);}
@@ -656,7 +796,8 @@ export function publishDiscoverySources(sources,options={},publish=publishDiscov
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const sources=process.argv.slice(2).filter(s=>s!=='--force');
-  const result=publishDiscoverySources(sources.length?sources:listDiscoverySources(),{force:process.argv.includes('--force')});
+  const result=publishDiscoverySources(sources.length?sources:listDiscoverySources(),{force:process.argv.includes('--force'),
+    [centralBatch]:process.argv.length===3 && process.argv[2]==='--force'});
   console.log(JSON.stringify(result));
   if(result.failures)process.exitCode=1;
 }
