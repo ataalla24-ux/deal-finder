@@ -18,6 +18,7 @@ fs.mkdirSync(path.join(fixtureRoot, 'scraper'));
 fs.copyFileSync(path.join(ROOT, 'scraper/explicit-offer-period.js'), path.join(fixtureRoot, 'scraper/explicit-offer-period.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/deal-image-subject.js'), path.join(fixtureRoot, 'scraper/deal-image-subject.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/offer-photo-scope.js'), path.join(fixtureRoot, 'scraper/offer-photo-scope.js'));
+fs.copyFileSync(path.join(ROOT, 'scraper/deal-enrichment-state.js'), path.join(fixtureRoot, 'scraper/deal-enrichment-state.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/reviewed-product-assets.js'), path.join(fixtureRoot, 'scraper/reviewed-product-assets.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/product-photo-evidence.js'), path.join(fixtureRoot, 'scraper/product-photo-evidence.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owner-gallery-offers.js'), path.join(fixtureRoot, 'scraper/owner-gallery-offers.js'));
