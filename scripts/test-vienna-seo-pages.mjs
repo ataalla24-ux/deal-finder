@@ -16,14 +16,14 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-29',
-  'geburtstag-gratis-wien': '2026-12-29',
+  'geburtstag-gratis-wien': '2026-12-30',
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-26',
   'silvester-wien-gratis': '2026-12-20',
   'wiener-silvesterpfad-programm': '2026-12-29',
   'weihnachtsmaerkte-wien': '2026-12-28',
   'guenstig-doener-wien': '2026-12-02',
-  'guenstig-fruehstuecken-wien': '2026-12-02',
+  'guenstig-fruehstuecken-wien': '2026-12-30',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-28',
   'gratis-adventkonzerte-wien': '2026-12-26',
@@ -41,6 +41,14 @@ const guideDates = {
   'gratis-essen-wien': '2026-12-29',
   'gratis-kaffee-wien': '2026-12-29',
   'kostenlose-freizeitangebote-wien': '2026-12-29',
+  'feiertage-wien-supermaerkte': '2026-12-30',
+  'wiener-linien-tickets-preise': '2026-12-30',
+  'wiener-eistraum-rabatt': '2026-12-30',
+  'semesterferien-wien-gratis': '2026-12-30',
+  'gratis-probetraining-wien': '2026-12-30',
+  'valentinstag-wien-unter-20-euro': '2026-12-30',
+  'fast-food-gutscheine-wien': '2026-12-30',
+  'all-you-can-eat-wien-unter-15-euro': '2026-12-30',
   // The editorial revision is distinct from the original source checks below.
   ...Object.fromEntries(newDistrictGuides.map(({ slug, modified }) => [slug, modified || '2026-12-20'])),
 };
@@ -342,11 +350,11 @@ assert.equal(fs.readFileSync(path.join(docs, planner)).subarray(0, 5).toString()
 assert.match(newYear('#neujahr').nextUntil('h2').text(), /1\. Jänner geschlossen.*19:00 bis 20:30 Uhr.*Maalo/s);
 for (const [slug, prices, details] of [
   ['guenstig-doener-wien', ['4,50 €', '5,00 €', '6,50 €', '6,90 €'], [/1050.*Artikelpreis/s, /1020.*Pepsi oder Ayran/s, /1110.*Menüpreis bei Wolt/s, /1150.*Menüpreis bei Wolt/s]],
-  ['guenstig-fruehstuecken-wien', ['1 €', '4,90 €', '5,20 €', '6,20 €'], [/1220.*2\. Jänner 2027.*nicht als Bestandteil/s, /1010.*Kaffee und Croissant.*07:30 bis 10:00/s, /1100.*ohne Getränk.*07:00–12:00/s, /1090.*Kaffee, Brioche.*1 € extra/s]],
+  ['guenstig-fruehstuecken-wien', ['1 €', '5,20 €', '6,20 €', '6,30 €', '4,90 €'], [/1220.*2\. Jänner 2027.*bis auf Widerruf.*nicht als Bestandteil/s, /1100.*ohne Getränk.*07:00–12:00/s, /1090.*Kaffee, Brioche.*1 € extra/s, /1070.*Sauerteigcroissant.*3,50 €.*2,80 €/s, /1010.*Kaffee und Croissant.*07:30 bis 10:00.*unbestätigt/s]],
 ]) {
   const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
   const section = $('#preise').nextUntil('h2');
-  assert.equal(section.find('time').attr('datetime'), '2026-12-02');
+  assert.equal(section.find('time').attr('datetime'), guideDates[slug]);
   const table = section.filter('.table-scroll[tabindex="0"][aria-labelledby="preise"]');
   const entries = table.find('tbody tr');
   assert.deepEqual(entries.map((_, row) => $(row).find('strong').first().text()).get(), prices);
