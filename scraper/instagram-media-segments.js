@@ -143,8 +143,9 @@ export function selectEvidenceWindows(records,max) {
   // Score even the final window and its neighbouring conditions before
   // selecting an excerpt. Keep compact texts verbatim and in source order.
   const length=[...unique].reduce((n,t)=>n+t.length+3,-3);
-  if (length<=Math.min(1600,max)) return {text:[...unique].join(' | '),truncated:false,
-    positions:sections.filter(s=>s.score).map(s=>s.source)};
+  const intact=()=>({text:[...unique].join(' | '),truncated:false,
+    positions:sections.filter(s=>s.score).map(s=>s.source)});
+  if (length<=Math.min(1600,max)) return intact();
   const ranked=sections.map((s,i)=>({...s,weight:s.score+
     Number(s.score>0 && (sections[i-1]?.score>=8 || sections[i+1]?.score>=8))}));
   ranked.sort((a,b)=>b.weight-a.weight || (a.weight ? b.index-a.index : a.index-b.index));
@@ -156,5 +157,8 @@ export function selectEvidenceWindows(records,max) {
     positions.push(source);
     used+=body.length+3;
   }
+  // Separators between chunks of a single original can cost more than
+  // the spaces they replace. Never drop a chunk when the source fits.
+  if (parts.length<sections.length && length<=max) return intact();
   return {text:parts.join(' | '),truncated:parts.length<sections.length,positions};
 }

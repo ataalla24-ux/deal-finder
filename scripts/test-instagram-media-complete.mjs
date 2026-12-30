@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
 import {buildConfig, runMetaInstagramCollector, normalizeGraphMediaItem, normalizeAdLibraryItem} from '../scraper/meta-instagram-deals.js';
 import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
+import {selectEvidenceWindows} from '../scraper/instagram-media-segments.js';
+import {mediaAnalysisIdentity,sealMediaDecision} from '../scraper/instagram-media-identity.js';
 import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
 import {createGraphCheckpoint, graphDiscoveryRecords, originalAdItem} from '../scraper/instagram-media-checkpoint.js';
 import {saveDiscoveryState,loadDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
@@ -325,6 +327,87 @@ test('a later carousel panel is read inside the original per-post allowance, nev
   assert.equal(next.report.coverageGaps['carousel-visual-coverage'],1);
   assert.equal(next.backlog.length,1);
 });
+test('artificial OCR chunk separators never cut an original within the prompt limit',()=>{
+  const text='Café '.repeat(600).trim();
+  for (const raw of [text,text+'!']) {
+    const selected=selectEvidenceWindows([{text:raw}],3000);
+    assert.equal(selected.truncated,false);
+    assert.equal(selected.text,raw);
+  }
+  assert.equal(selectEvidenceWindows([{text:text+'!!'}],3000).truncated,true);
+});
+
+function denseAlbum(length=1000) {
+  const entry=row(790),inputs=[];
+  entry.item.media_type='CAROUSEL_ALBUM';
+  entry.item.children={data:rows(4).map(r=>r.item)};
+  const parts=Array.from({length:4},(_,i)=>'Bild '+i+' '+String(i).repeat(length)+' Ende '+i);
+  const opts={analyzeItem:undefined,tools:{tesseract:true},mediaFetchImpl:async url=>
+    new Response(Uint8Array.of(255,216,Number(new URL(url).pathname.at(-1)),255,217),{headers:{'content-type':'image/jpeg'}}),
+    execFileImpl:async(cmd,[file])=>({stdout:parts[readFileSync(file)[2]]}),
+    classifyOcr:async input=>{inputs.push(input);return negative;}};
+  return {entry,inputs,parts,opts};
+}
+
+test('a long photo album closes only once the full text of every displayed pair was reviewed',async()=>{
+  const {entry,inputs,parts,opts}=denseAlbum(),store=memory(),cp=store.start();
+  cp.intake([entry]);
+  const first=await run([entry],{...opts,checkpoint:cp});
+  assert.deepEqual(first.cache[790].panels.reviewed,[0,1]);
+  assert.equal(first.cache[790].reviewGap,'carousel-visual-coverage');
+  assert.equal(first.cache[790].truncatedText,true);
+  assert.equal(first.report.aiCalls,1);
+  const next=await run([],{...opts,...store.start().resume()},at(1));
+  assert.equal(next.report.aiCalls,1);
+  assert.equal(next.report.downloadAttempts,2);
+  assert.equal(next.cache[790].coverageReceipt.originals,4);
+  assert.equal(next.backlog.length,0);
+  assert.equal(inputs.length,2);
+  for (const [n,input] of inputs.entries()) {
+    assert.ok(input.ocrText.length<=3000);
+    assert.deepEqual(input.visionImages.map(url=>Buffer.from(url.split(',')[1],'base64')[2]),[2*n,2*n+1]);
+    for (const text of parts.slice(n*2,n*2+2)) assert.ok(input.ocrText.includes(text));
+  }
+});
+
+test('legacy excerpts, altered progress and changed originals never count as completed group reviews',async()=>{
+  for (const mode of ['legacy','altered','edited-ai','bytes','unconfirmed','uncertain','expired']) {
+    const {entry,opts}=denseAlbum();
+    const {cache,backlog}=await run([entry],opts);
+    const prior=cache[790];
+    if (mode==='legacy' || mode==='unconfirmed') {
+      prior.reviewGap='truncated-text';
+      prior.panels.reviewed=[0,1,2,3];
+      delete prior.panels.photoTextProof;
+    }
+    if (mode==='altered') prior.panels.reviewed.push(2);
+    if (mode==='edited-ai') prior.ai={...negative,confidence:.95};
+    if (mode==='bytes') opts.mediaFetchImpl=async()=>new Response(Uint8Array.of(255,216,99,255,217),
+      {headers:{'content-type':'image/jpeg'}});
+    if (mode==='unconfirmed') opts.checkpoint={unconfirmed:()=>true};
+    if (mode==='uncertain') opts.classifyOcr=async()=>({...negative,confidence:.3});
+    const next=await run([],{...opts,cache,backlog},at(mode==='expired'?25:1));
+    assert.equal(next.backlog.length,1,mode);
+    assert.ok(!next.cache[790]?.coverageReceipt,mode);
+    assert.equal(next.report.aiCalls,Number(!['unconfirmed','bytes'].includes(mode)),mode);
+    if (['legacy','altered','edited-ai'].includes(mode)) assert.deepEqual(next.cache[790].panels.reviewed,[0,1]);
+    if (mode==='unconfirmed') assert.equal(next.report.downloadAttempts,0);
+  }
+});
+
+test('uncoverable album OCR stays open without endlessly submitting the same excerpt',async()=>{
+  for (const length of [1600,4300]) {
+    const {entry,opts}=denseAlbum(length);
+    let result=await run([entry],opts);
+    for (const hour of [1,2]) {
+      result=await run([],{...opts,cache:result.cache,backlog:result.backlog},at(hour));
+      assert.equal(result.cache[790].reviewGap,'truncated-text');
+      assert.equal(result.backlog.length,1);
+      assert.equal(result.report.aiCalls,Number(hour===1));
+    }
+  }
+});
+
 test('same-byte cached decisions survive a checkpoint, changed media require current evidence',async()=>{
   const store=memory(),cp=store.start();
   const entries=[row(23)];
@@ -722,6 +805,57 @@ test('all OCR and speech segments are screened before excerpting, late condition
   assert.ok(r.cache[779].evidenceWindows.speech.some(v=>v.start===180));
   assert.equal(r.cache[779].reviewGap,'truncated-text');
   assert.equal(r.backlog.length,1);
+});
+
+test('only an authenticated, now complete video excerpt receives one normal review of the reread original',async()=>{
+  const text='Café '.repeat(600).trim();
+  const fixture=(raw=text)=>{
+    const f=videoFixture({duration:12,audio:false});
+    const exec=f.opts.execFileImpl;
+    f.opts.execFileImpl=async(cmd,args)=>cmd==='tesseract'?{stdout:raw}:exec(cmd,args);
+    return f;
+  };
+  const initial=fixture();
+  const original=await videoRun([initial.entry],initial.opts);
+  const prior=original.cache[779], video=prior.segments[0];
+  // The old selector fitted seven chunks at 419 chars plus separators,
+  // dropping the final 59 chars. Recreate that exact signed model input.
+  prior.evidenceWindows.visual=Array.from({length:7},(_,i)=>
+    ({panel:0,at:video.frames[0].at,from:i*420,to:i*420+419}));
+  prior.ocrText=prior.evidenceWindows.visual.map(w=>text.slice(w.from,w.to)).join(' | ');
+  prior.truncatedText=true;
+  prior.reviewGap='truncated-text';
+  delete prior.coverageReceipt;
+  prior.mediaIdentity=mediaAnalysisIdentity(prior.mediaIdentity.digest,prior.ocrText,prior.ocrAnalyzedAt);
+  sealMediaDecision(prior);
+  for (const mode of ['fit','expired','edited','cut-frame','overflow','speech','bad-range','unconfirmed','reread-overflow']) {
+    const saved=structuredClone(prior),source=saved.segments[0];
+    if (mode==='edited') saved.ai.confidence=.94;
+    if (mode==='cut-frame') source.truncatedText=true;
+    if (mode==='overflow') source.frames[1].text='longer';
+    if (mode==='speech') source.voice=[{text:'x'.repeat(961)}];
+    if (mode==='bad-range') saved.evidenceWindows.visual[0].to--;
+    const {entry,opts}=fixture(mode==='reread-overflow'?text+'!!':text);
+    if (mode==='unconfirmed') opts.checkpoint={unconfirmed:()=>true};
+    const inputs=[];
+    const result=await videoRun([entry],{...opts,cache:{779:saved},classifyOcr:async input=>{
+      inputs.push(input);return negative;
+    }},at(mode==='expired'?25:1));
+    assert.equal(result.report.downloadAttempts,Number(mode==='fit'||mode==='reread-overflow'),mode);
+    assert.equal(result.report.aiCalls,Number(mode==='fit'),mode);
+    assert.equal(result.backlog.length,Number(mode!=='fit'),mode);
+    if (mode==='fit') {
+      assert.equal(inputs[0].ocrText,text);
+      assert.equal(inputs[0].visionImages.length,2);
+      assert.equal(result.report.videoFrames,video.frames.length);
+      assert.equal(result.cache[779].coverageReceipt.videos,1);
+    }
+    if (mode==='fit'||mode==='reread-overflow') {
+      const again=await videoRun([fixture().entry],{...opts,cache:result.cache},at(2));
+      assert.equal(again.report.aiCalls,0);
+      assert.equal(again.report.downloadAttempts,0);
+    }
+  }
 });
 
 test('one exceptionally long original is filtered before the configured OCR cap',async()=>{
