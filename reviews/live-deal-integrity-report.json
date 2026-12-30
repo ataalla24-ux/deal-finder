@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T18:11:38.503Z",
+  "checkedAt": "2026-12-30T18:43:42.312Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 18,
-    "original": 42,
+    "current": 16,
+    "original": 43,
     "partial": 91,
     "conflict": 0,
     "information": 4,
-    "open": 137,
+    "open": 138,
     "missingEvidence": 91,
     "informationReview": 4,
     "rows": [
@@ -82,7 +82,7 @@
         "level": "partial",
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
-        "receipt": "ab32238df1d3e8a992b516d357284c1332b94747618e72a76ef162b96b5124ae",
+        "receipt": "ed623f18d13aebd929c282cc5fed948021919c23c67f8abda1c1b011302b1a07",
         "verifiedAt": null
       },
       {
@@ -464,14 +464,6 @@
         "verifiedAt": null
       },
       {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2026-12-29T18:23:58.235Z"
-      },
-      {
         "id": "fc4g-1f2mc3",
         "level": "original",
         "kind": "official-opening-offer",
@@ -633,11 +625,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "current",
+        "level": "original",
         "kind": "current-approved-source-page",
-        "reason": "source-read-within-24h",
+        "reason": "source-older-than-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-29T18:17:03.885Z"
+        "verifiedAt": "2026-12-14T11:05:08.493Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -1324,9 +1316,9 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-fd2f2315cbbc456e579c",
+  "inputFeedVersion": "ff1-34b785b97dce1c18b169",
   "assessedCount": 155,
-  "finalCount": 155,
+  "finalCount": 154,
   "assessedIds": [
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1541,7 +1533,6 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -1641,7 +1632,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "a5aef6d76bfca1beaa6c9be3402616bd7accf680da157fb5462432074a7902c0",
+  "finalAssessedCoreHash": "f7d4b6b540bd425aec03ee9a6d04de35b86524b6d92b5b0d32cfc18b4952d64a",
   "source": [
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -2551,21 +2542,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "meta-ig-17957451630296459",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
       "id": "fc4g-1f2mc3",
       "status": "review",
       "quarantineEligible": false,
@@ -2817,7 +2793,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -2832,7 +2808,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "g2-awsiz4",
@@ -2881,7 +2857,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -2892,14 +2868,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
-        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
-        "verifiedAt": "2026-12-29T18:17:03.885Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "power-food-59969e313103",
@@ -3092,7 +3061,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-1g2bha9",
@@ -3107,7 +3076,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-aekytk",
@@ -3122,7 +3091,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-1ivo36q",
@@ -3137,7 +3106,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "g2-ezkkws",
@@ -4846,11 +4815,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17957451630296459",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "fc4g-1f2mc3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5880,7 +5844,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -5994,7 +5958,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -6378,11 +6342,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 155,
+      "assessedCount": 154,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 155,
+      "keptCount": 154,
       "assessments": [
         {
           "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -6721,12 +6685,6 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "meta-ig-17957451630296459",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -6820,7 +6778,7 @@
           "id": "benefit-drei-plus-b23e1ae26ce0bac1",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -6934,7 +6892,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -7318,66 +7276,23 @@
     }
   },
   "expired": [],
-  "corrections": [
+  "corrections": [],
+  "quarantined": [
     {
       "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-29T18:23:58.235Z",
-        "checkedAt": "2026-12-29T18:23:58.235Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2026-12-30T18:11:38.503Z",
-      "method": "current-lieferando-offer"
+      "kind": "lieferando-current-offer-unverified",
+      "decision": {
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
+      }
     }
   ],
-  "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "verifiedAt": "2026-12-29T18:23:58.235Z",
-          "checkedAt": "2026-12-29T18:23:58.235Z",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "currentRead": true
-        },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-        "correctionLineage": {
-          "version": 1,
-          "dealId": "meta-ig-17957451630296459",
-          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
-          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-          "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "sourceKind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "approvedAt": "2026-11-19T14:49:43.789Z",
-          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-          "checkedAt": "2026-12-29T18:23:58.235Z"
-        }
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
       }
     ],
     "restored": [],
@@ -7436,7 +7351,6 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -7455,6 +7369,7 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
+    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
