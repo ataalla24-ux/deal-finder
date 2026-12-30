@@ -42,6 +42,22 @@ export function batchSelection(snapshot,current) {
 export function privateVersions(sha,snapshot,root=process.cwd(),secret=process.env.DISCOVERY_STATE_KEY) {
   const versions=new Map();
   if(!snapshot.mediaBacklog.some(e=>e.privateWork))return versions;
+  const {state:prior}=readArchivedInstagram(sha,root,secret);
+  const selected=new Map(snapshot.mediaBacklog.filter(e=>e.privateWork).map(e=>[id(e),e]));
+  for(const row of prior.queue) {
+    const k=id(row), wanted=selected.get(k);
+    if(!wanted || row.kind==='ad' || row.item.timestamp!==wanted.item.timestamp
+        || row.item.media_type!==wanted.item.media_type || inactive.has(row.reason)
+        || isArchived(source,row))continue;
+    // A redacted row alone cannot disambiguate concurrent revisions.
+    versions.set(k,versions.has(k) ? null : {key:row.key,version:row.version});
+  }
+  return versions;
+}
+
+// Read authenticated data from a historical tree without executing its
+// code. Only ciphertext is written to the temporary directory.
+export function readArchivedInstagram(sha,root=process.cwd(),secret=process.env.DISCOVERY_STATE_KEY) {
   if(!/^[a-f0-9]{40}$/.test(sha))invalid();
   const dir='source-state/discovery-work/meta-instagram/';
   const git=(args,input)=>execFileSync('git',args,{cwd:root,input,stdio:['pipe','pipe','pipe'],
@@ -72,17 +88,9 @@ export function privateVersions(sha,snapshot,root=process.cwd(),secret=process.e
       if(pack[off++]!==10)invalid();
     }
     if(off!==pack.length)invalid();
-    const {state:prior}=readInstagramPublicationState({root:temp,key:secret});
-    const selected=new Map(snapshot.mediaBacklog.filter(e=>e.privateWork).map(e=>[id(e),e]));
-    for(const row of prior.queue) {
-      const k=id(row), wanted=selected.get(k);
-      if(!wanted || row.kind==='ad' || row.item.timestamp!==wanted.item.timestamp
-          || row.item.media_type!==wanted.item.media_type || inactive.has(row.reason)
-          || isArchived(source,row))continue;
-      // A redacted row alone cannot disambiguate concurrent revisions.
-      versions.set(k,versions.has(k) ? null : {key:row.key,version:row.version});
-    }
-    return versions;
+    const {state,digest}=readInstagramPublicationState({root:temp,key:secret});
+    if(!state || !digest)invalid();
+    return {state,digest};
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 }
 const inactive=new Set(['age-window-unreviewed','version-changed','metadata-missing','historical-current-proof-required']);

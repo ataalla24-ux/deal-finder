@@ -11,6 +11,7 @@ on:
         options:
           - '52637369085'
           - '52640956617'
+          - '52825405975'
 
 concurrency:
   group: deal-state-writer
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   reconcile:
-    if: github.ref == 'refs/heads/main' && (inputs.dispatch_run == '52637369085' || inputs.dispatch_run == '52640956617')
+    if: github.ref == 'refs/heads/main' && (inputs.dispatch_run == '52637369085' || inputs.dispatch_run == '52640956617' || inputs.dispatch_run == '52825405975')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -45,16 +46,23 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin 5f3a90927f842b00eff6489da17bc914b298cf62 a4835537f05f07eb80578ec93ac9d51b9d8696a8
           node --test scripts/test-reconcile-power-slack-receipt.mjs
+      - name: Verify the four original December 30 Instagram deliveries
+        if: inputs.dispatch_run == '52825405975'
+        run: |
+          git fetch --no-tags --depth=1 origin 433c96fd587f3decc808078957c827040be16eec 028c64ca25e40365be3dd2e863dcebe2f33f09e1
+          node --test scripts/test-instagram-dec30-receipts.mjs scripts/test-reconcile-instagram-dec30.mjs
       - name: Match the current encrypted outbox with the exact original and delivery
         id: receipt
         env:
           DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISPATCH_RUN: ${{ inputs.dispatch_run }}
           DISCOVERY_STATE_REQUIRED: '1'
         run: |
           node scripts/discovery-work.mjs preflight
-          case "$RECEIPT_SOURCE" in
-            power) node scripts/reconcile-power-slack-receipt.mjs ;;
-            meta-instagram) node scripts/reconcile-confirmed-slack-receipt.mjs ;;
+          case "$DISPATCH_RUN" in
+            52640956617) node scripts/reconcile-power-slack-receipt.mjs ;;
+            52637369085) node scripts/reconcile-confirmed-slack-receipt.mjs ;;
+            52825405975) FREEFINDER_DEAL_IMAGE_PILOT=1 FREEFINDER_GENERATED_DEAL_PHOTOS=0 node scripts/reconcile-instagram-dec30.mjs ;;
             *) exit 1 ;;
           esac
       - name: Persist the authenticated delivery receipt
