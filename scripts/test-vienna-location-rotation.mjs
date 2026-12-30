@@ -114,6 +114,21 @@ test('priority rotates between districts, grouping shared sites without inventin
   assert.equal(first.size,3);
 });
 
+test('a sparse district gets more homepage checks with the same 200 slots and no new provider',async()=>{
+  const rows=Array.from({length:690},(_,i)=>merchant(i+1,{
+    postcode:String(1010+i%23*10),website:'https://cafe'+i+'.example/',
+  }));
+  const deals=Array.from({length:22*8},(_,i)=>({id:'deal-'+i,postalCode:1010+i%22*10,title:'Pizza 1+1'}));
+  const files={'docs/deals.json':{deals},'docs/deal-map-locations.json':{locations:[]}};
+  const {report,calls}=await simulate({rows,research:{},files,response:url=>html(url,'<title>Café</title>')});
+  const {districtsSelected,selectedByDistrict}=report.districtRotation;
+  assert.equal(districtsSelected,23);
+  assert.equal(report.totalPageSlotsUsed,200);
+  assert.equal(calls.length,400);
+  assert.equal(new Set(calls).size,400);
+  assert.ok(selectedByDistrict[23]>=2*selectedByDistrict[22]);
+});
+
 test('one existing refresh detects new and renamed venues and does not restart their priority on a later refresh',async()=>{
   const old=merchant(1,{name:'Old Café',observedAt:at(-9)});
   const files={[D]:{generatedAt:at(-9),merchants:[old]}};

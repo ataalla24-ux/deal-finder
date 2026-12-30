@@ -1,7 +1,10 @@
+import { districtAccountReads } from '../scraper/vienna-district-accounts.js';
+import { activeDealCounts } from '../scraper/vienna-district-deals.js';
+import { districtReport, districtWebsites } from '../scraper/vienna-district-rotation.js';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { officialInventory } from '../scraper/vienna-official-categories.js';
 import { coverageSnapshot } from './vienna-coverage-snapshot.mjs';
-import { auditLocations, readResearchInputs } from '../scraper/vienna-location-research.js';
+import { auditLocations, readResearchInputs, researchLocations } from '../scraper/vienna-location-research.js';
 import { validPlan, paths, clockDay } from '../scraper/vienna-search-plan.js';
 
 const root = new URL('../', import.meta.url);
@@ -20,14 +23,24 @@ if(scan.report?.status==='completed') {
 }
 const power=read('docs/power-scraper-report.json');
 report.officialCategories=officialInventory(scan,power,now);
+const research=readResearchInputs(read);
 const audit = auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
   offers:inputs.offerState, power,
-  scans:inputs.instagramScanState, inputs:readResearchInputs(read), now});
+  scans:inputs.instagramScanState, inputs:research, now});
 report.locationResearch = audit.summary;
 const plan=read(paths.plan);
 const web=read(paths.web).entries;
 const checks=read(paths.checks).entries;
 const today=clockDay(now);
+// Aggregate actual same-day reads only. Reservations, stale reports and
+// globally active hashtags are not successful district observations.
+const {directory}=researchLocations(inputs.directory,research,now);
+const webEvidence=districtWebsites(directory,inputs.websiteState,now);
+const optional=file=>{try {return read(file);} catch {return null;}};
+const feed=optional('docs/deals.json'), map=optional('docs/deal-map-locations.json');
+const counts=Array.isArray(feed?.deals) && Array.isArray(map?.locations) ? activeDealCounts(feed,map,now) : null;
+const accounts=districtAccountReads(optional('docs/vienna-discovery-accounts.json'),inputs.instagramScanState,now);
+report.dailyDistricts={day:today,...districtReport(webEvidence,counts,accounts)};
 const inDay=entry=>entry && Number.isFinite(Date.parse(entry.at)) && Date.parse(entry.at)<=+now
   && clockDay(new Date(entry.at))===today;
 const items=validPlan(plan,now)?plan.items:[];
@@ -62,6 +75,13 @@ if (args[0] === '--write') {
 }
 if (args[0]==='--summary') {
   const c=audit.summary;
+  const coverage=report.dailyDistricts;
+  console.log(coverage.day+' · Erfolgreiche Abrufe in '+coverage.covered+' von 23 Bezirken (Website oder vollständiger Instagram-Abruf).');
+  if(coverage.missing.length) console.log('Noch ohne bestätigten Abruf: '+coverage.missing.join(', ')+'.');
+  console.log('\n| Bezirk | Lokale Deals laut Feed | Websites geprüft | Lesbar | Vollständige Profilabrufe |');
+  console.log('| --- | ---: | ---: | ---: | ---: |');
+  for(const r of coverage.rows) console.log('| '+[r.district,r.activeDeals??'–',r.websiteChecks,r.readableWebsites,r.completedAccounts].join(' | ')+' |');
+  console.log('');
   if(report.dailyWebsites) {
     const r=report.dailyWebsites;
     console.log(r.day+' · '+r.checked+' von '+r.paths+' Seiten geprüft, '+r.readable+' lesbar, '+

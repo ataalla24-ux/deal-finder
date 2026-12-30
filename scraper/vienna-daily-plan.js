@@ -1,3 +1,4 @@
+import { districtWebsites, districtOrder, districtReport } from './vienna-district-rotation.js';
 import { reservationGroups } from './vienna-reservation-status.js';
 import { cityPages } from './vienna-official-categories.js';
 import { fillSpare,completeQueue } from './vienna-subpage-queue.js';
@@ -88,40 +89,16 @@ export function mergeDaily(ledger,state,offerState,now) {
   return url=>!denied.has(siteHost(url)) && !held.has(pathKey(url)) && !uncertain.has(hash(siteHost(url)));
 }
 
-// Give one ordinary, unambiguous homepage per district an early turn.
-// This changes order only. Due promotions, shared hosts under time pressure,
-// released jobs and previously productive sources keep their precedence.
-function districtLeads(ranked,directory,state,now,used,protectedHosts) {
-  const districts=new Map(), seen=Array(24).fill(0);
-  for(const {website,rotationDistrict:d} of directory.merchants) {
-    if(!website) continue;
-    const valid=Number.isInteger(d) && d>=1 && d<=23;
-    districts.set(website,valid && (!districts.has(website) || districts.get(website)===d)?d:0);
-  }
-  for(const [url,d] of districts) {
-    const row=state[url];
-    if(d && row?.status==='ok' && today(row.checkedAt,now)) seen[d]++;
-  }
-  const tiers=new Map();
-  for(const row of ranked) {
-    const {task,paths,priority}=row;
-    if(!task.homepageMerchant || task.pinnedFood || task.route || task.reopenedAt || paths!==1 || ![10,25,35].includes(priority)) continue;
-    if(!tiers.has(priority)) tiers.set(priority,new Map());
-    const candidates=tiers.get(priority);
-    const d=districts.get(task.url);
-    if(!d || candidates.has(d) || used.has(siteHost(task.url)) || protectedHosts.has(siteHost(task.url))) continue;
-    candidates.set(d,row);
-  }
-  // Prefer districts with fewer successful reads today. Break ties in
-  // favour of Simmering and Donaustadt, rotating the rest every hour.
-  const slot=Math.floor(+now/hourMs);
-  const tie=d=>d===11?-2:d===22?-1:(d+slot)%23;
-  const leads=new Map();
-  for(const candidates of tiers.values()) {
-    [...candidates].sort(([a],[b])=>seen[a]-seen[b] || tie(a)-tie(b))
-      .forEach(([,row],index)=>leads.set(row,index));
-  }
-  return leads;
+// Use only already admitted, unambiguous homepages. Shared hosts under
+// time pressure, release slots and separate retry limits remain protected.
+function districtLeads(ranked,web,counts,slot,used,protectedHosts) {
+  const pool=ranked.filter(({task,paths})=>{
+    if(!task.homepageMerchant || task.pinnedFood || task.route || task.reopenedAt || paths!==1) return false;
+    const host=siteHost(task.url);
+    return !used.has(host) && !protectedHosts.has(host);
+  });
+  const order=districtOrder(pool,r=>web.district(r.task.url),counts,slot,web.reads,web.attempts);
+  return new Map(order.map(({row,first},index)=>[row,{first,index}]));
 }
 
 export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed,city=false}) {
@@ -345,10 +322,16 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
     expedite.add(task);
     protectedHosts.add(host);
   }
-  const order=r=>r.paths>=left?0:expedite.has(r.task)?1:2;
-  const leads=districtLeads(ranked,directory,state,now,used,protectedHosts);
-  ranked.sort((a,b)=>order(a)-order(b) || b.paths-a.paths || b.priority-a.priority
-    || (leads.get(a)??24)-(leads.get(b)??24));
+  const web=districtWebsites(directory,state,now);
+  const offset=slot+Date.parse(localDay)/86400000;
+  const leads=districtLeads(ranked,web,inputs.activeDeals,offset,used,protectedHosts);
+  // Fill missing districts across all slots of the local day. A failed
+  // request is not coverage: try another eligible site on a later pass.
+  const order=r=>r.paths>=left?0:expedite.has(r.task)?1:leads.get(r)?.first?2:3;
+  ranked.sort((a,b)=>order(a)-order(b) ||
+    (order(a)===2 ? leads.get(a).index-leads.get(b).index : 0) ||
+    b.paths-a.paths || b.priority-a.priority ||
+    (leads.get(a)?.index??ranked.length)-(leads.get(b)?.index??ranked.length));
   for(const {task} of ranked) {
     if(tasks.length>=limit) break;
     const host=siteHost(task.url);
@@ -399,6 +382,7 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
     }
     report.queue.unused=cap-tasks.length;
   }
+  report.districtWebsites=districtReport(web,inputs.activeDeals);
   report.selectedHomes=count(tasks)-(report.city?.selected||0);
   report.selectedOffers=tasks.length-report.selectedHomes-report.xml.selected-(report.city?.selected||0);
   return {tasks,report,slot,localDay,subpageQueue};

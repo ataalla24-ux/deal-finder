@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { districtWebsites } from '../scraper/vienna-district-rotation.js';
 import { dailyPlan, reserveDaily, finishDaily, mergeDaily, stableDeals,
   dailyCompletion,recordDailyStart,recordDailyCompletion,sealDailyCompletion,recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 
@@ -371,17 +372,20 @@ test('positive ranking breaks ties without changing allocation, host holds or la
 test('first ordinary slot spans 23 verified districts within the same share, never promoting a held address',()=>{
   const data=base(sites(552));
   data.directory.merchants.forEach((m,i)=>{m.rotationDistrict=1+Math.floor(i/24);});
+  data.inputs.activeDeals=Array(24).fill(9);
+  data.inputs.activeDeals[6]=0;
+  data.inputs.activeDeals[13]=1;
   const first=prepare(data,blank(),start).plan;
   const buckets=first.tasks.map(t=>t.homepageMerchant.rotationDistrict);
   assert.equal(first.tasks.length,23);
   assert.equal(new Set(buckets).size,23);
-  assert.deepEqual(buckets.slice(0,2),[11,22]);
+  assert.deepEqual(buckets.slice(0,2),[6,13]);
   const firstUrl=first.tasks[0].url;
   const held=prepare(data,blank(),start,{[firstUrl]:ok(stamp(-4),{retryAt:stamp(2)})}).plan;
   assert.ok(held.tasks.every(t=>t.url!==firstUrl));
-  assert.equal(held.tasks[0].homepageMerchant.rotationDistrict,11);
+  assert.equal(held.tasks[0].homepageMerchant.rotationDistrict,6);
   const recent=prepare(data,blank(),at(1),{[firstUrl]:ok(stamp(0))}).plan;
-  assert.equal(recent.tasks[0].homepageMerchant.rotationDistrict,22);
+  assert.equal(recent.tasks[0].homepageMerchant.rotationDistrict,13);
 });
 
 test('late authenticated completions reconcile an interrupted older slot after a later slot finished',()=>{
@@ -481,4 +485,52 @@ test('joined interruption releases only its exact untouched suffix and persisted
     assert.throws(()=>recoverDailyCompletion(reservation,{...proof,...bad},at(1)),/interruption receipt/);
   assert.equal(recoverDailyCompletion(reservation,{...proof,claim:'not-the-claim'},at(1)),reservation);
   assert.equal(recoverDailyCompletion(reservation,interruptedCompletion(reservation,live,null,4),at(1)).unconfirmed.length,4);
+});
+
+test('small hourly slices complete the district sweep before extra turns, then favor scarce deals',()=>{
+  const data=base(sites(288));
+  data.directory.merchants.forEach((m,i)=>{m.rotationDistrict=i%23+1;});
+  data.inputs.activeDeals=Array(24).fill(8);
+  data.inputs.activeDeals[13]=0;
+  let ledger=blank();
+  const turns=[];
+  for(let i=0;i<6;i++) {
+    const {plan,done}=run(data,ledger,at(i));
+    assert.equal(plan.tasks.length,12);
+    turns.push(...plan.tasks.map(t=>t.homepageMerchant.rotationDistrict));
+    ledger=done;
+  }
+  assert.equal(new Set(turns.slice(0,23)).size,23);
+  assert.equal(turns[0],13);
+  assert.ok(turns.filter(d=>d===13).length>turns.filter(d=>d===11).length);
+  assert.equal(prepare(data,ledger,at(6)).plan.report.districtWebsites.covered,23);
+  assert.equal(prepare(data,ledger,at(24)).plan.report.districtWebsites.covered,0);
+});
+
+test('one blocked district stays visible and a failed page cannot count for a new day or a shared URL',()=>{
+  const data=base(sites(72));
+  const rows=data.directory.merchants;
+  rows.forEach((m,i)=>{m.rotationDistrict=i<2?20:i===2?3:4;});
+  rows.push({...rows[2],rotationDistrict:7});
+  const state={
+    [home(1)]:{status:'deferred',checkedAt:stamp(0),retryAt:stamp(12),httpStatus:429},
+    [home(3)]:ok(stamp(0)),[home(4)]:ok(stamp(0))
+  };
+  const {plan}=prepare(data,blank(),at(1),state);
+  const c=plan.report.districtWebsites;
+  assert.equal(c.covered,1);
+  assert.equal(c.rows[19].websiteChecks,1);
+  assert.ok([3,7,20].every(d=>c.missing.includes(d)));
+  assert.equal(plan.tasks[0].url,home(2));
+  assert.ok(!plan.tasks.some(t=>t.url===home(1)));
+});
+
+test('a late failure counts once on the run date, never as a successful read or across midnight',()=>{
+  const {directory}=base(sites(2));
+  for(const m of directory.merchants) m.rotationDistrict=20;
+  const state={[home(1)]:{status:'deferred',checkedAt:stamp(23.5)},[home(2)]:ok(stamp(24))};
+  assert.equal(districtWebsites(directory,state,at(23)).attempts[20],0);
+  const reported=districtWebsites(directory,state,at(23),at(24.1));
+  assert.equal(reported.attempts[20],1);
+  assert.equal(reported.reads[20],0);
 });

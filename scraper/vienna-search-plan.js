@@ -2,6 +2,7 @@ import { locationKey, researchLocations, readResearchInputs, researchUrl } from 
 import { merchantProfileEvidence, merchantCoverageProfile } from './vienna-merchant-discovery.js';
 import { searchAddress, hasDirectoryAddress } from './vienna-search-addresses.js';
 import { lookupVenueHints } from './vienna-search-catalog.js';
+import { activeDealCounts } from './vienna-district-deals.js';
 
 const day=86400000;
 const object=value=>value!==null && typeof value==='object' && !Array.isArray(value);
@@ -40,6 +41,15 @@ export function readVenueData(read) {
     web:read(paths.web),checks:read(paths.checks),plan:read(paths.plan)};
   for(const bucket of [data.web,data.checks]) if(bucket?.version!==1||!object(bucket.entries))
     throw Error('Missing Vienna search history');
+  // Optional ranking inputs only. A missing feed is not evidence that any
+  // particular district is underserved. Keep mandatory checks above strict.
+  try {
+    const feed=read('docs/deals.json',null), map=read('docs/deal-map-locations.json',null);
+    if(Array.isArray(feed?.deals) && Array.isArray(map?.locations)) {
+      data.feed=feed;
+      data.map=map;
+    }
+  } catch { /* The reservation CLI's file reader throws on missing files. */ }
   return data;
 }
 
@@ -89,43 +99,47 @@ export function searchTerm(venue) {
   return area ? '("'+name+'" "'+area.replace(/\s+1\d\d0$/,'')+'" Wien)' : '';
 }
 
-function balanced(rows,n,dayId) {
+function balanced(rows,n,dayId,prefer=new Set()) {
   const buckets=Array.from({length:24},()=>[]);
   for(const venue of rows) buckets[venue.district||0].push(venue);
+  const order=Array.from({length:24},(_,j)=>(j+dayId)%24)
+    .sort((a,b)=>Number(prefer.has(b))-Number(prefer.has(a)));
   const out=[];
   for(let i=0;out.length<Math.min(n,rows.length);i++) {
-    for(let j=0;j<24 && out.length<n;j++) {
-      const row=buckets[(j+dayId)%24][i];
+    for(const d of order) {
+      if(out.length>=n) break;
+      const row=buckets[d][i];
       if(row) out.push(row);
     }
   }
   return out;
 }
 
-// District weights use the actual unresolved and usable locations, never an
-// inferred address. Count follow-ups and web searches inside the local sample.
-// The shared deficits also prevent every sub-list selecting the same district.
-function districtAllocator(rows,ordinal) {
-  const size=Array(24).fill(0),taken=Array(24).fill(0);
-  for(const v of rows) size[v.district||0]++;
-  return (pool,n)=>{
-    const groups=Array.from({length:24},()=>[]);
-    for(const v of pool) groups[v.district||0].push(v);
-    const out=[];
-    while(out.length<n) {
-      let next=-1,score=0;
-      for(let j=0;j<24;j++) {
-        const d=(j+ordinal)%24;
-        if(!groups[d].length) continue;
-        const weight=size[d]/(1+taken[d]);
-        if(weight>score) { next=d; score=weight; }
+// A district's first place comes before repeats. Low deal supply then matters
+// more than a large directory. Unknown addresses never count as a 24th district.
+function districtPicks(pool,n,ordinal,counts,{previous=[],prefer=new Set(),web=false}={}) {
+  const groups=Array.from({length:24},()=>[]),taken=Array(24).fill(0);
+  for(const v of pool) groups[v.district].push(v);
+  for(const v of previous) taken[v.district]++;
+  const average=counts.slice(1).reduce((a,b)=>a+b,0)/23;
+  const weights=groups.map((g,d)=>(web?1:Math.sqrt(g.length))/(1+(d?counts[d]:average)));
+  const out=[];
+  while(out.length<n) {
+    let next=-1,bestPriority=-1,score=0;
+    for(let j=0;j<24;j++) {
+      const d=(j+ordinal)%24;
+      if(!groups[d].length) continue;
+      const priority=Number(d>0 && !taken[d] && (web || prefer.has(d)));
+      const weight=weights[d]/(1+taken[d]);
+      if(priority>bestPriority || (priority===bestPriority && weight>score)) {
+        next=d; bestPriority=priority; score=weight;
       }
-      if(next<0) break;
-      out.push(groups[next].shift());
-      taken[next]++;
     }
-    return out;
-  };
+    if(next<0) break;
+    out.push(groups[next].shift());
+    taken[next]++;
+  }
+  return out;
 }
 
 export function reserveVenues(data,now,role,nonce) {
@@ -149,31 +163,47 @@ export function reserveVenues(data,now,role,nonce) {
     return !!(v.direct||v.phone) && ((scan?.next && recent(scan.at,now,21) && !(Date.parse(scan.retryAt)>+now))
       || (hit?.urls?.length && recent(hit.at,now,21) && !(Date.parse(scan?.at)>=Date.parse(hit.at))));
   });
-  const weighted=districtAllocator(rows,ordinal);
-  const follow=weighted(pending,15);
+  const counts=data.feed && data.map ? activeDealCounts(data.feed,data.map,now) : Array(24).fill(0);
+  const available=rows.filter(v=>!recent(data.checks.entries[v.key]?.at,now,7));
+  const freshDistricts=new Set(available.map(v=>v.district));
+  const onlyPending=new Set(pending.map(v=>v.district).filter(d=>d && !freshDistricts.has(d)));
+  const follow=districtPicks(pending,15,ordinal,counts,{prefer:onlyPending});
   const used=new Set(follow.map(r=>r.key));
-  const fresh=rows.filter(r=>!used.has(r.key)&&!recent(data.checks.entries[r.key]?.at,now,7));
+  const fresh=available.filter(r=>!used.has(r.key));
   const oldest=(v)=>data.web.entries[v.key]?.at||'';
   const quality=v=>Number(v.direct || Boolean(v.phone))*2+Number(Boolean(v.address));
   const webPool=fresh.filter(r=>searchTerm(r)&&!recent(oldest(r),now,data.web.entries[r.key]?.status==='failed'?1:30))
     .sort((a,b)=>oldest(a).localeCompare(oldest(b)) || (ordinal%3 ? quality(b)-quality(a) : 0));
-  // 30 gap-weighted + up to 10 newly observed/renamed/opening + 10 rotating.
-  // Reserve changes before ordinary web searches. If those changes are
-  // themselves eligible to search, the same venue occupies only one place.
-  const changes=balanced(fresh.filter(v=>v.change && !recent(history[v.key],now,7)),10,ordinal+6);
-  const changed=new Set(changes.map(v=>v.key));
-  const changeSearches=webPool.filter(v=>changed.has(v.key)).slice(0,3);
-  const web=weighted(webPool.filter(v=>!changed.has(v.key)),12-changeSearches.length);
+  // Twelve web leads are a subset of the local 50. Keep changes eligible
+  // for both uses, but only count the venue once.
+  const candidates=balanced(fresh.filter(v=>v.change && !recent(history[v.key],now,7)),10,ordinal+6);
+  const candidateKeys=new Set(candidates.map(v=>v.key));
+  const regularWeb=webPool.filter(v=>!candidateKeys.has(v.key));
+  // Normally three searches for changes. Fill otherwise unused places from
+  // the same weighted pool if fewer than nine regular venues can be searched.
+  const changeSearches=districtPicks(webPool.filter(v=>candidateKeys.has(v.key)),
+    Math.max(3,12-regularWeb.length),ordinal,counts,{web:true});
+  const web=districtPicks(regularWeb,12-changeSearches.length,ordinal,counts,{web:true,previous:changeSearches});
   const forWeb=new Set([...web,...changeSearches].map(v=>v.key));
-  if(forWeb.size<12) for(const v of webPool) {
-    if(forWeb.size===12) break;
-    if(changed.has(v.key)) forWeb.add(v.key);
-  }
+  // Even with all 15 follow-ups and 12 web places occupied, 23 slots remain.
+  // A repeated change may use a slot only if all missing districts still fit.
+  const fixed=[...follow,...web,...candidates.filter(v=>forWeb.has(v.key))];
+  const missing=new Set(freshDistricts);
+  missing.delete(0);
+  for(const v of fixed) missing.delete(v.district);
+  const changes=candidates.filter(v=>{
+    if(forWeb.has(v.key)) return true;
+    if(!missing.has(v.district) && fixed.length+missing.size>=50) return false;
+    fixed.push(v);
+    missing.delete(v.district);
+    return true;
+  });
+  const changed=new Set(changes.map(v=>v.key));
   const ordinary=fresh.filter(v=>!changed.has(v.key)&&!forWeb.has(v.key));
-  const rotating=balanced(ordinary,10,ordinal+12);
+  const rotating=balanced(ordinary,10,ordinal+12,missing);
   const rotated=new Set(rotating.map(v=>v.key));
-  const gap=weighted(ordinary.filter(v=>!rotated.has(v.key)),
-    50-follow.length-web.length-changes.length-rotating.length);
+  const gap=districtPicks(ordinary.filter(v=>!rotated.has(v.key)),50-fixed.length-rotating.length,
+    ordinal,counts,{previous:[...fixed,...rotating],prefer:missing});
   const selected=[...follow,...web,...changes,...gap,...rotating];
   const items=selected.map(v=>{
     const hints=lookupVenueHints(v.row,{...data,now}).slice(0,8);

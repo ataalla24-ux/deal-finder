@@ -73,6 +73,8 @@ on:
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
       - "scraper/vienna-location-research.js"
+      - "scraper/vienna-daily-plan.js"
+      - "scraper/vienna-district-*.js"
       - "scraper/vienna-search-*.js"
       - "scripts/reserve-vienna-search.mjs"
       - "reviews/vienna-search-*.json"
@@ -207,6 +209,8 @@ on:
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
       - "scraper/vienna-location-research.js"
+      - "scraper/vienna-daily-plan.js"
+      - "scraper/vienna-district-*.js"
       - "scraper/vienna-search-*.js"
       - "scripts/reserve-vienna-search.mjs"
       - "reviews/vienna-search-*.json"
@@ -293,7 +297,7 @@ jobs:
           node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
           node --test scripts/test-discovery-slack-handoff.mjs
           python3 -B scripts/test-church-category.py
-          node --test scripts/test-vienna-daily-worker.mjs scripts/test-weekly-discovery-work.mjs scripts/test-benefit-discovery-work.mjs scripts/test-gutscheine-scraper.mjs
+          node --test scripts/test-vienna-daily-worker.mjs scripts/test-vienna-daily-plan.mjs scripts/test-vienna-daily-district-*.mjs scripts/test-weekly-discovery-work.mjs scripts/test-benefit-discovery-work.mjs scripts/test-gutscheine-scraper.mjs
           node --test scripts/test-pipeline-reliability-nov05.mjs scripts/test-community-intake-dispatch.mjs scripts/test-social-tavily-index.mjs scripts/test-instagram-daily-probe.mjs
 
       - run: node --test scripts/test-coupon-tools-install.mjs

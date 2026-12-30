@@ -1,3 +1,5 @@
+import { activeDealCounts } from '../scraper/vienna-district-deals.js';
+import { districtWebsites, districtReport } from '../scraper/vienna-district-rotation.js';
 import { mapDeclaration,readMapPage,currentRobots } from '../scraper/vienna-yield-map-state.js';
 import { linkReceipt } from '../scraper/vienna-yield-links.js';
 import { viennaYieldOutcomes } from '../scraper/vienna-yield-outcomes.js';
@@ -206,7 +208,14 @@ export async function runDiscovery(options = {}) {
   const rawDirectory=directory;
   const research = researchLocations(directory, inputs, now);
   directory = research.directory;
-  const rotation = districtRotation(directory, now);
+  // Feed and pins influence ordering only. Like yield feedback, they are
+  // local snapshots, not publication dependencies or source permissions.
+  try {
+    const feed=read('docs/deals.json',null), map=read('docs/deal-map-locations.json',null);
+    if(Array.isArray(feed?.deals) && Array.isArray(map?.locations))
+      inputs.activeDeals=activeDealCounts(feed,map,now);
+  } catch { /* Missing optional ranking input: keep fair rotation. */ }
+  const rotation = districtRotation(directory, now, inputs.activeDeals);
   const rules = siteRestrictions(state, offerState, powerReport, now, inputs.checks);
   const homepageMerchants = new Map();
   const imported = new Map();
@@ -521,6 +530,10 @@ export async function runDiscovery(options = {}) {
   }
   if(daily) {
     const out=finishDaily(ledger,reservation,completed,state,offerState,metrics);
+    // Failures use the actual response time. Keep the claim's Vienna date
+    // even if the last response arrived just after midnight.
+    const observed=districtWebsites(directory,state,now,options.now||new Date());
+    out.report.districtWebsites=districtReport(observed,inputs.activeDeals);
     if(intake?.capacityHeld)out.report.storageDeferred=tasks.length-completed.length;
     measureYield({out,ledger,legacyHomes,legacyOffers,now,homepageMerchants,outcomes:inputs.outcomes});
     return out;

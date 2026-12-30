@@ -1056,3 +1056,18 @@ test('website failures use fixed categories, never raw page text or labels from 
     assert.doesNotMatch(JSON.stringify(result),/private-hostname|__proto__/);
   }
 });
+
+test('district report counts verified reads rather than reservations, and uses the existing HTTP slots',async()=>{
+  const merchants=Array.from({length:24},(_,i)=>({...merchant,id:'node/'+(i+1),postcode:String(1010+10*(i%23)),
+    sourceUrl:'https://www.openstreetmap.org/node/'+(i+1),website:'https://wien-'+i+'.example/'}));
+  const deals=Array.from({length:22},(_,i)=>({id:'deal-'+i,postalCode:String(1010+i*10),title:'1+1 Pizza',type:'bogo'}));
+  const files={'docs/deals.json':{deals},'docs/deal-map-locations.json':{locations:[]}};
+  const {result,claims,requests}=await fixture({merchants,files}).run();
+  assert.equal(claims[0].report.districtWebsites.covered,0);
+  assert.equal(result.report.districtWebsites.covered,23);
+  assert.deepEqual(result.report.districtWebsites.missing,[]);
+  assert.equal(result.report.districtWebsites.rows[22].activeDeals,0);
+  assert.equal(result.report.districtWebsites.rows[0].activeDeals,1);
+  assert.equal(result.report.run.attempted,24);
+  assert.equal(requests.length,48);
+});

@@ -182,11 +182,84 @@ test('district deficits, changes and rotation share 50 slots and the same twelve
   assert.equal(slices.rotation.length,10);
   assert.equal(new Set(slices.rotation.map(i=>i.district)).size,10);
   assert.equal(slices.gap.length,30);
-  assert.ok(slices.gap.filter(r=>r.district===10).length>=19);
+  // Even a directory dominated by one district and ten changes there must
+  // leave a place for every other district with an eligible venue.
+  assert.equal(new Set(a.items.map(i=>i.district)).size,23);
+  assert.equal(new Set(a.items.filter(i=>i.web).map(i=>i.district)).size,10);
   assert.ok(validPlan(a,now));
   const later=reserve({...data,plan:a},next);
   assert.ok(later.items.filter(i=>i.allocation==='change').every(i=>!a.history[i.key]));
   const empty=reserve(fixture());
   assert.equal(empty.items.filter(i=>i.allocation==='gap').length,40);
   assert.equal(empty.items.filter(i=>i.allocation==='rotation').length,10);
+});
+
+test('reserve one place per district even when all web leads and new venues are concentrated',()=>{
+  const pending=Array.from({length:15},(_,i)=>row(1+i,{postcode:'1100'}));
+  const crowded=Array.from({length:100},(_,i)=>row(101+i,{postcode:'1100',
+    ...(i<10?{directoryChange:'new-entry',firstObservedAt:at(-1)}:{})}));
+  // Generic names can be checked locally but cannot generate search terms.
+  const sparse=Array.from({length:23},(_,i)=>row(301+i,{name:'Cafe',postcode:String(1010+10*i)}));
+  const data=fixture([...pending,...crowded,...sparse]);
+  for(const v of pending) data.checks.entries[locationKey(v)]={at:at(-1),next:'https://jasmin.at/'};
+  const plan=reserve(data);
+  assert.ok(validPlan(plan,now));
+  assert.equal(plan.items.length,50);
+  assert.equal(plan.items.filter(i=>i.web).length,12);
+  assert.equal(plan.items.filter(i=>pending.some(p=>i.id===p.id)).length,15);
+  assert.ok(plan.items.filter(i=>i.web).every(i=>i.district===10));
+  assert.deepEqual(new Set(plan.items.map(i=>i.district)),new Set(sparse.map((_,i)=>i+1)));
+});
+
+test('a sole due follow-up is covered, no quota overrides retry dates, moderation or recent checks',()=>{
+  const crowded=Array.from({length:80},(_,i)=>row(i+1,{postcode:'1010',address:'Kleine Gasse '+(i+1)}));
+  const only=row(101,{postcode:'1230'}),later=row(102,{postcode:'1220'}),
+    checked=row(103,{postcode:'1210'}),hidden=row(104,{postcode:'1200',name:'Hidden Jasmin'});
+  const data=fixture([...crowded,only,later,checked,hidden]);
+  for(const v of [...crowded.slice(0,20),only,later])
+    data.checks.entries[locationKey(v)]={at:at(-1),next:'https://jasmin.at/'};
+  data.checks.entries[locationKey(later)].retryAt=at(1);
+  data.checks.entries[locationKey(checked)]={at:at(-1)};
+  data.inputs.moderation.hiddenDeals=[{text:hidden.name}];
+  const plan=reserve(data);
+  assert.ok(validPlan(plan,now));
+  assert.equal(plan.items.filter(i=>i.district===23&&!i.web).length,1);
+  assert.deepEqual(new Set(plan.items.map(i=>i.district)),new Set([1,23]));
+});
+
+test('active deals affect both the local sample and scarce web places, never an existing reservation',()=>{
+  const data=fixture(Array.from({length:230},(_,i)=>row(1+i,{postcode:String(1010+10*(i%23))})));
+  const feed={deals:[]},map={locations:[]};
+  for(let d=1;d<=23;d++) {
+    const dealIds=[];
+    for(let i=0;i<5;i++) {
+      const id='deal-'+d+'-'+i;
+      dealIds.push(id);
+      feed.deals.push({id,title:'Pizza zum Abholen',type:'rabatt',validUntil:d<=11?'2026-12-31':'2026-12-13'});
+    }
+    map.locations.push({id:'location-'+d,address:'Gasse 1, '+(1000+d*10)+' Wien',dealIds});
+  }
+  const files={'docs/deal-moderation.json':data.inputs.moderation,'docs/instagram-merchant-registry.json':data.inputs.registry,
+    [paths.web]:data.web,[paths.checks]:data.checks,[paths.plan]:data.plan,'reviews/vienna-merchant-directory.json':data.directory,
+    'docs/deals.json':feed,'docs/deal-map-locations.json':map};
+  const read=(file,fallback)=>files[file]??fallback;
+  const plan=reserve(readVenueData(read));
+  assert.ok(validPlan(plan,now));
+  assert.equal(plan.items.length,50);
+  assert.equal(new Set(plan.items.map(i=>i.district)).size,23);
+  const web=plan.items.filter(i=>i.web);
+  assert.equal(web.length,12);
+  assert.deepEqual(new Set(web.map(i=>i.district)),new Set(Array.from({length:12},(_,i)=>i+12)));
+  assert.ok(plan.items.filter(i=>i.district>=12).length>30);
+  assert.equal(JSON.stringify(plan).includes('Pizza zum Abholen'),false);
+  for(const path of ['docs/deals.json','docs/deal-map-locations.json']) {
+    const absent=readVenueData((file,fallback)=>{
+      if(file===path) throw new Error('unavailable');
+      return read(file,fallback);
+    });
+    assert.deepEqual(reserve(absent),reserve(data));
+    const checks=reserve({...absent,plan},now,'checks','second-checks');
+    assert.deepEqual(checks.items,plan.items);
+    assert.deepEqual(checks.history,plan.history);
+  }
 });

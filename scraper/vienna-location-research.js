@@ -1,3 +1,4 @@
+import { districtOrder } from './vienna-district-rotation.js';
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { merchantCoverageWebsite, merchantCoverageProfile, merchantProfileEvidence, sameResearchProof } from './vienna-merchant-discovery.js';
@@ -232,7 +233,7 @@ export function siteRestrictions(websites,offers,power,now,checks={},daily=false
   };
 }
 
-export function districtRotation(directory, now) {
+export function districtRotation(directory, now, counts) {
   const sites=new Map();
   for(const row of directory.merchants) {
     if(!row.website) continue;
@@ -258,6 +259,8 @@ export function districtRotation(directory, now) {
       const at=group.findIndex(task=>details(task)?.priority);
       if(at>0)group.unshift(...group.splice(at,1));
     }
+    if(counts?.some(Boolean))
+      return districtOrder([...buckets.values()].flat(),district,counts,date).map(r=>r.row);
     const order=[...buckets.keys()].sort((a,b)=>(a+date)%24-(b+date)%24);
     const result=[];
     for (let i=0; result.length<ranked.length;i++) {
