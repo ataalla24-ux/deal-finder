@@ -163,6 +163,20 @@ test('a concurrent exact delivery predating the media run closes exactly one out
   assert.throws(()=>mergeDiscoveryPublication(base,central,duplicate),/conflicting-discovery-candidate/);
 });
 
+test('only an exact replay of the balanced receipt may be rebased over new media work',()=>{
+  const start=graph(null,[[post,original]],first);
+  const worker=graph(start,[],later);
+  const staged=mergeDiscoveryPublication(start,worker,delivered(start));
+  const newer={...worker,owner:'next-run',mediaCache:{newer:true}};
+  const result=mergeDiscoveryPublication(worker,newer,staged);
+  assert.deepEqual(result,{...staged,owner:newer.owner,mediaCache:newer.mediaCache});
+  assert.deepEqual(mergeDiscoveryPublication(worker,staged,newer),result);
+  for(const delta of [{counts:{...staged.counts,closed:staged.counts.closed+1}},
+    {owner:'other'}, {receipts:{}}, {mediaCache:{unrelated:true}}, {queue:[{key:'competing-item'}]}]) {
+    assert.throws(()=>mergeDiscoveryPublication(worker,newer,{...staged,...delta}),/concurrent-discovery-producer-change/);
+  }
+});
+
 test('Central may finish the preceding draft while the collector is already preparing its replacement',()=>{
   const base=graph(null,[[post,original]],first);
   const remote=delivered(base);

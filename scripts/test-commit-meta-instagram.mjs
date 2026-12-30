@@ -497,6 +497,53 @@ test('Meta producer can finish across isolated reports and a downstream Slack ed
   assert.equal(f.git(f.remote,'show','main:scraper/slack-notify.js'),changes['scraper/slack-notify.js']);
   assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
 });
+const dailyPath='reviews/2026-12-30-daily-blog.json';
+const editorial={date:'2026-12-30',updates:[{slug:'restaurant-gutscheine-wien',change:'Öffnungszeiten geprüft.',
+  sourceUrls:['https://example.invalid/angebote'],checkedAt:'2026-12-30T09:56:35+01:00'}]};
+const pushFile='referrals-worker/src/daily-push.js';
+test('upstream preserves simultaneous editorial notes and notification changes without publishing anything outside Meta',t=>{
+  const f=fixture(t,{[pushFile]:'// prior'});
+  const never='throw Error("notification worker must not be loaded");';
+  const parent=f.advance({[dailyPath]:editorial,[pushFile]:never,
+    'merchant-worker/test/daily-push-runtime.test.js':never,'scripts/test-blog-weekend.mjs':never});
+  const denied=f.run(all,{...producer,GITHUB_WORKFLOW:'Central Deal Dispatch'});
+  assert.equal(denied.status,1);
+  assert.equal(f.main(),parent);
+  const done=f.run(all,producer);
+  assert.equal(done.status,0,done.log);
+  assert.equal(f.git(f.remote,'rev-parse','main^'),parent);
+  assert.deepEqual(f.read(dailyPath),editorial);
+  assert.equal(f.git(f.remote,'show','main:'+pushFile),never);
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+  assert.ok(f.git(f.remote,'diff','--name-only',parent,'main').split('\n')
+    .every(file=>[...metadata,scan,pending,evidence].includes(file)));
+});
+test('new unrelated paths cannot bypass upstream input checks',t=>{
+  const f=fixture(t,{[pushFile]:'// prior'});
+  const reject=files=>{
+    const parent=f.advance(files), result=f.run(all,producer);
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed/);
+    assert.equal(f.main(),parent);
+  };
+  reject({[dailyPath]:{...editorial,date:'2026-12-31'}});
+  reject({[dailyPath]:{...editorial,policy:{}}});
+  reject({[dailyPath]:{...editorial,updates:[{...editorial.updates[0],sourceUrls:['file:///tmp/test']}]}});
+  reject({[dailyPath]:editorial,'referrals-worker/src/other.js':'// unrelated name'});
+  fs.unlinkSync(path.join(f.other,'referrals-worker/src/other.js'));
+  fs.unlinkSync(path.join(f.other,pushFile));
+  reject({});
+  fs.symlinkSync('other.js',path.join(f.other,pushFile));
+  reject({});
+  fs.unlinkSync(path.join(f.other,pushFile));
+  reject({[pushFile]:'// updated','scraper/meta-instagram-deals.js':'// changed collector'});
+});
+test('editing existing daily notes is still a source change',t=>{
+  const f=fixture(t,{[dailyPath]:{...editorial,updates:[]}});
+  const parent=f.advance({[dailyPath]:editorial});
+  assert.equal(f.run(all,producer).status,1);
+  assert.equal(f.main(),parent);
+});
 test('unrelated reports never authorize a mixed runtime change or a symlink',t=>{
   const f=fixture(t);
   const parent=f.advance({'scripts/editorial-revisit.mjs':'// report','scraper/meta-instagram-deals.js':'// changed'});
