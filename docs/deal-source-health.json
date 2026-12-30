@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-30T18:40:19.820Z",
+  "generatedAt": "2026-12-30T18:46:17.194Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-30T11:27:03.193Z",
+        "observedAt": "2026-12-30T18:44:48.035Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-30T22:26:27.840Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-30T11:27:03.193Z",
+        "observedAt": "2026-12-30T18:44:48.035Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-30T11:27:03.193Z",
+        "observedAt": "2026-12-30T18:44:48.035Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-30T18:11:30.679Z",
+      "feedbackUpdatedAt": "2026-12-30T18:43:30.659Z",
       "lastPublicCheck": "2026-12-30T12:34:32.630Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
@@ -604,22 +604,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 331,
-    "uniqueCandidates": 320,
-    "distinctCandidates": 325,
-    "duplicateClusters": 5,
+    "totalCandidates": 335,
+    "uniqueCandidates": 318,
+    "distinctCandidates": 326,
+    "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 65,
-        "totalDeals": 69
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 63,
+        "totalDeals": 69
       }
     ],
     "topMissionSources": [
@@ -630,16 +630,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 65,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 61,
         "totalDeals": 8
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 59,
-        "totalDeals": 3
       },
       {
         "sourceKey": "wien-combined",
@@ -672,22 +672,22 @@
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 37,
+        "coverageScore": 38,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 35,
+        "coverageScore": 36,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
         "coverageScore": 35,
-        "totalDeals": 30,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -702,7 +702,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 74,
-        "totalDeals": 3
+        "totalDeals": 7
       },
       {
         "sourceKey": "wien-combined",
@@ -727,8 +727,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 60,
         "totalDeals": 69
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 54,
+        "totalDeals": 7
       },
       {
         "sourceKey": "wien-combined",
@@ -741,12 +747,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 51,
-        "totalDeals": 3
       },
       {
         "sourceKey": "joe",
@@ -832,109 +832,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 69,
-      "uniqueDeals": 66,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 9,
-      "fresh7dCount": 64,
-      "viennaCount": 57,
-      "foodDrinkCount": 32,
-      "promoCount": 33,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "50 % Rabatt",
-        "1 + 1 Döner GRATIS🔥 An Silvester🎆📍nur in der Rußbergstraße 9, 1210 Wien ⏰ 31.12.2026",
-        "10% Rabattcode LISA10 auf alle Erlebnisse bei crimeclub_alleskrimi Ein spannender Kriminalfall"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-30T17:42:27.514Z",
-        "finishedAt": "2026-12-30T17:49:57.313Z",
-        "observedAt": "2026-12-30T17:49:57.313Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 915,
-          "freshlyVerified": 11,
-          "retained": 58,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-30T17:49:57.313Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 50,
-        "confirmedApproved": 5,
-        "observedPublic": 5
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 27
-        },
-        {
-          "value": "shopping",
-          "count": 25
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 41
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 65,
-      "missionFitScore": 46,
-      "coverageScore": 80,
-      "precisionScore": 61,
-      "sourceWeightScore": 61
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1034,6 +931,109 @@
       "coverageScore": 14,
       "precisionScore": 69,
       "sourceWeightScore": 53
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 69,
+      "uniqueDeals": 63,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 9,
+      "fresh7dCount": 64,
+      "viennaCount": 57,
+      "foodDrinkCount": 32,
+      "promoCount": 33,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "50 % Rabatt",
+        "1 + 1 Döner GRATIS🔥 An Silvester🎆📍nur in der Rußbergstraße 9, 1210 Wien ⏰ 31.12.2026",
+        "10% Rabattcode LISA10 auf alle Erlebnisse bei crimeclub_alleskrimi Ein spannender Kriminalfall"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-30T17:42:27.514Z",
+        "finishedAt": "2026-12-30T17:49:57.313Z",
+        "observedAt": "2026-12-30T17:49:57.313Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 915,
+          "freshlyVerified": 11,
+          "retained": 58,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-30T17:49:57.313Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 50,
+        "confirmedApproved": 5,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 27
+        },
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 41
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 63,
+      "missionFitScore": 46,
+      "coverageScore": 80,
+      "precisionScore": 60,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "joe",
@@ -1139,32 +1139,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 3,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
+      "promoCount": 4,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Tagesgericht und Getränk um 18 € bei Boca",
-        "Mittagsmenü mit Vorspeise und Nachspeise um 12,90 €",
-        "Gratis zum Wiener Silvesterpfad am 31. Dezember"
+        "Bis zu 50 % Rabatt im Winterschlussverkauf",
+        "1+1 Döner gratis an Silvester",
+        "Silvester-Aktionsmenü bei Sibel’s"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-30T11:27:03.193Z",
-        "observedAt": "2026-12-30T11:27:03.193Z",
+        "finishedAt": "2026-12-30T18:44:48.035Z",
+        "observedAt": "2026-12-30T18:44:48.035Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 3,
-          "acceptedDeals": 3
+          "discoveredCandidates": 14,
+          "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1181,19 +1181,23 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.4,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.7,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
       "averageQualityScore": 98,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 5
+        },
+        {
+          "value": "shopping",
+          "count": 1
         },
         {
           "value": "veranstaltung",
@@ -1203,7 +1207,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 2
+          "count": 5
+        },
+        {
+          "value": "bogo",
+          "count": 1
         },
         {
           "value": "gratis",
@@ -1212,13 +1220,13 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 15,
+      "missionFitScore": 65,
+      "coverageScore": 20,
       "precisionScore": 74,
-      "sourceWeightScore": 51
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "gastro2",
@@ -1393,9 +1401,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 38,
       "precisionScore": 35,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gemeinde",
@@ -1461,7 +1469,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 35,
+      "coverageScore": 36,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1529,7 +1537,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -2064,9 +2072,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 58,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "flights",
