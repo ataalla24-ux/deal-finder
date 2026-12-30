@@ -39,6 +39,19 @@ test('inventory counts authenticated versions without exposing their contents or
   assert.equal(result.waitingForResponse,1);
   assert.doesNotMatch(JSON.stringify(result),/123456|private text|testcafe|https:/);
 });
+test('do not attribute other revisions, ID caches or inactive work to a listed version',()=>{
+  const edited=structuredClone(a);
+  edited.item.caption='An updated offer';
+  const review={reviewGap:'truncated-text'};
+  const compat={...state(a,b,c,d),mediaEvidence:{[a.item.id]:review,[b.item.id]:review}};
+  const dataset={source:'meta-instagram',queue:[
+    {...ref(edited),evidence:review,status:'open'},
+    {...ref(c),reason:'historical-current-proof-required',evidence:review,status:'open'},
+    {...ref(d),reason:'pending',status:'open'}],mediaCache:{[d.item.id]:review}};
+  const result=inventory(state(a,b,c,d),compat,dataset,now,{archivedVersion:()=>false,isArchived:()=>false});
+  assert.equal(result.stillListed,4);
+  assert.deepEqual(result.listedReasons,{'unmatched-version':2,'historical-current-proof-required':1,pending:1});
+});
 test('targeted reads retain other pending entries, respect delayed retries and never call a live provider',async()=>{
   const cfg=buildConfig({OPENAI_API_KEY:'fake-offline',META_INSTAGRAM_MEDIA_PROCESS_ALL:'1',
     META_INSTAGRAM_MEDIA_LOCAL_REVIEW:'1',META_INSTAGRAM_MEDIA_LLM_ENABLED:'1',META_INSTAGRAM_MEDIA_VISION_ENABLED:'1',

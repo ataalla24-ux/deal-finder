@@ -47,11 +47,6 @@ export function inventory(snapshot,current,state,now,archive={archivedVersion,is
   const selected=batchSelection(snapshot,current);
   const byVersion=new Map(graphDiscoveryRecords(state).map(r=>[token(r),r]));
   const queue=new Map(state.queue.map(r=>[token(r),r]));
-  const versions=new Map();
-  for(const row of state.queue) {
-    if(row.kind==='ad' || !row.item?.id) continue;
-    const rows=versions.get(id(row))||[]; rows.push(row); versions.set(id(row),rows);
-  }
   const held=new Set(state.receiptPending||[]);
   if(state.inFlight) held.add(token(state.inFlight));
   const result={total:snapshot.mediaBacklog.length,stillListed:selected.size,
@@ -72,19 +67,27 @@ export function inventory(snapshot,current,state,now,archive={archivedVersion,is
     else if(row) status=gapNames.has(row.reason)?row.reason:'open';
     count(result.originalVersions,status);
     if(!selected.has(id(entry))) continue;
-    const active=(versions.get(id(entry))||[]).filter(r=>!archive.isArchived(source,r)
-      && !['age-window-unreviewed','version-changed','metadata-missing'].includes(r.reason));
-    const live=active.length===1 ? active[0] : null;
-    const evidence=live?.evidence||state.mediaCache?.[id(entry)]||current.mediaEvidence?.[id(entry)];
-    const panels=evidence?.panels;
-    if(live && panels && Array.isArray(panels.reviewed) && Array.isArray(live.item.children?.data)) {
-      result.unreviewedPanels+=live.item.children.data.filter((_,i)=>!panels.reviewed.includes(i)).length;
+    // The compatibility cache is keyed by ID only. It can describe a
+    // different revision, even when there is only one active queue row.
+    if(!row || row.kind==='ad' || id(row)!==id(entry)) {
+      count(result.listedReasons,'unmatched-version');
+      continue;
     }
-    const waiting=live && (held.has(token(live))||evidence?.aiFailure?.needsReceipt);
+    if(status==='archived' || ['age-window-unreviewed','version-changed','metadata-missing',
+        'historical-current-proof-required'].includes(row.reason)) {
+      count(result.listedReasons,status);
+      continue;
+    }
+    const evidence=row.evidence;
+    const panels=evidence?.panels;
+    if(panels && Array.isArray(panels.reviewed) && Array.isArray(row.item.children?.data)) {
+      result.unreviewedPanels+=row.item.children.data.filter((_,i)=>!panels.reviewed.includes(i)).length;
+    }
+    const waiting=held.has(key)||evidence?.aiFailure?.needsReceipt;
     if(waiting)result.waitingForResponse++;
-    const reason=waiting?'waiting-for-response':live&&mediaRetryDeferred(live,now)?'retry-delay'
+    const reason=waiting?'waiting-for-response':mediaRetryDeferred(row,now)?'retry-delay'
       :gapNames.has(evidence?.reviewGap)?evidence.reviewGap:evidence?.aiPending?'model-pending':
-      live?.mediaRetry?'media-retry':live?'other-open':'ambiguous-version';
+      row.mediaRetry?'media-retry':evidence?.aiError?'model-error':gapNames.has(row.reason)?row.reason:'other-open';
     count(result.listedReasons,reason);
   }
   return result;

@@ -7,6 +7,7 @@ import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
 import {buildConfig, runMetaInstagramCollector, normalizeGraphMediaItem, normalizeAdLibraryItem} from '../scraper/meta-instagram-deals.js';
 import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
 import {selectEvidenceWindows} from '../scraper/instagram-media-segments.js';
+import {mediaAnalysisIdentity,sealMediaDecision} from '../scraper/instagram-media-identity.js';
 import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
 import {createGraphCheckpoint, graphDiscoveryRecords, originalAdItem} from '../scraper/instagram-media-checkpoint.js';
 import {saveDiscoveryState,loadDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
@@ -804,6 +805,57 @@ test('all OCR and speech segments are screened before excerpting, late condition
   assert.ok(r.cache[779].evidenceWindows.speech.some(v=>v.start===180));
   assert.equal(r.cache[779].reviewGap,'truncated-text');
   assert.equal(r.backlog.length,1);
+});
+
+test('only an authenticated, now complete video excerpt receives one normal review of the reread original',async()=>{
+  const text='Café '.repeat(600).trim();
+  const fixture=(raw=text)=>{
+    const f=videoFixture({duration:12,audio:false});
+    const exec=f.opts.execFileImpl;
+    f.opts.execFileImpl=async(cmd,args)=>cmd==='tesseract'?{stdout:raw}:exec(cmd,args);
+    return f;
+  };
+  const initial=fixture();
+  const original=await videoRun([initial.entry],initial.opts);
+  const prior=original.cache[779], video=prior.segments[0];
+  // The old selector fitted seven chunks at 419 chars plus separators,
+  // dropping the final 59 chars. Recreate that exact signed model input.
+  prior.evidenceWindows.visual=Array.from({length:7},(_,i)=>
+    ({panel:0,at:video.frames[0].at,from:i*420,to:i*420+419}));
+  prior.ocrText=prior.evidenceWindows.visual.map(w=>text.slice(w.from,w.to)).join(' | ');
+  prior.truncatedText=true;
+  prior.reviewGap='truncated-text';
+  delete prior.coverageReceipt;
+  prior.mediaIdentity=mediaAnalysisIdentity(prior.mediaIdentity.digest,prior.ocrText,prior.ocrAnalyzedAt);
+  sealMediaDecision(prior);
+  for (const mode of ['fit','expired','edited','cut-frame','overflow','speech','bad-range','unconfirmed','reread-overflow']) {
+    const saved=structuredClone(prior),source=saved.segments[0];
+    if (mode==='edited') saved.ai.confidence=.94;
+    if (mode==='cut-frame') source.truncatedText=true;
+    if (mode==='overflow') source.frames[1].text='longer';
+    if (mode==='speech') source.voice=[{text:'x'.repeat(961)}];
+    if (mode==='bad-range') saved.evidenceWindows.visual[0].to--;
+    const {entry,opts}=fixture(mode==='reread-overflow'?text+'!!':text);
+    if (mode==='unconfirmed') opts.checkpoint={unconfirmed:()=>true};
+    const inputs=[];
+    const result=await videoRun([entry],{...opts,cache:{779:saved},classifyOcr:async input=>{
+      inputs.push(input);return negative;
+    }},at(mode==='expired'?25:1));
+    assert.equal(result.report.downloadAttempts,Number(mode==='fit'||mode==='reread-overflow'),mode);
+    assert.equal(result.report.aiCalls,Number(mode==='fit'),mode);
+    assert.equal(result.backlog.length,Number(mode!=='fit'),mode);
+    if (mode==='fit') {
+      assert.equal(inputs[0].ocrText,text);
+      assert.equal(inputs[0].visionImages.length,2);
+      assert.equal(result.report.videoFrames,video.frames.length);
+      assert.equal(result.cache[779].coverageReceipt.videos,1);
+    }
+    if (mode==='fit'||mode==='reread-overflow') {
+      const again=await videoRun([fixture().entry],{...opts,cache:result.cache},at(2));
+      assert.equal(again.report.aiCalls,0);
+      assert.equal(again.report.downloadAttempts,0);
+    }
+  }
 });
 
 test('one exceptionally long original is filtered before the configured OCR cap',async()=>{
