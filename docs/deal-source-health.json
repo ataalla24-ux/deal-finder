@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T06:37:01.434Z",
+  "generatedAt": "2026-12-30T07:09:25.826Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-30T06:27:20.630Z",
+      "feedbackUpdatedAt": "2026-12-30T06:56:35.630Z",
       "lastPublicCheck": "2026-12-30T00:27:02.262Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 339,
-    "uniqueCandidates": 328,
-    "distinctCandidates": 333,
+    "totalCandidates": 340,
+    "uniqueCandidates": 329,
+    "distinctCandidates": 334,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -658,9 +658,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 78,
-        "totalDeals": 69,
-        "fresh1dCount": 10
+        "coverageScore": 79,
+        "totalDeals": 70,
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gutscheine",
@@ -684,10 +684,10 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 35,
-        "totalDeals": 30,
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 34,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -733,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 69
+        "sourceWeightScore": 55,
+        "totalDeals": 70
       },
       {
         "sourceKey": "tiktok",
@@ -855,40 +855,40 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-29T21:52:24.568Z",
-        "finishedAt": "2026-12-29T21:56:38.015Z",
-        "observedAt": "2026-12-29T21:56:38.015Z",
+        "startedAt": "2026-12-30T07:05:24.264Z",
+        "finishedAt": "2026-12-30T07:05:45.139Z",
+        "observedAt": "2026-12-30T07:05:45.139Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 42,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
+          "rawCandidates": 3,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 2,
-          "rejectedDeals": 95,
-          "retained": 2
+          "acceptedDeals": 0,
+          "rejectedDeals": 94,
+          "retained": 4
         },
-        "durationMs": 253447,
+        "durationMs": 20875,
         "rejectedByReason": {
           "no-concrete-offer": 67,
-          "non-offer-content": 1,
-          "excluded-promotion-type": 4,
-          "general-recommendation": 7,
           "alcohol-offer": 7,
+          "non-offer-content": 1,
+          "general-recommendation": 7,
+          "excluded-promotion-type": 3,
           "weak-food-offer": 2,
           "post-too-old": 7
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-29T21:56:38.015Z"
+        "lastSuccessfulAt": "2026-12-30T07:05:45.139Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 2,
@@ -921,6 +921,7 @@
         }
       ],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
@@ -935,20 +936,20 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 69,
-      "uniqueDeals": 65,
+      "totalDeals": 70,
+      "uniqueDeals": 66,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 10,
-      "fresh7dCount": 64,
-      "viennaCount": 51,
+      "fresh1dCount": 11,
+      "fresh7dCount": 65,
+      "viennaCount": 52,
       "foodDrinkCount": 31,
-      "promoCount": 35,
+      "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Gratis-Eintritt zum Event bei @coco_bar_vienna",
         "😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €!",
-        "Say hola to our Lunch Deal",
-        "30 % Rabatt auf ALLE Desserts"
+        "Say hola to our Lunch Deal"
       ],
       "lastRun": {
         "status": "degraded",
@@ -981,7 +982,7 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
@@ -995,7 +996,7 @@
         },
         {
           "value": "shopping",
-          "count": 23
+          "count": 24
         },
         {
           "value": "kultur",
@@ -1021,20 +1022,19 @@
         },
         {
           "value": "gratis",
-          "count": 31
+          "count": 32
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 41,
-      "coverageScore": 78,
-      "precisionScore": 55,
-      "sourceWeightScore": 54
+      "missionFitScore": 43,
+      "coverageScore": 79,
+      "precisionScore": 56,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
@@ -1640,7 +1640,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 48,
       "sourceWeightScore": 36
     },
@@ -1708,9 +1708,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "gutscheine",
@@ -2071,9 +2071,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 15,
+      "coverageScore": 14,
       "precisionScore": 58,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "flights",
@@ -2138,7 +2138,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 9,
+      "coverageScore": 8,
       "precisionScore": 26,
       "sourceWeightScore": 21
     },
