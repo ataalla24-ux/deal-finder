@@ -159,6 +159,10 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
     const versions=privateVersions(process.env.INSTAGRAM_MEDIA_SNAPSHOT,base);
     const {state}=readInstagramPublicationState({root:process.cwd()});
     const result=inventory(base,current,state,new Date(),undefined,versions);
+    if(process.env.INSTAGRAM_MEDIA_SNAPSHOT==='f82466c4f02174a407ac12c73e497f1271641818') {
+      const {receiptSummary}=await import('./verify-instagram-dec30-receipts.mjs');
+      result.confirmedDispatch=receiptSummary(state);
+    }
     console.log('Instagram media batch '+JSON.stringify(result));
     if(process.env.GITHUB_STEP_SUMMARY)
       fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Instagram media batch\n\n    '+JSON.stringify(result)+'\n');
