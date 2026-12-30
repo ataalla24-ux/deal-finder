@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T20:12:32.997Z",
+  "checkedAt": "2026-12-30T20:19:46.131Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 17,
-    "original": 43,
+    "current": 18,
+    "original": 42,
     "partial": 91,
     "conflict": 0,
     "information": 4,
-    "open": 138,
+    "open": 137,
     "missingEvidence": 91,
     "informationReview": 4,
     "rows": [
@@ -541,7 +541,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
-        "verifiedAt": "2026-12-30T08:40:23.372Z"
+        "verifiedAt": "2026-12-30T20:15:36.444Z"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -633,11 +633,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2026-12-30T20:15:36.444Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -781,7 +781,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
-        "verifiedAt": "2026-12-30T08:40:23.372Z"
+        "verifiedAt": "2026-12-30T20:15:36.444Z"
       },
       {
         "id": "top-6",
@@ -1324,7 +1324,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-837e4bb4d83fb769dc26",
+  "inputFeedVersion": "ff1-b2415301c1701fdf706b",
   "assessedCount": 155,
   "finalCount": 155,
   "assessedIds": [
@@ -2888,7 +2888,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -2899,7 +2899,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-30T20:15:36.444Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -7313,39 +7320,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "g2-mpwntm",
-      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
-      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-        "verifiedAt": "2026-12-30T19:41:06.270Z",
-        "checkedAt": "2026-12-30T19:41:06.270Z",
-        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "currentRead": true
-      },
-      "at": "2026-12-30T20:12:32.997Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "g2-mpwntm",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -7355,9 +7337,6 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
-        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
@@ -7447,7 +7426,6 @@
     "igap-jppeps",
     "g2-mpwntm",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",

@@ -1,18 +1,9 @@
 {
   "lieferando": [
     {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review"
-    },
-    {
       "id": "g2-mpwntm",
-      "status": "changed",
-      "reason": "current-super-deals-copy-reconciled",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-      },
+      "status": "confirmed",
+      "reason": "current-super-deals-confirmed",
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -22,9 +13,6 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-      "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-      "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
       "correctionLineage": {
         "version": 1,
         "dealId": "g2-mpwntm",
@@ -37,6 +25,19 @@
         "approvedAt": "2026-10-27T08:55:38.904Z",
         "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
         "checkedAt": "2026-12-30T19:41:06.270Z"
+      },
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-31T19:41:06.270Z"
+      }
+    },
+    {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review",
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-31T19:41:06.856Z"
       }
     },
     {
@@ -49,31 +50,11 @@
       }
     }
   ],
-  "lieferandoPriorityRequests": 3,
-  "checkedAt": "2026-12-30T19:41:02.730Z",
+  "lieferandoPriorityRequests": 0,
+  "checkedAt": "2026-12-30T20:15:36.444Z",
   "missingDescriptions": 1,
   "offerPageAttempts": 4,
-  "pendingLieferando": [
-    {
-      "id": "fc4g-is85ar",
-      "deferred": {
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      }
-    },
-    {
-      "id": "g2-cfa7vh",
-      "observation": "unverified"
-    },
-    {
-      "id": "fc4g-smgjv2",
-      "deferred": {
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      }
-    }
-  ],
-  "sourceRequests": 5,
+  "sourceRequests": 4,
   "sourceRotation": {
     "due": [
       "g2-1hlgnly",
@@ -89,8 +70,8 @@
     "waiting": [
       {
         "id": "g2-1hlgnly",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
+        "reason": "source-http-403",
+        "nextAttemptAt": "2026-12-31T20:15:36.444Z"
       },
       {
         "id": "benefit-drei-plus-1m300u0",
@@ -134,8 +115,8 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-http-403",
-      "nextAttemptAt": null,
+      "reason": "source-cooldown",
+      "nextAttemptAt": "2026-12-31T19:41:06.856Z",
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],
