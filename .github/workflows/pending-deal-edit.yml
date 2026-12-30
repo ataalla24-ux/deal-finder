@@ -5,6 +5,9 @@ on:
       edit_payload:
         required: true
         type: string
+      base:
+        required: true
+        type: string
       source_repair:
         description: 'Repair an exact reviewed source record without models or inherited photo approval'
         type: boolean
@@ -17,6 +20,8 @@ permissions:
   contents: write
 jobs:
   edit:
+    if: github.ref == 'refs/heads/codex/dahab-pending-edit-20261230' && !inputs.source_repair
+    timeout-minutes: 8
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,83 +35,119 @@ jobs:
         env:
           SENTRY_DISABLED: '1'
         run: node --test scripts/test-refresh-pending-deal-photo.mjs scripts/test-refresh-pending-food-photos.mjs scripts/test-pending-source-content-repair.mjs scripts/test-pending-edit-baseline.mjs
-      - name: Edit pending draft only
+      - name: Edit only the verified original Dahab card and pending draft
         env:
-          PENDING_DEAL_EDIT_PAYLOAD: ${{ inputs.edit_payload }}
-          PENDING_SOURCE_REPAIR: ${{ inputs.source_repair && '1' || '0' }}
+          EXACT_EDIT: ${{ inputs.edit_payload }}
+          BASE: ${{ inputs.base }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           SENTRY_DISABLED: '1'
           OPENAI_API_KEY: ''
-        run: |
-          if [ "$PENDING_SOURCE_REPAIR" = '1' ]; then
-            node scripts/repair-pending-source-content.mjs
-          else
-            node scripts/apply-pending-deal-edit.mjs
-          fi
-      - name: Save draft
-        run: node scripts/commit-generated.mjs --message "Update Slack draft" --files docs/deals-pending-all.json
-      - name: Advance verified draft baseline before photo refresh
-        id: baseline
-        run: |
-          git fetch --no-tags origin main
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import {execFileSync} from 'node:child_process';
-          if (process.env.GITHUB_ACTIONS !== 'true' || process.cwd() !== process.env.GITHUB_WORKSPACE) throw Error('Disposable Actions checkout required');
-          const git = args => execFileSync('git', args, {maxBuffer: 64 * 1024 * 1024});
-          const head = git(['rev-parse', 'origin/main']).toString().trim();
-          git(['merge-base', '--is-ancestor', 'HEAD', head]);
-          // Only the queue may have changed locally. Reject any unrelated work,
-          // including a code change between the draft edit and the Slack step.
-          const upstream = git(['diff', '--name-only', '-z', 'HEAD', head]).toString().split('\0').filter(Boolean);
-          if (upstream.some(file => file !== 'docs/deals-pending-all.json')) throw Error('New upstream inputs; recheck before preview');
-          const files = new Set(['docs/deals-pending-all.json', ...git(['diff', '--name-only', '-z', 'HEAD']).toString().split('\0').filter(Boolean)]);
-          if (files.size !== 1) throw Error('Unexpected edits; recheck before preview');
-          for (const file of files) {
-            if (!fs.readFileSync(file).equals(git(['show', `${head}:${file}`]))) throw Error(`Published draft differs at ${file}; stop before sending a new card`);
-          }
-          // All local tracked changes are confirmed published byte-for-byte.
-          // commit-generated uses a temporary index and does not advance HEAD.
-          git(['reset', '--mixed', head]);
-          JS
-      - name: Refresh edited photo preview for a new approval
-        env:
-          PENDING_DEAL_EDIT_PAYLOAD: ${{ inputs.edit_payload }}
-          PENDING_SOURCE_REPAIR: ${{ inputs.source_repair && '1' || '0' }}
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
-          DEAL_REMOVE_LINK_SECRET: ${{ secrets.DEAL_REMOVE_LINK_SECRET }}
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
           FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
-          FREEFINDER_AUTOMATIC_DEAL_PHOTOS: '1'
-          FREEFINDER_ASTRA_ENRICHMENT: ${{ inputs.source_repair && '0' || '1' }}
-          OPENAI_API_KEY: ${{ github.event.inputs.source_repair != 'true' && secrets.OPENAI_API_KEY || '' }}
-          GH_TOKEN: ${{ github.token }}
-          SENTRY_DISABLED: '1'
-        run: |
-          if [ "$PENDING_SOURCE_REPAIR" = '1' ]; then
-            node scripts/refresh-pending-source-content.mjs
-          else
-            node scripts/refresh-pending-deal-photo.mjs
-          fi
-      - name: Save refreshed Slack draft
-        if: always() && steps.baseline.outcome == 'success'
-        run: node scripts/commit-generated.mjs --message "Refresh edited Slack photo preview" --files docs/deals-pending-all.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
-      - name: Confirm saved draft in Slack
-        if: inputs.source_repair != true
-        env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
-          EDIT_PAYLOAD: ${{ inputs.edit_payload }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
-          const edit = JSON.parse(process.env.EDIT_PAYLOAD);
-          const deal = JSON.parse(fs.readFileSync('docs/deals-pending-all.json','utf8')).deals.find(d => d.id === edit.dealId);
-          if (!deal?.slackThreadTs) throw new Error('Missing Slack thread');
-          const response = await fetch('https://slack.com/api/chat.postMessage', {
-            method: 'POST', headers: {Authorization: `Bearer ${process.env.SLACK_BOT_TOKEN}`, 'Content-Type':'application/json'},
-            body: JSON.stringify({channel:process.env.SLACK_CHANNEL_ID,thread_ts:deal.slackThreadTs,
-              text:`Entwurf gespeichert: ${deal.title}\nAnbieter: ${deal.brand}\nOrt: ${deal.distance}\nZeitraum: ${deal.expiryDisplayText || deal.expiresOriginal || deal.expires || 'offen'}\n${deal.description}\nDeal-ID: ${deal.id}\n${deal.imagePreparationState && deal.imagePreparationState !== 'ready' ? 'Bei einer Textkarte genügt ein Häkchen am ursprünglichen Deal. FreeFinder prüft das passende Symbolbild automatisch.' : deal.pendingDealImage?.supersedesSlackMessageTs ? 'Bitte die neue Deal-Nachricht mit der aktualisierten Bildvorschau freigeben.' : 'Jetzt kann die urspruengliche Deal-Nachricht separat freigegeben werden.'}`,unfurl_links:false,unfurl_media:false})
-          });
-          if (!(await response.json()).ok) throw new Error('Slack confirmation failed');
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { applyPendingEdit } from './referrals-worker/src/pending-deal-editor.js';
+          import { dealImagePreviewBlock } from './scraper/deal-image-pilot.js';
+          import { refreshPendingDealPhoto } from './scripts/refresh-pending-deal-photo.mjs';
+          import { publicationTitleIssue } from './scraper/offer-title-utils.js';
+          function check(value,reason) { if (!value) throw new Error(reason); }
+          const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+          const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+          const id='instagram-ai-59d08ac537c2', media='17924551032491977', code='DhlCubSOBBf';
+          const url='https://www.instagram.com/reel/'+code+'/', ts='1798659901.958699';
+          const photo='1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d';
+          const title='Dahab Döner: 1+1 gratis am 31.12. in Floridsdorf';
+          const oldTitle='1 + 1 Döner GRATIS🔥 An Silvester🎆📍nur in der Rußbergstraße 9, 1210 Wien ⏰ 31.12.2026';
+          const addr='Rußbergstraße 9, 1210 Wien', day='2026-12-31';
+          const desc='Am 31.12.2026 (Silvester) bei Dahab Döner einen Döner kaufen und einen zweiten gratis bekommen. Die Aktion gilt ausschließlich in der Filiale Rußbergstraße 9, 1210 Wien. Konkrete Aktionsuhrzeiten sind nicht angegeben.';
+          const channel=process.env.SLACK_CHANNEL_ID;
+          const file='docs/deals-pending-all.json';
+          const queue=read(file);
+          const matches=d=>[id,'meta-ig-'+media].includes(d.id)||d.slackTs===ts||String(d.url).includes(code)
+              ||(/Dahab/i.test(d.brand)&&/31\.12|Silvester/.test(d.title));
+          const targets=queue.deals.filter(matches);
+          check(targets.length===1 && !read('docs/deals.json').deals.some(matches),'Queue or publication changed');
+          const original=structuredClone(targets[0]);
+          const receipts=read('docs/deal-review-feedback.json').events.filter(e=>e.dealId===id||e.slackTs===ts);
+          check(receipts.length===1 && receipts[0].dealId===id && receipts[0].slackTs===ts
+            && receipts[0].slackThreadTs===original.slackThreadTs && receipts[0].url===url
+            && receipts[0].decision==='approved' && receipts[0].publicationStatus==='validator-blocked','Review evidence changed');
+          check(new Date()<new Date('2026-12-31T23:00:00Z') && original.id===id && original.url===url
+            && original.title===oldTitle && original.description===desc && original.brand==='Dahab Döner'
+            && original.slackTs===ts && original.slackThreadTs==='1798659901.527919'
+            && original.metaGraphMediaId===media && original.metaGraphVerified && original.metaGraphAccepted
+            && !original.editedInSlack && !original.lastSlackEditTs && !original.publishedAt
+            && original.pipelineLifecycle?.manualDecision==='approved' && original.pipelineLifecycle.manualDecisionUser
+            && original.approvalBlock?.reasons?.length===1 && original.approvalBlock.reasons[0].includes('title-too-long')
+            && original.pendingDealImage?.slackMessageTs===ts && original.pendingDealImage.sha256===photo,'Draft or decision changed');
+          const edit=JSON.parse(process.env.EXACT_EDIT);
+          const required={dealId:id,title,brand:original.brand,description:desc,distance:addr,url,validityMode:'picker',periodStart:day,periodEnd:day};
+          check(Object.keys(edit).length===Object.keys(required).length&&Object.entries(required).every(([k,v])=>edit[k]===v),'Unexpected edit');
+          const edited=applyPendingEdit(queue,edit);
+          const preview=dealImagePreviewBlock(edited,{enabled:true});
+          check(edited.id===id && edited.title===title && !publicationTitleIssue(edited)
+            && edited.address===addr && edited.description===desc && edited.expires===day && edited.url===url
+            && same(edited.pipelineLifecycle,original.pipelineLifecycle) && same(edited.pendingDealImage,original.pendingDealImage)
+            && preview?.image_url===original.pendingDealImage.previewURL,'Editor altered approval or photo');
+          check(createHash('sha256').update(fs.readFileSync('docs'+new URL(preview.image_url).pathname)).digest('hex')===photo,'Preview bytes changed');
+          const result=await refreshPendingDealPhoto(edited,{enabled:true,token:'',beforeSlackWrite:()=>{throw Error('No new preview');}});
+          check(result.status==='unchanged','Replacement photo would be required');
+          const replace=(s)=>s.replace(/^\*1\. 1 \+ 1 Döner GRATIS[^*\n]*31\.12\.2026\*/, '*1. '+title+'*')
+           .replace('Ort: 1210 Wien','Ort: '+addr).replace('Gültig bis: 31.12.2026','Gültig am: 31.12.2026')
+           .replace(/INTERN Qualitaet: Titel lang; Bedingungen erhalten, nicht abschneiden\. Keine automatische Freigabe\.\n?/,'');
+          function patch(msg,bot) {
+            check(msg?.user===bot && msg.bot_id && msg.ts===ts && msg.thread_ts===original.slackThreadTs
+              && msg.text?.includes(id) && msg.text.includes(url) && msg.text.includes(desc)
+              && msg.reactions?.length===1 && msg.reactions[0].name==='white_check_mark'
+              && msg.reactions[0].count===1 && msg.reactions[0].users?.includes(original.pipelineLifecycle.manualDecisionUser)
+              && Array.isArray(msg.blocks) && !msg.attachments?.length,'Slack approval, identity or content changed');
+            const blocks=structuredClone(msg.blocks), images=blocks.filter(b=>b.type==='image');
+            check(images.length===1&&images[0].image_url===preview.image_url,'Slack preview changed');
+            images[0].alt_text=preview.alt_text;
+            for (const b of blocks) if(b.type==='section'&&b.text?.text)b.text.text=replace(b.text.text);
+            const text=replace(msg.text), body=blocks.filter(b=>b.type==='section').map(b=>b.text.text).join('');
+            for(const s of [text,body])check(s.startsWith('*1. '+title+'*')&&s.includes(desc)&&s.includes(addr)&&s.includes(id)&&s.includes(url),'Card format changed');
+            return {channel,ts,text,blocks,unfurl_links:false,unfurl_media:false};
+          }
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const guard=()=>check(git('rev-parse','HEAD')===process.env.BASE && git('ls-remote','origin','refs/heads/main').split(/\s/)[0]===process.env.BASE,'Main advanced');
+          check(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF==='refs/heads/codex/dahab-pending-edit-20261230'
+            && process.env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder' && channel==='C0AF8TXN2KW' && !process.env.OPENAI_API_KEY,'Wrong context');
+          guard();
+          async function slack(method,data) {
+            check(['auth.test','reactions.get','chat.update'].includes(method),'Unsupported operation');
+            const get=method!=='chat.update';
+            const response=await fetch('https://slack.com/api/'+method+(get?'?'+new URLSearchParams(data):''),{
+              method:get?'GET':'POST',headers:{Authorization:'Bearer '+process.env.SLACK_BOT_TOKEN,'Content-Type':'application/json; charset=utf-8'},
+              ...(get?{}:{body:JSON.stringify(data)}),signal:AbortSignal.timeout(18000),redirect:'error'});
+            const value=await response.json();
+            check(response.ok&&value.ok,method+' failed: '+(value.error||response.status));
+            return value;
+          }
+          const who=(await slack('auth.test',{})).user_id;
+          const get=async()=> (await slack('reactions.get',{channel,timestamp:ts,full:'true'})).message;
+          const current=await get();
+          const payload=patch(current,who);
+          guard();
+          if(!current.text.startsWith('*1. '+title+'*')){
+            const updated=await slack('chat.update',payload);
+            check(updated.ts===ts&&updated.channel===channel,'Slack response mismatch');
+            console.log('Updated existing card');
+          }
+          const confirm=await get();
+          patch(confirm,who);
+          check(confirm.text.startsWith('*1. '+title+'*')&&confirm.blocks.some(b=>b.type==='section'&&b.text.text.startsWith('*1. '+title+'*')),'Slack title not verified');
+          console.log('Verified same Slack card, image, thread and existing human approval');
+          fs.writeFileSync(file,JSON.stringify(queue,null,2)+'\n');
+          guard();
+          check(git('diff','--name-only')===file,'Unexpected files');
+          git('add','--',file);
+          git('-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m','Correct Dahab Silvester draft on the approved Slack card [skip ci]','--',file);
+          check(git('rev-parse','HEAD^')===process.env.BASE && git('diff','--name-only',process.env.BASE,'HEAD')===file,'Unexpected parent or files');
+          git('push','origin','HEAD:refs/heads/main');
+          console.log('Saved exact draft: '+git('rev-parse','HEAD'));
           JS
