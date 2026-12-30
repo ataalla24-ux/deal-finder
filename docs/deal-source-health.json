@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T02:10:36.694Z",
+  "generatedAt": "2026-12-30T02:19:31.157Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 330,
-    "uniqueCandidates": 319,
-    "distinctCandidates": 324,
+    "totalCandidates": 331,
+    "uniqueCandidates": 320,
+    "distinctCandidates": 325,
     "duplicateClusters": 5,
     "topHealthySources": [
       {
@@ -614,12 +614,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 59,
-        "totalDeals": 61
       },
       {
         "sourceKey": "firecrawl4",
@@ -664,21 +658,21 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 74,
-        "totalDeals": 61,
-        "fresh1dCount": 5
+        "coverageScore": 76,
+        "totalDeals": 62,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 54,
+        "coverageScore": 53,
         "totalDeals": 29,
         "fresh1dCount": 29
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 42,
+        "coverageScore": 41,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
@@ -739,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 61
+        "sourceWeightScore": 53,
+        "totalDeals": 62
       },
       {
         "sourceKey": "tiktok",
@@ -829,6 +823,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -939,43 +934,43 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 61,
-      "uniqueDeals": 57,
+      "totalDeals": 62,
+      "uniqueDeals": 58,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 5,
-      "fresh7dCount": 59,
-      "viennaCount": 44,
-      "foodDrinkCount": 24,
-      "promoCount": 32,
+      "fresh1dCount": 8,
+      "fresh7dCount": 60,
+      "viennaCount": 45,
+      "foodDrinkCount": 25,
+      "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Du willst 2027 endlich richtig fotografieren lernen?",
-        "The biggest and yummiest tiramisu I’ve ever eaten in Vienna — only €4.20 😳🍰 📍 Feora Vienna, Perfektastraße 38, 1230 Wien ✔️ Save this for",
-        "❤️ 🔥 Silvester-Grillplatte für 4 Personen ▪️ Köstliche Grillspezialitäten ▪️ 4 Somun ▪️ 2x Kajmak ▪️ 2x Ajvar 💰 Alles zusammen für nur 100"
+        "Want to see Klimt’s “The Kiss” for FREE in Vienna?",
+        "Ein Balkon und eine Terrasse ergänzen das Angebot",
+        "Entrance is only €7 and no one knows about it!"
       ],
       "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-30T00:45:31.017Z",
-        "finishedAt": "2026-12-30T00:51:39.489Z",
-        "observedAt": "2026-12-30T00:51:39.489Z",
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-30T01:58:25.233Z",
+        "finishedAt": "2026-12-30T02:17:30.808Z",
+        "observedAt": "2026-12-30T02:17:30.808Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1596,
-          "freshlyVerified": 7,
-          "retained": 54,
-          "newCollectorIds": 2
+          "freshPostsFetched": 2435,
+          "freshlyVerified": 9,
+          "retained": 53,
+          "newCollectorIds": 3
         },
         "lastSuccessfulAt": "2026-12-30T00:51:39.489Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
+        "newDistinct": 3,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -991,22 +986,22 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 24
+          "count": 23
         },
         {
           "value": "essen",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 4
+          "count": 21
         },
         {
           "value": "reisen",
+          "count": 5
+        },
+        {
+          "value": "kultur",
           "count": 4
         },
         {
@@ -1025,19 +1020,20 @@
         },
         {
           "value": "gratis",
-          "count": 28
+          "count": 29
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 59,
+      "healthScore": 50,
       "missionFitScore": 41,
-      "coverageScore": 74,
+      "coverageScore": 76,
       "precisionScore": 55,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "joe",
@@ -1316,7 +1312,7 @@
       ],
       "healthScore": 45,
       "missionFitScore": 35,
-      "coverageScore": 13,
+      "coverageScore": 12,
       "precisionScore": 43,
       "sourceWeightScore": 35
     },
@@ -1388,7 +1384,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 42,
+      "coverageScore": 41,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1786,7 +1782,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 54,
+      "coverageScore": 53,
       "precisionScore": 28,
       "sourceWeightScore": 32
     },
