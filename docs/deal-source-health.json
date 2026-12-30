@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T12:25:17.199Z",
+  "generatedAt": "2026-12-30T12:49:13.340Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-30T08:50:02.130Z",
+      "lastPublicCheck": "2026-12-30T12:34:32.630Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-30T11:56:53.626Z",
-      "lastPublicCheck": "2026-12-30T08:50:02.130Z",
+      "feedbackUpdatedAt": "2026-12-30T12:28:18.461Z",
+      "lastPublicCheck": "2026-12-30T12:34:32.630Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
         "confirmedApproved": 2,
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 318,
-    "uniqueCandidates": 305,
-    "distinctCandidates": 311,
+    "totalCandidates": 319,
+    "uniqueCandidates": 306,
+    "distinctCandidates": 312,
     "duplicateClusters": 6,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 64,
-        "totalDeals": 65
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -659,7 +653,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 81,
-        "totalDeals": 65,
+        "totalDeals": 66,
         "fresh1dCount": 10
       },
       {
@@ -727,8 +721,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 65
+        "sourceWeightScore": 58,
+        "totalDeals": 66
       },
       {
         "sourceKey": "wien-combined",
@@ -825,6 +819,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -832,107 +827,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 65,
-      "uniqueDeals": 61,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 10,
-      "fresh7dCount": 60,
-      "viennaCount": 52,
-      "foodDrinkCount": 30,
-      "promoCount": 32,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Want to see Klimt’s “The Kiss” for FREE in Vienna?",
-        "How to see the Klimt’s famous painting \"The Kiss” for FREE in Vienna: Instead of paying the €23 entrance fee, visit the Upper Belvedere duri",
-        "/ سنة جديدة سعيدة 2026 🎉 🔥 3 Shawarmas um 10 € / 3 شاورما بـ 10 يورو بس 🔥 📅 28 Dez - 01 Jan / من 28 ديسمبر حتى 1 يناير 📍 FIRST ONE - Se"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-30T11:27:32.473Z",
-        "finishedAt": "2026-12-30T11:41:02.145Z",
-        "observedAt": "2026-12-30T11:41:02.145Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1831,
-          "freshlyVerified": 20,
-          "retained": 45,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-30T11:41:02.145Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 50,
-        "confirmedApproved": 5,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 25
-        },
-        {
-          "value": "shopping",
-          "count": 23
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 37
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        }
-      ],
-      "issues": [],
-      "healthScore": 64,
-      "missionFitScore": 48,
-      "coverageScore": 81,
-      "precisionScore": 61,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1031,6 +925,109 @@
       "coverageScore": 15,
       "precisionScore": 70,
       "sourceWeightScore": 56
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 66,
+      "uniqueDeals": 62,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 10,
+      "fresh7dCount": 61,
+      "viennaCount": 53,
+      "foodDrinkCount": 30,
+      "promoCount": 33,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥂 Letzte Chance – Silvester-Aktion bei Sibel’s!",
+        "Want to see Klimt’s “The Kiss” for FREE in Vienna?",
+        "How to see the Klimt’s famous painting \"The Kiss” for FREE in Vienna: Instead of paying the €23 entrance fee, visit the Upper Belvedere duri"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-30T12:43:15.832Z",
+        "finishedAt": "2026-12-30T12:47:13.602Z",
+        "observedAt": "2026-12-30T12:47:13.602Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 0,
+          "freshlyVerified": 4,
+          "retained": 62,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-30T11:41:02.145Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 50,
+        "confirmedApproved": 5,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 25
+        },
+        {
+          "value": "shopping",
+          "count": 24
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 38
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 48,
+      "coverageScore": 81,
+      "precisionScore": 61,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
@@ -1882,7 +1879,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 36,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 40,
       "sourceWeightScore": 32
     },
