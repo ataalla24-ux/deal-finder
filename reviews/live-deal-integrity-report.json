@@ -1,17 +1,34 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T20:42:06.063Z",
+  "checkedAt": "2026-12-30T21:08:28.664Z",
   "sourceAssessment": {
     "version": 1,
     "current": 18,
     "original": 42,
-    "partial": 91,
+    "partial": 92,
     "conflict": 0,
     "information": 4,
-    "open": 137,
-    "missingEvidence": 91,
+    "open": 138,
+    "missingEvidence": 92,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "instagram-ai-59d08ac537c2",
+        "review": "terms",
+        "level": "partial",
+        "kind": "instagram-merchant-caption",
+        "reason": "terms-not-covered",
+        "receipt": "c84bf3718790203dff47201aa25331e9aa44d508a201b272884deea486c4c33a",
+        "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-18248203090316503",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-receipt-changed",
+        "receipt": "b30fac5a3889981ea41635b6328a0b39a9f276ca2f1b4bd7f4cd10bf3893bbf4",
+        "verifiedAt": null
+      },
       {
         "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
         "level": "partial",
@@ -188,14 +205,6 @@
         "reason": "flight-historical-fare",
         "receipt": "83d0ff73ff4b5507a51f5c3432fdc247f8de77674362a483b61bb5eae6e672c4",
         "verifiedAt": "2026-12-20T13:15:16.386Z"
-      },
-      {
-        "id": "meta-ig-18248203090316503",
-        "level": "partial",
-        "kind": "instagram-graph",
-        "reason": "instagram-receipt-changed",
-        "receipt": "b30fac5a3889981ea41635b6328a0b39a9f276ca2f1b4bd7f4cd10bf3893bbf4",
-        "verifiedAt": null
       },
       {
         "id": "power-food-fea2efd7d1c2",
@@ -1324,10 +1333,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-bed3e484eb00b590cd89",
-  "assessedCount": 155,
-  "finalCount": 155,
+  "inputFeedVersion": "ff1-89fdffa145e964bb7522",
+  "assessedCount": 156,
+  "finalCount": 156,
   "assessedIds": [
+    "instagram-ai-59d08ac537c2",
+    "meta-ig-18248203090316503",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "benefit-drei-plus-bc9830c4ee323086",
@@ -1350,7 +1361,6 @@
     "flight-176gkbq",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
-    "meta-ig-18248203090316503",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "power-food-a1c53c99149a",
@@ -1485,6 +1495,8 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "instagram-ai-59d08ac537c2",
+    "meta-ig-18248203090316503",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "benefit-drei-plus-bc9830c4ee323086",
@@ -1507,7 +1519,6 @@
     "flight-176gkbq",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
-    "meta-ig-18248203090316503",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "power-food-a1c53c99149a",
@@ -1641,8 +1652,52 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "e4004f412295ef7270b3fa4660a3cefb8c94b943b22509d870424fcc4a569da8",
+  "finalAssessedCoreHash": "2147cbd7a4122c100de13f1f56048e7d7c8ea4fbd27222e97cce039d0b078080",
   "source": [
+    {
+      "id": "instagram-ai-59d08ac537c2",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DhlCubSOBBf/",
+        "sourceHash": "4d38432a480b0767b044052be8741590ef0e29b3252ce48cf11406a4d403ecd4",
+        "verifiedAt": "2026-12-30T18:57:59.626Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
+    },
+    {
+      "id": "meta-ig-18248203090316503",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
+        "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
+        "verifiedAt": "2026-12-30T18:57:59.626Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
+    },
     {
       "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
       "status": "review",
@@ -2012,28 +2067,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18248203090316503",
-      "status": "consistent",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
-        "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
-        "verifiedAt": "2026-12-30T18:57:59.626Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-fea2efd7d1c2",
@@ -4573,6 +4606,16 @@
     "version": 1,
     "decisions": [
       {
+        "id": "instagram-ai-59d08ac537c2",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-18248203090316503",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -4679,11 +4722,6 @@
       },
       {
         "id": "flight-1w5zsv",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-18248203090316503",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -5440,12 +5478,24 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 155,
+      "assessedCount": 156,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 155,
+      "keptCount": 156,
       "assessments": [
+        {
+          "id": "instagram-ai-59d08ac537c2",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18248203090316503",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
           "eligible": false,
@@ -5574,12 +5624,6 @@
         },
         {
           "id": "flight-1w5zsv",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-18248203090316503",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -6380,12 +6424,24 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 155,
+      "assessedCount": 156,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 155,
+      "keptCount": 156,
       "assessments": [
+        {
+          "id": "instagram-ai-59d08ac537c2",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18248203090316503",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
           "eligible": false,
@@ -6514,12 +6570,6 @@
         },
         {
           "id": "flight-1w5zsv",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-18248203090316503",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -7338,7 +7388,7 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "at": "2026-12-30T20:42:06.063Z",
+      "at": "2026-12-30T21:08:28.664Z",
       "method": "current-lieferando-offer"
     }
   ],
