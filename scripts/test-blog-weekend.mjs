@@ -162,8 +162,8 @@ assert.equal(polishHtml(adventHtml, adventFile, Date.parse('2026-11-27T22:00:00+
 assert.match(load(polishHtml(adventHtml, adventFile, Date.parse('2027-01-07T00:00:00+01:00')))('title').text(), /Archiv/);
 
 const birthday = load(read('blog/geburtstag-gratis-wien.html'));
-assert.equal(birthday('.birthday-finder [data-category]').length, 10);
-for (const id of ['therme-wien', 'xxxlutz']) {
+assert.equal(birthday('.birthday-finder [data-category]').length, 11);
+for (const id of ['therme-wien', 'xxxlutz', 'das-flash']) {
   assert.equal(birthday(`.birthday-finder [data-category]:not([data-free]) a[href="#${id}"]`).length, 1);
 }
 assert.deepEqual(birthday('.birthday-finder [data-free] a').map((_, a) => birthday(a).attr('href')).get(),

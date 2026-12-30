@@ -18,8 +18,8 @@ const guideDates = {
   'guenstig-essen-wien': '2026-12-29',
   'geburtstag-gratis-wien': '2026-12-30',
   'kinodonnerstag-wien-drei': '2026-12-27',
-  'gratis-museen-wien-erster-sonntag': '2026-12-26',
-  'silvester-wien-gratis': '2026-12-20',
+  'gratis-museen-wien-erster-sonntag': '2026-12-30',
+  'silvester-wien-gratis': '2026-12-30',
   'wiener-silvesterpfad-programm': '2026-12-29',
   'weihnachtsmaerkte-wien': '2026-12-28',
   'guenstig-doener-wien': '2026-12-02',
@@ -27,9 +27,9 @@ const guideDates = {
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-28',
   'gratis-adventkonzerte-wien': '2026-12-26',
-  'restaurant-gutscheine-wien': '2026-12-29',
+  'restaurant-gutscheine-wien': '2026-12-30',
   'gutscheine-wien': '2026-12-26',
-  'studentenrabatte-wien': '2026-12-27',
+  'studentenrabatte-wien': '2026-12-30',
   'app-gutscheine-wien': '2026-12-28',
   'moemax-restaurant-burger-donut-wien': '2026-12-27',
   'lieferando-neu12-12-euro-gutschein-wien': '2026-12-27',
@@ -192,7 +192,10 @@ const foodoraGuide = load(fs.readFileSync(path.join(docs, 'blog/foodora-60-proze
 assert.doesNotMatch(foodoraGuide('main').text(), /Einlösung nicht bestätigt|keinen angemeldeten Warenkorb getestet/);
 assert.match(foodoraGuide('#rabatt').nextUntil('h2').text(), /27\. Dezember 2026.*eine Einlösung mit GENUSS und 60 % Rabatt gemeldet.*nicht übertragen.*Wiener Aktionsseite.*Warenkorb/s);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
-assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 13);
+const birthdayRows = birthday('#adressen').next('.table-scroll').find('tbody tr');
+assert.equal(birthdayRows.length, 14);
+assert.match(birthdayRows.has('a[href="#das-flash"]').text(), /Adolf-Schmidl-Gasse 4.*1200 Wien.*Zeitkarte.*Getränk gratis/s);
+assert.match(birthday('#das-flash').next('p').text(), /gültige Zeitkarte.*Geburtstag.*Kassa.*ein Getränk gratis/s);
 assert.equal(birthday('.birthday-finder a[href="#adressen"]').text(), 'Adressen und Bedingungen');
 assert.equal(birthday('[data-birthday-planner] tbody tr').length, 6);
 assert.equal(birthday('#dienstag').nextUntil('h2').find('table').length, 0);
@@ -223,10 +226,13 @@ assert.match(moemax('#gutschein + p').text(), /endete am 30\. November 2026/);
 assert.equal(index('h2 a[href="moemax-restaurant-burger-donut-wien.html"]').closest('article').attr('data-archive'), 'false');
 const restaurants = load(fs.readFileSync(path.join(docs, 'blog/restaurant-gutscheine-wien.html'), 'utf8'));
 const mealVoucherRows = restaurants('#essensgutscheine').nextUntil('h2').find('tbody tr');
-assert.equal(mealVoucherRows.length, 2);
+assert.equal(mealVoucherRows.length, 5);
 assert.match(mealVoucherRows.eq(0).text(), /Biberstraße 11.*Sodexo Restaurant Pass.*Edenred Ticket Restaurant.*vor Ort/s);
 assert.match(mealVoucherRows.eq(1).text(), /Sonnenallee 31.*Edenred und Pluxee.*Betriebsurlaub bis einschließlich 8\. Jänner 2027/s);
-assert.equal(mealVoucherRows.find('a[href^="https://"]').length, 2);
+assert.equal(mealVoucherRows.find('a[href^="https://"]').length, 5);
+assert.match(mealVoucherRows.has('a[href="https://www.mikata.at/contact-us/"]').text(), /Hohenstaufengasse 2.*Pluxee und Edenred.*Dienstag bis Freitag von 11:30 bis 15:00 Uhr/s);
+assert.match(mealVoucherRows.has('a[href="https://roterhiasl.at/kontakt/"]').text(), /Biberhaufenweg 228.*Pluxee Restaurant Karte.*Restaurant-Pass-Gutscheine/s);
+assert.match(mealVoucherRows.has('a[href^="https://www.vinzirast.at/"]').text(), /Währinger Straße 19.*6. Jänner 2027 geschlossen.*Edenred- und Pluxee-Karten.*5 € Behälterpfand/s);
 assert.equal(restaurants('main').attr('data-deal-expires'), '');
 assert.equal(restaurants('script[src^="deal-status.js"]').length, 1);
 const coupons = restaurants('#beispiele').nextUntil('h2');
@@ -272,7 +278,10 @@ for (const { slug, code, deals, free, reviewedOn = districtReviewDay } of newDis
 }
 const museums = load(fs.readFileSync(path.join(docs, 'blog', 'gratis-museen-wien-erster-sonntag.html'), 'utf8'));
 const museumHours = museums('#oeffnungszeiten').nextUntil('h2');
-assert.equal(museumHours.filter('h3').length, 4);
+assert.equal(museumHours.filter('h3').length, 5);
+const pasqualati = museums('#pasqualatihaus').nextUntil('h2');
+assert.match(pasqualati.text(), /10:00–13:00 und 14:00–17:00 Uhr.*Mölker Bastei 8.*ersten Sonntag.*kein Eintrittsticket.*vierten Stock ohne Lift/s);
+assert.equal(pasqualati.find('a[href^="https://shop.wienmuseum.at/"]').length, 1);
 assert.match(museumHours.text(), /10:00–18:00 Uhr.*Karlsplatz 8.*10:00–17:00 Uhr.*Hoher Markt 3.*10:00–17:00 Uhr.*Schulhof 2.*10:00–13:00 und 14:00–17:00 Uhr.*Probusgasse 6/s);
 assert.match(museums('#geschlossen').next('ul').text(), /Pratermuseum.*Winterpause.*Hermesvilla.*Winterpause.*Virgilkapelle.*geschlossen/s);
 assert.doesNotMatch(museumHours.text(), /Pratermuseum|Hermesvilla|Virgilkapelle/);
@@ -299,8 +308,18 @@ assert.equal(students('#kategorien').nextUntil('h2').find('a[href="https://www.w
 assert.match(students('#nachweis').nextUntil('h2').text(), /19 bis 25 Jahren 15,50 € statt 18 €.*Studierendennachweis/s);
 assert.match(students('#rechnung').nextUntil('h2').text(), /21,70 € für zwölf Monate.*Verkehrsverbund/s);
 assert.equal(students('#aktuell').next('p').find('time').attr('datetime'), '2026-12-27');
+const cinemaRates = students('#kino').nextUntil('h2');
+assert.match(cinemaRates.text(), /7,50 € statt 8,50 €.*22:00 Uhr.*120 Minuten.*6,50 €.*121 bis 180 Minuten.*1 €.*181 Minuten 1,50 €/s);
+assert.match(cinemaRates.text(), /Filmcasino.*Filmhaus.*27 Jahre.*gültigem Ausweis 1 €.*Kinokassa.*beim Onlinekauf nicht/s);
+assert.equal(students('#aktuell').next('p').find('time').last().attr('datetime'), '2026-12-30');
 const newYear = load(fs.readFileSync(path.join(docs, 'blog', 'silvester-wien-gratis.html'), 'utf8'));
 assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner/);
+const afternoon = newYear('#silvesterpfad').nextUntil('h2');
+const kids = afternoon.filter('[data-valid-through="2026-12-31T18:00:00+01:00"]');
+assert.match(kids.text(), /Freyung.*14:00 bis 18:00 Uhr.*Helmi.*15:00 Uhr.*Kasperl.*15:35 Uhr.*Gartenpiraten.*17:00 Uhr/s);
+assert.equal(kids.find('a[href^="https://kids.orf.at/"]').length, 1);
+assert.match(afternoon.find('a[href="https://wienersilvesterpfad.at/acts/graben/"]').parent().text(), /Stephansdom.*am Graben.*bis 19:00 Uhr/s);
+assert.doesNotMatch(afternoon.text(), /Kinderprogramm und Walzerkurse am Graben/);
 assert.match(newYear('#prater').nextUntil('h2').text(), /12:00 Uhr.*18:00 bis 02:00 Uhr.*Fahrräder und Kinderwagen/s);
 assert.match(newYear('#neujahr').next('p').text(), /1. Jänner: Riesenradplatz und Stephansplatz.*11:00 Uhr.*11:15 Uhr/s);
 assert.equal(index('h2 a[href="silvester-wien-gratis.html"]').length, 1);
