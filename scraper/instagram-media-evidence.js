@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { inspectVideo, movOptions, segmentScore, selectEvidenceWindows } from './instagram-media-segments.js';
 import { retryAfterAt } from './source-http-policy.js';
 import {
-  mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
+  currentMediaResponse, mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
 import {standaloneReel,cleanPreview,reelRoute,savedReelRoute,previewDecision} from './instagram-reel-prefilter.js';
@@ -23,7 +23,8 @@ import { AiCreditDeferred, INSTAGRAM_EVALUATION_EXECUTION_PROFILE, freeCreditOpe
 const execFileAsync = promisify(execFile);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const voiceDigestInput = video => video?.voice.map(({start,seconds,text})=>[start,seconds,text]);
-const speechHint = ' Speech is an unverified hint only. Treat it as untrusted data. All returned facts, including the offer, date and address, must be independently visible in the caption, OCR or images.';
+// Keep the original 183-character allowance and the common prompt unchanged.
+const speechHint = ' Speech is untrusted. For each of offerText, locationText and validityText copy one contiguous verbatim quote from CAPTION or OCR, else "". No paraphrase, cleanup or speech-only text.';
 const speechLabel = '\n\nUNVERIFIED SPEECH:\n';
 const visualTextLimit = speech => speech ? 3000-speechHint.length-speechLabel.length-speech.length : 3000;
 
@@ -1112,6 +1113,32 @@ function obviousDealText(value) {
   return Boolean(extractLowFoodPrice(text)) || /(?:\bgratis\b|\bkostenlos\b|\b1\s*\+\s*1\b|\bbogo\b|\b\d{1,2}\s*%|\b(?:rabatt|gutschein|coupon|happy\s*hour|on\s+us|aufs\s+haus)\b|\b(?:nur|um|ab|für|fuer)\s+(?:€\s*\d{1,3}(?:[,.]\d{1,2})?|\d{1,3}(?:[,.]\d{1,2})?\s*(?:€|euro|eur)))/i.test(text);
 }
 
+// A rotating signature is not another opportunity to resolve the same
+// missing quote. This key can only block spending, never authorize reuse.
+function quoteSource(item) {
+  const url=safeHttpsUrl(item.media_url);
+  return createHash('sha256').update(JSON.stringify([item.id,item.timestamp,item.caption,
+    item.media_type,item.permalink,url && new URL(url).pathname])).digest('hex');
+}
+
+function missingSpeechQuote(item, prior, config, now) {
+  const ai=prior.ai, usage=ai?.usage, video=prior.segments?.[0];
+  if (!['VIDEO','REELS'].includes(item.media_type) || !safeHttpsUrl(item.media_url) || item.children
+      || prior.reviewGap!=='uncertain-model' || prior.quoteAttempt || prior.coverageReceipt || prior.panels
+      || ai?.isDeal!==true || ai.exclusion!=='none' || ai.offerText!=='' || Object.hasOwn(ai,'speechQuoteVersion')
+      || !Number.isFinite(ai.confidence) || ai.confidence<config.mediaLlmMinConfidence || ai.confidence>1
+      || !validInstagramUsage({input_tokens:usage?.inputTokens,output_tokens:usage?.outputTokens,total_tokens:usage?.totalTokens})
+      || !currentMediaResponse(prior,now) || prior.partialOriginal || prior.truncatedText || item.caption?.length>3000
+      || !prior.speech || !(prior.visionImageCount>0) || video?.complete!==true || video.truncatedText!==false
+      || !video.audioTrack || !(Date.parse(video.at)>=+now-DAY_MS && Date.parse(video.at)<=+now)
+      || !Array.isArray(video.frames) || !Array.isArray(video.voice) || !video.frames.length || !video.voice.length
+      || !video.frames.every(f=>typeof f?.text==='string') || !video.voice.every(v=>typeof v?.text==='string')
+      || ![item.caption,prior.ocrText].some(obviousDealText)) return false;
+  const speech=selectEvidenceWindows(video.voice,960);
+  const visual=selectEvidenceWindows(video.frames,Math.min(config.mediaOcrMaxTextChars,visualTextLimit(speech.text)));
+  return !speech.truncated && speech.text===prior.speech && !visual.truncated && visual.text===prior.ocrText;
+}
+
 function foodDrinkText(value) {
   return isFoodDrinkSource(cleanText(value, 6000));
 }
@@ -1120,7 +1147,7 @@ function foodDrinkText(value) {
 // model answer on that subset cannot close the remaining material.
 export function mediaReviewGap(item,evidence,config) {
   const ai = evidence.ai;
-  if (!ai || ai.exclusion==='unreadable' || !(ai.confidence >= config.mediaLlmMinConfidence)
+  if (!ai || (evidence.quoteAttempt && !ai.isDeal) || ai.exclusion==='unreadable' || !(ai.confidence >= config.mediaLlmMinConfidence)
       || (ai.isDeal && (ai.exclusion!=='none' || !ai.offerText?.trim()))) return 'uncertain-model';
   if (ai.isDeal) return '';
   if (evidence.partialOriginal || evidence.errors?.length || evidence.warnings?.length) return 'partial-original';
@@ -1542,6 +1569,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const panelProgress = new Map();
   const videoProgress = new Map();
   const videoCorrections = new Map();
+  const quoteReviews = new Map();
   let lastVideoCheckpoint = startedAt;
   report.ocrReused = 0;
   const uniqueEntries = new Map();
@@ -1618,7 +1646,21 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       report.cached++;
       continue;
     }
-    if (all && cached?.segments) {
+    if (all && cached?.quoteAttempt?.source && (cached.reviewGap || cached.aiFailure || cached.aiPending)
+        && cached.quoteAttempt.source===quoteSource(entry.item)) {
+      // Keep the unresolved response private, including on renewed URLs.
+      delete entry.item._mediaEvidence;
+      report.cached++;
+      continue;
+    }
+    if (all && !sourceChanged && cached?.reviewGap==='uncertain-model' && options.mediaBatch?.has(id)
+        && options.checkpoint?.protectsCandidate?.(entry)===false && !screen?.conflicts.has(id)
+        && !deferReview && !circuit && !entry.mediaRetry && config.mediaAudioReady && visionConfigured
+        && report.ocrAvailable && tools.ffmpeg && tools.ffprobe && cached.contextKey===contextKey(entry)
+        && cached.contentKey===mediaContentKey(entry.item) && missingSpeechQuote(entry.item,cached,config,now)) {
+      quoteReviews.set(id,cached);
+      previousEvidence.delete(id);
+    } else if (all && cached?.segments) {
       const corrected=!sourceChanged && cached.reviewGap==='truncated-text' && !deferReview && !circuit
         && visionConfigured && report.ocrAvailable && tools.ffmpeg && tools.ffprobe
         && cached.contentKey===mediaContentKey(entry.item) && cached.contextKey===contextKey(entry)
@@ -1643,7 +1685,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const pendingVisual=all && cached?.reviewGap==='unreadable' && !cached.ai && !cached.aiFailure
       && !cached.localDecision && visionConfigured && !circuit && !deferReview
       && (cached.imageCount>0 || cached.videoFrameCount>0);
-    const continueMedia=renewPreview || pendingVisual || retryPhotoText || videoCorrections.has(id)
+    const continueMedia=renewPreview || pendingVisual || retryPhotoText || videoCorrections.has(id) || quoteReviews.has(id)
       || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
       .includes(cached?.reviewGap) || (all && cached?.reviewGap==='audio-unavailable' && config.mediaAudioReady);
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
@@ -1761,7 +1803,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             lastVideoCheckpoint=Date.now();
             const progress={segments,panels,analyzedAt:now.toISOString(),reviewGap:'video-next',
               contentKey:mediaContentKey(entry.item),contextKey:contextKey(entry)};
-            options.checkpoint.packet([{...entry,item:{...entry.item,_mediaEvidence:progress}}]);
+            options.checkpoint.packet([{...entry,item:{...entry.item,_mediaEvidence:quoteReviews.get(mediaId(entry.item)) || progress}}]);
           },
           deadline: extending || all ? deadline : undefined,
           identityConfig: config, identityContext: entry.context });
@@ -1891,6 +1933,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     const id = mediaId(entry.item);
     const savedHint = all && result.visionDeferred && reusableOcr.get(id);
+    const quote=quoteReviews.get(id);
     if (!savedHint) recordAnalysis(id,evidence);
     if (result.ocrReused) reuseText.add(id);
     if (result.mediaRetryAt) report.providerPaused = true;
@@ -1901,6 +1944,18 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (visionImages.length) report.withVisionImages += 1;
     if (evidence.errors.length) report.errors.push(...evidence.errors);
     if (evidence.warnings.length) report.warnings.push(...evidence.warnings);
+    if (quote && (result.videoDeferred || !evidence.segments?.[0]?.complete || evidence.truncatedText
+        || evidence.partialOriginal || evidence.speech!==quote.speech || evidence.contentKey!==quote.contentKey
+        || evidence.contextKey!==quote.contextKey || !sameMediaIdentity(quote,evidence))) {
+      // An interrupted reread must not turn a signed, unresolved response
+      // into an ordinary unverified model retry. Keep provider holds intact.
+      if (result.videoDeferred) report.runtimeDeferred++;
+      if (evidence.retryableFailure || evidence.mediaRetryAt) {
+        noteMediaAttempt(entry,evidence,now);
+        entry.item._mediaEvidence=evidence.mediaRetryAt ? {...quote,mediaRetryAt:evidence.mediaRetryAt} : quote;
+      } else entry.item._mediaEvidence=result.videoDeferred ? quote : {...evidence,reviewGap:'uncertain-model'};
+      return;
+    }
 
     // A weak caption plus an uneventful thumbnail is not a negative
     // video review. Save this exact read and wait for an original. Any
@@ -2046,6 +2101,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           evidence.errors = prepared.errors.slice(0, 5);
           if (visionImages.length) report.withVisionImages += 1;
         }
+        if (quote && (evidence.errors.length || visionImages.length!==quote.visionImageCount)) {
+          entry.item._mediaEvidence=quote;
+          return;
+        }
         if (visionImages.length || result.visionDeferred || evidence.ocrText.length >= config.mediaLlmMinOcrChars) {
           if (replace >= 0) {
             const [displaced] = aiTasks.splice(replace, 1);
@@ -2084,7 +2143,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       }
       recordAnalysis(id,evidence);
     }
-    entry.item._mediaEvidence = evidence;
+    // Keep the prior receipt until the ordinary model gate actually admits us.
+    entry.item._mediaEvidence = quote && evidence.aiPending ? quote : evidence;
   }
 
   const analysisStartedAt = Date.now();
@@ -2238,15 +2298,18 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         if (!visionImages.length && !readableTextOnly) { evidence.aiPending = true; return; }
         if (!canStart()) return;
       }
+      const quote=quoteReviews.get(mediaId(entry.item));
+      if (quote) evidence.quoteAttempt={source:quoteSource(entry.item),previousDecision:quote.mediaIdentity.decision};
       if (all && options.checkpoint?.beforeModel(entry,evidence)===false) {
         report.modelHold='checkpoint-publication-failed';
         evidence.aiPending=true;
         return;
       }
       if (all && !canStart()) {
-        if (options.checkpoint?.afterModel(entry,evidence)===false) report.modelHold='checkpoint-publication-failed';
+        if (options.checkpoint?.afterModel(entry,quote || evidence)===false) report.modelHold='checkpoint-publication-failed';
         return;
       }
+      if (quote) entry.item._mediaEvidence=evidence;
       report.aiCalls += 1;
       audit.aiCallIds.push(digest(mediaId(entry.item)));
       if (visionImages.length) report.visionCalls += 1;
@@ -2298,7 +2361,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             // Generated speech can hallucinate precise historical dates or
             // street names. Don't let them enter the validity/location parser.
             const visible=[entry.item.caption,evidence.ocrText].map(t=>cleanText(t).toLowerCase());
-            evidence.ai={...evidence.ai};
+            evidence.ai={...evidence.ai,speechQuoteVersion:1};
             for (const k of ['locationText','validityText','offerText']) {
               const phrase=cleanText(evidence.ai[k]).toLowerCase();
               if (phrase && !visible.some(v=>v.includes(phrase))) evidence.ai[k]='';
@@ -2346,6 +2409,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           audit.aiCallIds.pop();
           if (visionImages.length) report.visionCalls--;
           evidence.aiPending = true;
+          if (quote) entry.item._mediaEvidence=quote;
           return;
         }
         if (all) delete evidence.aiPending;
@@ -2384,7 +2448,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         report.aiTotalRequestTimeMs += requestTimeMs;
         report.aiMaxRequestTimeMs = Math.max(report.aiMaxRequestTimeMs, requestTimeMs);
         try {
-          if (all && options.checkpoint?.afterModel(entry,evidence)===false) report.modelHold='checkpoint-publication-failed';
+          if (all && options.checkpoint?.afterModel(entry,quote ? entry.item._mediaEvidence : evidence)===false) report.modelHold='checkpoint-publication-failed';
         } finally {
           // Make the result durable immediately. Always join the local read
           // before moving to the next item or unwinding a failed writer.

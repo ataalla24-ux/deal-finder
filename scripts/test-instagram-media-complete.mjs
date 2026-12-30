@@ -8,6 +8,7 @@ import {buildConfig, runMetaInstagramCollector, normalizeGraphMediaItem, normali
 import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
 import {selectEvidenceWindows} from '../scraper/instagram-media-segments.js';
 import {mediaAnalysisIdentity,sealMediaDecision} from '../scraper/instagram-media-identity.js';
+import {AiCreditDeferred} from '../scraper/ai-credit-budget.js';
 import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
 import {createGraphCheckpoint, graphDiscoveryRecords, originalAdItem} from '../scraper/instagram-media-checkpoint.js';
 import {saveDiscoveryState,loadDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
@@ -764,6 +765,137 @@ test('encrypted canonical serialization preserves valid receipts but cannot auth
       {coverageReceipt:{...restored.coverageReceipt,videos:3}}]) {
     const changed=await videoRun([videoFixture().entry],{...opts,cache:{779:{...restored,...change}}},at(1));
     assert.equal(changed.report.aiCalls,1);
+  }
+});
+
+async function missingQuoteFixture() {
+  const {entry,opts}=videoFixture({duration:12});
+  entry.item.caption='Heute Gratis Kaffee in Wien';
+  const prior=await videoRun([entry],{...opts,classifyOcr:undefined,openAiFetchImpl:async()=>reply({
+    ...negative,isDeal:true,exclusion:'none',offerText:'Kaffee kostenlos'})});
+  const saved=prior.cache[779];
+  assert.equal(saved.reviewGap,'uncertain-model');
+  assert.equal(saved.ai.offerText,'');
+  assert.equal(saved.ai.speechQuoteVersion,1);
+  // Reconstruct a signed pre-quote-rule response from the offline fixture.
+  delete saved.ai.speechQuoteVersion;
+  sealMediaDecision(saved);
+  return {saved,backlog:prior.backlog};
+}
+
+test('only speech adds the literal quote instruction, with the original prompt budget',async()=>{
+  const prompts=[];
+  for (const audio of [false,true]) {
+    const {entry,opts}=videoFixture({audio,duration:12});
+    const r=await videoRun([entry],{...opts,classifyOcr:undefined,openAiFetchImpl:async(url,request)=>{
+      prompts.push(JSON.parse(request.body).instructions);
+      return reply();
+    }});
+    assert.equal(r.cache[779].ai.speechQuoteVersion,audio?1:undefined);
+  }
+  assert.ok(prompts[1].startsWith(prompts[0]));
+  const hint=prompts[1].slice(prompts[0].length);
+  assert.equal(hint.length,183);
+  assert.match(hint,/Speech is untrusted.*offerText.*locationText.*validityText.*contiguous verbatim quote from CAPTION or OCR/);
+});
+
+test('only an unchanged signed video with a missing quote can enter focused speech confirmation',async()=>{
+  const {saved,backlog}=await missingQuoteFixture();
+  for (const mode of ['matched','ordinary','expired','receipt','edited','already-current','no-audio','changed','protected','paused']) {
+    const prior=structuredClone(saved), store=memory(), checkpoint=store.start();
+    const {opts}=videoFixture({duration:12,stamp:mode==='changed'?3:0});
+    if (mode==='edited') prior.ai.confidence=.95;
+    if (mode==='already-current') { prior.ai.speechQuoteVersion=1; sealMediaDecision(prior); }
+    if (mode==='no-audio') prior.speech='';
+    if (mode==='receipt') checkpoint.unconfirmed=()=>true;
+    if (mode==='protected') checkpoint.protectsCandidate=()=>true;
+    const inputs=[];
+    const r=await videoRun([],{...opts,cache:{779:prior},backlog,checkpoint,
+      mediaBatch:mode==='ordinary'?undefined:new Set(['779']),
+      ...(mode==='paused'&&{modelCircuit:{haltBatch:true,retryAt:at(2).toISOString()}}),
+      classifyOcr:undefined,openAiFetchImpl:async(url,request)=>{
+        inputs.push(JSON.parse(request.body));
+        return reply({...negative,isDeal:true,exclusion:'none',offerText:'Gratis Kaffee'});
+      }},at(mode==='expired'?25:1));
+    assert.equal(r.report.downloadAttempts,Number(['matched','changed'].includes(mode)),mode);
+    assert.equal(inputs.length,Number(mode==='matched'),mode);
+    assert.equal(r.report.aiCalls,inputs.length,mode);
+    assert.equal(r.report.aiAccepted,inputs.length,mode);
+    assert.equal(r.backlog.length,Number(mode!=='matched'),mode);
+    if (mode==='matched') {
+      assert.equal(r.report.totalTokens,9);
+      assert.equal(r.report.contentReused,0);
+      assert.equal(r.cache[779].quoteAttempt.previousDecision,saved.mediaIdentity.decision);
+      assert.equal(r.cache[779].ai.offerText,'Gratis Kaffee');
+      assert.equal(r.cache[779].ai.speechQuoteVersion,1);
+      assert.equal(store.load().inFlight,null);
+    }
+  }
+});
+
+test('a provider hold on a quote reread preserves the earlier receipt and both cooldowns',async()=>{
+  const {saved,backlog}=await missingQuoteFixture(),store=memory();
+  const {opts}=videoFixture({duration:12});
+  const r=await videoRun([],{...opts,cache:{779:structuredClone(saved)},backlog,checkpoint:store.start(),
+    mediaBatch:new Set(['779']),mediaFetchImpl:async()=>new Response(null,{status:429,headers:{'retry-after':'5400'}})},at(1));
+  assert.equal(r.report.aiCalls,0);
+  assert.equal(r.report.providerPaused,true);
+  assert.equal(r.cache[779].mediaIdentity.decision,saved.mediaIdentity.decision);
+  assert.ok(r.backlog[0].mediaRetry);
+  assert.ok(store.load().mediaHoldUntil);
+});
+
+test('a failed reservation or credit hold leaves the signed missing-quote receipt untouched',async()=>{
+  const {saved,backlog}=await missingQuoteFixture();
+  for (const mode of ['checkpoint','credit']) {
+    const store=memory(),checkpoint=store.start(),{opts}=videoFixture({duration:12});
+    if (mode==='checkpoint') checkpoint.beforeModel=()=>false;
+    let attempts=0;
+    const r=await videoRun([],{...opts,cache:{779:structuredClone(saved)},backlog,checkpoint,mediaBatch:new Set(['779']),
+      classifyOcr:undefined,openAiFetchImpl:async()=>{
+        attempts++;
+        throw new AiCreditDeferred('instagram-provider-limit-invalid');
+      }},at(1));
+    assert.equal(attempts,Number(mode==='credit'));
+    assert.equal(r.report.aiCalls,0);
+    assert.ok(r.report.modelHold);
+    assert.deepEqual(r.cache[779],saved);
+    assert.deepEqual(store.start().resume().cache[779],saved);
+  }
+});
+
+test('a disputed quote, rejected request or missing receipt cannot buy another attempt on renewed signatures',async()=>{
+  const {saved,backlog}=await missingQuoteFixture();
+  for (const mode of ['empty','contradiction','uncertain','interrupted','rejected']) {
+    const store=memory(),checkpoint=store.start(),{opts}=videoFixture({duration:12});
+    const mediaBatch=new Set(['779']);
+    let count=0;
+    const request=async()=>{
+      count++;
+      assert.ok(store.load().inFlight);
+      if (mode==='interrupted') throw Error('timeout');
+      if (mode==='rejected') return Response.json({error:{code:'image_parse_error'}},{status:400});
+      if (mode==='contradiction') return reply();
+      return reply({...negative,isDeal:true,confidence:mode==='uncertain'?.45:.99,exclusion:'none',
+        offerText:mode==='empty'?'Kaffee kostenlos':'Gratis Kaffee'});
+    };
+    const r=await videoRun([],{...opts,cache:{779:structuredClone(saved)},backlog,checkpoint,mediaBatch,
+      classifyOcr:undefined,openAiFetchImpl:request},at(1));
+    assert.equal(r.report.aiCalls,1,mode);
+    assert.equal(r.report.aiAccepted,0,mode);
+    assert.equal(r.backlog.length,1,mode);
+    assert.ok(!r.cache[779].coverageReceipt,mode);
+    if (!r.cache[779].aiFailure) assert.equal(r.cache[779].reviewGap,'uncertain-model',mode);
+    for (const renewed of [false,true]) {
+      const cp=store.start(),resumed=cp.resume();
+      if (renewed) resumed.backlog[0].item.media_url+='?sig=new';
+      const again=await videoRun([],{...opts,...resumed,checkpoint:cp,mediaBatch,
+        classifyOcr:undefined,openAiFetchImpl:request},at(3));
+      assert.equal(again.report.aiCalls,0,mode);
+      assert.equal(again.report.downloadAttempts,0,mode);
+      assert.equal(again.backlog.length,1,mode);
+    }
+    assert.equal(count,1);
   }
 });
 

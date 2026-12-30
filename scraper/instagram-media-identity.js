@@ -85,6 +85,14 @@ function validDecisionDigest(result) {
   return value===decisionDigest(result) || (!Object.hasOwn(result,'coverageReceipt') && value===decisionDigest(result,true));
 }
 
+// A signed response can establish what was previously requested without
+// qualifying as a reusable decision (for example a missing offer quote).
+export function currentMediaResponse(result, now) {
+  if (!intact(result) || !result.ai || result.aiPending || !validDecisionDigest(result)) return false;
+  const ocrAt=Date.parse(result.ocrAnalyzedAt), aiAt=Date.parse(result.analyzedAt);
+  return ocrAt>=+now-DAY_MS && ocrAt<=aiAt && aiAt<=+now;
+}
+
 export function sealMediaDecision(result) {
   if (!intact(result) || !result.ai || result.aiPending) return;
   result.mediaIdentity = { ...result.mediaIdentity, decision: decisionDigest(result) };

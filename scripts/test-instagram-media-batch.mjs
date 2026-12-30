@@ -70,3 +70,50 @@ test('targeted reads retain other pending entries, respect delayed retries and n
   assert.ok(result.backlog.some(r=>r.item.id===c.item.id && !r.mediaLastAttemptAt));
   assert.ok(!result.entries.some(r=>r.item.id===d.item.id));
 });
+
+test('private snapshots use only authenticated version references from the requested commit',async t=>{
+  const {default:fs}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {execFileSync}=await import('node:child_process');
+  const {saveDiscoveryState}=await import('../scraper/discovery-work-state.js');
+  const {privateVersions}=await import('./instagram-media-batch.mjs');
+  const root=fs.mkdtempSync(join(tmpdir(),'private-album-test-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+  git('init','-q','--object-format=sha1');
+  const key='1'.repeat(64), source='meta-instagram';
+  const altered=structuredClone(a);
+  altered.item.caption='An updated offer';
+  const prior={version:1,source,inFlight:null,receipts:{},outbox:[],
+    queue:[{...ref(a),reason:'pending',status:'open',firstSeenAt:now.toISOString()},
+      {...ref(b),reason:'pending',status:'open',firstSeenAt:now.toISOString()}]};
+  const snapshot=state(...[a,b,c].map(({item:{id,media_type,timestamp}})=>({privateWork:true,item:{id,media_type,timestamp}})));
+  const commit=()=>{
+    saveDiscoveryState(source,prior,{root,key,now});
+    git('add','source-state');
+    git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');
+    return git('rev-parse','HEAD');
+  };
+  const sha=commit();
+  prior.queue.push({...ref(altered),reason:'pending',status:'open',firstSeenAt:now.toISOString()});
+  const edited=commit();
+  assert.throws(()=>privateVersions('HEAD',snapshot,root,key));
+  assert.throws(()=>privateVersions(sha,snapshot,root,'2'.repeat(64)));
+  const versions=privateVersions(sha,snapshot,root,key);
+  assert.equal(versions.size,2);
+  assert.deepEqual(Object.keys(versions.get(a.item.id)),['key','version']);
+  assert.equal(privateVersions(edited,snapshot,root,key).get(a.item.id),null);
+  const dataset={...prior,queue:[{...ref(altered),reason:'pending',status:'open'}],decisions:{
+    [token(a)]:{...ref(a),status:'excluded',reason:'reel-prefilter'},
+    [token(b)]:{...ref(b),status:'excluded',reason:'model-negative'}}};
+  const r=inventory(snapshot,state(altered),dataset,now,undefined,versions);
+  assert.deepEqual(r.originalVersions,{excluded:2,'redacted-version':1});
+  assert.deepEqual(r.listedReasons,{'unmatched-version':1});
+  assert.doesNotMatch(JSON.stringify(r),/123456|testcafe|updated|cdninstagram|Kaffee/);
+  const dir=join(root,'source-state/discovery-work/meta-instagram');
+  fs.symlinkSync('manifest.json',join(dir,'a'.repeat(64)+'.json'));
+  git('add','source-state');
+  git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','bad fixture');
+  assert.throws(()=>privateVersions(git('rev-parse','HEAD'),snapshot,root,key));
+});
