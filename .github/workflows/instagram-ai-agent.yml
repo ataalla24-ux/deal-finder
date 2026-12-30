@@ -66,6 +66,7 @@ jobs:
           DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
           DISCOVERY_STATE_REQUIRED: '1'
           DISCOVERY_STATE_DURABLE: '1'
+          META_INSTAGRAM_STRONG_OFFER: ${{ vars.META_INSTAGRAM_STRONG_OFFER || 'off' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_SESSIONID: ${{ secrets.INSTAGRAM_SESSIONID }}

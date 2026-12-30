@@ -11,6 +11,8 @@ import {
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
 import {standaloneReel,cleanPreview,reelRoute,savedReelRoute,previewDecision} from './instagram-reel-prefilter.js';
+import {strongOfferGate} from './instagram-strong-offer.js';
+import {canonicalInstagramPostKey} from './deal-evidence-utils.js';
 import { screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
 import { pruneMediaCache } from './instagram-media-cache.js';
 import { planMediaSelection, orderExtraOcr, fairMediaPackets, takeReadyReviews } from './instagram-media-selection.js';
@@ -1299,6 +1301,19 @@ export function entryMediaPriority(entry, now) {
   return score;
 }
 
+export function mediaContextKey({ item, context }, config) {
+  return createHash('sha256').update(JSON.stringify([
+    item.id, item.username, item.permalink, item.url, item.media_type,
+    (item.children?.data || []).map?.(child => [child?.id, child?.media_type]),
+    context?.sourceType, context?.sourceName, context?.account?.username, context?.account?.accountType,
+    context?.account?.category, context?.account?.verifiedVienna, context?.account?.foodFocused,
+    config.mediaLlmModel, config.mediaLlmEnabled, config.mediaVisionEnabled, config.mediaOcrEnabled,
+    config.mediaLlmMinOcrChars, config.mediaLlmMinConfidence, config.mediaOcrMaxTextChars,
+    config.mediaMaxVideoFrames, config.mediaMaxAssetsPerPost, config.mediaVisionMaxImagesPerPost,
+    config.mediaVisionMaxImageBytes, config.mediaVisionDetail, classificationInstructions('Instagram'), AI_SCHEMA,
+  ])).digest('hex');
+}
+
 export function mediaContentKey(item) {
   const assets = extractInstagramMediaAssets(item).map(asset => asset.url);
   const children=item.children?.data;
@@ -1366,16 +1381,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     expiredIds: backlog.expiredIds.map(digest), expiredUnattempted: backlog.expiredUnattempted,
     retryDeferred: backlog.retryDeferred };
   const previousEvidence = new Map();
-  const contextKey = ({ item, context }) => digest(JSON.stringify([
-    item.id, item.username, item.permalink, item.url, item.media_type,
-    (item.children?.data || []).map?.(child => [child?.id, child?.media_type]),
-    context?.sourceType, context?.sourceName, context?.account?.username, context?.account?.accountType,
-    context?.account?.category, context?.account?.verifiedVienna, context?.account?.foodFocused,
-    config.mediaLlmModel, config.mediaLlmEnabled, config.mediaVisionEnabled, config.mediaOcrEnabled,
-    config.mediaLlmMinOcrChars, config.mediaLlmMinConfidence, config.mediaOcrMaxTextChars,
-    config.mediaMaxVideoFrames, config.mediaMaxAssetsPerPost, config.mediaVisionMaxImagesPerPost,
-    config.mediaVisionMaxImageBytes, config.mediaVisionDetail, classificationInstructions('Instagram'), AI_SCHEMA,
-  ]));
+  const contextKey = entry => mediaContextKey(entry,config);
   const reuseText = new Set();
   const prioritize = options.prioritizeOffers === true;
   const all = config.mediaProcessAll === true;
@@ -1473,6 +1479,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     reason:options.evidenceReason,
   }) : null;
   const filterReels=all && screen && config.mediaReelPrefilter===true && config.mediaOcrEnabled;
+  const strongOnly=config.mediaStrongOffer===true && !deferReview;
+  const admittedPosts=new Set();
+  if (strongOnly) report.strongOffer={review:0,reject:0,defer:0,byReason:{}};
   const routes=new Map(),filtered=new Set(),savedFiltered=new Set(),protectedReels=new Set();
   const eligibleReel=entry=>filterReels && !entry.context?.account?.graphRotationReplacement
     && eligibleReelSource(entry)
@@ -1624,7 +1633,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         else if (!cached.reelFiltered) routes.set(id,route);
       }
     }
-    const invalidLocal = Boolean(cached?.reelFiltered) || all && cached?.localDecision && !reusableOcrEvidence(cached,entry.item,now);
+    const invalidLocal = Boolean(cached?.reelFiltered)
+      || (all && cached?.localDecision && !reusableOcrEvidence(cached,entry.item,now))
+      || (cached?.localDecision==='strong-offer-v1' && !deferReview && !strongOnly);
     const sourceChanged = invalidDecision || invalidLocal || Boolean(cached?.contentKey && (cached.contentKey !== mediaContentKey(entry.item)
       || (cached.contextKey && cached.contextKey !== contextKey(entry))
       || (prioritize && cached.ai && !cached.contextKey)));
@@ -1685,7 +1696,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const pendingVisual=all && cached?.reviewGap==='unreadable' && !cached.ai && !cached.aiFailure
       && !cached.localDecision && visionConfigured && !circuit && !deferReview
       && (cached.imageCount>0 || cached.videoFrameCount>0);
-    const continueMedia=renewPreview || pendingVisual || retryPhotoText || videoCorrections.has(id) || quoteReviews.has(id)
+    // A hold is neither an API failure nor a negative verdict. Changed
+    // originals bypass this timer through the usual sourceChanged path.
+    // Re-evaluate the saved text locally before waiting for a new OCR pass.
+    // A short opening can have started since the last packet. A changed
+    // decision still requires normal original verification before payment.
+    const recheck=cached?.reviewGap==='local-recheck' && !deferReview
+      && (!strongOnly || !(Date.parse(cached.localRecheckAt)>+now)
+        || (!sourceChanged && strongOfferGate(entry,cached,{now,config}).route==='review'));
+    const continueMedia=recheck || renewPreview || pendingVisual || retryPhotoText || videoCorrections.has(id) || quoteReviews.has(id)
       || all && ['carousel-next','carousel-visual-coverage','video-next','video-or-audio-unsampled']
       .includes(cached?.reviewGap) || (all && cached?.reviewGap==='audio-unavailable' && config.mediaAudioReady);
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
@@ -2297,6 +2316,45 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           && evidence.ocrText.length >= config.mediaLlmMinOcrChars;
         if (!visionImages.length && !readableTextOnly) { evidence.aiPending = true; return; }
         if (!canStart()) return;
+      }
+      // Last admission point shared by fresh and resumed OCR, videos,
+      // albums and the bounded TikTok lane. Never reserve a paid request
+      // or manufacture an AI answer for a local hold.
+      if (strongOnly) {
+        const id=mediaId(entry.item);
+        const key=canonicalInstagramPostKey(entry.item.permalink) || id;
+        const prior=options.cache?.[id];
+        let decision=strongOfferGate(entry,evidence,{now,config});
+        if (admittedPosts.has(key)) decision={route:'defer',reason:'duplicate'};
+        if (decision.route==='reject' && (screen?.conflicts.has(id) || entry.mediaRetry
+            || options.checkpoint?.protectsCandidate?.(entry) || options.checkpoint?.historical?.(entry)
+            || prior?.ai?.isDeal || prior?.aiFailure || prior?.awaitingVerification || prior?.partialOriginal
+            || evidence.errors?.length || evidence.warnings?.length || evidence.truncatedText || evidence.partialOriginal
+            || quoteReviews.has(id))) decision={route:'defer',reason:'protected'};
+        const {route,reason}=decision, stats=report.strongOffer;
+        stats[route]++;
+        stats.byReason[reason]=(stats.byReason[reason] || 0)+1;
+        if (route!=='review') {
+          report.aiSkippedLowIntent++;
+          delete evidence.aiPending;
+          if (quoteReviews.has(id)) return; // preserve the unmodified receipt
+          if (route==='reject') {
+            evidence.localDecision='strong-offer-v1';
+            if (screen) {
+              screen.closed.set(id,evidence.localDecision);
+              screen.summary.closedAfterOcr++;
+              const totals=screen.summary.byDecision;
+              totals.strongOffer=(totals.strongOffer || 0)+1;
+            }
+          } else {
+            evidence.reviewGap='local-recheck';
+            const urgent=['upcoming','opening-recheck','ambiguous-time'].includes(reason);
+            evidence.localRecheckAt=new Date(+now+(urgent ? 15 : 360)*60000).toISOString();
+          }
+          entry.item._mediaEvidence=evidence;
+          return;
+        }
+        admittedPosts.add(key);
       }
       const quote=quoteReviews.get(mediaId(entry.item));
       if (quote) evidence.quoteAttempt={source:quoteSource(entry.item),previousDecision:quote.mediaIdentity.decision};

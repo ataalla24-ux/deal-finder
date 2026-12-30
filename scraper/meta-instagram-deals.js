@@ -370,6 +370,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     mediaMaxPostsPerRun: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN', 18, 0, 60),
     mediaAdaptiveOcr: booleanEnv(env, 'META_INSTAGRAM_MEDIA_ADAPTIVE_OCR', false),
     mediaReelPrefilter: booleanEnv(env, 'META_INSTAGRAM_REEL_PREFILTER', false),
+    mediaStrongOffer: env.META_INSTAGRAM_STRONG_OFFER === 'enforce',
     mediaLocalReview: booleanEnv(env, 'META_INSTAGRAM_MEDIA_LOCAL_REVIEW', false),
     mediaFlexPosts: numberEnv(env, 'META_INSTAGRAM_MEDIA_FLEX_POSTS', 0, 0, 12),
     mediaLlmMaxCallsPerDay: numberEnv(env, 'META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY', 48, 0, 1000),

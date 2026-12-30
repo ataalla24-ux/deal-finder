@@ -406,6 +406,7 @@ export function buildTikTokMediaConfig(env = process.env) {
   const mediaVisionEnabled = booleanEnv(env, 'TIKTOK_MEDIA_VISION_ENABLED', mediaLlmEnabled) && mediaLlmEnabled;
   const mediaMaxAgeHours = boundedNumber(env.TIKTOK_MEDIA_MAX_AGE_HOURS, 72, 12, 168);
   return {
+    mediaStrongOffer: env.TIKTOK_STRONG_OFFER === 'enforce',
     maxOrganicAgeWithExpiryDays: mediaMaxAgeHours / 24,
     mediaMaxAgeHours,
     mediaOcrEnabled: booleanEnv(env, 'TIKTOK_MEDIA_OCR_ENABLED', mediaLlmEnabled) && mediaLlmEnabled,

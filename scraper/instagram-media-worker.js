@@ -265,7 +265,7 @@ export function workerSummary(report, state, runId, previous) {
     || media.unconfirmedRequests ? 'degraded' : media.backlogPending ? 'partial' : 'ok';
   const gapNames=['uncertain-model','partial-original','carousel-incomplete','missing-original',
     'video-or-audio-unsampled','carousel-visual-coverage','truncated-text','visual-coverage',
-    'video-next','audio-unavailable','carousel-next','unreadable'];
+    'video-next','audio-unavailable','carousel-next','unreadable','local-recheck'];
   const sets=auditSets(media);
   const dailyCoverage=publicCoverage(media.dailyCoverage,media,sets);
   // Never publish the candidate audit, signed URLs, responses or user text.
@@ -289,6 +289,8 @@ export function workerSummary(report, state, runId, previous) {
     ...(dailyCoverage.available && sets?.reelFilteredIds && {
       reelPrefilter:Object.fromEntries(reelFields.map(k=>[k,media.reelPrefilter[k]])),
     }),
+    ...(media.strongOffer && ['review','reject','defer'].every(k=>count(media.strongOffer[k]))
+      && {strongOffer:{review:media.strongOffer.review,reject:media.strongOffer.reject,defer:media.strongOffer.defer}}),
     tools:Object.fromEntries(['tesseract','ffmpeg','ffprobe'].map(k=>[k,media.tools?.[k]===true])),
     coverageGaps:Object.fromEntries(gapNames.filter(k=>count(media.coverageGaps?.[k]))
       .map(k=>[k,media.coverageGaps[k]]))};

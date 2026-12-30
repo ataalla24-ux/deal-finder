@@ -15,6 +15,7 @@ import {
 import { normalizeCategoryForScraper } from './category-utils.js';
 import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { requestOpenAi } from './instagram-media-evidence.js';
+import { strongOfferGate } from './instagram-strong-offer.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from './ai-credit-budget.js';
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
 import {openCollectorState,collectorState,discoveryVersion} from './discovery-collector-state.js';
@@ -735,6 +736,7 @@ function loadViennaAccountContext() {
     byUsername.set(username, {
       source: 'merchant-registry',
       username,
+      accountType: account.blockedByModeration ? '' : account.accountType,
       category: cleanText(account.category, 80),
       verified: true,
       detail: [
@@ -2099,7 +2101,7 @@ function filterDealsRejectedByCandidates(deals, candidates) {
   return deals.filter((deal) => !rejectedKeys.has(canonicalPostKey(deal.url)));
 }
 
-function buildAiPrompt(candidates) {
+function buildAiPrompt(candidates, originalCaptions) {
   return candidates.map((candidate, index) => {
     const pubDate = parsePubDate(candidate)?.date || null;
     return {
@@ -2107,7 +2109,7 @@ function buildAiPrompt(candidates) {
       url: candidate.url,
       heuristicScore: candidate.score,
       heuristicRejection: cleanText(candidate.rejectionReason, 220),
-      evidence: cleanText(candidateSignal(candidate), 1800),
+      evidence: originalCaptions?.get(candidate) ?? cleanText(candidateSignal(candidate), 1800),
       pubDate: pubDate?.toISOString() || '',
       postAgeDays: pubDate ? Number(ageDaysExact(pubDate).toFixed(2)) : null,
       maxPostAgeDays: Math.min(CONFIG.maxAgeDays, ABSOLUTE_MAX_POST_AGE_DAYS),
@@ -2336,7 +2338,7 @@ async function classifyAiRequest(candidates, options,receipt) {
   const apiKey = options.apiKey || process.env.OPENAI_API_KEY;
   if (!apiKey) return { deals: [], errors: ['OPENAI_API_KEY fehlt'], usage: emptyUsage };
 
-  const payload = buildAiPrompt(candidates);
+  const payload = buildAiPrompt(candidates, options.originalCaptions);
   const viennaDateParts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Vienna',
     year: 'numeric',
@@ -2514,12 +2516,48 @@ function restoreUnsentBatch(work,claims,local) {
   }
 }
 
+// Only an original caption belonging to this post can justify a new request.
+// Search snippets, generated card copy and profile biographies are not evidence.
+function instagramTextOffer(candidate, now) {
+  const source = candidate.sourceDeal || {};
+  const preview = candidate.preview || {};
+  const postKey = url => canonicalInstagramPostKey(normalizeInstagramPublicPostUrl(url));
+  const key = postKey(candidate.url);
+  const sourceDate = trustedSourceDealPostDate(source);
+  const sameSource = key && postKey(source.url || source.postUrl || source.post_url) === key;
+  const linkedPreview = !preview.loginWall && preview.status === 200 && key
+    && postKey(preview.finalUrl) === key && preview.captionEvidence !== CAPTION_METADATA_ONLY;
+  const published = parsePubDate(candidate);
+  const uncertain = {route:'defer', reason:'original-needed'};
+  if (!published || (sourceDate && !sameSource) || (!sourceDate && !linkedPreview)) return uncertain;
+
+  const original = sameSource && sourceDate && [
+    source.caption, source.postCaption, source.rawCaption, source.media?.caption, source.metaGraphCaption,
+    source.metaGraphVerified === true && source.originSource === 'Meta Instagram Graph Evidence' && source.description,
+  ].find(value => typeof value === 'string' && value.trim());
+  const caption = original || (linkedPreview && preview.description);
+  if (typeof caption !== 'string' || !caption.trim() || caption.length>1800 || isInstagramOpenGraphHeaderOnly(caption)
+      || isSocialRepost(source)) return uncertain;
+  const username = sameSource ? normalizeInstagramUsername(source.ownerUsername) : '';
+  const owner = username && loadViennaAccountContext().get(username);
+  const merchant = owner?.source === 'merchant-registry' && owner.verified === true
+    && owner.accountType === 'merchant' && source.sourceAccountType === 'merchant'
+    && (!candidate.sourceAccount || normalizeInstagramUsername(candidate.sourceAccount) === username);
+  const item = {id:key, username, timestamp:published.date.toISOString(), caption, permalink:candidate.url};
+  const context = {sourceType:'account', account:{username, verifiedVienna:merchant, accountType:merchant?'merchant':'unknown'}};
+  const gate = strongOfferGate({item,context}, {}, {now,config:{maxOrganicAgeWithExpiryDays:CONFIG.maxAgeDays}});
+  return {...gate,caption};
+}
+
 // Durable before the background POST and after each bounded batch. A runner
 // crash or an unknown transport outcome is never permission to buy it again.
 export async function classifyInstagramWork(candidates,work,ready,options={}) {
   const rowOf=candidate=>ready.get(canonicalInstagramPostKey(candidate.url));
   const now=options.now??new Date();
   const requested=[],reused=[],seen=new Set(),pending=new Set(work.pending());
+  const screened=new Map();
+  const originalCaptions=new Map();
+  const enforce=process.env.META_INSTAGRAM_STRONG_OFFER==='enforce';
   let receiptPending=0;
   for(const candidate of candidates) {
     const row=rowOf(candidate);
@@ -2533,9 +2571,23 @@ export async function classifyInstagramWork(candidates,work,ready,options={}) {
       const deal=mergeAiDeal(candidate,row.model.response);
       candidate.modelReviewed=true;
       if(deal)reused.push(deal);
-    } else if(requested.length<CONFIG.aiCandidateLimit)requested.push(candidate);
+    } else if(requested.length<CONFIG.aiCandidateLimit) {
+      if(enforce) {
+        const {route,caption}=instagramTextOffer(row.item,now);
+        if(route!=='review') {
+          // A local decision never substitutes for a positive model response.
+          // An uncertain original remains recoverable under the same revision.
+          screened.set(candidate,route);
+          if(route==='reject') work.close(row,'strong-offer-excluded');
+          else work.defer(row,'strong-offer-evidence-needed');
+          continue;
+        }
+        originalCaptions.set(candidate,caption);
+      }
+      requested.push(candidate);
+    }
   }
-  const result=await classifyWithOpenAi(requested,{...options,
+  const result=await classifyWithOpenAi(requested,{...options,originalCaptions,
     beforeBatch(batch) {
       const claims=[];
       for(const candidate of batch) {
@@ -2579,7 +2631,7 @@ export async function classifyInstagramWork(candidates,work,ready,options={}) {
   if(receiptPending) {
     result.health={...result.health,status:result.errors.length?'unavailable':'partial',receiptPending};
   }
-  return {result,requested};
+  return {result,requested,screened};
 }
 
 function rejectionCounts(candidates) {
@@ -3181,7 +3233,7 @@ async function main() {
     ));
   for (const candidate of aiNeeded) candidate.aiRescueAttempt = Boolean(candidate.rejectionReason);
   const priorModelHolds=work.pending().filter(row=>['submitted','uncertain'].includes(row.model?.status)).length;
-  const {result:aiResult,requested:aiCandidates}=await classifyInstagramWork(aiNeeded,work,ready,{
+  const {result:aiResult,requested:aiCandidates,screened}=await classifyInstagramWork(aiNeeded,work,ready,{
     localCheckpoint:process.env.DISCOVERY_STATE_DURABLE==='1' ? {
       load:()=>loadDiscoveryState('instagram-ai'),
       save:state=>saveDiscoveryState('instagram-ai',state),
@@ -3189,12 +3241,13 @@ async function main() {
   });
   if(priorModelHolds) aiResult.health={...aiResult.health,status:aiResult.errors.length?'unavailable':'partial',
     receiptPending:priorModelHolds+(aiResult.health?.receiptPending||0)};
-  const waiting=new Set(aiNeeded.filter(candidate=>!candidate.modelReviewed));
+  const waiting=new Set(aiNeeded.filter(candidate=>!candidate.modelReviewed&&!screened.has(candidate)));
   for(const candidate of active) {
     const row=ready.get(canonicalInstagramPostKey(candidate.url));
     if(['submitted','uncertain'].includes(row?.model?.status))waiting.add(candidate);
   }
-  const pausedUrls=new Set([...waiting].map(candidate=>canonicalInstagramPostKey(candidate.url)));
+  const screenedUrls=new Set([...screened.keys()].map(candidate=>canonicalInstagramPostKey(candidate.url)));
+  const pausedUrls=new Set([...screenedUrls,...[...waiting].map(candidate=>canonicalInstagramPostKey(candidate.url))]);
 
   const heuristicDeals = filterDealsRejectedByCandidates(heuristicDealsBeforeAi, candidates)
     .filter(deal=>!pausedUrls.has(canonicalInstagramPostKey(deal.url)));
@@ -3216,6 +3269,7 @@ async function main() {
   const admitted=new Map(finalDeals.map(deal=>[canonicalInstagramPostKey(deal.url),deal]));
   for(const old of work.outgoing()) if(changed.has(old.key) || !admitted.has(old.key)) work.park(old,'evidence-recheck');
   for(const candidate of active) {
+    if(screened.has(candidate)) continue;
     const key=canonicalInstagramPostKey(candidate.url), row=ready.get(key);
     const reason=candidate.rejectionReason || '';
     if(admitted.has(key)) work.stage(row,admitted.get(key));
@@ -3254,7 +3308,12 @@ async function main() {
     outputQuarantine: admission.quarantine,
     heuristicAccepted: heuristicDeals.length,
     heuristicAcceptedBeforeAi: heuristicDealsBeforeAi.length,
-    heuristicVetoedByAi: heuristicDealsBeforeAi.length - heuristicDeals.length,
+    heuristicVetoedByAi: heuristicDealsBeforeAi.filter(deal=>!screenedUrls.has(canonicalInstagramPostKey(deal.url))).length - heuristicDeals.length,
+    ...(process.env.META_INSTAGRAM_STRONG_OFFER==='enforce' && {strongOfferText:{
+      review:aiCandidates.length,
+      deferred:[...screened.values()].filter(route=>route==='defer').length,
+      rejected:[...screened.values()].filter(route=>route==='reject').length,
+    }}),
     aiFreshnessVetoesIgnored: candidates.filter((candidate) => candidate.aiFreshnessVetoIgnored).length,
     aiAccepted: aiResult.deals.length,
     aiRescueCandidates: aiCandidates.filter((candidate) => candidate.aiRescueAttempt).length,
