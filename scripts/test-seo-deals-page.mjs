@@ -44,8 +44,9 @@ for (const file of ['original-deal-photo.mjs','deal-photo-contract.mjs'])
 fs.cpSync(path.join(ROOT, 'docs/assets/deal-photos'), path.join(fixtureRoot, 'docs/assets/deal-photos'), { recursive: true });
 fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(fixtureRoot, 'node_modules'), 'dir');
 
+const approvedLegacy = { stage: 'published', manualDecision: 'approved', publishedAt: '2026-09-01T10:00:00Z' };
 function deal(id, fields = {}) {
-  return { id, brand: 'Wien Anbieter', title: 'Geprüftes Angebot in Wien', url: `https://example.com/${id}`,
+  return { id, pipelineLifecycle: approvedLegacy, brand: 'Wien Anbieter', title: 'Geprüftes Angebot in Wien', url: `https://example.com/${id}`,
     category: 'essen', type: 'rabatt', expires: '2026-10-31T23:59:59.999Z', ...fields };
 }
 
@@ -288,7 +289,8 @@ try {
   assert.deepEqual(query('', { ffFilters:{ type:'bogo',search:'pizza',district:'all',sort:'ending' } }),['deal-pair']);
   assert.deepEqual(query('', { ffFilters:{ type:'all',search:'',app:true } }),['deal-coffee']);
   assert.deepEqual(query('', { ffFilters:{ type:'all',search:'',today:true } }),query(''));
-  const weekly=generate([deal('weekly',{title:'Pizza donnerstags 1+1'}),deal('daily')]);
+  const weekly=generate([deal('weekly',{title:'Pizza donnerstags 1+1'}),deal('daily',{title:'Lovisa-Schmuck zum Aktionspreis'}),
+    deal('unclear',{title:'Aktion nur Mo–Mi in Wien'})]);
   const todayOnly = day => filterPage(weekly.html,day+'T14:00:00Z','recommended','all','',null,{ffFilters:{search:'',today:true}}).visible.sort();
   assert.deepEqual(todayOnly('2026-10-05'),['deal-daily']);
   assert.deepEqual(todayOnly('2026-10-08'),['deal-daily','deal-weekly']);
@@ -329,6 +331,7 @@ try {
   assert.doesNotMatch(generate([{ ...blej, description: 'Neue Aktion in Wien' }], lastDay).html, /15 % auf Süßwaren/);
 
   const reviewed = {
+    pipelineLifecycle: approvedLegacy,
     id: 'meta-ig-18358319731269651', brand: 'Hong Kong Cafe', type: 'rabatt', category: 'kaffee',
     title: 'Mapo Doufu oder Char Siu für 1 € mit Follow + Like',
     description: 'Am 27. November gibt es bei Hong Kong Cafe Mapo Doufu oder Char Siu für 1 €. Dafür hongkongcafewien auf Instagram folgen, den Originalbeitrag liken und zwischen 13 und 15 Uhr vorbeikommen. Adresse: Wipplingerstraße 32, 1010 Wien. Vergabe nach Ankunft, nur solange der Vorrat reicht.',
@@ -519,6 +522,87 @@ try {
     validity: { status: 'warning', warnings: ['kein Ablaufdatum gefunden'] },
     pipelineLifecycle: { manualDecision: 'approved', stage: 'published', publishedAt: '2026-10-05T09:00:00Z' },
     distance: 'Wien · Standort folgt', ...fields });
+  // A new app approval needs no hand-maintained website ID. A later
+  // withdrawal, a change of status or a clock boundary must remove it from
+  // the HTML and ItemList even if the feed timestamp stays unchanged.
+  const day = '2026-10-06';
+  const dateFields = { validOn: day, expires: day + 'T13:00:00Z', expiresPrecision: 'minute',
+    expiryKind: 'single', viennaVerified: true, category: 'events', type: 'gratis' };
+  const promo = published('new-admission', { ...dateFields, title: 'Freier Eintritt in die Schau' });
+  const denied = [
+    { ...promo, id: 'hidden', hidden: true },
+    { ...promo, id: 'not-local', viennaVerified: false, city: 'Graz', category: 'essen' },
+    { ...promo, id: 'pending', pipelineLifecycle: { ...approvedLegacy, stage: 'pending' } },
+    { ...promo, id: 'rejected-new', pipelineLifecycle: { ...approvedLegacy, manualDecision: 'rejected' } },
+    { ...promo, id: 'unverified', approvalPublicationMode: undefined, pipelineLifecycle: undefined, category: 'kaffee' },
+    { ...promo, id: 'unpublished', approvalPublicationMode: undefined, category: 'essen',
+      pipelineLifecycle: { ...approvedLegacy, stage: 'withdrawn' } },
+    { ...promo, id: 'wrong-source', url: 'javascript:alert(1)' },
+    { ...promo, id: 'informational', type: 'event' },
+    { ...promo, id: 'church', category: 'kirche' },
+    { ...promo, id: 'flight-anything', category: 'reisen' },
+    { ...promo, id: 'invalid-basic-check', validity: { status: 'blocked' } },
+    { ...promo, id: 'approval-block', approvalBlock: 'missing proof' },
+  ];
+  const batch = [promo, ...denied];
+  const preview = generate(batch, '2026-10-05T21:59:59Z');
+  assert.deepEqual(preview.ids, []);
+  assert.equal(preview.$('[data-calendar-end]').length, 1);
+  assert.equal(preview.$('#termin-new-admission').attr('href'), promo.url);
+  assert.equal(preview.$('#termin-new-admission').attr('data-calendar-end'), String(Date.parse(promo.expires)));
+  const active = generate(batch, '2026-10-05T22:00:00Z');
+  assert.deepEqual(active.ids, [promo.id]);
+  assert.equal(active.$('#termine').length, 0);
+  assert.match(active.html, /"dateModified":"2026-10-06"/);
+  assert.equal(active.$('.deals-updated time').attr('datetime'), '2026-10-05');
+  assert.equal(generate(batch, '2026-10-06T12:59:59Z').html, active.html);
+  assert.deepEqual(filterPage(active.html, '2026-10-06T12:59:59Z', 'recommended', 'all', '', promo.expires).visible, []);
+  assert.deepEqual(generate(batch, promo.expires).ids, []);
+  assert.deepEqual(generate(denied, '2026-10-06T09:00:00Z').ids, []);
+  const pointOnly = published('map-only', { ...dateFields, category: 'kaffee', brand: 'Café', title: 'Kaffee zum halben Preis',
+    viennaVerified: false, distance: '', city: '', location: '' });
+  const geo = [{ source: 'verified-fixture', confidence: 1, address: 'Beispiel 2, 1030 Wien', dealIds: [pointOnly.id] }];
+  assert.deepEqual(generate([pointOnly], '2026-10-06T09:00:00Z', geo).ids, ['map-only']);
+  assert.deepEqual(generate([pointOnly], '2026-10-06T09:00:00Z', [{ ...geo[0], confidence: 0.8 }]).ids, []);
+  const multiDay = published('future-week', { viennaVerified: true, validFrom: day, validUntil: '2026-10-08' });
+  const weekPreview = generate([multiDay]);
+  assert.match(weekPreview.$('#termin-future-week').text(), /Ab 06\. Oktober/);
+  const started = generate([multiDay], '2026-10-06T12:00:00Z');
+  assert.deepEqual(started.ids, ['future-week']);
+  assert.equal(started.html, generate([multiDay], '2026-10-07T12:00:00Z').html, 'No artificial daily modification');
+  assert.deepEqual(generate([multiDay], '2026-10-08T22:00:00Z').ids, []);
+
+  const studio = 'Prinz-Eugen-Straße 18, Stiege 2, Top 28, 1040 Wien';
+  const yoga = published('wien-20261230-sivananda', {
+    brand: 'Sivananda Yoga Wien', type: 'gratis', category: 'fitness', viennaVerified: true,
+    title: '90 Minuten Yoga für Einsteiger gratis ausprobieren',
+    description: 'Am 7., 14. oder 21. Jänner 2027 von 19.30 bis 21 Uhr kannst du einmal gratis mitmachen. Melde dich für einen der drei Termine an. Bring bequeme Kleidung und eine Yogamatte oder ein großes Handtuch mit. Komm 15 Minuten vor Beginn.',
+    address: studio, location: studio, distance: studio, validFrom: '2027-01-07', validUntil: '2027-01-21',
+    expiryKind: 'range', expiresPrecision: 'day', expires: '2027-01-21T20:00:00.000Z',
+    url: 'https://wien.sivananda.yoga/probestunde/',
+  });
+  const yogaPage = generate([yoga], '2027-01-07T19:59:59Z');
+  assert.deepEqual(yogaPage.ids, [yoga.id]);
+  assert.equal(yogaPage.$('article.live-deal-card').attr('data-valid-days'), '2027-01-07 2027-01-14 2027-01-21');
+  assert.deepEqual(filterPage(yogaPage.html, '2027-01-07T19:59:59Z', 'recommended', 'all', '', '2027-01-07T20:00:00Z').visible, []);
+  const gap = generate([yoga], '2027-01-08T17:00:00Z');
+  assert.deepEqual(gap.ids, []);
+  assert.equal(gap.$('#termin-' + yoga.id).length, 1);
+  assert.deepEqual(generate([{ ...yoga, url: 'https://example.com/different' }], '2027-01-08T17:00:00Z').ids, []);
+  const lastClass = generate([yoga], '2027-01-21T20:00:00Z');
+  assert.deepEqual(lastClass.ids, []);
+  assert.equal(lastClass.$('#termine').length, 0);
+  const noon = published('day-precision', { validity: { status: 'ok' }, expiryKind: 'end', expires: '2026-10-06T12:00:00Z', expiresPrecision: 'day' });
+  assert.deepEqual(generate([noon], '2026-10-06T21:59:59Z').ids, [noon.id]);
+  assert.deepEqual(generate([noon], '2026-10-06T22:00:00Z').ids, []);
+  const disputed = { ...noon, validity: { status: 'warning', warnings: ['kein Ablaufdatum gefunden'] } };
+  assert.deepEqual(generate([disputed], '2026-10-06T14:00:00Z').ids, [], 'Contradictory expiry evidence stays excluded');
+  const daysOnly = load(yogaPage.html);
+  // Exercise disjoint dates independently of the earlier clock cutoff
+  daysOnly('article.live-deal-card').attr('data-expiry-day', '2027-01-21');
+  assert.deepEqual(filterPage(daysOnly.html(), '2027-01-08T15:00:00Z').visible, []);
+  assert.deepEqual(filterPage(daysOnly.html(), '2027-01-14T15:00:00Z').visible, ['deal-' + yoga.id]);
+
   const staged = generate([
     published('published-unknown'),
     published('published-known', { validUntil: '2026-10-07' }),
