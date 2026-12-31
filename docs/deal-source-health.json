@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T22:10:48.686Z",
+  "generatedAt": "2026-12-31T22:17:47.389Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T21:42:45.206Z",
+      "feedbackUpdatedAt": "2026-12-31T22:15:15.386Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -616,16 +616,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 64,
-        "totalDeals": 89
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 63,
+        "totalDeals": 89
       },
       {
         "sourceKey": "wien-combined",
@@ -670,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 89,
+        "coverageScore": 87,
         "totalDeals": 89,
-        "fresh1dCount": 15
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gutscheine",
@@ -745,7 +745,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
+        "sourceWeightScore": 61,
         "totalDeals": 89
       },
       {
@@ -931,109 +931,6 @@
       "sourceWeightScore": 66
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 89,
-      "uniqueDeals": 78,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
-      "fresh7dCount": 82,
-      "viennaCount": 77,
-      "foodDrinkCount": 37,
-      "promoCount": 47,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
-        "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
-        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-31T20:07:06.970Z",
-        "finishedAt": "2026-12-31T20:12:32.247Z",
-        "observedAt": "2026-12-31T20:12:32.247Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 225,
-          "freshlyVerified": 9,
-          "retained": 80,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-31T20:12:32.247Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 74,
-        "confirmedApproved": 9,
-        "observedPublic": 9
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 32
-        },
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "kultur",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 47
-        },
-        {
-          "value": "gratis",
-          "count": 42
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 46,
-      "coverageScore": 89,
-      "precisionScore": 61,
-      "sourceWeightScore": 63
-    },
-    {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
@@ -1116,6 +1013,110 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 78,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 13,
+      "fresh7dCount": 82,
+      "viennaCount": 77,
+      "foodDrinkCount": 37,
+      "promoCount": 47,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
+        "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
+        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-31T20:07:06.970Z",
+        "finishedAt": "2026-12-31T20:12:32.247Z",
+        "observedAt": "2026-12-31T20:12:32.247Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 225,
+          "freshlyVerified": 9,
+          "retained": 80,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-31T20:12:32.247Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 74,
+        "confirmedApproved": 9,
+        "observedPublic": 9
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 32
+        },
+        {
+          "value": "shopping",
+          "count": 27
+        },
+        {
+          "value": "kultur",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 47
+        },
+        {
+          "value": "gratis",
+          "count": 42
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 63,
+      "missionFitScore": 44,
+      "coverageScore": 87,
+      "precisionScore": 60,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "wien-combined",
