@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T04:26:37.937Z",
+  "generatedAt": "2026-12-31T05:05:19.398Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 0,
-    "blocked": 25,
-    "warnings": 0,
+    "total": 27,
+    "allowed": 1,
+    "blocked": 26,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 8,
@@ -14,7 +14,7 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
-      "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
+      "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "kein konkretes Angebot erkennbar": 3,
       "Engagement-Aktion ohne garantierte Gegenleistung": 2,
       "ausgeschlossene Quelle (TheFork)": 1,
@@ -29,7 +29,7 @@
       "Gewinnspiel": 6,
       "älter als 7 Tage": 8,
       "abgelaufen": 7,
-      "kein konkreter Deal": 4,
+      "kein konkreter Deal": 5,
       "sonstiges": 3,
       "ausgeschlossene Quelle": 1
     },
@@ -74,12 +74,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 3,
-        "allowed": 0,
-        "blocked": 3,
-        "warnings": 0,
+        "total": 5,
+        "allowed": 1,
+        "blocked": 4,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 2,
+          "kein konkreter Deal": 3,
           "sonstiges": 1
         }
       },
@@ -109,7 +109,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18584821897079486",
+      "title": "🥳 Am 3.1. gibt’s zu jedem Hauptgericht eine gratis Vorspeise dazu",
+      "brand": "LanzLamian🍜",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhkOg1HvMUG/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2027-01-03T00:00:00.000Z"
+      ],
+      "sourceDate": "2026-12-30T08:30:10.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2027-01-03T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-651411",
@@ -368,6 +387,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18143451298635149",
+      "title": "Gratis-Eintritt zum Event bei @coco_bar_vienna",
+      "brand": "@coco_bar_vienna",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhiQ1b8uoQW/",
+      "reasons": [
+        "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-29T14:11:59.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18032025479920437",
       "title": "Gratis-Eintritt zum Event bei @khyati.puria",
       "brand": "@khyati.puria",
@@ -501,7 +540,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 24,
-      "expiryDate": "2027-01-02T21:27:49.335Z",
+      "expiryDate": "2027-01-03T04:41:09.090Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -583,8 +622,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 160,
-    "selected": 25,
+    "input": 162,
+    "selected": 27,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -593,7 +632,9 @@
   },
   "campaigns": [],
   "consumerOfferScreen": {
-    "exclusions": {},
+    "exclusions": {
+      "alcohol-offer": 1
+    },
     "held": {
       "promotion-without-saving": 4,
       "price-without-offer": 12,
@@ -603,16 +644,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52900936652",
-    "headSha": "08ae8067a7adb04613bfd879ffaef37eefc8df55",
-    "checkoutSha": "ca0fe2c19465c6ff17515120d221968e4e6cb5ab",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52905583054",
+    "headSha": "996a19457c3680d6979287fb8fd676d828b1ce7c",
+    "checkoutSha": "996a19457c3680d6979287fb8fd676d828b1ce7c",
+    "triggeringRun": {
+      "runId": "52897186312",
+      "headSha": "434d8e23e8ce399754963db07c2ac6d924fb60f4",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T03:53:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52897186312"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52900936652"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52905583054"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T04:26:37.956Z",
+    "checkedAt": "2026-12-31T05:05:46.252Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -714,7 +762,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T04:26:37.957Z",
+    "checkedAt": "2026-12-31T05:05:46.253Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
