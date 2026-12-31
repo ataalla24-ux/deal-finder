@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T10:45:19.611Z",
+  "generatedAt": "2026-12-31T11:07:14.215Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 23,
-    "allowed": 0,
+    "total": 24,
+    "allowed": 1,
     "blocked": 23,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 7,
@@ -18,7 +18,7 @@
       "kein konkretes Angebot erkennbar": 3,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -71,10 +71,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3
         }
@@ -101,7 +101,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18197727475407221",
+      "title": "All You Can Eat mittags 15,90 € statt 22,90 € pro Person",
+      "brand": "Zushi Market",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/Dhm9qAYB3Xo/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-31T10:00:36.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-651411",
@@ -474,7 +493,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 24,
-      "expiryDate": "2027-01-03T04:41:09.090Z",
+      "expiryDate": "2027-01-03T10:59:22.053Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -505,7 +524,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T05:56:38.181Z",
@@ -525,7 +544,6 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-31T05:56:02.557Z",
@@ -533,13 +551,13 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     }
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 158,
-    "selected": 23,
+    "input": 159,
+    "selected": 24,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -561,23 +579,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52949833627",
-    "headSha": "6166573b13899e63e8b8cb51b0de5c0009b1ed88",
-    "checkoutSha": "a562ef4f128d29dce2f946f32c1aef17ec3e04de",
+    "runId": "52953115633",
+    "headSha": "3824573cfe222fc057dba32a99a92997ca638f5f",
+    "checkoutSha": "3824573cfe222fc057dba32a99a92997ca638f5f",
     "triggeringRun": {
-      "runId": "52949734490",
-      "headSha": "d2dcc56e3b1990fd112b107ae21ae4182daacdb8",
+      "runId": "52951728160",
+      "headSha": "c1fb90cc6a3f9194caaf3a5bdc238e5ff0ed1be9",
       "event": "schedule",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-31T10:40:02.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52949734490"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T10:54:36.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52951728160"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52949833627"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52953115633"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T10:45:19.631Z",
+    "checkedAt": "2026-12-31T11:07:36.520Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -679,7 +697,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T10:45:19.631Z",
+    "checkedAt": "2026-12-31T11:07:36.520Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
