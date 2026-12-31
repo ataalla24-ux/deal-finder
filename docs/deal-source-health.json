@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:10:09.805Z",
+  "generatedAt": "2026-12-31T19:33:16.312Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-31T13:41:33.885Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-31T13:41:33.885Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
         "attempted": 0,
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T18:43:16.086Z",
+      "feedbackUpdatedAt": "2026-12-31T19:15:06.691Z",
       "lastPublicCheck": "2026-12-31T14:39:03.630Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 345,
-    "uniqueCandidates": 328,
-    "distinctCandidates": 336,
+    "totalCandidates": 346,
+    "uniqueCandidates": 329,
+    "distinctCandidates": 337,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 64,
+        "totalDeals": 88
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -658,9 +664,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 88,
-        "totalDeals": 87,
-        "fresh1dCount": 14
+        "coverageScore": 89,
+        "totalDeals": 88,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gutscheine",
@@ -727,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 87
+        "sourceWeightScore": 63,
+        "totalDeals": 88
       },
       {
         "sourceKey": "firecrawl4",
@@ -826,7 +832,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -834,6 +839,109 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 77,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 15,
+      "fresh7dCount": 82,
+      "viennaCount": 76,
+      "foodDrinkCount": 36,
+      "promoCount": 46,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
+        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639",
+        "Gratis-Eintritt zum Event bei @eatinvienna"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-31T19:25:56.006Z",
+        "finishedAt": "2026-12-31T19:31:29.611Z",
+        "observedAt": "2026-12-31T19:31:29.611Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 273,
+          "freshlyVerified": 16,
+          "retained": 72,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-31T19:31:29.611Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 74,
+        "confirmedApproved": 9,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 31
+        },
+        {
+          "value": "shopping",
+          "count": 27
+        },
+        {
+          "value": "kultur",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 47
+        },
+        {
+          "value": "gratis",
+          "count": 41
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 64,
+      "missionFitScore": 46,
+      "coverageScore": 89,
+      "precisionScore": 61,
+      "sourceWeightScore": 63
+    },
     {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
@@ -1017,110 +1125,6 @@
       "coverageScore": 13,
       "precisionScore": 67,
       "sourceWeightScore": 51
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 76,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 14,
-      "fresh7dCount": 81,
-      "viennaCount": 75,
-      "foodDrinkCount": 35,
-      "promoCount": 46,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639",
-        "Gratis-Eintritt zum Event bei @eatinvienna",
-        "67 % und teste alles 30 Tage risikofrei"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-31T18:28:30.251Z",
-        "finishedAt": "2026-12-31T18:32:35.284Z",
-        "observedAt": "2026-12-31T18:32:35.284Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 22,
-          "freshlyVerified": 9,
-          "retained": 78,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-31T16:08:14.948Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 74,
-        "confirmedApproved": 9,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 30
-        },
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "kultur",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 46
-        },
-        {
-          "value": "gratis",
-          "count": 41
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 46,
-      "coverageScore": 88,
-      "precisionScore": 61,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
@@ -1794,7 +1798,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 50,
       "sourceWeightScore": 36
     },
@@ -2154,7 +2158,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 14,
+      "coverageScore": 13,
       "precisionScore": 58,
       "sourceWeightScore": 37
     },
@@ -2545,9 +2549,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "church-gottesdienste",
@@ -2611,9 +2615,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "tiktok-browser",
@@ -2681,7 +2685,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 43,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
