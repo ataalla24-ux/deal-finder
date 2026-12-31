@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-31T13:32:51.229Z",
+  "lastUpdated": "2026-12-31T22:53:56.371Z",
   "requests": {
     "discovery": 3,
     "token": 1,
@@ -42,19 +42,21 @@
       }
     },
     "original": {
-      "status": "completed",
-      "records": 7,
-      "available": 30,
-      "deferred": 23,
+      "status": "partial",
+      "records": 5,
+      "available": 29,
+      "deferred": 22,
       "outcomes": {
-        "no-offer": 7
+        "no-offer": 5,
+        "mismatch": 1,
+        "unverified": 1
       },
       "location": {
-        "city": 6,
+        "city": 4,
         "none": 1
       },
       "validity": {
-        "unknown": 7
+        "unknown": 5
       },
       "offers": 0,
       "cached": 0
@@ -81,8 +83,9 @@
       "until": 1798510709300
     },
     "e23539c4fce42150a5bbadcb0766f4ed": {
-      "at": 1798373476993,
-      "until": 1798377076993
+      "at": 1798757636371,
+      "until": 1798761236371,
+      "unresolvedAttempts": 1
     },
     "f1a57d71e639933edea14c9f36a67afc": {
       "at": 1798507109300,
@@ -101,8 +104,9 @@
       "until": 1798510709300
     },
     "84d222af9b49412db1652e6712609c84": {
-      "at": 1798373476993,
-      "until": 1798377076993
+      "at": 1798757636371,
+      "until": 1798761236371,
+      "unresolvedAttempts": 1
     },
     "ef2a161f03701fe9510040ac2a777bd5": {
       "at": 1798373476993,
@@ -338,32 +342,52 @@
     "4b15350537fcae9f113c657970e47aa3": {
       "at": 1798723971229,
       "until": 1798745571229
+    },
+    "7a908dc39a5a3ea37bec4021e233f272": {
+      "at": 1798757636371,
+      "until": 1798779236371
+    },
+    "051b2f88f99aea2fc8871f89d902eaa5": {
+      "at": 1798757636371,
+      "until": 1798779236371
+    },
+    "8303ae8f0919714f7b5b55d79be8d1c1": {
+      "at": 1798757636371,
+      "until": 1798779236371
+    },
+    "0e6dc4fd9fce83976c580dda15c6c09e": {
+      "at": 1798757636371,
+      "until": 1798779236371
+    },
+    "918c8862d0485275389c5c33a4aad419": {
+      "at": 1798757636371,
+      "until": 1798779236371
     }
   },
-  "distinctVideoLinks": 30,
+  "distinctVideoLinks": 29,
   "completePosts": 0,
   "conflicts": 0,
   "needsReview": 0,
   "leads": [],
   "adReferences": [],
   "originalBatch": {
-    "size": 30,
-    "known": 18,
-    "inspected": 7,
-    "remaining": 23,
+    "size": 29,
+    "known": 24,
+    "inspected": 5,
+    "remaining": 18,
     "overflow": 0,
     "continuationPages": 1
   },
   "adCount": 0,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52973362442",
-    "headSha": "1c15ed13591a1b6b176e0137215479133b38a5fa",
-    "checkoutSha": "1c15ed13591a1b6b176e0137215479133b38a5fa",
+    "runId": "53051246962",
+    "headSha": "3137db8857b7492afb77879169702872128244bc",
+    "checkoutSha": "28ffa18cb47f23f885f8666946423a141a9d78b0",
     "triggeringRun": null,
     "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52973362442"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53051246962"
   },
   "status": "degraded",
   "review": "completed",
@@ -422,7 +446,18 @@
     "4c66107986e7796b514e518aea50cda5": 1798724002121,
     "32fcf44d3eb0864609411657105069a4": 1798724002121,
     "f8edbe793e51045a8c174d29117333a3": 1798724002121,
-    "9c0b4c904df98258a4b57532f2b32826": 1798724002121
+    "9c0b4c904df98258a4b57532f2b32826": 1798724002121,
+    "c3105d03cb06d1ff6c4d1d0708b0f35c": 1798757662815,
+    "eadfcce6f04b7255f9cf8ce12e52de9c": 1798757662815,
+    "8153802bb405ad25039d3d9d4a3b542e": 1798757662815,
+    "67e5b81b115a75ba462088a922032f97": 1798757662815,
+    "e8b692dd94dcee376006b48640b68364": 1798757662815,
+    "3897c5a33416f8ffd989206286f18866": 1798757662815,
+    "d8e908a9899ee608ede0990158f1ef73": 1798757662815,
+    "e9865a9a98c988622afde74f6163e38b": 1798757662815,
+    "de45bfd9f63909e8d2a0b87332f022da": 1798757662815,
+    "3f60ff3339a1bf6f85adfaf35f92d3c0": 1798757662815,
+    "1b1bc446c6b25da1f8e0e81d3fc0f908": 1798757662815
   },
   "mediaAttempts": {
     "6f50620a03ae954e462c8ae0da94b443": 1798507143873,
@@ -488,58 +523,69 @@
     "f8edbe793e51045a8c174d29117333a3": 1798724002121,
     "9c0b4c904df98258a4b57532f2b32826": 1798724002121,
     "886360a6b07be0dcf6a8e9b2a1b711eb": 1798724002121,
-    "5ea39cb94c224996937f1f5a30ec09c5": 1798724002121
+    "5ea39cb94c224996937f1f5a30ec09c5": 1798724002121,
+    "c3105d03cb06d1ff6c4d1d0708b0f35c": 1798757662815,
+    "1e3cb80cd31fc3c1df9cd84eac0c85e0": 1798757662815,
+    "eadfcce6f04b7255f9cf8ce12e52de9c": 1798757662815,
+    "8153802bb405ad25039d3d9d4a3b542e": 1798757662815,
+    "67e5b81b115a75ba462088a922032f97": 1798757662815,
+    "e8b692dd94dcee376006b48640b68364": 1798757662815,
+    "3897c5a33416f8ffd989206286f18866": 1798757662815,
+    "d8e908a9899ee608ede0990158f1ef73": 1798757662815,
+    "e9865a9a98c988622afde74f6163e38b": 1798757662815,
+    "de45bfd9f63909e8d2a0b87332f022da": 1798757662815,
+    "3f60ff3339a1bf6f85adfaf35f92d3c0": 1798757662815,
+    "1b1bc446c6b25da1f8e0e81d3fc0f908": 1798757662815
   },
   "mediaHold": null,
   "slackHold": null,
   "media": {
     "status": "partial",
     "selected": 12,
-    "attempted": 8,
-    "downloaded": 7,
-    "analyzed": 7,
-    "frames": 56,
-    "ocr": 7,
-    "speech": 7,
+    "attempted": 12,
+    "downloaded": 12,
+    "analyzed": 12,
+    "frames": 95,
+    "ocr": 11,
+    "speech": 12,
     "ads": 0,
-    "commercial": 7,
+    "commercial": 12,
     "benefits": 0,
-    "vienna": 0,
+    "vienna": 1,
     "qualified": 0,
-    "complete": 4,
-    "partial": 3,
+    "complete": 11,
+    "partial": 1,
     "warnings": {
-      "duration-truncated": 3
+      "text-overflow": 1
     },
     "outcomes": {
-      "no-offer": 6,
-      "conflict": 1,
-      "timeout": 1
+      "no-offer": 11,
+      "conflict": 1
     },
     "priority": {
       "austria": {
         "selected": 12,
-        "attempted": 8,
-        "analyzed": 7,
-        "complete": 4
+        "attempted": 12,
+        "analyzed": 12,
+        "complete": 11
       }
     },
-    "available": 169,
+    "available": 156,
     "sources": {
       "ads": {},
       "commercial": {
-        "catalogue": 169,
-        "old": 17
+        "catalogue": 156,
+        "old": 30
       }
     }
   },
   "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-31T13:32:51.229Z",
-    "iv": "GxIFCxgnQEzn9d0T",
-    "tag": "lF1BSC1b2ruRhuRNPIxvxQ==",
-    "body": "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"
+    "at": "2026-12-31T22:53:56.371Z",
+    "iv": "lq2ELVdmv2hdERIj",
+    "tag": "40hCnkuove0+nin0PZu3aA==",
+    "body": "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"
   },
   "privateCandidateCount": 0,
   "staleUnsentCount": 0,
