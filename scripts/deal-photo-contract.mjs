@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ENRICHMENT_MODE, ENRICHMENT_NOTICE } from '../scraper/deal-enrichment-state.js';
 import { dealImageAssetKey, dealImageAssetKeyForSelection, dealImageSubjectHash, reviewedPhotoHash } from '../scraper/deal-image-subject.js';
 
 export const photoDigest = value => createHash('sha256').update(value).digest('hex');
@@ -138,11 +139,29 @@ export function generatedPhotoIdentityHash(deal) {
     ...['id','url','brand','category'].map(field => cleanGeneratedPhotoText(deal?.[field]))]));
 }
 
+// projectEnrichmentDeal adds a display-only notice after approval. Recover
+// the locked input only on public replay, never for a draft or new grant.
+function lockedPhotoInput(deal, image) {
+  if (deal?.approvalPublicationMode !== ENRICHMENT_MODE || deal.enrichmentPending !== true
+    || !Array.isArray(deal.enrichmentFields) || !deal.enrichmentFields.includes('description')
+    || deal.pipelineLifecycle?.stage !== 'published' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || typeof deal.description !== 'string' || !deal.description.startsWith(ENRICHMENT_NOTICE)
+    || image?.version !== 2 || image.assetKey !== 'auto-'+image.generationKey) return deal;
+  const lock = normalizeApprovedDealImage(deal.approvedDealImage,deal.id,deal.photoUrl);
+  if (lock?.version !== 2 || lock.draftContextHash !== (image.draftContextHash || image.inputHash)
+    || lock.generationKey !== image.generationKey || lock.assetKey !== image.assetKey
+    || lock.photoUrl !== image.photoUrl || lock.sha256 !== image.sha256 || lock.visualSubject !== image.visualSubject) return deal;
+  const description = deal.description.slice(ENRICHMENT_NOTICE.length);
+  if (!description || description !== description.trimStart() || description.startsWith(ENRICHMENT_NOTICE.trimEnd())) return deal;
+  const original = {...deal,description};
+  return generatedPhotoInputHash(original) === lock.draftContextHash ? original : deal;
+}
+
 export function generatedPhotoSubjectHash(deal, image) {
   if (!validGeneratedHash(image?.generationKey) || !validGeneratedHash(image?.draftContextHash || image?.inputHash)
     || typeof image?.visualSubject !== 'string' || !image.visualSubject.trim() || image.visualSubject.length > 1200) return '';
   if (image.assetKey === 'auto-'+image.generationKey) {
-    if ((image.draftContextHash || image.inputHash) !== generatedPhotoInputHash(deal)) return '';
+    if ((image.draftContextHash || image.inputHash) !== generatedPhotoInputHash(lockedPhotoInput(deal,image))) return '';
   } else if (image.assetKey !== dealImageAssetKey(deal)) return '';
   return photoDigest(JSON.stringify(['generated-photo-subject-v1',generatedPhotoIdentityHash(deal),
     image.assetKey,image.generationKey,image.draftContextHash || image.inputHash,cleanGeneratedPhotoText(image.visualSubject)]));
@@ -211,7 +230,8 @@ export function validateGeneratedPhotoEvidence(review,generated) {
 }
 
 export function validateGeneratedPhotoReceipt(deal, review, {approvedImage}={}) {
-  const generated = normalizeGeneratedPhotoDraft(review.generation,deal);
+  const input = approvedImage ? lockedPhotoInput(deal,review.generation) : deal;
+  const generated = normalizeGeneratedPhotoDraft(review.generation,input);
   validateGeneratedPhotoEvidence(review,generated);
   if (approvedImage) {
     if (approvedImage.version !== 2 || approvedImage.sourceKind !== 'generated-owned'

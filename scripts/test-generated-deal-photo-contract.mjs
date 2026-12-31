@@ -5,8 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import {prepareGeneratedPhoto,generatedPhotoInputHash,generatedPhotoDraftMatches,generatedPhotoApproval} from './generated-deal-photo-contract.mjs';
-import {photoDigest,photoSubjectHash,normalizeApprovedDealImage} from './deal-photo-contract.mjs';
+import {photoDigest,photoSubjectHash,normalizeApprovedDealImage,unlabelledPhotoKey,UNLABELLED_VISUAL_CHECKS} from './deal-photo-contract.mjs';
 import {writePreparedOriginalPhoto,inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
+import {ENRICHMENT_MODE,ENRICHMENT_NOTICE,projectEnrichmentDeal,updateDealEnrichment} from '../scraper/deal-enrichment-state.js';
+import {applyLiveDealEditsToBundle} from './live-deal-edits-lib.mjs';
+import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
 import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
 
 const now = new Date('2026-11-27T22:00:00Z');
@@ -134,4 +137,47 @@ test('a generated receipt requires a successful visual review bound to these exa
   saveReview(root,prepared,{...review,renderedDisclosure:{...review.renderedDisclosure,
     bounds:{top:320,left:428,width:224,height:54}}});
   await assert.rejects(inspectBoundOriginalPhoto(locked,{root}),/provenance-invalid/);
+});
+
+test('only the exact two-stage display notice survives replay of a locked generated photo', async t => {
+  const {root,input} = await fixture(t);
+  const generationKey = unlabelledPhotoKey(details.model,generatedPhotoInputHash(deal));
+  const prepared = await prepareGeneratedPhoto(deal,{...details,unlabelled:true,generationKey},input,now);
+  const image = prepared.generatedDealImage;
+  prepared.review.generatedVisualReview = {version:2,model:'gpt-6.2-astra',checkedAt:now.toISOString(),
+    generationKey,promptHash:image.promptHash,imageSha256:image.sha256,inputHash:image.inputHash,
+    ...Object.fromEntries(UNLABELLED_VISUAL_CHECKS.map(key=>[key,true]))};
+  writePreparedOriginalPhoto(root,prepared);
+  const approvedDealImage = generatedPhotoApproval(deal,image,now);
+  const locked = {...deal,photoUrl:image.photoUrl,approvedDealImage,approvalPublicationMode:ENRICHMENT_MODE,
+    pipelineLifecycle:{stage:'published',manualDecision:'approved',publishedAt:now.toISOString()}};
+  const subject = photoSubjectHash(locked);
+  const store = {edits:[{dealId:deal.id,photoSubjectHash:subject,photoUrl:image.photoUrl,approvedDealImage}]};
+  const projected = projectEnrichmentDeal(updateDealEnrichment(locked,{pendingFields:['map','description'],now}));
+  assert.equal(projected.description,ENRICHMENT_NOTICE + deal.description);
+  assert.equal(generatedPhotoDraftMatches(projected,image),false);
+  assert.throws(()=>generatedPhotoApproval(projected,image,now),/context-mismatch/);
+  const {bundle} = applyLiveDealEditsToBundle({deals:[projected]},store);
+  const [published] = stampDealsFeedBundle(bundle,{nowIso:now.toISOString(),redemptionManifest:null}).deals;
+  assert.equal(published.photoUrl,image.photoUrl);
+  assert.equal(photoSubjectHash(published),subject);
+  assert.deepEqual((await inspectBoundOriginalPhoto(published,{root})).bytes,prepared.bytes);
+  const completed = projectEnrichmentDeal(updateDealEnrichment(published,{completedFields:['description'],now}));
+  assert.equal(completed.description,deal.description);
+  assert.equal((await validateOriginalDealPhotos([completed],{root,previousDeals:[published]})).errors,0);
+  for (const patch of [
+    {id:'another-post'}, {brand:'Other'}, {category:'shopping'}, {url:'https://merchant.example/b'},
+    {title:'Anderer Preis'}, {description:projected.description+' Nur am Montag.'},
+    {description:ENRICHMENT_NOTICE+projected.description}, {description:ENRICHMENT_NOTICE+' '+deal.description},
+    {description:'Details folgen. '+deal.description}, {approvedDealImage:undefined},
+    {approvedDealImage:{...approvedDealImage,draftContextHash:photoDigest('different text')}},
+    {approvedDealImage:{...approvedDealImage,sha256:photoDigest('other bytes')}},
+    {pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'}},
+    {pipelineLifecycle:{...locked.pipelineLifecycle,manualDecision:'rejected'}},
+    {approvalPublicationMode:undefined}, {enrichmentPending:false}, {enrichmentFields:['map']},
+  ]) {
+    const changed = {...projected,...patch};
+    assert.notEqual(photoSubjectHash(changed),subject);
+    await assert.rejects(inspectBoundOriginalPhoto(changed,{root}));
+  }
 });
