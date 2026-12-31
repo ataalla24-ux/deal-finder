@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T12:03:02.105Z",
+  "checkedAt": "2026-12-31T12:27:26.029Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
@@ -479,6 +479,14 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "19bfe893e1e3c4508659674ef9411c730c00c2a85389fdc5881ee0167298434d",
         "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-31T11:59:30.204Z"
       },
       {
         "id": "fc4g-1f2mc3",
@@ -1347,18 +1355,10 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2026-12-31T11:59:30.204Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-452396782fb2acb7a90f",
+  "inputFeedVersion": "ff1-1784a0e29730d830a702",
   "assessedCount": 159,
   "finalCount": 159,
   "assessedIds": [
@@ -1420,6 +1420,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -1519,8 +1520,7 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
   "finalIds": [
     "meta-ig-18116698022227086",
@@ -1581,6 +1581,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -1680,10 +1681,9 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events",
-    "meta-ig-17957451630296459"
+    "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "86d1f82d0c6f1cfd86794e608e991f958c1f0c310ada53addc3b773f1eab405a",
+  "finalAssessedCoreHash": "8a71d4e65165366241ef29821c133d396e3a50777f2fbded61e1c92996b1664d",
   "source": [
     {
       "id": "meta-ig-18116698022227086",
@@ -2616,6 +2616,21 @@
     },
     {
       "id": "merchant-web-ffa1ce705e966323ca5d",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -4668,21 +4683,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17957451630296459",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -4975,6 +4975,11 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -5477,11 +5482,6 @@
         "id": "jesuszentrum-events",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
       }
     ],
     "removals": [],
@@ -5931,6 +5931,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -6526,12 +6532,6 @@
         },
         {
           "id": "jesuszentrum-events",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -6895,6 +6895,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
           "id": "fc4g-1f2mc3",
           "eligible": false,
           "action": "retained",
@@ -7493,12 +7499,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -7508,33 +7508,6 @@
   "quarantined": [],
   "lieferando": {
     "assessments": [
-      {
-        "id": "g2-mpwntm",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-          "verifiedAt": "2026-12-30T19:41:06.270Z",
-          "checkedAt": "2026-12-30T19:41:06.270Z",
-          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "currentRead": true
-        },
-        "correctionLineage": {
-          "version": 1,
-          "dealId": "g2-mpwntm",
-          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
-          "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-          "sourceKind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-          "approvedAt": "2026-10-27T08:55:38.904Z",
-          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
-          "checkedAt": "2026-12-30T19:41:06.270Z"
-        }
-      },
       {
         "id": "meta-ig-17957451630296459",
         "status": "confirmed",
@@ -7560,6 +7533,33 @@
           "approvedAt": "2026-11-19T14:49:43.789Z",
           "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
           "checkedAt": "2026-12-31T11:59:30.204Z"
+        }
+      },
+      {
+        "id": "g2-mpwntm",
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-30T19:41:06.270Z",
+          "checkedAt": "2026-12-30T19:41:06.270Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
+          "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-30T19:41:06.270Z"
         }
       }
     ],
@@ -7620,6 +7620,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
+    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "flight-138vxgk",
     "flight-132eet5",
@@ -7693,7 +7694,6 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
-    "meta-ig-17957451630296459",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "wien-202612-deichmann-plus",
     "wien-202612-mak-dienstag",
