@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T13:58:12.194Z",
+  "checkedAt": "2026-12-31T14:18:04.402Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
     "original": 47,
-    "partial": 93,
+    "partial": 94,
     "conflict": 0,
     "information": 4,
-    "open": 144,
-    "missingEvidence": 93,
+    "open": 145,
+    "missingEvidence": 94,
     "informationReview": 4,
     "rows": [
       {
@@ -42,6 +42,14 @@
         "kind": "unbound",
         "reason": "community-draft-is-not-evidence",
         "receipt": "88149eb95b510d683143753fa7746507feae738e72e91671d66479087bc606fc",
+        "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-18584821897079486",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-period-blocked-or-expired",
+        "receipt": "b64b799a6c1290725998dc14da41f3e36ae85d160394de8d8586b0a7bd0791f5",
         "verifiedAt": null
       },
       {
@@ -1358,14 +1366,15 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-07bb5f9fcde24fa0f553",
-  "assessedCount": 159,
-  "finalCount": 159,
+  "inputFeedVersion": "ff1-970bac90f6046017d7bd",
+  "assessedCount": 160,
+  "finalCount": 160,
   "assessedIds": [
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
+    "meta-ig-18584821897079486",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
     "flight-f73a72dba5bc442b5ef5",
@@ -1527,6 +1536,7 @@
     "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
+    "meta-ig-18584821897079486",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
     "flight-f73a72dba5bc442b5ef5",
@@ -1683,7 +1693,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "3638e4f0a14c34aa4c7bb98ffb1304e40582d2b51e5645baf033d16cf175e6f5",
+  "finalAssessedCoreHash": "02ca411aa46dc52db31ecaf31f5c6c942663099ab7dfb374214aa5a186720f5b",
   "source": [
     {
       "id": "meta-ig-18116698022227086",
@@ -1764,6 +1774,34 @@
         "currentRead": false
       },
       "reason": "no-conflict-in-bounded-checks"
+    },
+    {
+      "id": "meta-ig-18584821897079486",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
+        }
+      ],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DhkOg1HvMUG/",
+        "sourceHash": "d9a05564f35ec670f338d288623c6a044296c8bb1272f2685a841bbac12372b7",
+        "verifiedAt": "2026-12-31T09:44:26.873Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -4716,6 +4754,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "meta-ig-18584821897079486",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "benefit-drei-plus-bc9830c4ee323086",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5583,11 +5626,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 159,
+      "assessedCount": 160,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 159,
+      "keptCount": 160,
       "assessments": [
         {
           "id": "meta-ig-18116698022227086",
@@ -5612,6 +5655,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18584821897079486",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
         },
         {
           "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -6547,11 +6596,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 159,
+      "assessedCount": 160,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 159,
+      "keptCount": 160,
       "assessments": [
         {
           "id": "meta-ig-18116698022227086",
@@ -6576,6 +6625,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18584821897079486",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
         },
         {
           "id": "benefit-drei-plus-bc9830c4ee323086",
@@ -7530,7 +7585,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-31T13:58:12.194Z",
+      "at": "2026-12-31T14:18:04.402Z",
       "method": "current-lieferando-offer"
     },
     {
@@ -7550,7 +7605,7 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "at": "2026-12-31T13:58:12.194Z",
+      "at": "2026-12-31T14:18:04.402Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -7634,6 +7689,7 @@
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
+    "meta-ig-18584821897079486",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
     "flight-f73a72dba5bc442b5ef5",
