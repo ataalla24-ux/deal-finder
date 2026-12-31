@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T09:42:46.397Z",
+  "checkedAt": "2026-12-31T09:53:11.381Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-30T09:42:46.397Z",
-      "untilExclusive": "2026-12-31T09:42:46.397Z",
+      "from": "2026-12-30T09:53:11.381Z",
+      "untilExclusive": "2026-12-31T09:53:11.381Z",
       "total": {
         "slack": 6,
         "approved": 1,
@@ -72,8 +72,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-17T09:42:46.397Z",
-      "untilExclusive": "2026-12-31T09:42:46.397Z",
+      "from": "2026-12-17T09:53:11.381Z",
+      "untilExclusive": "2026-12-31T09:53:11.381Z",
       "total": {
         "slack": 123,
         "approved": 13,
@@ -191,63 +191,63 @@
     ],
     "instagram": {
       "intake": {
-        "asOf": "2026-12-31T08:55:40.119Z",
+        "asOf": "2026-12-31T09:44:26.873Z",
         "stale": false,
         "balanced": true,
-        "openOperational": 754,
-        "openHistorical": 29617,
-        "openBlocked": 156,
-        "over24HoursOperational": 288,
+        "openOperational": 773,
+        "openHistorical": 29616,
+        "openBlocked": 157,
+        "over24HoursOperational": 290,
         "awaitingDelivery": 122,
         "archivedOnce": 2536,
         "groups": {
-          "awaitingVienna": 396,
-          "awaitingMedia": 120,
+          "awaitingVienna": 397,
+          "awaitingMedia": 124,
           "awaitingOriginal": 71,
           "awaitingAdCreative": 9,
           "awaitingModelResponse": 10,
           "retryLater": 11,
           "candidateFollowUp": 5,
-          "review": 132
+          "review": 146
         }
       },
       "media": {
-        "asOf": "2026-12-31T08:23:45.163Z",
+        "asOf": "2026-12-31T09:39:26.569Z",
         "stale": false,
-        "analyzed": 177,
-        "withOcrText": 170,
-        "modelCalls": 89,
+        "analyzed": 213,
+        "withOcrText": 202,
+        "modelCalls": 96,
         "unconfirmedRequests": 7,
-        "backlogPending": 188,
-        "totalTokens": 305476,
-        "accepted": 7,
+        "backlogPending": 175,
+        "totalTokens": 305019,
+        "accepted": 8,
         "missingOriginal": 71
       },
       "repeatReads": {
-        "asOf": "2026-12-31T08:28:26.431Z",
+        "asOf": "2026-12-31T09:44:26.873Z",
         "stale": false,
         "control": {
-          "profiles": 8,
-          "scouts": 2,
-          "exactWeekday": 3,
+          "profiles": 0,
+          "scouts": 0,
+          "exactWeekday": 0,
           "approaching": 0,
           "shifted": 0,
-          "attempts": 8,
-          "reads": 8,
+          "attempts": 0,
+          "reads": 0,
           "nearTarget": 0,
           "newerPosts": 0,
           "withinHour": 0,
           "lagMinutes": 0
         },
         "timed": {
-          "profiles": 6,
+          "profiles": 1,
           "scouts": 0,
-          "exactWeekday": 3,
+          "exactWeekday": 0,
           "approaching": 0,
           "shifted": 0,
-          "attempts": 6,
-          "reads": 6,
-          "nearTarget": 0,
+          "attempts": 1,
+          "reads": 1,
+          "nearTarget": 1,
           "newerPosts": 0,
           "withinHour": 0,
           "lagMinutes": 0
@@ -263,13 +263,13 @@
     },
     "elapsedEndDates": 0,
     "media": {
-      "open": 310,
-      "over24h": 77,
+      "open": 192,
+      "over24h": 73,
       "fresh": true,
-      "postsFetched": 3294,
+      "postsFetched": 45,
       "analyzed": 0,
       "ocr": 0,
-      "cached": 135,
+      "cached": 149,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -290,31 +290,31 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-31T09:40:01.624Z",
+    "observedAt": "2026-12-31T09:50:36.488Z",
     "inventoryCandidates": 342,
     "inventoryDistinct": 333,
     "sources": [
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-31T08:51:21.494Z",
-        "startedAt": "2026-12-31T08:28:26.431Z",
-        "finishedAt": "2026-12-31T08:51:21.494Z",
+        "observedAt": "2026-12-31T09:47:51.527Z",
+        "startedAt": "2026-12-31T09:44:26.873Z",
+        "finishedAt": "2026-12-31T09:47:51.527Z",
         "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 3294,
-          "freshlyVerified": 22,
-          "retained": 59,
-          "newCollectorIds": 2
+          "freshPostsFetched": 45,
+          "freshlyVerified": 6,
+          "retained": 75,
+          "newCollectorIds": 0
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 1,
-          "currentVienna": null,
-          "confirmedSlack": 1,
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
           "confirmedApproved": 0,
-          "observedPublic": null
+          "observedPublic": 0
         }
       },
       {
@@ -988,8 +988,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-31T09:41:06.914Z",
-    "runId": "52941217526",
+    "observedAt": "2026-12-31T09:51:42.811Z",
+    "runId": "52942546055",
     "checked": 24,
     "sourceValid": 0,
     "blocked": 24,
@@ -1352,8 +1352,8 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-31T09:40:58.018Z",
-      "knownKeys": 1035
+      "observedAt": "2026-12-31T09:51:35.445Z",
+      "knownKeys": 1032
     },
     "repositoryFeed": {
       "observedAt": "2026-12-31T09:36:14.767Z",
