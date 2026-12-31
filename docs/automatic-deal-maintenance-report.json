@@ -1,10 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-30T20:15:39.255Z",
-  "beforeCount": 155,
-  "afterCount": 155,
+  "checkedAt": "2026-12-31T09:29:12.471Z",
+  "beforeCount": 156,
+  "afterCount": 156,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
@@ -225,12 +233,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 155,
+    "assessedCount": 156,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 155,
+    "keptCount": 156,
     "assessments": [
+      {
+        "id": "instagram-ai-59d08ac537c2",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
         "eligible": false,
@@ -359,12 +373,6 @@
       },
       {
         "id": "flight-1w5zsv",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
-        "id": "meta-ig-18248203090316503",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -547,7 +555,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -1126,6 +1134,12 @@
         "reason": "ongoing-extended-or-uncertain"
       },
       {
+        "id": "meta-ig-18248203090316503",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
         "id": "wien-20261230-burgerritos",
         "eligible": false,
         "action": "retained",
@@ -1164,13 +1178,13 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 3,
     "corrected": 0,
     "deferred": 1,
     "readyForModel": 27,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -1182,20 +1196,21 @@
         "description"
       ],
       "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-31T12:30:30.976Z",
-      "lastAttemptAt": "2026-12-30T12:30:30.976Z"
+      "nextAttemptAt": "2026-12-31T09:29:54.073Z",
+      "lastAttemptAt": "2026-12-30T09:29:54.073Z"
     },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
       "fields": [
         "title"
       ],
-      "reason": "model-deferred",
-      "nextAttemptAt": "2026-12-31T20:15:39.255Z",
-      "lastAttemptAt": "2026-12-30T20:15:39.255Z",
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
+      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
       "titleDecision": {
         "stage": "editor",
-        "failure": "request-failed"
+        "primary": "unsupported-claim",
+        "shorter": "unsupported-claim"
       }
     },
     {
@@ -1221,18 +1236,27 @@
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
+      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
+      "titleDecision": {
+        "stage": "editor",
+        "primary": "unsupported-claim",
+        "shorter": "unsupported-claim"
+      }
     },
     {
       "id": "wien-20261230-pantene",
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "reason": "model-deferred",
+      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
+      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
+      "titleDecision": {
+        "stage": "editor",
+        "failure": "request-failed"
+      }
     },
     {
       "id": "wien-202612-ammis-lieferung",
@@ -1452,8 +1476,8 @@
     }
   ],
   "titleAudit": {
-    "checked": 155,
-    "clear": 123,
+    "checked": 156,
+    "clear": 124,
     "flagged": 32,
     "protected": 3,
     "issues": [
@@ -1465,7 +1489,7 @@
       {
         "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
         "issue": "needs-grounded-title-review",
-        "status": "model-deferred"
+        "status": "no-safe-patch"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -1490,12 +1514,12 @@
       {
         "id": "wien-20261230-oral-b",
         "issue": "needs-grounded-title-review",
-        "status": "run-stopped-after-model-error"
+        "status": "no-safe-patch"
       },
       {
         "id": "wien-20261230-pantene",
         "issue": "needs-grounded-title-review",
-        "status": "run-stopped-after-model-error"
+        "status": "model-deferred"
       },
       {
         "id": "wien-202612-ammis-lieferung",
