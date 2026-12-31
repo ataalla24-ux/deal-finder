@@ -1,34 +1,47 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-31T11:59:32.552Z",
-  "beforeCount": 158,
-  "afterCount": 158,
+  "checkedAt": "2026-12-31T12:30:31.957Z",
+  "beforeCount": 159,
+  "afterCount": 159,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18116698022227086",
+      "fields": [
+        "title"
+      ],
+      "models": {
+        "editor": "gpt-6.2-astra",
+        "review": "gpt-6.2-astra"
+      },
+      "reasoningEffort": "max",
+      "reasoningMode": "pro",
+      "method": "source-grounded-draft-and-verification"
+    },
+    {
+      "id": "meta-ig-18088040273394961",
+      "fields": [
+        "description"
+      ],
+      "models": {
+        "editor": "gpt-6.2-astra",
+        "review": "gpt-6.2-astra"
+      },
+      "reasoningEffort": "max",
+      "reasoningMode": "pro",
+      "method": "source-grounded-draft-and-verification"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
     },
     {
-      "id": "meta-ig-18116698022227086",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "title"
-      ]
-    },
-    {
       "id": "meta-ig-17927558202532483",
       "reason": "copy-needs-grounded-review",
       "fields": [
         "title",
-        "description"
-      ]
-    },
-    {
-      "id": "meta-ig-18088040273394961",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
         "description"
       ]
     },
@@ -240,11 +253,11 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 158,
+    "assessedCount": 159,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 158,
+    "keptCount": 159,
     "assessments": [
       {
         "id": "meta-ig-18116698022227086",
@@ -590,6 +603,12 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -1197,13 +1216,13 @@
     ]
   },
   "ai": {
-    "attempted": 0,
-    "corrected": 0,
-    "deferred": 0,
-    "readyForModel": 26,
+    "attempted": 5,
+    "corrected": 2,
+    "deferred": 1,
+    "readyForModel": 29,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -1214,9 +1233,15 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "lastAttemptAt": "2026-12-31T12:30:31.957Z",
+      "titleDecision": {
+        "stage": "verification",
+        "primary": "verified",
+        "shorter": "verified",
+        "selected": "primary"
+      }
     },
     {
       "id": "meta-ig-17927558202532483",
@@ -1232,22 +1257,22 @@
       "fields": [
         "description"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-30T12:30:30.976Z"
+      "lastAttemptAt": "2026-12-31T12:30:31.957Z"
     },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
       "fields": [
         "title"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
-      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
-      "lastTitleDecision": {
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2027-01-01T12:30:31.957Z",
+      "lastAttemptAt": "2026-12-31T12:30:31.957Z",
+      "titleDecision": {
+        "stage": "editor",
         "primary": "unsupported-claim",
-        "shorter": "unsupported-claim",
-        "stage": "editor"
+        "shorter": "unsupported-claim"
       }
     },
     {
@@ -1273,13 +1298,13 @@
       "fields": [
         "title"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
-      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
-      "lastTitleDecision": {
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2027-01-01T12:30:31.957Z",
+      "lastAttemptAt": "2026-12-31T12:30:31.957Z",
+      "titleDecision": {
+        "stage": "editor",
         "primary": "unsupported-claim",
-        "shorter": "unsupported-claim",
-        "stage": "editor"
+        "shorter": "unsupported-claim"
       }
     },
     {
@@ -1287,10 +1312,10 @@
       "fields": [
         "title"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2027-01-01T09:29:12.471Z",
-      "lastAttemptAt": "2026-12-31T09:29:12.471Z",
-      "lastTitleDecision": {
+      "reason": "model-deferred",
+      "nextAttemptAt": "2027-01-01T12:30:31.957Z",
+      "lastAttemptAt": "2026-12-31T12:30:31.957Z",
+      "titleDecision": {
         "stage": "editor",
         "failure": "request-failed"
       }
@@ -1300,7 +1325,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1309,7 +1334,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1318,7 +1343,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1327,7 +1352,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1336,7 +1361,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1345,7 +1370,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1354,7 +1379,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1363,7 +1388,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1372,7 +1397,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1381,7 +1406,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1390,7 +1415,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1399,7 +1424,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1408,7 +1433,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1417,7 +1442,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1426,7 +1451,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1435,7 +1460,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1444,7 +1469,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1453,7 +1478,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1462,7 +1487,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1471,7 +1496,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1480,7 +1505,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1489,7 +1514,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1498,7 +1523,7 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
@@ -1507,22 +1532,17 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     }
   ],
   "titleAudit": {
-    "checked": 158,
-    "clear": 124,
-    "flagged": 34,
+    "checked": 159,
+    "clear": 126,
+    "flagged": 33,
     "protected": 3,
     "issues": [
-      {
-        "id": "meta-ig-18116698022227086",
-        "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
-      },
       {
         "id": "meta-ig-17927558202532483",
         "issue": "needs-grounded-title-review",
@@ -1536,7 +1556,7 @@
       {
         "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
         "issue": "needs-grounded-title-review",
-        "status": "model-cooldown"
+        "status": "no-safe-patch"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -1561,132 +1581,132 @@
       {
         "id": "wien-20261230-oral-b",
         "issue": "needs-grounded-title-review",
-        "status": "model-cooldown"
+        "status": "no-safe-patch"
       },
       {
         "id": "wien-20261230-pantene",
         "issue": "needs-grounded-title-review",
-        "status": "model-cooldown"
+        "status": "model-deferred"
       },
       {
         "id": "wien-202612-ammis-lieferung",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-hard-rock-oeamtc",
         "issue": "benefit-only-title",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-jumpin",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-deichmann-plus",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-monkipark-abend",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-kunsthalle-sonntag",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-guess-donauzentrum",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-cube",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-m-lounge-burger",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-lush",
         "issue": "title-too-long",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-watertuin",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-free-friday",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-doebling",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-winterfest",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-simbasports",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-ikea-nord-kinderteller",
         "issue": "title-too-long",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-stags-head-mittwoch",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-belushis-wings",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-boulderbar-hauptbahnhof",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-stern16-pizza",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-jausenrabatt",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-202612-klipp-pflege",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-donauturm",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       },
       {
         "id": "wien-20261230-burgerritos",
         "issue": "needs-grounded-title-review",
-        "status": "model-disabled-for-this-run"
+        "status": "run-stopped-after-model-error"
       }
     ]
   }

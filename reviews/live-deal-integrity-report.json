@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T12:27:26.029Z",
+  "checkedAt": "2026-12-31T12:42:43.783Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
@@ -17,7 +17,7 @@
         "level": "partial",
         "kind": "instagram-graph",
         "reason": "instagram-creator-not-merchant",
-        "receipt": "747b7f9e79fbf797f7ed315c9172cd839e4e2eeeded176e242c29c4fc1405c16",
+        "receipt": "e97af5f2f9377cde83ce3c98634cabd6f7d2e0dbf93240137eeb873bb95c1384",
         "verifiedAt": null
       },
       {
@@ -91,7 +91,7 @@
         "level": "current",
         "kind": "instagram-merchant-caption",
         "reason": "instagram-merchant-read",
-        "receipt": "094dc58279ab430ded7e60f6813366170ed69373f6869e17479fe5c658e9655e",
+        "receipt": "e46fcb90551e7475dab859c9489dda1be8e4ddebf3ec8ffb340bda0419bca54b",
         "verifiedAt": "2026-12-31T08:28:26.431Z"
       },
       {
@@ -566,7 +566,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
-        "verifiedAt": "2026-12-30T20:15:36.444Z"
+        "verifiedAt": "2026-12-31T12:30:27.770Z"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -852,9 +852,10 @@
       },
       {
         "id": "wien-20261230-mumok",
+        "review": "terms",
         "level": "partial",
-        "kind": "unbound",
-        "reason": "current-source-not-bound-or-not-fresh",
+        "kind": "bound-official-offer-card",
+        "reason": "terms-not-covered",
         "receipt": "54340da3d2b0211020a3c8964851df3f41535b393c12c01382384bb2b9e22f54",
         "verifiedAt": null
       },
@@ -1358,7 +1359,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-1784a0e29730d830a702",
+  "inputFeedVersion": "ff1-cf92f365278460650d1c",
   "assessedCount": 159,
   "finalCount": 159,
   "assessedIds": [
@@ -1683,7 +1684,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "8a71d4e65165366241ef29821c133d396e3a50777f2fbded61e1c92996b1664d",
+  "finalAssessedCoreHash": "30930c4f9780646b5a8382af3201d7cd0fd8dd7bea3e288a48e107afbb8c8037",
   "source": [
     {
       "id": "meta-ig-18116698022227086",
@@ -3366,7 +3367,7 @@
     },
     {
       "id": "wien-20261230-mumok",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -3377,7 +3378,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "provenance": {
+        "kind": "bound-official-offer-card",
+        "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/mumok/",
+        "sourceHash": "21460f0efb7a6c703e175c6b2bc6c62039dd8bbeede4e80c624d4d9d05d091b8",
+        "verifiedAt": "2026-12-30T08:38:59.204Z",
+        "currentRead": false
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "wien-20261230-leopold-museum",
@@ -5640,7 +5648,7 @@
           "id": "meta-ig-18088040273394961",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "original-post-date-needs-manual-review"
         },
         {
           "id": "g2-1v82iwl",
@@ -6604,7 +6612,7 @@
           "id": "meta-ig-18088040273394961",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "original-post-date-needs-manual-review"
         },
         {
           "id": "g2-1v82iwl",
@@ -7662,7 +7670,6 @@
     "joe-omv-xlrh16",
     "wien-20261230-oral-b",
     "wien-20261230-pantene",
-    "wien-20261230-mumok",
     "wien-202612-ammis-lieferung",
     "wien-202612-ca-willkommen",
     "wien-20261230-kaese",

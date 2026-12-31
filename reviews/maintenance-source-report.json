@@ -1,6 +1,37 @@
 {
   "lieferando": [
     {
+      "id": "meta-ig-17957451630296459",
+      "status": "confirmed",
+      "reason": "current-super-deals-confirmed",
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-31T11:59:30.204Z",
+        "checkedAt": "2026-12-31T11:59:30.204Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "correctionLineage": {
+        "version": 1,
+        "dealId": "meta-ig-17957451630296459",
+        "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "sourceKind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "approvedAt": "2026-11-19T14:49:43.789Z",
+        "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+        "checkedAt": "2026-12-31T11:59:30.204Z"
+      },
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2027-01-01T11:59:30.204Z"
+      }
+    },
+    {
       "id": "g2-mpwntm",
       "status": "confirmed",
       "reason": "current-super-deals-confirmed",
@@ -39,47 +70,12 @@
         "reason": "source-cooldown",
         "nextAttemptAt": "2026-12-31T19:41:06.856Z"
       }
-    },
-    {
-      "id": "meta-ig-17957451630296459",
-      "status": "changed",
-      "reason": "current-super-deals-copy-reconciled",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-31T11:59:30.204Z",
-        "checkedAt": "2026-12-31T11:59:30.204Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-      "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-      "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-      "correctionLineage": {
-        "version": 1,
-        "dealId": "meta-ig-17957451630296459",
-        "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "sourceKind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "approvedAt": "2026-11-19T14:49:43.789Z",
-        "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-        "checkedAt": "2026-12-31T11:59:30.204Z"
-      }
     }
   ],
-  "lieferandoPriorityRequests": 1,
-  "checkedAt": "2026-12-31T11:59:28.635Z",
+  "lieferandoPriorityRequests": 0,
+  "checkedAt": "2026-12-31T12:30:27.770Z",
   "missingDescriptions": 1,
-  "offerPageAttempts": 4,
+  "offerPageAttempts": 3,
   "sourceRequests": 5,
   "sourceRotation": {
     "due": [
@@ -95,6 +91,7 @@
       "wien-20261230-belvedere",
       "g2-1hlgnly"
     ],
+    "prioritizedRetry": "wien-20261230-belvedere",
     "refreshed": [],
     "waiting": [
       {
@@ -144,8 +141,8 @@
       },
       {
         "id": "wien-20261230-belvedere",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
+        "reason": "listing-schedule-unconfirmed",
+        "nextAttemptAt": "2027-01-01T12:30:27.770Z"
       },
       {
         "id": "g2-1hlgnly",
