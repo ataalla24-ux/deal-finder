@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T12:05:29.680Z",
+  "generatedAt": "2026-12-31T12:21:22.413Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 23,
-    "allowed": 0,
+    "total": 24,
+    "allowed": 1,
     "blocked": 23,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 7,
@@ -80,10 +80,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 1,
           "nicht Wien": 1,
@@ -101,7 +101,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18079876715786499",
+      "title": "Lieferung verfügbarv 📞 +43 681 81188102 Alle werden vom Preis schockiert sein ‼️‼️ Komplette Platte für nur 18,90 € 😋 > 📌 Westbahnstraße",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhnEXX4hgdE/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-31T10:59:13.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-03T12:13:57.905Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-651411",
@@ -537,8 +555,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 158,
-    "selected": 23,
+    "input": 159,
+    "selected": 24,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -560,23 +578,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52960317118",
-    "headSha": "64eb5bed6b0617e2ea6dad3e2e051a1c2ff4c4c7",
-    "checkoutSha": "44ecb8268ad0b15658befe4432034e4091125a9f",
+    "runId": "52963283595",
+    "headSha": "a68e00c86034042fd61233ad27894a3e7b6a29f9",
+    "checkoutSha": "a68e00c86034042fd61233ad27894a3e7b6a29f9",
     "triggeringRun": {
-      "runId": "52960259219",
-      "headSha": "64eb5bed6b0617e2ea6dad3e2e051a1c2ff4c4c7",
-      "event": "schedule",
-      "name": "Firecrawl Key 5 - Instagram Gastro",
-      "startedAt": "2026-12-31T11:56:55.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52960259219"
+      "runId": "52961917711",
+      "headSha": "60a161ffcde72fffd29b26befb62f3f4fdf55d87",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T12:08:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52961917711"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52960317118"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52963283595"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T12:05:29.704Z",
+    "checkedAt": "2026-12-31T12:21:49.061Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -678,7 +696,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T12:05:29.705Z",
+    "checkedAt": "2026-12-31T12:21:49.062Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
