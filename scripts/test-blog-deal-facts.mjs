@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './test-blog-year-rollover.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { load } from 'cheerio';

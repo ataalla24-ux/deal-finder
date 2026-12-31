@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
-  'guenstig-essen-wien': '2026-12-29',
+  'guenstig-essen-wien': '2026-12-31',
   'geburtstag-gratis-wien': '2026-12-31',
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-30',
@@ -37,6 +37,7 @@ const guideDates = {
   ...Object.fromEntries(['xxxlutz-schnitzel-happy-hour-wien', 'mdw-pop-up-adventkalender-wien-gratis',
     'dancing-noodles-20-euro-gutschein-wien'].map(slug => [slug, modifiedDay(slug)])),
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-27'])),
+  'donaustadt-1220-wien-angebote': '2026-12-31',
   'leopoldstadt-1020-wien-angebote': '2026-12-29',
   'gratis-essen-wien': '2026-12-29',
   'gratis-kaffee-wien': '2026-12-29',
@@ -143,7 +144,7 @@ assert.equal(lunch('script[src^="deal-status.js"]').length, 1);
 assert.ok(!lunch('main').attr('data-deal-expires'));
 for (const code of ['1060', '1010', '1210', '1220', '1100']) {
   const section = lunch(`[id="${code}"]`).nextUntil('h2');
-  const end = code === '1100' ? '2027-01-31' : '2026-12-31';
+  const end = code === '1100' ? '2027-01-31' : code === '1220' ? '2027-12-31' : '2026-12-31';
   assert.equal(section.filter('[data-valid-through]').length, 1, code);
   assert.equal(section.first().attr('data-valid-through'), end + 'T23:59:59+01:00', code);
 }
