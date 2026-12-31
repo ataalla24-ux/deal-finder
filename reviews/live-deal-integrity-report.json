@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T19:42:53.869Z",
+  "checkedAt": "2026-12-31T20:20:03.722Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 14,
-    "original": 31,
+    "current": 13,
+    "original": 32,
     "partial": 91,
     "conflict": 0,
     "information": 4,
-    "open": 126,
+    "open": 127,
     "missingEvidence": 91,
     "informationReview": 4,
     "rows": [
@@ -520,11 +520,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "current",
+        "level": "original",
         "kind": "current-approved-source-page",
-        "reason": "source-read-within-24h",
+        "reason": "source-older-than-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-30T20:15:36.444Z"
+        "verifiedAt": "2026-12-14T11:05:08.493Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -1206,8 +1206,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-497f380e57c0935a7861",
-  "assessedCount": 141,
+  "inputFeedVersion": "ff1-e47a60c786e30953bc84",
+  "assessedCount": 140,
   "finalCount": 140,
   "assessedIds": [
     "meta-ig-18197727475407221",
@@ -1272,7 +1272,6 @@
     "benefit-drei-plus-1c1f9cab861670a1",
     "g2-awsiz4",
     "igap-jppeps",
-    "g2-mpwntm",
     "meta-ig-18144789436596678",
     "g2-15kbyb4",
     "power-food-59969e313103",
@@ -2544,7 +2543,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -2555,14 +2554,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
-        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
-        "verifiedAt": "2026-12-30T20:15:36.444Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "power-food-59969e313103",
@@ -5022,11 +5014,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 141,
+      "assessedCount": 140,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 141,
+      "keptCount": 140,
       "assessments": [
         {
           "id": "meta-ig-18197727475407221",
@@ -5399,12 +5391,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
-        },
-        {
-          "id": "g2-mpwntm",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
         },
         {
           "id": "meta-ig-18144789436596678",
@@ -6747,20 +6733,11 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-31T19:42:53.869Z",
+      "at": "2026-12-31T20:20:03.722Z",
       "method": "current-lieferando-offer"
     }
   ],
-  "quarantined": [
-    {
-      "id": "g2-mpwntm",
-      "kind": "lieferando-current-offer-unverified",
-      "decision": {
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
     "assessments": [
       {
@@ -6797,11 +6774,6 @@
           "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
           "checkedAt": "2026-12-31T11:59:30.204Z"
         }
-      },
-      {
-        "id": "g2-mpwntm",
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
       }
     ],
     "restored": [],
@@ -6864,6 +6836,7 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
+    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
