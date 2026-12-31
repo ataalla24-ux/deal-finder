@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T15:41:32.891Z",
+  "generatedAt": "2026-12-31T16:11:36.785Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 24,
+    "total": 25,
     "allowed": 1,
-    "blocked": 23,
-    "warnings": 0,
+    "blocked": 24,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 7,
@@ -14,11 +14,11 @@
       "abgelaufen (2026-12-23)": 6,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
+      "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 3,
       "kein konkretes Angebot erkennbar": 5,
-      "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -26,14 +26,14 @@
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 6,
-      "kein konkreter Deal": 7,
+      "kein konkreter Deal": 8,
       "ausgeschlossene Quelle": 1,
       "sonstiges": 1
     },
     "sourceCounts": {
       "Gutscheine.at": {
-        "total": 7,
-        "allowed": 1,
+        "total": 6,
+        "allowed": 0,
         "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
@@ -62,10 +62,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -80,12 +80,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 3,
+        "total": 4,
         "allowed": 0,
-        "blocked": 3,
+        "blocked": 4,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 1,
+          "kein konkreter Deal": 2,
           "nicht Wien": 1,
           "älter als 7 Tage": 1
         }
@@ -103,19 +103,22 @@
   },
   "allowed": [
     {
-      "id": "gs-17514",
-      "title": "15% Gutschein bei Matratzen Discount",
-      "brand": "Matratzen Discount",
-      "source": "Gutscheine.at",
-      "url": "https://www.gutscheine.at/matratzen-discount",
+      "id": "meta-ad-1707585620807667",
+      "title": "67 % und teste alles 30 Tage risikofrei",
+      "brand": "Quantum Leap Fitness",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=1707585620807667",
       "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-31T14:49:57.505Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 0,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "warnings": [
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)"
+      ],
+      "sourceDate": "2026-12-25T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 6,
+      "expiryDate": "2027-01-03T15:58:36.586Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "unklar: HTTP 403"
     }
   ],
   "blocked": [
@@ -342,6 +345,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18117304562250172",
+      "title": "Gratis-Eintritt zum Event bei @eatinvienna",
+      "brand": "@eatinvienna",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhnY6HYhTDA/",
+      "reasons": [
+        "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-31T13:58:43.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-03T15:58:36.586Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18052998764829722",
       "title": "3 € French Tacos in Wien - ponchovienna 📍Favoritenstraße 141, 1100 Wien *Empfehlung *02.01.2027 ab 14 Uhr French Tacos M für 3 € so lange d",
       "brand": "Mahnoor",
@@ -525,7 +547,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -545,7 +567,6 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-31T14:25:56.809Z",
@@ -553,13 +574,13 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     }
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 159,
-    "selected": 24,
+    "input": 160,
+    "selected": 25,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -580,16 +601,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52992276876",
-    "headSha": "cc8de81a52e7b347e7a5bc152967ee88c0cb0540",
-    "checkoutSha": "cc8de81a52e7b347e7a5bc152967ee88c0cb0540",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "52996702265",
+    "headSha": "477fad1cd366ce87b2e91d452fb9eac677f6a953",
+    "checkoutSha": "477fad1cd366ce87b2e91d452fb9eac677f6a953",
+    "triggeringRun": {
+      "runId": "52994502945",
+      "headSha": "5ff1bac75346f9d12ce8603b0e632b6ca8247661",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T15:54:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52994502945"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52992276876"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52996702265"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T15:41:46.857Z",
+    "checkedAt": "2026-12-31T16:12:04.692Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -678,7 +706,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T15:41:46.857Z",
+    "checkedAt": "2026-12-31T16:12:04.693Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

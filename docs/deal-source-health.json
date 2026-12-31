@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T15:40:20.021Z",
+  "generatedAt": "2026-12-31T16:10:07.514Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T15:28:00.718Z",
+      "feedbackUpdatedAt": "2026-12-31T15:57:36.506Z",
       "lastPublicCheck": "2026-12-31T14:39:03.630Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 346,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 335,
-    "duplicateClusters": 9,
+    "totalCandidates": 345,
+    "uniqueCandidates": 328,
+    "distinctCandidates": 336,
+    "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 64,
+        "totalDeals": 88
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -626,14 +632,8 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 65,
-        "totalDeals": 6
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 63,
-        "totalDeals": 6
+        "missionFitScore": 69,
+        "totalDeals": 4
       },
       {
         "sourceKey": "instagram-apify",
@@ -646,6 +646,12 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 61,
         "totalDeals": 8
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 59,
+        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -653,7 +659,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 89,
-        "totalDeals": 86,
+        "totalDeals": 88,
         "fresh1dCount": 15
       },
       {
@@ -666,7 +672,7 @@
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 32,
+        "coverageScore": 31,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
@@ -693,9 +699,15 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "precisionScore": 76,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 74,
+        "precisionScore": 72,
         "totalDeals": 6
       },
       {
@@ -709,20 +721,20 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "precisionScore": 67,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "precisionScore": 66,
-        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 86
+        "sourceWeightScore": 63,
+        "totalDeals": 88
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 54,
+        "totalDeals": 4
       },
       {
         "sourceKey": "tiktok",
@@ -731,21 +743,15 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 52,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 51,
         "totalDeals": 3
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 51,
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 50,
         "totalDeals": 6
       }
     ],
@@ -820,7 +826,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -828,6 +833,109 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 77,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 15,
+      "fresh7dCount": 82,
+      "viennaCount": 75,
+      "foodDrinkCount": 35,
+      "promoCount": 47,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis-Eintritt zum Event bei @eatinvienna",
+        "67 % und teste alles 30 Tage risikofrei",
+        "3 € French Tacos in Wien - ponchovienna 📍Favoritenstraße 141, 1100 Wien *Empfehlung *02.01.2027 ab 14 Uhr French Tacos M für 3 € so lange d"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-31T15:58:36.586Z",
+        "finishedAt": "2026-12-31T16:08:14.948Z",
+        "observedAt": "2026-12-31T16:08:14.948Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 853,
+          "freshlyVerified": 18,
+          "retained": 70,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-31T16:08:14.948Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 72,
+        "confirmedApproved": 9,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 30
+        },
+        {
+          "value": "shopping",
+          "count": 27
+        },
+        {
+          "value": "kultur",
+          "count": 13
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 46
+        },
+        {
+          "value": "gratis",
+          "count": 42
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 64,
+      "missionFitScore": 46,
+      "coverageScore": 89,
+      "precisionScore": 61,
+      "sourceWeightScore": 63
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -929,110 +1037,6 @@
       "sourceWeightScore": 51
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 86,
-      "uniqueDeals": 75,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
-      "fresh7dCount": 80,
-      "viennaCount": 73,
-      "foodDrinkCount": 35,
-      "promoCount": 45,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "3 € French Tacos in Wien - ponchovienna 📍Favoritenstraße 141, 1100 Wien *Empfehlung *02.01.2027 ab 14 Uhr French Tacos M für 3 € so lange d",
-        "mit Gratis-Buffet Donnerstag, 31.12.2026 ab 21 Uhr (SMart Cafe vor 21 Uhr geschlossen) Eintritt frei Kein Dresscode All Fetish welcome All G",
-        "Neuer XXL Balkan-Grill in Wien 🔥 Ćevape mit Fladenbrot, Zwiebeln und Kajmak waren mein Favorit, und das Spanferkel gibts um 25 € das Kilo"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-31T14:43:00.993Z",
-        "finishedAt": "2026-12-31T15:02:32.487Z",
-        "observedAt": "2026-12-31T15:02:32.487Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2501,
-          "freshlyVerified": 26,
-          "retained": 60,
-          "newCollectorIds": 4
-        },
-        "lastSuccessfulAt": "2026-12-31T12:18:07.659Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 4,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 73,
-        "confirmedApproved": 9,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 30
-        },
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "kultur",
-          "count": 12
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 46
-        },
-        {
-          "value": "gratis",
-          "count": 40
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 44,
-      "coverageScore": 89,
-      "precisionScore": 59,
-      "sourceWeightScore": 58
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1132,104 +1136,6 @@
       "sourceWeightScore": 46
     },
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 6,
-      "uniqueDeals": 3,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 6,
-      "promoCount": 5,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "foodora: Ein paar von unseren neuen Postern. 🕺🏼 📍 Lassallestraße ...",
-        "Döner: gratis #döner #eat #wien *Einladung* ...",
-        "Cafe Nuss: NEW YEAR'S MATINÉE AT NUSS 🥂 Celebrate the last day ..."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-31T12:25:25.689Z",
-        "finishedAt": "2026-12-31T12:35:34.933Z",
-        "observedAt": "2026-12-31T12:35:34.933Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 23,
-          "normalizedCandidates": 88,
-          "verifiedCandidates": 8,
-          "previousDeals": 1,
-          "acceptedDeals": 8,
-          "rejectedDeals": 3,
-          "retained": 0
-        },
-        "durationMs": 609244,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 3
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-29T11:16:22.589Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 1,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 60,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        },
-        {
-          "value": "rabatt",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 65,
-      "coverageScore": 15,
-      "precisionScore": 66,
-      "sourceWeightScore": 51
-    },
-    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
@@ -1238,7 +1144,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 6,
       "foodDrinkCount": 4,
@@ -1278,7 +1184,7 @@
       },
       "uniqueRate": 0.7,
       "duplicateRate": 0.3,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
@@ -1314,13 +1220,110 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung"
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 63,
-      "coverageScore": 17,
-      "precisionScore": 74,
-      "sourceWeightScore": 52
+      "missionFitScore": 59,
+      "coverageScore": 16,
+      "precisionScore": 72,
+      "sourceWeightScore": 50
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 4,
+      "uniqueDeals": 3,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 3,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "foodora: Ein paar von unseren neuen Postern. 🕺🏼 📍 Lassallestraße ...",
+        "Cafe Nuss: NEW YEAR'S MATINÉE AT NUSS 🥂 Celebrate the last day ...",
+        "Lunchdeal: Say hola to our Lunch Deal. From Monday to Friday, 12:00"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-31T12:25:25.689Z",
+        "finishedAt": "2026-12-31T12:35:34.933Z",
+        "observedAt": "2026-12-31T12:35:34.933Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 23,
+          "normalizedCandidates": 88,
+          "verifiedCandidates": 8,
+          "previousDeals": 1,
+          "acceptedDeals": 8,
+          "rejectedDeals": 3,
+          "retained": 0
+        },
+        "durationMs": 609244,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 3
+        },
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-29T11:16:22.589Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 69,
+      "coverageScore": 16,
+      "precisionScore": 76,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "events",
@@ -1390,7 +1393,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 35,
       "sourceWeightScore": 29
     },
@@ -1705,7 +1708,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 50,
       "sourceWeightScore": 36
     },
@@ -1739,7 +1742,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 74,
+        "confirmedSlack": 75,
         "confirmedApproved": 11,
         "observedPublic": 2
       },
@@ -2065,7 +2068,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 14,
+      "coverageScore": 13,
       "precisionScore": 58,
       "sourceWeightScore": 37
     },
@@ -2142,20 +2145,20 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 5,
+      "totalDeals": 4,
       "uniqueDeals": 3,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
+      "fresh7dCount": 3,
       "viennaCount": 3,
-      "foodDrinkCount": 4,
-      "promoCount": 2,
+      "foodDrinkCount": 3,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
         "zum_m.r_bistro: zum_m.r_bistro",
         "Çiğköftem: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ...",
-        "Döner: gratis #döner #eat #wien *Einladung* ..."
+        "15 % Rabatt auf Süßes & Snacks, Panettone, Pandoro und Cannoli; 10 % Rabatt auf Pasta, Saucen, Kaffee, Öl, Konserven, Getränke, Drogerie und Geschenkboxen (ausgenommen Gutscheine und Frischeprodukte)"
       ],
       "lastRun": {
         "status": "completed-with-errors",
@@ -2192,19 +2195,19 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 0.8,
-      "viennaRate": 0.6,
+      "viennaRate": 0.8,
       "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 61,
+      "averageQualityScore": 61.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 1
         },
         {
           "value": "kaffee",
@@ -2223,24 +2226,19 @@
         {
           "value": "rabatt",
           "count": 4
-        },
-        {
-          "value": "gratis",
-          "count": 1
         }
       ],
       "issues": [
         "Collector-Bericht älter als 36 Stunden",
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 25,
       "missionFitScore": 48,
       "coverageScore": 12,
-      "precisionScore": 56,
-      "sourceWeightScore": 36
+      "precisionScore": 60,
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "church-gemeinde",
@@ -2461,9 +2459,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "church-gottesdienste",
@@ -2527,9 +2525,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "tiktok-browser",
@@ -2597,7 +2595,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 43,
-      "coverageScore": 12,
+      "coverageScore": 11,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
