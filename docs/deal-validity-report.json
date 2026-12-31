@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T16:11:36.785Z",
+  "generatedAt": "2026-12-31T16:41:35.000Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 1,
+    "total": 24,
+    "allowed": 0,
     "blocked": 24,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 7,
@@ -18,7 +18,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -62,10 +62,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 2,
-        "allowed": 1,
+        "total": 1,
+        "allowed": 0,
         "blocked": 1,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -101,26 +101,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ad-1707585620807667",
-      "title": "67 % und teste alles 30 Tage risikofrei",
-      "brand": "Quantum Leap Fitness",
-      "source": "Meta Ad Library API",
-      "url": "https://www.facebook.com/ads/library/?id=1707585620807667",
-      "reasons": [],
-      "warnings": [
-        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
-        "URL nicht eindeutig prüfbar (HTTP 403)"
-      ],
-      "sourceDate": "2026-12-25T00:00:00.000Z",
-      "sourceDateSource": "deal.meta-ad-delivery-start",
-      "sourceAgeDays": 6,
-      "expiryDate": "2027-01-03T15:58:36.586Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "unklar: HTTP 403"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-652465",
@@ -547,7 +528,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -579,8 +560,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 160,
-    "selected": 25,
+    "input": 159,
+    "selected": 24,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -601,23 +582,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52996702265",
-    "headSha": "477fad1cd366ce87b2e91d452fb9eac677f6a953",
-    "checkoutSha": "477fad1cd366ce87b2e91d452fb9eac677f6a953",
-    "triggeringRun": {
-      "runId": "52994502945",
-      "headSha": "5ff1bac75346f9d12ce8603b0e632b6ca8247661",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-31T15:54:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52994502945"
-    },
-    "event": "workflow_run",
+    "runId": "53001240406",
+    "headSha": "dd75a27fd39597e9e0ad5d30c35d280c537c539a",
+    "checkoutSha": "21da0ecc63b28e79035598ddabde1a80b86bd4bd",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52996702265"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53001240406"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T16:12:04.692Z",
+    "checkedAt": "2026-12-31T16:41:35.018Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -706,7 +680,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T16:12:04.693Z",
+    "checkedAt": "2026-12-31T16:41:35.019Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
