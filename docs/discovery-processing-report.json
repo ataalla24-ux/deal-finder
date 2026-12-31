@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T16:52:58.567Z",
+  "generatedAt": "2026-12-31T17:16:03.453Z",
   "day": "2026-12-31",
   "timeZone": "Europe/Vienna",
   "status": "partial",
@@ -11,12 +11,12 @@
   "targetHours": 24,
   "qualityToday": {
     "intakeToday": {
-      "newVersions": 6063,
-      "finalDecisions": 2472,
+      "newVersions": 6115,
+      "finalDecisions": 2525,
       "merged": 22,
-      "awaitingDelivery": 25,
+      "awaitingDelivery": 27,
       "delivered": 20,
-      "unresolved": 3524
+      "unresolved": 3521
     },
     "distinctSlackCardsWithReceipt": 24,
     "slackReviewLog": {
@@ -83,7 +83,7 @@
         "delivery": false,
         "unknownAge": false
       },
-      "oldestOpenHours": 263.5,
+      "oldestOpenHours": 263.8,
       "openReasons": {
         "unclassified": 46,
         "ocr-video-incomplete": 18,
@@ -165,7 +165,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 75.7,
+      "oldestOpenHours": 76.1,
       "openReasons": {
         "evidence-recheck": 1
       },
@@ -245,7 +245,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 267.6,
+      "oldestOpenHours": 268,
       "openReasons": {
         "original-evidence-required": 27,
         "page-unavailable": 1
@@ -333,7 +333,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 266.9,
+      "oldestOpenHours": 267.3,
       "openReasons": {
         "unclassified": 136,
         "original-evidence-required": 19
@@ -427,7 +427,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 250.7,
+      "oldestOpenHours": 251.1,
       "openReasons": {
         "original-evidence-required": 62,
         "unclassified": 246,
@@ -528,7 +528,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 266.8,
+      "oldestOpenHours": 267.2,
       "openReasons": {
         "original-evidence-required": 19,
         "unclassified": 73
@@ -620,7 +620,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 267.6,
+      "oldestOpenHours": 268,
       "openReasons": {},
       "daily": {
         "newVersions": 0,
@@ -689,7 +689,7 @@
         "delivery": false,
         "unknownAge": false
       },
-      "oldestOpenHours": 94.7,
+      "oldestOpenHours": 95.1,
       "openReasons": {
         "received": 1
       },
@@ -722,27 +722,27 @@
     },
     {
       "source": "food3",
-      "status": "stale",
+      "status": "partial",
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-30T16:25:16.197Z",
+      "updatedAt": "2026-12-31T17:10:05.492Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
-        "recordedVersions": 78,
-        "originals": 78,
+        "recordedVersions": 102,
+        "originals": 102,
         "childOffers": 0,
-        "open": 72,
-        "awaitingEvaluation": 72,
+        "open": 95,
+        "awaitingEvaluation": 95,
         "awaitingChildren": 0,
-        "awaitingDelivery": 3,
+        "awaitingDelivery": 4,
         "pendingModelReceipts": 0,
         "orphanModelReceipts": 0,
         "decided": 3,
         "delivered": 0,
         "reused": 0,
         "retained": 0,
-        "openOperational": 1,
+        "openOperational": 24,
         "openHistorical": 71,
         "openBlocked": 0,
         "over24HoursOperational": 1,
@@ -763,21 +763,27 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 246.5,
+      "oldestOpenHours": 246.9,
       "openReasons": {
-        "unclassified": 51,
-        "original-evidence-required": 21
+        "unclassified": 71,
+        "original-evidence-required": 24
       },
       "daily": {
-        "newVersions": 0,
+        "newVersions": 24,
         "decisions": 0,
         "delivered": 0,
         "reused": 0
       },
       "actions": {
         "recheckExactOriginal": {
-          "open": 1,
+          "open": 23,
           "over24h": 1,
+          "waitingUntil": 0,
+          "earliestRetry": null
+        },
+        "requireFreshOriginal": {
+          "open": 1,
+          "over24h": 0,
           "waitingUntil": 0,
           "earliestRetry": null
         }
@@ -785,25 +791,25 @@
       "intakeToday": {
         "finalDecisions": 0,
         "merged": 0,
-        "awaitingDelivery": 0,
+        "awaitingDelivery": 1,
         "delivered": 0,
-        "unresolved": 0
+        "unresolved": 23
       },
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
-        "opening": 74,
-        "received": 3,
-        "added": 1,
-        "repeated": 2,
+        "opening": 75,
+        "received": 24,
+        "added": 24,
+        "repeated": 0,
         "closed": 0,
         "merged": 0,
-        "pending": 72,
-        "awaitingDelivery": 3
+        "pending": 95,
+        "awaitingDelivery": 4
       },
       "deliverySelection": {
         "selected": 0,
-        "notSelected": 3,
+        "notSelected": 4,
         "over24HoursSelected": 0,
         "over24HoursNotSelected": 3
       }
@@ -851,7 +857,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 246.7,
+      "oldestOpenHours": 247.1,
       "openReasons": {
         "unclassified": 199,
         "original-evidence-required": 40,
@@ -946,7 +952,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 268.1,
+      "oldestOpenHours": 268.5,
       "openReasons": {
         "child-pending": 36,
         "received": 1,
@@ -1028,7 +1034,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 264.2,
+      "oldestOpenHours": 264.6,
       "openReasons": {
         "superseded-version": 335,
         "original-needed": 26,
@@ -1202,7 +1208,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 265.2,
+      "oldestOpenHours": 265.6,
       "openReasons": {
         "child-pending": 22
       },
@@ -1289,7 +1295,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 267.6,
+      "oldestOpenHours": 267.9,
       "openReasons": {
         "media-or-evidence-missing": 212,
         "child-pending": 186,
@@ -1347,30 +1353,30 @@
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-31T16:13:01.305Z",
+      "updatedAt": "2026-12-31T17:13:04.128Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
-        "recordedVersions": 52197,
-        "originals": 52197,
+        "recordedVersions": 52218,
+        "originals": 52218,
         "childOffers": 0,
-        "open": 33374,
-        "awaitingEvaluation": 33374,
+        "open": 33318,
+        "awaitingEvaluation": 33318,
         "awaitingChildren": 0,
         "awaitingDelivery": 123,
         "pendingModelReceipts": 20,
         "orphanModelReceipts": 0,
-        "decided": 18670,
+        "decided": 18747,
         "delivered": 40,
         "reused": 0,
         "retained": 0,
-        "openOperational": 1072,
-        "openHistorical": 32149,
-        "openBlocked": 153,
-        "over24HoursOperational": 439,
-        "over24HoursHistorical": 29303,
+        "openOperational": 946,
+        "openHistorical": 32218,
+        "openBlocked": 154,
+        "over24HoursOperational": 358,
+        "over24HoursHistorical": 29371,
         "over24HoursBlocked": 147,
-        "over24HoursDelivery": 112,
-        "over24Hours": 30001,
+        "over24HoursDelivery": 111,
+        "over24Hours": 29987,
         "withoutAge": 0,
         "duplicateOpen": 0,
         "invalidRecords": 0,
@@ -1384,49 +1390,42 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 500,
+      "oldestOpenHours": 500.3,
       "openReasons": {
-        "age-window-unreviewed": 29351,
-        "media-or-evidence-missing": 1183,
+        "age-window-unreviewed": 29419,
+        "media-or-evidence-missing": 1124,
         "historical-current-proof-required": 115,
-        "version-changed": 262,
+        "version-changed": 263,
         "missing-vienna-evidence": 1137,
-        "unclassified": 77,
+        "unclassified": 74,
         "missing-vienna-redemption-evidence": 254,
         "ad-received": 70,
         "ad-evidence-pending": 2,
-        "media-retry": 18,
-        "missing-original": 173,
-        "truncated-text": 29,
-        "metadata-missing": 38,
-        "weak-food-offer": 16,
+        "media-retry": 17,
+        "missing-original": 177,
+        "truncated-text": 30,
+        "metadata-missing": 39,
+        "weak-food-offer": 17,
         "carousel-visual-coverage": 18,
-        "uncertain-model": 15,
+        "uncertain-model": 17,
         "model-receipt-pending": 12,
         "partial-original": 1,
-        "pending": 492,
+        "pending": 515,
         "carousel-next": 5,
-        "video-next": 1,
-        "candidate-handoff-pending": 8,
-        "interpreted": 96,
+        "video-next": 2,
+        "candidate-handoff-pending": 9,
         "carousel-incomplete": 1
       },
       "daily": {
-        "newVersions": 5507,
-        "decisions": 8503,
+        "newVersions": 5528,
+        "decisions": 8580,
         "delivered": 11,
         "reused": 0
       },
       "actions": {
         "renewPostMedia": {
-          "open": 249,
-          "over24h": 173,
-          "waitingUntil": 0,
-          "earliestRetry": null
-        },
-        "confirmModelResponse": {
-          "open": 12,
-          "over24h": 11,
+          "open": 188,
+          "over24h": 104,
           "waitingUntil": 0,
           "earliestRetry": null
         },
@@ -1436,9 +1435,21 @@
           "waitingUntil": 0,
           "earliestRetry": null
         },
+        "confirmModelResponse": {
+          "open": 12,
+          "over24h": 11,
+          "waitingUntil": 0,
+          "earliestRetry": null
+        },
+        "resumeCollector": {
+          "open": 216,
+          "over24h": 56,
+          "waitingUntil": 11,
+          "earliestRetry": "2026-12-31T22:28:16.489Z"
+        },
         "verifyCandidateHandoff": {
-          "open": 8,
-          "over24h": 5,
+          "open": 9,
+          "over24h": 6,
           "waitingUntil": 0,
           "earliestRetry": null
         },
@@ -1453,24 +1464,18 @@
           "over24h": 10,
           "waitingUntil": 0,
           "earliestRetry": null
-        },
-        "resumeCollector": {
-          "open": 282,
-          "over24h": 69,
-          "waitingUntil": 11,
-          "earliestRetry": "2026-12-31T16:55:40.119Z"
         }
       },
       "intakeToday": {
-        "finalDecisions": 2295,
+        "finalDecisions": 2347,
         "merged": 0,
-        "awaitingDelivery": 10,
+        "awaitingDelivery": 11,
         "delivered": 7,
-        "unresolved": 3195
+        "unresolved": 3163
       },
       "instagram": {
-        "openPostVersions": 31831,
-        "openDistinctPosts": 31231,
+        "openPostVersions": 31775,
+        "openDistinctPosts": 31180,
         "openAdVersions": 1530,
         "openDistinctAds": 1530,
         "openUnknownVersions": 13,
@@ -1478,44 +1483,44 @@
       },
       "metaWork": {
         "version": 1,
-        "total": 1072,
+        "total": 946,
         "groups": {
           "awaitingVienna": 430,
           "awaitingAdCreative": 12,
-          "awaitingMedia": 134,
+          "awaitingMedia": 139,
           "awaitingOriginal": 78,
           "awaitingModelResponse": 12,
           "retryLater": 11,
-          "candidateFollowUp": 8,
-          "review": 387
+          "candidateFollowUp": 10,
+          "review": 254
         },
         "withOfferSignal": {
           "awaitingVienna": 0,
           "awaitingAdCreative": 0,
-          "awaitingMedia": 32,
+          "awaitingMedia": 33,
           "awaitingOriginal": 57,
           "awaitingModelResponse": 10,
           "retryLater": 7,
-          "candidateFollowUp": 8,
-          "review": 213
+          "candidateFollowUp": 10,
+          "review": 153
         }
       },
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
-        "opening": 33498,
-        "received": 0,
-        "added": 0,
-        "repeated": 0,
-        "closed": 1,
-        "pending": 33374,
+        "opening": 33421,
+        "received": 88,
+        "added": 24,
+        "repeated": 67,
+        "closed": 4,
+        "pending": 33318,
         "awaitingDelivery": 123
       },
       "deliverySelection": {
-        "selected": 58,
-        "notSelected": 65,
-        "over24HoursSelected": 47,
-        "over24HoursNotSelected": 65
+        "selected": 56,
+        "notSelected": 67,
+        "over24HoursSelected": 45,
+        "over24HoursNotSelected": 66
       }
     },
     {
@@ -1561,7 +1566,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 266,
+      "oldestOpenHours": 266.3,
       "openReasons": {
         "unclassified": 7,
         "received": 1
@@ -1649,7 +1654,7 @@
         "delivery": false,
         "unknownAge": false
       },
-      "oldestOpenHours": 262.7,
+      "oldestOpenHours": 263.1,
       "openReasons": {
         "age-window-unreviewed": 63,
         "original-needed": 235
@@ -1731,7 +1736,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 193.2,
+      "oldestOpenHours": 193.6,
       "openReasons": {
         "child-pending": 8,
         "verification-required": 2,
@@ -1818,7 +1823,7 @@
         "delivery": false,
         "unknownAge": false
       },
-      "oldestOpenHours": 265.2,
+      "oldestOpenHours": 265.6,
       "openReasons": {
         "unclassified": 4,
         "superseded-version": 2
@@ -1863,30 +1868,30 @@
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-31T16:15:17.313Z",
+      "updatedAt": "2026-12-31T17:11:42.805Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
-        "recordedVersions": 3171,
-        "originals": 3130,
+        "recordedVersions": 3178,
+        "originals": 3137,
         "childOffers": 41,
-        "open": 2599,
-        "awaitingEvaluation": 2566,
+        "open": 2605,
+        "awaitingEvaluation": 2572,
         "awaitingChildren": 33,
         "awaitingDelivery": 8,
         "pendingModelReceipts": 0,
         "orphanModelReceipts": 0,
-        "decided": 564,
+        "decided": 565,
         "delivered": 0,
         "reused": 0,
         "retained": 0,
-        "openOperational": 456,
+        "openOperational": 462,
         "openHistorical": 2143,
         "openBlocked": 0,
-        "over24HoursOperational": 247,
+        "over24HoursOperational": 257,
         "over24HoursHistorical": 2143,
         "over24HoursBlocked": 0,
         "over24HoursDelivery": 8,
-        "over24Hours": 2398,
+        "over24Hours": 2408,
         "withoutAge": 0,
         "duplicateOpen": 0,
         "invalidRecords": 0,
@@ -1900,34 +1905,34 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 267.7,
+      "oldestOpenHours": 268.1,
       "openReasons": {
         "transient-source-error": 316,
-        "media-or-evidence-missing": 1735,
+        "media-or-evidence-missing": 1740,
         "verification-required": 406,
         "child-pending": 33,
         "received": 15,
         "access-paused": 2,
-        "source-unavailable": 71,
+        "source-unavailable": 72,
         "page-unavailable": 1,
         "policy-deferred": 20
       },
       "daily": {
-        "newVersions": 171,
-        "decisions": 27,
+        "newVersions": 178,
+        "decisions": 28,
         "delivered": 0,
         "reused": 0
       },
       "actions": {
         "inspectWebsiteMedia": {
-          "open": 313,
-          "over24h": 196,
+          "open": 318,
+          "over24h": 202,
           "waitingUntil": 0,
           "earliestRetry": null
         },
         "resumeAfterSiteHold": {
-          "open": 49,
-          "over24h": 4,
+          "open": 50,
+          "over24h": 6,
           "waitingUntil": 0,
           "earliestRetry": null
         },
@@ -1939,7 +1944,7 @@
         },
         "confirmMerchantOffer": {
           "open": 86,
-          "over24h": 42,
+          "over24h": 44,
           "waitingUntil": 0,
           "earliestRetry": null
         },
@@ -1951,22 +1956,22 @@
         }
       },
       "intakeToday": {
-        "finalDecisions": 19,
+        "finalDecisions": 20,
         "merged": 3,
         "awaitingDelivery": 0,
         "delivered": 0,
-        "unresolved": 149
+        "unresolved": 155
       },
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
-        "opening": 2598,
-        "received": 21,
-        "added": 10,
+        "opening": 2607,
+        "received": 18,
+        "added": 7,
         "repeated": 11,
         "closed": 1,
         "merged": 0,
-        "pending": 2599,
+        "pending": 2605,
         "awaitingDelivery": 8
       },
       "deliverySelection": {
@@ -2019,7 +2024,7 @@
         "delivery": true,
         "unknownAge": false
       },
-      "oldestOpenHours": 268.1,
+      "oldestOpenHours": 268.5,
       "openReasons": {
         "media-or-original-needed": 491,
         "conflicting-offer": 33
@@ -2105,24 +2110,24 @@
     "allTransitionsComplete": false
   },
   "totals": {
-    "recordedVersions": 62235,
-    "originals": 61507,
+    "recordedVersions": 62287,
+    "originals": 61559,
     "childOffers": 728,
-    "open": 39317,
-    "awaitingEvaluation": 39016,
-    "awaitingDelivery": 638,
+    "open": 39290,
+    "awaitingEvaluation": 38989,
+    "awaitingDelivery": 639,
     "awaitingChildren": 301,
-    "openOperational": 2286,
-    "openHistorical": 36834,
-    "openBlocked": 197,
-    "over24HoursOperational": 1240,
-    "over24HoursHistorical": 33969,
+    "openOperational": 2189,
+    "openHistorical": 36903,
+    "openBlocked": 198,
+    "over24HoursOperational": 1169,
+    "over24HoursHistorical": 34037,
     "over24HoursBlocked": 184,
-    "over24HoursDelivery": 609,
-    "decided": 22205,
+    "over24HoursDelivery": 608,
+    "decided": 22283,
     "delivered": 85,
     "reused": 0,
-    "over24Hours": 36002,
+    "over24Hours": 35998,
     "withoutAge": 0,
     "pendingModelReceipts": 25,
     "orphanModelReceipts": 0,
