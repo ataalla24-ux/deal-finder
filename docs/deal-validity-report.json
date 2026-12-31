@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T22:42:41.417Z",
+  "generatedAt": "2026-12-31T22:47:49.292Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 24,
-    "allowed": 0,
+    "total": 25,
+    "allowed": 1,
     "blocked": 24,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 7,
@@ -80,10 +80,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "nicht Wien": 1,
@@ -101,7 +101,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17917322241570617",
+      "title": "20 % off food and drinks with the Vienna City Card, once per card",
+      "brand": "Augenweide",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhoN5tCs30F/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-31T21:41:47.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-652465",
@@ -378,7 +396,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2027-01-03T18:28:30.251Z",
+      "expiryDate": "2027-01-03T22:28:10.292Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -455,7 +473,7 @@
       "sourceDate": "2026-12-29T11:47:11.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-03T14:43:00.993Z",
+      "expiryDate": "2027-01-03T22:28:10.292Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -560,8 +578,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 159,
-    "selected": 24,
+    "input": 160,
+    "selected": 25,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -576,30 +594,30 @@
     },
     "held": {
       "promotion-without-saving": 4,
-      "price-without-offer": 9,
+      "price-without-offer": 8,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53049852848",
-    "headSha": "4d3528d2a7b610680bc749343d700e983635dda1",
-    "checkoutSha": "ec49302cecb4ecae716fac68b6d603d3c6e20bec",
+    "runId": "53049929839",
+    "headSha": "b96088079ba285007dfde6708678f41b8d368fa8",
+    "checkoutSha": "d68931efb4de3888ba16ab7aa7ad92e634abb758",
     "triggeringRun": {
-      "runId": "53049803352",
-      "headSha": "4d3528d2a7b610680bc749343d700e983635dda1",
-      "event": "schedule",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-31T22:39:02.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53049803352"
+      "runId": "53048011306",
+      "headSha": "2b80ea0a072d14b3c9bc19e4317116a9940df5df",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T22:23:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53048011306"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53049852848"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53049929839"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T22:42:41.453Z",
+    "checkedAt": "2026-12-31T22:48:14.020Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -701,7 +719,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T22:42:41.454Z",
+    "checkedAt": "2026-12-31T22:48:14.020Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
