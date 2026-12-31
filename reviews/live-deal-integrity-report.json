@@ -1,17 +1,25 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T10:27:41.110Z",
+  "checkedAt": "2026-12-31T10:30:36.251Z",
   "sourceAssessment": {
     "version": 1,
     "current": 14,
     "original": 46,
-    "partial": 92,
+    "partial": 93,
     "conflict": 0,
     "information": 4,
-    "open": 142,
-    "missingEvidence": 92,
+    "open": 143,
+    "missingEvidence": 93,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "meta-ig-18116698022227086",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-creator-not-merchant",
+        "receipt": "747b7f9e79fbf797f7ed315c9172cd839e4e2eeeded176e242c29c4fc1405c16",
+        "verifiedAt": null
+      },
       {
         "id": "instagram-ai-59d08ac537c2",
         "review": "terms",
@@ -1334,10 +1342,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-1b59dd19faa59a323e79",
-  "assessedCount": 156,
-  "finalCount": 156,
+  "inputFeedVersion": "ff1-b121ec32a5a5146edcac",
+  "assessedCount": 157,
+  "finalCount": 157,
   "assessedIds": [
+    "meta-ig-18116698022227086",
     "instagram-ai-59d08ac537c2",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1496,6 +1505,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18116698022227086",
     "instagram-ai-59d08ac537c2",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1653,8 +1663,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "f0c5961918f46d8cd39264c87071df4a5a9987529a323e1a162b6ccd311adaed",
+  "finalAssessedCoreHash": "e1e7031bb8b7f7a5a0e22bf9ece1e29882fb44836ca6092bb6ea618e2a931049",
   "source": [
+    {
+      "id": "meta-ig-18116698022227086",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "instagram-ai-59d08ac537c2",
       "status": "consistent",
@@ -4614,6 +4639,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18116698022227086",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "instagram-ai-59d08ac537c2",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5486,12 +5516,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 156,
+      "assessedCount": 157,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 156,
+      "keptCount": 157,
       "assessments": [
+        {
+          "id": "meta-ig-18116698022227086",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "instagram-ai-59d08ac537c2",
           "eligible": false,
@@ -6432,12 +6468,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 156,
+      "assessedCount": 157,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 156,
+      "keptCount": 157,
       "assessments": [
+        {
+          "id": "meta-ig-18116698022227086",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "instagram-ai-59d08ac537c2",
           "eligible": false,
@@ -7378,14 +7420,39 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "g2-mpwntm",
+      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
+      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+        "verifiedAt": "2026-12-30T19:41:06.270Z",
+        "checkedAt": "2026-12-30T19:41:06.270Z",
+        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "currentRead": true
+      },
+      "at": "2026-12-31T10:30:36.251Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "g2-mpwntm",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -7395,6 +7462,9 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
+        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
@@ -7414,6 +7484,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "meta-ig-18116698022227086",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
