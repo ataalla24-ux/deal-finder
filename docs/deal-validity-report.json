@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T21:16:12.499Z",
+  "generatedAt": "2026-12-31T21:30:24.140Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 24,
-    "allowed": 0,
+    "total": 25,
+    "allowed": 1,
     "blocked": 24,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 7,
@@ -18,7 +18,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -31,6 +31,13 @@
       "sonstiges": 1
     },
     "sourceCounts": {
+      "Firecrawl Key 3 - Consumables": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
+      },
       "Gutscheine.at": {
         "total": 6,
         "allowed": 0,
@@ -101,7 +108,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc3-1sbfmdo",
+      "title": "Instagram: #wienmitkindern #kinderwien #familienwien #weihnachtsferien #ferienwien #gratiswien #kostenloswien #wienmitkind #kindo ... #wienx",
+      "brand": "Instagram",
+      "source": "Firecrawl Key 3 - Consumables",
+      "url": "https://www.instagram.com/p/DhlM8tIkZKi/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-30T17:35:44.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-652465",
@@ -528,7 +554,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -548,6 +574,7 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-31T14:25:56.809Z",
@@ -555,13 +582,13 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: www.mediamarkt.at"
     }
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 159,
-    "selected": 24,
+    "input": 160,
+    "selected": 25,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -583,23 +610,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53039028007",
-    "headSha": "0cf7502f5645500ef7f997127e29fd7e06eabe26",
-    "checkoutSha": "bf4fcea0a6f31b070b03ee7ff07ba0d75f5f86ab",
+    "runId": "53041088728",
+    "headSha": "f8260ec438c89e3b03c1f75b4b11cd41392cccd3",
+    "checkoutSha": "f8260ec438c89e3b03c1f75b4b11cd41392cccd3",
     "triggeringRun": {
-      "runId": "53038679826",
-      "headSha": "df9eeeffc63e98371fdd5e0487aa7557b80463af",
+      "runId": "53040616691",
+      "headSha": "6450379c92b0fabdb32fb0f530c2fb21621d6c1c",
       "event": "workflow_dispatch",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-31T21:09:06.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53038679826"
+      "name": "Firecrawl Key 3 - Consumables",
+      "startedAt": "2026-12-31T21:23:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53040616691"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53039028007"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53041088728"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T21:16:12.524Z",
+    "checkedAt": "2026-12-31T21:30:37.394Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -701,7 +728,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T21:16:12.524Z",
+    "checkedAt": "2026-12-31T21:30:37.395Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
