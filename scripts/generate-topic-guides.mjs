@@ -1135,32 +1135,38 @@ const dailyGuides = [
   },
   {
     slug: 'silvester-wien-gratis', topic: 'freizeit', refreshCard: true,
-    title: 'Silvester Wien 2026 & Neujahr 2027: Gratis feiern im Prater',
-    meta: 'Silvester in Wien gratis: Silvesterpfad, Walzer und Prater mit Uhrzeiten. Am 1. Jänner 2027 das Neujahrskonzert an zwei Plätzen sehen und abends Maalo hören.',
+    title: 'Silvester in Wien gratis feiern – Silvesterpfad und Prater',
+    meta: 'Silvester in Wien mit Kindern oder abends im Prater. Das Gratisprogramm am 31. Dezember 2026 mit Uhrzeiten und die Übertragungen zum Neujahrskonzert 2027.',
     eyebrow: 'Eintritt frei · Silvester 2026 und Neujahr 2027',
-    headline: 'Silvester und Neujahr in Wien: Gratis-Programm für 2026/27',
+    headline: 'Silvester in Wien 2026 – vom Kinderprogramm bis zur Party im Prater',
     jump: ['neujahr', 'Zum 1. Jänner'],
-    intro: 'Silvester beginnt in Wien auf Wunsch schon im Museum. Danach kannst du am Graben Walzer tanzen oder im Prater bis 2 Uhr feiern. Am Neujahrstag gibt es zwei Plätze für die Konzertübertragung und am Abend ein Gratis-Konzert am Riesenrad.',
-    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-30', modifiedLabel: '30. Dezember 2026',
+    intro: 'Auf der Freyung feiern Kinder am 31. Dezember von 14 bis 18 Uhr. Dann beginnt die Musik am Riesenradplatz im Prater und läuft bis 2 Uhr früh. Beides kostet keinen Eintritt. Wer am 1. Jänner wiederkommt, kann hier ab 11 Uhr das Neujahrskonzert auf der Leinwand sehen.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-31', modifiedLabel: '31. Dezember 2026',
     expires: '2027-01-01T23:59:59+01:00', cardLinkLabel: 'Silvester und Neujahr planen',
     image: '/assets/blog/photos/riesenrad.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Symbolbild: Riesenrad mit roten Kabinen',
     sections: [
-      ['vergleich', '31. Dezember: Wie viel Zeit hast du?', `
-        <p><a href="#vormittag">Vormittag im Museum</a> · <a href="#silvesterpfad">Nachmittag in der Innenstadt</a> · <a href="wiener-silvesterpfad-programm.html#programm">Silvesterpfad nach Uhrzeit und Platz</a> · <a href="#prater">Abend am Riesenradplatz</a> · <a href="#neujahr">Programm zu Neujahr</a></p>
+      ['vergleich', '31. Dezember – wohin zu welcher Uhrzeit?', `
+        <ul>
+          <li data-valid-through="2026-12-31T18:00:00+01:00"><a href="#silvesterpfad">Mit Kindern auf die Freyung</a> · 14 bis 18 Uhr, Familienkonzert um 17 Uhr</li>
+          <li data-valid-through="2026-12-31T19:00:00+01:00"><a href="#walzer">Walzer lernen am Graben</a> · alle 30 Minuten bis 19 Uhr</li>
+          <li data-valid-through="2027-01-01T02:00:00+01:00"><a href="#prater">Musik am Riesenradplatz</a> · DJs ab 18 Uhr, Liveband von 22 bis 2 Uhr</li>
+          <li><a href="#neujahr">Neujahr am 1. Jänner</a> · Konzertübertragung ab 11 Uhr im Prater und ab 11.15 Uhr am Stephansplatz</li>
+        </ul>
+        <p><a href="wiener-silvesterpfad-programm.html#programm">Programm des Silvesterpfads an allen acht Plätzen</a></p>
         <h3 id="vormittag">Noch vor dem Trubel: zwei Museen mit verkürzter Öffnung</h3>
         <ul>
           <li data-valid-through="2026-12-31T12:00:00+01:00"><strong>09:00 bis 12:00 Uhr:</strong> Im <a href="https://www.wien.gv.at/zusammenleben/feuerwehr-museum" rel="noopener">Feuerwehrmuseum</a>, Am Hof 7, 1010 Wien, kannst du historische Ausrüstung anschauen. Von hier sind es nur wenige Schritte zum Graben.</li>
           <li data-valid-through="2026-12-31T14:00:00+01:00"><strong>10:00 bis 14:00 Uhr:</strong> Im <a href="https://www.wienmuseum.at/wien_museum" rel="noopener">Wien Museum</a>, Karlsplatz 8, 1040 Wien, ist die Dauerausstellung „Wien. Meine Geschichte“ gratis. Sonderausstellungen kosten extra. <a href="https://www.wienmuseum.at/eintrittspreise" rel="noopener">Gruppen ab zehn Personen müssen reservieren</a>.</li>
         </ul>`],
       ['silvesterpfad', 'Wiener Silvesterpfad in der Innenstadt: 14:00 bis 02:00 Uhr', `
-        <p><strong>Quellenstand: <time datetime="2026-12-30">30. Dezember 2026</time>.</strong> Der Silvesterpfad findet <strong>am Donnerstag, 31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner</strong> statt. Der Eintritt ist frei. Für einen Spaziergang im 1. Bezirk bietet sich die Strecke ab Freyung über Am Hof und Graben zum Stephansplatz an. Mit Kärntner Straße, Neuem Markt, Rathausplatz und dem Riesenradplatz im Prater sind es insgesamt acht Schauplätze.</p>
+        <p><strong>Programm geprüft am <time datetime="2026-12-31">31. Dezember 2026</time>.</strong> Der Silvesterpfad findet <strong>am Donnerstag, 31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner</strong> statt. Der Eintritt ist frei. Für einen Spaziergang im 1. Bezirk bietet sich die Strecke ab Freyung über Am Hof und Graben zum Stephansplatz an. Mit Kärntner Straße, Neuem Markt, Rathausplatz und dem Riesenradplatz im Prater sind es insgesamt acht Schauplätze.</p>
         <p data-valid-through="2026-12-31T18:00:00+01:00"><strong>Mit Kindern zur Freyung.</strong> Das <a href="https://wienersilvesterpfad.at/acts/orfkids/" rel="noopener">Kinderprogramm von ORF KiDS</a> läuft am 31. Dezember von 14:00 bis 18:00 Uhr auf der Freyung in 1010 Wien. Helmi kommt um 15:00 Uhr, der Kasperl um 15:35 Uhr. Um 16:15 Uhr sind die Gartenpiraten dran. Das <a href="https://kids.orf.at/story/silvesterpfad100/orf-kids-unterwegs-am-wiener-silvesterpfad" rel="noopener">Familienkonzert mit Christoph + Bänd</a> beginnt um 17:00 Uhr. Änderungen sind möglich.</p>
-        <p data-valid-through="2027-01-01T02:00:00+01:00"><strong>Zum Walzerkurs auf den Graben.</strong> Der Auftakt ist um 14:00 Uhr vor dem Stephansdom. Danach zeigt die <a href="https://wienersilvesterpfad.at/acts/graben/" rel="noopener">Tanzschule Schwebach am Graben</a> bis 19:00 Uhr alle 30 Minuten die Schritte. Anschließend könnt ihr bis 2 Uhr früh frei tanzen.</p>
+        <p id="walzer" data-valid-through="2027-01-01T02:00:00+01:00"><strong>Zum Walzerkurs auf den Graben.</strong> Der Auftakt ist um 14:00 Uhr vor dem Stephansdom. Danach zeigt die <a href="https://wienersilvesterpfad.at/acts/graben/" rel="noopener">Tanzschule Schwebach am Graben</a> bis 19:00 Uhr alle 30 Minuten die Schritte. Anschließend könnt ihr bis 2 Uhr früh frei tanzen.</p>
         <p>Ihr braucht für den Silvesterpfad kein Ticket. Bei dichtem Gedränge sind Kinderwagen generell verboten. Am Graben, am Stephansplatz und in der Kärntner Straße gilt das Verbot von 22:00 bis 03:00 Uhr auch unabhängig vom Andrang. <a href="https://wienersilvesterpfad.at/allgemeine-infos/" rel="noopener">Einlassregeln des Veranstalters</a> · <a href="https://www.wien.info/de/aktuell/veranstaltungen/wiener-silvesterpfad-2024-1046670" rel="noopener">Zeiten und Eintritt bei WienTourismus</a>.</p>`],
       ['prater', 'Silvester am Riesenradplatz: Wintermarkt ab 12:00 Uhr', `
         <p><strong>Riesenradplatz 2, 1020 Wien.</strong> Der Wintermarkt öffnet am 31. Dezember um <strong>12:00 Uhr</strong>. Das Bühnenprogramm läuft laut Prater Wien von <strong>18:00 bis 02:00 Uhr</strong> mit DJs und Live-Musik. Eintritt und Bühnenprogramm sind kostenlos. Fahrgeschäfte, Essen und Getränke sind nicht enthalten.</p>
-        <p><strong>Musik am 31. Dezember:</strong> Von 18 bis 20 Uhr läuft die Radio Arabella DJ Night. Danach legt DJ Simon bis 22 Uhr auf. Wer zum Live-Auftritt von Sam Brisbe &amp; Friends kommt, plant für 22 bis 2 Uhr.</p>
+        <p data-valid-through="2027-01-01T02:00:00+01:00"><strong>Musik am 31. Dezember:</strong> Von 18 bis 20 Uhr läuft die Radio Arabella DJ Night. Danach legt DJ Simon bis 22 Uhr auf. Wer zum Live-Auftritt von Sam Brisbe &amp; Friends kommt, plant für 22 bis 2 Uhr.</p>
         <p><strong>Ab 18:00 Uhr:</strong> An den Zugängen gibt es Kontrollen; Fahrräder und Kinderwagen dürfen dann laut Veranstalter nicht auf den Platz. Wer mit Kinderwagen kommt, plant besser einen Marktbesuch am Nachmittag oder prüft den ausgewiesenen Abstellbereich vorab. <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Programm, Einlass und Regeln des Wintermarkts</a>.</p>`],
       ['neujahr', 'Neujahr in Wien: Was ist am 1. Jänner 2027 gratis?', `
         <p data-valid-through="2027-01-01T14:00:00+01:00"><strong>Freitag, 1. Jänner: Riesenradplatz und Stephansplatz.</strong> Am <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Riesenradplatz 2 in 1020 Wien</a> startet das Public Viewing um <strong>11:00 Uhr</strong>. Das <a href="https://www.wienerphilharmoniker.at/de/konzerte/neujahrskonzert/10876/" rel="noopener">Neujahrskonzert im Musikverein</a> selbst beginnt um <strong>11:15 Uhr</strong>. Ab dann zeigt auch der Stephansplatz in 1010 Wien das Konzert. Die <a href="https://www.wien.info/de/aktuell/weihnachten/silvester-358870" rel="noopener">Übertragungen unter freiem Himmel</a> sind kostenlos, der Eintritt in den Musikverein ist nicht inbegriffen.</p>
@@ -1170,12 +1176,13 @@ const dailyGuides = [
         <p data-valid-through="2027-01-01T20:30:00+01:00"><strong>19:00 bis 20:30 Uhr:</strong> Maalo spielt am Riesenradplatz. Auch wer die Übertragung am Vormittag verpasst hat, kann für dieses <a href="https://www.wintermarkt.at/fileadmin/user_upload/Wintermarkt/Dokumente/20261012_Wintermarkt_am_Riesenradplatz_Prater_So_gro%C3%9F_wie_nie_.pdf#page=3" rel="noopener">Gratis-Konzert am Neujahrsabend (Programm, S. 3)</a> vorbeikommen. Speisen und Getränke kosten extra.</p>
         <p>Am 3. Jänner ist der Eintritt ins Römermuseum frei. Wegen der Treppenlift-Sanierung ist es laut Museum aktuell nicht mit Rollstuhl zugänglich. Die <a href="weihnachtsmaerkte-wien.html#museumssonntag">stufenlose Alternative am Karlsplatz</a> ist ein Gratis-Atelier für Familien ab 6 Jahren. <a href="weihnachtsmaerkte-wien.html#jaenner">Tipps bis Dreikönig</a> · <a href="/assets/FreeFinder-Weihnachtsferien-Wien-2026-27.pdf">Ferienplan mit Alter und Zugang (PDF)</a>.</p>`],
       ['planung', 'So planst du einen Silvesterabend ohne Eintritt', `
-        <p><strong>Mit Kindern am 31. Dezember:</strong> Das <a href="https://www.rauchfangkehrermuseum.at/event/6/" rel="noopener">Rauchfangkehrermuseum</a> in der Klagbaumgasse 4, 1040 Wien, öffnet von 14:00 bis 17:00 Uhr bei freiem Eintritt. Laut <a href="https://wienxtra.at/kinderinfo/silvester" rel="noopener">WIENXTRA-Kinderinfo</a> ist keine Anmeldung nötig. Eine Altersgrenze ist dort nicht angegeben.</p>
+        <p data-valid-through="2026-12-31T17:00:00+01:00"><strong>Mit Kindern am 31. Dezember:</strong> Das <a href="https://www.rauchfangkehrermuseum.at/event/6/" rel="noopener">Rauchfangkehrermuseum</a> in der Klagbaumgasse 4, 1040 Wien, öffnet von 14:00 bis 17:00 Uhr bei freiem Eintritt. Laut <a href="https://wienxtra.at/kinderinfo/silvester" rel="noopener">WIENXTRA-Kinderinfo</a> ist keine Anmeldung nötig. Eine Altersgrenze ist dort nicht angegeben.</p>
         <p><strong>Mit Kinderwagen:</strong> Für einen Marktbesuch am Riesenradplatz bleibt die Zeit zwischen 12 und 18 Uhr. Danach sind Kinderwagen auf dem Platz nicht mehr erlaubt. <strong>Zum Feiern am Abend:</strong> Such dir einen der beiden Bereiche aus und prüfe vor dem Aufbruch die Rückfahrt mit <a href="https://www.wienerlinien.at/wienmobil-app" rel="noopener">WienMobil</a>. Der Guide setzt keinen Sonderfahrplan voraus.</p>
         <p>Wer vor dem Jahreswechsel auf einen Markt will, findet im <a href="weihnachtsmaerkte-wien.html#nach-weihnachten">Weihnachtsmarkt-Guide</a> die Stände, die nach Weihnachten noch offen sind.</p>`],
     ],
     faqs: [
       ['Kostet der Wiener Silvesterpfad 2026 Eintritt?', 'Nein. Das Straßenprogramm ist kostenlos; Essen und Getränke bezahlst du separat.'],
+      ['Wo gibt es an Silvester in Wien ein kostenloses Kinderprogramm?', 'Auf der Freyung im ersten Bezirk läuft am 31. Dezember 2026 von 14 bis 18 Uhr das Kinderprogramm von ORF KiDS. Das Familienkonzert beginnt um 17 Uhr. Im Prater startet die Abendmusik erst um 18 Uhr. Ab dann dürfen keine Kinderwagen auf den Riesenradplatz.'],
       ['Wann beginnt Silvester im Prater?', 'Der Wintermarkt am Riesenradplatz öffnet am 31. Dezember um 12:00 Uhr. Das Bühnenprogramm und die Zugangskontrollen beginnen um 18:00 Uhr.'],
       ['Wo sehe ich das Neujahrskonzert 2027 ohne Ticket für den Musikverein?', 'Am Riesenradplatz beginnt das Public Viewing um 11:00 Uhr. Um 11:15 Uhr startet das Konzert, das auch am Stephansplatz zu sehen ist.'],
     ],

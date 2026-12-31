@@ -655,6 +655,8 @@ function renderUpcoming(candidates, now) {
 }
 
 function renderPage(feed, deals, now, upcoming, modified) {
+  const yearEnd = +now >= Date.parse('2026-12-31T00:00:00+01:00')
+    && +now < Date.parse('2027-01-01T20:30:00+01:00');
   const weekendFile = path.join(BLOG_DIR, 'gratis-wien-wochenende.html');
   const weekendHtml = fs.existsSync(weekendFile) ? fs.readFileSync(weekendFile, 'utf8') : '';
   const weekendEnd = weekendHtml.match(/<main\b[^>]*data-deal-expires="([^"]+)"/)?.[1];
@@ -723,7 +725,7 @@ function renderPage(feed, deals, now, upcoming, modified) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=9">
-  <script defer src="/deals.js?v=12"></script>
+  <script defer src="/deals.js?v=12"></script>${yearEnd ? '<script defer src="/jahreswechsel.js"></script>' : ''}
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
@@ -732,7 +734,7 @@ function renderPage(feed, deals, now, upcoming, modified) {
   <!-- Generated from docs/deals.json and docs/deal-map-locations.json by scripts/generate-seo-deals-page.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html" aria-current="page">Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
   <main>
-    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Angebote in Wien</h1><p>Unsere Web-Auswahl für Wien. Alle Deals findest du in der App.</p><div class="deals-intro-links"><a class="deals-weekend" href="#angebote">Zu den Angeboten ${icon('chevron-right')}</a><a class="deals-weekend" ${weekend} ${icon('chevron-right')}</a>${upcoming ? `<a class="deals-weekend" id="terminLink" href="#termine">Termine vormerken ${icon('chevron-right')}</a>` : ''}<a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(dateOnly(updated))}">${escapeHtml(formatDate(updated))}</time></div></div></header>
+    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Angebote in Wien</h1><p>Unsere Web-Auswahl für Wien. Alle Deals findest du in der App.</p><div class="deals-intro-links">${yearEnd ? '<a class="deals-weekend" data-jahreswechsel href="/blog/silvester-wien-gratis.html">Silvester 2026 &amp; Neujahr 2027 in Wien</a>' : ''}<a class="deals-weekend" href="#angebote">Zu den Angeboten ${icon('chevron-right')}</a><a class="deals-weekend" ${weekend} ${icon('chevron-right')}</a>${upcoming ? `<a class="deals-weekend" id="terminLink" href="#termine">Termine vormerken ${icon('chevron-right')}</a>` : ''}<a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(dateOnly(updated))}">${escapeHtml(formatDate(updated))}</time></div></div></header>
     <section class="deal-hub" id="angebote" aria-labelledby="dealHubTitle">
       <form class="deal-filters" role="search" aria-label="Angebote filtern" hidden>
         <div class="deal-filter-fields">

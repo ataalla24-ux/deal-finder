@@ -19,7 +19,7 @@ const guideDates = {
   'geburtstag-gratis-wien': '2026-12-31',
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-30',
-  'silvester-wien-gratis': '2026-12-30',
+  'silvester-wien-gratis': '2026-12-31',
   'wiener-silvesterpfad-programm': '2026-12-29',
   'weihnachtsmaerkte-wien': '2026-12-28',
   'guenstig-doener-wien': '2026-12-02',
@@ -320,6 +320,10 @@ assert.match(cinemaRates.text(), /Filmcasino.*Filmhaus.*27 Jahre.*gültigem Ausw
 assert.equal(students('#aktuell').next('p').find('time').last().attr('datetime'), '2026-12-30');
 const newYear = load(fs.readFileSync(path.join(docs, 'blog', 'silvester-wien-gratis.html'), 'utf8'));
 assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner/);
+assert.match(newYear('title').text(), /Silvester in Wien gratis feiern.*Silvesterpfad und Prater/);
+assert.match(newYear('h1').text(), /Kinderprogramm.*Prater/);
+assert.match(newYear('#vergleich').next('ul').text(), /Freyung.*14 bis 18 Uhr.*Graben.*19 Uhr.*Riesenradplatz.*22 bis 2 Uhr.*Neujahr/s);
+assert.equal(newYear('#walzer').length, 1);
 const afternoon = newYear('#silvesterpfad').nextUntil('h2');
 const kids = afternoon.filter('[data-valid-through="2026-12-31T18:00:00+01:00"]');
 assert.match(kids.text(), /Freyung.*14:00 bis 18:00 Uhr.*Helmi.*15:00 Uhr.*Kasperl.*15:35 Uhr.*Gartenpiraten.*17:00 Uhr/s);
