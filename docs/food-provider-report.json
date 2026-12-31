@@ -1,7 +1,7 @@
 {
-  "runId": "53010025883",
+  "runId": "53049801482",
   "mode": "scan",
-  "createdAt": "2026-12-31T17:40:20.471Z",
+  "createdAt": "2026-12-31T22:40:10.984Z",
   "usage": {
     "scraperapi": {
       "provider": "scraperapi",
@@ -33,7 +33,25 @@
   "tasks": [
     {
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13728787/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733401/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733504/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749351/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749381/",
       "provider": "scraperapi",
       "cap": 10
     }
@@ -48,19 +66,55 @@
       "reason": "zyte-trial-guard-unverified-or-expired"
     }
   ],
-  "eligiblePages": 1,
+  "eligiblePages": 4,
   "deferredTargets": [],
-  "finishedAt": "2026-12-31T17:40:42.699Z",
+  "finishedAt": "2026-12-31T22:40:39.694Z",
   "status": "completed",
   "results": [
     {
       "provider": "scraperapi",
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13728787/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733401/",
       "reserved": 10,
       "directCandidates": 0,
       "directRejected": [],
-      "directVisibleTextCharacters": 2366,
+      "directVisibleTextCharacters": 1876,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    },
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733504/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 1708,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    },
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749351/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 1698,
+      "status": "direct-no-offer",
+      "reason": "readable-page-without-extractable-offer",
+      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+    },
+    {
+      "provider": "scraperapi",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749381/",
+      "reserved": 10,
+      "directCandidates": 0,
+      "directRejected": [],
+      "directVisibleTextCharacters": 1628,
       "status": "direct-no-offer",
       "reason": "readable-page-without-extractable-offer",
       "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
@@ -68,10 +122,10 @@
   ],
   "funnel": {
     "pagesBySource": {
-      "IKEA Food": 1
+      "IKEA Food": 4
     },
     "statuses": {
-      "direct-no-offer": 1
+      "direct-no-offer": 4
     },
     "rejectionReasons": {},
     "verificationReasons": {},
