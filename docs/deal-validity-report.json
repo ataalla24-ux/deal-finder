@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T13:46:02.484Z",
+  "generatedAt": "2026-12-31T13:49:38.487Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 23,
-    "allowed": 0,
+    "total": 24,
+    "allowed": 1,
     "blocked": 23,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 7,
@@ -80,10 +80,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 1,
           "nicht Wien": 1,
@@ -101,7 +101,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18235238965335190",
+      "title": "Hol dir deinen gratis Silvester-Spieleabend: freizeit360.com/tisch (Link in der Bio) Video teilweise mit KI erstellt",
+      "brand": "Spieleabend",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhnUJccR6VX/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-31T13:17:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-651411",
@@ -537,8 +556,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 158,
-    "selected": 23,
+    "input": 159,
+    "selected": 24,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -559,23 +578,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52975050114",
-    "headSha": "4f59b47ae19c70f4da6e70c0c2cc0f9eaba2d76a",
-    "checkoutSha": "bb6efebb787d1034487f11e6127e32906481bf0f",
+    "runId": "52975538256",
+    "headSha": "b5c3c1ff31bee83cf5deca6423241316c81d0663",
+    "checkoutSha": "d5b19941b67e448c492389f2bfb20cca7abe1438",
     "triggeringRun": {
-      "runId": "52974660764",
-      "headSha": "66717b7a9bc28cff1d9b9276bde7d257513788f6",
+      "runId": "52972511229",
+      "headSha": "8e2a283770b6e712868d4cd3f49715e296d19fa8",
       "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-31T13:39:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52974660764"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T13:23:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52972511229"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52975050114"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52975538256"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T13:46:02.509Z",
+    "checkedAt": "2026-12-31T13:49:58.301Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -664,7 +683,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T13:46:02.509Z",
+    "checkedAt": "2026-12-31T13:49:58.301Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

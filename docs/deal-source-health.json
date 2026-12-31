@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T13:45:04.569Z",
+  "generatedAt": "2026-12-31T13:48:27.917Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 346,
-    "uniqueCandidates": 326,
-    "distinctCandidates": 335,
+    "totalCandidates": 347,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 336,
     "duplicateClusters": 9,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 64,
-        "totalDeals": 82
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -659,8 +653,8 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 85,
-        "totalDeals": 82,
-        "fresh1dCount": 13
+        "totalDeals": 83,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gutscheine",
@@ -686,7 +680,7 @@
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 31,
+        "coverageScore": 30,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -727,8 +721,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 82
+        "sourceWeightScore": 57,
+        "totalDeals": 83
       },
       {
         "sourceKey": "instagram-ai",
@@ -826,6 +820,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -833,109 +828,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 71,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 13,
-      "fresh7dCount": 77,
-      "viennaCount": 70,
-      "foodDrinkCount": 35,
-      "promoCount": 43,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Lieferung verfügbarv 📞 +43 681 81188102 Alle werden vom Preis schockiert sein ‼️‼️ Komplette Platte für nur 18,90 € 😋 > 📌 Westbahnstraße",
-        "All You Can Eat mittags 15,90 € statt 22,90 € pro Person",
-        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-31T12:13:57.905Z",
-        "finishedAt": "2026-12-31T12:18:07.659Z",
-        "observedAt": "2026-12-31T12:18:07.659Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 26,
-          "freshlyVerified": 6,
-          "retained": 76,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-31T12:18:07.659Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 70,
-        "confirmedApproved": 9,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 30
-        },
-        {
-          "value": "shopping",
-          "count": 25
-        },
-        {
-          "value": "kultur",
-          "count": 11
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 44
-        },
-        {
-          "value": "gratis",
-          "count": 38
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 46,
-      "coverageScore": 85,
-      "precisionScore": 61,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1035,6 +927,110 @@
       "coverageScore": 13,
       "precisionScore": 67,
       "sourceWeightScore": 51
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 83,
+      "uniqueDeals": 72,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 14,
+      "fresh7dCount": 78,
+      "viennaCount": 70,
+      "foodDrinkCount": 35,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Hol dir deinen gratis Silvester-Spieleabend: freizeit360.com/tisch (Link in der Bio) Video teilweise mit KI erstellt",
+        "Lieferung verfügbarv 📞 +43 681 81188102 Alle werden vom Preis schockiert sein ‼️‼️ Komplette Platte für nur 18,90 € 😋 > 📌 Westbahnstraße",
+        "All You Can Eat mittags 15,90 € statt 22,90 € pro Person"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-31T13:28:42.670Z",
+        "finishedAt": "2026-12-31T13:44:37.192Z",
+        "observedAt": "2026-12-31T13:44:37.192Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 840,
+          "freshlyVerified": 6,
+          "retained": 77,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-31T12:18:07.659Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 70,
+        "confirmedApproved": 9,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 30
+        },
+        {
+          "value": "shopping",
+          "count": 26
+        },
+        {
+          "value": "kultur",
+          "count": 11
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 44
+        },
+        {
+          "value": "gratis",
+          "count": 39
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 44,
+      "coverageScore": 85,
+      "precisionScore": 59,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "joe",
@@ -1530,7 +1526,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 31,
+      "coverageScore": 30,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -1709,9 +1705,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 31,
+      "coverageScore": 30,
       "precisionScore": 50,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "gutscheine",
