@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T20:10:30.574Z",
+  "generatedAt": "2026-12-31T20:15:11.000Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-31T13:41:33.885Z",
+        "observedAt": "2026-12-31T20:12:44.840Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2027-01-01T01:10:49.995Z",
@@ -15,19 +15,19 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-31T13:41:33.885Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "web-access-cooldown",
-        "retryAt": "2026-12-31T19:10:39.890Z",
-        "attempted": 0,
+        "observedAt": "2026-12-31T20:12:44.840Z",
+        "status": "paused",
+        "reason": "instagram-http-429",
+        "retryAt": "2027-01-07T20:10:29.999Z",
+        "attempted": 2,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-31T13:41:33.885Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-31T20:12:44.840Z",
+        "status": "paused",
         "reason": "web-access-cooldown",
-        "retryAt": "2026-12-31T19:10:39.890Z",
+        "retryAt": "2027-01-07T20:10:29.999Z",
         "attempted": 0,
         "deliveredToSlack": null
       },
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 346,
-    "uniqueCandidates": 329,
-    "distinctCandidates": 337,
+    "totalCandidates": 348,
+    "uniqueCandidates": 331,
+    "distinctCandidates": 339,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 64,
-        "totalDeals": 88
+        "totalDeals": 89
       },
       {
         "sourceKey": "food3",
@@ -664,14 +664,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 88,
-        "totalDeals": 88,
-        "fresh1dCount": 14
+        "coverageScore": 89,
+        "totalDeals": 89,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 42,
+        "coverageScore": 41,
         "totalDeals": 25,
         "fresh1dCount": 19
       },
@@ -685,7 +685,7 @@
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 30,
+        "coverageScore": 29,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
@@ -713,8 +713,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 6
+        "precisionScore": 70,
+        "totalDeals": 7
       },
       {
         "sourceKey": "vienna-websites",
@@ -733,8 +733,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 88
+        "sourceWeightScore": 63,
+        "totalDeals": 89
       },
       {
         "sourceKey": "firecrawl4",
@@ -844,36 +844,36 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 77,
+      "totalDeals": 89,
+      "uniqueDeals": 78,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 14,
-      "fresh7dCount": 82,
-      "viennaCount": 76,
-      "foodDrinkCount": 36,
-      "promoCount": 46,
+      "fresh1dCount": 15,
+      "fresh7dCount": 83,
+      "viennaCount": 77,
+      "foodDrinkCount": 37,
+      "promoCount": 47,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
         "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
-        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639",
-        "Gratis-Eintritt zum Event bei @eatinvienna"
+        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-31T19:25:56.006Z",
-        "finishedAt": "2026-12-31T19:31:29.611Z",
-        "observedAt": "2026-12-31T19:31:29.611Z",
+        "startedAt": "2026-12-31T20:07:06.970Z",
+        "finishedAt": "2026-12-31T20:12:32.247Z",
+        "observedAt": "2026-12-31T20:12:32.247Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 273,
-          "freshlyVerified": 16,
-          "retained": 72,
+          "freshPostsFetched": 225,
+          "freshlyVerified": 9,
+          "retained": 80,
           "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-31T19:31:29.611Z"
+        "lastSuccessfulAt": "2026-12-31T20:12:32.247Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -896,11 +896,11 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 31
+          "count": 32
         },
         {
           "value": "shopping",
@@ -930,7 +930,7 @@
         },
         {
           "value": "gratis",
-          "count": 41
+          "count": 42
         }
       ],
       "issues": [
@@ -938,9 +938,9 @@
       ],
       "healthScore": 64,
       "missionFitScore": 46,
-      "coverageScore": 88,
+      "coverageScore": 89,
       "precisionScore": 61,
-      "sourceWeightScore": 62
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "food3",
@@ -1049,32 +1049,32 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-31T07:09:47.344Z",
-        "finishedAt": "2026-12-31T07:10:05.833Z",
-        "observedAt": "2026-12-31T07:10:05.833Z",
+        "startedAt": "2026-12-31T20:08:10.957Z",
+        "finishedAt": "2026-12-31T20:09:35.791Z",
+        "observedAt": "2026-12-31T20:09:35.791Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 10,
+          "rawCandidates": 19,
           "normalizedCandidates": 0,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 101,
+          "rejectedDeals": 119,
           "retained": 3
         },
-        "durationMs": 18489,
+        "durationMs": 84834,
         "rejectedByReason": {
-          "no-concrete-offer": 75,
+          "no-concrete-offer": 92,
+          "alcohol-offer": 8,
           "excluded-promotion-type": 1,
           "general-recommendation": 8,
-          "alcohol-offer": 7,
           "non-offer-content": 1,
           "weak-food-offer": 2,
           "post-too-old": 7
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-31T07:10:05.833Z"
+        "lastSuccessfulAt": "2026-12-31T20:09:35.791Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
@@ -1230,32 +1230,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 4,
+      "totalDeals": 7,
+      "uniqueDeals": 5,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 4,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
       "promoCount": 4,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Lunchdeal: Tagesgericht mit Getränk für 18 €",
         "Mittagsmenü mit Vor- und Nachspeise um 12,90 €",
-        "1+1 Döner gratis an Silvester",
-        "Bis zu 50 % Rabatt im Winterschlussverkauf"
+        "1+1 Döner gratis an Silvester"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-31T13:41:33.885Z",
-        "observedAt": "2026-12-31T13:41:33.885Z",
+        "finishedAt": "2026-12-31T20:12:44.840Z",
+        "observedAt": "2026-12-31T20:12:44.840Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 4,
-          "acceptedDeals": 6
+          "discoveredCandidates": 10,
+          "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1278,13 +1278,13 @@
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.7,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
       "averageQualityScore": 98,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 5
         },
         {
           "value": "shopping",
@@ -1298,7 +1298,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 4
+          "count": 5
         },
         {
           "value": "bogo",
@@ -1314,10 +1314,10 @@
         "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
+      "missionFitScore": 56,
       "coverageScore": 16,
-      "precisionScore": 72,
-      "sourceWeightScore": 50
+      "precisionScore": 70,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "firecrawl4",
@@ -1551,7 +1551,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 30,
+      "coverageScore": 29,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -1687,9 +1687,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "power",
@@ -1877,7 +1877,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 42,
+      "coverageScore": 41,
       "precisionScore": 24,
       "sourceWeightScore": 26
     },
@@ -2708,27 +2708,23 @@
         "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-31T13:40:06.649Z",
-        "finishedAt": "2026-12-31T13:40:26.196Z",
-        "observedAt": "2026-12-31T13:40:26.196Z",
+        "status": "skipped",
+        "outcome": "deferred",
+        "startedAt": null,
+        "finishedAt": null,
+        "observedAt": "2026-12-31T20:10:38.652Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 1,
-          "freshlyVerified": 0,
-          "retained": 1
-        },
+        "counts": {},
         "lastSuccessfulAt": "2026-12-31T13:40:26.196Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2757,7 +2753,6 @@
         }
       ],
       "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
