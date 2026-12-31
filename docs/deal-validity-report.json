@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T06:03:24.790Z",
+  "generatedAt": "2026-12-31T06:22:53.199Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 0,
+    "total": 26,
+    "allowed": 1,
     "blocked": 25,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 7,
@@ -19,7 +19,7 @@
       "Engagement-Aktion ohne garantierte Gegenleistung": 2,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -72,10 +72,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "sonstiges": 1
@@ -104,7 +104,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18118125689239257",
+      "title": "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
+      "brand": "FLAMA PREMIUM KEBAP - GRILL - BURGER - PIZZA - VEGGIE",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhlvxOgMVh5/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-30T22:40:00.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2027-01-06",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-651411",
@@ -547,7 +565,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T05:56:38.181Z",
@@ -579,8 +597,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 160,
-    "selected": 25,
+    "input": 161,
+    "selected": 26,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -601,23 +619,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52912265371",
-    "headSha": "fbe294a2a9e9653231f3e170dd11f02f220bbabf",
-    "checkoutSha": "545f9149c9ae08b09eea642d2ea4fa67cf41b36e",
+    "runId": "52914971283",
+    "headSha": "d0b23945b978ac0ef0e643bca985cfbf0ef2674a",
+    "checkoutSha": "d0b23945b978ac0ef0e643bca985cfbf0ef2674a",
     "triggeringRun": {
-      "runId": "52911797549",
-      "headSha": "9a9622055eb121328404864c143421c607b4867b",
+      "runId": "52906355003",
+      "headSha": "4ceaa16f3fb19506c105bc2a47113f4479aff8e4",
       "event": "workflow_dispatch",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-31T05:54:07.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52911797549"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T05:08:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52906355003"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52912265371"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52914971283"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T06:03:24.823Z",
+    "checkedAt": "2026-12-31T06:22:54.412Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -719,7 +737,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T06:03:24.825Z",
+    "checkedAt": "2026-12-31T06:22:54.413Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
