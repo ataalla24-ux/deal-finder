@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T13:20:47.821Z",
+  "generatedAt": "2026-12-31T13:41:50.487Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T12:57:57.604Z",
+      "feedbackUpdatedAt": "2026-12-31T13:27:39.591Z",
       "lastPublicCheck": "2026-12-31T12:42:39.339Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 348,
-    "uniqueCandidates": 328,
-    "distinctCandidates": 337,
+    "totalCandidates": 347,
+    "uniqueCandidates": 327,
+    "distinctCandidates": 336,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -642,16 +642,16 @@
         "totalDeals": 6
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 61,
         "totalDeals": 8
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 58,
-        "totalDeals": 3
       }
     ],
     "topCoverageSources": [
@@ -2532,89 +2532,6 @@
       "sourceWeightScore": 22
     },
     {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF",
-        "Gold essen für 1.60 €? Das geht bei 📍 Momoya Sushi Deli, 1030 \"."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-31T06:55:20.867Z",
-        "finishedAt": "2026-12-31T06:55:36.071Z",
-        "observedAt": "2026-12-31T06:55:36.071Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 1,
-          "freshlyVerified": 0,
-          "retained": 2
-        },
-        "lastSuccessfulAt": "2026-12-31T06:55:36.071Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 89,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 49,
-      "coverageScore": 9,
-      "precisionScore": 49,
-      "sourceWeightScore": 34
-    },
-    {
       "sourceKey": "tiktok-browser",
       "file": "deals-pending-tiktok-browser.json",
       "inventoryAvailable": true,
@@ -2683,6 +2600,84 @@
       "coverageScore": 12,
       "precisionScore": 64,
       "sourceWeightScore": 36
+    },
+    {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-31T13:40:06.649Z",
+        "finishedAt": "2026-12-31T13:40:26.196Z",
+        "observedAt": "2026-12-31T13:40:26.196Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 1,
+          "freshlyVerified": 0,
+          "retained": 1
+        },
+        "lastSuccessfulAt": "2026-12-31T13:40:26.196Z"
+      },
+      "latestRunYield": {
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 63,
+      "coverageScore": 11,
+      "precisionScore": 60,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "tiktok",
