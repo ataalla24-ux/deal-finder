@@ -102,6 +102,25 @@ export function resolveHumanReviewDecision(options = {}) {
   return { decision: '', user: '', source: '' };
 }
 
+// The delivery path supplies slackSentAt only after Slack returned the card
+// timestamp. Freeze the winning search before later edits or review decisions.
+// The review lane has its own provenance, independent of scheduler feedback.
+function graphHashtagReceipt(deal, event) {
+  const review = deal.socialFoodReview === true;
+  const search = review ? deal.graphDiscovery : deal.evidence;
+  const origin = review ? search?.originSource : deal.originSource;
+  const collector = origin === 'Meta Instagram Hashtag API' ? 'meta'
+    : origin === 'Wien Deals Combined Graph' ? 'combined' : '';
+  if (!collector || search?.sourceType !== 'hashtag' || !event.postKey.startsWith('instagram:')
+      || (review && deal.originSource !== (collector === 'meta' ? 'Meta Instagram Graph' : 'Wien Deals Combined'))
+      || !/^\d{10}\.\d{6}$/.test(event.slackTs) || event.slackTs === event.slackThreadTs
+      || !event.slackSentAt || Math.abs(Date.parse(event.slackSentAt) - Number(event.slackTs) * 1000) > 300000)
+    return;
+  const name = cleanText(search.sourceName, 120).normalize('NFC').toLowerCase();
+  if (!/^#[a-z0-9_äöüß]{1,80}$/.test(name)) return;
+  return { collector, tag: name.slice(1), lane: review ? 'review' : 'standard', at: event.slackSentAt };
+}
+
 export function upsertReviewFeedback(store, deal, update = {}) {
   const normalized = normalizeReviewFeedbackStore(store);
   const key = reviewFeedbackKey(deal);
@@ -147,6 +166,10 @@ export function upsertReviewFeedback(store, deal, update = {}) {
       : ensureArray(previous.validationReasons),
     updatedAt: now,
   };
+  if (!previous.slackTs && !previous.graphHashtagReceipt && isoTimestamp(update.slackSentAt)) {
+    const receipt = graphHashtagReceipt(deal, event);
+    if (receipt) event.graphHashtagReceipt = receipt;
+  }
   if (index >= 0) normalized.events[index] = event;
   else normalized.events.push(event);
   normalized.updatedAt = now;

@@ -62,6 +62,7 @@ assert.equal(cityDeal.type, 'bogo');
 assert.match(cityDeal.title, /1\+1 Fruchttee Bubbletea/i);
 assert.match(cityDeal.description, /Beim Kauf, ein Weiteres gratis dazu/i);
 assert.equal(cityDeal.evidence.socialFoodAudit.originalViennaHashtag, '#wien');
+assert.equal(cityDeal.graphDiscovery, undefined, 'city evidence is not a Graph query');
 assert.equal(cityDeal.evidence.socialFoodAudit.locationEvidenceKind, 'original-vienna-hashtag-city-only');
 assert.equal(cityDeal.viennaVerified, false);
 assert.equal(cityDeal.address, undefined);
@@ -162,6 +163,54 @@ try {
   assert.equal(review.deals[0].url, cityPost.url);
 } finally {
   fs.rmSync(cityEvidenceDir, { recursive: true, force: true });
+}
+
+// Exercise the real report shapes and review deduplication. Only the winning
+// row's collector query is attributable, regardless of caption or other hits.
+const queryDir = fs.mkdtempSync(path.join(os.tmpdir(), 'social-graph-queries-'));
+try {
+  const candidate = (key, fields) => ({
+    id: key, url: `https://www.instagram.com/p/${key}/`, status: 'rejected',
+    text: 'Gratis Pizza in 1070 Wien #wien', pubDate: '2026-08-30T12:00:00Z',
+    rejectionReason: 'no-concrete-offer', ...fields,
+  });
+  const query = { sourceType: 'hashtag', sourceName: '#viennafood' };
+  const meta = { ...query, originSource: 'Meta Instagram Hashtag API' };
+  const combined = { ...query, originSource: 'Wien Deals Combined Graph' };
+  const report = (name, candidateAudit) => fs.writeFileSync(
+    path.join(queryDir, `${name}-report.json`), JSON.stringify({ candidateAudit }),
+  );
+  report('instagram-ai', [candidate('OtherCollector', { ...query, graphDiscovery: meta })]);
+  report('meta-instagram', [
+    candidate('Meta', query),
+    candidate('Account', { sourceType: 'account', sourceName: '@pizza', hashtags: ['viennafood'] }),
+    candidate('NoType', { sourceName: '#wien' }),
+    candidate('Multi', { ...query, sourceName: '#wien #viennafood' }),
+    candidate('OtherCollector', query),
+  ]);
+  report('wien-deals-combined', [
+    candidate('Combined', { hashtags: ['wien', 'viennafood'], ...query }),
+    candidate('Legacy', { hashtags: ['viennafood'] }),
+    candidate('Ambiguous', { hashtags: ['wien', 'viennafood'] }),
+    candidate('Mismatch', { hashtags: ['wien'], ...query }),
+    candidate('Account', { hashtags: ['viennafood'] }),
+    candidate('Meta', { hashtags: ['wien'] }),
+  ]);
+  const collected = collectSocialFoodObservations({ docsDir: queryDir, now });
+  const cards = buildSocialFoodArtifacts({ ...collected, now, sendAll: true }).review.deals;
+  const byKey = new Map(cards.map(card => [card.socialFoodAuditKey, normalizeDeal(card, 'social-food-review')]));
+  assert.equal(cards.length, 9);
+  assert.equal(byKey.get('instagram:Meta').originSource, 'Meta Instagram Graph');
+  assert.deepEqual(byKey.get('instagram:Meta').graphDiscovery, meta);
+  for (const key of ['Combined', 'Legacy']) {
+    assert.equal(byKey.get('instagram:' + key).originSource, 'Wien Deals Combined');
+    assert.deepEqual(byKey.get('instagram:' + key).graphDiscovery, combined);
+  }
+  for (const key of ['OtherCollector', 'Account', 'NoType', 'Multi', 'Ambiguous', 'Mismatch']) {
+    assert.equal(byKey.get('instagram:' + key).graphDiscovery, undefined, key);
+  }
+} finally {
+  fs.rmSync(queryDir, { recursive: true, force: true });
 }
 
 const reviewable = normalizeSocialAuditCandidate({

@@ -1,3 +1,4 @@
+import { DAILY_FOOD_TAGS, DAILY_VIENNA_START, DAILY_VIENNA_TAGS } from './instagram-daily-priorities.js';
 import { FOOD_GRAPH_HASHTAGS, VIENNA_GASTRO_TAGS } from './instagram-food-source-policy.js';
 import { hasOriginalViennaExclusion } from './vienna-hashtag-evidence.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
@@ -69,47 +70,64 @@ const rotation = [
 const day = 24 * hour;
 const reserveFor = 170 * hour; // 7 days plus more than the maximum 65 min job
 const retryEnd = 36 * hour;
-// Keep every old opening through 1 January, including both promoted names
-// on 31 December. Older windows may still finish a 36-hour retry after cutover.
-const switchAt = Date.parse('2027-01-02T20:00:00Z');
-const promoted = ['viennaeats', 'gratisinwien'];
-const additions = [...VIENNA_GASTRO_TAGS, ...promoted];
 const legacyTags = rotation.flat();
-// Six missing searches and one partial come first. Continue from the old
-// 2 January group, then wrap. Each of the 46 remaining names occurs once.
-const priority = ['meidling', 'hietzing', 'wienangebote', '1140wien', '1150wien', 'gratisessenwien', 'essenwien'];
-export const ROTATING_VIENNA_TAGS = Object.freeze([...new Set([
-  ...priority, ...legacyTags.slice(9), ...legacyTags.slice(0, 9),
-])].filter(tag => !promoted.includes(tag)));
 const legacy = Object.freeze([...FIXED_VIENNA_TAGS, ...legacyTags]);
-const catalog = Object.freeze([...legacy, ...VIENNA_GASTRO_TAGS]);
-export const VIENNA_TAG_COUNT = catalog.length;
-export const viennaCatalog = now => +now < switchAt ? legacy : catalog;
-export const viennaCycleDays = now => +now < switchAt ? rotation.length : ROTATING_VIENNA_TAGS.length / 2;
+export const VIENNA_TAG_COUNT = DAILY_VIENNA_TAGS.length;
+export const viennaCatalog = now => +now < DAILY_VIENNA_START ? legacy : DAILY_VIENNA_TAGS;
+export const viennaCycleDays = now => +now < DAILY_VIENNA_START ? rotation.length : 1;
 
-// Retire the third slot of each old daily triplet permanently. Never rely
-// on an intact ledger for promotions. Wait until even the latest possible
-// prior retry is clear (36h + 170h - 8 days = 14h), then keep the slot fixed.
-const releaseDelay = retryEnd + reserveFor - 8 * day;
-export function fixedViennaTags(now) {
-  const count = Math.floor((+now - switchAt - releaseDelay) / day) + 1;
-  return [...FIXED_VIENNA_TAGS, ...additions.slice(0, Math.max(0, count))];
+if (VIENNA_TAG_COUNT !== 30 || new Set(DAILY_VIENNA_TAGS).size !== 30
+    || !FIXED_VIENNA_TAGS.every(tag => DAILY_VIENNA_TAGS.includes(tag))
+    || !DAILY_VIENNA_TAGS.every(tag => /^[a-z0-9._äöüß]{2,80}$/.test(tag))
+    || !Number.isInteger((DAILY_VIENNA_START - start) / day)) {
+  throw new Error('Invalid Vienna daily hashtag plan');
 }
 
-// Slot identity comes from the absolute day, not the position in a cycle.
-// After the switch only the first two slots per triplet can be reassigned.
-export function viennaWindow(tag, now) {
-  if (!Number.isFinite(+now) || fixedViennaTags(now).includes(tag)) return null;
-  const old = +now < switchAt;
-  const width = old ? 3 : 2;
-  const tags = old ? legacyTags : ROTATING_VIENNA_TAGS;
-  const index = tags.indexOf(tag);
-  const first = (old ? start : switchAt) + Math.floor(index / width) * day;
-  if (index < 0 || +now < first) return old ? null : viennaWindow(tag, switchAt - 1);
-  const cycle = viennaCycleDays(now) * day;
+// Old openings are still needed for reports and for checking the shared
+// ledger. Even a failed lookup or a request by cached ID can occupy a slot.
+function legacyWindow(tag, now) {
+  const index = legacyTags.indexOf(tag);
+  const first = start + Math.floor(index / 3) * day;
+  if (index < 0 || !Number.isFinite(+now) || +now < first) return null;
+  const cycle = rotation.length * day;
   const open = first + Math.floor((+now - first) / cycle) * cycle;
-  const slot = ((open - start) / day % 8) * 3 + index % width;
-  return { open, end: open + 21 * hour, retryEnd: open + retryEnd, slot };
+  return { open, end: open + 21 * hour, retryEnd: open + retryEnd, slot: index % 24 };
+}
+
+export function viennaWindow(tag, now) {
+  return +now < DAILY_VIENNA_START ? legacyWindow(tag, now) : null;
+}
+
+// Keep each retained name in its last slot. Cover the opening at cutover
+// itself in case a 65-minute job still uses the previous plan. A retained
+// name must wait for its predecessor. A replacement must wait for the last
+// occupant. Assume a retry at hour 36 followed by 170 hours of protection,
+// even with no ledger. This covers seven days plus the maximum job duration.
+function assignDailySlots() {
+  const assignments = new Map();
+  const free = [];
+  for (let daysAgo = 7; daysAgo >= 0; daysAgo--) {
+    const open = DAILY_VIENNA_START - daysAgo * day;
+    const group = rotation[(open - start) / day % rotation.length];
+    for (const tag of group) {
+      const { slot } = legacyWindow(tag, open);
+      const until = open + retryEnd + reserveFor;
+      if (DAILY_VIENNA_TAGS.includes(tag)) {
+        assignments.set(tag, { slot, availableAt: Math.max(DAILY_VIENNA_START, until - 8 * day) });
+      } else {
+        free.push({ slot, availableAt: until });
+      }
+    }
+  }
+  for (const tag of DAILY_VIENNA_TAGS) {
+    if (!FIXED_VIENNA_TAGS.includes(tag) && !assignments.has(tag)) assignments.set(tag, free.shift());
+  }
+  return assignments;
+}
+const dailySlots = assignDailySlots();
+export function fixedViennaTags(now) {
+  if (!(+now >= DAILY_VIENNA_START)) return [...FIXED_VIENNA_TAGS];
+  return DAILY_VIENNA_TAGS.filter(tag => FIXED_VIENNA_TAGS.includes(tag) || dailySlots.get(tag).availableAt <= +now);
 }
 
 // Reconstruct the stored opening from the expiry. The interval from the
@@ -117,8 +135,21 @@ export function viennaWindow(tag, now) {
 function storedSlot(record) {
   if (!Number.isSafeInteger(record?.until)) return null;
   const open = start + Math.floor((record.until - reserveFor - 21 * hour - start) / day) * day;
-  const prior = viennaWindow(record.tag, open);
-  return prior?.open === open && record.until <= prior.retryEnd + reserveFor ? prior.slot : null;
+  const prior = legacyWindow(record.tag, open);
+  return open <= DAILY_VIENNA_START && prior?.open === open && record.until <= prior.retryEnd + reserveFor ? prior.slot : null;
+}
+
+// The static calendar never shortens a reservation based on a missing or
+// stale record. Check the actual slot again at admission and preserve the
+// existing ledger verbatim. Permanent names need no rolling reservations.
+export function admitDailyViennaTag(ledger, tag, now) {
+  const entry = dailySlots.get(tag);
+  if (!entry || !Number.isFinite(+now) || +now < entry.availableAt) return false;
+  if (ledger === undefined) return { version: 1, slots: Array(24).fill(null) };
+  if (ledger?.version !== 1 || !Array.isArray(ledger.slots) || ledger.slots.length !== 24) return false;
+  const prior = ledger.slots[entry.slot];
+  if (prior !== null && (storedSlot(prior) !== entry.slot || (prior.tag !== tag && +now < prior.until))) return false;
+  return ledger;
 }
 
 // Charge at admission, including failed lookups, retries and cached IDs.
@@ -148,12 +179,12 @@ export function reserveViennaSlot(ledger, tag, now) {
   next[window.slot] = { tag, until };
   return { version: 1, slots: next };
 }
-export const isRotatingHashtag = (tag, now) => legacyTags.includes(tag) && !fixedViennaTags(now).includes(tag);
+export const isRotatingHashtag = (tag, now) => +now < DAILY_VIENNA_START && legacyTags.includes(tag);
 export const isViennaRotationActive = now => +now >= start;
 
 export function activeViennaTags(tags, now) {
   if (!Number.isFinite(+now)) return [];
-  if (!isViennaRotationActive(now)) return tags.filter(tag => !VIENNA_GASTRO_TAGS.includes(tag));
+  if (!isViennaRotationActive(now)) return tags.filter(tag => !VIENNA_GASTRO_TAGS.includes(tag) && !DAILY_FOOD_TAGS.includes(tag));
   const allowed = new Set([...fixedViennaTags(now), ...rotatingHashtags(now)]);
   return tags.filter(tag => allowed.has(tag));
 }
@@ -161,9 +192,7 @@ export function activeViennaTags(tags, now) {
 export function rotatingHashtags(now) {
   const age = +now - start;
   if (!Number.isFinite(age) || age < 0 || age % (24 * hour) >= 21 * hour) return [];
-  if (+now < switchAt) return [...rotation[Math.floor(age / day) % rotation.length]];
-  const offset = Math.floor((+now - switchAt) / day) % viennaCycleDays(now) * 2;
-  return ROTATING_VIENNA_TAGS.slice(offset, offset + 2);
+  return +now < DAILY_VIENNA_START ? [...rotation[Math.floor(age / day) % rotation.length]] : [];
 }
 
 function requestedTags(value) {
@@ -173,15 +202,16 @@ function requestedTags(value) {
 
 export function usesFullViennaPlan(value) {
   const requested = requestedTags(value);
-  return !requested.size || (requested.size === FOOD_GRAPH_HASHTAGS.length
-    && FOOD_GRAPH_HASHTAGS.every(tag => requested.has(tag)));
+  return !requested.size || [FOOD_GRAPH_HASHTAGS, DAILY_VIENNA_TAGS].some(list =>
+    requested.size === list.length && list.every(tag => requested.has(tag)));
 }
 
 export function viennaGraphHashtags(value, now, { expand = true } = {}) {
   const requested = requestedTags(value);
   // The full old 18-tag deployment variable opts into the shared plan.
   // A custom subset must never gain tags, even when none are due.
-  const full = expand && usesFullViennaPlan(value);
+  const full = expand && usesFullViennaPlan(value)
+    && (+now >= DAILY_VIENNA_START || requested.size !== DAILY_VIENNA_TAGS.length);
   const available = isViennaRotationActive(now)
     ? [...fixedViennaTags(now), ...rotatingHashtags(now)] : FOOD_GRAPH_HASHTAGS;
   return available.filter(tag => full || requested.has(tag));

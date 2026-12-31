@@ -1,3 +1,4 @@
+import { DAILY_FOOD_TAGS } from './instagram-daily-priorities.js';
 import { getAdFoodBenefitRejection, isFoodDrinkSource } from './food-discovery-utils.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { reviewedFoodGuides } from './instagram-food-bloggers.js';
@@ -13,13 +14,13 @@ export const COMBINED_FOOD_HASHTAGS = Object.freeze([
   'wienfood', 'viennafood', 'wienisst', 'viennarestaurants', 'wienkaffee',
   'wienfoodie', 'wienergastro', 'essenwien', 'viennaeats',
 ]);
-// Keep both deployed full lists stable. Only add these inside the UTC rotation.
+// Keep both deployed full lists stable. Admission still follows the UTC schedule.
 export const VIENNA_GASTRO_TAGS = Object.freeze([
   'dönerwien', 'pizzawien', 'burgerwien',
   'wienbrunch', 'mittagsmenüwien', 'kebabwien',
 ]);
-const ALLOWED_TAGS = new Set([...FOOD_GRAPH_HASHTAGS, ...VIENNA_GASTRO_TAGS]);
-const FOOD_TAGS = new Set([...FOOD_GRAPH_HASHTAGS.slice(0, 12), ...VIENNA_GASTRO_TAGS]);
+const ALLOWED_TAGS = new Set([...FOOD_GRAPH_HASHTAGS, ...VIENNA_GASTRO_TAGS, ...DAILY_FOOD_TAGS]);
+const FOOD_TAGS = new Set([...FOOD_GRAPH_HASHTAGS.slice(0, 12), ...VIENNA_GASTRO_TAGS, ...DAILY_FOOD_TAGS]);
 const foodBloggers = new Set(reviewedFoodGuides().map(seed => seed.username));
 const SCOUTS = new Set([
   'lisa.maria.b', 'shaysfoodblog', 'foodiewien', 'tastyfood.vienna',

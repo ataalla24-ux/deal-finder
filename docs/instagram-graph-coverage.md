@@ -96,43 +96,75 @@ failure or longer deadline prevents early selection. An unsuccessful read
 keeps the existing hold or applies the normal failure policy. Success
 requires fresh Graph data. There is no separate retry workflow.
 
-### Vienna hashtag rotation
+### Daily Vienna hashtag searches
 
-The six base terms are `#wien`, `#viennafood`, `#wiengastro`, `#wienfood`,
-`#wienessen` and `#wienisst`. Optional diagnostic queries stay on this list.
-Until the 1 January 2027 opening inclusive, 48 more names rotate in 16
-groups of three. Each group opens at 20:00 UTC for 21 hours. A missing
-or partial read can be retried until 36 hours after opening.
+The [daily list](../scraper/instagram-daily-priorities.js) has 30 fixed terms.
+Meta checks all 30, and Combined can help with the 28 food terms. The two
+broader searches are `#wien` and `#gratisinwien`. The deployed 18-name and
+nine-name settings select this shared plan. Explicit subsets stay restricted.
+Optional diagnostics use only the six original fixed names.
 
-Starting 2 January 2027 at 20:00 UTC, two terms open per day, covering
-46 names in 23 days. All districts remain in the rotation. The first
-three pairs recover the missed searches for Meidling, Hietzing, offers,
-1140 Wien, 1150 Wien and free meals. The fourth pair includes `#essenwien`.
-Each day from 3 to 10 January at 10:00 UTC, one more term becomes daily,
-in order `#dönerwien`, `#pizzawien`, `#burgerwien`, `#wienbrunch`,
-`#mittagsmenüwien`, `#kebabwien`, `#viennaeats` and `#gratisinwien`.
-The last two leave the rotation. The full catalog grows from 54 to 60.
+The old rotation stops on 31 December 2026 at 20:00 UTC. Keep those six
+terms and transition the other 24 slots conservatively. Each old slot
+remains protected through the last possible retry at hour 36 plus 170 hours,
+including a possible 65-minute old job. The static calendar works even
+after ledger loss. A conflicting live reservation still blocks a request.
+Do not rerun earlier scheduler versions or swap names in place. All 30
+positions remain occupied going forward. A future change needs a timed
+handover respecting seven rolling days since the previous term's last use.
 
-Both collectors share the same 24 slot reservations. Each old group
-hands over two slots every eight days. Its third slot becomes permanent
-14 hours after the handover, even if the ledger was lost. This allows for
-a last retry at hour 36 plus 170 hours of protection, including a 65-minute
-job. The rolling limit stays at 30 throughout the transition and then
-covers 14 daily names plus 16 rotating slots. Deploy before the change
-and avoid rerunning older schedules across it.
+| First daily availability (Vienna) | Total | New daily terms |
+|---|---:|---|
+| Existing | 6 | #wien, #viennafood, #wiengastro, #wienfood, #wienessen, #wienisst |
+| 1 Jan 2027, 11:00 | 8 | #viennaeats, #gratisinwien |
+| 2 Jan, 11:00 | 11 | #essenwien, #pizzawien, #dönerwien |
+| 3 Jan, 11:00 | 14 | #viennafoodie, #viennafoodguide, #eatinvienna |
+| 4 Jan, 11:00 | 17 | #viennarestaurants, #restaurantvienna, #wienfoodie |
+| 5 Jan, 11:00 | 20 | #esseninwien, #halalwien, #sushivienna |
+| 6 Jan, 11:00 | 23 | #brunchwien, #lunchwien, #burgerwien |
+| 7 Jan, 11:00 | 26 | #cafevienna, #veganwien, #pizzeriawien |
+| 8 Jan, 11:00 | 29 | #streetfoodwien, #mittagsmenüwien, #viennarestaurant |
+| 9 Jan, 11:00 | 30 | #restaurantwien |
 
 Both collectors prioritize the first read of the Vienna day before repeats.
-Combined keeps its food-only subset and adds the six new food terms to its
-full legacy setting. Custom subsets stay restricted. Each collector can
-select up to eight tags per run. Discovery limits, cooldowns and shared API
-budgets still apply. The plan needs multiple runs per day.
-A search can miss its window. Recent media cannot
-recover an entire rotation. The collector also examines post captions
-already returned by Graph for all districts and topics in every run.
-These matches can raise the priority of food posts in the existing OCR
-queue. They grant no location, ownership, deal or publication authority.
-The report separates successful non-cached searches from caption matches
-under `sources.instagramGraph.viennaHashtags`.
+Each can select up to eight tags per run. Cooldowns, provider limits and the
+shared request budget still apply. The plan needs multiple runs per day.
+See `sources.instagramGraph.viennaHashtags.progress` in the
+[report](meta-instagram-report.json) for completed, partial, missing,
+paused and future searches. Caption matches for all districts and topics
+remain available to prioritize OCR on posts already returned by Graph.
+
+### Confirmed Slack cards
+
+The main collector reads the dispatch feedback snapshot at startup and
+reports `sources.instagramGraph.hashtagSlack`. The Actions summary includes
+all 30 names and the daily scan status. The report has a row per tag for
+today in Vienna, the last 30 Vienna dates including today, the period since
+the transition started, and retained history. Each period shows confirmed
+cards from both collectors, split by standard and review lanes, approvals,
+publications and the subset categorized as `essen` or `kaffee`. Decisions
+apply to the cohort sent in that period. They can change on subsequent
+runs. These categories are an approximation of food relevance.
+
+A confirmed timestamp on an individual Slack card anchors the delivery day.
+The dispatch path records the winning hashtag with that receipt. The same
+post counts once, even after edits, replays or several sightings. Separate
+posts about one promotion can yield multiple cards. `firstOffers` credits
+only the earliest retained post per offer key, falling back to the post key.
+A caption mention, account discovery, pending candidate, thread header or
+failed send earns no credit. Legacy standard cards require an explicit Graph
+source for attribution. Unnamed Graph hashtag cards and other search terms
+stay outside the 30 rows in `unknown` and `other` respectively. Historical
+review cards without a provable search are excluded. The figures are
+minimum counts based on retained feedback. The report contains aggregates
+only and performs no additional network requests.
+
+The 31 December selection used confirmed sends, food categories and
+review outcomes first, then recurring local food and offer signals across
+24,855 archived posts for less tested names. In the baseline 485 named
+Graph hashtag cards, all 20 publications categorized as food or coffee
+came from six retained searches. Only 11 of the 30 names had attributable
+deliveries at selection time. The remaining 19 need prospective validation.
 
 Reports include `requestBudget` and per-source `coverage`: pages, distinct/new
 posts, stop reason, continuation and cache hits. `newPosts` means new to that

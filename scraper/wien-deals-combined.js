@@ -12,8 +12,9 @@ import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
 import {combinedWork} from './wien-combined-work.js';
 import {collectorState} from './discovery-collector-state.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
-import { COMBINED_FOOD_HASHTAGS, VIENNA_GASTRO_TAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
-import { activeViennaTags, isViennaRotationActive, viennaCatalog } from './instagram-vienna-hashtags.js';
+import { DAILY_VIENNA_START, DAILY_VIENNA_TAGS } from './instagram-daily-priorities.js';
+import { COMBINED_FOOD_HASHTAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
+import { activeViennaTags, isViennaRotationActive } from './instagram-vienna-hashtags.js';
 import {
   buildConfig,
   HASHTAG_FIELDS,
@@ -65,7 +66,7 @@ function parseHashtags(value) {
     .split(/[\s,;]+/)
     .map((entry) => entry.replace(/^#/, '').trim().toLowerCase())
     .filter((entry) => /^[a-z0-9_.äöüß-]{2,80}$/i.test(entry));
-  return [...new Set(String(value || '').trim() ? hashtags : DEFAULT_HASHTAGS)].slice(0, 20);
+  return [...new Set(String(value || '').trim() ? hashtags : DEFAULT_HASHTAGS)].slice(0, 30);
 }
 
 export function orderCombinedHashtags(hashtags, scanStore) {
@@ -260,14 +261,14 @@ export async function runWienDealsCombined(options = {}) {
   // Use a food-only subset of the main collector's reviewed hashtag pool.
   let hashtags = parseHashtags(env.WIEN_COMBINED_GRAPH_HASHTAGS);
   const full = hashtags.length === DEFAULT_HASHTAGS.length && DEFAULT_HASHTAGS.every(tag => hashtags.includes(tag));
-  if (env.META_INSTAGRAM_FOOD_SOURCES_ONLY === '1') {
+  // The full deployed list opts into all reviewed daily food sources.
+  // Never expand a custom subset, even if none of its names is available.
+  if (+now >= DAILY_VIENNA_START) {
+    hashtags = DAILY_VIENNA_TAGS.filter(tag => isDedicatedFoodHashtag(tag) && (full || hashtags.includes(tag)));
+  } else if (env.META_INSTAGRAM_FOOD_SOURCES_ONLY === '1') {
     hashtags = foodGraphHashtags(hashtags, []).filter(isDedicatedFoodHashtag);
   }
-  // Combined may search only the intersection of its own list and the same
-  // window as the main collector. An empty intersection must not widen it.
-  // The full nine-name legacy setting opts into the shared food additions.
-  // Never widen a custom subset, including an empty intersection.
-  const configuredTags = full ? [...hashtags, ...VIENNA_GASTRO_TAGS.filter(tag => viennaCatalog(now).includes(tag))] : hashtags;
+  const configuredTags = hashtags;
   const metaState = isViennaRotationActive(now) ? options.metaState || readJson(META_STATE_PATH) : {};
   const failures = pruneSourceFailures(metaState?.sourceFailures, now).hashtags;
   hashtags = activeViennaTags(configuredTags, now).filter(tag => !(Date.parse(failures[tag]?.cooldownUntil) > +now));
@@ -440,6 +441,10 @@ export async function runWienDealsCombined(options = {}) {
   // Absence from today's window supplies no evidence that an earlier offer
   // has ended. The normal expiry, age, origin and dedup guards still apply.
   for (const tag of pausedTags) incompleteHashtags.add('#' + tag);
+  if (full && +now >= DAILY_VIENNA_START) {
+    // A retired default is no evidence that an unexpired prior deal ended.
+    for (const tag of DEFAULT_HASHTAGS) if (!configuredTags.includes(tag)) incompleteHashtags.add('#' + tag);
+  }
   const pausedHashtags = [...pausedTags];
   const windowDeferred = sourceResults.length === 0;
   hashtags = hashtags.filter(tag => !pausedTags.has(tag));
@@ -585,6 +590,8 @@ export async function runWienDealsCombined(options = {}) {
         errors: Array.isArray(mediaEvidence.errors) ? mediaEvidence.errors.slice(0, 5) : [],
         ai: mediaEvidence.ai || null,
       },
+      sourceType: entry.context.sourceType,
+      sourceName: entry.context.sourceName,
       hashtags: [...entry.hashtags],
     });
     if (result.deal && checkCachedPrior) {

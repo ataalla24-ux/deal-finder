@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { coverageDay } from './instagram-daily-coverage.js';
 import { supportsHashtagAdmission, withHashtagAdmission } from './instagram-shared-quota.js';
-import { fixedViennaTags, viennaCatalog, activeViennaTags, isRotatingHashtag,
+import { DAILY_VIENNA_START } from './instagram-daily-priorities.js';
+import { FIXED_VIENNA_TAGS, admitDailyViennaTag, fixedViennaTags, viennaCatalog, activeViennaTags, isRotatingHashtag,
   isViennaRotationActive, reserveViennaSlot, viennaWindow } from './instagram-vienna-hashtags.js';
 
 const hour = 3600000;
@@ -84,6 +85,11 @@ export function hashtagFetch(fetchImpl, tag, clock, catchUp) {
   const at = +clock();
   if (!Number.isFinite(at)) return null;
   if (!isViennaRotationActive(at)) return fetchImpl;
+  if (at >= DAILY_VIENNA_START) {
+    if (catchUp || !activeViennaTags([tag], at).length) return null;
+    if (FIXED_VIENNA_TAGS.includes(tag) || !supportsHashtagAdmission(fetchImpl)) return fetchImpl;
+    return withHashtagAdmission(fetchImpl, (ledger, now) => admitDailyViennaTag(ledger, tag, now));
+  }
   if (!isRotatingHashtag(tag, at)) return activeViennaTags([tag], at).length ? fetchImpl : null;
   const window = viennaWindow(tag, at);
   if (!window) return null;

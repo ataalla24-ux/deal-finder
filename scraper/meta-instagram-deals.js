@@ -5,6 +5,7 @@ import {delegateMedia,mediaState,instagramMediaCoverage} from './instagram-media
 import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
+import { hashtagDelivery } from './instagram-hashtag-delivery.js';
 import { retryAfterAt } from './source-http-policy.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
 import { ambiguousFoodOffer, isSocialRepost, organicFoodPhrase, socialFoodDraft, withoutStoreHours } from './social-food-signals.js';
@@ -2917,8 +2918,9 @@ export async function runMetaInstagramCollector(options = {}) {
   } else {
     config.hashtags = activeViennaTags(config.hashtags, now);
   }
-  config.hashtagReviewFeedback = options.hashtagReviewFeedback
-    || readJson(path.join(path.dirname(config.statePath), 'deal-review-feedback.json'), {}).events || [];
+  const feedback = options.hashtagReviewFeedback
+    ?? readJson(path.join(path.dirname(config.statePath), 'deal-review-feedback.json'), {})?.events;
+  config.hashtagReviewFeedback = Array.isArray(feedback) ? feedback.filter(event => event && typeof event === 'object') : [];
   const state = readJson(config.statePath, {
     version: 4,
     hashtagIds: {},
@@ -3235,6 +3237,7 @@ export async function runMetaInstagramCollector(options = {}) {
     if (after) nextState.hashtagRecovery = after.state;
     graphObservations = graphSourceObservations({...result,raw:activeRaw});
     if (!backlogOnly && config.foodSourcesOnly && config.coverageMode) {
+      if (fullPlan) report.sources.instagramGraph.hashtagSlack = hashtagDelivery(feedback, now);
       report.sources.instagramGraph.viennaHashtags = {
         catalogSize: viennaCatalog(after ? Date.parse(after.summary.asOf) : now).length,
         ...(isViennaRotationActive(now) ? { cycleDays: viennaCycleDays(now), fixed: config.hashtags.filter(tag => fixedViennaTags(now).includes(tag)) } : {}),

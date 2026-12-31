@@ -285,6 +285,30 @@ export function socialFoodReviewGraphViennaHashtag(post, reference = {}, now = n
     && !locationConflictReason({ description: prose }) ? tag : '';
 }
 
+// Only the selected collector row can identify the query. A caption hashtag
+// (even a verified Vienna hint) or a post's accumulated sightings cannot.
+function reviewGraphDiscovery(input, source) {
+  let { sourceType, sourceName } = input;
+  const combined = source === 'wien-combined';
+  if (combined) {
+    const tags = input.hashtags; // Combined's candidateAudit records actual query hits, without '#'.
+    if (!Array.isArray(tags)) return null;
+    // Older reports had no primary query. Only a singleton is unambiguous.
+    if (sourceType === undefined && sourceName === undefined && tags.length === 1 && typeof tags[0] === 'string') {
+      sourceType = 'hashtag';
+      sourceName = `#${tags[0]}`;
+    }
+    if (typeof sourceName !== 'string' || !tags.includes(sourceName.slice(1))) return null;
+  } else if (source !== 'meta-instagram') return null;
+  if (sourceType !== 'hashtag' || typeof sourceName !== 'string'
+      || !/^#[a-z0-9_.äöüß-]{1,80}$/i.test(sourceName)) return null;
+  return {
+    sourceType,
+    sourceName,
+    originSource: combined ? 'Wien Deals Combined Graph' : 'Meta Instagram Hashtag API',
+  };
+}
+
 export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = new Date()) {
   const source = cleanText(input.auditSource || input.source || defaults.source || 'unknown', 120);
   const sourceLabel = cleanText(input.sourceLabel || defaults.sourceLabel || source, 160);
@@ -341,12 +365,15 @@ export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = n
     && !expiredOfferWindow
     && !isHardSocialRejection(rejectionReason);
   const canonicalKey = canonicalSocialPostKey(url) || `${source}:${stableHash(`${url}|${input.id || ''}|${text.slice(0, 300)}`)}`;
+  const graphDiscovery = reviewEligible && source === defaults.source && !defaults.graphOriginal && canonicalInstagramPostKey(url)
+    ? reviewGraphDiscovery(input, source) : null;
 
   return {
     key: canonicalKey,
     id: cleanText(input.id, 180),
     source,
     sourceLabel,
+    ...(graphDiscovery ? { graphDiscovery } : {}),
     platform: inferredPlatform(input, source),
     status,
     stage: status === 'rejected' ? 'collector-rejected' : 'collector-accepted',
@@ -616,6 +643,7 @@ export function buildSocialFoodReviewDeal(row, now = new Date()) {
     category: inferredReviewCategory(row),
     source: row.platform === 'tiktok' ? 'TikTok Review' : 'Instagram Review',
     originSource: row.sourceLabel || row.source,
+    ...(row.graphDiscovery ? { graphDiscovery: row.graphDiscovery } : {}),
     url: row.url,
     pubDate: row.pubDate,
     sourcePublishedAt: row.pubDate,

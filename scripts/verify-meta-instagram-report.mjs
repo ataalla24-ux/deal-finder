@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
 import { fixedViennaTags, viennaCatalog, viennaCycleDays, rotatingHashtags, viennaWindow } from '../scraper/instagram-vienna-hashtags.js';
 import { coverageDay } from '../scraper/instagram-daily-coverage.js';
+import { DAILY_VIENNA_START, DAILY_VIENNA_TAGS } from '../scraper/instagram-daily-priorities.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,7 +45,7 @@ if (tags) {
   const observed = (report.sources.instagramGraph.coverage || [])
     .filter(row => row.pages > 0 && !row.cacheHit && row.source?.startsWith('#')).map(row => row.source.slice(1));
   const active = rotatingHashtags(Date.parse(report.generatedAt));
-  if (tags.cycleDays !== undefined) {
+  if (tags.cycleDays !== undefined || Date.parse(report.generatedAt) >= DAILY_VIENNA_START) {
     const now = Date.parse(report.generatedAt);
     const extra = tags.catchUp ?? [];
     if (!Array.isArray(extra) || extra.some(tag => {
@@ -56,9 +57,10 @@ if (tags) {
     if (tags.cycleDays !== viennaCycleDays(now) || !Array.isArray(tags.fixed) || tags.fixed.some(tag => !fixedViennaTags(now).includes(tag))
         || new Set(configured).size !== configured.length || configured.length !== report.discoveryBudget.hashtagPoolSize
         || !Array.isArray(planned) || new Set(planned).size !== planned.length || planned.some(tag => !configured.includes(tag))
-        || (tags.cycleDays === 23 && planned.length > 8)
+        || (tags.cycleDays === 1 && planned.length > 8)
         || report.selectedHashtags.some(tag => !planned.includes(tag))) fail('invalid Instagram rotation selection');
-    tagLines.push(`- Shared rotation — ${tags.cycleDays} days, ${tags.fixed.length} fixed terms, active group ${rotating.map(t => '#' + t).join(', ') || 'closed'}.`);
+    if (tags.cycleDays === 1) tagLines.push(`- Täglicher Suchplan mit ${tags.fixed.length} freigegebenen Begriffen aus ${tags.catalogSize}.`);
+    else tagLines.push(`- Shared rotation — ${tags.cycleDays} days, ${tags.fixed.length} fixed terms, active group ${rotating.map(t => '#' + t).join(', ') || 'closed'}.`);
     const p = tags.progress;
     if (p) {
       const asOf = Date.parse(p.asOf);
@@ -97,6 +99,42 @@ if (tags) {
   }
   tagLines.push(`- Vienna hashtags — ${tags.catalogSize} in catalog, ${rotating.length} in rotation now, ${freshReads.length} fresh reads including ${freshReads.filter(tag => rotating.includes(tag)).length} rotating tags.`,
     `- Caption matches — ${captions.matched} of ${captions.posts} posts with captions, ${Object.keys(captions.districts).length} districts represented.`);
+}
+
+const slack = report.sources?.instagramGraph?.hashtagSlack;
+const slackLines = [];
+if (slack?.available === false) slackLines.push('Slack-Zustellungen konnten nicht ausgewertet werden.');
+else if (slack) {
+  const metrics = ['delivered', 'standard', 'review', 'meta', 'combined', 'firstOffers',
+    'approved', 'published', 'food', 'foodApproved', 'foodPublished'];
+  const valid = value => metrics.every(key => Number.isSafeInteger(value?.[key]) && value[key] >= 0
+      && value[key] <= value.delivered)
+    && value.delivered === value.standard + value.review && value.delivered === value.meta + value.combined
+    && value.foodApproved <= Math.min(value.approved, value.food)
+    && value.foodPublished <= Math.min(value.published, value.food);
+  if (!Array.isArray(slack.rows) || slack.rows.length !== DAILY_VIENNA_TAGS.length
+      || slack.rows.some((row, i) => row?.tag !== DAILY_VIENNA_TAGS[i])
+      || slack.day !== coverageDay(Date.parse(report.generatedAt))
+      || slack.since !== new Date(DAILY_VIENNA_START).toISOString()
+      || !['today', 'last30Days', 'sinceStart', 'history'].every(period =>
+        [...slack.rows, slack.selected, slack.unknown, slack.other].every(row => valid(row?.[period]))
+        && metrics.every(key => slack.selected[period][key] === slack.rows.reduce((n, r) => n + r[period][key], 0))))
+    fail('invalid Instagram hashtag delivery counts');
+  const rows = [...slack.rows].sort((a,b) => b.last30Days.foodPublished - a.last30Days.foodPublished
+    || b.last30Days.food - a.last30Days.food || b.last30Days.delivered - a.last30Days.delivered);
+  slackLines.push('', '### Wiener Hashtags und Slack', '',
+    `Pro Instagram-Beitrag zählt eine bestätigte Karte. Stand zum Laufbeginn am ${slack.day} in Wien. Die Spalten für 30 Tage schließen heute ein.`,
+    'Essen und Kaffee sind die erfassten Kategorien. Freigaben und Veröffentlichungen beziehen sich auf diese beiden Kategorien.', '',
+    '| Hashtag | Abruf heute | Slack heute | Slack seit Umstellung | Slack 30 Tage | davon Prüfkanal | Essen und Kaffee | Freigegeben | Veröffentlicht |',
+    '|---|---|---:|---:|---:|---:|---:|---:|---:|');
+  const p = tags?.progress;
+  for (const {tag, today, sinceStart, last30Days: m} of rows) {
+    const status = !p || p.day !== slack.day ? '–' : p.today.complete.includes(tag) ? 'vollständig'
+      : p.today.partial.includes(tag) ? 'teilweise' : p.paused.includes(tag) ? 'pausiert'
+      : p.notDue.includes(tag) || !tags.fixed.includes(tag) ? 'wartet' : 'offen';
+    slackLines.push(`| #${tag} | ${status} | ${today.delivered} | ${sinceStart.delivered} | ${m.delivered} | ${m.review} | ${m.food} | ${m.foodApproved} | ${m.foodPublished} |`);
+  }
+  slackLines.push('');
 }
 
 const daily = report.accountCoverage?.daily;
@@ -181,6 +219,7 @@ const summary = [
   `- Selected hashtags: ${Array.isArray(report.selectedHashtags) ? report.selectedHashtags.length : 0}/${report.discoveryBudget?.hashtagPoolSize || 0}`,
   ...tagLines,
   `- Hashtag posts accepted: ${Object.values(report.sources?.instagramGraph?.hashtagYield || {}).reduce((sum, row) => sum + Number(row?.recentAccepted || 0), 0)}`,
+  ...slackLines,
   '',
 ].join('\n');
 

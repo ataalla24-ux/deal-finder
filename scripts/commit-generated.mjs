@@ -699,6 +699,59 @@ function mergeQueueThreeWay(baseRows, remoteRows, localRows) {
   return [...merged.values()];
 }
 
+// The lightweight publisher is also copied without the scraper runtime.
+// Match the records emitted by graphHashtagReceipt in deal-review-feedback.js.
+function newGraphDispatch(event) {
+  const receipt = event.graphHashtagReceipt;
+  if (!receipt || Object.keys(receipt).length !== 4
+      || !['meta', 'combined'].includes(receipt.collector)
+      || !['standard', 'review'].includes(receipt.lane)
+      || typeof receipt.tag !== 'string' || !/^[a-z0-9_äöüß]{1,80}$/.test(receipt.tag)
+      || !/^instagram:[A-Za-z0-9_-]+$/.test(event.key) || event.key !== event.postKey
+      || !/^\d{10}\.\d{6}$/.test(event.slackTs) || event.slackTs === event.slackThreadTs
+      || typeof receipt.at !== 'string' || receipt.at !== event.slackSentAt || !Number.isFinite(Date.parse(receipt.at))
+      || new Date(receipt.at).toISOString() !== receipt.at
+      || Math.abs(Date.parse(receipt.at) - Number(event.slackTs) * 1000) > 300000
+      || event.decision || event.decidedAt || event.decisionSource || event.publicationStatus !== 'pending') return false;
+  const post = typeof event.url === 'string'
+    && event.url.match(/^https:\/\/(?:(?:www|m)\.)?instagram\.com\/(?:p|reels?|tv)\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i);
+  if (!post || 'instagram:' + post[1] !== event.postKey) return false;
+  const meta = receipt.collector === 'meta';
+  if (receipt.lane === 'review') {
+    return event.socialFoodReview === true && !event.discoverySourceType && !event.discoverySourceName
+      && event.originSource === (meta ? 'Meta Instagram Graph' : 'Wien Deals Combined');
+  }
+  return !event.socialFoodReview && event.discoverySourceType === 'hashtag'
+    && typeof event.discoverySourceName === 'string'
+    && event.discoverySourceName.normalize('NFC').toLowerCase() === '#' + receipt.tag
+    && event.originSource === (meta ? 'Meta Instagram Hashtag API' : 'Wien Deals Combined Graph');
+}
+
+function appendNewGraphDispatches(base, remote, local) {
+  if (![base, remote, local].every(store => store?.version === 1 && Array.isArray(store.events)
+      && store.events.every(row => typeof row?.key === 'string' && row.key.trim()
+        && (row.postKey == null || typeof row.postKey === 'string')
+        && (row.slackTs == null || typeof row.slackTs === 'string')))) return null;
+
+  // Base identities also reserve rows deleted remotely. Never patch a review,
+  // even when a concurrent correction changed its delivery timestamp or key.
+  const taken = new Set();
+  const identities = row => [row.key, row.postKey, row.slackTs && 'slack:' + row.slackTs].filter(Boolean);
+  for (const row of [...base.events, ...remote.events]) {
+    for (const id of identities(row)) taken.add(id);
+  }
+  const events = [...remote.events];
+  for (const row of local.events) {
+    if (taken.has(row.key) || !newGraphDispatch(row)) continue;
+    const ids = identities(row);
+    if (ids.some(id => taken.has(id))) continue;
+    events.push(row);
+    for (const id of ids) taken.add(id);
+  }
+  if (events.length === remote.events.length) return null;
+  return { ...remote, events, updatedAt: latestIso(remote.updatedAt, local.updatedAt) };
+}
+
 function mergeKnownGeneratedJson(state, ref, baseRef) {
   const remoteContent = remoteFileContent(ref, state.path);
   if (!state.exists || !remoteContent) return null;
@@ -712,6 +765,11 @@ function mergeKnownGeneratedJson(state, ref, baseRef) {
     basePayload = baseContent ? JSON.parse(baseContent.toString('utf8')) : {};
   } catch {
     return null;
+  }
+
+  if (state.path === 'docs/deal-review-feedback.json') {
+    const payload = appendNewGraphDispatches(basePayload, remotePayload, localPayload);
+    return payload && { ...state, content: Buffer.from(`${JSON.stringify(payload, null, 2)}\n`) };
   }
 
   if (state.path === 'docs/vienna-food-benefit-pause.json') {
