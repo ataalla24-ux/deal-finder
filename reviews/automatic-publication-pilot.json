@@ -486,21 +486,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "merchant-web-3d5815a2569095e6efa1",
-      "fingerprint": "5dfa95b693fe9e831e17fd0e56ac95310a80be202e9e0509da61f8f233043681",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "vienna-merchant-website",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "period-unconfirmed",
-        "source-blocked",
-        "map-incomplete"
-      ],
-      "sampledAt": "2026-12-31T11:59:39.384Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "merchant-web-6b3c311f6bd1246da818",
       "fingerprint": "ba4b90f2dcb711883fa46f8fdca0c2cf8f776e8c00d6ad01162f9bfc198533dc",
       "expected": null,
@@ -665,20 +650,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "power-food-9e109bce4885",
-      "fingerprint": "d263f9226c10ddf2a719a3e8051cb6a350646a3ee0297416b37029d2e8e1b75a",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "power-official-food",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "source-blocked",
-        "upstream-validity-review"
-      ],
-      "sampledAt": "2026-12-31T11:59:39.384Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "social-food-review-1a085g1",
       "fingerprint": "ba10c83bc865b9df87cd4b4d90ad882a837ce153935d8b3988785c0ccc4d77c2",
       "expected": null,
@@ -687,21 +658,6 @@
       "currentFingerprintMatches": true,
       "issues": [
         "long-title",
-        "map-incomplete"
-      ],
-      "sampledAt": "2026-12-31T11:59:39.384Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
-      "id": "social-food-review-1mikyey",
-      "fingerprint": "3ff8393e0ce40254bfda1f8c23ac746793fd5554f661c062a1620c6e4a9d5cf0",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "Meta Instagram Graph",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "period-unconfirmed",
-        "source-blocked",
         "map-incomplete"
       ],
       "sampledAt": "2026-12-31T11:59:39.384Z",
@@ -762,6 +718,51 @@
         "evidence-missing"
       ],
       "sampledAt": "2026-12-31T12:42:39.339Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "fc4g-1ehni46",
+      "fingerprint": "91a4cf71baa0c4e4b7d11ce4e60dae6bcb9289633bbbf7d19774ce22855eecf1",
+      "expected": null,
+      "observed": "venue-verification-needed",
+      "source": "Firecrawl Gastro #4 Search",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "long-title",
+        "period-unconfirmed",
+        "upstream-validity-review",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-31T14:39:03.630Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "merchant-web-3d5815a2569095e6efa1",
+      "fingerprint": "35ca01af5db591f0c14c21d4838bf619e95faf51af78c6df0cc6855f65541edb",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "vienna-merchant-website",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "period-unconfirmed",
+        "source-blocked",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-31T14:39:03.630Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "power-food-9e109bce4885",
+      "fingerprint": "4109d1dcaac8ea2da4b3ee81e2b81c08375f13f0eb68ebb5749ff8194b19f876",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "power-official-food",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "source-blocked",
+        "upstream-validity-review"
+      ],
+      "sampledAt": "2026-12-31T14:39:03.630Z",
       "reviewStatus": "awaiting-independent-human-label"
     }
   ],
@@ -1155,7 +1156,7 @@
   "evaluation": {
     "currentSamples": 50,
     "staleOrMissingSamples": 0,
-    "archivedSamples": 5125,
+    "archivedSamples": 5128,
     "independentlyReviewed": 0,
     "unsafeFormalReady": 0,
     "heldDespiteHumanApproval": 0,
@@ -85958,6 +85959,53 @@
       "sampledAt": "2026-12-31T11:59:39.384Z",
       "reviewStatus": "awaiting-independent-human-label",
       "supersededAt": "2026-12-31T12:42:39.339Z"
+    },
+    {
+      "id": "merchant-web-3d5815a2569095e6efa1",
+      "fingerprint": "5dfa95b693fe9e831e17fd0e56ac95310a80be202e9e0509da61f8f233043681",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "vienna-merchant-website",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "period-unconfirmed",
+        "source-blocked",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-31T11:59:39.384Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-31T14:39:03.630Z"
+    },
+    {
+      "id": "power-food-9e109bce4885",
+      "fingerprint": "d263f9226c10ddf2a719a3e8051cb6a350646a3ee0297416b37029d2e8e1b75a",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "power-official-food",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "source-blocked",
+        "upstream-validity-review"
+      ],
+      "sampledAt": "2026-12-31T11:59:39.384Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-31T14:39:03.630Z"
+    },
+    {
+      "id": "social-food-review-1mikyey",
+      "fingerprint": "3ff8393e0ce40254bfda1f8c23ac746793fd5554f661c062a1620c6e4a9d5cf0",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "Meta Instagram Graph",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "period-unconfirmed",
+        "source-blocked",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-31T11:59:39.384Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-31T14:39:03.630Z"
     }
   ]
 }
