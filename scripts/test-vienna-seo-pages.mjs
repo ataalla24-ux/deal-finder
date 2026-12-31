@@ -16,7 +16,7 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-29',
-  'geburtstag-gratis-wien': '2026-12-30',
+  'geburtstag-gratis-wien': '2026-12-31',
   'kinodonnerstag-wien-drei': '2026-12-27',
   'gratis-museen-wien-erster-sonntag': '2026-12-30',
   'silvester-wien-gratis': '2026-12-30',
@@ -206,10 +206,15 @@ for (const id of ['vor-ort', 'vergleich', 'formen', 'kostencheck', 'vorlauf', 'n
 assert.match(birthday('#kostencheck').text(), /48,50 oder 51,50 €.*50,40 oder 53,40 €/);
 const birthdayFaq = JSON.parse(birthday('script[type="application/ld+json"]').first().text())['@graph']
   .find(item => item['@type'] === 'FAQPage');
-assert.equal(birthdayFaq.mainEntity.length, 4);
+assert.equal(birthdayFaq.mainEntity.length, 5);
 assert.equal(birthday('#oeffis + p a[href="https://www.wienerlinien.at/erm%C3%A4%C3%9Figungen-und-freifahrt"]').length, 1);
 assert.match(birthday('#zu-zweit').nextUntil('h2').find('tbody').text(), /18 Euro online oder 19,90 Euro an der Kassa.*24 Euro für eine Begleitung/s);
 assert.match(birthday('#picart + p').text(), /Ausweis an der Kassa/);
+const picartUpgrade = birthday('#picart-upgrade').nextUntil('h2');
+assert.equal(picartUpgrade.find('a[href="https://3dpicart-museum.at/ticket-upgrade/"]').length, 1);
+assert.match(picartUpgrade.text(), /ab zwei Personen.*7 € pro Person, auch für das Geburtstagskind.*28 € von Montag bis Freitag.*30 € am Wochenende und an Feiertagen/s);
+assert.match(picartUpgrade.text(), /bestätigte Vorab-Reservierung.*nur.*wenn es verfügbar ist/s);
+assert.match(birthdayFaq.mainEntity.find(item => item.name.includes('Ticket-Upgrade')).acceptedAnswer.text, /Nein.*7 € je Person.*auch für das Geburtstagskind/s);
 assert.match(birthday('#vietsoup').nextUntil('h2').text(), /20 Euro Rabatt ab einer Rechnung von 50 Euro.*31\. Dezember und 1\. Jänner eine Schließung/s);
 const golfrausch = birthday('#golfrausch').nextUntil('h2');
 assert.equal(golfrausch.find('a[href="https://www.golfrausch.at/events/geburtstag-feiern/"]').length, 1);
