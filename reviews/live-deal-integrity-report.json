@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T16:27:23.675Z",
+  "checkedAt": "2026-12-31T16:28:19.683Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
     "original": 31,
-    "partial": 92,
+    "partial": 91,
     "conflict": 0,
     "information": 4,
-    "open": 127,
-    "missingEvidence": 92,
+    "open": 126,
+    "missingEvidence": 91,
     "informationReview": 4,
     "rows": [
       {
@@ -43,14 +43,6 @@
         "kind": "unbound",
         "reason": "community-draft-is-not-evidence",
         "receipt": "a3059981e7fe706c48120b4330575a11e72143c91b8144b33d02c2505f9fbde3",
-        "verifiedAt": null
-      },
-      {
-        "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "88149eb95b510d683143753fa7746507feae738e72e91671d66479087bc606fc",
         "verifiedAt": null
       },
       {
@@ -1223,15 +1215,14 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-b1ffd41221efa462988b",
-  "assessedCount": 142,
-  "finalCount": 142,
+  "inputFeedVersion": "ff1-8d313fe47b0994f8da14",
+  "assessedCount": 141,
+  "finalCount": 141,
   "assessedIds": [
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
-    "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "meta-ig-18584821897079486",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
@@ -1375,7 +1366,6 @@
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
-    "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "meta-ig-18584821897079486",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
@@ -1514,7 +1504,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c457b1707788d64309aa5573b680cd66ee3402c3b41cb094afc55a5a1b663b6d",
+  "finalAssessedCoreHash": "1f07a0e1a41ab073dd23b17d0ae0107af3015382abaa81d04911385f87da9b05",
   "source": [
     {
       "id": "meta-ig-18197727475407221",
@@ -1602,28 +1592,6 @@
         "currentRead": false
       },
       "reason": "claims-or-conditions-need-review"
-    },
-    {
-      "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-      "status": "consistent",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "bound-official-offer-card",
-        "sourceUrl": "https://www.billa.at/unsere-aktionen/aktionen",
-        "sourceHash": "c743bed548b9b5000ad980247847bd916ecb80542a773abf7762c71345aa0baf",
-        "verifiedAt": "2026-12-30T08:38:57.477Z",
-        "currentRead": false
-      },
-      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "meta-ig-18584821897079486",
@@ -4319,11 +4287,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-        "action": "review",
-        "reason": "manual-protection"
-      },
-      {
         "id": "meta-ig-18584821897079486",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -4771,7 +4734,7 @@
       {
         "id": "wien-20261230-kaese",
         "action": "review",
-        "reason": "manual-protection"
+        "reason": "different-offer-copy"
       },
       {
         "id": "wien-202612-larte-abholung",
@@ -5082,11 +5045,6 @@
         "reason": "different-offer-copy"
       },
       {
-        "leftId": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-        "rightId": "wien-20261230-kaese",
-        "reason": "manual-protection"
-      },
-      {
         "leftId": "wien-20261230-jausenrabatt",
         "rightId": "wien-20261230-kaese",
         "reason": "different-offer-copy"
@@ -5101,11 +5059,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 142,
+      "assessedCount": 141,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 142,
+      "keptCount": 141,
       "assessments": [
         {
           "id": "meta-ig-18197727475407221",
@@ -5130,12 +5088,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18584821897079486",
@@ -5963,11 +5915,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 142,
+      "assessedCount": 141,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 142,
+      "keptCount": 141,
       "assessments": [
         {
           "id": "meta-ig-18197727475407221",
@@ -5992,12 +5944,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18584821897079486",
@@ -6825,61 +6771,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-31T11:59:30.204Z",
-        "checkedAt": "2026-12-31T11:59:30.204Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2026-12-31T16:27:23.675Z",
-      "method": "current-lieferando-offer"
-    },
-    {
-      "id": "g2-mpwntm",
-      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
-      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-        "verifiedAt": "2026-12-30T19:41:06.270Z",
-        "checkedAt": "2026-12-30T19:41:06.270Z",
-        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "currentRead": true
-      },
-      "at": "2026-12-31T16:27:23.675Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -6889,9 +6788,6 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -6908,12 +6804,8 @@
       },
       {
         "id": "g2-mpwntm",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -6923,9 +6815,6 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
-        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
@@ -7052,7 +6941,6 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
-    "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "wien-202612-deichmann-plus",
     "wien-202612-mak-dienstag",
     "wien-20261230-therme",
