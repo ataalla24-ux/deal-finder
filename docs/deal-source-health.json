@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T02:10:28.605Z",
+  "generatedAt": "2026-12-31T02:36:30.467Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T01:41:38.093Z",
+      "feedbackUpdatedAt": "2026-12-31T02:15:10.393Z",
       "lastPublicCheck": "2026-12-30T20:19:40.766Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 322,
-    "distinctCandidates": 330,
+    "totalCandidates": 339,
+    "uniqueCandidates": 323,
+    "distinctCandidates": 331,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 64,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 62,
+        "totalDeals": 76
       }
     ],
     "topMissionSources": [
@@ -652,9 +658,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 85,
-        "totalDeals": 75,
-        "fresh1dCount": 14
+        "coverageScore": 87,
+        "totalDeals": 76,
+        "fresh1dCount": 16
       },
       {
         "sourceKey": "gutscheine",
@@ -673,14 +679,14 @@
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 34,
+        "coverageScore": 33,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
-        "coverageScore": 34,
+        "coverageScore": 33,
         "totalDeals": 30,
         "fresh1dCount": 0
       }
@@ -721,8 +727,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 75
+        "sourceWeightScore": 61,
+        "totalDeals": 76
       },
       {
         "sourceKey": "instagram-ai",
@@ -819,7 +825,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -932,42 +937,42 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 75,
-      "uniqueDeals": 66,
+      "totalDeals": 76,
+      "uniqueDeals": 67,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 14,
-      "fresh7dCount": 71,
+      "fresh1dCount": 16,
+      "fresh7dCount": 72,
       "viennaCount": 63,
-      "foodDrinkCount": 33,
+      "foodDrinkCount": 32,
       "promoCount": 38,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Gratis-Eintritt zum Event bei @khyati.puria",
-        "10 % auf DDSG-Gutscheine sparen",
-        "10% if you use the code CASEY) you can attend two coached classes - reformer pilates"
+        "No fireworks needed, the whole city waltzes 🎆 Vienna New Year’s Eve: 5 free spots on the Silvesterpfad 1️⃣ Rathausplatz: party stage from 1",
+        "🖤 Tech-Anzug von Shaminò: Jacke + Hose, ein Set für 74,99 € (zzgl"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-31T01:01:27.991Z",
-        "finishedAt": "2026-12-31T01:15:37.805Z",
-        "observedAt": "2026-12-31T01:15:37.805Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-31T02:12:56.102Z",
+        "finishedAt": "2026-12-31T02:34:35.944Z",
+        "observedAt": "2026-12-31T02:34:35.944Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1477,
-          "freshlyVerified": 17,
-          "retained": 56,
+          "freshPostsFetched": 3518,
+          "freshlyVerified": 12,
+          "retained": 64,
           "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-30T22:31:08.716Z"
+        "lastSuccessfulAt": "2026-12-31T02:34:35.944Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 1,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": null
       },
@@ -984,15 +989,15 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
+      "averageQualityScore": 86,
       "topCategories": [
         {
           "value": "essen",
-          "count": 28
+          "count": 27
         },
         {
           "value": "shopping",
-          "count": 22
+          "count": 24
         },
         {
           "value": "kultur",
@@ -1018,18 +1023,17 @@
         },
         {
           "value": "gratis",
-          "count": 33
+          "count": 34
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 62,
       "missionFitScore": 44,
-      "coverageScore": 85,
+      "coverageScore": 87,
       "precisionScore": 59,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
@@ -1219,7 +1223,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 72,
-      "coverageScore": 22,
+      "coverageScore": 21,
       "precisionScore": 79,
       "sourceWeightScore": 57
     },
@@ -1552,7 +1556,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1620,7 +1624,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1731,7 +1735,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
