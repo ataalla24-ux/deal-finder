@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {accountRecovery,dailyCoverage} from '../scraper/instagram-daily-coverage.js';
 import {selectCoverageAccounts} from '../scraper/instagram-source-scheduler.js';
+import { reviewedMerchants, reviewedAccountSchedule, recordReviewedAttempts } from '../scraper/instagram-reviewed-merchants.js';
+import { instagramFoodSourceDecision } from '../scraper/instagram-food-source-policy.js';
+import { buildConfig, graphAccountCatalog, pruneSourceFailures } from '../scraper/meta-instagram-deals.js';
+import { preserveFailedInstagramIntake } from '../scraper/instagram-intake-publication.js';
 const now=new Date('2026-12-16T17:00:00Z');
 const accounts=Array.from({length:36},(_,i)=>({username:'cafe'+i,foodDiscoveryEligible:true,accountType:'merchant',origins:['vienna-directory']}));
 const config={dailyCoverage:true,coverageMode:true,foodSourcesOnly:true,maxAccountsPerRun:20,accountRescanHours:6,foodAccountShare:1};
@@ -35,4 +39,67 @@ test('no happy hour seed remains in the external query lists',()=>{
    const lines=fs.readFileSync(new URL('../scraper/'+file+'.js',import.meta.url),'utf8').split('\n');
    assert.deepEqual(lines.filter(line=>/^\s*(?:['"]|\{ query:)/.test(line)&&/happy[ -]?hour/i.test(line)),[],file);
  }
+});
+
+const afterReview = new Date('2026-12-31T14:00:00Z');
+const moderation = {blockedProviders: [], blockedUrls: []};
+const reviewed = reviewedMerchants(moderation, afterReview);
+const source = username => ({username, origins: ['reviewed-vienna-gastro']});
+
+test('Vienna merchant review affects discovery only and honors moderation and isolated catalogs', () => {
+  const rows = new Map(reviewed.map(row => [row.username, row]));
+  assert.equal(rows.size, reviewed.length);
+  for (const [username,row] of rows) {
+    assert.match(username, /^[a-z0-9._]{1,30}$/);
+    assert.equal(new URL(row.source).protocol, 'https:');
+    assert.equal(!!row.verifiedVienna, false);
+    assert.equal(instagramFoodSourceDecision(source(username)).allowed, true);
+    assert.equal(instagramFoodSourceDecision({...source(username),blockedByModeration:true}).allowed, false);
+  }
+  assert(rows.has('doeneratelier') && rows.has('matchaba_at'));
+  for (const name of ['matchaba.at','the.hummus.workshop','holzhandwerk.wien','market.island_uae','juwel.wien','burgerdeal']) assert(!rows.has(name));
+  assert.equal(instagramFoodSourceDecision(source('market.island_uae')).allowed, false);
+  assert.deepEqual(reviewedMerchants(null, afterReview), []);
+  const allowed = reviewedMerchants({blockedProviders:['@doeneratelier'],
+    blockedUrls:['https://www.instagram.com/matchaba_at/']}, afterReview);
+  assert(!allowed.some(a=>['doeneratelier','matchaba_at'].includes(a.username)));
+  const isolated=graphAccountCatalog({...buildConfig({},afterReview),...config,scanNow:afterReview},
+    {watchlistPath:'absent-review-watchlist',registryPath:'absent-review-registry',candidatePaths:[]},{});
+  assert.equal(isolated.loadedAccounts.length,0);
+});
+
+test('only observed local timers are retried, within the normal rotation and without deleting failures', () => {
+  for (const [code,hours] of [['110',720],['media-collection-unavailable',72]]) {
+    const {username,retry}=reviewed.find(r=>r.retry?.code===code && Date.parse(r.retry.lastAt)+hours*3600000>+afterReview);
+    const until=new Date(Date.parse(retry.lastAt)+hours*3600000).toISOString();
+    const hold={...retry,cooldownHours:hours,cooldownUntil:until,count:1};
+    const base={sourceFailures:{accounts:{[username]:hold,untouched:hold}}, accountRetryAfter:{[username]:until}};
+    const before=structuredClone(base);
+    const view=(state=base,at=afterReview,row=source(username))=>
+      reviewedAccountSchedule([row],state,pruneSourceFailures(state.sourceFailures,at),at);
+    assert.equal(view().sourceFailures.accounts[username],undefined);
+    assert.equal(view().sourceFailures.accounts.untouched.cooldownUntil,until);
+    assert.deepEqual(base,before);
+    assert(view(base,afterReview,{username}).sourceFailures.accounts[username]);
+    assert(view(base,afterReview,{...source(username),blockedByModeration:true}).sourceFailures.accounts[username]);
+    const later=new Date(Date.parse(until)+3600000).toISOString();
+    for (const change of [{cooldownUntil:later},{lastAt:afterReview.toISOString()},{code:'100'},{retryAt:later}]) {
+      const state={...base,sourceFailures:{accounts:{[username]:{...hold,...change}}}};
+      assert(view(state).sourceFailures.accounts[username]);
+    }
+    assert(view({...base,accountRetryAfter:{[username]:later}}).sourceFailures.accounts[username]);
+    assert(view({...base,dailyCoverage:{attemptedAt:{[username]:afterReview.toISOString()}}}).sourceFailures.accounts[username]);
+    const transportFailure=structuredClone(base);
+    recordReviewedAttempts(transportFailure.sourceFailures,new Map([[username,afterReview]]));
+    assert(view(transportFailure,new Date('2027-01-01T04:00:00Z')).sourceFailures.accounts[username]);
+    assert.deepEqual(transportFailure.sourceFailures.accounts.untouched,hold);
+    const restored=preserveFailedInstagramIntake({previous:base,current:{sourceFailures:{accounts:{}}},now:afterReview});
+    recordReviewedAttempts(restored.sourceFailures,new Map([[username,afterReview]]));
+    assert.equal(restored.sourceFailures.accounts[username].cooldownUntil,until);
+    assert(view(restored,new Date('2027-01-01T04:00:00Z')).sourceFailures.accounts[username]);
+    assert.deepEqual(base,before);
+    const row={...source(username),foodDiscoveryEligible:true,accountType:'merchant'};
+    assert.equal(selectCoverageAccounts([row],config,base,afterReview).length,0);
+    assert.equal(selectCoverageAccounts([row],config,view(),afterReview).length,1);
+  }
 });

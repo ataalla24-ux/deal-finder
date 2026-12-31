@@ -368,7 +368,11 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     if (!limit || !ranked.length) return selected;
     // Reserve the oldest due tag before filling the score-ranked slots so
     // discovery and broad-tag ceilings cannot exclude the reservation.
-    const oldest = ranked.reduce((prior, tag) =>
+    // A fixed source without a fresh Vienna-day read comes before a repeat.
+    // Keep the existing discovery ceiling and three-hour minimum interval.
+    const daily = tag => !!config.tagProgress?.retry.get(tag)?.daily;
+    const pending = ranked.filter(daily);
+    const oldest = (pending.length ? pending : ranked).reduce((prior, tag) =>
       time(performance[tag]?.lastRunAt) < time(performance[prior]?.lastRunAt) ? tag : prior);
     add(oldest);
     const foods = ranked.filter(isDedicatedFoodHashtag);
@@ -376,16 +380,17 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     // Include time-limited searches inside the existing two discovery slots.
     // Keep the opening tag, the oldest-due reservation and the food quota.
     if (limit >= 8) {
-      const priority = tag => tag === 'neueröffnungwien' ? 2 : Number(isRotatingHashtag(tag));
+      const priority = tag => tag === 'neueröffnungwien' ? 2 : Number(isRotatingHashtag(tag, now));
       discovery.sort((a, b) => recover(a, b) || priority(b) - priority(a));
     }
     // Keep the oldest reservation, retries, the opening tag and broad cap
     // intact. Never introduce a tag from another day of the rotation.
     const promote = tags => preferOriginals(tags,config.originalPriority?.tags,t=>t,tag=>
       tag===oldest || tag==='neueröffnungwien' || broad.has(tag) || config.tagProgress?.retry.has(tag)
-        ? '' : isRotatingHashtag(tag) ? 'rotating' : 'regular');
+        ? '' : isRotatingHashtag(tag, now) ? 'rotating' : 'regular');
     const preferred = promote(foods);
-    const priority = [...preferred.slice(0, 6), ...promote(discovery), ...preferred.slice(6)];
+    const priority = [...preferred.slice(0, 6), ...promote(discovery), ...preferred.slice(6)]
+      .sort((a, b) => Number(daily(b)) - Number(daily(a)));
     for (const tag of priority) {
       if (selected.length >= limit) break;
       if (!selected.includes(tag) && (isDedicatedFoodHashtag(tag)

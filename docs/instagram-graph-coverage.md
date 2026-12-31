@@ -80,27 +80,52 @@ separate cap of 30 distinct hashtags per account in any rolling seven days.
 Sources: [Meta rate limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)
 and [hashtag search](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login/hashtag-search).
 
+### Reviewed Vienna merchant accounts
+
+The 31 December 2026 review checked 576 excluded and 125 temporarily
+unavailable handles. It found 117 eligible excluded handles, 78 eligible
+paused handles and 14 additional operator profiles. The daily Graph
+catalog loads these sources from `scraper/instagram-reviewed-merchants.json`.
+The source links document the review. The collector does not visit them.
+Moderation, local evidence for each post and downstream checks still apply.
+
+An eligible merchant may receive one earlier check in the regular queue
+during the first week after review. Only the exact recorded local timers for
+code 110 and unavailable media qualify, after at least 24 hours. A changed
+failure or longer deadline prevents early selection. An unsuccessful read
+keeps the existing hold or applies the normal failure policy. Success
+requires fresh Graph data. There is no separate retry workflow.
+
 ### Vienna hashtag rotation
 
-The main collector keeps six terms available every day. These are
-`#wien`, `#viennafood`, `#wiengastro`, `#wienfood`, `#wienessen` and
-`#wienisst`. The other 48 terms rotate in 16 groups of three. They include
-the other 12 original terms, one term per district and 13 additional terms
-for openings, discounts, offers and giveaways. A group opens at 20:00 UTC
-and closes 21 hours later. Combined intersects its food-only list with
-the same schedule. Optional diagnostic queries use only the six fixed terms.
+The six base terms are `#wien`, `#viennafood`, `#wiengastro`, `#wienfood`,
+`#wienessen` and `#wienisst`. Optional diagnostic queries stay on this list.
+Until the 1 January 2027 opening inclusive, 48 more names rotate in 16
+groups of three. Each group opens at 20:00 UTC for 21 hours. A missing
+or partial read can be retried until 36 hours after opening.
 
-Eight consecutive groups plus the six fixed terms cover at most 30 distinct
-terms. A slot reopens 171 hours after it closes, leaving more than seven
-days even if a run lasts 65 minutes. This accounts for cached-ID requests
-and retries without relying on saved successes. The first eight groups
-starting 14 December 2026 at 20:00 UTC include the 12 former non-fixed
-terms and both additional terms from the previous plan's launch day.
-Keep the UTC schedule stable. Validate the overlap before changing groups
-or rerunning old code with a different schedule.
+Starting 2 January 2027 at 20:00 UTC, two terms open per day, covering
+46 names in 23 days. All districts remain in the rotation. The first
+three pairs recover the missed searches for Meidling, Hietzing, offers,
+1140 Wien, 1150 Wien and free meals. The fourth pair includes `#essenwien`.
+Each day from 3 to 10 January at 10:00 UTC, one more term becomes daily,
+in order `#dönerwien`, `#pizzawien`, `#burgerwien`, `#wienbrunch`,
+`#mittagsmenüwien`, `#kebabwien`, `#viennaeats` and `#gratisinwien`.
+The last two leave the rotation. The full catalog grows from 54 to 60.
 
-The main collector's eight-tag run cap, two discovery slots, cooldowns and
-shared API budget still apply. Some groups require more than one run.
+Both collectors share the same 24 slot reservations. Each old group
+hands over two slots every eight days. Its third slot becomes permanent
+14 hours after the handover, even if the ledger was lost. This allows for
+a last retry at hour 36 plus 170 hours of protection, including a 65-minute
+job. The rolling limit stays at 30 throughout the transition and then
+covers 14 daily names plus 16 rotating slots. Deploy before the change
+and avoid rerunning older schedules across it.
+
+Both collectors prioritize the first read of the Vienna day before repeats.
+Combined keeps its food-only subset and adds the six new food terms to its
+full legacy setting. Custom subsets stay restricted. Each collector can
+select up to eight tags per run. Discovery limits, cooldowns and shared API
+budgets still apply. The plan needs multiple runs per day.
 A search can miss its window. Recent media cannot
 recover an entire rotation. The collector also examines post captions
 already returned by Graph for all districts and topics in every run.

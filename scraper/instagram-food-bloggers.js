@@ -98,6 +98,10 @@ export function isViennaFoodGuide(account) {
 // Many editorial seeds do not yet have a registry row. Apply the same
 // provider blocks to them directly, including explicit profile URL blocks.
 export function moderatedFoodBloggers(moderation) {
+  return moderatedInstagramSeeds(reviewedFoodGuides(), moderation);
+}
+
+export function moderatedInstagramSeeds(seeds, moderation) {
   const field = (item,key) => typeof item === 'string' ? item : item?.[key] || item?.value;
   const providers = moderation?.blockedProviders;
   const urls = moderation?.blockedUrls;
@@ -119,6 +123,6 @@ export function moderatedFoodBloggers(moderation) {
       if (match) blocked.add(match[1]);
     } catch { return []; }
   }
-  return reviewedFoodGuides().filter(({username}) => ![...blocked].some(provider =>
+  return seeds.filter(({username}) => ![...blocked].some(provider =>
     username === provider || username.startsWith(provider + '.') || username.startsWith(provider + '_')));
 }

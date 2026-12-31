@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
-import { FIXED_VIENNA_TAGS, ROTATING_VIENNA_TAGS, VIENNA_TAG_COUNT, rotatingHashtags, viennaWindow } from '../scraper/instagram-vienna-hashtags.js';
+import { fixedViennaTags, viennaCatalog, viennaCycleDays, rotatingHashtags, viennaWindow } from '../scraper/instagram-vienna-hashtags.js';
 import { coverageDay } from '../scraper/instagram-daily-coverage.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -53,24 +53,24 @@ if (tags) {
     }) || (extra.length && !tags.progress)) fail('invalid Instagram catch-up window');
     const configured = [...(tags.fixed || []), ...(rotating || []), ...extra];
     const planned = report.sources.instagramGraph.plannedHashtags;
-    if (tags.cycleDays !== 16 || !Array.isArray(tags.fixed) || tags.fixed.some(tag => !FIXED_VIENNA_TAGS.includes(tag))
+    if (tags.cycleDays !== viennaCycleDays(now) || !Array.isArray(tags.fixed) || tags.fixed.some(tag => !fixedViennaTags(now).includes(tag))
         || new Set(configured).size !== configured.length || configured.length !== report.discoveryBudget.hashtagPoolSize
-        || !Array.isArray(planned) || planned.some(tag => !configured.includes(tag))
+        || !Array.isArray(planned) || new Set(planned).size !== planned.length || planned.some(tag => !configured.includes(tag))
+        || (tags.cycleDays === 23 && planned.length > 8)
         || report.selectedHashtags.some(tag => !planned.includes(tag))) fail('invalid Instagram rotation selection');
     tagLines.push(`- Shared rotation — ${tags.cycleDays} days, ${tags.fixed.length} fixed terms, active group ${rotating.map(t => '#' + t).join(', ') || 'closed'}.`);
     const p = tags.progress;
     if (p) {
       const asOf = Date.parse(p.asOf);
-      const catalog = [...FIXED_VIENNA_TAGS, ...ROTATING_VIENNA_TAGS];
+      const catalog = viennaCatalog(asOf);
       const subset = (list, allowed) => Array.isArray(list) && list.length === new Set(list).size
         && list.every(tag => allowed.includes(tag));
       const partition = [p.complete, p.partial, p.missing, p.notDue];
       if (!Number.isFinite(asOf) || asOf < now || asOf > now + 65 * 60000 || p.day !== coverageDay(asOf)
-          || tags.fixed.length !== FIXED_VIENNA_TAGS.length || active.length !== rotating.length
+          || tags.fixed.length !== fixedViennaTags(now).length || active.length !== rotating.length
           || !partition.every(list => subset(list, catalog)) || !subset(partition.flat(), catalog)
           || partition.flat().length !== catalog.length
-          || ROTATING_VIENNA_TAGS.some(tag => p.notDue.includes(tag) !== !viennaWindow(tag, asOf))
-          || p.notDue.some(tag => FIXED_VIENNA_TAGS.includes(tag))
+          || catalog.some(tag => p.notDue.includes(tag) !== (!fixedViennaTags(asOf).includes(tag) && !viennaWindow(tag, asOf)))
           || !subset(p.paused, [...p.partial, ...p.missing]) || !subset(p.waitingForRotation, [...p.partial, ...p.missing])
           || [...p.partial, ...p.missing].some(tag => p.waitingForRotation.includes(tag) !== (asOf >= viennaWindow(tag, asOf)?.retryEnd))
           || !subset(tags.slotDeferred, planned) || tags.slotDeferred.some(tag => report.selectedHashtags.includes(tag))
@@ -84,7 +84,7 @@ if (tags) {
   }
   const validCounts = (counts, validKey) => counts && typeof counts === 'object' && !Array.isArray(counts)
     && Object.entries(counts).every(([key, n]) => validKey(key) && Number.isSafeInteger(n) && n > 0 && n <= captions.matched);
-  if (tags.catalogSize !== VIENNA_TAG_COUNT || !Array.isArray(rotating) || new Set(rotating).size !== rotating.length
+  if (tags.catalogSize !== viennaCatalog(Date.parse(tags.progress?.asOf || report.generatedAt)).length || !Array.isArray(rotating) || new Set(rotating).size !== rotating.length
       || rotating.some(tag => !active.includes(tag)) || !Array.isArray(freshReads)
       || new Set(freshReads).size !== freshReads.length || freshReads.length !== observed.length
       || freshReads.some(tag => !observed.includes(tag) || !report.selectedHashtags.includes(tag))

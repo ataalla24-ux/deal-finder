@@ -12,8 +12,8 @@ import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
 import {combinedWork} from './wien-combined-work.js';
 import {collectorState} from './discovery-collector-state.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
-import { COMBINED_FOOD_HASHTAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
-import { activeViennaTags, isViennaRotationActive } from './instagram-vienna-hashtags.js';
+import { COMBINED_FOOD_HASHTAGS, VIENNA_GASTRO_TAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
+import { activeViennaTags, isViennaRotationActive, viennaCatalog } from './instagram-vienna-hashtags.js';
 import {
   buildConfig,
   HASHTAG_FIELDS,
@@ -259,12 +259,15 @@ export async function runWienDealsCombined(options = {}) {
   const graphVersion = cleanText(env.META_GRAPH_VERSION || 'v26.0', 20);
   // Use a food-only subset of the main collector's reviewed hashtag pool.
   let hashtags = parseHashtags(env.WIEN_COMBINED_GRAPH_HASHTAGS);
+  const full = hashtags.length === DEFAULT_HASHTAGS.length && DEFAULT_HASHTAGS.every(tag => hashtags.includes(tag));
   if (env.META_INSTAGRAM_FOOD_SOURCES_ONLY === '1') {
     hashtags = foodGraphHashtags(hashtags, []).filter(isDedicatedFoodHashtag);
   }
   // Combined may search only the intersection of its own list and the same
   // window as the main collector. An empty intersection must not widen it.
-  const configuredTags = hashtags;
+  // The full nine-name legacy setting opts into the shared food additions.
+  // Never widen a custom subset, including an empty intersection.
+  const configuredTags = full ? [...hashtags, ...VIENNA_GASTRO_TAGS.filter(tag => viennaCatalog(now).includes(tag))] : hashtags;
   const metaState = isViennaRotationActive(now) ? options.metaState || readJson(META_STATE_PATH) : {};
   const failures = pruneSourceFailures(metaState?.sourceFailures, now).hashtags;
   hashtags = activeViennaTags(configuredTags, now).filter(tag => !(Date.parse(failures[tag]?.cooldownUntil) > +now));
@@ -311,6 +314,8 @@ export async function runWienDealsCombined(options = {}) {
   hashtags = orderCombinedHashtags([...hashtags, ...catchUp], scanStore)
     .sort((a, b) => retryOrder(progress?.retry, a, b));
   const sourceResults = [];
+  const maxTags = Math.min(8, collectorConfig.maxHashtagsPerRun);
+  let admittedTags = 0;
   const graphEntries = new Map();
   // Read-only validation uses neither production keys nor production state.
   const work=combinedWork(options.work || (options.write===false ? collectorState(SOURCE_KEY,null,{now}) : undefined),now);
@@ -320,6 +325,11 @@ export async function runWienDealsCombined(options = {}) {
   let quotaPause = null;
 
   for (const hashtag of hashtags) {
+    // Stay inside the same eight-name ceiling even as the fixed food set grows.
+    if (admittedTags >= maxTags) {
+      pausedTags.add(hashtag);
+      continue;
+    }
     const tagFetch = hashtagFetch(budget.fetch, hashtag, clock, catchUp.includes(hashtag));
     const cached = scanStore.get('hashtag:' + hashtag);
     const canReplay = Array.isArray(cached.rows) && !cached.report?.incomplete
@@ -328,6 +338,9 @@ export async function runWienDealsCombined(options = {}) {
       pausedTags.add(hashtag);
       continue;
     }
+    // The slot may close after ID lookup but before the media request. That
+    // search still counts even though it produces no sourceResults row.
+    admittedTags++;
     const requestOptions = { accessToken, graphVersion, fetchImpl: tagFetch, timeoutMs };
     try {
       let hashtagId = '';

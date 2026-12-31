@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createSharedQuotaFetch } from '../scraper/instagram-shared-quota.js';
-import { reserveViennaSlot } from '../scraper/instagram-vienna-hashtags.js';
+import { reserveViennaSlot, viennaWindow, fixedViennaTags, viennaCatalog, viennaCycleDays } from '../scraper/instagram-vienna-hashtags.js';
 import { hashtagFetch, hashtagProgress } from '../scraper/instagram-hashtag-recovery.js';
-import { FOOD_GRAPH_HASHTAGS, COMBINED_FOOD_HASHTAGS, foodGraphHashtags, selectInstagramFoodAccounts, isDedicatedFoodHashtag } from '../scraper/instagram-food-source-policy.js';
+import { VIENNA_GASTRO_TAGS, FOOD_GRAPH_HASHTAGS, COMBINED_FOOD_HASHTAGS, foodGraphHashtags, selectInstagramFoodAccounts, isDedicatedFoodHashtag } from '../scraper/instagram-food-source-policy.js';
 
 assert.deepEqual(selectInstagramFoodAccounts([{
   username: 'freefinder.at', approvedFoodSource: true, consumerFoodOfferEvidence: true,
@@ -264,6 +264,202 @@ test('the full production list enables rotation, restricted lists and Combined s
   assert.deepEqual(rotatingHashtags(new Date(NaN)), []);
 });
 
+const cutover = Date.parse('2027-01-02T20:00:00Z');
+const dayMs = 24 * hour;
+const newFixed = [...VIENNA_GASTRO_TAGS, 'viennaeats', 'gratisinwien'];
+
+test('cutover keeps all prior openings and retries, then frees one permanent slot at a time', () => {
+  assert.deepEqual(rotatingHashtags(cutover - 2 * dayMs), ['1030wien', 'viennaeats', 'gratisinwien']);
+  assert.deepEqual(rotatingHashtags(cutover - dayMs), ['1040wien', 'viennarestaurants', 'neueröffnungwien']);
+  assert.deepEqual([0,1,2,3].flatMap(d => rotatingHashtags(cutover + d * dayMs)).slice(0,7),
+    ['meidling', 'hietzing', 'wienangebote', '1140wien', '1150wien', 'gratisessenwien', 'essenwien']);
+  assert.deepEqual([viennaCatalog(cutover - 1).length, viennaCycleDays(cutover - 1)], [54,16]);
+  assert.deepEqual([viennaCatalog(cutover).length, viennaCycleDays(cutover)], [60,23]);
+  const rotating = Array.from({length: 23}, (_, i) => rotatingHashtags(cutover + i * dayMs)).flat();
+  assert.equal(new Set(rotating).size, 46);
+  assert.deepEqual([...rotating, ...FIXED_VIENNA_TAGS, ...newFixed].sort(), [...viennaCatalog(cutover)].sort());
+  for (const [i, tag] of rotating.entries()) {
+    const open = cutover + Math.floor(i / 2) * dayMs;
+    const before = viennaWindow(tag, open - 1);
+    assert(before.open < cutover && open - before.open <= 23 * dayMs);
+    assert.equal(viennaWindow(tag, open).open, open);
+  }
+  const attempt = () => assert.fail('transport must never run');
+  for (const [i, tag] of newFixed.entries()) {
+    const release = cutover + i * dayMs + 14 * hour;
+    assert.equal(fixedViennaTags(release - 1).length, 6 + i);
+    assert.equal(hashtagFetch(attempt, tag, () => release - 1, false), null);
+    assert.equal(hashtagFetch(attempt, tag, () => release, false), attempt);
+    assert.deepEqual(fixedViennaTags(release), [...FIXED_VIENNA_TAGS, ...newFixed.slice(0, i + 1)]);
+    assert.equal(viennaWindow(tag, release), null);
+    const subset = at => buildConfig({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: tag }, new Date(at)).hashtags;
+    assert.deepEqual(subset(release - 1), []);
+    assert.deepEqual(subset(release), [tag]);
+  }
+  const progress = now => hashtagProgress({ now: new Date(now), scope: 'test', scanStore: { get: () => ({}) } });
+  assert(progress(cutover).summary.notDue.includes('dönerwien'));
+  assert(progress(cutover + 14 * hour).retry.get('dönerwien').daily);
+  assert(progress(cutover + 12 * hour - 1).catchUp.includes('1040wien'));
+  assert(progress(cutover + 12 * hour).summary.waitingForRotation.includes('1040wien'));
+  assert(progress(cutover + 36 * hour - 1).catchUp.includes('meidling'));
+  assert(progress(cutover + 36 * hour).summary.waitingForRotation.includes('meidling'));
+});
+
+test('one receipt lasts an entire 23-day cycle and no longer closes a reopened window', () => {
+  const sources = { 'hashtag:meidling': tagSnapshot(cutover + 15 * hour) };
+  const progress = (at, previous) => hashtagProgress({ now: new Date(at), scope: 'test',
+    scanStore: { get: key => sources[key] || {} }, previous });
+  const first = progress(cutover + 16 * hour);
+  delete sources['hashtag:meidling'];
+  const reopen = cutover + 23 * dayMs;
+  const before = progress(reopen - 1, first.state);
+  assert(before.summary.complete.includes('meidling'));
+  assert(progress(reopen, before.state).summary.missing.includes('meidling'));
+  const config = max => buildConfig({ ...rotationConfig, META_INSTAGRAM_MAX_HASHTAGS_PER_RUN: max }, new Date(reopen));
+  assert.equal(config(undefined).maxHashtagsPerRun, 8);
+  assert.equal(config('20').maxHashtagsPerRun, 8);
+  assert.equal(config('4').maxHashtagsPerRun, 4);
+});
+
+test('same 24 slots protect old and new schedules under last-second retries and lost ledgers', () => {
+  const calls = [];
+  for (let d = 0; d < 145; d++) {
+    const open = rotationStart + d * dayMs;
+    for (const [i, tag] of rotatingHashtags(open).entries()) {
+      assert.equal(viennaWindow(tag, open).slot, d % 8 * 3 + i);
+      for (const delay of [0, 14 * hour - 1, 14 * hour, 36 * hour - 1]) {
+        calls.push({ tag, at: open + delay, due: d < 8 || delay >= 14 * hour });
+      }
+    }
+  }
+  let ledger;
+  const recent = new Map();
+  for (const { tag, at, due } of calls.sort((a,b) => a.at - b.at)) {
+    const next = reserveViennaSlot(ledger, tag, at);
+    assert.equal(!!next, due, tag + ' ' + new Date(at).toISOString());
+    assert.equal(!!reserveViennaSlot(undefined, tag, at), due);
+    if (!next) continue;
+    ledger = next;
+    recent.set(tag, at + 65 * 60000);
+    for (const [name, last] of recent) if (at - last > 168 * hour) recent.delete(name);
+    assert(new Set([...fixedViennaTags(at), ...recent.keys()]).size <= 30);
+  }
+  const old = reserveViennaSlot(undefined, 'ottakring', cutover - 8 * dayMs + 14 * hour);
+  assert(reserveViennaSlot(old, 'meidling', cutover));
+  old.slots[9].tag = 'hernals';
+  assert.equal(reserveViennaSlot(old, 'meidling', cutover + 14 * hour), false);
+});
+
+test('a combined lookup counts even if its window closes before page one', async () => {
+  const now = new Date('2027-01-25T16:59:59Z');
+  const tag = 'viennarestaurants';
+  assert(rotatingHashtags(now).includes(tag));
+  let time = +now;
+  const searches = [], media = [];
+  const {fetchImpl} = mockTagQuota(() => time, async url => {
+    const {searchParams, pathname} = new URL(url);
+    const name = searchParams.get('q');
+    if (!name) {
+      media.push(pathname);
+      return Response.json({data: []});
+    }
+    searches.push(name);
+    if (name === tag) time += 2200;
+    return Response.json({data: [{id: String(10000 + searches.length)}]});
+  });
+  const sources = Object.fromEntries(fixedViennaTags(now).map(name =>
+    ['hashtag:' + name, tagSnapshot(+now - 4 * hour)]));
+  const {report} = await runWienDealsCombined({
+    now, clock: () => new Date(time), write: false, metaState: {}, fetchImpl,
+    env: {INSTAGRAM_ACCESS_TOKEN: 'TEST', INSTAGRAM_USER_ID: '987', META_INSTAGRAM_FOOD_SOURCES_ONLY: '1'},
+    scanState: {version: 1, scope: 'v26.0:987', sources},
+  });
+  assert.equal(searches[0], tag);
+  assert(!media.some(url => url.includes('/10001/')));
+  assert(report.pausedHashtags.includes(tag));
+  assert.equal(new Set(searches).size, 8);
+});
+
+test('both collectors put first daily reads ahead of repeats and preserve the eight-tag cap', async () => {
+  const at = Date.parse('2027-01-15T06:00:00Z');
+  const sources = {};
+  const scanStore = { get: key => sources[key] || {} };
+  const main = stamp => {
+    const now = new Date(stamp);
+    const config = buildConfig(rotationConfig, now);
+    config.tagProgress = hashtagProgress({ now, scope: 'test', scanStore });
+    return selectCoverageHashtags(config.hashtags, config, {}, now);
+  };
+  const first = main(at);
+  assert.equal(first.length, 8);
+  assert(first.every(tag => fixedViennaTags(at).includes(tag)));
+  first.forEach((tag, i) => { sources['hashtag:' + tag] = tagSnapshot(at, i === 0); });
+  const second = main(at + 3 * hour);
+  assert.deepEqual([...first, ...second.slice(0,6)].sort(), fixedViennaTags(at).sort());
+  assert(second.length <= 8);
+  const hits = [];
+  const combined = async stamp => {
+    const result = await runWienDealsCombined({
+      now: new Date(stamp), write: false, env: { INSTAGRAM_ACCESS_TOKEN: 'FAKE', INSTAGRAM_USER_ID: '123',
+        META_INSTAGRAM_FOOD_SOURCES_ONLY: '1' }, metaState: {},
+      scanState: { version: 1, scope: 'v26.0:123', sources },
+      fetchImpl: async url => {
+        const tag = new URL(url).searchParams.get('q');
+        if (tag) hits.push(tag);
+        return Response.json({ data: tag ? [{ id: '456' }] : [] });
+      },
+    });
+    assert(result.report.hashtags.length <= 8);
+  };
+  for (const key of Object.keys(sources)) delete sources[key];
+  await combined(at);
+  assert.equal(hits.length, 8);
+  hits.forEach(tag => { sources['hashtag:' + tag] = tagSnapshot(at); });
+  await combined(at + 3 * hour);
+  const due = [...COMBINED_FOOD_HASHTAGS, ...VIENNA_GASTRO_TAGS].filter(tag => fixedViennaTags(at).includes(tag));
+  assert.deepEqual(hits.slice(0, due.length).sort(), due.sort());
+});
+
+test('collector reports use the opening plan for requests and the finish time for recovery', async t => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tag-verify-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = name => path.join(dir,name);
+  fs.mkdirSync(file('docs'));
+  fs.mkdirSync(file('scripts'));
+  fs.symlinkSync(fileURLToPath(new URL('../scraper/', import.meta.url)), file('scraper'), 'dir');
+  const cli = file('scripts/verify-meta-instagram-report.mjs');
+  fs.copyFileSync(new URL('./verify-meta-instagram-report.mjs', import.meta.url), cli);
+  fs.writeFileSync(file('empty'), '{"accounts":[]}');
+  const paths = { watchlistPath: file('empty'), registryPath: file('empty'), publishedPath: file('empty'), candidatePaths: [] };
+  const verify = report => {
+    fs.writeFileSync(file('docs/meta-instagram-report.json'), JSON.stringify(report));
+    return spawnSync(process.execPath, [cli], { encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
+  };
+  for (const delta of [-hour, -1, 0, 14 * hour - 1, 14 * hour, 8 * dayMs]) {
+    const now = new Date(cutover + delta);
+    const finish = new Date(+now + 1000);
+    const config = { ...buildConfig(rotationConfig, now), instagramAccessToken: 'FAKE', instagramUserId: '123',
+      statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'), outputPath: file('output'),
+      mediaOcrEnabled: false, mediaLlmEnabled: false };
+    const quota = mockTagQuota(() => now, async url =>
+      Response.json({ data: new URL(url).searchParams.has('q') ? [{ id: '5678' }] : [] }));
+    const { report } = await runMetaInstagramCollector({ env: {}, now, config, paths, write: false,
+      scanStatePath: file('scan'), peerScanStatePath: file('peer'), fetchImpl: quota.fetchImpl, profileNow: () => finish });
+    const tags = report.sources.instagramGraph.viennaHashtags;
+    assert.equal(tags.cycleDays, delta < 0 ? 16 : 23);
+    assert.deepEqual(tags.fixed, fixedViennaTags(now));
+    assert.equal(tags.catalogSize, viennaCatalog(finish).length);
+    assert.equal(tags.progress.asOf, finish.toISOString());
+    assert(report.selectedHashtags.length <= 8);
+    const check = verify(report);
+    assert.equal(check.status, 0, check.stderr);
+    tags.cycleDays = tags.cycleDays === 16 ? 23 : 16;
+    assert.match(verify(report).stderr, /invalid Instagram rotation selection/);
+  }
+});
+
 test('each rolling seven days stays within 30 including Combined, reruns, retries and late media fetches', () => {
   const all = new Set(FIXED_VIENNA_TAGS);
   const legacy = [...FOOD_GRAPH_HASHTAGS, '1010wien', 'newopeningvienna'];
@@ -280,10 +476,11 @@ test('each rolling seven days stays within 30 including Combined, reruns, retrie
     assert.deepEqual(rotatingHashtags(end), active);
     assert.deepEqual(rotatingHashtags(end + 1), []);
     assert.deepEqual(rotatingHashtags(start + 24 * hour - 1), []);
-    assert.equal(active.length, 3);
-    assert.equal(new Set(active).size, 3);
+    assert.equal(active.length, day < 19 ? 3 : 2);
+    assert.equal(new Set(active).size, active.length);
     if (day < 16) assert(active.every(tag => !all.has(tag)));
-    else assert.deepEqual(active, rotatingHashtags(start - 16 * 24 * hour));
+    else if (day < 19) assert.deepEqual(active, rotatingHashtags(start - 16 * 24 * hour));
+    else if (day >= 42) assert.deepEqual(active, rotatingHashtags(start - 23 * 24 * hour));
     for (const [tag, last] of window) if (start - last > 168 * hour) window.delete(tag);
     for (const tag of active) {
       window.set(tag, end + finishDelay);
@@ -293,7 +490,9 @@ test('each rolling seven days stays within 30 including Combined, reruns, retrie
       hits.districts.forEach(n => areas.add(n));
     }
     const combined = activeViennaTags(COMBINED_FOOD_HASHTAGS, start);
-    const union = new Set([...combined, ...FIXED_VIENNA_TAGS, ...window.keys()]);
+    const fixed = fixedViennaTags(start + 14 * hour);
+    fixed.forEach(tag => all.add(tag));
+    const union = new Set([...combined, ...fixed, ...window.keys()]);
     assert(union.size <= 30, day + ' would search ' + union.size);
     if (day === 7) {
       assert.equal(union.size, 30);
@@ -312,10 +511,10 @@ test('each rolling seven days stays within 30 including Combined, reruns, retrie
 test('real scheduler gives all 23 districts and 13 topics a turn inside existing food, retry and discovery rules', () => {
   const state = { hashtagPerformance: {} };
   const reached = new Set();
-  for (let step = 0; step < 16 * 24; step++) {
+  for (let step = 0; step < 42 * 24; step++) {
     const now = new Date(rotationStart + step * hour);
     const config = buildConfig(rotationConfig, now);
-    assert.deepEqual(config.hashtags, [...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)]);
+    assert.deepEqual(config.hashtags, [...fixedViennaTags(now), ...rotatingHashtags(now)]);
     const tags = selectCoverageHashtags(config.hashtags, config, state, now);
     assert(tags.length <= 8);
     assert(tags.filter(tag => !isDedicatedFoodHashtag(tag)).length <= 2);
@@ -327,7 +526,7 @@ test('real scheduler gives all 23 districts and 13 topics a turn inside existing
         recentNewAccepted: isDedicatedFoodHashtag(tag) ? 5 : 0, lastRunAt: now.toISOString() };
     }
   }
-  assert.equal(reached.size, 54);
+  assert.equal(reached.size, 60);
 });
 
 test('local hashtag matching handles exact German spellings, all postcodes and unique fresh captions only', () => {
@@ -431,12 +630,12 @@ test('both deployment variables retain their legacy lists and food-only constrai
   assert.deepEqual(foodGraphHashtags('sommerinwien'), [...FOOD_GRAPH_HASHTAGS]);
 });
 
-test('Combined and main share one 16-day window, including through UTC hour changes and Vienna DST', async () => {
+test('Combined and main share one rotating window, including through UTC hour changes and Vienna DST', async () => {
   const started = Date.parse('2026-12-14T20:00:00Z');
   const hour = 3600000;
   const calls = new Set();
-  for (const day of [...Array.from({ length: 16 }, (_, index) => index),103,104,105,314,315,316]) {
-    const now = new Date(started + day * 24 * hour + hour);
+  for (const day of [...Array.from({ length: 42 }, (_, index) => index),103,104,105,314,315,316]) {
+    const now = new Date(started + day * 24 * hour + (day < 16 ? 1 : 15) * hour);
     const sent = [];
     const result = await runWienDealsCombined({
       now, write: false, env: { INSTAGRAM_ACCESS_TOKEN: 'FAKE', INSTAGRAM_USER_ID: '123',
@@ -455,14 +654,16 @@ test('Combined and main share one 16-day window, including through UTC hour chan
       },
     });
     const main = buildConfig(rotationConfig, now).hashtags;
-    const expected = COMBINED_FOOD_HASHTAGS.filter(tag => main.includes(tag));
-    assert.deepEqual([...sent].sort(), [...expected].sort());
+    const combined = day < 19 ? COMBINED_FOOD_HASHTAGS : [...COMBINED_FOOD_HASHTAGS, ...VIENNA_GASTRO_TAGS];
+    const expected = combined.filter(tag => main.includes(tag));
+    assert.equal(sent.length, Math.min(8, expected.length));
+    assert(sent.every(tag => expected.includes(tag)));
     assert.deepEqual(result.report.hashtags, sent);
-    assert.deepEqual(result.report.pausedHashtags, COMBINED_FOOD_HASHTAGS.filter(tag => !expected.includes(tag)));
+    assert.deepEqual(result.report.pausedHashtags.sort(), combined.filter(tag => !sent.includes(tag)).sort());
     assert.equal(result.report.requestBudget.requests, 2 * sent.length);
-    assert(sent.length >= 3 && sent.length <= 4);
+    assert(sent.length >= 3 && sent.length <= 8);
   }
-  assert.deepEqual([...calls].sort(), [...COMBINED_FOOD_HASHTAGS].sort());
+  assert(COMBINED_FOOD_HASHTAGS.every(tag => calls.has(tag)));
 });
 
 test('Combined waits for inactive, held or closing sources without widening a subset or erasing valid deals', async () => {

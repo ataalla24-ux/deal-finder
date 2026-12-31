@@ -18,8 +18,9 @@ import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, dailyAccountTarget } from './instagram-source-scheduler.js';
 import { dailyCoverage, coverageDay, coverageUsername, accountRecovery } from './instagram-daily-coverage.js';
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
+import { reviewedMerchants, reviewedAccountSchedule, recordReviewedAttempts } from './instagram-reviewed-merchants.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
-import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, activeViennaTags, isRotatingHashtag, isViennaRotationActive,
+import { fixedViennaTags, viennaCatalog, viennaCycleDays, activeViennaTags, isRotatingHashtag, isViennaRotationActive,
   viennaGraphHashtags, usesFullViennaPlan, scanViennaHashtags } from './instagram-vienna-hashtags.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
@@ -342,7 +343,8 @@ export function buildConfig(env = process.env, now = new Date()) {
     foodAccountShare: numberEnv(env, 'META_INSTAGRAM_FOOD_ACCOUNT_SHARE', 0.8, 0, 1),
     maxAccountBackfill: numberEnv(env, 'META_INSTAGRAM_MAX_ACCOUNT_BACKFILL', 6, 0, 30),
     accountRescanHours: numberEnv(env, 'META_INSTAGRAM_ACCOUNT_RESCAN_HOURS', 6, 1, 24),
-    maxHashtagsPerRun: numberEnv(env, 'META_INSTAGRAM_MAX_HASHTAGS_PER_RUN', 12, 1, 30),
+    maxHashtagsPerRun: Math.min(foodOnly && coverageMode ? 8 : 30,
+      numberEnv(env, 'META_INSTAGRAM_MAX_HASHTAGS_PER_RUN', 12, 1, 30)),
     mediaPerAccount: numberEnv(env, 'META_INSTAGRAM_MEDIA_PER_ACCOUNT', 25, 1, 25),
     mediaPerHashtag: numberEnv(env, 'META_INSTAGRAM_MEDIA_PER_HASHTAG', 20, 1, 50),
     maxPagesPerSource: numberEnv(env, 'META_INSTAGRAM_MAX_PAGES_PER_SOURCE', 3, 1, 3),
@@ -512,7 +514,8 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
   const byUsername = new Map();
   const includeBloggers = config.dailyCoverage && config.foodSourcesOnly && config.coverageMode
     && !paths.watchlistPath && !paths.registryPath;
-  const bloggers = includeBloggers ? moderatedFoodBloggers(readJson(path.join(DOCS_DIR,'deal-moderation.json'), null)) : [];
+  const moderation = includeBloggers ? readJson(path.join(DOCS_DIR,'deal-moderation.json'), null) : null;
+  const bloggers = includeBloggers ? moderatedFoodBloggers(moderation) : [];
   if (includeBloggers) {
     for (const seed of reviewedFoodGuides()) {
       if (!bloggers.some(row => row.username === seed.username)) blockedUsernames.add(seed.username);
@@ -658,6 +661,12 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     }
   }
   for (const username of config.explicitAccounts) add({ username, priority: 110 }, 'env');
+  if (includeBloggers) {
+    for (const { username } of reviewedMerchants(moderation, config.scanNow || new Date())) {
+      // Reuse add() so blocks still apply, and preserve existing source roles.
+      add({ username, accountType: byUsername.get(username)?.accountType || 'merchant' }, 'reviewed-vienna-gastro');
+    }
+  }
 
   // Only scheduler hints. Keep the existing identity, moderation, feedback,
   // food filter and Vienna proof independent of the list of tenants.
@@ -2092,7 +2101,9 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   const usage = [];
   const hashtagIds = { ...(state?.hashtagIds || {}) };
   const sourceFailures = pruneSourceFailures(state?.sourceFailures, now);
-  const availableAccounts = accountCatalog.filter((account) => !sourceOnCooldown(sourceFailures.accounts[account.username], now));
+  if (config.dailyCoverage) state = reviewedAccountSchedule(accountCatalog, state, sourceFailures, now);
+  const holds = config.dailyCoverage ? state.sourceFailures?.accounts || {} : sourceFailures.accounts;
+  const availableAccounts = accountCatalog.filter((account) => !sourceOnCooldown(holds[account.username], now));
   const baselineAccounts = availableAccounts.filter((account) => !account.graphRotationReplacement);
   const accountTarget = dailyAccountTarget(baselineAccounts, config, state, now);
   const baselineInitial = selectAccountShard(baselineAccounts, { ...config, maxAccountsPerRun:accountTarget }, state, now);
@@ -2351,6 +2362,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     }
   }
 
+  if (config.dailyCoverage) recordReviewedAttempts(sourceFailures, receipts);
   return {
     raw,
     errors,
@@ -3224,9 +3236,9 @@ export async function runMetaInstagramCollector(options = {}) {
     graphObservations = graphSourceObservations({...result,raw:activeRaw});
     if (!backlogOnly && config.foodSourcesOnly && config.coverageMode) {
       report.sources.instagramGraph.viennaHashtags = {
-        catalogSize: VIENNA_TAG_COUNT,
-        ...(isViennaRotationActive(now) ? { cycleDays: 16, fixed: config.hashtags.filter(tag => FIXED_VIENNA_TAGS.includes(tag)) } : {}),
-        rotating: regular.filter(isRotatingHashtag),
+        catalogSize: viennaCatalog(after ? Date.parse(after.summary.asOf) : now).length,
+        ...(isViennaRotationActive(now) ? { cycleDays: viennaCycleDays(now), fixed: config.hashtags.filter(tag => fixedViennaTags(now).includes(tag)) } : {}),
+        rotating: regular.filter(tag => isRotatingHashtag(tag, now)),
         ...(after ? { catchUp: config.catchUp, slotDeferred: result.slotDeferred, progress: after.summary } : {}),
         freshReads: result.selectedHashtags.filter(tag => graphObservations.has(`#${tag}`)),
         captions: scanViennaHashtags(activeRaw, graphObservations),
@@ -3636,6 +3648,7 @@ export async function runMetaInstagramCollector(options = {}) {
   if(worker) nextState=mediaState(state,nextState);
   if(checkpoint?.publicationFailed) {
     const failedState=preserveFailedInstagramIntake({previous:state,current:nextState,now});
+    if (config.dailyCoverage) recordReviewedAttempts(failedState.sourceFailures, receipts);
     report.intakeProgressPreserved=true;
     report.preservedDeals=lastGoodPayload?.deals?.length||0;
     if(options.write!==false) {

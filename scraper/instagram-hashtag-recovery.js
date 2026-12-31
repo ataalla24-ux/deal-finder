@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
 import { coverageDay } from './instagram-daily-coverage.js';
 import { supportsHashtagAdmission, withHashtagAdmission } from './instagram-shared-quota.js';
-import { FIXED_VIENNA_TAGS, ROTATING_VIENNA_TAGS, activeViennaTags, isRotatingHashtag,
+import { fixedViennaTags, viennaCatalog, activeViennaTags, isRotatingHashtag,
   isViennaRotationActive, reserveViennaSlot, viennaWindow } from './instagram-vienna-hashtags.js';
 
-const catalog = [...FIXED_VIENNA_TAGS, ...ROTATING_VIENNA_TAGS];
 const hour = 3600000;
-const valid = (at, now) => Number.isSafeInteger(at) && at > 0 && at <= +now && +now - at < 17 * 24 * hour;
+const valid = (at, now) => Number.isSafeInteger(at) && at > 0 && at <= +now && +now - at < 24 * 24 * hour;
 
 // Successful empty pages count. An ID, cache replay, lastRunAt or an older
 // successful sweep underneath an unfinished cursor cannot close the queue.
@@ -32,7 +31,8 @@ export function hashtagProgress({ now, scope, scanStore, previous, failures = {}
   const summary = { day, asOf: new Date(+now).toISOString(), complete: [], partial: [], missing: [], notDue: [],
     paused: [], waitingForRotation: [], today: { complete: [], partial: [] } };
   const retry = new Map(), catchUp = [], cooling = new Set();
-  for (const tag of catalog) {
+  const fixed = fixedViennaTags(now);
+  for (const tag of viennaCatalog(now)) {
     const row = saved?.[tag];
     if (valid(row?.at, now) && typeof row.partial === 'boolean') reads[tag] = { at: row.at, partial: row.partial };
     const recent = receipt(scanStore.get('hashtag:' + tag, now), now);
@@ -43,7 +43,7 @@ export function hashtagProgress({ now, scope, scanStore, previous, failures = {}
     const today = last && coverageDay(last.at) === day;
     if (today) summary.today[last.partial ? 'partial' : 'complete'].push(tag);
     const window = viennaWindow(tag, now);
-    if (isRotatingHashtag(tag) && !window) {
+    if (!fixed.includes(tag) && !window) {
       summary.notDue.push(tag);
       continue;
     }
@@ -64,17 +64,17 @@ export function hashtagProgress({ now, scope, scanStore, previous, failures = {}
     if (cooling.has(tag)) continue;
     const late = !!window && +now >= window.end;
     if (late) catchUp.push(tag);
-    retry.set(tag, { partial: status === 'partial', late, at: last?.at || 0 });
+    retry.set(tag, { daily: fixed.includes(tag) && !today, partial: status === 'partial', late, at: last?.at || 0 });
   }
   return { state: { version: 1, scope: key, reads }, summary, catchUp, retry, cooling };
 }
 
 // Do not allow current high-volume feeds to displace every missed name.
-// Inside the scheduler's existing selection, serve continuations first.
+// Read fixed tags once per Vienna day before repeating earlier sources.
 export function retryOrder(retry, a, b) {
   const left = retry?.get(a), right = retry?.get(b);
   if (!left || !right) return Number(!!right) - Number(!!left);
-  return Number(right.partial) - Number(left.partial) || Number(right.late) - Number(left.late) || left.at - right.at;
+  return Number(!!right.daily) - Number(!!left.daily) || Number(right.partial) - Number(left.partial) || Number(right.late) - Number(left.late) || left.at - right.at;
 }
 
 // Both collectors use the same guard, even for an ID resolved in another run.
@@ -84,7 +84,7 @@ export function hashtagFetch(fetchImpl, tag, clock, catchUp) {
   const at = +clock();
   if (!Number.isFinite(at)) return null;
   if (!isViennaRotationActive(at)) return fetchImpl;
-  if (!isRotatingHashtag(tag)) return activeViennaTags([tag], at).length ? fetchImpl : null;
+  if (!isRotatingHashtag(tag, at)) return activeViennaTags([tag], at).length ? fetchImpl : null;
   const window = viennaWindow(tag, at);
   if (!window) return null;
   const deadline = catchUp ? window.retryEnd : window.end;

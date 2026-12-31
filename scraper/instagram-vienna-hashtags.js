@@ -1,4 +1,4 @@
-import { FOOD_GRAPH_HASHTAGS } from './instagram-food-source-policy.js';
+import { FOOD_GRAPH_HASHTAGS, VIENNA_GASTRO_TAGS } from './instagram-food-source-policy.js';
 import { hasOriginalViennaExclusion } from './vienna-hashtag-evidence.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
 
@@ -66,25 +66,61 @@ const rotation = [
   ['donaustadt', 'gutscheinwien', 'mittagsangebotwien'],
   ['liesing', 'lunchdealvienna', 'viennadeals'],
 ];
-const rotating = new Set(rotation.flat());
 const day = 24 * hour;
-const positions = new Map(rotation.flat().map((tag, index) => [tag, index]));
 const reserveFor = 170 * hour; // 7 days plus more than the maximum 65 min job
 const retryEnd = 36 * hour;
-export const ROTATING_VIENNA_TAGS = Object.freeze([...rotating]);
+// Keep every old opening through 1 January, including both promoted names
+// on 31 December. Older windows may still finish a 36-hour retry after cutover.
+const switchAt = Date.parse('2027-01-02T20:00:00Z');
+const promoted = ['viennaeats', 'gratisinwien'];
+const additions = [...VIENNA_GASTRO_TAGS, ...promoted];
+const legacyTags = rotation.flat();
+// Six missing searches and one partial come first. Continue from the old
+// 2 January group, then wrap. Each of the 46 remaining names occurs once.
+const priority = ['meidling', 'hietzing', 'wienangebote', '1140wien', '1150wien', 'gratisessenwien', 'essenwien'];
+export const ROTATING_VIENNA_TAGS = Object.freeze([...new Set([
+  ...priority, ...legacyTags.slice(9), ...legacyTags.slice(0, 9),
+])].filter(tag => !promoted.includes(tag)));
+const legacy = Object.freeze([...FIXED_VIENNA_TAGS, ...legacyTags]);
+const catalog = Object.freeze([...legacy, ...VIENNA_GASTRO_TAGS]);
+export const VIENNA_TAG_COUNT = catalog.length;
+export const viennaCatalog = now => +now < switchAt ? legacy : catalog;
+export const viennaCycleDays = now => +now < switchAt ? rotation.length : ROTATING_VIENNA_TAGS.length / 2;
 
-// Derive the latest occurrence from the calendar even after a missing run.
-export function viennaWindow(tag, now) {
-  const index = positions.get(tag);
-  if (index === undefined || !Number.isFinite(+now)) return null;
-  const first = start + Math.floor(index / 3) * day;
-  if (+now < first) return null;
-  const open = first + Math.floor((+now - first) / (rotation.length * day)) * rotation.length * day;
-  return { open, end: open + 21 * hour, retryEnd: open + retryEnd, slot: index % 24 };
+// Retire the third slot of each old daily triplet permanently. Never rely
+// on an intact ledger for promotions. Wait until even the latest possible
+// prior retry is clear (36h + 170h - 8 days = 14h), then keep the slot fixed.
+const releaseDelay = retryEnd + reserveFor - 8 * day;
+export function fixedViennaTags(now) {
+  const count = Math.floor((+now - switchAt - releaseDelay) / day) + 1;
+  return [...FIXED_VIENNA_TAGS, ...additions.slice(0, Math.max(0, count))];
 }
 
-// Pair days 0/8, 1/9, ... by position. Only one of each pair may have
-// requests within any rolling week. Six fixed plus 24 pairs is exactly 30.
+// Slot identity comes from the absolute day, not the position in a cycle.
+// After the switch only the first two slots per triplet can be reassigned.
+export function viennaWindow(tag, now) {
+  if (!Number.isFinite(+now) || fixedViennaTags(now).includes(tag)) return null;
+  const old = +now < switchAt;
+  const width = old ? 3 : 2;
+  const tags = old ? legacyTags : ROTATING_VIENNA_TAGS;
+  const index = tags.indexOf(tag);
+  const first = (old ? start : switchAt) + Math.floor(index / width) * day;
+  if (index < 0 || +now < first) return old ? null : viennaWindow(tag, switchAt - 1);
+  const cycle = viennaCycleDays(now) * day;
+  const open = first + Math.floor((+now - first) / cycle) * cycle;
+  const slot = ((open - start) / day % 8) * 3 + index % width;
+  return { open, end: open + 21 * hour, retryEnd: open + retryEnd, slot };
+}
+
+// Reconstruct the stored opening from the expiry. The interval from the
+// regular end to the retry end is only 15h, so it identifies a single day.
+function storedSlot(record) {
+  if (!Number.isSafeInteger(record?.until)) return null;
+  const open = start + Math.floor((record.until - reserveFor - 21 * hour - start) / day) * day;
+  const prior = viennaWindow(record.tag, open);
+  return prior?.open === open && record.until <= prior.retryEnd + reserveFor ? prior.slot : null;
+}
+
 // Charge at admission, including failed lookups, retries and cached IDs.
 // A late call can delay its opposite by at most 14 h, leaving >=7 h of
 // normal time. If the record is lost assume the latest possible prior call.
@@ -95,13 +131,13 @@ export function reserveViennaSlot(ledger, tag, now) {
       || ledger.slots.length !== 24)) return false;
   const slots = ledger?.slots || Array(24).fill(null);
   const previous = slots[window.slot];
-  if (previous !== null && (!Number.isSafeInteger(previous?.until)
-      || positions.get(previous.tag) % 24 !== window.slot)) return false;
+  if (previous !== null && storedSlot(previous) !== window.slot) return false;
   const oppositeOpen = window.open - 8 * day;
   const earliest = oppositeOpen + 21 * hour + reserveFor;
   const latest = oppositeOpen + retryEnd + reserveFor;
   const current = previous?.tag === tag && previous.until >= window.end + reserveFor
     && previous.until <= window.retryEnd + reserveFor;
+  if (!current && previous && previous.until > latest) return false;
   if (!current && oppositeOpen >= start) {
     const known = previous && previous.tag !== tag && previous.until >= earliest && previous.until <= latest;
     if (+now < (known ? previous.until : latest)) return false;
@@ -112,21 +148,22 @@ export function reserveViennaSlot(ledger, tag, now) {
   next[window.slot] = { tag, until };
   return { version: 1, slots: next };
 }
-export const VIENNA_TAG_COUNT = FIXED_VIENNA_TAGS.length + rotating.size;
-export const isRotatingHashtag = tag => rotating.has(tag);
+export const isRotatingHashtag = (tag, now) => legacyTags.includes(tag) && !fixedViennaTags(now).includes(tag);
 export const isViennaRotationActive = now => +now >= start;
 
 export function activeViennaTags(tags, now) {
   if (!Number.isFinite(+now)) return [];
-  if (!isViennaRotationActive(now)) return [...tags];
-  const allowed = new Set([...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)]);
+  if (!isViennaRotationActive(now)) return tags.filter(tag => !VIENNA_GASTRO_TAGS.includes(tag));
+  const allowed = new Set([...fixedViennaTags(now), ...rotatingHashtags(now)]);
   return tags.filter(tag => allowed.has(tag));
 }
 
 export function rotatingHashtags(now) {
   const age = +now - start;
   if (!Number.isFinite(age) || age < 0 || age % (24 * hour) >= 21 * hour) return [];
-  return [...rotation[Math.floor(age / (24 * hour)) % rotation.length]];
+  if (+now < switchAt) return [...rotation[Math.floor(age / day) % rotation.length]];
+  const offset = Math.floor((+now - switchAt) / day) % viennaCycleDays(now) * 2;
+  return ROTATING_VIENNA_TAGS.slice(offset, offset + 2);
 }
 
 function requestedTags(value) {
@@ -146,7 +183,7 @@ export function viennaGraphHashtags(value, now, { expand = true } = {}) {
   // A custom subset must never gain tags, even when none are due.
   const full = expand && usesFullViennaPlan(value);
   const available = isViennaRotationActive(now)
-    ? [...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)] : FOOD_GRAPH_HASHTAGS;
+    ? [...fixedViennaTags(now), ...rotatingHashtags(now)] : FOOD_GRAPH_HASHTAGS;
   return available.filter(tag => full || requested.has(tag));
 }
 

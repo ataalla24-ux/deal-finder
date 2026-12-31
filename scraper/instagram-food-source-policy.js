@@ -13,8 +13,13 @@ export const COMBINED_FOOD_HASHTAGS = Object.freeze([
   'wienfood', 'viennafood', 'wienisst', 'viennarestaurants', 'wienkaffee',
   'wienfoodie', 'wienergastro', 'essenwien', 'viennaeats',
 ]);
-const ALLOWED_TAGS = new Set(FOOD_GRAPH_HASHTAGS);
-const FOOD_TAGS = new Set(FOOD_GRAPH_HASHTAGS.slice(0, 12));
+// Keep both deployed full lists stable. Only add these inside the UTC rotation.
+export const VIENNA_GASTRO_TAGS = Object.freeze([
+  'dönerwien', 'pizzawien', 'burgerwien',
+  'wienbrunch', 'mittagsmenüwien', 'kebabwien',
+]);
+const ALLOWED_TAGS = new Set([...FOOD_GRAPH_HASHTAGS, ...VIENNA_GASTRO_TAGS]);
+const FOOD_TAGS = new Set([...FOOD_GRAPH_HASHTAGS.slice(0, 12), ...VIENNA_GASTRO_TAGS]);
 const foodBloggers = new Set(reviewedFoodGuides().map(seed => seed.username));
 const SCOUTS = new Set([
   'lisa.maria.b', 'shaysfoodblog', 'foodiewien', 'tastyfood.vienna',
@@ -66,6 +71,7 @@ export function instagramFoodSourceDecision(account = {}) {
   if (isVorteilsclubDeal({ username })) return { allowed: false, reason: VORTEILSCLUB_REJECTION };
   if (EXCLUDED.has(username)) return { allowed: false, reason: EXCLUDED.get(username) };
   if (account.blockedByModeration) return { allowed: false, reason: 'human-moderation' };
+  if (account.origins?.includes('reviewed-vienna-gastro')) return { allowed: true, reason: 'reviewed-vienna-gastro' };
   if (FOOD_PLATFORMS.has(username)) return { allowed: true, reason: 'food-platform-or-grocer' };
   if (SCOUTS.has(username)) return { allowed: true, reason: 'food-scout' };
   if (account.origins?.includes('vienna-food-bloggers') && foodBloggers.has(username)
