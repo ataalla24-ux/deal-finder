@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T01:18:14.481Z",
+  "generatedAt": "2026-12-31T01:23:27.146Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 24,
@@ -55,13 +55,6 @@
           "abgelaufen": 6
         }
       },
-      "instagram-ai-agent": {
-        "total": 1,
-        "allowed": 1,
-        "blocked": 0,
-        "warnings": 1,
-        "reasonCategoryCounts": {}
-      },
       "MediaMarkt": {
         "total": 1,
         "allowed": 0,
@@ -81,10 +74,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 2,
-        "allowed": 0,
+        "total": 3,
+        "allowed": 1,
         "blocked": 2,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 2
         }
@@ -116,21 +109,20 @@
   },
   "allowed": [
     {
-      "id": "instagram-ai-fcd9314e07f2",
-      "title": "All You Can Eat mittags um 15,90 € statt 22,90 €",
-      "brand": "Zushi Market",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/reel/DhkqAYvo3cb/",
+      "id": "meta-ig-18116698022227086",
+      "title": "10% Rabattcode LISAMARIA10 Der Escape Room für alle, die Nervenkitzel lieben",
+      "brand": "Lisa entdeckt 🇦🇹",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/Dhldydwxj9y/",
       "reasons": [],
       "warnings": [
-        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
-        "kein Ablaufdatum gefunden"
+        "Inhalt prüfen: Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
       ],
-      "sourceDate": "2026-12-30T12:30:24.000Z",
+      "sourceDate": "2026-12-30T20:02:53.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "",
-      "expirySource": "",
+      "expiryDate": "2027-01-03T01:01:27.991Z",
+      "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     }
   ],
@@ -426,7 +418,7 @@
       "sourceDate": "2026-12-29T11:47:11.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-02T17:42:27.514Z",
+      "expiryDate": "2027-01-03T01:01:27.991Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -591,29 +583,28 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52876778509",
-    "headSha": "61ec93b4e6eb778607a7f30f39e3257c5e482107",
-    "checkoutSha": "55cc646e0de8ddbe204b166bedc5616b59d5c72e",
+    "runId": "52877249314",
+    "headSha": "9a36c5c8ab564e572bb8fbbdadf9cf98ddd1d8ed",
+    "checkoutSha": "a2cdd207a078513f1d087e72dc2d85d5fcee3c1b",
     "triggeringRun": {
-      "runId": "52876257205",
-      "headSha": "e9666408636740dc55a20b7e6078389235ca906a",
+      "runId": "52874214955",
+      "headSha": "d9c0e2a9f708243e2f1a6fcd660f315ce75e8807",
       "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-31T01:09:07.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52876257205"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T00:53:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52874214955"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52876778509"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52877249314"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T01:18:28.884Z",
+    "checkedAt": "2026-12-31T01:23:53.298Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
-      "slack-confirmed": 1,
-      "discovery-excluded": 2,
-      "already-seen-post": 4
+      "already-seen-post": 5,
+      "discovery-excluded": 2
     },
     "rows": [
       {
@@ -621,13 +612,13 @@
         "url": "https://www.instagram.com/reel/DhkqAYvo3cb/",
         "title": "All You Can Eat mittags um 15,90 € statt 22,90 €",
         "brand": "Zushi Market",
-        "status": "slack-confirmed",
+        "status": "already-seen-post",
         "reasons": [],
-        "sourceDate": "2026-12-30T12:30:24.000Z",
-        "sourceDateSource": "url.instagramShortcode",
+        "sourceDate": "",
+        "sourceDateSource": "",
         "declaredSourceDate": "2026-12-30T12:31:26.000Z",
-        "slackTs": "1798679907.835939",
-        "slackThreadTs": "1798679907.759679"
+        "slackTs": "",
+        "slackThreadTs": ""
       },
       {
         "id": "instagram-ai-086f61df25cc",
@@ -710,7 +701,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T01:18:28.885Z",
+    "checkedAt": "2026-12-31T01:23:53.299Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
