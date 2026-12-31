@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T10:38:41.503Z",
+  "checkedAt": "2026-12-31T10:57:09.267Z",
   "sourceAssessment": {
     "version": 1,
     "current": 14,
     "original": 46,
-    "partial": 93,
+    "partial": 94,
     "conflict": 0,
     "information": 4,
-    "open": 143,
-    "missingEvidence": 93,
+    "open": 144,
+    "missingEvidence": 94,
     "informationReview": 4,
     "rows": [
       {
@@ -18,6 +18,14 @@
         "kind": "instagram-graph",
         "reason": "instagram-creator-not-merchant",
         "receipt": "747b7f9e79fbf797f7ed315c9172cd839e4e2eeeded176e242c29c4fc1405c16",
+        "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17927558202532483",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-vienna-unconfirmed",
+        "receipt": "8f4a02dbd3baa3a789a8c81f87588c148f5b6d5f2f8acac6483a24058ba856ad",
         "verifiedAt": null
       },
       {
@@ -1205,6 +1213,14 @@
         "verifiedAt": null
       },
       {
+        "id": "meta-ig-18248203090316503",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-receipt-changed",
+        "receipt": "b30fac5a3889981ea41635b6328a0b39a9f276ca2f1b4bd7f4cd10bf3893bbf4",
+        "verifiedAt": null
+      },
+      {
         "id": "wien-20261230-monara",
         "level": "original",
         "kind": "bound-official-offer-card",
@@ -1262,14 +1278,6 @@
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
         "receipt": "7b400c937995cdd0c34ea390f91f652a1614f13fe13003f6afc0fe395c348f11",
-        "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-18248203090316503",
-        "level": "partial",
-        "kind": "instagram-graph",
-        "reason": "instagram-receipt-changed",
-        "receipt": "b30fac5a3889981ea41635b6328a0b39a9f276ca2f1b4bd7f4cd10bf3893bbf4",
         "verifiedAt": null
       },
       {
@@ -1342,11 +1350,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-26e03cab9dda6eb99054",
-  "assessedCount": 157,
-  "finalCount": 157,
+  "inputFeedVersion": "ff1-1aae5ed6de9eda7987a2",
+  "assessedCount": 158,
+  "finalCount": 158,
   "assessedIds": [
     "meta-ig-18116698022227086",
+    "meta-ig-17927558202532483",
     "instagram-ai-59d08ac537c2",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1489,6 +1498,7 @@
     "wien-202612-boulderbar-hauptbahnhof",
     "wien-202612-stern16-pizza",
     "wien-20261230-perle",
+    "meta-ig-18248203090316503",
     "wien-20261230-monara",
     "wien-20261230-jausenrabatt",
     "wien-20261230-maria",
@@ -1496,7 +1506,6 @@
     "wien-20261230-gemaeldegalerie",
     "wien-202612-klipp-pflege",
     "wien-20261230-donauturm",
-    "meta-ig-18248203090316503",
     "wien-20261230-burgerritos",
     "wien-20261230-backyard",
     "hillsong-vienna-kirche",
@@ -1506,6 +1515,7 @@
   ],
   "finalIds": [
     "meta-ig-18116698022227086",
+    "meta-ig-17927558202532483",
     "instagram-ai-59d08ac537c2",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
@@ -1648,6 +1658,7 @@
     "wien-202612-boulderbar-hauptbahnhof",
     "wien-202612-stern16-pizza",
     "wien-20261230-perle",
+    "meta-ig-18248203090316503",
     "wien-20261230-monara",
     "wien-20261230-jausenrabatt",
     "wien-20261230-maria",
@@ -1655,7 +1666,6 @@
     "wien-20261230-gemaeldegalerie",
     "wien-202612-klipp-pflege",
     "wien-20261230-donauturm",
-    "meta-ig-18248203090316503",
     "wien-20261230-burgerritos",
     "wien-20261230-backyard",
     "hillsong-vienna-kirche",
@@ -1663,7 +1673,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "e1e7031bb8b7f7a5a0e22bf9ece1e29882fb44836ca6092bb6ea618e2a931049",
+  "finalAssessedCoreHash": "15c5b3545cb1f38c70381de19035bb93d7981ce16e1fb0c2b9fe8ac8d9cceb25",
   "source": [
     {
       "id": "meta-ig-18116698022227086",
@@ -1679,6 +1689,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "meta-ig-17927558202532483",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "source-blocked-or-repost"
     },
     {
       "id": "instagram-ai-59d08ac537c2",
@@ -4333,6 +4358,28 @@
       "reason": "claims-or-conditions-need-review"
     },
     {
+      "id": "meta-ig-18248203090316503",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
+        "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
+        "verifiedAt": "2026-12-31T08:28:26.431Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
+    },
+    {
       "id": "wien-20261230-monara",
       "status": "consistent",
       "quarantineEligible": false,
@@ -4497,28 +4544,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "meta-ig-18248203090316503",
-      "status": "consistent",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
-        "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
-        "verifiedAt": "2026-12-31T08:28:26.431Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
-    },
-    {
       "id": "wien-20261230-burgerritos",
       "status": "review",
       "quarantineEligible": false,
@@ -4640,6 +4665,11 @@
     "decisions": [
       {
         "id": "meta-ig-18116698022227086",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17927558202532483",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -5354,6 +5384,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-18248203090316503",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "wien-20261230-monara",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5385,11 +5420,6 @@
       },
       {
         "id": "wien-20261230-donauturm",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-18248203090316503",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -5516,14 +5546,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 157,
+      "assessedCount": 158,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 157,
+      "keptCount": 158,
       "assessments": [
         {
           "id": "meta-ig-18116698022227086",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17927558202532483",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -6381,6 +6417,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-18248203090316503",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "wien-20261230-monara",
           "eligible": false,
           "action": "retained",
@@ -6421,12 +6463,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "ongoing-extended-or-uncertain"
-        },
-        {
-          "id": "meta-ig-18248203090316503",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "wien-20261230-burgerritos",
@@ -6468,14 +6504,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 157,
+      "assessedCount": 158,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 157,
+      "keptCount": 158,
       "assessments": [
         {
           "id": "meta-ig-18116698022227086",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17927558202532483",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -7333,6 +7375,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "meta-ig-18248203090316503",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "wien-20261230-monara",
           "eligible": false,
           "action": "retained",
@@ -7373,12 +7421,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "ongoing-extended-or-uncertain"
-        },
-        {
-          "id": "meta-ig-18248203090316503",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "wien-20261230-burgerritos",
@@ -7438,7 +7480,7 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
-      "at": "2026-12-31T10:38:41.503Z",
+      "at": "2026-12-31T10:57:09.267Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -7485,6 +7527,7 @@
   },
   "reviewIds": [
     "meta-ig-18116698022227086",
+    "meta-ig-17927558202532483",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
     "benefit-drei-plus-bc9830c4ee323086",
     "flight-0dab97d50e8cb9191b4f",
