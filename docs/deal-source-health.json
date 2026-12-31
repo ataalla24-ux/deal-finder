@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-31T01:10:01.391Z",
+  "generatedAt": "2026-12-31T01:16:55.369Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-30T18:44:48.035Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-30T22:26:27.840Z",
-        "attempted": 0,
+        "observedAt": "2026-12-31T01:12:48.200Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2027-01-01T01:10:49.995Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-30T18:44:48.035Z",
+        "observedAt": "2026-12-31T01:12:48.200Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-30T18:44:48.035Z",
+        "observedAt": "2026-12-31T01:12:48.200Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T00:43:09.590Z",
+      "feedbackUpdatedAt": "2026-12-31T01:15:00.593Z",
       "lastPublicCheck": "2026-12-30T20:19:40.766Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -605,9 +605,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 334,
-    "uniqueCandidates": 318,
-    "distinctCandidates": 326,
-    "duplicateClusters": 8,
+    "uniqueCandidates": 320,
+    "distinctCandidates": 327,
+    "duplicateClusters": 7,
     "topHealthySources": [
       {
         "sourceKey": "wien-combined",
@@ -626,7 +626,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 65,
+        "missionFitScore": 72,
         "totalDeals": 7
       },
       {
@@ -659,7 +659,7 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 49,
+        "coverageScore": 48,
         "totalDeals": 28,
         "fresh1dCount": 22
       },
@@ -695,7 +695,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 74,
+        "precisionScore": 79,
         "totalDeals": 7
       },
       {
@@ -719,16 +719,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 57,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 56,
         "totalDeals": 71
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 54,
-        "totalDeals": 7
       },
       {
         "sourceKey": "wien-combined",
@@ -933,9 +933,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 71,
-      "uniqueDeals": 63,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 64,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 12,
       "fresh7dCount": 67,
       "viennaCount": 59,
@@ -972,7 +972,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 61,
+        "confirmedSlack": 62,
         "confirmedApproved": 5,
         "observedPublic": 5
       },
@@ -1136,30 +1136,30 @@
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 3,
+      "uniqueDeals": 5,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 4,
       "fresh7dCount": 7,
       "viennaCount": 7,
       "foodDrinkCount": 5,
-      "promoCount": 4,
+      "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Bis zu 50 % Rabatt im Winterschlussverkauf",
-        "1+1 Döner gratis an Silvester",
-        "Silvester-Aktionsmenü bei Sibel’s"
+        "All You Can Eat mittags um 15,90 € statt 22,90 €",
+        "Tagesgericht und Getränk um 18 €",
+        "Mittagsmenü mit Vorspeise und Nachspeise um 12,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-30T18:44:48.035Z",
-        "observedAt": "2026-12-30T18:44:48.035Z",
+        "finishedAt": "2026-12-31T01:12:48.200Z",
+        "observedAt": "2026-12-31T01:12:48.200Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 14,
+          "discoveredCandidates": 7,
           "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1177,15 +1177,15 @@
         "confirmedApproved": 2,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.4,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.6,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 98,
+      "averageQualityScore": 97.7,
       "topCategories": [
         {
           "value": "essen",
@@ -1215,14 +1215,13 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "hohe Überschneidung mit anderen Quellen"
+        "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 65,
-      "coverageScore": 20,
-      "precisionScore": 74,
-      "sourceWeightScore": 54
+      "missionFitScore": 72,
+      "coverageScore": 22,
+      "precisionScore": 79,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "gastro2",
@@ -1800,9 +1799,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "gutscheine",
@@ -1875,7 +1874,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 49,
+      "coverageScore": 48,
       "precisionScore": 24,
       "sourceWeightScore": 27
     },
