@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T00:09:56.862Z",
+  "generatedAt": "2026-12-31T00:20:58.114Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-30T23:43:32.816Z",
+      "feedbackUpdatedAt": "2026-12-31T00:14:01.437Z",
       "lastPublicCheck": "2026-12-30T20:19:40.766Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 336,
-    "uniqueCandidates": 320,
-    "distinctCandidates": 328,
+    "totalCandidates": 333,
+    "uniqueCandidates": 317,
+    "distinctCandidates": 325,
     "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 64,
-        "totalDeals": 73
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -658,36 +652,36 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 85,
-        "totalDeals": 73,
-        "fresh1dCount": 13
+        "coverageScore": 83,
+        "totalDeals": 70,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 48,
+        "coverageScore": 49,
         "totalDeals": 28,
         "fresh1dCount": 22
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 36,
+        "coverageScore": 38,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 34,
+        "coverageScore": 36,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 34,
-        "totalDeals": 30,
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 35,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -727,8 +721,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 73
+        "sourceWeightScore": 56,
+        "totalDeals": 70
       },
       {
         "sourceKey": "instagram-ai",
@@ -825,6 +819,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -832,107 +827,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 73,
-      "uniqueDeals": 65,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 13,
-      "fresh7dCount": 68,
-      "viennaCount": 61,
-      "foodDrinkCount": 34,
-      "promoCount": 38,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Silvester im Teddy Room: Eintritt frei.",
-        "All You Can Eat mittags 15,90 € statt 22,90 € pro Person",
-        "BRUCHKANTE + ACHSE im Set um 189 € • Massives Armband BRUCHKANTE – 13 mm breit, ca"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-30T22:28:16.489Z",
-        "finishedAt": "2026-12-30T22:31:08.716Z",
-        "observedAt": "2026-12-30T22:31:08.716Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 38,
-          "freshlyVerified": 6,
-          "retained": 66,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-30T22:31:08.716Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 61,
-        "confirmedApproved": 5,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 29
-        },
-        {
-          "value": "shopping",
-          "count": 23
-        },
-        {
-          "value": "kultur",
-          "count": 8
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 40
-        },
-        {
-          "value": "gratis",
-          "count": 33
-        }
-      ],
-      "issues": [],
-      "healthScore": 64,
-      "missionFitScore": 48,
-      "coverageScore": 85,
-      "precisionScore": 61,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1032,6 +926,110 @@
       "coverageScore": 14,
       "precisionScore": 69,
       "sourceWeightScore": 53
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 70,
+      "uniqueDeals": 62,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 12,
+      "fresh7dCount": 66,
+      "viennaCount": 58,
+      "foodDrinkCount": 31,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Silvester im Teddy Room: Eintritt frei.",
+        "All You Can Eat mittags 15,90 € statt 22,90 € pro Person",
+        "BRUCHKANTE + ACHSE im Set um 189 € • Massives Armband BRUCHKANTE – 13 mm breit, ca"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-30T23:48:55.176Z",
+        "finishedAt": "2026-12-31T00:18:43.487Z",
+        "observedAt": "2026-12-31T00:18:43.487Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3334,
+          "freshlyVerified": 10,
+          "retained": 60,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-30T22:31:08.716Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 61,
+        "confirmedApproved": 5,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 26
+        },
+        {
+          "value": "shopping",
+          "count": 23
+        },
+        {
+          "value": "kultur",
+          "count": 8
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 38
+        },
+        {
+          "value": "gratis",
+          "count": 32
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 44,
+      "coverageScore": 83,
+      "precisionScore": 59,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -1487,9 +1485,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 38,
       "precisionScore": 35,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gemeinde",
@@ -1555,7 +1553,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 36,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1623,7 +1621,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1734,7 +1732,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 34,
+      "coverageScore": 35,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -1802,9 +1800,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 31,
+      "coverageScore": 32,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gutscheine",
@@ -1877,7 +1875,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 48,
+      "coverageScore": 49,
       "precisionScore": 24,
       "sourceWeightScore": 27
     },
@@ -1980,7 +1978,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 23,
+      "coverageScore": 24,
       "precisionScore": 42,
       "sourceWeightScore": 32
     },
@@ -2158,9 +2156,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 50,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 58,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "flights",
@@ -2226,7 +2224,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 4,
+      "coverageScore": 5,
       "precisionScore": 14,
       "sourceWeightScore": 11
     },
