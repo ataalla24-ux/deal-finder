@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:28:31.631Z",
+  "generatedAt": "2026-12-31T18:35:58.964Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 24,
@@ -18,7 +18,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -71,21 +71,21 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 5,
-        "allowed": 0,
-        "blocked": 5,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein konkreter Deal": 5
-        }
-      },
-      "Meta Instagram Hashtag API": {
         "total": 4,
         "allowed": 0,
         "blocked": 4,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 2,
+          "kein konkreter Deal": 4
+        }
+      },
+      "Meta Instagram Hashtag API": {
+        "total": 5,
+        "allowed": 0,
+        "blocked": 5,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein konkreter Deal": 3,
           "nicht Wien": 1,
           "älter als 7 Tage": 1
         }
@@ -366,8 +366,8 @@
     {
       "id": "meta-ig-18129121190069801",
       "title": "Neuer XXL Balkan-Grill in Wien 🔥 Ćevape mit Fladenbrot, Zwiebeln und Kajmak waren mein Favorit, und das Spanferkel gibts um 25 € das Kilo",
-      "brand": "EatinVienna – Genuss in Wien",
-      "source": "Meta Instagram Business Discovery",
+      "brand": "Zlatno Ćoše Grill",
+      "source": "Meta Instagram Hashtag API",
       "url": "https://www.instagram.com/reel/DhnO8IaxHsF/",
       "reasons": [
         "kein konkretes Angebot erkennbar"
@@ -378,7 +378,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2027-01-03T14:43:00.993Z",
+      "expiryDate": "2027-01-03T18:28:30.251Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -497,7 +497,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 24,
-      "expiryDate": "2027-01-03T10:59:22.053Z",
+      "expiryDate": "2027-01-03T18:28:30.251Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -528,7 +528,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -582,23 +582,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53016719418",
-    "headSha": "4900e1671014fc7d211eaaa12641919fb9a0e901",
-    "checkoutSha": "4900e1671014fc7d211eaaa12641919fb9a0e901",
+    "runId": "53017771509",
+    "headSha": "c8713e0727a764a6509fb3df9b93de709d139e95",
+    "checkoutSha": "c8713e0727a764a6509fb3df9b93de709d139e95",
     "triggeringRun": {
-      "runId": "53016457143",
+      "runId": "53016448271",
       "headSha": "8976ea18cfa99b98456d5cf8a3da3f89f608c4d7",
       "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-31T18:23:58.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53016457143"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-31T18:23:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53016448271"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53016719418"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53017771509"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T18:28:31.660Z",
+    "checkedAt": "2026-12-31T18:35:58.999Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -687,7 +687,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T18:28:31.661Z",
+    "checkedAt": "2026-12-31T18:35:59.000Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
