@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T13:41:50.487Z",
+  "generatedAt": "2026-12-31T13:45:04.569Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-31T07:26:50.764Z",
+        "observedAt": "2026-12-31T13:41:33.885Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2027-01-01T01:10:49.995Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-31T07:26:50.764Z",
+        "observedAt": "2026-12-31T13:41:33.885Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-31T07:26:50.764Z",
+        "observedAt": "2026-12-31T13:41:33.885Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 347,
-    "uniqueCandidates": 327,
-    "distinctCandidates": 336,
+    "totalCandidates": 346,
+    "uniqueCandidates": 326,
+    "distinctCandidates": 335,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -633,7 +633,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 66,
-        "totalDeals": 7
+        "totalDeals": 6
       },
       {
         "sourceKey": "firecrawl4",
@@ -702,7 +702,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 75,
-        "totalDeals": 7
+        "totalDeals": 6
       },
       {
         "sourceKey": "vienna-websites",
@@ -734,7 +734,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 54,
-        "totalDeals": 7
+        "totalDeals": 6
       },
       {
         "sourceKey": "tiktok",
@@ -1136,99 +1136,6 @@
       "sourceWeightScore": 46
     },
     {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 7,
-      "uniqueDeals": 5,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 2,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 5,
-      "promoCount": 5,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Tagesgericht und Getränk um 18 € bei Boca",
-        "Mittagsmenü mit Vorspeise und Nachspeise um 12,90 €",
-        "1+1 Döner gratis an Silvester"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-31T07:26:50.764Z",
-        "observedAt": "2026-12-31T07:26:50.764Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 10,
-          "acceptedDeals": 7
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 98.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        },
-        {
-          "value": "veranstaltung",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 5
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 66,
-      "coverageScore": 19,
-      "precisionScore": 75,
-      "sourceWeightScore": 54
-    },
-    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
@@ -1325,6 +1232,99 @@
       "coverageScore": 15,
       "precisionScore": 66,
       "sourceWeightScore": 51
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 6,
+      "uniqueDeals": 4,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 4,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mittagsmenü mit Vor- und Nachspeise um 12,90 €",
+        "1+1 Döner gratis an Silvester",
+        "Bis zu 50 % Rabatt im Winterschlussverkauf"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-31T13:41:33.885Z",
+        "observedAt": "2026-12-31T13:41:33.885Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 4,
+          "acceptedDeals": 6
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 4,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "veranstaltung",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 66,
+      "coverageScore": 18,
+      "precisionScore": 75,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "events",
