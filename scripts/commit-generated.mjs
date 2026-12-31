@@ -1144,13 +1144,18 @@ async function main() {
     const { maintainFeedFile } = await import('./automatic-deal-maintenance.mjs');
     await maintainFeedFile({ allowAi: false, apply: true, scheduledExpiryOnly: true });
   }
-  let rotateFeed;
+  let rotateFeed, rotationTime;
   const rotationInputs = [];
   if (integrity?.enabled && fs.existsSync('reviews/feed-rotation.json')) {
     const { updateRecommendations, rotationPath } = await import('./feed-rotation.mjs');
-    rotateFeed = updateRecommendations;
+    rotateFeed = () => {
+      rotationTime = new Date();
+      return updateRecommendations({ now: rotationTime });
+    };
     options.patterns.push(rotationPath);
     rotationInputs.push(rotationPath, 'scripts/feed-rotation.mjs', 'scraper/daily-featured-policy.js',
+      'scripts/offer-terms.mjs', 'scripts/public-offer-window.mjs', 'scraper/firecrawl-offer-type.js',
+      'scraper/editorial-priority.js', 'scraper/explicit-offer-period.js', 'scraper/offer-period-fields.js',
       'scraper/deal-discovery-policy.js', 'scraper/native-weekly-utils.js',
       'scraper/featured-selection-history.js', 'scraper/featured-rotation-policy.js',
       'docs/deal-of-the-day.json', 'docs/deal-of-the-week.json');
@@ -1202,7 +1207,9 @@ async function main() {
     if (guideSync.status !== 0) throw new Error(`Guide sync failed: ${cleanText(guideSync.stderr || guideSync.stdout)}`);
     options.patterns.push('reviews/deal-guide-candidates.json');
     // Stamping also sanitizes deal text; the map must read the final feed.
-    const stamped = stampDealsFeedFile(path.join(process.cwd(), dealsPath));
+    // Replay uses the actual publication clock. A threshold crossed while
+    // syncing the guides must not change the order on a later verification.
+    const stamped = stampDealsFeedFile(path.join(process.cwd(), dealsPath), { nowIso: rotationTime?.toISOString() });
     console.log(`Stamped deals feed ${stamped.feedVersion} (${stamped.totalDeals} deals)`);
     const photoFeed=JSON.parse(fs.readFileSync(dealsPath,'utf8'));
     const photoDeals=Array.isArray(photoFeed)?photoFeed:photoFeed.deals;

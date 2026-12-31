@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rotateRecommendations } from './feed-rotation.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { rotateRecommendations, rotationPath, updateRecommendations } from './feed-rotation.mjs';
+import { stampDealsFeedBundle } from './deals-feed-contract.mjs';
+import { buildAppFeed } from './build-app-feed.mjs';
 import { rankDailyFeaturedDeals, rankWeeklyFeaturedDeals } from '../scraper/daily-featured-policy.js';
 
 const offer = (id, changes = {}) => ({ id, brand: 'Pizzeria ' + id, title: '1+1 Pizza gratis',
@@ -34,7 +39,9 @@ test('Vienna midnight changes all three when alternatives exist, including both 
     const first = rotate(pool, empty, new Date(+next - 1));
     const second = rotate(first.deals, first.state, next);
     assert.ok(ids(second).every(id => !ids(first).includes(id)));
-    assert.equal(second.deals.filter(d => d.pinnedRank).length, 3);
+    assert.equal(second.state.picks.length, 3);
+    assert.equal(new Set(second.deals.map(d => d.pinnedRank)).size, pool.length);
+    assert.ok(second.deals.every(d => d.pinnedRank && d.pinnedRank === d.feedRotationRank));
     assert.deepEqual(second.deals.map(({pinnedRank,feedRotationRank,...copy}) => copy),pool);
   }
 });
@@ -245,4 +252,151 @@ test('only automatic hot flags for undated organic food lapse after 30 days, wit
   assert.deepEqual(result.deals,[{...old,hot:false},...protectedRows]);
   assert.equal(old.hot,true);
   assert.deepEqual(rotate(result.deals,result.state),result);
+});
+
+test('app order uses real value, publication, Vienna deadlines and explicit owner edits', () => {
+  const at = '2026-12-31T12:00:00Z';
+  const food = (id, patch = {}) => ({id, title:'1+1 Pizza', type:'bogo', category:'essen', ...patch});
+  const run = (rows, when = at) => rotate(rows, empty, new Date(when));
+  const pins = (rows, when) => run(rows, when).deals.filter(d => d.pinnedRank)
+    .sort((a,b) => a.pinnedRank - b.pinnedRank).map(d => d.id);
+  const fresh = {pipelineLifecycle:{publishedAt:'2026-12-31T11:00:00Z'}};
+  const old = {pipelineLifecycle:{publishedAt:'2026-10-20T11:00:00Z'}};
+  const sampleRows = [food('old',old),food('new',fresh),food('today',{...old,validUntil:'2026-12-31'}),
+    food('next',{...old,validUntil:'2027-01-01'}),food('far',{...old,validUntil:'2027-01-02'}),
+    food('latte',{type:'gratis',title:'Gratis Latte',category:'kaffee'}),
+    food('weak',{...fresh,validUntil:'2026-12-31',type:'rabatt',title:'10 % Rabatt',hot:true,isNew:true,priority:1}),
+    food('new2',{...fresh,validUntil:'2026-12-31'})];
+  const order = ['new2','today','new','next','latte','far','old'];
+  assert.deepEqual(pins(sampleRows),order);
+  assert.deepEqual(pins([...sampleRows].reverse()),order);
+  assert.deepEqual(pins([food('a',{...old,publishedAt:fresh.pipelineLifecycle.publishedAt,isNew:true}),food('b',fresh)]),['b','a']);
+  assert.deepEqual(pins([food('a',old),food('z',{...old,editedAt:at,updatedAt:at,createdAt:at,discoveredAt:at})]),['a','z']);
+  assert.deepEqual(pins([food('a'),food('z',{publishedAt:'2027-01-01T10:00:00Z'})]),['a']);
+  for (const category of ['kaffee','getränke','getraenke','essen','trinken','drinks','food'])
+    assert.deepEqual(pins([food(category,{category})]),[category]);
+  for (const category of ['reisen','kultur','fitness','shopping','kirche','fluege'])
+    assert.deepEqual(pins([food(category,{category})]),[]);
+  for (const patch of [{validFrom:'2027-01-01'},{validOn:'2027-01-01'},{validUntil:'2026-12-30'},
+      {validFrom:'2026-12-31T14:00:00+01:00'}, {validUntil:'2026-12-31T11:59:59Z'},
+      {validUntil:'2026-02-31'},{validOn:'2026-12-31',validUntil:'2027-01-01'},
+      {title:'Gratis Pizza am 10.1.2027',type:'gratis'}, {title:'1+1 Pizza ab 1. Jänner 2027'},
+      {description:'Nur bis 23.12.2026'}, {title:'1+1 Pizza erst ab 01.01.2027',validUntil:'2027-01-03'},
+      {title:'Freitags 1+1 Burger'}, {title:'1+1 Pizza bis 11 Uhr'},
+      {hidden:true},{status:'expired'},{validity:{status:'invalid'}},{isBusiness:true},
+      {source:'Business-Anzeige'},{sponsored:true},{campaignId:'business'}, {proOnly:true},
+      {queueValidationBlocked:true}, {isAd:true}, {approvalBlock:true}, {status:'rejected'}, {liveEditedFields:['pinnedRank']}]) {
+    const x = food('x',patch);
+    assert.deepEqual(pins([x]),[],JSON.stringify(patch));
+    assert.equal(run([x]).deals.length,1);
+  }
+  for (const patch of [{expires:'2026-12-31T13:00:00Z'}, {validity:{expiryDate:'2026-12-31'}},
+      {validUntil:'2026-12-31',expiryEstimated:true}, {validUntil:'2026-12-31',dateConfidence:'low'},
+      {validUntil:'2026-12-31',expiresSource:'short-review-ttl'}, {validUntil:'2026-12-31',expiryKind:'review'},
+      {validUntil:'2026-12-31',validity:{expirySource:'review-ttl'}}, {redemption:{reviewUntil:'2026-12-31'}}])
+    assert.deepEqual(pins([food('z',patch),food('a')]),['a','z'],JSON.stringify(patch));
+  for(const [time, end, boosted] of [
+    ['2026-03-28T22:30:00Z','2026-03-29',true], // 23.5h, Vienna spring transition
+    ['2026-10-24T21:30:00Z','2026-10-25',false], // 25.5h, autumn
+    ['2026-12-31T23:00:00Z','2027-01-01',true],
+    ['2026-12-31T22:59:59Z','2027-01-01',false],
+    ['2026-12-31T12:00:00Z','2027-01-01T12:00:00Z',true],
+    ['2026-12-31T12:00:00Z','2027-01-01T12:00:01Z',false],
+  ]) {
+    const ranked = pins([food('z',{validUntil:end}),food('a',{publishedAt:time})],time);
+    assert.equal(ranked[0],boosted?'z':'a',time);
+  }
+  assert.deepEqual(pins([food('z',{validUntil:'2027-01-02T12:00:00Z'}),food('a')]),['z','a']);
+  assert.deepEqual(pins([food('z',{validUntil:'2027-01-02T12:00:01Z'}),food('a')]),['a','z']);
+  assert.deepEqual(pins([food('x',{validOn:'2026-12-31'})],'2026-12-31T23:00:00Z'),[]);
+  assert.deepEqual(pins([food('x',{validOn:'2026-12-31'})],'2026-12-31T22:59:59Z'),['x']);
+  const rankedTitles = titles => pins(titles.map(title => food(title,{title,type:'rabatt'})));
+  for (const title of ['50 % Rabatt auf Pizza','1 + 1 Pasta','2 für 1 Burger','5,50 € statt 11,00 €','8 € Rabatt ab 16 €','30 % auf Getränke'])
+    assert.deepEqual(rankedTitles([title]),[title],title);
+  for (const title of ['2 für 1,99 €','nur 12 €','bis zu 80 % Rabatt','50 % auf die zweite Pizza','50 % Rabatt für das zweite Gericht',
+      '1+1 Pizza ab 30 €','1+1 Menü nur bei Mindestbestellwert von 60 €','50 % auf jede zweite Pizza',
+      '1+1 zum halben Preis','10 % Rabatt','20 € statt 10 €','30 € Rabatt ab 20 €','5 € Rabatt ab 100 €','1+1 Gewinnspiel','kein 1+1 Pizza'])
+    assert.deepEqual(rankedTitles([title]),[],title);
+  for (const title of ['Jedes zehnte Menü gratis','Gratis Pizza ab 20 €','Essen gratis zum Geburtstag',
+      'Dazu ein Kaffee gratis','Gratis Kaffee zu einem Croissant','Kaffee gratis dazu','Gratis Cola bei jeder Bestellung',
+      'Gratis Versand','Kaffee gratis beim Kauf eines Menüs','Kinderbuffet gratis in Begleitung','Gratis Kaffee zu jeder Pizza','Gratis Kaffee mit jedem Menü','Gratis WLAN','Kostenlose Lieferung'])
+    assert.deepEqual(pins([food('bad',{title,type:'gratis'})]),[],title);
+  assert.deepEqual(pins([food('a',{title:'30 % Rabatt',description:'Bis zu 30 % auf Pizza',type:'rabatt'}),
+    food('b',{description:'Zwei Pizzen kosten 20 €. Einzeln kostet eine Pizza 10 €.'})]),[]);
+  assert.deepEqual(pins([food('z',{validUntil:'2026-12-31',expirySource:'deal.reviewed-period'}),food('a')]),['z','a']);
+  const mixed = [food('editor',{pinnedRank:15}),food('removed',{pinnedRank:9997,feedRotationRank:9997,validOn:'2026-01-01'}),
+    food('override',{pinnedRank:9998,feedRotationRank:9998,slackEditedFields:['pinnedRank']}), food('auto'),food('zz')];
+  const deepBefore=JSON.stringify(mixed),ranks=run(mixed).deals.map(d=>d.pinnedRank);
+  assert.deepEqual(ranks,[15,undefined,9998,9999,undefined]);
+  assert.equal(JSON.stringify(mixed),deepBefore);
+  assert.deepEqual(pins([food('editor',{pinnedRank:9999}),food('auto')]),['editor']);
+  const districts=Array.from({length:23},(_,i)=>food(String(i+1).padStart(2,'0'),{address:'Gasse 1, '+(1010+i*10)+' Wien'}));
+  assert.deepEqual(pins(districts),districts.map(d=>d.id));
+  assert.deepEqual(pins(districts.map((d,i)=>({...d,address:districts[22-i].address}))),pins(districts));
+  assert.equal(pins(Array.from({length:70},(_,i)=>food('id'+i))).length,32);
+  assert.deepEqual(pins([food('n',{title:'Gratis Kaffee, kein Mindestbestellwert',type:'gratis'})]),['n']);
+  const again=run(sampleRows);
+  assert.deepEqual(rotate(again.deals,again.state,new Date(at)),again);
+  assert.deepEqual(pins([food('a',{id:'merchant-123'})]),[]);
+  assert.deepEqual(pins([food('x',{pinnedRank:9977,feedRotationRank:9977,validUntil:'2026-12-15'})]),[]);
+  assert.deepEqual(pins([food('x',{pinnedRank:9977,feedRotationRank:9977,liveEditedFields:['pinnedRank'],validUntil:'2026-12-15'})]),['x']);
+  const withFeatures = rotate([food('day'), food('week'), food('third')],empty,new Date(at),[{dealId:'day'},{dealId:'week'}]);
+  assert.deepEqual(withFeatures.deals.filter(row => row.pinnedRank).map(row=>row.id),['third']);
+  const pool = Array.from({length:50},(_,i)=>offer('choice'+i));
+  const first = run(pool);
+  assert.deepEqual(rotate(first.deals, first.state, new Date(at)),first);
+  assert.equal(first.state.picks.length,3);
+  assert.equal(first.deals.filter(d=>d.pinnedRank).length,32);
+  assert.equal(new Set(first.deals.map(d=>d.pinnedRank).filter(Boolean)).size,32);
+  assert.deepEqual(pins([food('x',{pinnedRank:9999,feedRotationRank:9999,title:'10 % Rabatt',type:'rabatt'})]),[]);
+  for (const patch of [
+    {description:'Nur vom 10. Jänner 2027 bis 31.12.2027',validUntil:'2027-12-31'},
+    {description:'Nur vom 01.01.2027 bis 10.01.2027',validUntil:'2027-01-10'},
+    {title:'Gratis Kaffee nach 10 Besuchen',type:'gratis'},
+    {description:'Zweites Produkt 50 % Rabatt.'},
+  ]) assert.deepEqual(pins([food('x',patch)]),[],JSON.stringify(patch));
+  assert.deepEqual(pins([food('x',{description:'Vom 2. November 2026 bis 31. Jänner 2027'})]),['x']);
+  assert.deepEqual(pins([food('a',{brand:'Shop A',photoUrl:'a'}),food('b',{brand:'Shop A',photoUrl:'b'}),
+    food('c',{brand:'Shop C',photoUrl:'a'}),food('d',{brand:'Shop D',photoUrl:'d'})]),['a','d']);
+  const ranked = { ...food('a'),pinnedRank:9999,feedRotationRank:9999,distance:'Wien',redemption:{method:'onsite'} };
+  assert.equal(JSON.stringify(run([ranked]).deals[0]),JSON.stringify(ranked));
+});
+
+test('common v1 feed, compact feed and byte-exact writer replay agree without touching any offer field', () => {
+  const snapshot = { nowIso: now.toISOString(), redemptionManifest: null };
+  const rows = [offer('weak',{title:'10 % Rabatt',type:'rabatt',isNew:true}),
+    offer('pair'),offer('end',{validUntil:'2026-12-17'}),offer('tomorrow',{validFrom:'2026-12-18'})];
+  const before = stampDealsFeedBundle({deals:rows}, snapshot);
+  const next = rotate(before.deals);
+  const after = stampDealsFeedBundle({...before,deals:next.deals},snapshot);
+  const strip = list => list.map(({pinnedRank,feedRotationRank,...rest}) => rest);
+  assert.deepEqual(strip(after.deals),before.deals);
+  assert.deepEqual(strip(buildAppFeed(after).deals),strip(buildAppFeed(before).deals));
+  assert.equal(after.lastUpdated,before.lastUpdated);
+  assert.notEqual(after.feedVersion,before.feedVersion);
+  assert.equal(JSON.stringify(rotate(after.deals).deals),JSON.stringify(after.deals));
+  for (const feed of [after, buildAppFeed(after)]) {
+    const order = feed.deals.filter(row => row.pinnedRank).sort((a,b)=>a.pinnedRank-b.pinnedRank);
+    assert.deepEqual(order.map(row=>row.id),['end','pair']);
+  }
+});
+
+test('a change in rotation history alone never creates an unverifiable state-only update', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'feed-ranking-'));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const write = (file,data) => {
+    fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+    fs.writeFileSync(path.join(root,file),JSON.stringify(data));
+  };
+  write('docs/deals.json',{ deals:[offer('a'),offer('b'),offer('c')] });
+  write(rotationPath,empty);
+  write('docs/deal-of-the-day.json',{});
+  write('docs/deal-of-the-week.json',{});
+  const read = file => fs.readFileSync(path.join(root,file),'utf8');
+  assert.equal(updateRecommendations({root,now}),true);
+  const prior = read(rotationPath), feed = read('docs/deals.json');
+  const tomorrow = new Date(+now+86400000);
+  assert.equal(updateRecommendations({root,now:tomorrow}),false);
+  assert.equal(read(rotationPath),prior);
+  assert.equal(read('docs/deals.json'),feed);
 });
