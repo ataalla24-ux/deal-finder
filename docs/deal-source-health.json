@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-31T07:20:40.935Z",
+  "generatedAt": "2026-12-31T07:29:47.533Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-31T01:12:48.200Z",
+        "observedAt": "2026-12-31T07:26:50.764Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2027-01-01T01:10:49.995Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-31T01:12:48.200Z",
+        "observedAt": "2026-12-31T07:26:50.764Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-31T01:12:48.200Z",
+        "observedAt": "2026-12-31T07:26:50.764Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-31T19:10:39.890Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T07:05:28.324Z",
+      "feedbackUpdatedAt": "2026-12-31T07:27:50.963Z",
       "lastPublicCheck": "2026-12-30T20:19:40.766Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -1150,20 +1150,20 @@
       "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "All You Can Eat mittags um 15,90 € statt 22,90 €",
-        "Tagesgericht und Getränk um 18 €",
-        "Mittagsmenü mit Vorspeise und Nachspeise um 12,90 €"
+        "Tagesgericht und Getränk um 18 € bei Boca",
+        "Mittagsmenü mit Vorspeise und Nachspeise um 12,90 €",
+        "1+1 Döner gratis an Silvester"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-31T01:12:48.200Z",
-        "observedAt": "2026-12-31T01:12:48.200Z",
+        "finishedAt": "2026-12-31T07:26:50.764Z",
+        "observedAt": "2026-12-31T07:26:50.764Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 7,
+          "discoveredCandidates": 10,
           "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1189,7 +1189,7 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.7,
+      "averageQualityScore": 98.3,
       "topCategories": [
         {
           "value": "essen",

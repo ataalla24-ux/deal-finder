@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T07:21:51.399Z",
+  "generatedAt": "2026-12-31T07:30:59.291Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 25,
@@ -590,58 +590,46 @@
   "campaigns": [],
   "consumerOfferScreen": {
     "exclusions": {
+      "paid-upsell-without-saving": 1,
       "alcohol-offer": 2
     },
     "held": {
-      "promotion-without-saving": 4,
       "price-without-offer": 10,
+      "promotion-without-saving": 3,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52922458689",
-    "headSha": "103d3a029beb7a9e0c1c1d214640b32b426fd12e",
-    "checkoutSha": "945bc3ed7d8de820106a4322f76542b856e7fdc8",
+    "runId": "52923478108",
+    "headSha": "0e0ed98019bdee91385096a2a5858604c2695d6f",
+    "checkoutSha": "c5b200a46eeeec08713c1ac5ddedf0d313b7cf72",
     "triggeringRun": {
-      "runId": "52922376028",
-      "headSha": "103d3a029beb7a9e0c1c1d214640b32b426fd12e",
-      "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-31T07:18:30.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52922376028"
+      "runId": "52923103081",
+      "headSha": "e0e35a56be7ad68ee8eacbc1d59a7cfc18f7be09",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-31T07:24:07.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52923103081"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52922458689"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52923478108"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T07:21:51.422Z",
+    "checkedAt": "2026-12-31T07:30:59.311Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
-      "already-seen-post": 5,
-      "discovery-excluded": 2
+      "discovery-excluded": 2,
+      "already-seen-post": 5
     },
     "rows": [
       {
-        "id": "instagram-ai-fcd9314e07f2",
-        "url": "https://www.instagram.com/reel/DhkqAYvo3cb/",
-        "title": "All You Can Eat mittags um 15,90 € statt 22,90 €",
-        "brand": "Zushi Market",
-        "status": "already-seen-post",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-12-30T12:31:26.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
-      },
-      {
         "id": "instagram-ai-086f61df25cc",
         "url": "https://www.instagram.com/p/DhfS2ilpVgi/",
-        "title": "Tagesgericht und Getränk um 18 €",
+        "title": "Tagesgericht und Getränk um 18 € bei Boca",
         "brand": "Boca",
         "status": "discovery-excluded",
         "reasons": [],
@@ -691,6 +679,19 @@
         "slackThreadTs": ""
       },
       {
+        "id": "instagram-ai-fcd9314e07f2",
+        "url": "https://www.instagram.com/reel/DhkqAYvo3cb/",
+        "title": "All You Can Eat mittags um 15,90 € statt 22,90 €",
+        "brand": "Zushi Market",
+        "status": "already-seen-post",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2026-12-30T12:31:26.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
         "id": "instagram-ai-b0aed63a60c8",
         "url": "https://www.instagram.com/reel/DhfSwWURhEq/",
         "title": "Gratis zum Wiener Silvesterpfad am 31. Dezember",
@@ -719,7 +720,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T07:21:51.423Z",
+    "checkedAt": "2026-12-31T07:30:59.311Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
