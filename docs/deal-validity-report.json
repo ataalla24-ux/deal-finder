@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T12:46:31.188Z",
+  "generatedAt": "2026-12-31T13:06:12.247Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 2,
+    "total": 23,
+    "allowed": 0,
     "blocked": 23,
-    "warnings": 2,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 7,
@@ -31,13 +31,6 @@
       "sonstiges": 1
     },
     "sourceCounts": {
-      "Firecrawl Gastro #4 Search": {
-        "total": 2,
-        "allowed": 2,
-        "blocked": 0,
-        "warnings": 2,
-        "reasonCategoryCounts": {}
-      },
       "Gutscheine.at": {
         "total": 8,
         "allowed": 0,
@@ -108,43 +101,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "fc4g-1ehni46",
-      "title": "nuss.cafe: NEW YEAR'S MATINÉE AT NUSS 🥂 Celebrate the last day ...",
-      "brand": "nuss.cafe",
-      "source": "Firecrawl Gastro #4 Search",
-      "url": "https://www.instagram.com/p/Dhf6JkDoxqA/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "2026-12-28T16:15:16.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "fc4g-1pmda1",
-      "title": "viennatasteguide: Japanische Teller für die Tischmitte ...",
-      "brand": "viennatasteguide",
-      "source": "Firecrawl Gastro #4 Search",
-      "url": "https://www.instagram.com/p/Dhf_Yo_wUGL/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2026-12-28T17:01:01.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "2026-12-31",
-      "expirySource": "url.contentHints.title",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-651411",
@@ -580,8 +537,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-31",
-    "input": 160,
-    "selected": 25,
+    "input": 158,
+    "selected": 23,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -603,23 +560,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "52965698906",
-    "headSha": "fde6b3796582ee81e396646d1196462322f4347d",
-    "checkoutSha": "9b2cff9476391973b5f19e6dedbed2f5a49378aa",
+    "runId": "52969564351",
+    "headSha": "e0ad6f1b9bfe39e5a476af20c8a0c0863766dbc2",
+    "checkoutSha": "e0ad6f1b9bfe39e5a476af20c8a0c0863766dbc2",
     "triggeringRun": {
-      "runId": "52964048026",
-      "headSha": "61476e39570697f97306194e52f801fc4f6de354",
-      "event": "workflow_dispatch",
-      "name": "Firecrawl Key 4 - Gastro Discovery",
-      "startedAt": "2026-12-31T12:24:04.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52964048026"
+      "runId": "52969492990",
+      "headSha": "e0ad6f1b9bfe39e5a476af20c8a0c0863766dbc2",
+      "event": "schedule",
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2026-12-31T13:03:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52969492990"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52965698906"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/52969564351"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-31T12:46:47.902Z",
+    "checkedAt": "2026-12-31T13:06:12.276Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -721,7 +678,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-31T12:46:47.903Z",
+    "checkedAt": "2026-12-31T13:06:12.277Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
