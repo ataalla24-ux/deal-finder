@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31T11:58:02.347Z",
+  "checkedAt": "2026-12-31T11:59:44.712Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 14,
+    "current": 15,
     "original": 46,
     "partial": 94,
     "conflict": 0,
@@ -734,7 +734,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "3853d009431a3f7c30e1521fdbdd02175f2ba547d24df5c2f75f76518474ad57",
-        "verifiedAt": "2026-12-30T12:30:28.184Z"
+        "verifiedAt": "2026-12-31T11:59:28.635Z"
       },
       {
         "id": "g2-1gbztrr",
@@ -798,7 +798,7 @@
         "kind": "official-food-offer-block",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
-        "verifiedAt": "2026-12-30T20:15:36.444Z"
+        "verifiedAt": "2026-12-31T11:59:28.635Z"
       },
       {
         "id": "top-6",
@@ -1347,12 +1347,20 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "e7e771b78501163dd55b5cb11ad2221cfa8230758fe06768c66d8b4a26b9a478",
         "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-31T11:59:30.204Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-facfdee2df9980653c0e",
+  "inputFeedVersion": "ff1-c725e7378bb26d3faba8",
   "assessedCount": 158,
-  "finalCount": 158,
+  "finalCount": 159,
   "assessedIds": [
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
@@ -1671,9 +1679,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459"
   ],
-  "finalAssessedCoreHash": "15c5b3545cb1f38c70381de19035bb93d7981ce16e1fb0c2b9fe8ac8d9cceb25",
+  "finalAssessedCoreHash": "86d1f82d0c6f1cfd86794e608e991f958c1f0c310ada53addc3b773f1eab405a",
   "source": [
     {
       "id": "meta-ig-18116698022227086",
@@ -4658,6 +4667,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -5450,6 +5474,11 @@
       },
       {
         "id": "jesuszentrum-events",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -6504,11 +6533,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 158,
+      "assessedCount": 159,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 158,
+      "keptCount": 159,
       "assessments": [
         {
           "id": "meta-ig-18116698022227086",
@@ -7457,12 +7486,40 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-31T11:59:30.204Z",
+        "checkedAt": "2026-12-31T11:59:30.204Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2026-12-31T11:59:44.712Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
@@ -7492,9 +7549,58 @@
           "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
           "checkedAt": "2026-12-30T19:41:06.270Z"
         }
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-31T11:59:30.204Z",
+          "checkedAt": "2026-12-31T11:59:30.204Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "meta-ig-17957451630296459",
+          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+          "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "approvedAt": "2026-11-19T14:49:43.789Z",
+          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+          "checkedAt": "2026-12-31T11:59:30.204Z"
+        }
       }
     ],
-    "restored": [],
+    "restored": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-31T11:59:30.204Z",
+          "checkedAt": "2026-12-31T11:59:30.204Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -7624,6 +7730,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "meta-ig-17957451630296459",
     "community:2bd6c04c-05bd-46a8-9326-e3697c6aff62",
     "wien-202612-deichmann-plus",
     "wien-202612-mak-dienstag",
