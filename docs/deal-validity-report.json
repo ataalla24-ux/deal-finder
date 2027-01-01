@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T16:56:48.395Z",
+  "generatedAt": "2027-01-01T17:24:24.159Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 29,
-    "allowed": 0,
-    "blocked": 29,
-    "warnings": 0,
+    "total": 31,
+    "allowed": 1,
+    "blocked": 30,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
-      "nicht eindeutig in Wien": 12,
+      "nicht eindeutig in Wien": 13,
       "älter als 7 Tage (2026-12-21)": 1,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
@@ -19,12 +19,11 @@
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
-      "nicht Wien": 12,
+      "nicht Wien": 13,
       "älter als 7 Tage": 7,
       "Gewinnspiel": 6,
       "abgelaufen": 7,
@@ -85,12 +84,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 0,
-        "blocked": 4,
-        "warnings": 0,
+        "total": 6,
+        "allowed": 1,
+        "blocked": 5,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "nicht Wien": 2,
+          "nicht Wien": 3,
           "kein konkreter Deal": 2,
           "abgelaufen": 1
         }
@@ -107,7 +106,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18133593676856920",
+      "title": "Wien grau in grau?",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhqTcaSBB9D/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet",
+        "startet am 2027-02-26"
+      ],
+      "sourceDate": "2027-01-01T17:08:42.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-02-26",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -384,6 +402,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18123821516089386",
+      "title": "👇 Bewerbung kostenlos – Link in der Bio",
+      "brand": "Tisch6",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhqTmsHF6iD/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen",
+        "startet am 2027-01-08T00:00:00.000Z"
+      ],
+      "sourceDate": "2027-01-01T17:10:06.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-08T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18143451298635149",
       "title": "Gratis-Eintritt zum Event bei @coco_bar_vienna",
       "brand": "@coco_bar_vienna",
@@ -438,7 +476,7 @@
       "sourceDate": "2026-12-31T12:31:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2027-01-04T10:18:48.471Z",
+      "expiryDate": "2027-01-04T17:13:27.230Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -603,7 +641,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -653,8 +691,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 164,
-    "selected": 29,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -675,16 +713,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53169092655",
-    "headSha": "f0122e021a23e4a675d3002a80470f807f90246a",
-    "checkoutSha": "f0122e021a23e4a675d3002a80470f807f90246a",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53172573996",
+    "headSha": "5088fbd91236907118b8892fc7db1817d2e5f55b",
+    "checkoutSha": "5088fbd91236907118b8892fc7db1817d2e5f55b",
+    "triggeringRun": {
+      "runId": "53170908565",
+      "headSha": "8a32e44651621379bd89e620b12d3874b784c9b9",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-01T17:08:55.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53170908565"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53169092655"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53172573996"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T16:56:48.423Z",
+    "checkedAt": "2027-01-01T17:24:25.309Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -786,7 +831,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T16:56:48.424Z",
+    "checkedAt": "2027-01-01T17:24:25.310Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
