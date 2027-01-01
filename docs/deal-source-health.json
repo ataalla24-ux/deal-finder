@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T20:51:10.670Z",
+  "generatedAt": "2027-01-01T21:19:33.215Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T20:41:41.653Z",
+      "feedbackUpdatedAt": "2027-01-01T21:12:19.628Z",
       "lastPublicCheck": "2027-01-01T20:21:29.252Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -632,6 +632,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 61,
+        "totalDeals": 62
       }
     ],
     "topMissionSources": [
@@ -751,7 +757,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
+        "sourceWeightScore": 58,
         "totalDeals": 62
       },
       {
@@ -837,7 +843,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -1234,20 +1239,20 @@
         "👇 Bewerbung kostenlos – Link in der Bio"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2027-01-01T19:57:49.005Z",
-        "finishedAt": "2027-01-01T19:58:48.832Z",
-        "observedAt": "2027-01-01T19:58:48.832Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2027-01-01T21:13:30.162Z",
+        "finishedAt": "2027-01-01T21:17:49.024Z",
+        "observedAt": "2027-01-01T21:17:49.024Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 7,
-          "retained": 55,
+          "freshPostsFetched": 45,
+          "freshlyVerified": 9,
+          "retained": 53,
           "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2027-01-01T18:16:14.664Z"
+        "lastSuccessfulAt": "2027-01-01T21:17:49.024Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -1308,15 +1313,14 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 61,
       "missionFitScore": 42,
       "coverageScore": 80,
       "precisionScore": 57,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
