@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T10:44:55.479Z",
+  "generatedAt": "2027-01-01T11:01:12.403Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 28,
-    "allowed": 1,
+    "total": 27,
+    "allowed": 0,
     "blocked": 27,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 11,
@@ -82,10 +82,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
-        "allowed": 1,
+        "total": 6,
+        "allowed": 0,
         "blocked": 6,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
           "kein konkreter Deal": 3,
@@ -105,25 +105,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-17974705359231196",
-      "title": "🇦🇹 Avusturya Interspar SALE 🏷️ İşaretli ürünlerde %50'ye varan indirim 🚗 Osann çocuk oto koltuğu yükseltici — 10 € 🥃 Paşabahçe 12 parça",
-      "brand": "Interspar",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhpkTBGCVja/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2027-01-01T10:16:43.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-01-20T23:59:59.999Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-652465",
@@ -626,6 +608,7 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2027-01-01T05:55:53.590Z",
@@ -633,13 +616,13 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: www.mediamarkt.at"
     }
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 163,
-    "selected": 28,
+    "input": 162,
+    "selected": 27,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -660,23 +643,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53127108549",
-    "headSha": "a2400609cfcb84a7878388d2339ccd7c09626cce",
-    "checkoutSha": "a2400609cfcb84a7878388d2339ccd7c09626cce",
+    "runId": "53128620120",
+    "headSha": "277afcd20957e4c3071f4460499c7aa069c0cd32",
+    "checkoutSha": "be28965dfe7c059bc93cca42e0fb1fd42fbed86d",
     "triggeringRun": {
-      "runId": "53120490990",
-      "headSha": "dec2bb075e33aa049cb2fd86ed2cde8ce84a74b2",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-01T09:38:56.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53120490990"
+      "runId": "53128526488",
+      "headSha": "369450ea7f162172b5a09eb90b37f9f0e3fb9b8e",
+      "event": "schedule",
+      "name": "Vienna Merchant Discovery",
+      "startedAt": "2027-01-01T10:55:44.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53128526488"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53127108549"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53128620120"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T10:45:23.824Z",
+    "checkedAt": "2027-01-01T11:01:12.423Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -778,7 +761,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T10:45:23.825Z",
+    "checkedAt": "2027-01-01T11:01:12.424Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
