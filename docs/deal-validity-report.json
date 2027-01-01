@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T05:44:36.906Z",
+  "generatedAt": "2027-01-01T06:01:15.563Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
+    "total": 27,
     "allowed": 0,
-    "blocked": 25,
+    "blocked": 27,
     "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
-      "nicht eindeutig in Wien": 9,
+      "nicht eindeutig in Wien": 11,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
@@ -23,7 +23,7 @@
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
-      "nicht Wien": 9,
+      "nicht Wien": 11,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 7,
@@ -94,11 +94,12 @@
         }
       },
       "power-official-food": {
-        "total": 1,
+        "total": 3,
         "allowed": 0,
-        "blocked": 1,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "nicht Wien": 2,
           "sonstiges": 1
         }
       }
@@ -545,6 +546,23 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "power-food-59ba904a53ec",
+      "title": "Wiener Melange gratis mit 15 Kaffeepunkten",
+      "brand": "DerMann",
+      "source": "power-official-food",
+      "url": "https://www.dermann.at/verwoehnpass/jaenner-2027/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-31T23:48:34.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "power-food-b7782a93bd32",
       "title": "Burger King: Angebot – Details ansehen",
       "brand": "Burger King",
@@ -554,10 +572,29 @@
         "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
-      "sourceDate": "2026-12-31T14:26:31.429Z",
+      "sourceDate": "2027-01-01T05:56:43.022Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "power-food-d7c4229e1666",
+      "title": "Es ist Snackbox-Zeit - drei belegte Weckerl für 5,90€",
+      "brand": "BackWerk",
+      "source": "power-official-food",
+      "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
+      ],
+      "sourceDate": "2027-01-01T05:56:44.036Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-05-04",
       "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
     },
@@ -573,9 +610,9 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-31T14:25:56.809Z",
+      "sourceDate": "2027-01-01T05:55:53.590Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -583,8 +620,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 160,
-    "selected": 25,
+    "input": 162,
+    "selected": 27,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -605,23 +642,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53095858752",
-    "headSha": "2f3a5d9ce984654cca65049c07d59a245e2842eb",
-    "checkoutSha": "a22a2ee65a6eb16654a08b9a70e2fac8a2da432e",
+    "runId": "53097558395",
+    "headSha": "03fb59bef8961bc73ce2483c1310967d1eda5517",
+    "checkoutSha": "03fb59bef8961bc73ce2483c1310967d1eda5517",
     "triggeringRun": {
-      "runId": "53095654745",
-      "headSha": "3cd2f1cbd59f776a9cf417cb371921787f5957f8",
+      "runId": "53097134605",
+      "headSha": "ccb02798f25e07c3782aa68d2242eaf0a107a1dd",
       "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2027-01-01T05:39:01.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095654745"
+      "name": "Power Scraper",
+      "startedAt": "2027-01-01T05:53:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53097134605"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095858752"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53097558395"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T05:44:36.931Z",
+    "checkedAt": "2027-01-01T06:01:15.590Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -696,7 +733,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T05:44:36.931Z",
+    "checkedAt": "2027-01-01T06:01:15.591Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
