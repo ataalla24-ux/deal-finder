@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T21:20:54.905Z",
+  "generatedAt": "2027-01-01T21:56:38.450Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 30,
-    "allowed": 0,
+    "total": 31,
+    "allowed": 1,
     "blocked": 30,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -19,7 +19,6 @@
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
@@ -30,7 +29,7 @@
       "abgelaufen": 7,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 2
+      "sonstiges": 1
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -85,10 +84,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 3,
           "kein konkreter Deal": 2,
@@ -102,7 +101,7 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "sonstiges": 2
+          "sonstiges": 1
         }
       },
       "Wien Deals Combined Graph": {
@@ -116,7 +115,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17890722261510907",
+      "title": "Free tour: Jewish Traces and Hitler’s Vienna",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/Dhqu8rtIYlW/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2027-01-01T21:09:02.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-04T21:22:20.145Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -613,7 +630,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -630,10 +647,11 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
+      ],
       "sourceDate": "2027-01-01T14:11:14.998Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -683,8 +701,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 165,
-    "selected": 30,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -705,23 +723,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53201127881",
-    "headSha": "82e77c4f22b382142d8dcec41df259676b6b7566",
-    "checkoutSha": "82e77c4f22b382142d8dcec41df259676b6b7566",
-    "triggeringRun": {
-      "runId": "53199990852",
-      "headSha": "556ce3a4b0509a24c6f162a0f5016322ec731047",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-01T21:09:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53199990852"
-    },
-    "event": "workflow_run",
+    "runId": "53205337226",
+    "headSha": "6b0adf07854d085108e60a0fe9ed236d8b5f4e1a",
+    "checkoutSha": "6b0adf07854d085108e60a0fe9ed236d8b5f4e1a",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53201127881"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53205337226"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T21:20:54.930Z",
+    "checkedAt": "2027-01-01T21:57:04.814Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -823,7 +834,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T21:20:54.931Z",
+    "checkedAt": "2027-01-01T21:57:04.815Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
