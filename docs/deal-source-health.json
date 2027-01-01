@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T02:10:21.752Z",
+  "generatedAt": "2027-01-01T02:42:26.194Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T01:56:21.496Z",
+      "feedbackUpdatedAt": "2027-01-01T02:26:43.597Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 325,
-    "uniqueCandidates": 312,
-    "distinctCandidates": 318,
+    "totalCandidates": 328,
+    "uniqueCandidates": 315,
+    "distinctCandidates": 321,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -614,6 +614,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 68,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 64,
+        "totalDeals": 2
       },
       {
         "sourceKey": "firecrawl2",
@@ -642,6 +648,12 @@
         "totalDeals": 4
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "missionFitScore": 63,
@@ -652,47 +664,41 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 1
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 81,
-        "totalDeals": 66,
+        "coverageScore": 82,
+        "totalDeals": 68,
         "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 48,
+        "coverageScore": 47,
         "totalDeals": 25,
         "fresh1dCount": 19
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 40,
+        "coverageScore": 39,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 38,
+        "coverageScore": 37,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 37,
+        "coverageScore": 36,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -733,14 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 66
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 55,
-        "totalDeals": 4
+        "sourceWeightScore": 56,
+        "totalDeals": 68
       },
       {
         "sourceKey": "wien-combined",
@@ -749,16 +749,22 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 54,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
         "sourceWeightScore": 52,
-        "totalDeals": 1
+        "totalDeals": 2
       }
     ],
     "topSourcesToFix": [
@@ -940,6 +946,84 @@
       "sourceWeightScore": 54
     },
     {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥙 NEU 2027: ALL YOU LOVE TO EAT BRUNCH! ❤️ Orientalische Köstlichkeiten treffen auf Wiener Klassiker - und ma",
+        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2027-01-01T02:40:04.001Z",
+        "finishedAt": "2027-01-01T02:40:55.576Z",
+        "observedAt": "2027-01-01T02:40:55.576Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 3,
+          "freshlyVerified": 1,
+          "retained": 1
+        },
+        "lastSuccessfulAt": "2027-01-01T02:40:55.576Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 64,
+      "missionFitScore": 63,
+      "coverageScore": 12,
+      "precisionScore": 60,
+      "sourceWeightScore": 52
+    },
+    {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
@@ -1114,20 +1198,20 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 66,
-      "uniqueDeals": 58,
+      "totalDeals": 68,
+      "uniqueDeals": 60,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 9,
-      "fresh7dCount": 64,
-      "viennaCount": 56,
-      "foodDrinkCount": 26,
-      "promoCount": 32,
+      "fresh7dCount": 66,
+      "viennaCount": 58,
+      "foodDrinkCount": 28,
+      "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "PLATZ 2 MEINER MEISTGESEHENEN REELS 2026 ✨ Alles habe ich über Jurassic Fruit bestellt :) Mit dem Code „LISA“ gibt es einen kleinen Rabatt",
-        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
-        "👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · +43 2232 76639"
+        "Lunch menu €10.80–€14.80, including a soup of the day; add homemade iced tea for €2.",
+        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!",
+        "PLATZ 2 MEINER MEISTGESEHENEN REELS 2026 ✨ Alles habe ich über Jurassic Fruit bestellt :) Mit dem Code „LISA“ gibt es einen kleinen Rabatt"
       ],
       "lastRun": {
         "status": "degraded",
@@ -1162,15 +1246,15 @@
       "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 1,
-      "viennaRate": 0.8,
+      "viennaRate": 0.9,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.8,
+      "averageQualityScore": 85.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 23
+          "count": 24
         },
         {
           "value": "shopping",
@@ -1196,11 +1280,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 37
+          "count": 38
         },
         {
           "value": "gratis",
-          "count": 29
+          "count": 30
         }
       ],
       "issues": [
@@ -1209,10 +1293,10 @@
         "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 42,
-      "coverageScore": 81,
-      "precisionScore": 57,
-      "sourceWeightScore": 55
+      "missionFitScore": 44,
+      "coverageScore": 82,
+      "precisionScore": 60,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -1403,9 +1487,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 56,
-      "coverageScore": 18,
+      "coverageScore": 17,
       "precisionScore": 70,
-      "sourceWeightScore": 50
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "firecrawl4",
@@ -1499,9 +1583,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 69,
-      "coverageScore": 17,
+      "coverageScore": 16,
       "precisionScore": 76,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "events",
@@ -1571,7 +1655,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 39,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1639,7 +1723,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 37,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1707,9 +1791,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gottesdienste",
@@ -1775,7 +1859,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1886,7 +1970,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -1965,7 +2049,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 48,
+      "coverageScore": 47,
       "precisionScore": 24,
       "sourceWeightScore": 27
     },
@@ -2773,79 +2857,6 @@
       "coverageScore": 12,
       "precisionScore": 64,
       "sourceWeightScore": 36
-    },
-    {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
-      ],
-      "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": null,
-        "finishedAt": null,
-        "observedAt": "2026-12-31T20:10:38.652Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {},
-        "lastSuccessfulAt": "2026-12-31T13:40:26.196Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 95,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 11,
-      "precisionScore": 60,
-      "sourceWeightScore": 41
     },
     {
       "sourceKey": "tiktok",
