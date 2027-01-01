@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T23:30:34.407Z",
+  "checkedAt": "2027-01-01T23:35:06.766Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-31T23:30:34.407Z",
-      "untilExclusive": "2027-01-01T23:30:34.407Z",
+      "from": "2026-12-31T23:35:06.766Z",
+      "untilExclusive": "2027-01-01T23:35:06.766Z",
       "total": {
         "slack": 3,
         "approved": 0,
@@ -72,8 +72,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-18T23:30:34.407Z",
-      "untilExclusive": "2027-01-01T23:30:34.407Z",
+      "from": "2026-12-18T23:35:06.766Z",
+      "untilExclusive": "2027-01-01T23:35:06.766Z",
       "total": {
         "slack": 100,
         "approved": 13,
@@ -292,9 +292,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2027-01-01T23:27:22.682Z",
-    "inventoryCandidates": 338,
-    "inventoryDistinct": 330,
+    "observedAt": "2027-01-01T23:32:00.312Z",
+    "inventoryCandidates": 337,
+    "inventoryDistinct": 329,
     "sources": [
       {
         "source": "wien-combined",
@@ -765,24 +765,6 @@
         }
       },
       {
-        "source": "instagram-apify",
-        "label": "Apify Instagram",
-        "observedAt": "2027-01-01T15:55:31.279Z",
-        "startedAt": null,
-        "finishedAt": null,
-        "outcome": "deferred",
-        "freshness": "fresh",
-        "collectorCounts": {},
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "tiktok-browser",
         "label": "TikTok Browser",
         "observedAt": null,
@@ -798,6 +780,28 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "instagram-apify",
+        "label": "Apify Instagram",
+        "observedAt": "2027-01-01T23:25:36.041Z",
+        "startedAt": "2027-01-01T23:25:07.196Z",
+        "finishedAt": "2027-01-01T23:25:36.041Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "checkedPosts": 1,
+          "freshlyVerified": 0,
+          "retained": 1
+        },
+        "matched": {
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -986,8 +990,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2027-01-01T23:28:56.732Z",
-    "runId": "53215843464",
+    "observedAt": "2027-01-01T23:33:32.596Z",
+    "runId": "53216055858",
     "checked": 30,
     "sourceValid": 0,
     "blocked": 30,
