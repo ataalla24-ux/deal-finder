@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T00:56:10.021Z",
+  "generatedAt": "2027-01-01T01:33:59.092Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 23,
+    "total": 24,
     "allowed": 0,
-    "blocked": 23,
+    "blocked": 24,
     "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
-      "nicht eindeutig in Wien": 7,
+      "nicht eindeutig in Wien": 8,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
@@ -23,7 +23,7 @@
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
-      "nicht Wien": 7,
+      "nicht Wien": 8,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 7,
@@ -72,21 +72,22 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 3,
-        "allowed": 0,
-        "blocked": 3,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein konkreter Deal": 3
-        }
-      },
-      "Meta Instagram Hashtag API": {
         "total": 5,
         "allowed": 0,
         "blocked": 5,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 3,
+          "nicht Wien": 1,
+          "kein konkreter Deal": 4
+        }
+      },
+      "Meta Instagram Hashtag API": {
+        "total": 4,
+        "allowed": 0,
+        "blocked": 4,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein konkreter Deal": 2,
           "abgelaufen": 1,
           "nicht Wien": 1,
           "älter als 7 Tage": 1
@@ -328,6 +329,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18661393483006308",
+      "title": "PLATZ 2 MEINER MEISTGESEHENEN REELS 2026 ✨ Alles habe ich über Jurassic Fruit bestellt :) Mit dem Code „LISA“ gibt es einen kleinen Rabatt",
+      "brand": "Lisa Pestschansky",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhnO7lCOlZ-/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-31T12:31:33.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2027-01-04T01:04:02.869Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18117304562250172",
       "title": "Gratis-Eintritt zum Event bei @eatinvienna",
       "brand": "@eatinvienna",
@@ -369,8 +389,8 @@
     {
       "id": "meta-ig-18129121190069801",
       "title": "Neuer XXL Balkan-Grill in Wien 🔥 Ćevape mit Fladenbrot, Zwiebeln und Kajmak waren mein Favorit, und das Spanferkel gibts um 25 € das Kilo",
-      "brand": "Zlatno Ćoše Grill",
-      "source": "Meta Instagram Hashtag API",
+      "brand": "EatinVienna – Genuss in Wien",
+      "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/reel/DhnO8IaxHsF/",
       "reasons": [
         "kein konkretes Angebot erkennbar"
@@ -381,7 +401,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2027-01-03T22:28:10.292Z",
+      "expiryDate": "2027-01-04T01:04:02.869Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -480,7 +500,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 25,
-      "expiryDate": "2027-01-03T18:28:30.251Z",
+      "expiryDate": "2027-01-04T01:04:02.869Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -543,8 +563,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 158,
-    "selected": 23,
+    "input": 159,
+    "selected": 24,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -554,28 +574,35 @@
   "campaigns": [],
   "consumerOfferScreen": {
     "exclusions": {
-      "alcohol-offer": 3,
+      "alcohol-offer": 2,
       "paid-upsell-without-saving": 1
     },
     "held": {
       "promotion-without-saving": 4,
-      "price-without-offer": 9,
+      "price-without-offer": 6,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53065288593",
-    "headSha": "13a2e2203a936549319d442780b68c00798932a5",
-    "checkoutSha": "13a2e2203a936549319d442780b68c00798932a5",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53069602059",
+    "headSha": "d770b158209048596cf4900677cc9ec9b3074ba5",
+    "checkoutSha": "d770b158209048596cf4900677cc9ec9b3074ba5",
+    "triggeringRun": {
+      "runId": "53063060535",
+      "headSha": "5d2af650af6db44b633db975e9287fab3e655f71",
+      "event": "schedule",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-01T00:34:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53063060535"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53065288593"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53069602059"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T00:56:10.050Z",
+    "checkedAt": "2027-01-01T01:33:59.120Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -677,7 +704,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T00:56:10.051Z",
+    "checkedAt": "2027-01-01T01:33:59.121Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
