@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-31T20:55:24.565Z",
+  "generatedAt": "2027-01-01T09:25:29.952Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53036718680",
-    "headSha": "cc8e6db7815f0fcf4783ab355bad52b7464d6888",
-    "checkoutSha": "fb1964cd6248ed2f52e413256c918111c217d7db",
+    "runId": "53118921851",
+    "headSha": "bf855a1981c5303b6ec11af10b01ea1ff92f979c",
+    "checkoutSha": "a7553f6d4752a708339b5f670b453b7d2e68a3d6",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53036718680"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53118921851"
   },
   "purpose": "scan",
   "limits": {
@@ -25,7 +25,7 @@
     "reason": "",
     "plan": "FREE",
     "includedCreditUsd": 5,
-    "accountUsageUsd": 0.8246103132528079,
+    "accountUsageUsd": 0.8324724990364019,
     "accountLimitUsd": 5,
     "cycle": {
       "startAt": "2026-12-15T00:00:00.000Z",
@@ -37,27 +37,33 @@
   },
   "coverage": {
     "status": "available",
-    "considered": 174,
+    "considered": 171,
     "addedGuides": 122,
-    "verifiedMerchants": 8,
+    "verifiedMerchants": 5,
     "blocked": 0,
     "metaHeld": 14,
     "apifyHeld": 2,
     "apifyRecent": 0,
-    "metaChecked24h": 158,
+    "metaChecked24h": 155,
     "gaps": 0
   },
   "selectedSources": [
     {
-      "key": "hashtag:neueroeffnungwien",
+      "key": "hashtag:esseninwien",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/neueroeffnungwien/",
+      "url": "https://www.instagram.com/explore/tags/esseninwien/",
       "priority": 0
     },
     {
-      "key": "hashtag:wienisst",
+      "key": "hashtag:wienfood",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/wienisst/",
+      "url": "https://www.instagram.com/explore/tags/wienfood/",
+      "priority": 0
+    },
+    {
+      "key": "hashtag:wienpizza",
+      "kind": "hashtag",
+      "url": "https://www.instagram.com/explore/tags/wienpizza/",
       "priority": 0
     },
     {
@@ -68,14 +74,14 @@
     }
   ],
   "status": "partial",
-  "fetchedRecords": 3,
+  "fetchedRecords": 4,
   "freshAcceptedDeals": 0,
   "pendingDeals": 0,
   "unchangedPosts": 0,
   "duplicatePosts": 0,
   "providerErrors": 0,
   "emptySourceRecords": 0,
-  "ocrCalls": 1,
+  "ocrCalls": 0,
   "candidateAudit": [
     {
       "key": "instagram:DhI9t9cRX15",
@@ -162,6 +168,18 @@
       "imagesChecked": 1
     },
     {
+      "key": "instagram:DFqGpjZspkT",
+      "url": "https://www.instagram.com/p/DFqGpjZspkT/",
+      "ownerUsername": "minamoreaux",
+      "status": "pending",
+      "reason": "post-older-than-seven-days",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0,
+      "images": 1,
+      "imagesChecked": 0
+    },
+    {
       "key": "instagram:Dhc-9_2KI26",
       "url": "https://www.instagram.com/p/Dhc-9_2KI26/",
       "ownerUsername": "german.doener.house",
@@ -210,6 +228,18 @@
       "imagesChecked": 0
     },
     {
+      "key": "instagram:Dd9q5ytjE3T",
+      "url": "https://www.instagram.com/p/Dd9q5ytjE3T/",
+      "ownerUsername": "1000thingsinvienna",
+      "status": "pending",
+      "reason": "post-older-than-seven-days",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0,
+      "images": 8,
+      "imagesChecked": 0
+    },
+    {
       "key": "instagram:DQBgr7HDOaX",
       "url": "https://www.instagram.com/p/DQBgr7HDOaX/",
       "ownerUsername": "akakiko_official",
@@ -223,27 +253,27 @@
     }
   ],
   "processing": {
-    "opening": 73,
-    "received": 3,
-    "added": 3,
-    "repeated": 0,
+    "opening": 76,
+    "received": 4,
+    "added": 2,
+    "repeated": 2,
     "closed": 0,
     "merged": 0,
-    "pending": 76,
+    "pending": 78,
     "awaitingDelivery": 0
   },
   "openMedia": 6,
   "actorRuns": [
     {
-      "id": "6XxIQc50K665MeaKR",
+      "id": "Ohl7CBl2OuK5gxId8",
       "actorId": "apify~instagram-hashtag-scraper",
       "build": "0.0.789",
-      "reportedChargeUsd": 0
+      "reportedChargeUsd": 0.0104
     }
   ],
   "batchErrors": [],
   "datasetProviderErrors": 0,
-  "reportedChargeUsd": 0,
+  "reportedChargeUsd": 0.0104,
   "tools": {
     "tesseract": true,
     "ffmpeg": false,
@@ -251,30 +281,39 @@
   },
   "sources": [
     {
-      "key": "hashtag:neueroeffnungwien",
-      "lastAttemptAt": "2026-12-31T20:55:24.565Z",
-      "postsReturned": 1,
+      "key": "hashtag:esseninwien",
+      "lastAttemptAt": "2027-01-01T09:25:29.952Z",
       "status": "stale-results",
+      "postsReturned": 1,
       "consecutiveFailures": 0,
       "consecutiveEmpty": 3,
-      "retryAt": "2027-01-07T20:55:24.565Z"
+      "retryAt": "2027-01-08T09:25:29.952Z"
     },
     {
-      "key": "hashtag:wienisst",
-      "lastAttemptAt": "2026-12-31T20:55:24.565Z",
+      "key": "hashtag:wienfood",
+      "lastAttemptAt": "2027-01-01T09:25:29.952Z",
       "postsReturned": 1,
       "status": "stale-results",
       "consecutiveFailures": 0,
-      "retryAt": "2027-01-07T20:55:24.565Z",
+      "retryAt": "2027-01-08T09:25:29.952Z",
       "consecutiveEmpty": 3
     },
     {
-      "key": "hashtag:wienkaffee",
-      "lastAttemptAt": "2026-12-31T20:55:24.565Z",
+      "key": "hashtag:wienpizza",
+      "lastAttemptAt": "2027-01-01T09:25:29.952Z",
       "postsReturned": 1,
-      "status": "posts-returned",
-      "consecutiveEmpty": 0,
-      "retryAt": "",
+      "status": "stale-results",
+      "consecutiveEmpty": 3,
+      "retryAt": "2027-01-08T09:25:29.952Z",
+      "consecutiveFailures": 0
+    },
+    {
+      "key": "hashtag:wienkaffee",
+      "lastAttemptAt": "2027-01-01T09:25:29.952Z",
+      "postsReturned": 1,
+      "status": "stale-results",
+      "consecutiveEmpty": 1,
+      "retryAt": "2027-01-03T09:25:29.952Z",
       "consecutiveFailures": 0
     }
   ]

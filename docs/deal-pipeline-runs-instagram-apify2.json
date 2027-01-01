@@ -2,9 +2,96 @@
   "schemaVersion": 1,
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
-  "updatedAt": "2026-12-31T20:55:44.128Z",
+  "updatedAt": "2027-01-01T09:25:48.540Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "53118921851",
+        "headSha": "bf855a1981c5303b6ec11af10b01ea1ff92f979c",
+        "checkoutSha": "a7553f6d4752a708339b5f670b453b7d2e68a3d6",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53118921851"
+      },
+      "runId": "instagram-apify2-2027-01-01T09:25:48.540Z",
+      "sourceKey": "instagram-apify2",
+      "sourceLabel": "Apify 2 Vienna Food Discovery",
+      "status": "completed-with-errors",
+      "startedAt": "2027-01-01T09:25:29.952Z",
+      "finishedAt": "2027-01-01T09:25:48.540Z",
+      "durationMs": 18588,
+      "outputFile": "docs/deals-pending-instagram-apify2.json",
+      "counts": {
+        "rawCandidates": 4,
+        "normalizedCandidates": 14,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "pendingDeals": 0,
+        "unchangedPosts": 0,
+        "providerErrors": 0,
+        "emptySourceRecords": 0,
+        "batchErrors": [],
+        "ocrCalls": 0,
+        "sources": [
+          {
+            "key": "hashtag:esseninwien",
+            "lastAttemptAt": "2027-01-01T09:25:29.952Z",
+            "status": "stale-results",
+            "postsReturned": 1,
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 3,
+            "retryAt": "2027-01-08T09:25:29.952Z"
+          },
+          {
+            "key": "hashtag:wienfood",
+            "lastAttemptAt": "2027-01-01T09:25:29.952Z",
+            "postsReturned": 1,
+            "status": "stale-results",
+            "consecutiveFailures": 0,
+            "retryAt": "2027-01-08T09:25:29.952Z",
+            "consecutiveEmpty": 3
+          },
+          {
+            "key": "hashtag:wienpizza",
+            "lastAttemptAt": "2027-01-01T09:25:29.952Z",
+            "postsReturned": 1,
+            "status": "stale-results",
+            "consecutiveEmpty": 3,
+            "retryAt": "2027-01-08T09:25:29.952Z",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "hashtag:wienkaffee",
+            "lastAttemptAt": "2027-01-01T09:25:29.952Z",
+            "postsReturned": 1,
+            "status": "stale-results",
+            "consecutiveEmpty": 1,
+            "retryAt": "2027-01-03T09:25:29.952Z",
+            "consecutiveFailures": 0
+          }
+        ]
+      },
+      "constraints": {
+        "profiles": 22,
+        "hashtags": 4,
+        "perSource": 1,
+        "posts": 26,
+        "ocrPosts": 8,
+        "dailyUsd": 0.15,
+        "cycleUsd": 4.65
+      },
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -20465,309 +20552,6 @@
           {
             "key": "hashtag:viennafood",
             "lastAttemptAt": "2026-11-04T22:43:32.421Z",
-            "postsReturned": 1,
-            "status": "posts-returned",
-            "consecutiveFailures": 0,
-            "retryAt": "",
-            "consecutiveEmpty": 0
-          }
-        ]
-      },
-      "constraints": {
-        "profiles": 22,
-        "hashtags": 4,
-        "perSource": 1,
-        "posts": 26,
-        "ocrPosts": 8,
-        "dailyUsd": 0.15,
-        "cycleUsd": 4.65
-      },
-      "errors": []
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "instagram-apify2-2026-11-04T13:09:58.587Z",
-      "sourceKey": "instagram-apify2",
-      "sourceLabel": "Apify 2 Vienna Food Discovery",
-      "status": "completed-with-errors",
-      "startedAt": "2026-11-04T13:09:08.180Z",
-      "finishedAt": "2026-11-04T13:09:58.587Z",
-      "durationMs": 50407,
-      "outputFile": "docs/deals-pending-instagram-apify2.json",
-      "counts": {
-        "rawCandidates": 26,
-        "normalizedCandidates": 2,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 0,
-        "rejectedDeals": 2
-      },
-      "rejectedByReason": {
-        "no-consumer-food-benefit": 2
-      },
-      "rejectedSamples": [
-        {
-          "reason": "no-consumer-food-benefit",
-          "deal": {
-            "id": "",
-            "title": "",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfUg6F7DEYU/",
-            "source": "",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-consumer-food-benefit",
-          "deal": {
-            "id": "",
-            "title": "",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfUfnj5HSlH/",
-            "source": "",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "pendingDeals": 0,
-        "unchangedPosts": 2,
-        "providerErrors": 22,
-        "emptySourceRecords": 0,
-        "ocrCalls": 2,
-        "sources": [
-          {
-            "key": "profile:behalal.official",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "consecutiveEmpty": 0,
-            "retryAt": "2026-12-04T13:09:08.180Z"
-          },
-          {
-            "key": "profile:viennawurstelstand",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "consecutiveEmpty": 0,
-            "retryAt": "2026-12-04T13:09:08.180Z"
-          },
-          {
-            "key": "profile:baeckereidermann",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "consecutiveEmpty": 0,
-            "retryAt": "2026-12-04T13:09:08.180Z"
-          },
-          {
-            "key": "profile:cafehummel1080",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "consecutiveEmpty": 0,
-            "retryAt": "2026-12-04T13:09:08.180Z"
-          },
-          {
-            "key": "profile:centimeter_vienna",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "consecutiveEmpty": 0,
-            "retryAt": "2026-12-04T13:09:08.180Z"
-          },
-          {
-            "key": "profile:ciosgrill",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "status": "not-found",
-            "postsReturned": 0,
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:foodiewien",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "status": "not-found",
-            "postsReturned": 0,
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:tastyfood.vienna",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "status": "not-found",
-            "postsReturned": 0,
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:hotline_5",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:zushimarket",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:german.doener.house",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:woa.vienna",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:xo_grill",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:2ndstreetburger",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:seelokaya",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:blumencafe.wien",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:framburi_fries",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:ghettosmash_",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:naanbrueder",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:cafe_wirr",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:lebaron.wien",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "profile:pizzeriapummaro",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 0,
-            "status": "not-found",
-            "consecutiveFailures": 1,
-            "retryAt": "2026-12-04T13:09:08.180Z",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "hashtag:wienisst",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 1,
-            "status": "posts-returned",
-            "consecutiveFailures": 0,
-            "retryAt": "",
-            "consecutiveEmpty": 0
-          },
-          {
-            "key": "hashtag:esseninwien",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "status": "posts-returned",
-            "postsReturned": 1,
-            "consecutiveFailures": 0,
-            "consecutiveEmpty": 0,
-            "retryAt": ""
-          },
-          {
-            "key": "hashtag:gratiswien",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
-            "postsReturned": 1,
-            "status": "posts-returned",
-            "consecutiveFailures": 0,
-            "consecutiveEmpty": 0,
-            "retryAt": ""
-          },
-          {
-            "key": "hashtag:viennafood",
-            "lastAttemptAt": "2026-11-04T13:09:08.180Z",
             "postsReturned": 1,
             "status": "posts-returned",
             "consecutiveFailures": 0,
