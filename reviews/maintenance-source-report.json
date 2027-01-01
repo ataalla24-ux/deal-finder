@@ -20,18 +20,36 @@
     },
     {
       "id": "meta-ig-17957451630296459",
-      "status": "unverified",
-      "reason": "current-offer-proof-stale-or-unbound",
-      "deferred": {
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
+      "status": "confirmed",
+      "reason": "current-super-deals-confirmed",
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2027-01-01T20:13:59.358Z",
+        "checkedAt": "2027-01-01T20:13:59.358Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "correctionLineage": {
+        "version": 1,
+        "dealId": "meta-ig-17957451630296459",
+        "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "sourceKind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "approvedAt": "2026-11-19T14:49:43.789Z",
+        "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+        "checkedAt": "2027-01-01T20:13:59.358Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 0,
-  "checkedAt": "2027-01-01T12:27:31.540Z",
+  "lieferandoPriorityRequests": 1,
+  "checkedAt": "2027-01-01T20:13:57.763Z",
   "missingDescriptions": 3,
-  "offerPageAttempts": 4,
+  "offerPageAttempts": 3,
   "sourceRequests": 5,
   "sourceRotation": {
     "due": [
@@ -41,17 +59,16 @@
       "benefit-drei-plus-bc9830c4ee323086",
       "wien-20261230-leopold-museum",
       "wien-20261230-mumok",
-      "g2-1hlgnly",
-      "wien-20261230-belvedere"
+      "wien-20261230-belvedere",
+      "benefit-drei-plus-1m300u0",
+      "benefit-drei-plus-1g2bha9",
+      "benefit-drei-plus-aekytk",
+      "g2-1hlgnly"
     ],
-    "prioritizedRetry": "g2-1hlgnly",
-    "refreshed": [],
+    "refreshed": [
+      "benefit-drei-plus-1c1f9cab861670a1"
+    ],
     "waiting": [
-      {
-        "id": "benefit-drei-plus-1c1f9cab861670a1",
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      },
       {
         "id": "benefit-drei-plus-1ivo36q",
         "reason": "run-request-budget",
@@ -78,14 +95,29 @@
         "nextAttemptAt": null
       },
       {
-        "id": "g2-1hlgnly",
-        "reason": "source-http-403",
-        "nextAttemptAt": "2027-01-02T12:27:31.540Z"
+        "id": "wien-20261230-belvedere",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
       },
       {
-        "id": "wien-20261230-belvedere",
-        "reason": "source-cooldown",
-        "nextAttemptAt": "2027-01-01T12:30:27.770Z"
+        "id": "benefit-drei-plus-1m300u0",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "benefit-drei-plus-1g2bha9",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "benefit-drei-plus-aekytk",
+        "reason": "run-request-budget",
+        "nextAttemptAt": null
+      },
+      {
+        "id": "g2-1hlgnly",
+        "reason": "host-pause",
+        "nextAttemptAt": "2027-01-02T12:27:31.540Z"
       }
     ]
   },
