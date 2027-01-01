@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T11:57:15.682Z",
+  "checkedAt": "2027-01-01T12:09:59.669Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 10,
-    "original": 24,
+    "current": 7,
+    "original": 26,
     "partial": 86,
     "conflict": 0,
     "information": 4,
-    "open": 114,
+    "open": 116,
     "missingEvidence": 86,
     "informationReview": 4,
     "rows": [
@@ -344,14 +344,6 @@
         "verifiedAt": null
       },
       {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2026-12-31T11:59:30.204Z"
-      },
-      {
         "id": "fc4g-1f2mc3",
         "level": "original",
         "kind": "official-opening-offer",
@@ -473,9 +465,9 @@
       },
       {
         "id": "g2-31pd49",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "3853d009431a3f7c30e1521fdbdd02175f2ba547d24df5c2f75f76518474ad57",
         "verifiedAt": "2026-12-31T11:59:28.635Z"
       },
@@ -529,9 +521,9 @@
       },
       {
         "id": "b1-s5vhj5",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
         "verifiedAt": "2026-12-31T11:59:28.635Z"
       },
@@ -1080,7 +1072,7 @@
   },
   "inputFeedVersion": "ff1-21facb030b63da51a1cf",
   "assessedCount": 124,
-  "finalCount": 124,
+  "finalCount": 123,
   "assessedIds": [
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
@@ -1249,7 +1241,6 @@
     "meta-ig-18135640468834453",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "fc4g-vqsqje",
     "g2-1hlgnly",
@@ -1333,7 +1324,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "4e2a47e68011f2edc9ea10df992d7f1b40d5f14bdc1d4bb89ce81dc5ac19715c",
+  "finalAssessedCoreHash": "620380f92a20ce4385688f65cb8140c49a7af38674e747cfb5785cbbe330f750",
   "source": [
     {
       "id": "meta-ig-18197727475407221",
@@ -1997,21 +1988,6 @@
     },
     {
       "id": "merchant-web-ffa1ce705e966323ca5d",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17957451630296459",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -3998,11 +3974,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17957451630296459",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "fc4g-1f2mc3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5229,11 +5200,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 124,
+      "assessedCount": 123,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 124,
+      "keptCount": 123,
       "assessments": [
         {
           "id": "meta-ig-18197727475407221",
@@ -5477,12 +5448,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -5984,35 +5949,22 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [],
+  "quarantined": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "kind": "lieferando-current-offer-unverified",
+      "decision": {
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
+      }
+    }
+  ],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "verifiedAt": "2026-12-31T11:59:30.204Z",
-          "checkedAt": "2026-12-31T11:59:30.204Z",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "currentRead": true
-        },
-        "correctionLineage": {
-          "version": 1,
-          "dealId": "meta-ig-17957451630296459",
-          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
-          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-          "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "sourceKind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "approvedAt": "2026-11-19T14:49:43.789Z",
-          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-          "checkedAt": "2026-12-31T11:59:30.204Z"
-        }
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
       }
     ],
     "restored": [],
@@ -6057,7 +6009,6 @@
     "meta-ig-18135640468834453",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "fc4g-vqsqje",
     "g2-1hlgnly",
