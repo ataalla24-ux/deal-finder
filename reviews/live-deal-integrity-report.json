@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T12:09:59.669Z",
+  "checkedAt": "2027-01-01T12:31:32.861Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 7,
-    "original": 26,
+    "current": 10,
+    "original": 23,
     "partial": 86,
     "conflict": 0,
     "information": 4,
-    "open": 116,
+    "open": 113,
     "missingEvidence": 86,
     "informationReview": 4,
     "rows": [
@@ -26,7 +26,7 @@
         "level": "partial",
         "kind": "instagram-graph",
         "reason": "instagram-creator-not-merchant",
-        "receipt": "e97af5f2f9377cde83ce3c98634cabd6f7d2e0dbf93240137eeb873bb95c1384",
+        "receipt": "75ba45656661c1160d33471fabae7a646fcc2430fd0aeeb257448d18c226ccf5",
         "verifiedAt": null
       },
       {
@@ -433,11 +433,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2027-01-01T12:27:31.540Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -465,11 +465,11 @@
       },
       {
         "id": "g2-31pd49",
-        "level": "original",
+        "level": "current",
         "kind": "official-food-offer-block",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "3853d009431a3f7c30e1521fdbdd02175f2ba547d24df5c2f75f76518474ad57",
-        "verifiedAt": "2026-12-31T11:59:28.635Z"
+        "verifiedAt": "2027-01-01T12:27:31.540Z"
       },
       {
         "id": "benefit-drei-plus-1m300u0",
@@ -521,11 +521,11 @@
       },
       {
         "id": "b1-s5vhj5",
-        "level": "original",
+        "level": "current",
         "kind": "official-food-offer-block",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
-        "verifiedAt": "2026-12-31T11:59:28.635Z"
+        "verifiedAt": "2027-01-01T12:27:31.540Z"
       },
       {
         "id": "top-6",
@@ -1070,8 +1070,8 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-21facb030b63da51a1cf",
-  "assessedCount": 124,
+  "inputFeedVersion": "ff1-dddaf686d0b453d90a4d",
+  "assessedCount": 123,
   "finalCount": 123,
   "assessedIds": [
     "meta-ig-18197727475407221",
@@ -1115,7 +1115,6 @@
     "meta-ig-18135640468834453",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "fc4g-vqsqje",
     "g2-1hlgnly",
@@ -1324,7 +1323,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "620380f92a20ce4385688f65cb8140c49a7af38674e747cfb5785cbbe330f750",
+  "finalAssessedCoreHash": "908f3a3f6c48dd05df92dcf4751dd17229f9aa0dcdf093759e39a38e589a1b3f",
   "source": [
     {
       "id": "meta-ig-18197727475407221",
@@ -2182,7 +2181,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -2193,7 +2192,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2027-01-01T12:27:31.540Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -4446,11 +4452,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 124,
+      "assessedCount": 123,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 124,
+      "keptCount": 123,
       "assessments": [
         {
           "id": "meta-ig-18197727475407221",
@@ -4694,12 +4700,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -5949,24 +5949,9 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "kind": "lieferando-current-offer-unverified",
-      "decision": {
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    }
-  ],
+  "quarantined": [],
   "lieferando": {
-    "assessments": [
-      {
-        "id": "meta-ig-17957451630296459",
-        "status": "unverified",
-        "reason": "current-offer-proof-stale-or-unbound"
-      }
-    ],
+    "assessments": [],
     "restored": [],
     "maxAgeHours": 24
   },
@@ -6018,7 +6003,6 @@
     "benefit-drei-plus-1c1f9cab861670a1",
     "g2-awsiz4",
     "igap-jppeps",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-171hxsm",
     "benefit-magenta-moments-oz9vs",
