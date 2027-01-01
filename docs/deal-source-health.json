@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T09:23:35.455Z",
+  "generatedAt": "2027-01-01T09:29:22.120Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T08:57:28.635Z",
+      "feedbackUpdatedAt": "2027-01-01T09:27:43.358Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -613,12 +613,6 @@
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 67,
-        "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "healthScore": 64,
         "totalDeals": 2
       },
       {
@@ -761,10 +755,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
         "sourceWeightScore": 52,
-        "totalDeals": 2
+        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -944,84 +938,6 @@
       "coverageScore": 14,
       "precisionScore": 73,
       "sourceWeightScore": 57
-    },
-    {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥙 NEU 2027: ALL YOU LOVE TO EAT BRUNCH! ❤️ Orientalische Köstlichkeiten treffen auf Wiener Klassiker - und ma",
-        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2027-01-01T02:40:04.001Z",
-        "finishedAt": "2027-01-01T02:40:55.576Z",
-        "observedAt": "2027-01-01T02:40:55.576Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 3,
-          "freshlyVerified": 1,
-          "retained": 1
-        },
-        "lastSuccessfulAt": "2027-01-01T02:40:55.576Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 95,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 63,
-      "coverageScore": 12,
-      "precisionScore": 60,
-      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl2",
@@ -2784,6 +2700,80 @@
       "sourceWeightScore": 39
     },
     {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥙 NEU 2027: ALL YOU LOVE TO EAT BRUNCH! ❤️ Orientalische Köstlichkeiten treffen auf Wiener Klassiker - und ma",
+        "New year in Vienna is FREE 🎆, 31 Dec Free Silvesterpfad in the 1st district. Food stands open from 11:00, ORF"
+      ],
+      "lastRun": {
+        "status": "skipped",
+        "outcome": "deferred",
+        "startedAt": null,
+        "finishedAt": null,
+        "observedAt": "2027-01-01T09:25:39.483Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {},
+        "lastSuccessfulAt": "2027-01-01T02:40:55.576Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 63,
+      "coverageScore": 12,
+      "precisionScore": 60,
+      "sourceWeightScore": 42
+    },
+    {
       "sourceKey": "tiktok-browser",
       "file": "deals-pending-tiktok-browser.json",
       "inventoryAvailable": true,
@@ -3136,20 +3126,20 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-31T20:55:24.565Z",
-        "finishedAt": "2026-12-31T20:55:44.128Z",
-        "observedAt": "2026-12-31T20:55:44.128Z",
+        "startedAt": "2027-01-01T09:25:29.952Z",
+        "finishedAt": "2027-01-01T09:25:48.540Z",
+        "observedAt": "2027-01-01T09:25:48.540Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 3,
-          "normalizedCandidates": 12,
+          "rawCandidates": 4,
+          "normalizedCandidates": 14,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
           "rejectedDeals": 0
         },
-        "durationMs": 19563,
+        "durationMs": 18588,
         "rejectedByReason": {},
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"
