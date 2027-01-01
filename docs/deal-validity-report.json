@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T06:41:46.531Z",
+  "generatedAt": "2027-01-01T07:03:20.625Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 27,
+    "total": 28,
     "allowed": 0,
-    "blocked": 27,
+    "blocked": 28,
     "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
-      "nicht eindeutig in Wien": 11,
+      "nicht eindeutig in Wien": 12,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
@@ -19,11 +19,12 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
-      "nicht Wien": 11,
+      "nicht Wien": 12,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 7,
@@ -82,12 +83,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 6,
+        "total": 7,
         "allowed": 0,
-        "blocked": 6,
+        "blocked": 7,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "nicht Wien": 2,
+          "nicht Wien": 3,
           "kein konkreter Deal": 3,
           "abgelaufen": 1,
           "älter als 7 Tage": 1
@@ -330,6 +331,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-17972341281249860",
+      "title": "Kostenlos, mit Video-Korrektur in 48 Stunden",
+      "brand": "Training",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
+      "reasons": [
+        "nicht eindeutig in Wien"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2027-01-01T06:30:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-02-28",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18143451298635149",
       "title": "Gratis-Eintritt zum Event bei @coco_bar_vienna",
       "brand": "@coco_bar_vienna",
@@ -442,7 +462,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2027-01-04T02:24:39.892Z",
+      "expiryDate": "2027-01-04T06:29:09.983Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -569,7 +589,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T05:56:43.022Z",
@@ -619,8 +639,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 162,
-    "selected": 27,
+    "input": 163,
+    "selected": 28,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -633,7 +653,7 @@
       "alcohol-offer": 2
     },
     "held": {
-      "promotion-without-saving": 4,
+      "promotion-without-saving": 5,
       "price-without-offer": 5,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
@@ -641,16 +661,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53101792637",
-    "headSha": "607b1bfce96661adacbe3b2958a82c277a7534e2",
-    "checkoutSha": "607b1bfce96661adacbe3b2958a82c277a7534e2",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53104024707",
+    "headSha": "62c7573486e7805461349011705b21a98e9db1e8",
+    "checkoutSha": "62c7573486e7805461349011705b21a98e9db1e8",
+    "triggeringRun": {
+      "runId": "53095648486",
+      "headSha": "3cd2f1cbd59f776a9cf417cb371921787f5957f8",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-01T05:38:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095648486"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53101792637"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53104024707"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T06:41:46.558Z",
+    "checkedAt": "2027-01-01T07:03:20.645Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -725,7 +752,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T06:41:46.559Z",
+    "checkedAt": "2027-01-01T07:03:20.646Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

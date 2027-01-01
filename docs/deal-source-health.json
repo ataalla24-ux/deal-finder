@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T06:40:16.011Z",
+  "generatedAt": "2027-01-01T07:02:06.512Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T06:11:53.794Z",
+      "feedbackUpdatedAt": "2027-01-01T06:45:18.768Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 327,
-    "uniqueCandidates": 314,
-    "distinctCandidates": 320,
+    "totalCandidates": 329,
+    "uniqueCandidates": 316,
+    "distinctCandidates": 322,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -632,6 +632,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 62,
+        "totalDeals": 69
       }
     ],
     "topMissionSources": [
@@ -670,9 +676,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 83,
-        "totalDeals": 67,
-        "fresh1dCount": 10
+        "coverageScore": 85,
+        "totalDeals": 69,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
@@ -684,21 +690,21 @@
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 39,
+        "coverageScore": 38,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 37,
+        "coverageScore": 36,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 36,
+        "coverageScore": 35,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 67
+        "sourceWeightScore": 60,
+        "totalDeals": 69
       },
       {
         "sourceKey": "wien-combined",
@@ -838,7 +844,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -905,7 +910,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -1198,44 +1203,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 67,
-      "uniqueDeals": 59,
+      "totalDeals": 69,
+      "uniqueDeals": 61,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 10,
-      "fresh7dCount": 64,
-      "viennaCount": 56,
-      "foodDrinkCount": 28,
-      "promoCount": 35,
+      "fresh1dCount": 12,
+      "fresh7dCount": 66,
+      "viennaCount": 57,
+      "foodDrinkCount": 29,
+      "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!",
-        "Free, family-friendly Silvesterpfad trail",
-        "15 % auf Süßes & Snacks, Panettone, Pandoro & Cannoli –10 % auf Pasta, Saucen, Kaffee, Öl"
+        "Kostenlos, mit Video-Korrektur in 48 Stunden",
+        "Mittagsteller um 11,50 € von Montag bis Freitag",
+        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2027-01-01T05:06:53.488Z",
-        "finishedAt": "2027-01-01T05:34:20.070Z",
-        "observedAt": "2027-01-01T05:34:20.070Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2027-01-01T06:29:09.983Z",
+        "finishedAt": "2027-01-01T06:59:51.541Z",
+        "observedAt": "2027-01-01T06:59:51.541Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3433,
-          "freshlyVerified": 19,
-          "retained": 48,
-          "newCollectorIds": 0
+          "freshPostsFetched": 3995,
+          "freshlyVerified": 14,
+          "retained": 55,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2027-01-01T04:12:24.743Z"
+        "lastSuccessfulAt": "2027-01-01T06:59:51.541Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 2,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 76,
@@ -1244,17 +1249,17 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
+      "averageQualityScore": 86,
       "topCategories": [
         {
           "value": "essen",
-          "count": 24
+          "count": 25
         },
         {
           "value": "shopping",
@@ -1266,7 +1271,7 @@
         },
         {
           "value": "fitness",
-          "count": 4
+          "count": 5
         },
         {
           "value": "reisen",
@@ -1280,23 +1285,21 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 35
+          "count": 36
         },
         {
           "value": "gratis",
-          "count": 32
+          "count": 33
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
-      "missionFitScore": 42,
-      "coverageScore": 83,
-      "precisionScore": 57,
-      "sourceWeightScore": 55
+      "healthScore": 62,
+      "missionFitScore": 44,
+      "coverageScore": 85,
+      "precisionScore": 59,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "joe",
@@ -1656,7 +1659,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 39,
+      "coverageScore": 38,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1724,9 +1727,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "freikirchen",
@@ -1792,7 +1795,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1903,7 +1906,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 36,
+      "coverageScore": 35,
       "precisionScore": 47,
       "sourceWeightScore": 37
     },
@@ -1971,7 +1974,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -2153,9 +2156,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 25,
+      "coverageScore": 24,
       "precisionScore": 42,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "vienna-websites",
