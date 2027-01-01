@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T11:43:08.392Z",
+  "checkedAt": "2027-01-01T11:51:44.066Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-31T11:43:08.392Z",
-      "untilExclusive": "2027-01-01T11:43:08.392Z",
+      "from": "2026-12-31T11:51:44.066Z",
+      "untilExclusive": "2027-01-01T11:51:44.066Z",
       "total": {
         "slack": 5,
         "approved": 0,
@@ -72,8 +72,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-18T11:43:08.392Z",
-      "untilExclusive": "2027-01-01T11:43:08.392Z",
+      "from": "2026-12-18T11:51:44.066Z",
+      "untilExclusive": "2027-01-01T11:51:44.066Z",
       "total": {
         "slack": 106,
         "approved": 13,
@@ -195,21 +195,21 @@
         "asOf": "2027-01-01T11:36:14.480Z",
         "stale": false,
         "balanced": true,
-        "openOperational": 1237,
-        "openHistorical": 32438,
-        "openBlocked": 162,
-        "over24HoursOperational": 875,
-        "awaitingDelivery": 111,
+        "openOperational": 1337,
+        "openHistorical": 32340,
+        "openBlocked": 161,
+        "over24HoursOperational": 974,
+        "awaitingDelivery": 114,
         "archivedOnce": 2536,
         "groups": {
           "awaitingVienna": 459,
           "awaitingMedia": 180,
-          "awaitingOriginal": 108,
+          "awaitingOriginal": 107,
           "awaitingAdCreative": 14,
           "awaitingModelResponse": 12,
-          "retryLater": 13,
-          "candidateFollowUp": 16,
-          "review": 435
+          "retryLater": 15,
+          "candidateFollowUp": 17,
+          "review": 533
         }
       },
       "media": {
@@ -225,33 +225,33 @@
         "missingOriginal": 108
       },
       "repeatReads": {
-        "asOf": "2027-01-01T10:18:48.471Z",
+        "asOf": "2027-01-01T11:36:14.480Z",
         "stale": false,
         "control": {
-          "profiles": 2,
+          "profiles": 6,
           "scouts": 1,
-          "exactWeekday": 1,
-          "approaching": 0,
+          "exactWeekday": 3,
+          "approaching": 1,
           "shifted": 0,
-          "attempts": 2,
-          "reads": 2,
-          "nearTarget": 1,
-          "newerPosts": 0,
+          "attempts": 6,
+          "reads": 6,
+          "nearTarget": 0,
+          "newerPosts": 3,
           "withinHour": 0,
-          "lagMinutes": 0
+          "lagMinutes": 342
         },
         "timed": {
-          "profiles": 6,
+          "profiles": 8,
           "scouts": 0,
           "exactWeekday": 6,
           "approaching": 0,
           "shifted": 0,
-          "attempts": 6,
-          "reads": 6,
-          "nearTarget": 1,
-          "newerPosts": 2,
+          "attempts": 8,
+          "reads": 8,
+          "nearTarget": 2,
+          "newerPosts": 1,
           "withinHour": 0,
-          "lagMinutes": 306
+          "lagMinutes": 75
         }
       }
     },
@@ -264,13 +264,13 @@
     },
     "elapsedEndDates": 3,
     "media": {
-      "open": 456,
-      "over24h": 124,
+      "open": 501,
+      "over24h": 130,
       "fresh": true,
-      "postsFetched": 2256,
-      "analyzed": 0,
+      "postsFetched": 901,
+      "analyzed": 3,
       "ocr": 0,
-      "cached": 358,
+      "cached": 415,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -291,9 +291,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2027-01-01T11:40:09.549Z",
-    "inventoryCandidates": 326,
-    "inventoryDistinct": 319,
+    "observedAt": "2027-01-01T11:49:18.315Z",
+    "inventoryCandidates": 324,
+    "inventoryDistinct": 317,
     "sources": [
       {
         "source": "wien-combined",
@@ -376,24 +376,24 @@
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2027-01-01T10:41:14.076Z",
-        "startedAt": "2027-01-01T10:18:48.471Z",
-        "finishedAt": "2027-01-01T10:41:14.076Z",
+        "observedAt": "2027-01-01T11:47:19.947Z",
+        "startedAt": "2027-01-01T11:36:14.480Z",
+        "finishedAt": "2027-01-01T11:47:19.947Z",
         "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 2256,
-          "freshlyVerified": 12,
-          "retained": 54,
-          "newCollectorIds": 1
+          "freshPostsFetched": 901,
+          "freshlyVerified": 18,
+          "retained": 46,
+          "newCollectorIds": 0
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 1,
-          "currentVienna": null,
-          "confirmedSlack": 1,
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
           "confirmedApproved": 0,
-          "observedPublic": null
+          "observedPublic": 0
         }
       },
       {
@@ -988,8 +988,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2027-01-01T11:41:28.477Z",
-    "runId": "53133173914",
+    "observedAt": "2027-01-01T11:50:35.440Z",
+    "runId": "53134125416",
     "checked": 27,
     "sourceValid": 0,
     "blocked": 27,
@@ -1001,7 +1001,7 @@
       "expired": 7,
       "offer-not-proven": 7,
       "excluded-source": 1,
-      "other": 2
+      "other": 1
     },
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
