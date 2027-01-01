@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T03:25:24.956Z",
+  "generatedAt": "2027-01-01T04:10:03.138Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T03:04:10.204Z",
+      "feedbackUpdatedAt": "2027-01-01T03:50:02.844Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 323,
-    "uniqueCandidates": 310,
-    "distinctCandidates": 316,
+    "totalCandidates": 325,
+    "uniqueCandidates": 312,
+    "distinctCandidates": 318,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -671,34 +671,34 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 83,
-        "totalDeals": 65,
+        "totalDeals": 67,
         "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 48,
+        "coverageScore": 47,
         "totalDeals": 25,
         "fresh1dCount": 19
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 40,
+        "coverageScore": 39,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 38,
+        "coverageScore": 37,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 37,
+        "coverageScore": 36,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -739,20 +739,20 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 65
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 55,
-        "totalDeals": 4
+        "totalDeals": 67
       },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 54,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 54,
+        "totalDeals": 4
       },
       {
         "sourceKey": "tiktok",
@@ -1198,20 +1198,20 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 65,
-      "uniqueDeals": 57,
+      "totalDeals": 67,
+      "uniqueDeals": 59,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 10,
-      "fresh7dCount": 63,
-      "viennaCount": 54,
-      "foodDrinkCount": 26,
-      "promoCount": 32,
+      "fresh7dCount": 65,
+      "viennaCount": 56,
+      "foodDrinkCount": 27,
+      "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🎻 Weltklasse für 0 Euro!",
-        "PLATZ 2 MEINER MEISTGESEHENEN REELS 2026 ✨ Alles habe ich über Jurassic Fruit bestellt :) Mit dem Code „LISA“ gibt es einen kleinen Rabatt",
-        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!"
+        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!",
+        "Gratis-Eintritt zum Event bei @coco_bar_vienna",
+        "🎻 Weltklasse für 0 Euro!"
       ],
       "lastRun": {
         "status": "degraded",
@@ -1244,17 +1244,17 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.8,
+      "averageQualityScore": 86,
       "topCategories": [
         {
           "value": "essen",
-          "count": 23
+          "count": 24
         },
         {
           "value": "shopping",
@@ -1262,7 +1262,7 @@
         },
         {
           "value": "kultur",
-          "count": 7
+          "count": 8
         },
         {
           "value": "fitness",
@@ -1284,18 +1284,19 @@
         },
         {
           "value": "gratis",
-          "count": 29
+          "count": 31
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 44,
+      "missionFitScore": 42,
       "coverageScore": 83,
-      "precisionScore": 59,
-      "sourceWeightScore": 56
+      "precisionScore": 57,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
@@ -1583,9 +1584,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 69,
-      "coverageScore": 17,
+      "coverageScore": 16,
       "precisionScore": 76,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "events",
@@ -1655,7 +1656,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 40,
+      "coverageScore": 39,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1723,7 +1724,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 37,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1791,9 +1792,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 36,
       "precisionScore": 36,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gottesdienste",
@@ -1859,7 +1860,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1970,9 +1971,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 36,
+      "coverageScore": 35,
       "precisionScore": 50,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "gutscheine",
@@ -2049,7 +2050,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 48,
+      "coverageScore": 47,
       "precisionScore": 24,
       "sourceWeightScore": 27
     },
@@ -2152,7 +2153,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 42,
       "sourceWeightScore": 33
     },
@@ -2652,7 +2653,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 10,
+      "coverageScore": 9,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
