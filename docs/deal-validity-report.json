@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T18:01:37.197Z",
+  "generatedAt": "2027-01-01T18:13:35.815Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 30,
-    "allowed": 0,
+    "total": 31,
+    "allowed": 1,
     "blocked": 30,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -19,6 +19,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
@@ -29,7 +30,7 @@
       "abgelaufen": 7,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "sonstiges": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -84,10 +85,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 3,
           "kein konkreter Deal": 2,
@@ -101,12 +102,30 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "sonstiges": 1
+          "sonstiges": 2
         }
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17880430344594940",
+      "title": "Super Special: Diddi Cheese 8 €; Chicken Burger 9 €",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DhqQmruBAIU/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2027-01-01T16:43:53.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-04T17:25:33.474Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -622,7 +641,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -639,11 +658,10 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
+      "warnings": [],
       "sourceDate": "2027-01-01T14:11:14.998Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -673,8 +691,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 165,
-    "selected": 30,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -695,23 +713,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53176928942",
-    "headSha": "34f79dcecd65399cb74276836f8471f0632b7094",
-    "checkoutSha": "bdee160e1340bcc619cc476de25d2ef901511a25",
+    "runId": "53178452089",
+    "headSha": "21d6c7690cb139ddfdbfdee0d54a630e4b03a8df",
+    "checkoutSha": "21d6c7690cb139ddfdbfdee0d54a630e4b03a8df",
     "triggeringRun": {
-      "runId": "53176416300",
-      "headSha": "b2fb943bb853297257e236ee6d2cf1ec1d5e18f0",
+      "runId": "53178219323",
+      "headSha": "2ea5e2baeb42c93ed3b9dae87fcd54866a36f8a2",
       "event": "workflow_dispatch",
-      "name": "Firecrawl Key 2 - Food",
-      "startedAt": "2027-01-01T17:54:03.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53176416300"
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2027-01-01T18:08:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53178219323"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53176928942"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53178452089"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T18:01:37.223Z",
+    "checkedAt": "2027-01-01T18:14:04.666Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -813,7 +831,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T18:01:37.224Z",
+    "checkedAt": "2027-01-01T18:14:04.667Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
