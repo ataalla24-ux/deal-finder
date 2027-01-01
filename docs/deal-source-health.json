@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T10:30:15.417Z",
+  "generatedAt": "2027-01-01T10:43:24.353Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -626,6 +626,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 61,
+        "totalDeals": 66
       }
     ],
     "topMissionSources": [
@@ -664,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 80,
+        "coverageScore": 81,
         "totalDeals": 66,
-        "fresh1dCount": 8
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -731,16 +737,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 66
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 57,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 66
       },
       {
         "sourceKey": "firecrawl4",
@@ -832,7 +838,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -1118,40 +1123,40 @@
       "uniqueDeals": 58,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 8,
+      "fresh1dCount": 9,
       "fresh7dCount": 63,
-      "viennaCount": 54,
-      "foodDrinkCount": 28,
-      "promoCount": 35,
+      "viennaCount": 53,
+      "foodDrinkCount": 27,
+      "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "🇦🇹 Avusturya Interspar SALE 🏷️ İşaretli ürünlerde %50'ye varan indirim 🚗 Osann çocuk oto koltuğu yükseltici — 10 € 🥃 Paşabahçe 12 parça",
         "Kostenlos, mit Video-Korrektur in 48 Stunden",
-        "Mittagsteller um 11,50 € von Montag bis Freitag",
-        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!"
+        "Mittagsteller um 11,50 € von Montag bis Freitag"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2027-01-01T08:59:13.171Z",
-        "finishedAt": "2027-01-01T09:21:49.766Z",
-        "observedAt": "2027-01-01T09:21:49.766Z",
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2027-01-01T10:18:48.471Z",
+        "finishedAt": "2027-01-01T10:41:14.076Z",
+        "observedAt": "2027-01-01T10:41:14.076Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3023,
-          "freshlyVerified": 10,
-          "retained": 58,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2256,
+          "freshlyVerified": 12,
+          "retained": 54,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2027-01-01T06:59:51.541Z"
+        "lastSuccessfulAt": "2027-01-01T10:41:14.076Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 1,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 76,
@@ -1166,15 +1171,15 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
+      "averageQualityScore": 86.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 25
+          "count": 24
         },
         {
           "value": "shopping",
-          "count": 19
+          "count": 20
         },
         {
           "value": "kultur",
@@ -1195,24 +1200,23 @@
       ],
       "topTypes": [
         {
-          "value": "gratis",
-          "count": 33
+          "value": "rabatt",
+          "count": 34
         },
         {
-          "value": "rabatt",
-          "count": 33
+          "value": "gratis",
+          "count": 32
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 50,
+      "healthScore": 61,
       "missionFitScore": 42,
-      "coverageScore": 80,
+      "coverageScore": 81,
       "precisionScore": 57,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
