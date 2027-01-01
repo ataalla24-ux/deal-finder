@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T16:04:33.099Z",
+  "generatedAt": "2027-01-01T16:14:14.841Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2027-01-01T09:44:01.231Z",
+        "observedAt": "2027-01-01T16:13:10.870Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2027-01-02T02:40:36.917Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2027-01-01T09:44:01.231Z",
+        "observedAt": "2027-01-01T16:13:10.870Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2027-01-01T09:44:01.231Z",
+        "observedAt": "2027-01-01T16:13:10.870Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -729,16 +729,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 71,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 67,
         "totalDeals": 8
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 66,
+        "totalDeals": 7
       }
     ],
     "topWeightedSources": [
@@ -1429,24 +1429,24 @@
       "fresh1dCount": 1,
       "fresh7dCount": 7,
       "viennaCount": 7,
-      "foodDrinkCount": 4,
+      "foodDrinkCount": 3,
       "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mittagsteller um 11,50 € im Restaurant ROTH",
-        "Gratis-Videokorrektur für eine Kraftübung",
-        "1+1 Döner gratis an Silvester"
+        "1+1 Döner gratis an Silvester",
+        "Bis zu 50 % Rabatt im Winterschlussverkauf"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2027-01-01T09:44:01.231Z",
-        "observedAt": "2027-01-01T09:44:01.231Z",
+        "finishedAt": "2027-01-01T16:13:10.870Z",
+        "observedAt": "2027-01-01T16:13:10.870Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 11,
+          "discoveredCandidates": 8,
           "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1469,17 +1469,21 @@
       "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.6,
+      "foodDrinkRate": 0.4,
       "promoRate": 0.7,
       "missingUrlRate": 0,
       "averageQualityScore": 98,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "fitness",
+          "count": 1
+        },
+        {
+          "value": "gastronomie",
           "count": 1
         },
         {
@@ -1507,13 +1511,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 20,
-      "precisionScore": 71,
-      "sourceWeightScore": 51
+      "missionFitScore": 51,
+      "coverageScore": 19,
+      "precisionScore": 66,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "events",
