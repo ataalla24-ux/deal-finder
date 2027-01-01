@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T02:45:18.157Z",
+  "checkedAt": "2027-01-01T02:49:39.685Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-31T02:45:18.157Z",
-      "untilExclusive": "2027-01-01T02:45:18.157Z",
+      "from": "2026-12-31T02:49:39.685Z",
+      "untilExclusive": "2027-01-01T02:49:39.685Z",
       "total": {
         "slack": 7,
         "approved": 2,
@@ -72,8 +72,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-18T02:45:18.157Z",
-      "untilExclusive": "2027-01-01T02:45:18.157Z",
+      "from": "2026-12-18T02:49:39.685Z",
+      "untilExclusive": "2027-01-01T02:49:39.685Z",
       "total": {
         "slack": 117,
         "approved": 13,
@@ -195,21 +195,21 @@
         "asOf": "2027-01-01T02:24:39.892Z",
         "stale": false,
         "balanced": true,
-        "openOperational": 1298,
-        "openHistorical": 32315,
+        "openOperational": 1142,
+        "openHistorical": 32262,
         "openBlocked": 156,
-        "over24HoursOperational": 674,
-        "awaitingDelivery": 116,
+        "over24HoursOperational": 576,
+        "awaitingDelivery": 119,
         "archivedOnce": 2536,
         "groups": {
           "awaitingVienna": 453,
-          "awaitingMedia": 152,
+          "awaitingMedia": 165,
           "awaitingOriginal": 95,
           "awaitingAdCreative": 14,
           "awaitingModelResponse": 12,
           "retryLater": 12,
           "candidateFollowUp": 16,
-          "review": 544
+          "review": 375
         }
       },
       "media": {
@@ -291,9 +291,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2027-01-01T02:42:26.194Z",
-    "inventoryCandidates": 328,
-    "inventoryDistinct": 321,
+    "observedAt": "2027-01-01T02:47:01.267Z",
+    "inventoryCandidates": 326,
+    "inventoryDistinct": 319,
     "sources": [
       {
         "source": "wien-combined",
@@ -446,14 +446,14 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-31T20:12:44.840Z",
+        "observedAt": "2027-01-01T02:41:52.280Z",
         "startedAt": null,
-        "finishedAt": "2026-12-31T20:12:44.840Z",
+        "finishedAt": "2027-01-01T02:41:52.280Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
           "discoveredCandidates": 10,
-          "acceptedDeals": 7
+          "acceptedDeals": 5
         },
         "matched": {
           "scope": null,
@@ -992,8 +992,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2027-01-01T02:43:46.062Z",
-    "runId": "53077348864",
+    "observedAt": "2027-01-01T02:48:11.749Z",
+    "runId": "53077427834",
     "checked": 24,
     "sourceValid": 0,
     "blocked": 24,
@@ -1010,7 +1010,6 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "discovery-excluded": 2,
       "already-seen-post": 5
     },
     "tiktokDispositions": {
@@ -1324,15 +1323,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2027-01-01T02:41:52.280Z",
+      "retryAt": "2027-01-02T02:40:36.917Z"
+    },
+    {
       "lane": "instagram-profiles",
-      "reason": "instagram-http-429",
-      "observedAt": "2026-12-31T20:12:44.840Z",
+      "reason": "web-access-cooldown",
+      "observedAt": "2027-01-01T02:41:52.280Z",
       "retryAt": "2027-01-07T20:10:29.999Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-31T20:12:44.840Z",
+      "observedAt": "2027-01-01T02:41:52.280Z",
       "retryAt": "2027-01-07T20:10:29.999Z"
     }
   ],
