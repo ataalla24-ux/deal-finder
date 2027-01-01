@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T09:36:18.007Z",
+  "generatedAt": "2027-01-01T09:48:41.545Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 28,
-    "allowed": 0,
+    "total": 29,
+    "allowed": 1,
     "blocked": 28,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 12,
@@ -19,6 +19,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
@@ -29,7 +30,7 @@
       "abgelaufen": 7,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "sonstiges": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -52,6 +53,13 @@
           "älter als 7 Tage": 6,
           "abgelaufen": 6
         }
+      },
+      "instagram-ai-agent": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "MediaMarkt": {
         "total": 1,
@@ -100,12 +108,30 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "sonstiges": 1
+          "sonstiges": 2
         }
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "instagram-ai-80bd294bec8a",
+      "title": "Gratis-Videokorrektur für eine Kraftübung",
+      "brand": "Training Wien",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2027-01-01T06:30:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-02-28",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-652465",
@@ -588,7 +614,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T05:56:43.022Z",
@@ -605,11 +631,10 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
+      "warnings": [],
       "sourceDate": "2027-01-01T05:56:44.036Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -639,8 +664,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 163,
-    "selected": 28,
+    "input": 164,
+    "selected": 29,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -653,7 +678,7 @@
       "alcohol-offer": 2
     },
     "held": {
-      "promotion-without-saving": 5,
+      "promotion-without-saving": 6,
       "price-without-offer": 4,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
@@ -661,29 +686,57 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53119173942",
-    "headSha": "45379a9f3a0abd51a976bb44112ef8aed5faa178",
-    "checkoutSha": "6f85be7784a30a5c16ec3ad37566622e90cb99d4",
+    "runId": "53119512757",
+    "headSha": "b3ae862346965ce5e85b5484bfb65c91b9aea362",
+    "checkoutSha": "8f9ecd09b3ac69c315605aa2bcb3649ae149a442",
     "triggeringRun": {
-      "runId": "53112172828",
-      "headSha": "65cd575e93b5ed4c1675a13c258d7d07ee2a9477",
+      "runId": "53119469754",
+      "headSha": "dc9adfb26b3532327b82c8656bc0410ed9b0e6a2",
       "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-01T08:19:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53112172828"
+      "name": "Firecrawl Key 2 - Food",
+      "startedAt": "2027-01-01T09:29:25.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53119469754"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53119173942"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53119512757"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T09:36:18.033Z",
+    "checkedAt": "2027-01-01T09:48:42.409Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 5,
+    "extractedCandidates": 7,
     "counts": {
+      "discovery-excluded": 1,
+      "slack-confirmed": 1,
       "already-seen-post": 5
     },
     "rows": [
+      {
+        "id": "instagram-ai-527814cfcf82",
+        "url": "https://www.instagram.com/p/Dhm7oVBAtgO/",
+        "title": "Mittagsteller um 11,50 € im Restaurant ROTH",
+        "brand": "Restaurant ROTH",
+        "status": "discovery-excluded",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2026-12-31T09:42:54.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-80bd294bec8a",
+        "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
+        "title": "Gratis-Videokorrektur für eine Kraftübung",
+        "brand": "Training Wien",
+        "status": "slack-confirmed",
+        "reasons": [],
+        "sourceDate": "2027-01-01T06:30:08.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2027-01-01T06:30:09.000Z",
+        "slackTs": "1798796922.278999",
+        "slackThreadTs": "1798796921.994129"
+      },
       {
         "id": "instagram-ai-59d08ac537c2",
         "url": "https://www.instagram.com/reel/DhlCubSOBBf/",
@@ -752,7 +805,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T09:36:18.034Z",
+    "checkedAt": "2027-01-01T09:48:42.410Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

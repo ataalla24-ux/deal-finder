@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2027-01-01T09:34:59.378Z",
+  "generatedAt": "2027-01-01T09:47:28.172Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2027-01-01T02:41:52.280Z",
+        "observedAt": "2027-01-01T09:44:01.231Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2027-01-02T02:40:36.917Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2027-01-01T02:41:52.280Z",
+        "observedAt": "2027-01-01T09:44:01.231Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2027-01-01T02:41:52.280Z",
+        "observedAt": "2027-01-01T09:44:01.231Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 326,
-    "uniqueCandidates": 313,
-    "distinctCandidates": 319,
+    "totalCandidates": 328,
+    "uniqueCandidates": 315,
+    "distinctCandidates": 321,
     "duplicateClusters": 6,
     "topHealthySources": [
       {
@@ -664,9 +664,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 84,
+        "coverageScore": 83,
         "totalDeals": 68,
-        "fresh1dCount": 11
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -720,7 +720,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 71,
-        "totalDeals": 5
+        "totalDeals": 7
       },
       {
         "sourceKey": "vienna-websites",
@@ -739,7 +739,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
+        "sourceWeightScore": 55,
         "totalDeals": 68
       },
       {
@@ -1118,7 +1118,7 @@
       "uniqueDeals": 60,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 11,
+      "fresh1dCount": 10,
       "fresh7dCount": 65,
       "viennaCount": 56,
       "foodDrinkCount": 28,
@@ -1160,7 +1160,7 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
@@ -1205,13 +1205,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 44,
-      "coverageScore": 84,
-      "precisionScore": 59,
-      "sourceWeightScore": 57
+      "missionFitScore": 42,
+      "coverageScore": 83,
+      "precisionScore": 57,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
@@ -1317,32 +1318,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 5,
-      "uniqueDeals": 3,
+      "totalDeals": 7,
+      "uniqueDeals": 5,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 3,
-      "promoCount": 4,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 4,
+      "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "1+1 Döner gratis an Silvester",
-        "Bis zu 50 % Rabatt im Winterschlussverkauf",
-        "All You Can Eat mittags um 15,90 € statt 22,90 €"
+        "Mittagsteller um 11,50 € im Restaurant ROTH",
+        "Gratis-Videokorrektur für eine Kraftübung",
+        "1+1 Döner gratis an Silvester"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2027-01-01T02:41:52.280Z",
-        "observedAt": "2027-01-01T02:41:52.280Z",
+        "finishedAt": "2027-01-01T09:44:01.231Z",
+        "observedAt": "2027-01-01T09:44:01.231Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 10,
-          "acceptedDeals": 5
+          "discoveredCandidates": 11,
+          "acceptedDeals": 7
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1359,19 +1360,23 @@
         "confirmedApproved": 3,
         "observedPublic": 2
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.8,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
       "averageQualityScore": 98,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 1
         },
         {
           "value": "shopping",
@@ -1385,27 +1390,26 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
+          "count": 4
         },
         {
           "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "bogo",
           "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
       "missionFitScore": 58,
-      "coverageScore": 16,
+      "coverageScore": 19,
       "precisionScore": 71,
-      "sourceWeightScore": 50
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "firecrawl4",
