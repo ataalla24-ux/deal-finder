@@ -1,106 +1,15 @@
 {
-  "runId": "53139633624",
+  "runId": "53174613356",
   "mode": "scan",
-  "createdAt": "2027-01-01T12:40:15.963Z",
-  "usage": {
-    "scraperapi": {
-      "provider": "scraperapi",
-      "status": "authenticated",
-      "maximum": 1000,
-      "used": 0,
-      "concurrency": 0,
-      "payAsYouGoEnabled": false,
-      "autoUpgradeEnabled": false,
-      "plan": null,
-      "fields": [
-        "planName",
-        "burst",
-        "concurrencyLimit",
-        "concurrentRequests",
-        "failedRequestCount",
-        "requestCount",
-        "requestLimit",
-        "creditsLeft",
-        "payAsYouGoEnabled",
-        "autoUpgradeEnabled",
-        "subscriptionDate",
-        "lastBillingDate",
-        "nextBillingDate"
-      ],
-      "planFields": []
-    }
-  },
-  "tasks": [
-    {
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733289/",
-      "provider": "scraperapi",
-      "cap": 10
-    },
-    {
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13737264/",
-      "provider": "scraperapi",
-      "cap": 10
-    }
-  ],
+  "createdAt": "2027-01-01T17:40:00.748Z",
+  "usage": {},
+  "tasks": [],
   "skipped": [
     {
-      "provider": "scrapingbee",
-      "reason": "scrapingbee-trial-unverified-or-expired"
-    },
-    {
-      "provider": "zyte",
-      "reason": "zyte-trial-guard-unverified-or-expired"
+      "reason": "no-eligible-pages"
     }
   ],
-  "eligiblePages": 2,
+  "eligiblePages": 0,
   "deferredTargets": [],
-  "finishedAt": "2027-01-01T12:40:43.815Z",
-  "status": "completed",
-  "results": [
-    {
-      "provider": "scraperapi",
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13733289/",
-      "reserved": 10,
-      "directCandidates": 0,
-      "directRejected": [],
-      "directVisibleTextCharacters": 1609,
-      "status": "direct-no-offer",
-      "reason": "readable-page-without-extractable-offer",
-      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
-    },
-    {
-      "provider": "scraperapi",
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13737264/",
-      "reserved": 10,
-      "directCandidates": 0,
-      "directRejected": [],
-      "directVisibleTextCharacters": 2322,
-      "status": "direct-no-offer",
-      "reason": "readable-page-without-extractable-offer",
-      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
-    }
-  ],
-  "funnel": {
-    "pagesBySource": {
-      "IKEA Food": 2
-    },
-    "statuses": {
-      "direct-no-offer": 2
-    },
-    "rejectionReasons": {},
-    "verificationReasons": {},
-    "directCandidates": 0,
-    "renderedCandidates": 0,
-    "verifiedCandidates": 0
-  },
-  "uniqueVerifiedCandidates": 0,
-  "alreadyKnown": 0,
-  "newPendingCandidates": 0,
-  "pendingCandidates": 0,
-  "slackMessagesSent": 0,
-  "note": "New pending candidates still require central Slack validation and human approval."
+  "status": "skipped"
 }
