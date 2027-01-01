@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T18:22:43.718Z",
+  "generatedAt": "2027-01-01T19:03:16.008Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 66,
+          "publicCampaigns": 65,
           "fallbackIds": 53,
-          "observedIds": 66,
+          "observedIds": 65,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -350,14 +350,6 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "instagram-ai",
-              "mapped": true,
-              "publicCampaigns": 5,
-              "observedIds": 5,
-              "fallbackIds": 2,
-              "secondaryIds": 0
-            },
-            {
               "sourceKey": "gastro2",
               "mapped": true,
               "publicCampaigns": 5,
@@ -371,6 +363,14 @@
               "publicCampaigns": 5,
               "observedIds": 5,
               "fallbackIds": 5,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "instagram-ai",
+              "mapped": true,
+              "publicCampaigns": 4,
+              "observedIds": 4,
+              "fallbackIds": 2,
               "secondaryIds": 0
             },
             {
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T18:13:53.478Z",
+      "feedbackUpdatedAt": "2027-01-01T18:56:20.167Z",
       "lastPublicCheck": "2027-01-01T12:31:28.464Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -632,12 +632,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 61,
-        "totalDeals": 62
       }
     ],
     "topMissionSources": [
@@ -749,16 +743,16 @@
         "totalDeals": 5
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 62
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 57,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 55,
+        "totalDeals": 62
       },
       {
         "sourceKey": "tiktok",
@@ -843,6 +837,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -1235,18 +1230,18 @@
         "👇 Bewerbung kostenlos – Link in der Bio"
       ],
       "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2027-01-01T18:06:31.840Z",
-        "finishedAt": "2027-01-01T18:16:14.664Z",
-        "observedAt": "2027-01-01T18:16:14.664Z",
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2027-01-01T18:57:43.523Z",
+        "finishedAt": "2027-01-01T19:01:23.117Z",
+        "observedAt": "2027-01-01T19:01:23.117Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 871,
-          "freshlyVerified": 14,
-          "retained": 48,
-          "newCollectorIds": 1
+          "freshPostsFetched": 71,
+          "freshlyVerified": 8,
+          "retained": 54,
+          "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2027-01-01T18:16:14.664Z"
       },
@@ -1309,14 +1304,15 @@
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz"
       ],
-      "healthScore": 61,
+      "healthScore": 50,
       "missionFitScore": 42,
       "coverageScore": 80,
       "precisionScore": 57,
-      "sourceWeightScore": 58
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
