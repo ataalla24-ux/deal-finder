@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:41:19.359Z",
+  "generatedAt": "2027-01-01T15:59:37.599Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 30,
@@ -20,6 +20,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
       "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
@@ -30,7 +31,7 @@
       "abgelaufen": 7,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "sonstiges": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -103,7 +104,7 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "sonstiges": 1
+          "sonstiges": 2
         }
       }
     }
@@ -624,7 +625,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -641,11 +642,10 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
+      "warnings": [],
       "sourceDate": "2027-01-01T14:11:14.998Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -697,23 +697,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53160008301",
-    "headSha": "d89d58f3392c129e109b364477157a0283ada786",
-    "checkoutSha": "d89d58f3392c129e109b364477157a0283ada786",
+    "runId": "53162043274",
+    "headSha": "a88954fa7a06e0604735dac0e089eed3de330b1c",
+    "checkoutSha": "a88954fa7a06e0604735dac0e089eed3de330b1c",
     "triggeringRun": {
-      "runId": "53159960031",
-      "headSha": "d89d58f3392c129e109b364477157a0283ada786",
-      "event": "schedule",
-      "name": "Firecrawl Key 4 - Gastro Discovery",
-      "startedAt": "2027-01-01T15:37:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53159960031"
+      "runId": "53161898743",
+      "headSha": "3ace1bac5174b8b1eb84404aba547fe89ffa2637",
+      "event": "workflow_dispatch",
+      "name": "Apify Instagram Fresh Scan",
+      "startedAt": "2027-01-01T15:54:26.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53161898743"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53160008301"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53162043274"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T15:41:19.393Z",
+    "checkedAt": "2027-01-01T15:59:37.620Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -815,7 +815,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T15:41:19.393Z",
+    "checkedAt": "2027-01-01T15:59:37.621Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
