@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T09:48:41.545Z",
+  "generatedAt": "2027-01-01T09:53:06.543Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 29,
-    "allowed": 1,
-    "blocked": 28,
-    "warnings": 1,
+    "total": 27,
+    "allowed": 0,
+    "blocked": 27,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
-      "nicht eindeutig in Wien": 12,
+      "nicht eindeutig in Wien": 11,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "abgelaufen (2026-12-23)": 6,
@@ -19,12 +19,11 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
-      "nicht Wien": 12,
+      "nicht Wien": 11,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 7,
       "abgelaufen": 7,
@@ -53,13 +52,6 @@
           "älter als 7 Tage": 6,
           "abgelaufen": 6
         }
-      },
-      "instagram-ai-agent": {
-        "total": 1,
-        "allowed": 1,
-        "blocked": 0,
-        "warnings": 1,
-        "reasonCategoryCounts": {}
       },
       "MediaMarkt": {
         "total": 1,
@@ -90,12 +82,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
+        "total": 6,
         "allowed": 0,
-        "blocked": 7,
+        "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "nicht Wien": 3,
+          "nicht Wien": 2,
           "kein konkreter Deal": 3,
           "abgelaufen": 1,
           "älter als 7 Tage": 1
@@ -113,25 +105,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "instagram-ai-80bd294bec8a",
-      "title": "Gratis-Videokorrektur für eine Kraftübung",
-      "brand": "Training Wien",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2027-01-01T06:30:08.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-02-28",
-      "expirySource": "url.contentHints.title",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-652465",
@@ -353,25 +327,6 @@
       "sourceAgeDays": 29,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "meta-ig-17972341281249860",
-      "title": "Kostenlos, mit Video-Korrektur in 48 Stunden",
-      "brand": "Training",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
-      "reasons": [
-        "nicht eindeutig in Wien"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2027-01-01T06:30:08.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-02-28",
-      "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
     },
     {
@@ -614,7 +569,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T05:56:43.022Z",
@@ -664,8 +619,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 164,
-    "selected": 29,
+    "input": 162,
+    "selected": 27,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -686,29 +641,28 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53119512757",
-    "headSha": "b3ae862346965ce5e85b5484bfb65c91b9aea362",
-    "checkoutSha": "8f9ecd09b3ac69c315605aa2bcb3649ae149a442",
+    "runId": "53121030537",
+    "headSha": "b2991c2169c73c6ece972418403d4825645fb7a4",
+    "checkoutSha": "3d59da17343cde000a91c844f04ea64a2d6d0dac",
     "triggeringRun": {
-      "runId": "53119469754",
-      "headSha": "dc9adfb26b3532327b82c8656bc0410ed9b0e6a2",
-      "event": "schedule",
-      "name": "Firecrawl Key 2 - Food",
-      "startedAt": "2027-01-01T09:29:25.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53119469754"
+      "runId": "53120500415",
+      "headSha": "a7c21144d6207e53e73fe114ee24d200e01a0a65",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2027-01-01T09:39:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53120500415"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53119512757"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53121030537"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T09:48:42.409Z",
+    "checkedAt": "2027-01-01T09:53:06.567Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
       "discovery-excluded": 1,
-      "slack-confirmed": 1,
-      "already-seen-post": 5
+      "already-seen-post": 6
     },
     "rows": [
       {
@@ -729,13 +683,13 @@
         "url": "https://www.instagram.com/p/DhpKXeYD4jy/",
         "title": "Gratis-Videokorrektur für eine Kraftübung",
         "brand": "Training Wien",
-        "status": "slack-confirmed",
+        "status": "already-seen-post",
         "reasons": [],
-        "sourceDate": "2027-01-01T06:30:08.000Z",
-        "sourceDateSource": "url.instagramShortcode",
+        "sourceDate": "",
+        "sourceDateSource": "",
         "declaredSourceDate": "2027-01-01T06:30:09.000Z",
-        "slackTs": "1798796922.278999",
-        "slackThreadTs": "1798796921.994129"
+        "slackTs": "",
+        "slackThreadTs": ""
       },
       {
         "id": "instagram-ai-59d08ac537c2",
@@ -805,7 +759,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T09:48:42.410Z",
+    "checkedAt": "2027-01-01T09:53:06.568Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
