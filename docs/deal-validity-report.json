@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T05:37:16.558Z",
+  "generatedAt": "2027-01-01T05:44:36.906Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 26,
-    "allowed": 1,
+    "total": 25,
+    "allowed": 0,
     "blocked": 25,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 9,
@@ -19,7 +19,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -72,10 +72,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 5,
-        "allowed": 1,
+        "total": 4,
+        "allowed": 0,
         "blocked": 4,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "nicht Wien": 1
@@ -104,25 +104,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-18032025479920437",
-      "title": "Free, family-friendly Silvesterpfad trail",
-      "brand": "@khyati.puria",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/p/DhkPTZ_jg6X/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
-      ],
-      "sourceDate": "2026-12-30T08:37:04.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 2,
-      "expiryDate": "2027-01-04T04:17:24.796Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-652465",
@@ -569,7 +551,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -601,8 +583,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 161,
-    "selected": 26,
+    "input": 160,
+    "selected": 25,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -623,23 +605,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53095240847",
-    "headSha": "06076126f9a4073427ddd04dc30e63e19673f5e6",
-    "checkoutSha": "06076126f9a4073427ddd04dc30e63e19673f5e6",
+    "runId": "53095858752",
+    "headSha": "2f3a5d9ce984654cca65049c07d59a245e2842eb",
+    "checkoutSha": "a22a2ee65a6eb16654a08b9a70e2fac8a2da432e",
     "triggeringRun": {
-      "runId": "53088038871",
-      "headSha": "a9bf39aef8b5fe73b2e6482ecd83d7b717d1de4f",
+      "runId": "53095654745",
+      "headSha": "3cd2f1cbd59f776a9cf417cb371921787f5957f8",
       "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-01T04:23:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53088038871"
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2027-01-01T05:39:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095654745"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095240847"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095858752"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T05:37:39.012Z",
+    "checkedAt": "2027-01-01T05:44:36.931Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -714,7 +696,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T05:37:39.013Z",
+    "checkedAt": "2027-01-01T05:44:36.931Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
