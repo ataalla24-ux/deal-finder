@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T06:01:15.563Z",
+  "generatedAt": "2027-01-01T06:41:46.531Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 27,
@@ -19,7 +19,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -29,7 +29,7 @@
       "abgelaufen": 7,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "sonstiges": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -100,7 +100,7 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "sonstiges": 1
+          "sonstiges": 2
         }
       }
     }
@@ -569,7 +569,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T05:56:43.022Z",
@@ -586,11 +586,10 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
+      "warnings": [],
       "sourceDate": "2027-01-01T05:56:44.036Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -642,23 +641,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53097558395",
-    "headSha": "03fb59bef8961bc73ce2483c1310967d1eda5517",
-    "checkoutSha": "03fb59bef8961bc73ce2483c1310967d1eda5517",
-    "triggeringRun": {
-      "runId": "53097134605",
-      "headSha": "ccb02798f25e07c3782aa68d2242eaf0a107a1dd",
-      "event": "workflow_dispatch",
-      "name": "Power Scraper",
-      "startedAt": "2027-01-01T05:53:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53097134605"
-    },
-    "event": "workflow_run",
+    "runId": "53101792637",
+    "headSha": "607b1bfce96661adacbe3b2958a82c277a7534e2",
+    "checkoutSha": "607b1bfce96661adacbe3b2958a82c277a7534e2",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53097558395"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53101792637"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T06:01:15.590Z",
+    "checkedAt": "2027-01-01T06:41:46.558Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -733,7 +725,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T06:01:15.591Z",
+    "checkedAt": "2027-01-01T06:41:46.559Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
