@@ -1,11 +1,24 @@
 {
-  "generatedAt": "2026-12-31T16:44:35.456Z",
+  "generatedAt": "2027-01-01T17:26:10.555Z",
   "status": "degraded",
   "authenticatedCoverage": {
-    "status": "provider-rate-limit-cooldown",
+    "status": "provider-rate-limited",
     "authenticated": false,
     "readableOffers": 0,
-    "retryAt": "2027-01-01T15:56:08.229Z"
+    "technical": {
+      "documentStatus": 200,
+      "bundleStatus": 200,
+      "bundleMime": "other",
+      "consentScriptStatus": 200,
+      "bundleNetworkError": null,
+      "failedOwnRequests": 0,
+      "firstOwnHttpError": {
+        "kind": "fetch",
+        "status": 429
+      },
+      "firstOwnScriptError": null
+    },
+    "retryAt": "2027-01-05T17:26:04.001Z"
   },
   "publicDiscovery": {
     "pages": [
@@ -91,10 +104,10 @@
       "candidates": 0,
       "cooldown": {
         "reason": "provider-rate-limited",
-        "observedAt": "2026-12-30T15:56:08.229Z",
+        "observedAt": "2027-01-01T17:26:04.001Z",
         "providerWaitRecorded": false,
-        "consecutiveRefusals": 2,
-        "retryAt": "2027-01-01T15:56:08.229Z"
+        "consecutiveRefusals": 3,
+        "retryAt": "2027-01-05T17:26:04.001Z"
       }
     },
     {
@@ -103,19 +116,19 @@
       "candidates": 0,
       "cooldown": {
         "reason": "provider-rate-limited",
-        "observedAt": "2026-12-30T15:56:08.229Z",
+        "observedAt": "2027-01-01T17:26:04.001Z",
         "providerWaitRecorded": false,
-        "consecutiveRefusals": 2,
-        "retryAt": "2027-01-01T15:56:08.229Z"
+        "consecutiveRefusals": 3,
+        "retryAt": "2027-01-05T17:26:04.001Z"
       }
     }
   ],
   "privateAccessPause": {
     "reason": "provider-rate-limited",
-    "observedAt": "2026-12-30T15:56:08.229Z",
+    "observedAt": "2027-01-01T17:26:04.001Z",
     "providerWaitRecorded": false,
-    "consecutiveRefusals": 2,
-    "retryAt": "2027-01-01T15:56:08.229Z"
+    "consecutiveRefusals": 3,
+    "retryAt": "2027-01-05T17:26:04.001Z"
   },
   "expired": [],
   "candidates": 8,
@@ -127,6 +140,6 @@
   "errors": [
     "omv-joe: deferred",
     "bipa-joe: deferred",
-    "jö account coverage: provider-rate-limit-cooldown; readable offers: 0"
+    "jö account coverage: provider-rate-limited; readable offers: 0"
   ]
 }
