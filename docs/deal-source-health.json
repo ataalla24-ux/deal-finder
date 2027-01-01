@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T12:45:07.129Z",
+  "generatedAt": "2027-01-01T13:17:41.669Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-01T12:32:58.324Z",
+      "feedbackUpdatedAt": "2027-01-01T12:56:20.844Z",
       "lastPublicCheck": "2027-01-01T12:31:28.464Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 324,
-    "uniqueCandidates": 311,
-    "distinctCandidates": 317,
+    "totalCandidates": 326,
+    "uniqueCandidates": 313,
+    "distinctCandidates": 319,
     "duplicateClusters": 6,
     "topHealthySources": [
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 72,
+        "totalDeals": 6
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -644,8 +650,8 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 69,
-        "totalDeals": 4
+        "missionFitScore": 67,
+        "totalDeals": 6
       },
       {
         "sourceKey": "wien-combined",
@@ -713,8 +719,8 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "precisionScore": 76,
-        "totalDeals": 4
+        "precisionScore": 74,
+        "totalDeals": 6
       },
       {
         "sourceKey": "wien-combined",
@@ -737,6 +743,12 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 60,
+        "totalDeals": 6
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 58,
@@ -747,12 +759,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 57,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 55,
-        "totalDeals": 4
       },
       {
         "sourceKey": "tiktok",
@@ -833,7 +839,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "firecrawl4",
         "gastro2",
         "instagram-apify2",
         "joe",
@@ -845,6 +850,101 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 6,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 6,
+      "viennaCount": 5,
+      "foodDrinkCount": 6,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "freefinder.at: Ab 28.12.2026 bis 09.01.2027 sparst du im Helloworld 20 ...",
+        "Pizza nach Wahl plus Pepsi für 8,00 €, nur bei Abholung.",
+        "foodora: Ein paar von unseren neuen Postern. 🕺🏼 📍 Lassallestraße ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2027-01-01T13:10:12.844Z",
+        "finishedAt": "2027-01-01T13:16:07.463Z",
+        "observedAt": "2027-01-01T13:16:07.463Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 21,
+          "normalizedCandidates": 103,
+          "verifiedCandidates": 8,
+          "previousDeals": 4,
+          "acceptedDeals": 8,
+          "rejectedDeals": 1,
+          "retained": 0
+        },
+        "durationMs": 354619,
+        "rejectedByReason": {
+          "excluded-downstream-source:NeoTaste": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2027-01-01T13:16:07.463Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 72,
+      "missionFitScore": 67,
+      "coverageScore": 18,
+      "precisionScore": 74,
+      "sourceWeightScore": 60
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1416,102 +1516,6 @@
       "sourceWeightScore": 51
     },
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 4,
-      "uniqueDeals": 3,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 4,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "foodora: Ein paar von unseren neuen Postern. 🕺🏼 📍 Lassallestraße ...",
-        "Cafe Nuss: NEW YEAR'S MATINÉE AT NUSS 🥂 Celebrate the last day ...",
-        "Lunchdeal: Say hola to our Lunch Deal. From Monday to Friday, 12:00"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-31T12:25:25.689Z",
-        "finishedAt": "2026-12-31T12:35:34.933Z",
-        "observedAt": "2026-12-31T12:35:34.933Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 23,
-          "normalizedCandidates": 88,
-          "verifiedCandidates": 8,
-          "previousDeals": 1,
-          "acceptedDeals": 8,
-          "rejectedDeals": 3,
-          "retained": 0
-        },
-        "durationMs": 609244,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 3
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-29T11:16:22.589Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 1,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 60,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 69,
-      "coverageScore": 17,
-      "precisionScore": 76,
-      "sourceWeightScore": 55
-    },
-    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1986,7 +1990,7 @@
       "uniqueDeals": 17,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 2,
+      "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 0,
       "foodDrinkCount": 5,
@@ -2013,7 +2017,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.1,
       "viennaRate": 0,
       "foodDrinkRate": 0.3,
@@ -2075,10 +2079,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 38,
-      "coverageScore": 26,
-      "precisionScore": 42,
-      "sourceWeightScore": 33
+      "missionFitScore": 36,
+      "coverageScore": 23,
+      "precisionScore": 41,
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "vienna-websites",
