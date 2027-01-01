@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T23:25:59.083Z",
+  "generatedAt": "2027-01-01T00:10:20.178Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-31T23:08:39.646Z",
+      "feedbackUpdatedAt": "2026-12-31T23:56:22.616Z",
       "lastPublicCheck": "2026-12-31T20:43:26.145Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,15 +604,15 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 347,
-    "uniqueCandidates": 330,
-    "distinctCandidates": 338,
+    "totalCandidates": 339,
+    "uniqueCandidates": 322,
+    "distinctCandidates": 330,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 78,
+        "healthScore": 64,
         "totalDeals": 1
       },
       {
@@ -622,12 +622,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 63,
-        "totalDeals": 87
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 59,
@@ -635,12 +629,6 @@
       }
     ],
     "topMissionSources": [
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "missionFitScore": 85,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -652,6 +640,12 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "missionFitScore": 69,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "missionFitScore": 63,
+        "totalDeals": 1
       },
       {
         "sourceKey": "food3",
@@ -670,35 +664,35 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
-        "totalDeals": 87,
-        "fresh1dCount": 13
+        "coverageScore": 86,
+        "totalDeals": 80,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 42,
+        "coverageScore": 44,
         "totalDeals": 25,
         "fresh1dCount": 19
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 31,
+        "coverageScore": 34,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 30,
+        "coverageScore": 32,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 29,
+        "coverageScore": 31,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -717,12 +711,6 @@
         "totalDeals": 4
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "precisionScore": 72,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 70,
@@ -733,20 +721,20 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 67,
         "totalDeals": 8
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 67,
+        "totalDeals": 3
       }
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 66,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 87
+        "sourceWeightScore": 58,
+        "totalDeals": 80
       },
       {
         "sourceKey": "firecrawl4",
@@ -758,6 +746,12 @@
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 52,
         "totalDeals": 1
       },
       {
@@ -838,6 +832,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -854,7 +849,7 @@
       "uniqueDeals": 1,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 1,
       "viennaCount": 0,
       "foodDrinkCount": 1,
@@ -902,7 +897,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -922,13 +917,14 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 78,
-      "missionFitScore": 85,
-      "coverageScore": 12,
-      "precisionScore": 72,
-      "sourceWeightScore": 66
+      "healthScore": 64,
+      "missionFitScore": 63,
+      "coverageScore": 11,
+      "precisionScore": 60,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "food3",
@@ -1013,110 +1009,6 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 76,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 13,
-      "fresh7dCount": 81,
-      "viennaCount": 76,
-      "foodDrinkCount": 37,
-      "promoCount": 44,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!",
-        "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
-        "20 % off food and drinks with the Vienna City Card, once per card"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-31T22:28:10.292Z",
-        "finishedAt": "2026-12-31T22:39:25.621Z",
-        "observedAt": "2026-12-31T22:39:25.621Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1068,
-          "freshlyVerified": 20,
-          "retained": 65,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-31T22:39:25.621Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 75,
-        "confirmedApproved": 9,
-        "observedPublic": 9
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.4,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 32
-        },
-        {
-          "value": "shopping",
-          "count": 25
-        },
-        {
-          "value": "kultur",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "reisen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 48
-        },
-        {
-          "value": "gratis",
-          "count": 39
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 63,
-      "missionFitScore": 44,
-      "coverageScore": 87,
-      "precisionScore": 60,
-      "sourceWeightScore": 61
     },
     {
       "sourceKey": "wien-combined",
@@ -1219,6 +1111,110 @@
       "sourceWeightScore": 51
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 80,
+      "uniqueDeals": 69,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 12,
+      "fresh7dCount": 77,
+      "viennaCount": 69,
+      "foodDrinkCount": 34,
+      "promoCount": 39,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Silvestermenüs: Pizza-Menü mit Pizza Romana nach Wahl für 26 € pro Person oder Pasta-Menü mit Penne al Salmone für 33 € pro Person",
+        "20 % off food and drinks with the Vienna City Card, once per card",
+        "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-31T23:43:11.039Z",
+        "finishedAt": "2027-01-01T00:08:31.631Z",
+        "observedAt": "2027-01-01T00:08:31.631Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3406,
+          "freshlyVerified": 12,
+          "retained": 68,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-31T22:39:25.621Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 75,
+        "confirmedApproved": 9,
+        "observedPublic": 9
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 29
+        },
+        {
+          "value": "shopping",
+          "count": 24
+        },
+        {
+          "value": "kultur",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "reisen",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 46
+        },
+        {
+          "value": "gratis",
+          "count": 34
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 46,
+      "coverageScore": 86,
+      "precisionScore": 61,
+      "sourceWeightScore": 58
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1313,9 +1309,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 15,
+      "coverageScore": 16,
       "precisionScore": 56,
-      "sourceWeightScore": 46
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "instagram-ai",
@@ -1407,7 +1403,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 56,
-      "coverageScore": 16,
+      "coverageScore": 17,
       "precisionScore": 70,
       "sourceWeightScore": 49
     },
@@ -1575,9 +1571,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 31,
+      "coverageScore": 34,
       "precisionScore": 35,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gemeinde",
@@ -1643,9 +1639,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 30,
+      "coverageScore": 32,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "freikirchen",
@@ -1711,7 +1707,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 29,
+      "coverageScore": 31,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -1779,7 +1775,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 29,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -1890,9 +1886,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 29,
+      "coverageScore": 31,
       "precisionScore": 50,
-      "sourceWeightScore": 36
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "gutscheine",
@@ -1969,7 +1965,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 18,
-      "coverageScore": 42,
+      "coverageScore": 44,
       "precisionScore": 24,
       "sourceWeightScore": 26
     },
@@ -2072,7 +2068,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 21,
+      "coverageScore": 22,
       "precisionScore": 42,
       "sourceWeightScore": 32
     },
@@ -2171,9 +2167,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 61,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 67,
-      "sourceWeightScore": 43
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "instagram-verified",
@@ -2323,106 +2319,6 @@
       "sourceWeightScore": 11
     },
     {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 4,
-      "uniqueDeals": 3,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 3,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "zum_m.r_bistro: zum_m.r_bistro",
-        "Çiğköftem: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ...",
-        "15 % Rabatt auf Süßes & Snacks, Panettone, Pandoro und Cannoli; 10 % Rabatt auf Pasta, Saucen, Kaffee, Öl, Konserven, Getränke, Drogerie und Geschenkboxen (ausgenommen Gutscheine und Frischeprodukte)"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-29T16:25:17.466Z",
-        "finishedAt": "2026-12-29T16:31:37.379Z",
-        "observedAt": "2026-12-29T16:31:37.379Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 33,
-          "normalizedCandidates": 39,
-          "verifiedCandidates": 9,
-          "previousDeals": 2,
-          "acceptedDeals": 9,
-          "rejectedDeals": 0,
-          "retained": 1
-        },
-        "durationMs": 379913,
-        "rejectedByReason": {},
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-28T16:04:13.924Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 61.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 48,
-      "coverageScore": 12,
-      "precisionScore": 60,
-      "sourceWeightScore": 37
-    },
-    {
       "sourceKey": "church-gemeinde",
       "file": "deals-pending-church-gemeinde.json",
       "inventoryAvailable": true,
@@ -2488,6 +2384,103 @@
       "coverageScore": 7,
       "precisionScore": 42,
       "sourceWeightScore": 22
+    },
+    {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 3,
+      "uniqueDeals": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "zum_m.r_bistro: zum_m.r_bistro",
+        "Çiğköftem: FEIERTAGSANGEBOT BEI ÇİĞKÖFTEM JÄGERSTRASSE ...",
+        "Wien: ᐅ 31x Iglo Angebote & Aktionen bis -50%"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-29T16:25:17.466Z",
+        "finishedAt": "2026-12-29T16:31:37.379Z",
+        "observedAt": "2026-12-29T16:31:37.379Z",
+        "evidenceFreshness": "stale",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 33,
+          "normalizedCandidates": 39,
+          "verifiedCandidates": 9,
+          "previousDeals": 2,
+          "acceptedDeals": 9,
+          "rejectedDeals": 0,
+          "retained": 1
+        },
+        "durationMs": 379913,
+        "rejectedByReason": {},
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-28T16:04:13.924Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.7,
+      "viennaRate": 0.7,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector-Bericht älter als 36 Stunden",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 43,
+      "coverageScore": 11,
+      "precisionScore": 55,
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "instagram-discovery",
