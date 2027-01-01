@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T18:13:35.815Z",
+  "generatedAt": "2027-01-01T18:19:28.096Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 31,
-    "allowed": 1,
-    "blocked": 30,
-    "warnings": 1,
+    "total": 29,
+    "allowed": 0,
+    "blocked": 29,
+    "warnings": 0,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -17,10 +17,9 @@
       "älter als 7 Tage (2026-12-03)": 2,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
-      "kein konkretes Angebot erkennbar": 5,
+      "kein konkretes Angebot erkennbar": 4,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -28,7 +27,7 @@
       "älter als 7 Tage": 7,
       "Gewinnspiel": 6,
       "abgelaufen": 7,
-      "kein konkreter Deal": 7,
+      "kein konkreter Deal": 6,
       "ausgeschlossene Quelle": 1,
       "sonstiges": 2
     },
@@ -75,20 +74,20 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 5,
+        "total": 4,
         "allowed": 0,
-        "blocked": 5,
+        "blocked": 4,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 4,
+          "kein konkreter Deal": 3,
           "nicht Wien": 1
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 6,
-        "allowed": 1,
+        "total": 5,
+        "allowed": 0,
         "blocked": 5,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 3,
           "kein konkreter Deal": 2,
@@ -107,25 +106,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-17880430344594940",
-      "title": "Super Special: Diddi Cheese 8 €; Chicken Burger 9 €",
-      "brand": "Instagram",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhqQmruBAIU/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
-      ],
-      "sourceDate": "2027-01-01T16:43:53.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-01-04T17:25:33.474Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "gs-386480",
@@ -558,25 +539,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "meta-ig-17950054056090479",
-      "title": "Entrance is only €7 and no one knows about it!",
-      "brand": "Ksenia | Vienna Content Creator",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/reel/DhiAQ9_xBtQ/",
-      "reasons": [
-        "kein konkretes Angebot erkennbar"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
-      ],
-      "sourceDate": "2026-12-29T11:47:11.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "2027-01-04T11:36:14.480Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "meta-ig-18063856358563480",
       "title": "Dann schauen wir uns Ihren Auftritt kostenlos an",
       "brand": "Instagram",
@@ -641,7 +603,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -691,8 +653,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 166,
-    "selected": 31,
+    "input": 164,
+    "selected": 29,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -713,23 +675,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53178452089",
-    "headSha": "21d6c7690cb139ddfdbfdee0d54a630e4b03a8df",
-    "checkoutSha": "21d6c7690cb139ddfdbfdee0d54a630e4b03a8df",
-    "triggeringRun": {
-      "runId": "53178219323",
-      "headSha": "2ea5e2baeb42c93ed3b9dae87fcd54866a36f8a2",
-      "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2027-01-01T18:08:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53178219323"
-    },
-    "event": "workflow_run",
+    "runId": "53179016556",
+    "headSha": "07cb27b1af6a0af2c8b6aa20da168ebfe13055da",
+    "checkoutSha": "07bd380dd11cdf99008f1075a7c154c4ea52c6ff",
+    "triggeringRun": null,
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53178452089"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53179016556"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T18:14:04.666Z",
+    "checkedAt": "2027-01-01T18:19:28.121Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -831,7 +786,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T18:14:04.667Z",
+    "checkedAt": "2027-01-01T18:19:28.121Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
