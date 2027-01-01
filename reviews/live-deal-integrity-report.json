@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T05:12:11.042Z",
+  "checkedAt": "2027-01-01T05:41:41.934Z",
   "sourceAssessment": {
     "version": 1,
     "current": 10,
@@ -106,7 +106,7 @@
         "id": "meta-ig-18088040273394961",
         "level": "partial",
         "kind": "unbound",
-        "reason": "period-needs-proof",
+        "reason": "source-or-approval-blocked",
         "receipt": "0273e5a67c79e02a105e447124b14bed32f26d7c28d45269dfbe8c6be676b68d",
         "verifiedAt": null
       },
@@ -1078,7 +1078,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-03ae454ccde3b4cf9b24",
+  "inputFeedVersion": "ff1-47ae7c42f1228f02899c",
   "assessedCount": 124,
   "finalCount": 124,
   "assessedIds": [
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "meta-ig-17927558202532483",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1385,7 +1385,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DhlNtY0Hkwz/",
+        "sourceHash": "7ba023bbde35980565ab68d4f0b8ad3fbabf5c301a6af92f4c2aa5542ecc695f",
+        "verifiedAt": "2027-01-01T05:06:53.488Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "instagram-ai-59d08ac537c2",
@@ -1468,7 +1475,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DhkOg1HvMUG/",
         "sourceHash": "d9a05564f35ec670f338d288623c6a044296c8bb1272f2685a841bbac12372b7",
-        "verifiedAt": "2026-12-31T22:28:10.292Z",
+        "verifiedAt": "2027-01-01T05:06:53.488Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -1541,14 +1548,14 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DhXTt53BAzu/",
         "sourceHash": "d63c010aad5468ad0ae7e9b00905ee7dd210c43b394b288003f372780ce46d89",
-        "verifiedAt": "2026-12-31T22:28:10.292Z",
+        "verifiedAt": "2027-01-01T05:06:53.488Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "meta-ig-18088040273394961",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1559,14 +1566,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/reel/Dhi-r14gyWr/",
-        "sourceHash": "4300fb862ab7a832430d9410d14bf01c57197f914394a6eafca8d8eecd2e816d",
-        "verifiedAt": "2026-12-31T22:28:10.292Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "source-blocked-or-repost"
     },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
@@ -1705,7 +1705,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
         "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
-        "verifiedAt": "2026-12-31T22:28:10.292Z",
+        "verifiedAt": "2027-01-01T05:06:53.488Z",
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
@@ -6003,41 +6003,14 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-17957451630296459",
-      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
-      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
-      "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-      },
-      "provenance": {
-        "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-        "verifiedAt": "2026-12-31T11:59:30.204Z",
-        "checkedAt": "2026-12-31T11:59:30.204Z",
-        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-        "currentRead": true
-      },
-      "at": "2027-01-01T05:12:11.042Z",
-      "method": "current-lieferando-offer"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
-          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
-          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -6047,9 +6020,6 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
-        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
-        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -6070,7 +6040,6 @@
   },
   "reviewIds": [
     "meta-ig-18116698022227086",
-    "meta-ig-17927558202532483",
     "instagram-ai-59d08ac537c2",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -6079,6 +6048,7 @@
     "flight-0dab97d50e8cb9191b4f",
     "flight-f73a72dba5bc442b5ef5",
     "meta-ig-17888338026528890",
+    "meta-ig-18088040273394961",
     "vienna-official-ebbf5dcaaaf37a9ba16f",
     "flight-edb97cf1902cf8dd42ce",
     "flight-3c0d21cf575f6a2b4d0c",
@@ -6165,8 +6135,8 @@
     "jesuszentrum-events",
     "wien-202612-mak-dienstag",
     "wien-20261230-therme",
-    "meta-ig-18088040273394961",
     "meta-ig-18197727475407221",
+    "meta-ig-17927558202532483",
     "wien-202612-hard-rock-oeamtc",
     "wien-202612-deichmann-plus",
     "wien-202612-guess-donauzentrum",
