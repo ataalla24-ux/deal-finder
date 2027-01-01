@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T04:57:01.483Z",
+  "generatedAt": "2027-01-01T05:37:16.558Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 25,
-    "allowed": 0,
+    "total": 26,
+    "allowed": 1,
     "blocked": 25,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 6,
       "nicht eindeutig in Wien": 9,
@@ -19,7 +19,7 @@
       "kein konkretes Angebot erkennbar": 5,
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-12-18)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 6,
@@ -72,10 +72,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "nicht Wien": 1
@@ -104,7 +104,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18032025479920437",
+      "title": "Free, family-friendly Silvesterpfad trail",
+      "brand": "@khyati.puria",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhkPTZ_jg6X/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-30T08:37:04.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "2027-01-04T04:17:24.796Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-652465",
@@ -479,7 +497,7 @@
       "sourceDate": "2026-12-29T11:47:11.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 3,
-      "expiryDate": "2027-01-03T22:28:10.292Z",
+      "expiryDate": "2027-01-04T05:06:53.488Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -551,7 +569,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-31T14:26:31.429Z",
@@ -583,8 +601,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-01",
-    "input": 160,
-    "selected": 25,
+    "input": 161,
+    "selected": 26,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -597,7 +615,7 @@
       "alcohol-offer": 2
     },
     "held": {
-      "promotion-without-saving": 3,
+      "promotion-without-saving": 4,
       "price-without-offer": 5,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
@@ -605,16 +623,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53091061603",
-    "headSha": "2065d545a0706b06a11e006330103c0be8287de7",
-    "checkoutSha": "e688ed8280f9b6180345c766e0539825a7ff4519",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53095240847",
+    "headSha": "06076126f9a4073427ddd04dc30e63e19673f5e6",
+    "checkoutSha": "06076126f9a4073427ddd04dc30e63e19673f5e6",
+    "triggeringRun": {
+      "runId": "53088038871",
+      "headSha": "a9bf39aef8b5fe73b2e6482ecd83d7b717d1de4f",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-01T04:23:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53088038871"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53091061603"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53095240847"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-01T04:57:01.507Z",
+    "checkedAt": "2027-01-01T05:37:39.012Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -689,7 +714,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-01T04:57:01.507Z",
+    "checkedAt": "2027-01-01T05:37:39.013Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
