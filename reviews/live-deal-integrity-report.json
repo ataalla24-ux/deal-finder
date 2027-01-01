@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T11:30:22.777Z",
+  "checkedAt": "2027-01-01T11:57:15.682Z",
   "sourceAssessment": {
     "version": 1,
     "current": 10,
@@ -1078,7 +1078,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-cd403f460bdeb7a65920",
+  "inputFeedVersion": "ff1-21facb030b63da51a1cf",
   "assessedCount": 124,
   "finalCount": 124,
   "assessedIds": [
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "meta-ig-17927558202532483",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1385,14 +1385,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/reel/DhlNtY0Hkwz/",
-        "sourceHash": "7ba023bbde35980565ab68d4f0b8ad3fbabf5c301a6af92f4c2aa5542ecc695f",
-        "verifiedAt": "2027-01-01T05:06:53.488Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "source-blocked-or-repost"
     },
     {
       "id": "instagram-ai-59d08ac537c2",
@@ -1475,7 +1468,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DhkOg1HvMUG/",
         "sourceHash": "d9a05564f35ec670f338d288623c6a044296c8bb1272f2685a841bbac12372b7",
-        "verifiedAt": "2027-01-01T05:06:53.488Z",
+        "verifiedAt": "2027-01-01T11:36:14.480Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -1529,13 +1522,7 @@
       "id": "meta-ig-17888338026528890",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [
-        {
-          "code": "source-claim-review",
-          "severity": "review",
-          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
-        }
-      ],
+      "issues": [],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1544,14 +1531,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/reel/DhXTt53BAzu/",
-        "sourceHash": "d63c010aad5468ad0ae7e9b00905ee7dd210c43b394b288003f372780ce46d89",
-        "verifiedAt": "2027-01-01T05:06:53.488Z",
-        "currentRead": true
-      },
-      "reason": "claims-or-conditions-need-review"
+      "reason": "source-blocked-or-repost"
     },
     {
       "id": "meta-ig-18088040273394961",
@@ -1705,7 +1685,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DhdbwD5oUcY/",
         "sourceHash": "0b7aa343b49e9372868504ef4713b717b7198536a7be3003d606160dd6327290",
-        "verifiedAt": "2027-01-01T05:06:53.488Z",
+        "verifiedAt": "2027-01-01T11:36:14.480Z",
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
@@ -4565,7 +4545,7 @@
           "id": "meta-ig-17888338026528890",
           "eligible": false,
           "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
+          "reason": "original-post-date-needs-manual-review"
         },
         {
           "id": "meta-ig-18088040273394961",
@@ -5319,7 +5299,7 @@
           "id": "meta-ig-17888338026528890",
           "eligible": false,
           "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
+          "reason": "original-post-date-needs-manual-review"
         },
         {
           "id": "meta-ig-18088040273394961",
@@ -6003,15 +5983,7 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "meta-ig-18116698022227086",
-      "fields": [
-        "title"
-      ],
-      "method": "verified-correction-replay"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [
@@ -6048,6 +6020,7 @@
   },
   "reviewIds": [
     "meta-ig-18116698022227086",
+    "meta-ig-17927558202532483",
     "instagram-ai-59d08ac537c2",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -6144,7 +6117,6 @@
     "wien-202612-mak-dienstag",
     "wien-20261230-therme",
     "meta-ig-18197727475407221",
-    "meta-ig-17927558202532483",
     "wien-202612-hard-rock-oeamtc",
     "wien-202612-deichmann-plus",
     "wien-202612-guess-donauzentrum",
