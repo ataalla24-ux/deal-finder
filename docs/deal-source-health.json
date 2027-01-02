@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2027-01-02T05:01:08.738Z",
+  "generatedAt": "2027-01-02T05:15:58.572Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2027-01-01T22:41:56.841Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2027-01-02T02:40:36.917Z",
-        "attempted": 0,
+        "observedAt": "2027-01-02T05:14:20.452Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2027-01-03T05:11:02.524Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2027-01-01T22:41:56.841Z",
+        "observedAt": "2027-01-02T05:14:20.452Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2027-01-01T22:41:56.841Z",
+        "observedAt": "2027-01-02T05:14:20.452Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 315,
-    "distinctCandidates": 326,
+    "totalCandidates": 339,
+    "uniqueCandidates": 316,
+    "distinctCandidates": 327,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -719,8 +719,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 7
+        "precisionScore": 74,
+        "totalDeals": 8
       },
       {
         "sourceKey": "wien-combined",
@@ -755,15 +755,15 @@
         "totalDeals": 8
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 53,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 52,
         "totalDeals": 1
       }
     ],
@@ -1319,6 +1319,103 @@
       "sourceWeightScore": 58
     },
     {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 8,
+      "uniqueDeals": 7,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 3,
+      "fresh7dCount": 8,
+      "viennaCount": 8,
+      "foodDrinkCount": 5,
+      "promoCount": 5,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Hühnerdöner um 1 € bei Veyando",
+        "Wechselnder Mittagsteller um 11,50 €",
+        "Mittagsmenü um 15,90 €"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2027-01-02T05:14:20.452Z",
+        "observedAt": "2027-01-02T05:14:20.452Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 13,
+          "acceptedDeals": 8
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 5,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "veranstaltung",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 5
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 62,
+      "coverageScore": 24,
+      "precisionScore": 74,
+      "sourceWeightScore": 53
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1416,104 +1513,6 @@
       "coverageScore": 18,
       "precisionScore": 56,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 7,
-      "uniqueDeals": 6,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 4,
-      "promoCount": 5,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wechselnder Mittagsteller um 11,50 €",
-        "1+1 Döner gratis an Silvester",
-        "Bis zu 50 % Rabatt im Winterschlussverkauf"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2027-01-01T22:41:56.841Z",
-        "observedAt": "2027-01-01T22:41:56.841Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 11,
-          "acceptedDeals": 7
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 5,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 98,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        },
-        {
-          "value": "veranstaltung",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 20,
-      "precisionScore": 72,
-      "sourceWeightScore": 51
     },
     {
       "sourceKey": "events",
