@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:46:29.442Z",
+  "generatedAt": "2027-01-02T18:51:09.514Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 345,
-    "uniqueCandidates": 321,
-    "distinctCandidates": 332,
+    "totalCandidates": 342,
+    "uniqueCandidates": 318,
+    "distinctCandidates": 329,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -637,7 +637,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 59,
-        "totalDeals": 70
+        "totalDeals": 67
       }
     ],
     "topMissionSources": [
@@ -677,34 +677,34 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 85,
-        "totalDeals": 70,
+        "totalDeals": 67,
         "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 56,
+        "coverageScore": 57,
         "totalDeals": 34,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 38,
+        "coverageScore": 40,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 36,
+        "coverageScore": 38,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 35,
+        "coverageScore": 37,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -752,7 +752,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 58,
-        "totalDeals": 70
+        "totalDeals": 67
       },
       {
         "sourceKey": "food3",
@@ -941,7 +941,7 @@
       ],
       "healthScore": 70,
       "missionFitScore": 67,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 73,
       "sourceWeightScore": 59
     },
@@ -1204,44 +1204,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 70,
-      "uniqueDeals": 59,
+      "totalDeals": 67,
+      "uniqueDeals": 56,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
       "fresh1dCount": 9,
-      "fresh7dCount": 65,
-      "viennaCount": 53,
-      "foodDrinkCount": 26,
-      "promoCount": 36,
+      "fresh7dCount": 64,
+      "viennaCount": 51,
+      "foodDrinkCount": 25,
+      "promoCount": 33,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "KLAR, WENN'S GRATIS IST!** Mama kennt keine Eissaison!",
         "👉 Den ganzen Artikel findest du auf bodymindjourney.at/3-uebungen (Link auch in meiner Bio): https://bodymindjourney.at/3-uebungen Kostenlo",
-        "Erlebt den etwas anderen Brunch in Wien: Entspannt am Tisch bestellen, frisch zubereitete Köstlichkeiten genießen und euch verwöhnen lassen"
+        "Erlebt den etwas anderen Brunch in Wien: Entspannt am Tisch bestellen, frisch zubereitete Köstlichkeiten genießen und euch verwöhnen lassen",
+        "😍 Alle Infos für euren Besuch: 🏛️ Josefsplatz 1, 1010 Wien 🎟️ 12 € pro Person, unter 19 Jahren gratis 🕘 Dienstag bis Sonntag 9 bis 18 Uh"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2027-01-02T17:28:00.773Z",
-        "finishedAt": "2027-01-02T17:41:11.457Z",
-        "observedAt": "2027-01-02T17:41:11.457Z",
+        "startedAt": "2027-01-02T18:43:16.477Z",
+        "finishedAt": "2027-01-02T18:47:35.895Z",
+        "observedAt": "2027-01-02T18:47:35.895Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1018,
-          "freshlyVerified": 17,
-          "retained": 52,
-          "newCollectorIds": 2
+          "freshPostsFetched": 210,
+          "freshlyVerified": 6,
+          "retained": 61,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2027-01-02T17:41:11.457Z"
+        "lastSuccessfulAt": "2027-01-02T18:47:35.895Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 1,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 75,
@@ -1251,24 +1251,24 @@
       "uniqueRate": 0.8,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
+      "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 87.3,
+      "averageQualityScore": 87.2,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 25
+          "count": 24
         },
         {
           "value": "essen",
-          "count": 23
+          "count": 22
         },
         {
           "value": "kultur",
-          "count": 7
+          "count": 6
         },
         {
           "value": "reisen",
@@ -1290,7 +1290,7 @@
         },
         {
           "value": "gratis",
-          "count": 34
+          "count": 31
         }
       ],
       "issues": [
@@ -1405,7 +1405,7 @@
       ],
       "healthScore": 51,
       "missionFitScore": 52,
-      "coverageScore": 16,
+      "coverageScore": 17,
       "precisionScore": 60,
       "sourceWeightScore": 46
     },
@@ -1673,7 +1673,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 38,
+      "coverageScore": 40,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1756,7 +1756,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 12,
-      "coverageScore": 56,
+      "coverageScore": 57,
       "precisionScore": 21,
       "sourceWeightScore": 26
     },
@@ -1824,9 +1824,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 38,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "freikirchen",
@@ -1892,9 +1892,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 35,
+      "coverageScore": 37,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gottesdienste",
@@ -1960,7 +1960,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -2071,7 +2071,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 46,
-      "coverageScore": 34,
+      "coverageScore": 35,
       "precisionScore": 52,
       "sourceWeightScore": 39
     },
@@ -2174,9 +2174,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 38,
-      "coverageScore": 24,
+      "coverageScore": 25,
       "precisionScore": 42,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "instagram-verified",
@@ -2797,7 +2797,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 57,
-      "coverageScore": 11,
+      "coverageScore": 12,
       "precisionScore": 59,
       "sourceWeightScore": 39
     },
