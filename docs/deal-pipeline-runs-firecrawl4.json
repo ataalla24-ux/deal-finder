@@ -2,9 +2,376 @@
   "schemaVersion": 1,
   "sourceKey": "firecrawl4",
   "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
-  "updatedAt": "2027-01-01T13:16:07.463Z",
+  "updatedAt": "2027-01-02T14:01:21.899Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "53306689496",
+        "headSha": "0120677c082d0d8f0bd9d5e9c892b1253b7e528a",
+        "checkoutSha": "0120677c082d0d8f0bd9d5e9c892b1253b7e528a",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53306689496"
+      },
+      "runId": "firecrawl4-2027-01-02T14:01:21.899Z",
+      "sourceKey": "firecrawl4",
+      "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
+      "status": "completed",
+      "startedAt": "2027-01-02T13:55:02.151Z",
+      "finishedAt": "2027-01-02T14:01:21.899Z",
+      "durationMs": 379748,
+      "outputFile": "docs/deals-pending-firecrawl4.json",
+      "counts": {
+        "rawCandidates": 27,
+        "normalizedCandidates": 125,
+        "verifiedCandidates": 8,
+        "previousDeals": 4,
+        "acceptedDeals": 8,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "work": {
+          "opening": 347,
+          "received": 37,
+          "added": 25,
+          "repeated": 12,
+          "closed": 0,
+          "merged": 0,
+          "pending": 358,
+          "awaitingDelivery": 14,
+          "observed": 36,
+          "pendingByReason": {
+            "missing-concrete-offer-or-giveaway": 1,
+            "outside-post-verification-window": 31,
+            "original-evidence-required": 34,
+            "missing-original-offer": 34,
+            "original-page-unavailable": 4,
+            "missing-original-vienna": 6,
+            "original-page-required": 35,
+            "child-pending": 4,
+            "graph-blocked": 1
+          },
+          "heldAgentResults": 0
+        },
+        "gastroYield": {
+          "schemaVersion": 1,
+          "indexRows": 21,
+          "successfulIndexes": 10,
+          "validUrls": 21,
+          "concreteUrls": 13,
+          "searchCandidates": 12,
+          "freshNormalized": 22,
+          "freshVerified": 0,
+          "newVerified": 0,
+          "newVerifiedPairs": 0
+        },
+        "configuredSources": 12,
+        "attemptedSources": 12,
+        "completedSources": 6,
+        "agentTimeoutSeconds": 360,
+        "fallbackPolicy": "instagram-after-search-v1",
+        "maxAgentFallbacks": 1,
+        "agentFallbacks": 1,
+        "broadAgentPasses": 2,
+        "maxCreditsPerTarget": 2500,
+        "totalCreditsUsed": 0,
+        "retainedPreviousDeals": 0,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 4,
+        "sourceStats": [
+          {
+            "id": "hashtag:viennafoodie",
+            "kind": "instagram-hashtag",
+            "label": "#viennafoodie",
+            "url": "https://www.instagram.com/explore/tags/viennafoodie/",
+            "searchOnly": true,
+            "replaces": "https://www.instagram.com/explore/tags/kostenlosessenwien/",
+            "status": "completed-search",
+            "rawCandidates": 9,
+            "normalizedCandidates": 8,
+            "rejectedCandidates": 0,
+            "searchCandidates": 9,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 12,
+            "validUrls": 12,
+            "concreteUrls": 9,
+            "freshNormalized": 4,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "hashtag:fooddealwien",
+            "kind": "instagram-hashtag",
+            "label": "#fooddealwien",
+            "url": "https://www.instagram.com/explore/tags/fooddealwien/",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "hashtag:gastroaktionwien",
+            "kind": "instagram-hashtag",
+            "label": "#gastroaktionwien",
+            "url": "https://www.instagram.com/explore/tags/gastroaktionwien/",
+            "status": "completed",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "fallbackAttempted": true,
+            "creditsFinal": true,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "hashtag:sparenwien",
+            "kind": "instagram-hashtag",
+            "label": "#sparenwien",
+            "url": "https://www.instagram.com/explore/tags/sparenwien/",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "hashtag:fooddealsvienna",
+            "kind": "instagram-hashtag",
+            "label": "#fooddealsvienna",
+            "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "account:tastyfood.vienna",
+            "kind": "instagram-account",
+            "label": "@tastyfood.vienna",
+            "url": "https://www.instagram.com/tastyfood.vienna/",
+            "status": "completed-search",
+            "rawCandidates": 2,
+            "normalizedCandidates": 2,
+            "rejectedCandidates": 0,
+            "searchCandidates": 2,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 7,
+            "validUrls": 7,
+            "concreteUrls": 3,
+            "freshNormalized": 2,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "account:tokki_korean_bbq",
+            "kind": "instagram-account",
+            "label": "@tokki_korean_bbq",
+            "url": "https://www.instagram.com/tokki_korean_bbq/",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "account:sajado.bbq",
+            "kind": "instagram-account",
+            "label": "@sajado.bbq",
+            "url": "https://www.instagram.com/sajado.bbq/",
+            "status": "completed-search",
+            "rawCandidates": 1,
+            "normalizedCandidates": 1,
+            "rejectedCandidates": 0,
+            "searchCandidates": 1,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 2,
+            "validUrls": 2,
+            "concreteUrls": 1,
+            "freshNormalized": 1,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "web:gutschein-at-food",
+            "kind": "web-deal-list",
+            "label": "Gutschein.at Essen & Trinken",
+            "url": "https://www.gutschein.at/essen-trinken",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "web:preisjaeger-food",
+            "kind": "web-deal-list",
+            "label": "Preisjäger Lebensmittel & Gastro",
+            "url": "https://www.preisjaeger.at/gruppe/lebensmittel",
+            "status": "search-empty",
+            "rawCandidates": 0,
+            "normalizedCandidates": 0,
+            "rejectedCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "searchVariant": "standard",
+            "indexRows": 0,
+            "validUrls": 0,
+            "concreteUrls": 0,
+            "freshNormalized": 0,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "broad-agent:1",
+            "kind": "broad-agent",
+            "label": "Breite Ergänzung 1",
+            "status": "completed-agent",
+            "rawCandidates": 3,
+            "normalizedCandidates": 3,
+            "rejectedCandidates": 0,
+            "creditsUsed": 0,
+            "creditsFinal": true,
+            "freshNormalized": 3,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "id": "broad-agent:2",
+            "kind": "broad-agent",
+            "label": "Breite Ergänzung 2",
+            "status": "completed-agent",
+            "rawCandidates": 12,
+            "normalizedCandidates": 12,
+            "rejectedCandidates": 0,
+            "creditsUsed": 0,
+            "creditsFinal": true,
+            "freshNormalized": 12,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          }
+        ],
+        "uncertainAgentCharges": 0,
+        "verifier": {
+          "statusCounts": {
+            "not-recorded": 2,
+            "verified-meta-graph": 4,
+            "verified-original-post": 2
+          },
+          "verifiedOriginalPosts": 2,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 0
+        }
+      },
+      "constraints": {},
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -36594,462 +36961,6 @@
           "timestampOnlyPosts": 0,
           "unavailableOriginalPosts": 0,
           "registryViennaEvidence": 3
-        }
-      },
-      "constraints": {},
-      "errors": [
-        "#kostenlosessenwien: Firecrawl Agent nach 360s abgebrochen"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "firecrawl4-2026-09-26T12:16:29.416Z",
-      "sourceKey": "firecrawl4",
-      "sourceLabel": "Firecrawl Key 4 - Gastro Discovery",
-      "status": "completed-with-errors",
-      "startedAt": "2026-09-26T12:04:48.166Z",
-      "finishedAt": "2026-09-26T12:16:29.416Z",
-      "durationMs": 701250,
-      "outputFile": "docs/deals-pending-firecrawl4.json",
-      "counts": {
-        "rawCandidates": 41,
-        "normalizedCandidates": 41,
-        "verifiedCandidates": 81,
-        "previousDeals": 74,
-        "acceptedDeals": 81,
-        "rejectedDeals": 20
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 20
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-146tx9m",
-            "title": "FREE GEMÜSE KEBAB! Join us at H11 Döner & Pizza Neubaugasse ...",
-            "brand": "tastyfood.vienna",
-            "url": "https://www.instagram.com/p/Ddl03-sIUE-/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1aui9h",
-            "title": "Für gutes Essen ist auch gesorgt :) #streetfood#vienna#foodporn#food",
-            "brand": "tastyfood.vienna",
-            "url": "https://www.instagram.com/p/Ddl6-4ugUk3/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-tflulg",
-            "title": "Chickenplus Wien on Instagram",
-            "brand": "tastyfood.vienna",
-            "url": "https://www.instagram.com/p/Ddd4gbqIwGW/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-yem4rf",
-            "title": "Bar | URBAN BRASSERIE IM HERZEN DER STADT Ein Ort zum ...",
-            "brand": "tastyfood.vienna",
-            "url": "https://www.instagram.com/p/DdqwQYjjIBb/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1u19jzm",
-            "title": "Bahn Kebab & Pizza, Favoritenstraße 74, 1040 Wien #wien ... - Instagram",
-            "brand": "tastyfood.vienna",
-            "url": "https://www.instagram.com/p/Ddobs4vjbJk/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-8e3b4z",
-            "title": "My cookbook, Let's Make It, is over 50% OFF on Amazon! Idk for how ...",
-            "brand": "mosquito_mexican",
-            "url": "https://www.instagram.com/reel/DdrxABLO6cW/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1vwhadd",
-            "title": "LITTLE TACO ACTION!!! HIT THE LINK IN BIO FOR THE ... - Instagram",
-            "brand": "mosquito_mexican",
-            "url": "https://www.instagram.com/reel/Ddkhk_8iAq-/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-7glh1s",
-            "title": "Mexican Independence Day Comedy Show Guaranteed Good Times",
-            "brand": "mosquito_mexican",
-            "url": "https://www.instagram.com/reel/Ddu4N0rzr9v/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1szcn3s",
-            "title": "🎁 5 € für deine nächste Bestellung! Einfach über Pizzora ...",
-            "brand": "foodiewien",
-            "url": "https://www.instagram.com/p/DdoebbPm2M6/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-222644",
-            "title": "🍜✨ Japanische Genussmomente mitten in Linz. Bei Miyako ...",
-            "brand": "foodiewien",
-            "url": "https://www.instagram.com/p/Ddi0ufxsbFD/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-14yc3cb",
-            "title": "#pumpkinseason 🎃🎃🎃🎃🎃 #pumpkinpatch#pumpkin# ...",
-            "brand": "foodiewien",
-            "url": "https://www.instagram.com/p/DdhA7AQq83O/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1ccegi3",
-            "title": "HAPPY HOUR BEI NASCHECK 🩵 ...",
-            "brand": "foodiewien",
-            "url": "https://www.instagram.com/p/DdjKPjpN3GE/",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1yuezba",
-            "title": "Uber Gutschein Österreich 25€ Angebot | September 2026",
-            "brand": "Uber Gutschein Österreich 25€ Angebot | September 2026",
-            "url": "https://www.preisjaeger.at/gutschein/uber.com",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-betpuy",
-            "title": "Cineplexx Gutschein Österreich 10% Rabatt | September 2026 | Preisjäger",
-            "brand": "Cineplexx Gutschein Österreich 10% Rabatt | September 2026 | Preisjäger",
-            "url": "https://www.preisjaeger.at/gutschein/cineplexx.at",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-ej6w6u",
-            "title": "Treatwell Gutschein Österreich 10% Rabatt | September 2026 - Preisjäger",
-            "brand": "Treatwell Gutschein Österreich 10% Rabatt | September 2026 - Preisjäger",
-            "url": "https://www.preisjaeger.at/gutschein/treatwell.at",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1mexjp5",
-            "title": "Magenta Moments 200 Herzen gratis - Preisjäger",
-            "brand": "Magenta Moments 200 Herzen gratis - Preisjäger",
-            "url": "https://www.preisjaeger.at/deals/magenta-moments-200-herzen-gratis-369332",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-b26vmz",
-            "title": "BAUHAUS Gutschein Österreich 5€ Angebot - Preisjäger",
-            "brand": "BAUHAUS Gutschein Österreich 5€ Angebot - Preisjäger",
-            "url": "https://www.preisjaeger.at/gutschein/bauhaus.at",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1pnzzg3",
-            "title": "Open House Wien 2026: Kostenlose Führungen durch besondere ...",
-            "brand": "Open House Wien 2026: Kostenlose Führungen durch besondere ...",
-            "url": "https://www.preisjaeger.at/deals/open-house-wien-2026-kostenlose-fuhrungen-durch-besondere-gebaude-369677",
-            "source": "Firecrawl Gastro #4 Search",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-1ppdazb",
-            "title": "Döner für 3 €, Pizza für 6 € oder Mars-Burger-Menü für 9 €",
-            "brand": "Mars-Imbiss",
-            "url": "https://www.instagram.com/reel/DP_VLT5DAVI/",
-            "source": "Firecrawl Gastro #4",
-            "pubDate": "",
-            "expires": "bis 31. Oktober 2026",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "fc4g-52vp61",
-            "title": "Top-Deal für 5,50 € statt 8,75 €",
-            "brand": "Haber",
-            "url": "https://www.instagram.com/reel/DUS5RZ4iCeT/",
-            "source": "Firecrawl Gastro #4",
-            "pubDate": "",
-            "expires": "bis 30. September 2026",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "configuredSources": 12,
-        "attemptedSources": 12,
-        "completedSources": 6,
-        "agentTimeoutSeconds": 360,
-        "maxAgentFallbacks": 1,
-        "agentFallbacks": 1,
-        "broadAgentPasses": 2,
-        "maxCreditsPerTarget": 2500,
-        "totalCreditsUsed": 0,
-        "retainedPreviousDeals": 66,
-        "prunedPreviousDeals": 8,
-        "duplicateCandidatesMerged": 6,
-        "sourceStats": [
-          {
-            "id": "hashtag:kostenlosessenwien",
-            "kind": "instagram-hashtag",
-            "label": "#kostenlosessenwien",
-            "url": "https://www.instagram.com/explore/tags/kostenlosessenwien/",
-            "status": "failed",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0,
-            "error": "Firecrawl Agent nach 360s abgebrochen"
-          },
-          {
-            "id": "hashtag:fooddealwien",
-            "kind": "instagram-hashtag",
-            "label": "#fooddealwien",
-            "url": "https://www.instagram.com/explore/tags/fooddealwien/",
-            "status": "search-empty",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "hashtag:gastroaktionwien",
-            "kind": "instagram-hashtag",
-            "label": "#gastroaktionwien",
-            "url": "https://www.instagram.com/explore/tags/gastroaktionwien/",
-            "status": "search-empty",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "hashtag:viennaoffers",
-            "kind": "instagram-hashtag",
-            "label": "#viennaoffers",
-            "url": "https://www.instagram.com/explore/tags/viennaoffers/",
-            "status": "search-empty",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "hashtag:viennafreebies",
-            "kind": "instagram-hashtag",
-            "label": "#viennafreebies",
-            "url": "https://www.instagram.com/explore/tags/viennafreebies/",
-            "status": "search-empty",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "account:tastyfood.vienna",
-            "kind": "instagram-account",
-            "label": "@tastyfood.vienna",
-            "url": "https://www.instagram.com/tastyfood.vienna/",
-            "status": "completed-search",
-            "rawCandidates": 6,
-            "normalizedCandidates": 6,
-            "rejectedCandidates": 0,
-            "searchCandidates": 6,
-            "creditsUsed": 0
-          },
-          {
-            "id": "account:mosquito_mexican",
-            "kind": "instagram-account",
-            "label": "@mosquito_mexican",
-            "url": "https://www.instagram.com/mosquito_mexican/",
-            "status": "completed-search",
-            "rawCandidates": 3,
-            "normalizedCandidates": 3,
-            "rejectedCandidates": 0,
-            "searchCandidates": 3,
-            "creditsUsed": 0
-          },
-          {
-            "id": "account:foodiewien",
-            "kind": "instagram-account",
-            "label": "@foodiewien",
-            "url": "https://www.instagram.com/foodiewien/",
-            "status": "completed-search",
-            "rawCandidates": 8,
-            "normalizedCandidates": 8,
-            "rejectedCandidates": 0,
-            "searchCandidates": 8,
-            "creditsUsed": 0
-          },
-          {
-            "id": "web:gutschein-at-food",
-            "kind": "web-deal-list",
-            "label": "Gutschein.at Essen & Trinken",
-            "url": "https://www.gutschein.at/essen-trinken",
-            "status": "search-empty",
-            "rawCandidates": 0,
-            "normalizedCandidates": 0,
-            "rejectedCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "web:preisjaeger-food",
-            "kind": "web-deal-list",
-            "label": "Preisjäger Lebensmittel & Gastro",
-            "url": "https://www.preisjaeger.at/gruppe/lebensmittel",
-            "status": "completed-search",
-            "rawCandidates": 12,
-            "normalizedCandidates": 12,
-            "rejectedCandidates": 0,
-            "searchCandidates": 12,
-            "creditsUsed": 0
-          },
-          {
-            "id": "broad-agent:1",
-            "kind": "broad-agent",
-            "label": "Breite Ergänzung 1",
-            "status": "completed-agent",
-            "rawCandidates": 2,
-            "normalizedCandidates": 2,
-            "rejectedCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "id": "broad-agent:2",
-            "kind": "broad-agent",
-            "label": "Breite Ergänzung 2",
-            "status": "completed-agent",
-            "rawCandidates": 10,
-            "normalizedCandidates": 10,
-            "rejectedCandidates": 0,
-            "creditsUsed": 0
-          }
-        ],
-        "verifier": {
-          "statusCounts": {
-            "verified-meta-graph": 6,
-            "verified-original-post": 3,
-            "not-recorded": 72
-          },
-          "verifiedOriginalPosts": 3,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 2
         }
       },
       "constraints": {},
