@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T21:48:26.583Z",
+  "generatedAt": "2027-01-02T22:08:17.114Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 32,
@@ -20,8 +20,7 @@
       "relative Kurz-Aktion abgelaufen (2027-01-01)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -665,7 +664,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-02T14:55:49.565Z",
@@ -733,22 +732,28 @@
       "promotion-without-saving": 6,
       "price-without-offer": 12,
       "free-flow-without-saving": 2,
-      "free-entry-with-minimum-spend": 1,
-      "ticket-price-without-saving": 1
+      "free-entry-with-minimum-spend": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53362295284",
-    "headSha": "3229a83e5c175f524aac8c40d74b4b881498ddbb",
-    "checkoutSha": "4f629a71baebb8e5bb2f3b5ba0be442470660e41",
-    "triggeringRun": null,
-    "event": "schedule",
+    "runId": "53364914381",
+    "headSha": "4c2f678a4d3da44c9f89f162a9a86d39d668a6be",
+    "checkoutSha": "4c2f678a4d3da44c9f89f162a9a86d39d668a6be",
+    "triggeringRun": {
+      "runId": "53363864571",
+      "headSha": "cb3eba53df81da699d6e72cc681a7c526e66ea41",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T21:53:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53363864571"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53362295284"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53364914381"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T21:48:41.636Z",
+    "checkedAt": "2027-01-02T22:08:31.927Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 10,
     "counts": {
@@ -889,7 +894,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T21:48:41.637Z",
+    "checkedAt": "2027-01-02T22:08:31.928Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

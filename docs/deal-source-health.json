@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T21:47:08.018Z",
+  "generatedAt": "2027-01-02T22:06:54.363Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 345,
-    "uniqueCandidates": 321,
-    "distinctCandidates": 332,
+    "totalCandidates": 343,
+    "uniqueCandidates": 319,
+    "distinctCandidates": 330,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -634,10 +634,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 56,
-        "totalDeals": 68
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 50,
+        "totalDeals": 8
       }
     ],
     "topMissionSources": [
@@ -677,34 +677,34 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 85,
-        "totalDeals": 68,
+        "totalDeals": 66,
         "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 57,
+        "coverageScore": 58,
         "totalDeals": 34,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
-        "coverageScore": 39,
+        "coverageScore": 40,
         "totalDeals": 35,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gemeinde",
         "sourceLabel": "Kirchen Verzeichnis",
-        "coverageScore": 37,
+        "coverageScore": 38,
         "totalDeals": 33,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "freikirchen",
         "sourceLabel": "Freikirchen Wien",
-        "coverageScore": 36,
+        "coverageScore": 37,
         "totalDeals": 32,
         "fresh1dCount": 0
       }
@@ -757,8 +757,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 68
+        "sourceWeightScore": 55,
+        "totalDeals": 66
       },
       {
         "sourceKey": "instagram-ai",
@@ -845,6 +845,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "food-providers",
@@ -1205,15 +1206,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 68,
-      "uniqueDeals": 57,
+      "totalDeals": 66,
+      "uniqueDeals": 55,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
       "fresh1dCount": 9,
       "fresh7dCount": 63,
-      "viennaCount": 50,
-      "foodDrinkCount": 25,
-      "promoCount": 33,
+      "viennaCount": 49,
+      "foodDrinkCount": 24,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
         "10 % Rabatt auf ein Konzertticket Eurer Wahl für 2027",
@@ -1221,43 +1222,43 @@
         "👉 Den ganzen Artikel findest du auf bodymindjourney.at/3-uebungen (Link auch in meiner Bio): https://bodymindjourney.at/3-uebungen Kostenlo"
       ],
       "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2027-01-02T20:43:38.182Z",
-        "finishedAt": "2027-01-02T20:49:02.136Z",
-        "observedAt": "2027-01-02T20:49:02.136Z",
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2027-01-02T21:58:01.000Z",
+        "finishedAt": "2027-01-02T22:02:28.402Z",
+        "observedAt": "2027-01-02T22:02:28.402Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 93,
-          "freshlyVerified": 8,
-          "retained": 60,
-          "newCollectorIds": 2
+          "freshPostsFetched": 17,
+          "freshlyVerified": 5,
+          "retained": 61,
+          "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2027-01-02T20:49:02.136Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
+        "newDistinct": 0,
+        "currentVienna": 0,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 74,
+        "confirmedSlack": 71,
         "confirmedApproved": 9,
         "observedPublic": 9
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
+      "fresh7dRate": 1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 87.1,
+      "averageQualityScore": 87,
       "topCategories": [
         {
           "value": "shopping",
@@ -1265,11 +1266,11 @@
         },
         {
           "value": "essen",
-          "count": 22
+          "count": 21
         },
         {
           "value": "kultur",
-          "count": 6
+          "count": 5
         },
         {
           "value": "reisen",
@@ -1287,23 +1288,24 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 37
+          "count": 36
         },
         {
           "value": "gratis",
-          "count": 31
+          "count": 30
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 56,
+      "healthScore": 50,
       "missionFitScore": 41,
       "coverageScore": 85,
       "precisionScore": 55,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "instagram-ai",
@@ -1398,7 +1400,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 63,
-      "coverageScore": 24,
+      "coverageScore": 25,
       "precisionScore": 75,
       "sourceWeightScore": 54
     },
@@ -1576,7 +1578,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 39,
+      "coverageScore": 40,
       "precisionScore": 35,
       "sourceWeightScore": 31
     },
@@ -1659,9 +1661,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 12,
-      "coverageScore": 57,
+      "coverageScore": 58,
       "precisionScore": 21,
-      "sourceWeightScore": 26
+      "sourceWeightScore": 27
     },
     {
       "sourceKey": "gemeinde",
@@ -1727,7 +1729,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 37,
+      "coverageScore": 38,
       "precisionScore": 36,
       "sourceWeightScore": 31
     },
@@ -1795,9 +1797,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 36,
+      "coverageScore": 37,
       "precisionScore": 36,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gottesdienste",
@@ -1863,7 +1865,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 36,
       "sourceWeightScore": 30
     },
@@ -1974,7 +1976,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 46,
-      "coverageScore": 34,
+      "coverageScore": 35,
       "precisionScore": 52,
       "sourceWeightScore": 39
     },
@@ -2580,7 +2582,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 39,
-      "coverageScore": 9,
+      "coverageScore": 10,
       "precisionScore": 43,
       "sourceWeightScore": 30
     },
