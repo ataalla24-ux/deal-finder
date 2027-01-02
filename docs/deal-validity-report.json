@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T00:41:46.445Z",
+  "generatedAt": "2027-01-02T01:25:04.822Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 31,
-    "allowed": 0,
+    "total": 32,
+    "allowed": 1,
     "blocked": 31,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -75,10 +75,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "nicht Wien": 1
@@ -117,7 +117,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17957198394052894",
+      "title": "50% Anzahlung und 50% zwei Tage vor Abreise",
+      "brand": "@behalal.official",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhpYYFJqjXs/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet",
+        "startet am 2027-02-14"
+      ],
+      "sourceDate": "2027-01-01T08:32:33.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2027-02-21",
+      "expirySource": "deal.caption.offer-window",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -489,7 +508,7 @@
       "sourceDate": "2026-12-31T12:31:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-04T17:13:27.230Z",
+      "expiryDate": "2027-01-05T00:56:25.982Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -547,7 +566,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-04T15:57:49.624Z",
+      "expiryDate": "2027-01-05T00:56:25.982Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -707,8 +726,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 166,
-    "selected": 31,
+    "input": 167,
+    "selected": 32,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -723,22 +742,30 @@
     "held": {
       "promotion-without-saving": 5,
       "price-without-offer": 12,
+      "free-entry-with-minimum-spend": 1,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53224163287",
-    "headSha": "1a481b7c274eceee0d274a22ab2f339f11f59ae7",
-    "checkoutSha": "1a481b7c274eceee0d274a22ab2f339f11f59ae7",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53228914704",
+    "headSha": "27e3ea9d19f0ba209f979300ec422a2c02bbeee8",
+    "checkoutSha": "27e3ea9d19f0ba209f979300ec422a2c02bbeee8",
+    "triggeringRun": {
+      "runId": "53224159904",
+      "headSha": "1a481b7c274eceee0d274a22ab2f339f11f59ae7",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T00:38:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53224159904"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53224163287"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53228914704"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T00:41:46.478Z",
+    "checkedAt": "2027-01-02T01:25:31.692Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -840,7 +867,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T00:41:46.479Z",
+    "checkedAt": "2027-01-02T01:25:31.700Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
