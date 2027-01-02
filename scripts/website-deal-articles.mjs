@@ -109,7 +109,7 @@ const viennaListings = new Map([
     calendar: {"label":"31. Dezember","title":"30 % auf alle Desserts bei Six Seven Coffee","note":"Nur an Silvester in der Reinprechtsdorfer Straße 25. Öffnungszeiten vor dem Besuch prüfen.","days":["2026-12-31"]},
   }],
   ['vienna-official-ebbf5dcaaaf37a9ba16f', {
-    digest: "10f06f11ad26dc180b70fb1c63dae5f2fce78c990b767b6c50ed5d153cdbdda3",
+    digest: "bfea17ed5d1c1407133aee0b4ad46be7c43f46cebf6bf8fdf68a8053e23a4f20",
     category: "kultur",
     rawType: "gratis",
     title: "Freier Eintritt in die geöffneten Ausstellungssäle",
