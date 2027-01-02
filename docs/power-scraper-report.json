@@ -1,17 +1,17 @@
 {
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53259782468",
-    "headSha": "1287c24916ada02b991478fe49edbedeb9c63990",
-    "checkoutSha": "1287c24916ada02b991478fe49edbedeb9c63990",
+    "runId": "53313558776",
+    "headSha": "50890be10bfcbf69077492cf0a9c5fe4b16efae2",
+    "checkoutSha": "50890be10bfcbf69077492cf0a9c5fe4b16efae2",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53259782468"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53313558776"
   },
-  "startedAt": "2027-01-02T06:26:23.343Z",
-  "finishedAt": "2027-01-02T06:28:48.840Z",
-  "durationMs": 145497,
+  "startedAt": "2027-01-02T14:55:22.183Z",
+  "finishedAt": "2027-01-02T14:56:56.276Z",
+  "durationMs": 94093,
   "config": {
     "includeBaseDeals": false,
     "sourceCount": 57,
@@ -22,13 +22,13 @@
   },
   "summary": {
     "sourceCount": 57,
-    "healthySources": 38,
-    "failedSources": 12,
-    "deferredSources": 7,
-    "degradedSources": 6,
-    "warningSources": 13,
-    "rawDeals": 29,
-    "acceptedDeals": 29,
+    "healthySources": 41,
+    "failedSources": 1,
+    "deferredSources": 15,
+    "degradedSources": 1,
+    "warningSources": 16,
+    "rawDeals": 27,
+    "acceptedDeals": 27,
     "officialFoodSources": 26,
     "officialSeedsNeedingMaintenance": 0,
     "productiveFoodSources": 12,
@@ -38,12 +38,10 @@
     {
       "source": "Too Good To Go",
       "url": "https://www.toogoodtogo.com/at",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 106,
-      "error": "HTTP 429",
-      "httpStatus": 429,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:26:24.008Z",
@@ -60,7 +58,7 @@
       "deals": 0,
       "bytes": 20950,
       "browserFallback": false,
-      "durationMs": 11308,
+      "durationMs": 5398,
       "cooldown": null
     },
     {
@@ -80,27 +78,27 @@
           "bytes": 90697
         },
         {
-          "url": "https://www.marktguru.at/mb/1-1-l-or-espresso-kaffeekapseln-cashback-6734",
-          "finalUrl": "https://www.marktguru.at/mb/1-1-l-or-espresso-kaffeekapseln-cashback-6734",
+          "url": "https://www.marktguru.at/mb/melitta-original-kaffeefilter-cashback-6692",
+          "finalUrl": "https://www.marktguru.at/mb/melitta-original-kaffeefilter-cashback-6692",
           "status": "ok",
           "candidates": 0,
-          "bytes": 73680
+          "bytes": 73221
         }
       ],
       "remainingOfferPages": [
-        "https://www.marktguru.at/mb/melitta-original-kaffeefilter-cashback-6692",
         "https://www.marktguru.at/mb/l-or-espresso-kaffeekapseln-cashback-6659",
-        "https://www.marktguru.at/mb/inzersdorfer-knoedel-mit-herzhafter-fuellung-cashback-6593"
+        "https://www.marktguru.at/mb/inzersdorfer-knoedel-mit-herzhafter-fuellung-cashback-6593",
+        "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584"
       ],
       "rejected": [
         {
           "reason": "unconfirmed-cashback",
-          "url": "https://www.marktguru.at/mb/1-1-l-or-espresso-kaffeekapseln-cashback-6734"
+          "url": "https://www.marktguru.at/mb/melitta-original-kaffeefilter-cashback-6692"
         }
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 17356,
+      "durationMs": 6862,
       "cooldown": null
     },
     {
@@ -154,25 +152,11 @@
     {
       "source": "Gasthaus Maria",
       "url": "https://www.gasthaus-maria.at/",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "pages": [
-        {
-          "url": "https://www.gasthaus-maria.at/",
-          "status": "error",
-          "candidates": 0,
-          "error": "The operation was aborted due to timeout",
-          "httpStatus": 0,
-          "retryAt": ""
-        }
-      ],
-      "remainingOfferPages": [],
-      "rejected": [],
-      "rejectedCount": 0,
+      "durationMs": 0,
       "sourceKind": "official-food",
-      "durationMs": 12508,
-      "error": "The operation was aborted due to timeout",
       "cooldown": {
         "consecutiveFailures": 3,
         "lastAttemptAt": "2027-01-02T06:26:24.033Z",
@@ -184,32 +168,24 @@
     {
       "source": "Salieri",
       "url": "https://www.salieri.at/",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "ok",
+      "operationalStatus": "no-offers",
       "deals": 0,
       "pages": [
         {
           "url": "https://www.salieri.at/",
-          "status": "error",
+          "finalUrl": "https://www.salieri.at/",
+          "status": "ok",
           "candidates": 0,
-          "error": "The operation was aborted due to timeout",
-          "httpStatus": 0,
-          "retryAt": ""
+          "bytes": 23492
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 12428,
-      "error": "The operation was aborted due to timeout",
-      "cooldown": {
-        "consecutiveFailures": 1,
-        "lastAttemptAt": "2027-01-02T06:26:24.115Z",
-        "nextRetryAt": "2027-01-02T12:26:24.115Z",
-        "reason": "source-error",
-        "lastError": "The operation was aborted due to timeout"
-      }
+      "durationMs": 7607,
+      "cooldown": null
     },
     {
       "source": "Weltcafe",
@@ -230,7 +206,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 11330,
+      "durationMs": 9091,
       "cooldown": null
     },
     {
@@ -298,7 +274,7 @@
       ],
       "rejectedCount": 9,
       "sourceKind": "official-food",
-      "durationMs": 12545,
+      "durationMs": 9071,
       "cooldown": null
     },
     {
@@ -336,7 +312,7 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 2593,
+      "durationMs": 6097,
       "cooldown": null
     },
     {
@@ -351,35 +327,35 @@
           "finalUrl": "https://www.ikea.com/at/de/food/",
           "status": "ok",
           "candidates": 2,
-          "bytes": 1002059
+          "bytes": 1001002
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/restaurant/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/restaurant/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1303450
+          "bytes": 1302393
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/restaurant/?categories=SC017",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/restaurant/?categories=SC017",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1303450
+          "bytes": 1302393
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/restaurant/PRF13833642/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/restaurant/PRF13833642/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 974505
+          "bytes": 973448
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1473855
+          "bytes": 1472798
         }
       ],
       "remainingOfferPages": [
@@ -399,25 +375,18 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 31285,
+      "durationMs": 19359,
       "cooldown": null
     },
     {
       "source": "Ströck",
       "url": "https://stroeck.at/",
-      "status": "ok",
+      "status": "error",
       "operationalStatus": "degraded",
-      "deals": 4,
+      "deals": 0,
       "pages": [
         {
           "url": "https://stroeck.at/",
-          "finalUrl": "https://stroeck.at/",
-          "status": "ok",
-          "candidates": 4,
-          "bytes": 572518
-        },
-        {
-          "url": "https://stroeck.at/neuigkeiten/festtagsaktion/",
           "status": "error",
           "candidates": 0,
           "error": "The operation was aborted due to timeout",
@@ -426,16 +395,10 @@
         }
       ],
       "remainingOfferPages": [],
-      "rejected": [
-        {
-          "reason": "not-food-drink",
-          "title": "Bio-Bagett",
-          "text": "Bio-Bagett ab 2 Stück das Stück um € 2,80"
-        }
-      ],
-      "rejectedCount": 1,
+      "rejected": [],
+      "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 21297,
+      "durationMs": 13063,
       "error": "The operation was aborted due to timeout",
       "pageCooldowns": {
         "https://stroeck.at/neuigkeiten/aktionen/": {
@@ -444,16 +407,15 @@
           "nextRetryAt": "2027-01-07T14:10:53.149Z",
           "reason": "missing-endpoint",
           "lastError": "HTTP 404"
-        },
-        "https://stroeck.at/neuigkeiten/festtagsaktion/": {
-          "consecutiveFailures": 1,
-          "lastAttemptAt": "2027-01-02T06:26:41.388Z",
-          "nextRetryAt": "2027-01-02T12:26:41.388Z",
-          "reason": "source-error",
-          "lastError": "The operation was aborted due to timeout"
         }
       },
-      "cooldown": null
+      "cooldown": {
+        "consecutiveFailures": 1,
+        "lastAttemptAt": "2027-01-02T14:55:31.691Z",
+        "nextRetryAt": "2027-01-02T20:55:31.691Z",
+        "reason": "source-error",
+        "lastError": "The operation was aborted due to timeout"
+      }
     },
     {
       "source": "Der Mann",
@@ -488,7 +450,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 20933,
+      "durationMs": 12235,
       "cooldown": null
     },
     {
@@ -510,7 +472,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 11292,
+      "durationMs": 6244,
       "cooldown": null
     },
     {
@@ -539,7 +501,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 14838,
+      "durationMs": 8573,
       "cooldown": null
     },
     {
@@ -577,7 +539,7 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 10232,
+      "durationMs": 6379,
       "cooldown": null
     },
     {
@@ -608,7 +570,7 @@
           "finalUrl": "https://www.mcdonalds.at/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1572189
+          "bytes": 1572193
         }
       ],
       "remainingOfferPages": [],
@@ -676,38 +638,37 @@
       ],
       "rejectedCount": 12,
       "sourceKind": "official-food",
-      "durationMs": 10377,
+      "durationMs": 5781,
       "cooldown": null
     },
     {
       "source": "Burger King",
       "url": "https://www.burgerking.at/de/bkapp",
-      "status": "error",
-      "operationalStatus": "degraded",
-      "deals": 0,
+      "status": "ok",
+      "operationalStatus": "candidates-found",
+      "deals": 2,
       "pages": [
         {
           "url": "https://www.burgerking.at/de/bkapp",
-          "status": "error",
+          "finalUrl": "https://www.burgerking.at/de/bkapp",
+          "status": "ok",
           "candidates": 0,
-          "error": "browser-render-incomplete: expected visible landing-page content did not load",
-          "httpStatus": 0,
-          "retryAt": ""
+          "bytes": 218352
+        },
+        {
+          "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
+          "finalUrl": "https://www.burgerking.at/de/king-deal-king-des-monats",
+          "status": "ok",
+          "candidates": 2,
+          "bytes": 213960
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 24513,
-      "error": "browser-render-incomplete: expected visible landing-page content did not load",
-      "cooldown": {
-        "consecutiveFailures": 1,
-        "lastAttemptAt": "2027-01-02T06:27:10.423Z",
-        "nextRetryAt": "2027-01-02T12:27:10.423Z",
-        "reason": "source-error",
-        "lastError": "browser-render-incomplete: expected visible landing-page content did not load"
-      }
+      "durationMs": 27894,
+      "cooldown": null
     },
     {
       "source": "KFC",
@@ -728,7 +689,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 10278,
+      "durationMs": 6632,
       "cooldown": null
     },
     {
@@ -757,7 +718,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 19671,
+      "durationMs": 7386,
       "cooldown": null
     },
     {
@@ -785,7 +746,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1628,
+      "durationMs": 1661,
       "cooldown": null
     },
     {
@@ -813,68 +774,96 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 6332,
+      "durationMs": 4785,
       "cooldown": null
     },
     {
       "source": "Bùi Viện Street",
       "url": "https://buivien-restaurant.at/",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "ok",
+      "operationalStatus": "no-offers",
       "deals": 0,
       "pages": [
         {
           "url": "https://buivien-restaurant.at/",
-          "status": "error",
+          "finalUrl": "https://buivien-restaurant.at/",
+          "status": "ok",
           "candidates": 0,
-          "error": "The operation was aborted due to timeout",
-          "httpStatus": 0,
-          "retryAt": ""
+          "bytes": 158468
         }
       ],
       "remainingOfferPages": [],
-      "rejected": [],
-      "rejectedCount": 0,
+      "rejected": [
+        {
+          "reason": "alcohol-offer",
+          "title": "Happy Hour · täglich 17–19 Uhr",
+          "text": "Happy Hour · täglich 17–19 Uhr Cocktails 8,50 € · Longdrinks 7,50 €"
+        }
+      ],
+      "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 12001,
-      "error": "The operation was aborted due to timeout",
-      "cooldown": {
-        "consecutiveFailures": 1,
-        "lastAttemptAt": "2027-01-02T06:27:23.196Z",
-        "nextRetryAt": "2027-01-02T12:27:23.196Z",
-        "reason": "source-error",
-        "lastError": "The operation was aborted due to timeout"
-      }
+      "durationMs": 4495,
+      "cooldown": null
     },
     {
       "source": "Eva & Adam",
       "url": "https://evaundadam.bar/",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "ok",
+      "operationalStatus": "no-offers",
       "deals": 0,
       "pages": [
         {
           "url": "https://evaundadam.bar/",
-          "status": "error",
+          "finalUrl": "https://evaundadam.bar/",
+          "status": "ok",
           "candidates": 0,
-          "error": "The operation was aborted due to timeout",
-          "httpStatus": 0,
-          "retryAt": ""
+          "bytes": 233346
+        },
+        {
+          "url": "https://evaundadam.bar/happy-hour-cocktailbar-wien/",
+          "finalUrl": "https://evaundadam.bar/happy-hour-cocktailbar-wien/",
+          "status": "ok",
+          "candidates": 0,
+          "bytes": 171019
         }
       ],
       "remainingOfferPages": [],
-      "rejected": [],
-      "rejectedCount": 0,
+      "rejected": [
+        {
+          "reason": "alcohol-offer",
+          "title": "Cocktail Happy Hour",
+          "text": "Jeden Tag von 17 bis 19 Uhr Cocktail Happy Hour Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Täglich von 17:00 bis 19:00 wird jeder Drink zum Statement: alle Cocktails & Mocktails "
+        },
+        {
+          "reason": "alcohol-offer",
+          "title": "Cocktail Happy Hour",
+          "text": "Jeden Tag von 17 bis 19 Uhr Cocktail Happy Hour Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Täglich von 17:00 bis 19:00 wird jeder Drink zum Statement: alle Cocktails & Mocktails "
+        },
+        {
+          "reason": "alcohol-offer",
+          "title": "Happy Hour – die beste Zeit des Tages",
+          "text": "Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Täglich von 17:00 bis 19:00 wird jeder Drink zum Statement: alle Cocktails & Mocktails um € 9,50. Egal ob klassisch, kreativ oder alkoh"
+        },
+        {
+          "reason": "alcohol-offer",
+          "title": "Cocktial Happy Hour",
+          "text": "Mittwoch und Sonntags von 17 bis 19 Uhr Cocktial Happy Hour Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Mittwoch und Sonntag von 17:00 bis 19:00 wird jeder Drink zum Statement: al"
+        },
+        {
+          "reason": "alcohol-offer",
+          "title": "Cocktial Happy Hour",
+          "text": "Mittwoch und Sonntags von 17 bis 19 Uhr Cocktial Happy Hour Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Mittwoch und Sonntag von 17:00 bis 19:00 wird jeder Drink zum Statement: al"
+        },
+        {
+          "reason": "alcohol-offer",
+          "title": "Happy Hour – die beste Zeit des Tages",
+          "text": "Happy Hour – die beste Zeit des Tages Zwei Stunden, in denen der Alltag Pause macht. Mittwoch und Sonntag von 17:00 bis 19:00 wird jeder Drink zum Statement: alle Cocktails & Mocktails um € 9,50. Egal ob klassisch, kreat"
+        }
+      ],
+      "rejectedCount": 6,
       "sourceKind": "official-food",
-      "durationMs": 12197,
-      "error": "The operation was aborted due to timeout",
-      "cooldown": {
-        "consecutiveFailures": 1,
-        "lastAttemptAt": "2027-01-02T06:27:25.939Z",
-        "nextRetryAt": "2027-01-02T12:27:25.939Z",
-        "reason": "source-error",
-        "lastError": "The operation was aborted due to timeout"
-      }
+      "durationMs": 14753,
+      "cooldown": null
     },
     {
       "source": "Cuadro",
@@ -902,7 +891,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 10769,
+      "durationMs": 10912,
       "cooldown": null
     },
     {
@@ -917,21 +906,21 @@
           "finalUrl": "https://mabels.at/",
           "status": "ok",
           "candidates": 1,
-          "bytes": 174010
+          "bytes": 174951
         },
         {
           "url": "https://mabels.at/cocktails.html",
           "finalUrl": "https://mabels.at/cocktails.html",
           "status": "ok",
           "candidates": 0,
-          "bytes": 206878
+          "bytes": 217446
         },
         {
           "url": "https://mabels.at/cocktails-en.html",
           "finalUrl": "https://mabels.at/cocktails-en.html",
           "status": "ok",
           "candidates": 0,
-          "bytes": 206276
+          "bytes": 216328
         }
       ],
       "remainingOfferPages": [],
@@ -949,7 +938,7 @@
         {
           "reason": "alcohol-offer",
           "title": "MABEL'S Special",
-          "text": "House Cocktails MABEL'S Special Absolut Vodka · Bailey's · Banane · Cocos · Obers · Ananassaft · Orangensaft 13,90 € Happy Hour 8,90 €Täglich 18–20 Uhr"
+          "text": "House Cocktails MABEL'S Special Absolut Vodka · Bailey's · Banane · Cocos · Obers · Ananassaft · Orangensaft Allergene · E, GE – Erdnüsse · G – Milch einschließlich Laktose 13,90 € Happy Hour 8,90 €Täglich 18–20 Uhr"
         },
         {
           "reason": "alcohol-offer",
@@ -964,7 +953,7 @@
         {
           "reason": "alcohol-offer",
           "title": "MABEL'S Special",
-          "text": "House Cocktails MABEL'S Special Absolut Vodka · Bailey's · Banana · Coconut · Cream · Pineapple juice · Orange juice €13.90 Happy Hour €8.90Daily, 6–8 PM"
+          "text": "House Cocktails MABEL'S Special Absolut Vodka · Bailey's · Banana · Coconut · Cream · Pineapple juice · Orange juice Allergens · E, GE – Peanuts · G – Milk including lactose €13.90 Happy Hour €8.90Daily, 6–8 PM"
         },
         {
           "reason": "alcohol-offer",
@@ -974,18 +963,19 @@
       ],
       "rejectedCount": 7,
       "sourceKind": "official-food",
-      "durationMs": 13235,
+      "durationMs": 13595,
       "cooldown": null
     },
     {
       "source": "Wien Events",
       "url": "https://events.wien.info/de/",
-      "finalUrl": "https://www.wien.info/de/aktuell/veranstaltungen#/de/",
+      "finalUrl": "https://www.wien.info/de/aktuell/veranstaltungen",
+      "cityGroup": "events",
       "status": "ok",
       "deals": 0,
-      "bytes": 166036,
-      "browserFallback": true,
-      "durationMs": 21707,
+      "bytes": 93233,
+      "browserFallback": false,
+      "durationMs": 8980,
       "cooldown": null
     },
     {
@@ -995,9 +985,9 @@
       "cityGroup": "culture",
       "status": "ok",
       "deals": 0,
-      "bytes": 188781,
+      "bytes": 189625,
       "browserFallback": true,
-      "durationMs": 21075,
+      "durationMs": 17083,
       "cooldown": null
     },
     {
@@ -1007,9 +997,9 @@
       "cityGroup": "supermarket",
       "status": "ok",
       "deals": 0,
-      "bytes": 732030,
+      "bytes": 732028,
       "browserFallback": false,
-      "durationMs": 6280,
+      "durationMs": 5665,
       "cooldown": null
     },
     {
@@ -1018,9 +1008,9 @@
       "finalUrl": "https://www.billa.at/unsere-aktionen/aktionen",
       "status": "ok",
       "deals": 0,
-      "bytes": 1225328,
+      "bytes": 1249979,
       "browserFallback": false,
-      "durationMs": 6367,
+      "durationMs": 10486,
       "cooldown": null
     },
     {
@@ -1029,9 +1019,9 @@
       "finalUrl": "https://fitinn.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 159559,
+      "bytes": 42112,
       "browserFallback": true,
-      "durationMs": 25623,
+      "durationMs": 15535,
       "cooldown": null
     },
     {
@@ -1042,7 +1032,7 @@
       "deals": 0,
       "bytes": 623756,
       "browserFallback": false,
-      "durationMs": 7666,
+      "durationMs": 8031,
       "cooldown": null
     },
     {
@@ -1053,7 +1043,7 @@
       "deals": 2,
       "bytes": 878861,
       "browserFallback": false,
-      "durationMs": 9378,
+      "durationMs": 5126,
       "cooldown": null
     },
     {
@@ -1079,7 +1069,7 @@
       "deals": 0,
       "bytes": 11194,
       "browserFallback": false,
-      "durationMs": 4126,
+      "durationMs": 4353,
       "cooldown": null
     },
     {
@@ -1103,9 +1093,9 @@
       "finalUrl": "https://www.newyorker.de/at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 13596,
-      "browserFallback": false,
-      "durationMs": 9925,
+      "bytes": 13484,
+      "browserFallback": true,
+      "durationMs": 11732,
       "cooldown": null
     },
     {
@@ -1116,18 +1106,16 @@
       "deals": 0,
       "bytes": 22044,
       "browserFallback": false,
-      "durationMs": 6360,
+      "durationMs": 5950,
       "cooldown": null
     },
     {
       "source": "Conrad",
       "url": "https://www.conrad.at/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 121,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:06.283Z",
@@ -1142,20 +1130,18 @@
       "finalUrl": "https://www.apple.com/at-edu/store",
       "status": "ok",
       "deals": 3,
-      "bytes": 621351,
+      "bytes": 621409,
       "browserFallback": false,
-      "durationMs": 8801,
+      "durationMs": 3657,
       "cooldown": null
     },
     {
       "source": "Decathlon",
       "url": "https://www.decathlon.at/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 5510,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:09.698Z",
@@ -1172,7 +1158,7 @@
       "deals": 1,
       "bytes": 363080,
       "browserFallback": false,
-      "durationMs": 8188,
+      "durationMs": 5884,
       "cooldown": null
     },
     {
@@ -1183,7 +1169,7 @@
       "deals": 1,
       "bytes": 481517,
       "browserFallback": false,
-      "durationMs": 9857,
+      "durationMs": 6779,
       "cooldown": null
     },
     {
@@ -1192,20 +1178,18 @@
       "finalUrl": "https://www.intersport.at/",
       "status": "ok",
       "deals": 1,
-      "bytes": 432251,
+      "bytes": 432211,
       "browserFallback": false,
-      "durationMs": 7541,
+      "durationMs": 6797,
       "cooldown": null
     },
     {
       "source": "XXXLutz",
       "url": "https://www.xxxlutz.at/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 98,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:17.561Z",
@@ -1217,12 +1201,10 @@
     {
       "source": "Möbelix",
       "url": "https://www.moebelix.at/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 184,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:17.659Z",
@@ -1234,12 +1216,10 @@
     {
       "source": "Lego Store",
       "url": "https://www.lego.com/at-de/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 23,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:17.843Z",
@@ -1251,12 +1231,10 @@
     {
       "source": "Thalia",
       "url": "https://www.thalia.at/",
-      "status": "error",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "durationMs": 7203,
-      "error": "HTTP 403",
-      "httpStatus": 403,
-      "retryAt": "",
+      "durationMs": 0,
       "cooldown": {
         "consecutiveFailures": 10,
         "lastAttemptAt": "2027-01-02T06:28:17.866Z",
@@ -1286,9 +1264,9 @@
       "finalUrl": "https://citybikewien.at/de",
       "status": "ok",
       "deals": 0,
-      "bytes": 146738,
-      "browserFallback": true,
-      "durationMs": 17097,
+      "bytes": 146836,
+      "browserFallback": false,
+      "durationMs": 8101,
       "cooldown": null
     },
     {
@@ -1299,7 +1277,7 @@
       "deals": 0,
       "bytes": 59233,
       "browserFallback": false,
-      "durationMs": 11652,
+      "durationMs": 4843,
       "cooldown": null
     },
     {
@@ -1309,9 +1287,9 @@
       "cityGroup": "leisure",
       "status": "ok",
       "deals": 0,
-      "bytes": 131000,
-      "browserFallback": true,
-      "durationMs": 17116,
+      "bytes": 140019,
+      "browserFallback": false,
+      "durationMs": 8485,
       "cooldown": null
     },
     {
@@ -1320,9 +1298,9 @@
       "finalUrl": "https://www.erlebniswelt.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 418734,
-      "browserFallback": true,
-      "durationMs": 14879,
+      "bytes": 410273,
+      "browserFallback": false,
+      "durationMs": 5055,
       "cooldown": null
     },
     {
@@ -1332,9 +1310,9 @@
       "cityGroup": "family",
       "status": "ok",
       "deals": 0,
-      "bytes": 107317,
-      "browserFallback": true,
-      "durationMs": 13717,
+      "bytes": 105602,
+      "browserFallback": false,
+      "durationMs": 6651,
       "cooldown": null
     },
     {
@@ -1346,7 +1324,7 @@
       "deals": 0,
       "bytes": 670999,
       "browserFallback": false,
-      "durationMs": 8331,
+      "durationMs": 6400,
       "cooldown": null
     }
   ]
