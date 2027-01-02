@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T06:32:41.249Z",
+  "checkedAt": "2027-01-02T06:36:46.359Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2027-01-01T06:32:41.249Z",
-      "untilExclusive": "2027-01-02T06:32:41.249Z",
+      "from": "2027-01-01T06:36:46.359Z",
+      "untilExclusive": "2027-01-02T06:36:46.359Z",
       "total": {
         "slack": 4,
         "approved": 0,
@@ -83,8 +83,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-19T06:32:41.249Z",
-      "untilExclusive": "2027-01-02T06:32:41.249Z",
+      "from": "2026-12-19T06:36:46.359Z",
+      "untilExclusive": "2027-01-02T06:36:46.359Z",
       "total": {
         "slack": 94,
         "approved": 11,
@@ -198,13 +198,12 @@
       "source-health",
       "approved-held",
       "review-feed-expiry",
-      "high-filter-rate",
       "unconfirmed-website-reservations",
       "aged-media"
     ],
     "instagram": {
       "intake": {
-        "asOf": "2027-01-02T06:20:48.081Z",
+        "asOf": "2027-01-02T06:32:21.373Z",
         "stale": false,
         "balanced": true,
         "openOperational": 1348,
@@ -216,12 +215,12 @@
         "groups": {
           "awaitingVienna": 504,
           "awaitingMedia": 207,
-          "awaitingOriginal": 141,
+          "awaitingOriginal": 142,
           "awaitingAdCreative": 26,
           "awaitingModelResponse": 12,
           "retryLater": 16,
           "candidateFollowUp": 11,
-          "review": 431
+          "review": 430
         }
       },
       "media": {
@@ -303,9 +302,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2027-01-02T06:29:28.272Z",
-    "inventoryCandidates": 341,
-    "inventoryDistinct": 329,
+    "observedAt": "2027-01-02T06:33:55.724Z",
+    "inventoryCandidates": 339,
+    "inventoryDistinct": 327,
     "sources": [
       {
         "source": "firecrawl4",
@@ -553,21 +552,14 @@
         }
       },
       {
-        "source": "power",
-        "label": "Power Scraper",
-        "observedAt": "2027-01-01T14:12:10.321Z",
-        "startedAt": "2027-01-01T14:10:37.444Z",
-        "finishedAt": "2027-01-01T14:12:10.321Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 31,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 31,
-          "rejectedDeals": 0
-        },
+        "source": "gottesdienste",
+        "label": "Kirchen Gottesdienste",
+        "observedAt": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "outcome": "unknown",
+        "freshness": "unknown",
+        "collectorCounts": {},
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -578,14 +570,21 @@
         }
       },
       {
-        "source": "gottesdienste",
-        "label": "Kirchen Gottesdienste",
-        "observedAt": null,
-        "startedAt": null,
-        "finishedAt": null,
-        "outcome": "unknown",
-        "freshness": "unknown",
-        "collectorCounts": {},
+        "source": "power",
+        "label": "Power Scraper",
+        "observedAt": "2027-01-02T06:28:48.840Z",
+        "startedAt": "2027-01-02T06:26:23.343Z",
+        "finishedAt": "2027-01-02T06:28:48.840Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 29,
+          "normalizedCandidates": 29,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 29,
+          "rejectedDeals": 0
+        },
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -1001,11 +1000,11 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2027-01-02T06:30:58.786Z",
-    "runId": "53260192129",
-    "checked": 30,
+    "observedAt": "2027-01-02T06:35:03.908Z",
+    "runId": "53260276745",
+    "checked": 29,
     "sourceValid": 1,
-    "blocked": 29,
+    "blocked": 28,
     "reasonOccurrences": {
       "source-url-invalid": 8,
       "vienna-unproven": 13,
@@ -1013,8 +1012,7 @@
       "contest": 6,
       "expired": 9,
       "offer-not-proven": 6,
-      "excluded-source": 1,
-      "other": 1
+      "excluded-source": 1
     },
     "imagePreparationDeferred": 1,
     "imagePreparationReasons": {

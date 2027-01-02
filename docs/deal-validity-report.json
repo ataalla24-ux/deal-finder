@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-02T06:30:58.786Z",
+  "generatedAt": "2027-01-02T06:35:03.908Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 30,
+    "total": 29,
     "allowed": 1,
-    "blocked": 29,
+    "blocked": 28,
     "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
@@ -19,8 +19,7 @@
       "relative Kurz-Aktion abgelaufen (2027-01-01)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 4,
-      "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "ausgeschlossene Quelle (TheFork)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -29,8 +28,7 @@
       "Gewinnspiel": 6,
       "abgelaufen": 9,
       "kein konkreter Deal": 6,
-      "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -96,14 +94,13 @@
         }
       },
       "power-official-food": {
-        "total": 3,
+        "total": 2,
         "allowed": 0,
-        "blocked": 3,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "abgelaufen": 1,
-          "sonstiges": 1
+          "abgelaufen": 1
         }
       }
     }
@@ -620,23 +617,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "power-food-b7782a93bd32",
-      "title": "Burger King: Angebot – Details ansehen",
-      "brand": "Burger King",
-      "source": "power-official-food",
-      "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
-      "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
-      ],
-      "warnings": [],
-      "sourceDate": "2027-01-01T14:11:11.943Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
-      "expiryDate": "",
-      "expirySource": "deal.evidence.offerTiming",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "power-food-d7c4229e1666",
       "title": "Es ist Snackbox-Zeit - drei belegte Weckerl für 5,90€",
       "brand": "BackWerk",
@@ -648,9 +628,9 @@
       "warnings": [
         "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
       ],
-      "sourceDate": "2027-01-01T14:11:14.998Z",
+      "sourceDate": "2027-01-02T06:27:15.217Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "2027-05-04",
       "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
@@ -667,9 +647,9 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2027-01-01T14:10:37.444Z",
+      "sourceDate": "2027-01-02T06:26:23.343Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -677,8 +657,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 165,
-    "selected": 30,
+    "input": 164,
+    "selected": 29,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -700,23 +680,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53260192129",
-    "headSha": "dd4bae07ed1f95c99d73a05f654acae384d4d666",
-    "checkoutSha": "dd4bae07ed1f95c99d73a05f654acae384d4d666",
+    "runId": "53260276745",
+    "headSha": "c257675148ab0dd661408a11784221289097fd28",
+    "checkoutSha": "39c282ef79c4ca4b5449c2231d5b280987178b9b",
     "triggeringRun": {
-      "runId": "53258751061",
-      "headSha": "a05d23e9fda905ce4f17a6c7479fbfa1e8d0d529",
-      "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-02T06:14:03.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53258751061"
+      "runId": "53259782468",
+      "headSha": "1287c24916ada02b991478fe49edbedeb9c63990",
+      "event": "workflow_dispatch",
+      "name": "Power Scraper",
+      "startedAt": "2027-01-02T06:24:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53259782468"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53260192129"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53260276745"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T06:31:15.913Z",
+    "checkedAt": "2027-01-02T06:35:17.766Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -831,7 +811,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T06:31:15.914Z",
+    "checkedAt": "2027-01-02T06:35:17.767Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

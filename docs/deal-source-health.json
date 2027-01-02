@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T06:29:28.272Z",
+  "generatedAt": "2027-01-02T06:33:55.724Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 341,
-    "uniqueCandidates": 318,
-    "distinctCandidates": 329,
+    "totalCandidates": 339,
+    "uniqueCandidates": 316,
+    "distinctCandidates": 327,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -670,9 +670,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 90,
+        "coverageScore": 89,
         "totalDeals": 66,
-        "fresh1dCount": 13
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
@@ -696,10 +696,10 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 39,
-        "totalDeals": 31,
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 38,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -719,7 +719,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 74,
+        "precisionScore": 72,
         "totalDeals": 8
       },
       {
@@ -755,15 +755,15 @@
         "totalDeals": 8
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 53,
-        "totalDeals": 8
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 52,
         "totalDeals": 1
       }
     ],
@@ -1223,7 +1223,7 @@
       "uniqueDeals": 53,
       "duplicateDeals": 13,
       "duplicateAcrossSources": 9,
-      "fresh1dCount": 13,
+      "fresh1dCount": 12,
       "fresh7dCount": 63,
       "viennaCount": 51,
       "foodDrinkCount": 25,
@@ -1314,7 +1314,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 44,
-      "coverageScore": 90,
+      "coverageScore": 89,
       "precisionScore": 59,
       "sourceWeightScore": 58
     },
@@ -1327,7 +1327,7 @@
       "uniqueDeals": 7,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 3,
+      "fresh1dCount": 2,
       "fresh7dCount": 8,
       "viennaCount": 8,
       "foodDrinkCount": 5,
@@ -1367,7 +1367,7 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.4,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
@@ -1410,10 +1410,10 @@
         "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 62,
-      "coverageScore": 23,
-      "precisionScore": 74,
-      "sourceWeightScore": 53
+      "missionFitScore": 59,
+      "coverageScore": 22,
+      "precisionScore": 72,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "joe",
@@ -1810,117 +1810,6 @@
       "sourceWeightScore": 31
     },
     {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 31,
-      "uniqueDeals": 31,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 7,
-      "foodDrinkCount": 22,
-      "promoCount": 15,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
-        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
-        "Tägliches Angebot: KAFFEE UND KUCHEN Veganer Apfelkuchen und Cappuccino oder Schoko-Kuchen und Cappuccino € 7,90"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2027-01-01T14:10:37.444Z",
-        "finishedAt": "2027-01-01T14:12:10.321Z",
-        "observedAt": "2027-01-01T14:12:10.321Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 31,
-          "normalizedCandidates": 31,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 31,
-          "rejectedDeals": 0
-        },
-        "durationMs": 92877,
-        "rejectedByReason": {},
-        "errorCount": 18,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.2,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 56.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 17
-        },
-        {
-          "value": "technik",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 3
-        },
-        {
-          "value": "trinken",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 24
-        },
-        {
-          "value": "gratis",
-          "count": 5
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 42,
-      "coverageScore": 39,
-      "precisionScore": 47,
-      "sourceWeightScore": 38
-    },
-    {
       "sourceKey": "gottesdienste",
       "file": "deals-pending-gottesdienste.json",
       "inventoryAvailable": true,
@@ -1987,6 +1876,117 @@
       "coverageScore": 35,
       "precisionScore": 36,
       "sourceWeightScore": 30
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 29,
+      "uniqueDeals": 29,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 7,
+      "foodDrinkCount": 20,
+      "promoCount": 13,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
+        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
+        "Tägliches Angebot: KAFFEE UND KUCHEN Veganer Apfelkuchen und Cappuccino oder Schoko-Kuchen und Cappuccino € 7,90"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2027-01-02T06:26:23.343Z",
+        "finishedAt": "2027-01-02T06:28:48.840Z",
+        "observedAt": "2027-01-02T06:28:48.840Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 29,
+          "normalizedCandidates": 29,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 29,
+          "rejectedDeals": 0
+        },
+        "durationMs": 145497,
+        "rejectedByReason": {},
+        "errorCount": 20,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.2,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 56.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 16
+        },
+        {
+          "value": "technik",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "sport",
+          "count": 3
+        },
+        {
+          "value": "trinken",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 22
+        },
+        {
+          "value": "gratis",
+          "count": 5
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 39,
+      "coverageScore": 36,
+      "precisionScore": 45,
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "member-benefits",
