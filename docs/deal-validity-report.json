@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:52:27.475Z",
+  "generatedAt": "2027-01-02T04:26:50.809Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 31,
@@ -20,7 +20,8 @@
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -30,7 +31,7 @@
       "abgelaufen": 9,
       "kein konkreter Deal": 7,
       "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "sonstiges": 2
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -103,7 +104,7 @@
         "reasonCategoryCounts": {
           "nicht Wien": 2,
           "abgelaufen": 1,
-          "sonstiges": 1
+          "sonstiges": 2
         }
       },
       "Wien Deals Combined Graph": {
@@ -652,11 +653,10 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
+        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
+      "warnings": [],
       "sourceDate": "2027-01-01T14:11:14.998Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 1,
@@ -729,23 +729,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53244326854",
-    "headSha": "0101562390a64edc46ac3aae990151a837334681",
-    "checkoutSha": "0101562390a64edc46ac3aae990151a837334681",
-    "triggeringRun": {
-      "runId": "53240065226",
-      "headSha": "0bfdc406a56cb8bb66e97469bc802ea651d3e3ec",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2027-01-02T03:08:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53240065226"
-    },
-    "event": "workflow_run",
+    "runId": "53247790944",
+    "headSha": "c2d3f1b3538c90672a38aa068fd4fcae0174fba0",
+    "checkoutSha": "b8b751ee187b838aad043cdf3a38e9c9037f5929",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53244326854"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53247790944"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T03:52:42.174Z",
+    "checkedAt": "2027-01-02T04:27:05.672Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -847,7 +840,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T03:52:42.175Z",
+    "checkedAt": "2027-01-02T04:27:05.676Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
