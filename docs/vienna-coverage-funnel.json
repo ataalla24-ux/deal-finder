@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T14:58:45.230Z",
+  "checkedAt": "2027-01-02T15:04:01.110Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2027-01-01T14:58:45.230Z",
-      "untilExclusive": "2027-01-02T14:58:45.230Z",
+      "from": "2027-01-01T15:04:01.110Z",
+      "untilExclusive": "2027-01-02T15:04:01.110Z",
       "total": {
         "slack": 4,
         "approved": 1,
@@ -83,8 +83,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-19T14:58:45.230Z",
-      "untilExclusive": "2027-01-02T14:58:45.230Z",
+      "from": "2026-12-19T15:04:01.110Z",
+      "untilExclusive": "2027-01-02T15:04:01.110Z",
       "total": {
         "slack": 83,
         "approved": 11,
@@ -197,18 +197,19 @@
     "flags": [
       "source-health",
       "approved-held",
+      "high-filter-rate",
       "unconfirmed-website-reservations",
       "aged-media"
     ],
     "instagram": {
       "intake": {
-        "asOf": "2027-01-02T14:00:31.506Z",
+        "asOf": "2027-01-02T14:57:54.691Z",
         "stale": false,
         "balanced": true,
-        "openOperational": 1448,
-        "openHistorical": 32619,
-        "openBlocked": 179,
-        "over24HoursOperational": 1185,
+        "openOperational": 1460,
+        "openHistorical": 32611,
+        "openBlocked": 178,
+        "over24HoursOperational": 1195,
         "awaitingDelivery": 121,
         "archivedOnce": 2536,
         "groups": {
@@ -217,9 +218,9 @@
           "awaitingOriginal": 143,
           "awaitingAdCreative": 26,
           "awaitingModelResponse": 13,
-          "retryLater": 18,
-          "candidateFollowUp": 11,
-          "review": 462
+          "retryLater": 16,
+          "candidateFollowUp": 15,
+          "review": 472
         }
       },
       "media": {
@@ -301,9 +302,9 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2027-01-02T14:55:20.585Z",
-    "inventoryCandidates": 345,
-    "inventoryDistinct": 333,
+    "observedAt": "2027-01-02T15:00:18.677Z",
+    "inventoryCandidates": 343,
+    "inventoryDistinct": 331,
     "sources": [
       {
         "source": "firecrawl4",
@@ -571,17 +572,17 @@
       {
         "source": "power",
         "label": "Power Scraper",
-        "observedAt": "2027-01-02T06:28:48.840Z",
-        "startedAt": "2027-01-02T06:26:23.343Z",
-        "finishedAt": "2027-01-02T06:28:48.840Z",
+        "observedAt": "2027-01-02T14:56:56.276Z",
+        "startedAt": "2027-01-02T14:55:22.183Z",
+        "finishedAt": "2027-01-02T14:56:56.276Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "rawCandidates": 29,
-          "normalizedCandidates": 29,
+          "rawCandidates": 27,
+          "normalizedCandidates": 27,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 29,
+          "acceptedDeals": 27,
           "rejectedDeals": 0
         },
         "matched": {
@@ -997,11 +998,11 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2027-01-02T14:56:52.269Z",
-    "runId": "53313552835",
-    "checked": 29,
+    "observedAt": "2027-01-02T15:01:48.891Z",
+    "runId": "53313905400",
+    "checked": 30,
     "sourceValid": 1,
-    "blocked": 28,
+    "blocked": 29,
     "reasonOccurrences": {
       "source-url-invalid": 8,
       "vienna-unproven": 13,
@@ -1009,7 +1010,8 @@
       "contest": 6,
       "expired": 9,
       "offer-not-proven": 6,
-      "excluded-source": 1
+      "excluded-source": 1,
+      "other": 2
     },
     "imagePreparationDeferred": 1,
     "imagePreparationReasons": {
