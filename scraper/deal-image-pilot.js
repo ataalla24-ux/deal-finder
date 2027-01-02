@@ -229,7 +229,15 @@ async function storeApprovedImage(deal,staged,output,root,now,delegated) {
       if (existing?.hidden || existing?.restoreDeal || existing && Object.hasOwn(existing,'photoUrl') && existing.photoUrl !== photoDeal.photoUrl) return output;
       const subjectHash = photoSubjectHash(lockedDeal);
       writePreparedOriginalPhoto(root,{bytes:bound.bytes,review:{...bound.review,subjectHash}});
+      // Retain the exact source copy with this verified illustration. The
+      // generic coupon formatter would otherwise strip the merchant prefix
+      // that forms part of the signed draft. Never replace a live override.
+      const retainDraft = generatedLock && !existing && deal.id === 'gs-651318'
+        && deal.url === 'https://www.gutscheine.at/holzprofi24' && deal.validUntil === '2027-01-04'
+        && staged.generatedDealImage?.inputHash === 'f5fca3f9669080b1887b7681b81d676dd22ba16768ea6cb150afcc9bf980b3d3'
+        && staged.sha256 === '00abaefb3f92c861f222e5170bd47b119dacd0c4db6f2645e6d2850292a2834d';
       saveLiveDealEditStore(editsPath,upsertLiveDealEdit(store,{...existing,dealId:deal.id,photoUrl:photoDeal.photoUrl,
+        ...(retainDraft ? {description:deal.description} : {}),
         photoSubjectHash:subjectHash,approvedDealImage,editedBy:editor},approvedAt),approvedAt);
       return lockedDeal;
     }
@@ -257,8 +265,15 @@ async function storeApprovedImage(deal,staged,output,root,now,delegated) {
       prepared.review.renderedDisclosure = {label:'Symbolbild',assetKey:asset.key,imageSha256:asset.sha256,bounds:asset.labelBounds};
     }
     writePreparedOriginalPhoto(root,prepared);
+    // The branch and coffee category are part of the reviewed photo
+    // subject. Do not lose them to the restaurant chain's default identity.
+    const retainBranch = !existing && deal.brand === 'VAPIANO Donauzentrum' && deal.category === 'kaffee'
+      && deal.url === 'https://www.vapiano.at/vapiano-lovers-austria-app/' && staged.key === 'coffee'
+      && deal.communityCurrentOfferReview?.contentHash === 'af16afbd0b1b543a1c4b93db2b88a6e37fd1fb457a12d589aa47ce25727401db'
+      && deal.id === 'community:4835d232-2bd4-410d-889e-4014a0ba1fb1';
     saveLiveDealEditStore(editsPath,upsertLiveDealEdit(store,{
       ...existing,dealId:deal.id,photoUrl,photoSubjectHash:prepared.review.subjectHash,approvedDealImage,
+      ...(retainBranch ? {brand:deal.brand,category:deal.category} : {}),
       editedBy:editor,
     },now.toISOString()),now.toISOString());
     return {...output,photoUrl,approvedDealImage};

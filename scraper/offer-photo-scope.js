@@ -137,6 +137,7 @@ export function decemberCampaignPhoto(deal) {
 }
 
 export function decemberCampaignNote(key) {
+  if (key==='gym-equipment') return 'Symbolbild für ein Probetraining. Es zeigt beispielhafte Fitnessgeräte.';
   if (key===skatingSymbol.key) return 'Symbolbild zum Eislaufen. Der abgebildete Platz ist ein Beispiel.';
   if (key===hotelSymbol.key) return 'Symbolbild für den Hotelaufenthalt. Die Aufnahme zeigt eine neutrale Rezeption.';
   if (key==='salmon-maki') return 'Symbolbild: Beispiel aus der À-la-carte-Speisekarte. Das Angebot ist nicht auf dieses Gericht beschränkt.';
@@ -148,6 +149,7 @@ export function decemberCampaignNote(key) {
 // These photographs illustrate the *bundle* or the ordering service. No food,
 // price, brand or model is visible. Never convert a named item into a bundle.
 export const OFFER_SCOPE_ASSETS = [
+  {key:'gym-equipment',subject:'Fitnessstudio mit Geräten und Hanteln'},
   {key:'shoe-selection',subject:'Schuhkartons mit Einkaufstasche'},
   {key:'delivery-selection',subject:'Auswahl geschlossener Lieferboxen'},
   {key:'delivery-bowls',subject:'Geschlossene Lieferboxen mit runden Schalen'},
@@ -187,6 +189,12 @@ function shoes(d,title,text) {
   return {type:'assortment',key:'shoe-selection'};
 }
 export function offerPhotoScope(d) {
+  if (d?.id === 'community:dcb6ac0e-eaed-4ae0-a955-f6df7c079938'
+    && d.url === 'https://www.fightness.at/probetraining/' && d.brand === 'FIGHTNESS'
+    && d.type === 'gratis' && d.category === 'fitness' && d.title === 'Einmal gratis trainieren ohne Voranmeldung'
+    && typeof d.description === 'string'
+    && createHash('sha256').update(d.description).digest('hex') === '300acdb51ab49f50897d92a2d6d2cd691cf8f53973091686b1146f0714cb6f7d')
+    return {type:'reviewed-campaign', key:'gym-equipment'};
   const campaign=decemberCampaignPhoto(d);
   if (campaign) return campaign;
   if (!d?.id || !d.url || !d.brand || d.submissionId || d.isBusiness || d.communitySingleApproval

@@ -7,6 +7,7 @@ import { isPendingScsOffer, WESTFIELD_SOURCE_REQUIRED } from './centre-offers.js
 import { hasFreshActiveAdEvidence } from './meta-ad-library-coverage.js';
 import { currentOriginalOffer } from './current-original-offer.js';
 import { currentPublicVoucherEvidence } from './current-public-voucher-evidence.js';
+import { reviewedCommunityHeadline } from './reviewed-community-pages.js';
 import { currentCommunityOffer, communityCurrentOfferChecks } from './community-current-offer.js';
 import { verifyReviewedSocialOfficialOffer } from './reviewed-social-official-source.js';
 import fs from 'fs';
@@ -1328,6 +1329,7 @@ async function validateDeal(deal, context) {
   // A live, exact merchant block supplies its own dates. Page-level dates may
   // refer to a different offer or the original creation of an evergreen page.
   const communityCurrentOffer = reviewedCommunity && currentCommunityOffer(deal, health, now);
+  if (context.communityApproval && communityCurrentOffer) deal = reviewedCommunityHeadline(deal, communityCurrentOffer);
   if (reviewedCommunity && !communityCurrentOffer) {
     const checks = communityCurrentOfferChecks(deal, health, now);
     if (checks) console.log('Community current-offer checks:', JSON.stringify(checks));
@@ -1420,7 +1422,9 @@ async function validateDeal(deal, context) {
   if (currentOriginal && currentOriginal.ageDays > 7) warnings.push('Älterer Originalpost: konkretes Aktionsende mit Jahr frisch über Graph bestätigt; keine automatische Freigabe');
   if (freshlyActiveAd) warnings.push('Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft');
   if (reviewedCommunity && deal.communityApprovalIssue && !communityCurrentOffer) reasons.push(deal.communityApprovalIssue);
-  if (communityCurrentOffer) warnings.push('Identisches Newsletter-Angebot auf offizieller Quelle aktuell bestätigt; kein öffentliches Ablaufdatum genannt. Persönliche Gutscheinbedingungen beachten.');
+  if (communityCurrentOffer?.method === 'reviewed-community-page-v1') {
+    warnings.push('Laufendes Angebot über die unveränderte offizielle Angebotsseite bestätigt. Kein Enddatum veröffentlicht.');
+  } else if (communityCurrentOffer) warnings.push('Identisches Newsletter-Angebot auf offizieller Quelle aktuell bestätigt; kein öffentliches Ablaufdatum genannt. Persönliche Gutscheinbedingungen beachten.');
   if (officialFood && !officialFood.ok) reasons.push(officialFood.reason===WESTFIELD_SOURCE_REQUIRED
     ? `Offizielle Aktion nicht erneut bestätigt (${officialFood.reason}) – aktueller autorisierter Westfield-Angebotsbeleg fehlt`
     : `Offizielle Aktion nicht erneut bestätigt (${officialFood.reason})`);

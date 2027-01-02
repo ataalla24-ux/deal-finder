@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { isHumanReviewedCommunity } from './community-identity-utils.js';
+import { readReviewedCommunityPage, reviewedCommunityPageChecks } from './reviewed-community-pages.js';
 
 const sourceUrl = 'https://stroeck.at/neuigkeiten/newsletter-abonnentinnen/';
 const contentHash = 'e4c3f28f0c36f0eb91f1dfc6519c2eacd110f8feaa6d540b61c44107d649c497';
@@ -11,7 +12,8 @@ const clean = value => String(value || '').replace(/\s+/gu, ' ').trim();
 // Reviewed, source-bound signup benefit, not a generic HTTP-200 age bypass.
 // Any changed offer text or redemption link requires a new source review.
 export function readCommunityCurrentOffer(html, requestedUrl, finalUrl) {
-  if (requestedUrl !== sourceUrl || finalUrl !== sourceUrl) return null;
+  if (requestedUrl !== sourceUrl) return readReviewedCommunityPage(html, requestedUrl, finalUrl);
+  if (finalUrl !== sourceUrl) return null;
   const $ = load(html);
   $('script,style,noscript,template,[hidden],[aria-hidden="true"],.hidden,.visually-hidden,.d-none').remove();
   $('[style]').filter((_, node) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(node).attr('style'))).remove();
@@ -25,7 +27,7 @@ export function readCommunityCurrentOffer(html, requestedUrl, finalUrl) {
 }
 
 export function communityCurrentOfferChecks(deal, health, now) {
-  if (deal.url !== sourceUrl) return null;
+  if (deal.url !== sourceUrl) return reviewedCommunityPageChecks(deal, health, now);
   const proof = health?.communityCurrentOffer;
   const noDate = value => /^(?:|k\.?\s*a\.?|unbekannt|siehe originalangebot)$/i.test(clean(value));
   return {
