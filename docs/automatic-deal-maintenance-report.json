@@ -1,8 +1,8 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2027-01-02T09:27:04.521Z",
-  "beforeCount": 123,
-  "afterCount": 123,
+  "checkedAt": "2027-01-02T12:12:44.884Z",
+  "beforeCount": 124,
+  "afterCount": 124,
   "hidden": [],
   "corrected": [],
   "review": [
@@ -255,12 +255,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 123,
+    "assessedCount": 124,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 123,
+    "keptCount": 124,
     "assessments": [
+      {
+        "id": "instagram-ai-0b5a3878328c",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
       {
         "id": "meta-ig-18197727475407221",
         "eligible": false,
@@ -1005,24 +1011,24 @@
     "attempted": 3,
     "corrected": 0,
     "deferred": 1,
-    "readyForModel": 27,
+    "readyForModel": 24,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
   },
   "enrichment": [
     {
-      "id": "meta-ig-18197727475407221",
+      "id": "meta-ig-18584821897079486",
       "fields": [
         "title",
         "description"
       ],
       "reason": "no-safe-patch",
-      "nextAttemptAt": "2027-01-03T09:27:04.521Z",
-      "lastAttemptAt": "2027-01-02T09:27:04.521Z",
+      "nextAttemptAt": "2027-01-03T12:12:44.884Z",
+      "lastAttemptAt": "2027-01-02T12:12:44.884Z",
       "titleDecision": {
         "stage": "editor",
         "primary": "photo-lock-mismatch",
@@ -1030,23 +1036,28 @@
       }
     },
     {
-      "id": "meta-ig-17927558202532483",
-      "fields": [
-        "title"
-      ],
-      "reason": "source-unavailable",
-      "nextAttemptAt": null,
-      "lastAttemptAt": "2027-01-01T20:14:03.607Z"
-    },
-    {
-      "id": "meta-ig-18584821897079486",
+      "id": "meta-ig-18197727475407221",
       "fields": [
         "title",
         "description"
       ],
       "reason": "not-due",
-      "nextAttemptAt": "2027-01-02T09:39:45.729Z",
-      "lastAttemptAt": "2027-01-01T09:39:45.729Z"
+      "nextAttemptAt": "2027-01-03T09:27:04.521Z",
+      "lastAttemptAt": "2027-01-02T09:27:04.521Z"
+    },
+    {
+      "id": "meta-ig-17927558202532483",
+      "fields": [
+        "title"
+      ],
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2027-01-02T20:14:03.607Z",
+      "lastAttemptAt": "2027-01-01T20:14:03.607Z",
+      "lastTitleDecision": {
+        "primary": "photo-lock-mismatch",
+        "shorter": "photo-lock-mismatch",
+        "stage": "editor"
+      }
     },
     {
       "id": "vienna-official-ebbf5dcaaaf37a9ba16f",
@@ -1054,8 +1065,8 @@
         "title"
       ],
       "reason": "model-cooldown",
-      "nextAttemptAt": "2027-01-02T09:39:45.729Z",
-      "lastAttemptAt": "2027-01-01T09:39:45.729Z",
+      "nextAttemptAt": "2027-01-02T20:14:03.607Z",
+      "lastAttemptAt": "2027-01-01T20:14:03.607Z",
       "lastTitleDecision": {
         "primary": "unsupported-claim",
         "shorter": "unsupported-claim",
@@ -1076,18 +1087,13 @@
       "fields": [
         "title"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2027-01-03T09:27:04.521Z",
-      "lastAttemptAt": "2027-01-02T09:27:04.521Z",
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2027-01-02T20:14:03.607Z",
+      "lastAttemptAt": "2027-01-01T20:14:03.607Z",
       "lastTitleDecision": {
         "primary": "unsupported-claim",
         "shorter": "unsupported-claim",
         "stage": "editor"
-      },
-      "titleDecision": {
-        "stage": "editor",
-        "primary": "unsupported-claim",
-        "shorter": "missing-quantity-or-price"
       }
     },
     {
@@ -1095,14 +1101,10 @@
       "fields": [
         "title"
       ],
-      "reason": "model-deferred",
-      "nextAttemptAt": "2027-01-03T09:27:04.521Z",
-      "lastAttemptAt": "2027-01-02T09:27:04.521Z",
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2027-01-02T20:14:03.607Z",
+      "lastAttemptAt": "2027-01-01T20:14:03.607Z",
       "lastTitleDecision": {
-        "stage": "editor",
-        "failure": "request-failed"
-      },
-      "titleDecision": {
         "stage": "editor",
         "failure": "request-failed"
       }
@@ -1112,27 +1114,40 @@
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": "2027-01-01T12:27:34.494Z"
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2027-01-02T12:27:34.494Z",
+      "lastAttemptAt": "2027-01-01T12:27:34.494Z",
+      "lastTitleDecision": {
+        "stage": "editor",
+        "failure": "request-failed"
+      }
     },
     {
       "id": "wien-202612-hard-rock-oeamtc",
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2027-01-03T12:12:44.884Z",
+      "lastAttemptAt": "2027-01-02T12:12:44.884Z",
+      "titleDecision": {
+        "stage": "editor",
+        "primary": "missing-title",
+        "shorter": "no-distinct-shorter-draft"
+      }
     },
     {
       "id": "wien-20261230-jumpin",
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "reason": "model-deferred",
+      "nextAttemptAt": "2027-01-03T12:12:44.884Z",
+      "lastAttemptAt": "2027-01-02T12:12:44.884Z",
+      "titleDecision": {
+        "stage": "editor",
+        "failure": "request-failed"
+      }
     },
     {
       "id": "wien-202612-deichmann-plus",
@@ -1325,25 +1340,25 @@
     }
   ],
   "titleAudit": {
-    "checked": 123,
-    "clear": 89,
+    "checked": 124,
+    "clear": 90,
     "flagged": 34,
     "protected": 3,
     "issues": [
       {
         "id": "meta-ig-18197727475407221",
         "issue": "needs-grounded-title-review",
-        "status": "no-safe-patch"
+        "status": "not-due"
       },
       {
         "id": "meta-ig-17927558202532483",
         "issue": "needs-grounded-title-review",
-        "status": "source-unavailable"
+        "status": "model-cooldown"
       },
       {
         "id": "meta-ig-18584821897079486",
         "issue": "needs-grounded-title-review",
-        "status": "not-due"
+        "status": "no-safe-patch"
       },
       {
         "id": "meta-ig-17888338026528890",
@@ -1373,27 +1388,27 @@
       {
         "id": "wien-20261230-oral-b",
         "issue": "needs-grounded-title-review",
-        "status": "no-safe-patch"
+        "status": "model-cooldown"
       },
       {
         "id": "wien-20261230-pantene",
         "issue": "needs-grounded-title-review",
-        "status": "model-deferred"
+        "status": "model-cooldown"
       },
       {
         "id": "wien-202612-ammis-lieferung",
         "issue": "needs-grounded-title-review",
-        "status": "run-stopped-after-model-error"
+        "status": "model-cooldown"
       },
       {
         "id": "wien-202612-hard-rock-oeamtc",
         "issue": "benefit-only-title",
-        "status": "run-stopped-after-model-error"
+        "status": "no-safe-patch"
       },
       {
         "id": "wien-20261230-jumpin",
         "issue": "needs-grounded-title-review",
-        "status": "run-stopped-after-model-error"
+        "status": "model-deferred"
       },
       {
         "id": "wien-202612-deichmann-plus",
