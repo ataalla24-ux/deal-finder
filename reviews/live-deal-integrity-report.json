@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T16:12:41.821Z",
+  "checkedAt": "2027-01-02T16:42:10.360Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
@@ -38,6 +38,14 @@
         "verifiedAt": null
       },
       {
+        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+        "level": "original",
+        "kind": "official-member-campaign",
+        "reason": "source-older-than-24h",
+        "receipt": "15d9fc4db5f7fd0e00a60a1977682bcbaadbaad93e165b743731c66d992c7561",
+        "verifiedAt": "2026-11-28T08:28:06.061Z"
+      },
+      {
         "id": "meta-ig-17927558202532483",
         "level": "partial",
         "kind": "instagram-graph",
@@ -68,14 +76,6 @@
         "reason": "community-draft-is-not-evidence",
         "receipt": "2485aa573562d37808909f8ed4ec7e6ad4bdca919316acb78c283bca6ce6b6b6",
         "verifiedAt": null
-      },
-      {
-        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-        "level": "original",
-        "kind": "official-member-campaign",
-        "reason": "source-older-than-24h",
-        "receipt": "15d9fc4db5f7fd0e00a60a1977682bcbaadbaad93e165b743731c66d992c7561",
-        "verifiedAt": "2026-11-28T08:28:06.061Z"
       },
       {
         "id": "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
@@ -1076,18 +1076,18 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-33305a174fae7e369962",
+  "inputFeedVersion": "ff1-beab13c8a8abbd2ca166",
   "assessedCount": 124,
   "finalCount": 124,
   "assessedIds": [
     "instagram-ai-0b5a3878328c",
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
+    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "meta-ig-17927558202532483",
     "gs-651318",
     "community:dcb6ac0e-eaed-4ae0-a955-f6df7c079938",
     "community:4835d232-2bd4-410d-889e-4014a0ba1fb1",
-    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
     "community:61fd9569-6c6c-4678-923d-4f941609fdf3",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -1209,11 +1209,11 @@
     "instagram-ai-0b5a3878328c",
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
+    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "meta-ig-17927558202532483",
     "gs-651318",
     "community:dcb6ac0e-eaed-4ae0-a955-f6df7c079938",
     "community:4835d232-2bd4-410d-889e-4014a0ba1fb1",
-    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
     "community:61fd9569-6c6c-4678-923d-4f941609fdf3",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
@@ -1331,7 +1331,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "d9069e2495ce43e48fcf1ac6cbbee85a3fe43b2d37f02b2707a99d94c802fbf2",
+  "finalAssessedCoreHash": "7ec5501cdededfde279bb8cc6c40f3d3ec8f4beb52005f196cc5c3a8718e9eaa",
   "source": [
     {
       "id": "instagram-ai-0b5a3878328c",
@@ -1384,6 +1384,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-17927558202532483",
@@ -1439,21 +1454,6 @@
     },
     {
       "id": "community:4835d232-2bd4-410d-889e-4014a0ba1fb1",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -3800,6 +3800,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+        "action": "review",
+        "reason": "manual-protection"
+      },
+      {
         "id": "meta-ig-17927558202532483",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -3818,11 +3823,6 @@
         "id": "community:4835d232-2bd4-410d-889e-4014a0ba1fb1",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-        "action": "review",
-        "reason": "manual-protection"
       },
       {
         "id": "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
@@ -4482,6 +4482,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-17927558202532483",
           "eligible": false,
           "action": "retained",
@@ -4504,12 +4510,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
@@ -5236,6 +5236,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-17927558202532483",
           "eligible": false,
           "action": "retained",
@@ -5258,12 +5264,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
@@ -5965,14 +5965,41 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2027-01-01T20:13:59.358Z",
+        "checkedAt": "2027-01-01T20:13:59.358Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "at": "2027-01-02T16:42:10.360Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -5982,6 +6009,9 @@
           "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
           "currentRead": true
         },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "correctionLineage": {
           "version": 1,
           "dealId": "meta-ig-17957451630296459",
@@ -6003,10 +6033,10 @@
   "reviewIds": [
     "instagram-ai-0b5a3878328c",
     "meta-ig-18116698022227086",
+    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "gs-651318",
     "community:dcb6ac0e-eaed-4ae0-a955-f6df7c079938",
     "community:4835d232-2bd4-410d-889e-4014a0ba1fb1",
-    "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "community:6ae68d97-17f2-4cf9-895a-0bc417fbada5",
     "community:61fd9569-6c6c-4678-923d-4f941609fdf3",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
