@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2027-01-02T11:45:36.674Z",
+  "generatedAt": "2027-01-02T11:58:56.446Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2027-01-02T05:14:20.452Z",
+        "observedAt": "2027-01-02T11:57:25.274Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2027-01-03T05:11:02.524Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2027-01-02T05:14:20.452Z",
+        "observedAt": "2027-01-02T11:57:25.274Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2027-01-02T05:14:20.452Z",
+        "observedAt": "2027-01-02T11:57:25.274Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2027-01-07T20:10:29.999Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-02T11:29:05.341Z",
+      "feedbackUpdatedAt": "2027-01-02T11:56:15.348Z",
       "lastPublicCheck": "2027-01-01T20:21:29.252Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -604,15 +604,15 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 337,
-    "uniqueCandidates": 316,
+    "totalCandidates": 338,
+    "uniqueCandidates": 315,
     "distinctCandidates": 326,
-    "duplicateClusters": 10,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 82,
+        "healthScore": 75,
         "totalDeals": 4
       },
       {
@@ -660,14 +660,14 @@
         "totalDeals": 8
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 63,
-        "totalDeals": 1
+        "totalDeals": 9
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
         "missionFitScore": 63,
         "totalDeals": 1
       }
@@ -719,14 +719,14 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "precisionScore": 86,
+        "precisionScore": 84,
         "totalDeals": 4
       },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 8
+        "precisionScore": 75,
+        "totalDeals": 9
       },
       {
         "sourceKey": "wien-combined",
@@ -745,7 +745,7 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 69,
+        "sourceWeightScore": 66,
         "totalDeals": 4
       },
       {
@@ -761,15 +761,15 @@
         "totalDeals": 8
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 54,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 52,
         "totalDeals": 1
       }
     ],
@@ -856,9 +856,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 4,
-      "uniqueDeals": 3,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 2,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
       "fresh7dCount": 4,
       "viennaCount": 4,
@@ -907,8 +907,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.3,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
@@ -937,13 +937,14 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 82,
+      "healthScore": 75,
       "missionFitScore": 78,
-      "coverageScore": 19,
-      "precisionScore": 86,
-      "sourceWeightScore": 69
+      "coverageScore": 18,
+      "precisionScore": 84,
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "firecrawl2",
@@ -1328,32 +1329,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 8,
+      "totalDeals": 9,
       "uniqueDeals": 7,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 2,
-      "fresh7dCount": 8,
-      "viennaCount": 8,
-      "foodDrinkCount": 5,
-      "promoCount": 5,
+      "fresh7dCount": 9,
+      "viennaCount": 9,
+      "foodDrinkCount": 6,
+      "promoCount": 6,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Hühnerdöner um 1 € bei Veyando",
-        "Wechselnder Mittagsteller um 11,50 €",
-        "Mittagsmenü um 15,90 €"
+        "Leopoldauer Alm: Mittagsmenü um 15,90 €",
+        "Say hola to our Lunch Deal. From Monday to Friday, 12:00",
+        "1+1 Döner gratis an Silvester"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2027-01-02T05:14:20.452Z",
-        "observedAt": "2027-01-02T05:14:20.452Z",
+        "finishedAt": "2027-01-02T11:57:25.274Z",
+        "observedAt": "2027-01-02T11:57:25.274Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 13,
-          "acceptedDeals": 8
+          "discoveredCandidates": 7,
+          "acceptedDeals": 9
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1370,19 +1371,19 @@
         "confirmedApproved": 4,
         "observedPublic": 2
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.3,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 98.4,
+      "averageQualityScore": 96.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
+          "count": 6
         },
         {
           "value": "fitness",
@@ -1400,7 +1401,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 5
+          "count": 6
         },
         {
           "value": "gratis",
@@ -1415,10 +1416,10 @@
         "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 22,
-      "precisionScore": 72,
-      "sourceWeightScore": 52
+      "missionFitScore": 63,
+      "coverageScore": 23,
+      "precisionScore": 75,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
