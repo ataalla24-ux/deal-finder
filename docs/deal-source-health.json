@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T14:02:35.913Z",
+  "generatedAt": "2027-01-02T14:06:47.447Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-02T13:59:06.741Z",
+      "feedbackUpdatedAt": "2027-01-02T14:03:58.262Z",
       "lastPublicCheck": "2027-01-02T13:10:31.619Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 342,
-    "uniqueCandidates": 319,
-    "distinctCandidates": 330,
+    "totalCandidates": 344,
+    "uniqueCandidates": 321,
+    "distinctCandidates": 332,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 75,
-        "totalDeals": 4
+        "healthScore": 70,
+        "totalDeals": 6
       },
       {
         "sourceKey": "firecrawl2",
@@ -636,12 +636,6 @@
     ],
     "topMissionSources": [
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "missionFitScore": 78,
-        "totalDeals": 4
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
@@ -652,6 +646,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "missionFitScore": 67,
         "totalDeals": 8
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "missionFitScore": 67,
+        "totalDeals": 6
       },
       {
         "sourceKey": "instagram-ai",
@@ -711,16 +711,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "precisionScore": 84,
-        "totalDeals": 4
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 75,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "precisionScore": 73,
+        "totalDeals": 6
       },
       {
         "sourceKey": "wien-combined",
@@ -739,8 +739,8 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 66,
-        "totalDeals": 4
+        "sourceWeightScore": 59,
+        "totalDeals": 6
       },
       {
         "sourceKey": "meta-instagram",
@@ -852,14 +852,14 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 4,
-      "uniqueDeals": 2,
+      "totalDeals": 6,
+      "uniqueDeals": 4,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 4,
+      "fresh7dCount": 6,
+      "viennaCount": 5,
+      "foodDrinkCount": 6,
       "promoCount": 4,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -870,26 +870,24 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2027-01-01T13:10:12.844Z",
-        "finishedAt": "2027-01-01T13:16:07.463Z",
-        "observedAt": "2027-01-01T13:16:07.463Z",
+        "startedAt": "2027-01-02T13:55:02.151Z",
+        "finishedAt": "2027-01-02T14:01:21.899Z",
+        "observedAt": "2027-01-02T14:01:21.899Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 21,
-          "normalizedCandidates": 103,
+          "rawCandidates": 27,
+          "normalizedCandidates": 125,
           "verifiedCandidates": 8,
           "previousDeals": 4,
           "acceptedDeals": 8,
-          "rejectedDeals": 1,
+          "rejectedDeals": 0,
           "retained": 0
         },
-        "durationMs": 354619,
-        "rejectedByReason": {
-          "excluded-downstream-source:NeoTaste": 1
-        },
+        "durationMs": 379748,
+        "rejectedByReason": {},
         "errorCount": 0,
-        "lastSuccessfulAt": "2027-01-01T13:16:07.463Z"
+        "lastSuccessfulAt": "2027-01-02T14:01:21.899Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -904,19 +902,19 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 1,
+      "viennaRate": 0.8,
       "foodDrinkRate": 1,
-      "promoRate": 1,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 61.3,
+      "averageQualityScore": 60.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
+          "count": 5
         },
         {
           "value": "kaffee",
@@ -926,7 +924,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 3
+          "count": 5
         },
         {
           "value": "gratis",
@@ -934,14 +932,13 @@
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 75,
-      "missionFitScore": 78,
+      "healthScore": 70,
+      "missionFitScore": 67,
       "coverageScore": 18,
-      "precisionScore": 84,
-      "sourceWeightScore": 66
+      "precisionScore": 73,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "firecrawl2",
@@ -1620,7 +1617,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 75,
+        "confirmedSlack": 76,
         "confirmedApproved": 11,
         "observedPublic": 3
       },
