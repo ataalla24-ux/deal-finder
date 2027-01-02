@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T19:10:29.055Z",
+  "generatedAt": "2027-01-02T19:46:17.542Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2027-01-02T13:10:31.619Z",
+      "lastPublicCheck": "2027-01-02T19:18:53.830Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-02T18:43:47.180Z",
-      "lastPublicCheck": "2027-01-02T13:10:31.619Z",
+      "feedbackUpdatedAt": "2027-01-02T19:21:28.819Z",
+      "lastPublicCheck": "2027-01-02T19:18:53.830Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
         "confirmedApproved": 2,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 342,
-    "uniqueCandidates": 318,
-    "distinctCandidates": 329,
+    "totalCandidates": 344,
+    "uniqueCandidates": 320,
+    "distinctCandidates": 331,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -662,7 +662,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 66,
+        "missionFitScore": 63,
         "totalDeals": 10
       },
       {
@@ -676,9 +676,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 85,
+        "coverageScore": 84,
         "totalDeals": 67,
-        "fresh1dCount": 9
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
@@ -719,7 +719,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 76,
+        "precisionScore": 75,
         "totalDeals": 10
       },
       {
@@ -737,8 +737,8 @@
       {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 64,
-        "totalDeals": 6
+        "precisionScore": 67,
+        "totalDeals": 8
       }
     ],
     "topWeightedSources": [
@@ -763,7 +763,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 54,
         "totalDeals": 10
       },
       {
@@ -1208,7 +1208,7 @@
       "uniqueDeals": 56,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
-      "fresh1dCount": 9,
+      "fresh1dCount": 8,
       "fresh7dCount": 64,
       "viennaCount": 51,
       "foodDrinkCount": 25,
@@ -1222,18 +1222,18 @@
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2027-01-02T18:43:16.477Z",
-        "finishedAt": "2027-01-02T18:47:35.895Z",
-        "observedAt": "2027-01-02T18:47:35.895Z",
+        "startedAt": "2027-01-02T19:41:04.774Z",
+        "finishedAt": "2027-01-02T19:43:57.037Z",
+        "observedAt": "2027-01-02T19:43:57.037Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 210,
-          "freshlyVerified": 6,
-          "retained": 61,
+          "freshPostsFetched": 75,
+          "freshlyVerified": 7,
+          "retained": 60,
           "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2027-01-02T18:47:35.895Z"
+        "lastSuccessfulAt": "2027-01-02T19:43:57.037Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -1299,9 +1299,106 @@
       ],
       "healthScore": 59,
       "missionFitScore": 42,
-      "coverageScore": 85,
+      "coverageScore": 84,
       "precisionScore": 57,
       "sourceWeightScore": 58
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 10,
+      "uniqueDeals": 8,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 2,
+      "fresh7dCount": 10,
+      "viennaCount": 10,
+      "foodDrinkCount": 7,
+      "promoCount": 7,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mittagsmenü bei der Leopoldauer Alm um 15,90 €",
+        "Sushi-Brunch mit Free-Flow-Getränken um 89 € pro Person",
+        "Say hola to our Lunch Deal. From Monday to Friday, 12:00"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2027-01-02T18:27:57.482Z",
+        "observedAt": "2027-01-02T18:27:57.482Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 9,
+          "acceptedDeals": 10
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 6,
+        "confirmedApproved": 4,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 96.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "veranstaltung",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 63,
+      "coverageScore": 24,
+      "precisionScore": 75,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "wien-combined",
@@ -1312,7 +1409,7 @@
       "uniqueDeals": 1,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 8,
       "viennaCount": 8,
       "foodDrinkCount": 7,
@@ -1370,7 +1467,7 @@
       },
       "uniqueRate": 0.1,
       "duplicateRate": 0.9,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.9,
@@ -1403,207 +1500,11 @@
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 51,
-      "missionFitScore": 52,
-      "coverageScore": 17,
-      "precisionScore": 60,
-      "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 10,
-      "uniqueDeals": 8,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 3,
-      "fresh7dCount": 10,
-      "viennaCount": 10,
-      "foodDrinkCount": 7,
-      "promoCount": 7,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Mittagsmenü bei der Leopoldauer Alm um 15,90 €",
-        "Sushi-Brunch mit Free-Flow-Getränken um 89 € pro Person",
-        "Say hola to our Lunch Deal. From Monday to Friday, 12:00"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2027-01-02T18:27:57.482Z",
-        "observedAt": "2027-01-02T18:27:57.482Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 9,
-          "acceptedDeals": 10
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 6,
-        "confirmedApproved": 4,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 96.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 7
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        },
-        {
-          "value": "veranstaltung",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
       "healthScore": 50,
-      "missionFitScore": 66,
-      "coverageScore": 26,
-      "precisionScore": 76,
-      "sourceWeightScore": 56
-    },
-    {
-      "sourceKey": "joe",
-      "file": "deals-pending-joe.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "jö Bonus Club",
-      "totalDeals": 8,
-      "uniqueDeals": 8,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 8,
-      "promoCount": 6,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis Cherry Cream Latte mit jö",
-        "Gratis Ube Coconut Latte mit jö",
-        "Gratis Double Caramel Latte mit jö"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2027-01-02T17:55:32.717Z",
-        "finishedAt": "2027-01-02T17:55:49.044Z",
-        "observedAt": "2027-01-02T17:55:49.044Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-joe.json",
-        "counts": {
-          "rawCandidates": 8,
-          "normalizedCandidates": 8,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 8,
-          "rejectedDeals": 0
-        },
-        "durationMs": 16327,
-        "rejectedByReason": {},
-        "errorCount": 3,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 80.4,
-      "topCategories": [
-        {
-          "value": "supermarkt",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 4
-        },
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 17,
-      "precisionScore": 56,
-      "sourceWeightScore": 47
+      "missionFitScore": 49,
+      "coverageScore": 15,
+      "precisionScore": 59,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "events",
@@ -2179,6 +2080,205 @@
       "sourceWeightScore": 33
     },
     {
+      "sourceKey": "joe",
+      "file": "deals-pending-joe.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "jö Bonus Club",
+      "totalDeals": 8,
+      "uniqueDeals": 8,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 0,
+      "foodDrinkCount": 8,
+      "promoCount": 6,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis Cherry Cream Latte mit jö",
+        "Gratis Ube Coconut Latte mit jö",
+        "Gratis Double Caramel Latte mit jö"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2027-01-02T17:55:32.717Z",
+        "finishedAt": "2027-01-02T17:55:49.044Z",
+        "observedAt": "2027-01-02T17:55:49.044Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-joe.json",
+        "counts": {
+          "rawCandidates": 8,
+          "normalizedCandidates": 8,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 8,
+          "rejectedDeals": 0
+        },
+        "durationMs": 16327,
+        "rejectedByReason": {},
+        "errorCount": 3,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80.4,
+      "topCategories": [
+        {
+          "value": "supermarkt",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 4
+        },
+        {
+          "value": "rabatt",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 57,
+      "coverageScore": 17,
+      "precisionScore": 56,
+      "sourceWeightScore": 40
+    },
+    {
+      "sourceKey": "vienna-websites",
+      "file": "deals-pending-vienna-websites.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wiener Lokal-Angebotsseiten",
+      "totalDeals": 8,
+      "uniqueDeals": 8,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 4,
+      "foodDrinkCount": 6,
+      "promoCount": 7,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "3+1 gratis auf ausgewählte Süßwaren",
+        "Kostenlose Verkostung täglich",
+        "Inklusive Gratis Nachfüllung für dein Getränk."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2027-01-01T21:55:40.048Z",
+        "finishedAt": "2027-01-01T21:56:19.994Z",
+        "observedAt": "2027-01-01T21:56:19.994Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "vienna-merchant-discovery-report.json",
+        "counts": {
+          "attemptedPages": 13,
+          "successfulPages": 11,
+          "homepageCandidates": 0,
+          "offerPageCandidates": 4,
+          "retained": 3
+        },
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.9,
+      "missingUrlRate": 0,
+      "averageQualityScore": 63.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 61,
+      "coverageScore": 19,
+      "precisionScore": 67,
+      "sourceWeightScore": 44
+    },
+    {
       "sourceKey": "instagram-verified",
       "file": "deals-pending-instagram-verified.json",
       "inventoryAvailable": true,
@@ -2256,101 +2356,6 @@
       "coverageScore": 15,
       "precisionScore": 58,
       "sourceWeightScore": 38
-    },
-    {
-      "sourceKey": "vienna-websites",
-      "file": "deals-pending-vienna-websites.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 6,
-      "uniqueDeals": 6,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 2,
-      "foodDrinkCount": 6,
-      "promoCount": 5,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "3+1 gratis auf ausgewählte Süßwaren",
-        "Kostenlose Verkostung täglich",
-        "Inklusive Gratis Nachfüllung für dein Getränk."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2027-01-01T21:55:40.048Z",
-        "finishedAt": "2027-01-01T21:56:19.994Z",
-        "observedAt": "2027-01-01T21:56:19.994Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "vienna-merchant-discovery-report.json",
-        "counts": {
-          "attemptedPages": 13,
-          "successfulPages": 11,
-          "homepageCandidates": 0,
-          "offerPageCandidates": 4,
-          "retained": 3
-        },
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 1,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 63,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 62,
-      "coverageScore": 16,
-      "precisionScore": 64,
-      "sourceWeightScore": 43
     },
     {
       "sourceKey": "flights",
