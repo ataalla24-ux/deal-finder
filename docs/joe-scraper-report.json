@@ -1,23 +1,10 @@
 {
-  "generatedAt": "2027-01-01T17:26:10.555Z",
+  "generatedAt": "2027-01-02T17:55:49.044Z",
   "status": "degraded",
   "authenticatedCoverage": {
-    "status": "provider-rate-limited",
+    "status": "provider-rate-limit-cooldown",
     "authenticated": false,
     "readableOffers": 0,
-    "technical": {
-      "documentStatus": 200,
-      "bundleStatus": 200,
-      "bundleMime": "other",
-      "consentScriptStatus": 200,
-      "bundleNetworkError": null,
-      "failedOwnRequests": 0,
-      "firstOwnHttpError": {
-        "kind": "fetch",
-        "status": 429
-      },
-      "firstOwnScriptError": null
-    },
     "retryAt": "2027-01-05T17:26:04.001Z"
   },
   "publicDiscovery": {
@@ -140,6 +127,6 @@
   "errors": [
     "omv-joe: deferred",
     "bipa-joe: deferred",
-    "jö account coverage: provider-rate-limited; readable offers: 0"
+    "jö account coverage: provider-rate-limit-cooldown; readable offers: 0"
   ]
 }

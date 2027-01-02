@@ -2,9 +2,56 @@
   "schemaVersion": 1,
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
-  "updatedAt": "2027-01-01T17:26:10.555Z",
-  "runCount": 59,
+  "updatedAt": "2027-01-02T17:55:49.044Z",
+  "runCount": 60,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "53335100959",
+        "headSha": "702c662cd63ffe9a105e24ac6cdb9679e4463951",
+        "checkoutSha": "a5453e8f023288ad485089197f778db650172d2c",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53335100959"
+      },
+      "runId": "joe-2027-01-02T17:55:49.044Z",
+      "sourceKey": "joe",
+      "sourceLabel": "jö Bonus Club",
+      "status": "completed-with-errors",
+      "startedAt": "2027-01-02T17:55:32.717Z",
+      "finishedAt": "2027-01-02T17:55:49.044Z",
+      "durationMs": 16327,
+      "outputFile": "docs/deals-pending-joe.json",
+      "counts": {
+        "rawCandidates": 8,
+        "normalizedCandidates": 8,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 8,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "authenticatedCoverage": {
+          "status": "provider-rate-limit-cooldown",
+          "authenticated": false,
+          "readableOffers": 0,
+          "retryAt": "2027-01-05T17:26:04.001Z"
+        },
+        "publicOmvCandidates": 3,
+        "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
+      },
+      "constraints": {},
+      "errors": [
+        "omv-joe: deferred",
+        "bipa-joe: deferred",
+        "jö account coverage: provider-rate-limit-cooldown; readable offers: 0"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
