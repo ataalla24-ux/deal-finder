@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T14:21:12.151Z",
+  "generatedAt": "2027-01-02T14:56:52.269Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 29,
@@ -19,8 +19,7 @@
       "relative Kurz-Aktion abgelaufen (2027-01-01)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 4,
-      "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "ausgeschlossene Quelle (TheFork)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -29,8 +28,7 @@
       "Gewinnspiel": 6,
       "abgelaufen": 9,
       "kein konkreter Deal": 6,
-      "ausgeschlossene Quelle": 1,
-      "sonstiges": 1
+      "ausgeschlossene Quelle": 1
     },
     "sourceCounts": {
       "Gutscheine.at": {
@@ -102,8 +100,7 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 2,
-          "abgelaufen": 1,
-          "sonstiges": 1
+          "abgelaufen": 1
         }
       }
     }
@@ -626,10 +623,11 @@
       "source": "power-official-food",
       "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)",
         "nicht eindeutig in Wien"
       ],
-      "warnings": [],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
+      ],
       "sourceDate": "2027-01-02T06:27:15.217Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
@@ -683,23 +681,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53309252482",
-    "headSha": "b74b0c3648ba36fe4e6abe4f3941bbf37c72ca51",
-    "checkoutSha": "155a4b8feecca8cefbba0b2a059b89e111d81650",
-    "triggeringRun": {
-      "runId": "53309202757",
-      "headSha": "b36746ac7d017192ebb264e36c76b6715fc7956e",
-      "event": "schedule",
-      "name": "Firecrawl Key 4 - Gastro Discovery",
-      "startedAt": "2027-01-02T14:16:09.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53309202757"
-    },
-    "event": "workflow_run",
+    "runId": "53313552835",
+    "headSha": "50890be10bfcbf69077492cf0a9c5fe4b16efae2",
+    "checkoutSha": "50890be10bfcbf69077492cf0a9c5fe4b16efae2",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53309252482"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53313552835"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T14:21:30.027Z",
+    "checkedAt": "2027-01-02T14:57:10.277Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -827,7 +818,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T14:21:30.028Z",
+    "checkedAt": "2027-01-02T14:57:10.278Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
