@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:15:28.764Z",
+  "generatedAt": "2027-01-02T18:31:09.156Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 30,
@@ -693,7 +693,7 @@
     "held": {
       "promotion-without-saving": 6,
       "price-without-offer": 12,
-      "free-flow-without-saving": 1,
+      "free-flow-without-saving": 2,
       "free-entry-with-minimum-spend": 1,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
@@ -701,40 +701,53 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53337146352",
-    "headSha": "f8444cbdd48f0a1966c488cd8748c7072687ad06",
-    "checkoutSha": "f7356a30bcd779820cd51c736e3a85edb5f85612",
+    "runId": "53339287977",
+    "headSha": "999c90bde20621a45379396378a9eea2304aab8b",
+    "checkoutSha": "186a8cd92f24eba2f977ec53d9b6ff29838ab4dd",
     "triggeringRun": {
-      "runId": "53336912011",
-      "headSha": "fb918e32b5da1b4cb5c7e53b69a922a53f4975b1",
+      "runId": "53338778175",
+      "headSha": "51e5b91db9926de87dd4e8b6dce695804f9fb71a",
       "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2027-01-02T18:09:02.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53336912011"
+      "name": "Instagram AI Agent",
+      "startedAt": "2027-01-02T18:23:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53338778175"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53337146352"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53339287977"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T18:15:46.084Z",
+    "checkedAt": "2027-01-02T18:31:27.048Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 9,
+    "extractedCandidates": 10,
     "counts": {
-      "discovery-excluded": 3,
+      "discovery-excluded": 4,
       "already-seen-post": 6
     },
     "rows": [
       {
         "id": "instagram-ai-6842a5c99c1a",
         "url": "https://www.instagram.com/p/DhrHWYBxI89/",
-        "title": "Leopoldauer Alm: Mittagsmenü um 15,90 €",
+        "title": "Mittagsmenü bei der Leopoldauer Alm um 15,90 €",
         "brand": "Leopoldauer Alm",
         "status": "discovery-excluded",
         "reasons": [],
         "sourceDate": "",
         "sourceDateSource": "",
         "declaredSourceDate": "2027-01-02T00:43:29.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-2a66d10a43b4",
+        "url": "https://www.instagram.com/p/Dhsr51MD3TF/",
+        "title": "Sushi-Brunch mit Free-Flow-Getränken um 89 € pro Person",
+        "brand": "ZentRuhm",
+        "status": "discovery-excluded",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2027-01-02T15:20:56.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
@@ -845,7 +858,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T18:15:46.085Z",
+    "checkedAt": "2027-01-02T18:31:27.049Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
