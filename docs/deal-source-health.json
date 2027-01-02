@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T11:40:15.147Z",
+  "generatedAt": "2027-01-02T11:45:36.674Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 338,
-    "uniqueCandidates": 315,
+    "totalCandidates": 337,
+    "uniqueCandidates": 316,
     "distinctCandidates": 326,
-    "duplicateClusters": 11,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl4",
@@ -637,7 +637,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 60,
-        "totalDeals": 66
+        "totalDeals": 65
       }
     ],
     "topMissionSources": [
@@ -677,7 +677,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 87,
-        "totalDeals": 66,
+        "totalDeals": 65,
         "fresh1dCount": 11
       },
       {
@@ -752,7 +752,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 60,
-        "totalDeals": 66
+        "totalDeals": 65
       },
       {
         "sourceKey": "wien-combined",
@@ -1225,15 +1225,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 66,
-      "uniqueDeals": 53,
-      "duplicateDeals": 13,
+      "totalDeals": 65,
+      "uniqueDeals": 54,
+      "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
       "fresh1dCount": 11,
       "fresh7dCount": 62,
       "viennaCount": 51,
       "foodDrinkCount": 25,
-      "promoCount": 33,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Super Special: Diddi Cheese 8 €; Chicken Burger 9 €",
@@ -1243,26 +1243,26 @@
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2027-01-02T10:18:52.492Z",
-        "finishedAt": "2027-01-02T10:44:09.387Z",
-        "observedAt": "2027-01-02T10:44:09.387Z",
+        "startedAt": "2027-01-02T11:37:55.435Z",
+        "finishedAt": "2027-01-02T11:41:39.557Z",
+        "observedAt": "2027-01-02T11:41:39.557Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3935,
-          "freshlyVerified": 18,
-          "retained": 48,
-          "newCollectorIds": 1
+          "freshPostsFetched": 235,
+          "freshlyVerified": 8,
+          "retained": 57,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2027-01-02T10:44:09.387Z"
+        "lastSuccessfulAt": "2027-01-02T11:41:39.557Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 83,
@@ -1272,7 +1272,7 @@
       "uniqueRate": 0.8,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
+      "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.4,
       "promoRate": 0.5,
@@ -1289,7 +1289,7 @@
         },
         {
           "value": "kultur",
-          "count": 8
+          "count": 7
         },
         {
           "value": "reisen",
@@ -1311,7 +1311,7 @@
         },
         {
           "value": "gratis",
-          "count": 31
+          "count": 30
         }
       ],
       "issues": [
