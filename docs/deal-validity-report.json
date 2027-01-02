@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T03:44:58.628Z",
+  "generatedAt": "2027-01-02T03:52:27.475Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 30,
-    "allowed": 0,
+    "total": 31,
+    "allowed": 1,
     "blocked": 30,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -20,7 +20,7 @@
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -66,10 +66,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -117,7 +117,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ad-1860757131842746",
+      "title": "20 % auf Ihre Auszeit in Wien im Jahr 2027",
+      "brand": "Hotel Spittelberg",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=1860757131842746",
+      "reasons": [],
+      "warnings": [
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)"
+      ],
+      "sourceDate": "2027-01-01T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 1,
+      "expiryDate": "2027-01-31",
+      "expirySource": "deal.caption.offer-window",
+      "urlStatus": "unklar: HTTP 403"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -587,7 +606,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 26,
-      "expiryDate": "2027-01-04T21:13:30.162Z",
+      "expiryDate": "2027-01-05T03:44:38.014Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -616,7 +635,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -687,8 +706,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 165,
-    "selected": 30,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -710,16 +729,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53243606210",
-    "headSha": "33af8b4bc070b57b917ef8a5583c5900ba0f9c12",
-    "checkoutSha": "33af8b4bc070b57b917ef8a5583c5900ba0f9c12",
-    "triggeringRun": null,
-    "event": "schedule",
+    "runId": "53244326854",
+    "headSha": "0101562390a64edc46ac3aae990151a837334681",
+    "checkoutSha": "0101562390a64edc46ac3aae990151a837334681",
+    "triggeringRun": {
+      "runId": "53240065226",
+      "headSha": "0bfdc406a56cb8bb66e97469bc802ea651d3e3ec",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T03:08:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53240065226"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53243606210"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53244326854"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T03:44:58.650Z",
+    "checkedAt": "2027-01-02T03:52:42.174Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -821,7 +847,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T03:44:58.650Z",
+    "checkedAt": "2027-01-02T03:52:42.175Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -869,5 +895,7 @@
       }
     ]
   },
-  "imagePreparationDeferred": {}
+  "imagePreparationDeferred": {
+    "preview-unavailable": 1
+  }
 }
