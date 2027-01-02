@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T01:56:05.312Z",
+  "generatedAt": "2027-01-02T02:41:51.338Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 31,
-    "allowed": 0,
+    "total": 32,
+    "allowed": 1,
     "blocked": 31,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -20,7 +20,7 @@
       "relative Kurz-Aktion abgelaufen (2027-01-01)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -66,10 +66,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -117,7 +117,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ad-2244387576157293",
+      "title": "Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS!",
+      "brand": "FLAMA Restaurant",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=2244387576157293",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "URL nicht eindeutig prüfbar (HTTP 403)"
+      ],
+      "sourceDate": "2026-12-31T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 2,
+      "expiryDate": "2027-01-06",
+      "expirySource": "deal.caption.offer-window",
+      "urlStatus": "unklar: HTTP 403"
+    }
+  ],
   "blocked": [
     {
       "id": "gs-386480",
@@ -636,7 +655,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -707,8 +726,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 166,
-    "selected": 31,
+    "input": 167,
+    "selected": 32,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -730,16 +749,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53232261026",
-    "headSha": "7e7ee80ebda9a299bceb31799e1361e72b80900c",
-    "checkoutSha": "dd3c4a35221241fd0c6e613b7f4b7dd17befa7d9",
+    "runId": "53236998944",
+    "headSha": "d9051db1bf9d6c9d153ff994d07a511abad14f82",
+    "checkoutSha": "d9051db1bf9d6c9d153ff994d07a511abad14f82",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53232261026"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53236998944"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T01:56:05.337Z",
+    "checkedAt": "2027-01-02T02:42:21.124Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -841,7 +860,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T01:56:05.337Z",
+    "checkedAt": "2027-01-02T02:42:21.124Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
