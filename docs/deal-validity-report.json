@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T05:59:57.444Z",
+  "generatedAt": "2027-01-02T06:18:41.588Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 30,
@@ -20,7 +20,8 @@
       "relative Kurz-Aktion abgelaufen (2026-12-31)": 1,
       "kein konkretes Angebot erkennbar": 4,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 2
+      "Offizielle Aktion nicht erneut bestätigt (source-unavailable)": 1,
+      "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)": 1
     },
     "reasonCategoryCounts": {
       "ungültige URL": 8,
@@ -626,7 +627,7 @@
       "source": "power-official-food",
       "url": "https://www.burgerking.at/de/king-deal-king-des-monats",
       "reasons": [
-        "Offizielle Aktion nicht erneut bestätigt (offer-not-on-current-page)"
+        "Offizielle Aktion nicht erneut bestätigt (source-unavailable)"
       ],
       "warnings": [],
       "sourceDate": "2027-01-01T14:11:11.943Z",
@@ -664,7 +665,6 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2027-01-01T14:10:37.444Z",
@@ -672,7 +672,7 @@
       "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     }
   ],
   "discoveryScreen": {
@@ -700,23 +700,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53256916246",
-    "headSha": "979297fbb981386e48554834afdebae7135b0fbd",
-    "checkoutSha": "5c2c62647c3f4bb68f60a1b68bf6a0609ff05f79",
+    "runId": "53258959102",
+    "headSha": "6c5f38f50997aa57f7c6ca2f93d312be40dec804",
+    "checkoutSha": "6c5f38f50997aa57f7c6ca2f93d312be40dec804",
     "triggeringRun": {
-      "runId": "53256741882",
-      "headSha": "68e54ac98fe9e4002f4fce46c7589435f309852d",
+      "runId": "53255284180",
+      "headSha": "3be6c8ee1bd20572957f987f7b869ae0fc6b7235",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2027-01-02T05:53:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53256741882"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T05:38:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53255284180"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53256916246"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53258959102"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T06:00:11.075Z",
+    "checkedAt": "2027-01-02T06:18:56.598Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -831,7 +831,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T06:00:11.076Z",
+    "checkedAt": "2027-01-02T06:18:56.599Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
