@@ -66,6 +66,7 @@ export const REQUIRED_PUBLIC_FILES = ['CNAME', 'index.html', 'app/index.html', '
   'deal-map-locations.json', 'deal-of-the-day.json', 'deal-of-the-week.json',
   '.well-known/apple-app-site-association', '.well-known/assetlinks.json'];
 const publisherInputs = new Set([`.github/workflows/${PAGES_WORKFLOW}`, 'scripts/prepare-pages-publication.mjs',
+  'scraper/explicit-offer-period.js',
   'scripts/build-app-feed.mjs', 'scripts/public-offer-window.mjs', 'scraper/firecrawl-offer-type.js', 'scripts/reviewed-redemption.mjs', 'scripts/offer-terms.mjs', 'scraper/deal-enrichment-state.js',
   'scripts/repository-secret-guard.mjs', 'scripts/test-pages-public-boundary.rb']);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');

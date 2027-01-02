@@ -765,6 +765,36 @@ function approvedDecember(id) {
     pipelineLifecycle: { stage:'published', manualDecision:'approved', manualDecisionAt:approvedAt, publishedAt:approvedAt } };
 }
 
+test('a verified official closing clock is held at the exact instant, never from copy alone', async t => {
+  const expires = '2026-12-31T16:00:00.000Z';
+  const deal = { ...approvedDecember('shop'), description:'Am 31.12. bis 17 Uhr.', expiryKind:'end',
+    expires, expiresOriginal:expires, expiryDisplayText:expires, expiresSource:'url', expirySource:'official-website',
+    validity:{status:'ok',expiryDate:'2026-12-31',expirySource:'official-website'},
+    evidence:{sourceUrl:'https://merchant.example/shop',textSample:'Am 31.12. bis 17 Uhr.',
+      checkedAt:'2026-12-05T12:15:00Z',contentHash:createHash('sha256').update('Am 31.12. bis 17 Uhr.').digest('hex')} };
+  const check = (patch, delta = 0, edits = []) => runLiveDealIntegrity({root:fixture(t,[{...deal,...patch}], edits),
+    now:new Date(Date.parse(expires)+delta),apply:false});
+  assert.equal((await check({}, -1)).deals.length,1);
+  const at = await check({});
+  assert.equal(at.deals.length,0);
+  assert.equal(at.state.quarantined[0].decision.reason,'elapsed-approved-official-clock');
+  assert.deepEqual(at.state.quarantined[0].originalDeal,deal);
+  for (const patch of [{evidence:undefined},{expiryEstimated:true},{forceKeep:true},
+    {expirySource:'text'},{expiresOriginal:'31.12.2026'},{expiryDisplayText:'Bald wieder da'},
+    {evidence:{...deal.evidence,sourceUrl:'https://example.org/no-match'}},{dateConfidence:'low'}])
+    assert.equal((await check(patch)).deals.length,1);
+  assert.equal((await check({},0,[{dealId:deal.id,validUntil:'2027-01-03'}])).deals.length,1);
+});
+
+test('the original calendar day cannot end an overnight programme early', () => {
+  const night = { ...approvedDecember('night'), validOn:'2026-12-31', expiryKind:'single',
+    description:'Das Programm endet am 1.1.2027 um 2 Uhr früh.' };
+  const check = now => assessAutomaticExpiry(night,{now:new Date(now)});
+  assert.equal(check('2027-01-01T00:59:59.999Z').reason, 'overnight-event-still-running');
+  assert.notEqual(check('2027-01-01T01:00:00Z').reason, 'overnight-event-still-running');
+  assert.equal(check('2027-01-01T01:00:00Z').eligible,false);
+});
+
 test('Vienna date-only campaign ends after its last millisecond, including summer time', () => {
   for (const [end,quote,midnight] of [['2026-12-31','31.12.2026','2026-12-31T23:00:00Z'],
     ['2027-06-30','30.06.2027','2027-06-30T22:00:00Z']]) {

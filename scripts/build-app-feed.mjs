@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { projectEnrichmentDeal } from '../scraper/deal-enrichment-state.js';
-import { offerStart, reviewedOffer } from './public-offer-window.mjs';
+import { offerStart, publicOfferEnd, reviewedOffer } from './public-offer-window.mjs';
 import { offerTerms } from './offer-terms.mjs';
 import { reviewedRedemption } from './reviewed-redemption.mjs';
 
@@ -42,6 +42,19 @@ export function buildAppFeed(feed) {
     if (Object.keys(hints).length) output.offerHints = hints;
     const start = offerStart(deal);
     if (typeof start === 'string' && start) output.validFrom = start;
+    const deadline = publicOfferEnd(deal);
+    if (deadline) {
+      output.expires = deadline.expires;
+      if (output.expiresPrecision !== 'second') output.expiresPrecision = 'minute';
+      if (deadline.overnight) {
+        output.validFrom = deal.validOn;
+        output.validUntil = deadline.until;
+        output.expiryDisplayText = new Intl.DateTimeFormat('de-AT', {
+          timeZone: 'Europe/Vienna', dateStyle: 'long', timeStyle: 'short',
+        }).format(new Date(deadline.expires)) + ' Uhr';
+        delete output.validOn;
+      }
+    }
     if (review) {
       output.expires = review.fields.validUntil + 'T23:59:59.999Z';
       output.expiresPrecision = 'day';

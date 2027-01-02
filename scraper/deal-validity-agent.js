@@ -1587,6 +1587,8 @@ async function validateDeal(deal, context) {
     }
     nextDeal.expires = expiry.sourceClosesAt || selectedExpiry.validUntil || selectedExpiry.validOn
       || (isVagueExpiry(nextDeal.expires) ? (nextDeal.expires || '') : '');
+    if (expiry.sourceClosesAt) nextDeal.expiresPrecision = 'minute';
+    else if (replacedTimedPeriod && deal.expiresPrecision === 'minute') nextDeal.expiresPrecision = 'day';
     nextDeal.expiresSource = selectedExpiry.evidenceSource || selectedExpiry.source;
     nextDeal.expirySource = selectedExpiry.evidenceSource || selectedExpiry.source;
   }

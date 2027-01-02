@@ -132,9 +132,9 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
   class FixedDate extends Date { static now() { return Date.parse(now); } }
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'docs/deals.js'), 'utf8'),
     { document, window: { history: { state }, addEventListener() {}, clearTimeout() {}, setTimeout(fn, delay) { timeout = { fn, delay }; } }, Date: FixedDate, Intl });
-  if (tick) {
-    assert.equal(timeout.delay, Date.parse(tick) - Date.parse(now));
-    now = tick;
+  for (const instant of [tick].flat().filter(Boolean)) {
+    assert.equal(timeout.delay, Date.parse(instant) - Date.parse(now));
+    now = instant;
     timeout.fn();
   }
   return { visible: $('#dealGrid .live-deal-card').toArray().filter(node => !wrap(node).hidden).map(node => $(node).attr('id')),
@@ -526,6 +526,32 @@ try {
   // withdrawal, a change of status or a clock boundary must remove it from
   // the HTML and ItemList even if the feed timestamp stays unchanged.
   const day = '2026-10-06';
+  const shop = published('billa-plus', { brand: 'BILLA PLUS', validFrom: '2026-12-28', validUntil: '2026-12-31',
+    expiresPrecision: 'day', expiryKind: 'range', expires: '2026-12-31T16:00:00.000Z',
+    description: 'Am 31.12. bis 17 Uhr.', validity: { status: 'ok' } });
+  const beforeClose = '2026-12-31T15:59:59.999Z';
+  const shopPage = generate([shop], beforeClose);
+  assert.match(shopPage.$('#deal-billa-plus .deal-facts').text(), /17:00 Uhr/);
+  assert.equal(shopPage.$('#deal-billa-plus').attr('data-expiry-day'), undefined);
+  assert.deepEqual(filterPage(shopPage.html, beforeClose, 'recommended', 'all', '', shop.expires).visible, []);
+  assert.deepEqual(generate([shop], shop.expires).ids, []);
+  const night = published('instagram-ai-b0aed63a60c8', {
+    brand: 'Silvesterpfad', title: 'Gratis zum Wiener Silvesterpfad am 31. Dezember', type: 'gratis', category: 'events',
+    address: '', location: '', distance: 'Wien · mehrere Standorte', city: 'Wien',
+    description: 'Freier Eintritt an acht Orten in der Wiener Innenstadt und im Prater. Das Programm beginnt am 31.12.2026 um 14 Uhr und endet am 1.1.2027 um 2 Uhr früh. Ab 14 Uhr kannst du am Graben gratis Walzer lernen. Am Riesenradplatz beginnt das Bühnenprogramm um 18 Uhr, am Rathausplatz um 22 Uhr. Speisen und Getränke kosten extra.',
+    url: 'https://www.instagram.com/reel/DhfSwWURhEq/', validity: { status: 'ok' },
+    validOn: '2026-12-31', validUntil: '2026-12-31', expires: '2026-12-31T23:59:59.999Z',
+    expiresPrecision: 'day', expiryKind: 'single',
+  });
+  const last = '2026-12-31T22:59:59.999Z', midnight = '2026-12-31T23:00:00Z', close = '2027-01-01T01:00:00Z';
+  const latePage = generate([night], last);
+  assert.deepEqual(latePage.ids, [night.id]);
+  assert.match(latePage.$('article.live-deal-card .deal-facts').text(), /02:00 Uhr/);
+  assert.equal(generate([night], '2026-12-30T12:00Z').$('[data-calendar-end]').attr('data-calendar-end'), String(Date.parse(close)));
+  assert.deepEqual(filterPage(latePage.html, last, 'recommended', 'all', '', midnight).visible, ['deal-' + night.id]);
+  assert.deepEqual(filterPage(latePage.html, last, 'recommended', 'all', '', [midnight, close]).visible, []);
+  assert.deepEqual(generate([night], '2027-01-01T00:59:59.999Z').ids, [night.id]);
+  assert.deepEqual(generate([night], close).ids, []);
   const dateFields = { validOn: day, expires: day + 'T13:00:00Z', expiresPrecision: 'minute',
     expiryKind: 'single', viennaVerified: true, category: 'events', type: 'gratis' };
   const promo = published('new-admission', { ...dateFields, title: 'Freier Eintritt in die Schau' });

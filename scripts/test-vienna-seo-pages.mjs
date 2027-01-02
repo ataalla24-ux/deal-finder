@@ -394,14 +394,30 @@ for (const [slug, prices, details] of [
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1);
   assert.equal(lunch('#weitere-preistipps').next('p').find(`a[href="${slug}.html"]`).length, 1);
 }
-const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
+const deliverySlug = 'app-gutscheine-wien';
+const deliveryDeadline = '2026-12-31T23:59:59+01:00';
+function checkDeliveryRows(page, ended) {
+  const table = page('#lieferservice-vergleich').nextUntil('h2').find('table[aria-labelledby="lieferservice-vergleich"]');
+  const rows = table.find('tbody tr').toArray().map(row => page(row));
+  assert.deepEqual(rows.map(row => row.find('th[scope="row"] > a').text()), ['foodora', 'Wolt', 'Lieferando']);
+  assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()),
+    ['foodora', 'Wolt', ended ? 'Beendet Lieferando' : 'Lieferando']);
+  assert.equal(rows[2].attr('data-valid-through'), deliveryDeadline);
+  assert.equal(table.find('.ended-label').length, ended ? 1 : 0);
+  if (ended) {
+    const label = rows[2].find('th[scope="row"] > .ended-label');
+    assert.equal(label.text(), 'Beendet ');
+    assert.equal(label.next('a').attr('href'), 'lieferando-neu12-12-euro-gutschein-wien.html');
+  }
+  assert.equal(page('body.deal-is-expired').length, 0, 'Only the Lieferando voucher expires');
+  return rows;
+}
+const delivery = load(fs.readFileSync(path.join(docs, 'blog', deliverySlug + '.html'), 'utf8'));
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
-const rows = comparison.find('table[aria-labelledby="lieferservice-vergleich"] tbody tr').toArray().map(row => delivery(row));
-assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Wolt', 'Lieferando']);
+const rows = checkDeliveryRows(delivery, true);
 assert.match(rows[0].text(), /GENUSS.*Wiener Aktionsseite.*27\. Dezember 2026.*60 % Rabatt.*einzelne Bestellung.*dein Konto.*im Warenkorb abzieht.*keinen Mindestbestellwert/s);
 assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
 assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
-assert.equal(rows[2].attr('data-valid-through'), '2026-12-31T23:59:59+01:00');
 assert.equal(comparison.find('a[href="lieferando-neu12-12-euro-gutschein-wien.html#stempelkarte"]').length, 1);
 const cartTable = comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="warenkorb-test"]');
 assert.equal(cartTable.length, 1);
@@ -475,6 +491,13 @@ try {
   assert.equal(regeneratedIndex('h2 a[href="guenstig-essen-wien.html"]').text(), lunchCard.text());
   for (const slug of slugs.slice(0, 2)) {
     assert.equal(fs.readFileSync(path.join(fixture, 'docs/blog', `${slug}.html`), 'utf8'), fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
+  }
+  // Regenerate the comparison on both sides of the Vienna year boundary.
+  for (const [instant, ended] of [[deliveryDeadline, false], ['2027-01-01T00:00:00+01:00', true]]) {
+    execFileSync(process.execPath, [path.join(fixture, 'scripts/generate-topic-guides.mjs'), deliverySlug], {
+      env: { ...process.env, SEO_NOW: instant },
+    });
+    checkDeliveryRows(load(fs.readFileSync(path.join(fixture, 'docs/blog', deliverySlug + '.html'), 'utf8')), ended);
   }
   assert.equal(fs.existsSync(path.join(fixture, 'docs/deals.json')), false);
 } finally {

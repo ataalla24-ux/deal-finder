@@ -249,7 +249,7 @@ export function shouldVerifyExpiryAgainstUrl(deal = {}, options = {}) {
   if (isVagueExpiry(raw)) return true;
 
   const parsed = parseExpiryDetails(raw, { now });
-  if (!parsed?.date || parsed.precision !== 'day') return true;
+  if (!parsed?.date || !['day', 'minute'].includes(parsed.precision)) return true;
 
   const contextText = [
     deal?.title,
@@ -483,6 +483,12 @@ export function repairObservationExpiry(deal, options = {}) {
   return true;
 }
 
+// Only the validated date-picker grammar distinguishes a chosen clock from
+// a timestamp used to encode a calendar day (including legacy noon values).
+function pickerPrecision(literal) {
+  return /\d{2}:\d{2}/.test(literal) ? 'minute' : 'day';
+}
+
 export function parseExpiryDetails(value, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const text = cleanText(value);
@@ -492,7 +498,7 @@ export function parseExpiryDetails(value, options = {}) {
 
   const explicit = parseExplicitOfferPeriod(text);
   if (explicit) return explicit.error ? null : {
-    date: new Date(explicit.expires), precision: 'day', source: 'text',
+    date: new Date(explicit.expires), precision: pickerPrecision(text), source: 'text',
   };
 
   if (isVagueExpiry(text)) return null;
@@ -1794,6 +1800,9 @@ export async function normalizeDealExpiry(deal, options = {}) {
   if (literalShape.kind === 'start' && (deal.validUntil || deal.validOn || deal.expiresDetectedFromUrl)) return deal;
   const explicit = parseExplicitOfferPeriod(literal);
   if (explicit?.error) return deal;
+  const pickedEnd = explicit && pickerPrecision(literal) === 'minute' ? explicit.expires : null;
+  // Re-reading the normalized ISO value alone would lose the selected precision.
+  const precisionFor = (stamp, fallback) => stamp === pickedEnd ? 'minute' : fallback || 'day';
   const explicitSchedule = hasExplicitOfferSchedule(literal) || /\bsolange\b/i.test(literal);
   if (explicit || (literalShape.kind === 'recurring' && explicitSchedule
       && (literalShape.validUntil || hasReviewedOfferPeriod(deal) || !deal.expires))) {
@@ -1804,7 +1813,8 @@ export async function normalizeDealExpiry(deal, options = {}) {
     const terminal = literalShape.validUntil;
     deal.expires = graphDays?.expires || explicit?.expires || (terminal
       ? (closingTime ? viennaInstant(terminal, closingTime.padStart(5, '0')) : `${terminal}T23:59:59.999Z`) : '');
-    deal.expiresPrecision = deal.expires ? 'day' : '';
+    deal.expiresPrecision = deal.expires ? precisionFor(deal.expires) : '';
+    if (pickedEnd && !deal.expiresOriginal) deal.expiresOriginal = literal;
     if (hasReviewedOfferPeriod(deal) || options.allowUrlLookup === false
       || (graphDays && shouldSkipUrlExpiryLookup(deal, deal.url, literal))) return deal;
   }
@@ -1864,7 +1874,7 @@ export async function normalizeDealExpiry(deal, options = {}) {
     }
     if (fetched?.date) {
       deal.expires = fetched.date.toISOString();
-      deal.expiresPrecision = fetched.precision || 'day';
+      deal.expiresPrecision = precisionFor(deal.expires, fetched.precision);
       deal.expiresSource = fetched.source || 'url';
       deal.expiresDetectedFromUrl = true;
       const contextText = [
@@ -1903,7 +1913,7 @@ export async function normalizeDealExpiry(deal, options = {}) {
       cleanText(deal.expiresSource || '').toLowerCase() === 'url'
     );
     deal.expires = parsed.date.toISOString();
-    deal.expiresPrecision = parsed.precision || 'day';
+    deal.expiresPrecision = precisionFor(deal.expires, parsed.precision);
     deal.expiresSource = keepUrlSource ? 'url' : (parsed.source || 'text');
     if (keepUrlSource) {
       deal.expiresDetectedFromUrl = true;

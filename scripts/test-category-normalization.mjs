@@ -35,6 +35,22 @@ assert.equal(
   'Schnitzel deals should normalize from shopping to food',
 );
 
+const starterOffer = {
+  brand: 'LanzLamian🍜', category: 'wien', type: 'gratis', source: 'Instagram',
+  url: 'https://www.instagram.com/reel/DhkOg1HvMUG/',
+  title: 'Gratis Vorspeise zum Hauptgericht am 3.1.',
+  description: 'Am 3.1. gibt es zu jedem Hauptgericht eine gratis Vorspeise. Hoher Markt 8–9, 1010 Wien.',
+};
+assert.equal(normalizeDeal(starterOffer, 'meta-instagram').category, 'essen');
+assert.equal(normalizeDealRecord(starterOffer).category, 'essen');
+assert.equal(normalizeCategoryForScraper('shopping', ['Gratis Vorspeise']), 'essen');
+assert.equal(normalizeCategoryForScraper('gratis', ['Zwei Hauptgerichte zum Preis von einem']), 'essen');
+assert.equal(normalizeCategoryForScraper('wien', ['Vorspeisenteller aus Keramik']), 'wien');
+assert.equal(normalizeCategoryForScraper('wien', ['Kino mit optionaler Vorspeise']), 'kultur');
+assert.equal(normalizeCategoryForScraper('reisen', [starterOffer.title]), 'reisen');
+assert.equal(normalizeDealRecord({ ...starterOffer, liveEditedFields: ['category'] }).category, 'wien');
+assert.equal(normalizeCategoryForScraper('shopping', [starterOffer.title], { slackEditedFields: ['category'] }), 'shopping');
+
 assert.equal(
   normalizeDealRecord({
     brand: 'lisa.maria.b',

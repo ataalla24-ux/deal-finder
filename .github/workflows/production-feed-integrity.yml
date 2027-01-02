@@ -40,6 +40,9 @@ on:
       - "scraper/deal-review-feedback.js"
       - "scripts/validate-map-coverage.mjs"
       - "scraper/deal-normalization-utils.js"
+      - "scraper/category-utils.js"
+      - "scripts/test-category-normalization.mjs"
+      - "scripts/public-offer-window.mjs"
       - "scripts/cache-deal-logos.mjs"
       - "scripts/test-deal-logo-normalization.mjs"
       - "scraper/deal-content-quality-utils.js"
@@ -178,6 +181,7 @@ jobs:
           node scripts/test-offer-title.mjs
           node scripts/test-pre-publication-title.mjs
           node scripts/test-deal-logo-normalization.mjs
+          node scripts/test-category-normalization.mjs
           node scripts/test-live-deal-removal-safety.mjs
           node scripts/test-live-flight-price.mjs
           node scripts/test-deal-photo-contract.mjs

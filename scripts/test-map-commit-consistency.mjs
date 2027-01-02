@@ -55,6 +55,7 @@ const SOURCE_INPUTS = [
   'scripts/expiry-embedded-clock-range.mjs',
   'scripts/expiry-original-today.mjs',
   'scraper/explicit-offer-period.js',
+  'scripts/public-offer-window.mjs',
   'scraper/deal-evidence-utils.js',
   'scraper/offer-title-utils.js',
   'scripts/original-social-copy.mjs',

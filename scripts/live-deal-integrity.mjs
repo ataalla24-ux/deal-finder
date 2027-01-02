@@ -13,6 +13,7 @@ import { assessLiveDealDuplicates } from './live-deal-duplicates.mjs';
 import { auditLiveDealSourceConsistency } from './live-deal-source-consistency.mjs';
 import { assessPublishedSources, proofCounts } from './live-offer-proof.mjs';
 import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
+import { publicOfferEnd } from './public-offer-window.mjs';
 import { redactPublishedCommunityDraft } from './community-public-boundary.mjs';
 import { stripEnrichmentNotice } from '../scraper/deal-enrichment-state.js';
 import { sanitizePublicDealText } from '../scraper/public-deal-text.js';
@@ -101,6 +102,34 @@ export function publicationWindowBinding(deal, edits) {
     deal.caption, deal.sourceUrl, deal.evidence?.offerDateSignal, deal.evidence?.offerDateReference,
     deal.evidence?.textSample, deal.evidence?.contentHash, deal.slackFormEditTs, deal.slackEditedAt,
     deal.validityText, deal.expirySource, deal.validity?.expiryDate]);
+}
+
+// A verified website import can have a precise final instant despite its
+// legacy day label. Hold the unchanged, approved record reversibly, without
+// treating a clock extracted from the description as merchant evidence.
+function officialClockHold(deal, { now, edits, maintenancePolicy, assessment, source }) {
+  const end = deal.validOn || deal.validUntil;
+  const proof = deal.evidence, life = deal.pipelineLifecycle;
+  if (deal.expirySource !== 'official-website' || deal.expiresSource !== 'url'
+    || !['single', 'range', 'end'].includes(deal.expiryKind) || deal.dateConfidence !== 'high'
+    || !end || deal.validity?.expiryDate !== end || deal.validity?.status !== 'ok' || deal.validity.reasons?.length
+    || !proof?.textSample || proof.sourceUrl !== deal.url || !/^https:\/\//.test(deal.url)
+    || !/^[0-9a-f]{64}$/.test(proof.contentHash) || life?.stage !== 'published' || life.manualDecision !== 'approved'
+    || !(Date.parse(proof.checkedAt) <= Date.parse(deal.approvedAt)
+      && Date.parse(deal.approvedAt) <= Date.parse(life.publishedAt) && Date.parse(life.publishedAt) < Date.parse(deal.expires))
+    || deal.expires !== deal.expiresOriginal || deal.expiryDisplayText !== deal.expires
+    || assessment?.action !== 'retained' || assessment.eligible || assessment.reason !== 'source-year-or-end-not-confirmed'
+    || !source || source.patch
+    || source.status === 'confirmedConflict' || source.issues?.some(issue => issue.code !== 'source-claim-review')
+    || protectedOffer(deal, edits, maintenancePolicy) || hasReviewExpiry(deal)
+    || deal.communityApprovalIssue || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
+    || matchingEdits(deal, edits).some(edit => Object.keys(edit).some(periodField) || edit.clearFields?.some(periodField))
+    || [...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])].some(periodField)) return null;
+  const deadline = publicOfferEnd(deal);
+  if (!deadline || deadline.overnight || deadline.expires !== deal.expires || +now < Date.parse(deadline.expires)) return null;
+  return { reason: 'elapsed-approved-official-clock', publicPeriodEnd: end, expires: deadline.expires,
+    independentlyConfirmed: false, sourceUrl: proof.sourceUrl, sourceHash: proof.contentHash,
+    binding: publicationWindowBinding(deal, edits) };
 }
 
 function reviewedWindowHold(deal, { windows, now, edits, maintenancePolicy, assessment, source, latest }) {
@@ -714,7 +743,9 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     deals = deals.filter(deal => {
       const context = { now, edits, maintenancePolicy, report, quarantined:state.quarantined, assessment: assessments.get(deal.id),
         source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache };
-      const decision = reviewedPeriodHold(deal, context) || reviewedWindowHold(deal, { ...context, windows:policy.reviewedDisplayPeriods });
+      if (context.assessment?.reason === 'overnight-event-still-running') return true;
+      const decision = officialClockHold(deal, context) || reviewedPeriodHold(deal, context)
+        || reviewedWindowHold(deal, { ...context, windows:policy.reviewedDisplayPeriods });
       if (!decision) return true;
       const conflict = decision.merchantPeriod && decision.publicPeriodEnd !== decision.merchantPeriod.end;
       if (conflict && policy.confirmedSourceConflictQuarantine !== true) { review.add(deal.id); return true; }

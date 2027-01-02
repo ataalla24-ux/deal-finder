@@ -190,7 +190,7 @@ assert.equal(repairedSocialDate.expires, '2026-06-29T23:59:59.999Z');
 assert.equal(repairedSocialDate.expiresOriginal, '29.06.2026');
 assert.equal(repairedSocialDate.validUntil, '2026-06-29');
 
-async function validateExpiryCandidate(overrides) {
+async function validateExpiryRow(overrides, dateHints = {}, at = now) {
   const result = await validateDealsForSlack([{
     id: 'expiry-regression',
     brand: 'Wien Test Cafe',
@@ -201,17 +201,62 @@ async function validateExpiryCandidate(overrides) {
     distance: '1070 Wien',
     ...overrides,
   }], {
-    now,
+    now: at,
     concurrency: 1,
     inspectDealUrlHealth: async (url) => ({
       status: 200,
       finalUrl: url,
-      dateHints: {},
+      dateHints,
       contentHints: {},
     }),
   });
-  return result.results[0].decision;
+  return result.results[0];
 }
+
+async function validateExpiryCandidate(overrides) {
+  return (await validateExpiryRow(overrides)).decision;
+}
+
+for (const [literal, end, expires] of [
+  ['31.12.2026, 17:00 Uhr', '2026-12-31', '2026-12-31T16:00:00.000Z'],
+  ['31.12.2026, 14:00 bis 01.01.2027, 02:00 Uhr', '2027-01-01', '2027-01-01T01:00:00.000Z'],
+  ['21.07.2026, 00:01 bis 21.07.2026, 00:30 Uhr', '2026-07-21', '2026-07-20T22:30:00.000Z'],
+]) {
+  assert.equal(parseExpiryDetails(literal, { now }).precision, 'minute');
+  const { deal, decision } = await validateExpiryRow({
+    expiresOriginal: literal, expiresPrecision: 'day',
+    slackEditedAt: now.toISOString(), slackEditedFields: ['expiresOriginal'],
+  });
+  assert.equal(decision.allowed, true, literal);
+  const checkClock = row => assert.deepEqual([row.validUntil, row.expires, row.expiresPrecision],
+    [end, expires, 'minute'], literal);
+  checkClock(deal);
+  await normalizeDealExpiry(deal, { now, allowUrlLookup: false });
+  checkClock(deal);
+  for (const replay of [{ expiresOriginal: literal }, { expiryDisplayText: literal }]) {
+    for (let pass = 0; pass < 2; pass++) checkClock(await normalizeDealExpiry(replay, { now }));
+  }
+  assert.equal((await validateExpiryRow(deal, {}, new Date(Date.parse(expires) - 1))).decision.allowed, true);
+  assert.equal((await validateExpiryRow(deal, {}, new Date(expires))).decision.allowed, false);
+}
+
+for (const invalid of ['28.03.2027, 02:30 Uhr', '31.10.2027, 02:30 Uhr']) {
+  assert.equal(parseExpiryDetails(invalid, { now }), null, 'nonexistent or ambiguous Vienna clock');
+}
+
+for (const literal of ['31.12.2026 bis 01.01.2027', '2027-01-03T12:00:00.000Z',
+  '2026-12-31T16:00:00.000Z', '2026-12-31T23:59:59.999Z']) {
+  assert.equal(parseExpiryDetails(literal, { now }).precision, 'day', literal);
+  const row = await normalizeDealExpiry({ expiresOriginal: literal }, { now, allowUrlLookup: false });
+  assert.equal(row.expiresPrecision, 'day', literal);
+}
+
+const superseded = await validateExpiryRow({
+  expiresOriginal: '31.12.2026, 14:00 bis 31.12.2026, 17:00 Uhr',
+  expires: '2026-12-31T16:00:00.000Z', expiresPrecision: 'minute', validUntil: '2026-12-31',
+}, { targetDateEvidence: 'explicit-phrase', targetDateRaw: 'Gültig bis 01.01.2027', validUntil: '2027-01-01' });
+assert.equal(superseded.deal.expires, '2027-01-01');
+assert.equal(superseded.deal.expiresPrecision, 'day', 'a replacement date cannot inherit the old clock');
 
 const expiredIsoTimestamp = await validateExpiryCandidate({
   validUntil: '2026-06-26T23:59:59.999Z',

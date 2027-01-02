@@ -52,6 +52,7 @@ const MAP_INPUT_FILES = [
   'scraper/deal-normalization-utils.js',
   'reviews/automatic-deal-maintenance-state.json',
   'scripts/automatic-deal-maintenance.mjs',
+  'scripts/public-offer-window.mjs',
   'reviews/live-deal-integrity-policy.json',
   'reviews/live-deal-integrity-state.json',
   'scripts/live-deal-integrity.mjs',

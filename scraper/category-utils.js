@@ -258,7 +258,16 @@ function normalizeCategoryForScraper(rawCategory, parts = [], deal = {}) {
     return inferred;
   }
 
-  if (WEAK_CATEGORIES.has(category) && inferred) return inferred;
+  if (WEAK_CATEGORIES.has(category)) {
+    if (inferred) return inferred;
+    // Meal names can resolve a generic source label, but never override a
+    // reviewed category or a stronger signal such as a cinema or hotel.
+    const copy = deal.title || deal.description ? buildSignalText([deal.title, deal.description]) : text;
+    if (hasAnyTerm(copy, ['vorspeise', 'vorspeisen', 'hauptgericht', 'hauptgerichte', 'hauptgerichten'])
+      && ![deal.slackEditedFields, deal.liveEditedFields].flat().some(field => /^(?:category|kategorie)$/i.test(field))) {
+      return 'essen';
+    }
+  }
   // The secondary benefit does not turn a discounted stay into a meal.
   if (category==='reisen' && /\b\d{1,2}\s*%\s*(?:off (?:vienna |hotel )?stays|auf (?:den |deinen |ihren )?(?:hotelaufenthalt\w*|übernachtung\w*))\b/iu.test(parts.join(' '))) return 'reisen';
   if (['shopping', 'beauty', 'kultur', 'reisen'].includes(category) && (inferred === 'essen' || inferred === 'kaffee')) return inferred;

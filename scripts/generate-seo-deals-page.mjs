@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'fs';
-import { isPublishedTwoStage, offerStart, reviewedOffer } from './public-offer-window.mjs';
+import { isPublishedTwoStage, offerStart, publicOfferEnd, reviewedOffer } from './public-offer-window.mjs';
 import { offerTerms } from './offer-terms.mjs';
 import { reviewedRedemption } from './reviewed-redemption.mjs';
 import { polishHtml } from './polish-website.mjs';
@@ -184,9 +184,13 @@ function websiteCandidates(feed, now, mappedAddresses) {
 function currentValidity(deal, now, listing = null) {
   const { publishedTwoStage } = deal;
   const today = dateOnly(now);
-  const exactClock = ['minute', 'time'].includes(deal.expiresPrecision);
+  const exactClock = ['minute', 'time', 'second'].includes(deal.expiresPrecision);
   if (exactClock && (!calendarDate(deal.expires) || !(Date.parse(deal.expires) > +now))) return null;
-  if (listing?.calendar && !listing.calendar.days.includes(today)) return null;
+  const deadline = publicOfferEnd(deal);
+  const continuation = deadline?.overnight && deadline.until === today;
+  const calendarDays = listing?.calendar?.days;
+  if (calendarDays && !calendarDays.includes(today)
+      && !(continuation && calendarDays.includes(deal.validOn))) return null;
   if (deal.expirySource === 'approved-original-schedule') {
     const schedule = deal.schedule;
     if (!schedule?.days.includes(today)) return null;
@@ -219,10 +223,16 @@ function currentValidity(deal, now, listing = null) {
   if (closingTime) {
     const closing = viennaInstant(today, closingTime);
     if (!closing || +now >= Date.parse(closing)) return null;
-    const exact = exactClock && parseDate(deal.expires);
+    const exact = deadline ? parseDate(deadline.expires) : exactClock && parseDate(deal.expires);
     const cutoff = exact && +exact < Date.parse(closing) ? exact : parseDate(closing);
     if (+cutoff <= +now || (validOn && validOn !== today) || (validUntil && validUntil < today)) return null;
     return { expiryDate: cutoff, expiryRaw: cutoff.toISOString(), expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: true };
+  }
+  if (deadline) {
+    const expiryDate = parseDate(deadline.expires);
+    if (+now >= +expiryDate || (validOn && validOn !== today && !continuation)) return null;
+    return { expiryDate, expiryRaw: deadline.expires, expiryDay: '', expiryLabel: 'Gültig bis',
+      exactEnd: true, overnightUntil: deadline.overnight ? deadline.until : '' };
   }
   // Day-only sentinels must keep the Vienna calendar day. An explicit
   // earlier time on that same day wins, even for legacy recurring records.
@@ -261,7 +271,7 @@ function currentValidity(deal, now, listing = null) {
   if (expiryDate && expiryDate.getTime() <= now.getTime()) return null;
   if (expiryDate && !unknownEnd) {
     const sentinel = calendarDate(deal.expires) && /T23:59:59(?:\.999)?Z$/.test(deal.expires)
-      && !['time', 'minute'].includes(deal.expiresPrecision);
+      && !['time', 'minute', 'second'].includes(deal.expiresPrecision);
     if (sentinel && calendarDate(deal.expires) < today) return null;
     return { expiryDate: sentinel ? afterDay(calendarDate(deal.expires)) : expiryDate,
       expiryRaw: String(deal.expires), expiryDay: '', expiryLabel: 'Gültig bis', exactEnd: !sentinel };
@@ -589,7 +599,8 @@ function renderDealCard(deal, index, now) {
   const review = deal.listing?.reviewThrough;
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"' + (review ? ` data-review-through="${review}"` : '')
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
-  const validDays = deal.listing?.calendar?.days;
+  const days = deal.listing?.calendar?.days;
+  const validDays = days && deal.overnightUntil ? [...new Set([...days, deal.overnightUntil])] : days;
   const datesAttribute = validDays ? ` data-valid-days="${validDays.join(' ')}"` : '';
   const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel + added)
     : deal.exactEnd
@@ -642,7 +653,7 @@ function renderUpcoming(candidates, now) {
     const note = calendar?.note || [deal.brand, deal.address || deal.location || deal.distance].filter(Boolean).join(' · ');
     const url = safeUrl(deal.listing?.sourceUrl || deal.url);
     if (!url) return [];
-    const end = Math.min(+afterDay(day), +validity.expiryDate);
+    const end = validity.overnightUntil ? +validity.expiryDate : Math.min(+afterDay(day), +validity.expiryDate);
     return [{ day, html: `<a data-calendar-end="${end}" id="termin-${safeId(deal.id)}" href="${escapeHtml(url)}" rel="noopener" data-track="deal_outbound" data-deal-brand="${escapeHtml(deal.brand)}"><span>${escapeHtml(label)}<strong>${escapeHtml(title)}</strong>${escapeHtml(note)}</span>${icon('chevron-right')}</a>` }];
   }).sort((a,b) => a.day.localeCompare(b.day));
   if (!items.length) return '';

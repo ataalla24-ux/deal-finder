@@ -8,6 +8,7 @@ import { AiCreditDeferred, createProductionCreditFetch, dealEnrichmentModelTimeo
 import { canonicalInstagramPostKey, decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
 import { parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry } from '../scraper/expiry-utils.js';
 import { consecutiveOfferPeriod, parseConsecutiveOfferDays, viennaInstant } from '../scraper/explicit-offer-period.js';
+import { publicOfferEnd } from './public-offer-window.mjs';
 import { assessFixedFlightEnd } from './expiry-fixed-flight.mjs';
 import { assessInstagramFiniteRangeEnd } from './expiry-instagram-finite-range.mjs';
 import { assessOriginalSocialCopy } from './original-social-copy.mjs';
@@ -665,6 +666,10 @@ function finiteScheduleEnd(deal, end, latest, now, policy) {
 export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], policy = {}, latestEvidence, scheduledExpiryOnly = false } = {}) {
   const hold = reason => ({ eligible: false, reason });
   if (protectedDeal(deal, edits, policy)) return hold('protected-or-explicit-owner-keep');
+  // A calendar stamp can precede an event's actual end after midnight.
+  // A display clock can defer removal, never authorize it on its own.
+  const deadline = publicOfferEnd(deal);
+  if (deadline?.overnight && +now < Date.parse(deadline.expires)) return hold('overnight-event-still-running');
   const ends = [deal.validUntil, deal.validOn].filter(Boolean);
   if (ends.some(value => !exactDay(value)) || new Set(ends).size > 1) return hold('missing-or-conflicting-explicit-end');
   let end = ends[0];
