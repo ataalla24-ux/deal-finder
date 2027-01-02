@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T18:43:48.684Z",
+  "checkedAt": "2027-01-02T19:18:57.352Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
@@ -493,7 +493,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "9e625c6054c702bab8175ff55b925e880764f3a5c7565fb9e930fb8b7385a65e",
-        "verifiedAt": "2027-01-02T12:16:55.213Z"
+        "verifiedAt": "2027-01-02T19:13:41.952Z"
       },
       {
         "id": "benefit-drei-plus-1g2bha9",
@@ -501,7 +501,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "c35f9181dd49b1432ac48f3cd611f0fdeb48a95b680828aeaf2495d70da2825c",
-        "verifiedAt": "2027-01-02T12:16:55.213Z"
+        "verifiedAt": "2027-01-02T19:13:41.952Z"
       },
       {
         "id": "benefit-drei-plus-aekytk",
@@ -509,7 +509,7 @@
         "kind": "official-carrier-benefit",
         "reason": "reviewed-source-block-unchanged",
         "receipt": "d27ef1ac9c0f031a589456ed15698980038e8939f8640c3a5cde4b07bcc14726",
-        "verifiedAt": "2027-01-02T12:16:55.213Z"
+        "verifiedAt": "2027-01-02T19:13:41.952Z"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -587,10 +587,9 @@
       },
       {
         "id": "wien-20261230-mumok",
-        "review": "terms",
         "level": "partial",
-        "kind": "bound-official-offer-card",
-        "reason": "terms-not-covered",
+        "kind": "unbound",
+        "reason": "current-source-not-bound-or-not-fresh",
         "receipt": "54340da3d2b0211020a3c8964851df3f41535b393c12c01382384bb2b9e22f54",
         "verifiedAt": null
       },
@@ -1076,7 +1075,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-d9a3cb2bee19c093436e",
+  "inputFeedVersion": "ff1-60e02db741d6add053b6",
   "assessedCount": 124,
   "finalCount": 124,
   "assessedIds": [
@@ -2325,7 +2324,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1g2bha9",
@@ -2340,7 +2339,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-aekytk",
@@ -2355,7 +2354,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1ivo36q",
@@ -2505,7 +2504,7 @@
     },
     {
       "id": "wien-20261230-mumok",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -2516,14 +2515,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "bound-official-offer-card",
-        "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/mumok/",
-        "sourceHash": "21460f0efb7a6c703e175c6b2bc6c62039dd8bbeede4e80c624d4d9d05d091b8",
-        "verifiedAt": "2026-12-30T08:38:59.204Z",
-        "currentRead": false
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "wien-20261230-leopold-museum",
@@ -4826,7 +4818,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -5580,7 +5572,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -6058,6 +6050,7 @@
     "joe-omv-xlrh16",
     "wien-20261230-oral-b",
     "wien-20261230-pantene",
+    "wien-20261230-mumok",
     "wien-20261230-leopold-museum",
     "wien-202612-ammis-lieferung",
     "wien-202612-ca-willkommen",

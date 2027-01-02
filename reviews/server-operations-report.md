@@ -1,19 +1,19 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2027-01-02T13:10:31.619Z
+Stand: 2027-01-02T19:18:53.830Z
 
-- 124 Live-Angebote; 219 nicht-live Entwuerfe geprueft.
-- 5 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
+- 124 Live-Angebote; 224 nicht-live Entwuerfe geprueft.
+- 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
-- Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 75 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
+- Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 76 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
-- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 19.069664 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 1.088245 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 195 Reservierungen, davon 175 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
+- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 18.675459 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 1.572245 USD. Abgleich offen seit 2026-11-05T23:59:49.367Z. Mindestens einen Tag alt sind 195 Reservierungen, davon 176 seit mindestens sieben Tagen. Anbieter-Kontostand unbekannt.
 
 ## Naechste Schritte
 
 - blocked-source: 73
-- source-evidence-needed: 76
-- venue-verification-needed: 57
+- source-evidence-needed: 77
+- venue-verification-needed: 61
 - copy-or-period-review: 12
 - duplicate-review: 1
 
@@ -28,14 +28,14 @@ Stand: 2027-01-02T13:10:31.619Z
 
 ## Aktualitaet
 
-- Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 219 unterschiedliche IDs in 219 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2027-01-02T13:10:29.553Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 224 unterschiedliche IDs in 224 Eintraegen; doppelte IDs bleiben Prueffaelle.
+- Live-/Bildpruefstand: current; letzte Pruefung 2027-01-02T19:18:03.121Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Redaktionelle Wiedervorlage
 
-Wien, 2027-01-02 · 219 Karten · 111 mit Sperre oder Klärungsbedarf zur ID · 62 davon mit gespeicherter Zustimmung.
+Wien, 2027-01-02 · 224 Karten · 110 mit Sperre oder Klärungsbedarf zur ID · 63 davon mit gespeicherter Zustimmung.
 
-2 NORDSEE-Karten und 7 Museumsbezüge im gesamten Bestand. Die Sortierung bevorzugt 1+1, konkrete Gratis-Hinweise und Rabatte ab 30 %. Bedingungen und Kaufpflicht immer am Original prüfen.
+2 NORDSEE-Karten und 9 Museumsbezüge im gesamten Bestand. Die Sortierung bevorzugt 1+1, konkrete Gratis-Hinweise und Rabatte ab 30 %. Bedingungen und Kaufpflicht immer am Original prüfen.
 
 Zur Bearbeitung die ID der bestehenden Karte in Slack suchen. Datumsangaben sind gespeicherte Hinweise. Interne Prüffristen sind kein Aktionsende. Kein Versand und keine automatische Freigabe.
 
@@ -65,7 +65,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-651066` Über 30% Rabatt auf das Magen- & Darm-Set | Rabatt · 30 % | Bis 2027-01-03 | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 | `gs-651061` Über 30% Rabatt auf das Immunsystem-Set | Rabatt · 30 % | Bis 2027-01-03 | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 
-### Weitere Schwerpunkte · 18
+### Weitere Schwerpunkte · 20
 
 | ID und Karte | Hinweis | Termin | Status | Nächster Schritt |
 |---|---|---|---|---|
@@ -75,6 +75,8 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `vienna-official-224b5125a3cd045519b4` Kunsthalle Wien – Eintritt frei am 31.01.2027 | Museum · Gratis-Hinweis | Bis 2027-01-31 | Offen | Eintritt, Altersgrenzen und Termin direkt beim Haus prüfen. |
 | `meta-ig-17940485985423021` 🇻🇪🇦🇹 🎤 Nächstes Konzert: Fr 19.02.2027 · ROCKX Wien · Eintritt frei seguidores | Gratis-Hinweis | Bis 2027-02-19 | Offen | Kostenfreiheit, Kaufpflicht und Kontingent prüfen. |
 | `gs-645748` 40% Rabatt auf Damen-Tennisschuhe AG-LT Ultra | Rabatt · 40 % | Bis 2027-02-28 | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
+| `meta-ig-18119155706159043` 😍 Alle Infos für euren Besuch: 🏛️ Josefsplatz 1, 1010 Wien 🎟️ 12 € pro Person, un | Museum · Sonstiges · Bedingung | Bis 2027-05-31 | Offen | Einzeltermine trennen und beim jeweiligen Haus belegen. |
+| `meta-ig-18144867034633664` 😍 Alle Infos für euren Besuch: 🏛️ Josefsplatz 1, 1010 Wien 🎟️ 12 € pro Person, un | Museum · Sonstiges · Bedingung | Bis 2027-05-31 | Offen | Einzeltermine trennen und beim jeweiligen Haus belegen. |
 | `meta-ig-18674915569005382` Gratis-Eintritt zum Event bei Loop | Gratis-Hinweis | Wiederkehrend | Offen | Kostenfreiheit, Kaufpflicht und Kontingent prüfen. |
 | `meta-ig-18121165853092156` Die Lichtershow an der Postgasse 10 ist das MUSEUM OF CHANGE (MOC) im Dominikanerhof | Museum · Gratis-Hinweis | Wiederkehrend | Offen | Eintritt, Altersgrenzen und Termin direkt beim Haus prüfen. |
 | `meta-ig-17923110591555255` 🌷 ✨ Komm vorbei und mach mit – deine erste Schnupperstunde ist gratis! | Gratis-Hinweis | Wiederkehrend | Offen | Kostenfreiheit, Kaufpflicht und Kontingent prüfen. |
@@ -111,7 +113,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `merchant-web-bf15c566fa92df0a6b1a` Inklusive Gratis Nachfüllung für dein Getränk. | Gratis mit Bedingung | Ab 2026-09-04 | Validierung gesperrt · Ort nicht belegt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `g2-1hmbxa8` vienna honest testing: gratis #döner #eat #wien Einladung ... | Gratis mit Bedingung | Ende offen | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 
-### Weitere Fristen in den nächsten sieben Tagen · 31
+### Weitere Fristen in den nächsten sieben Tagen · 33
 
 | ID und Karte | Hinweis | Termin | Status | Nächster Schritt |
 |---|---|---|---|---|
@@ -146,8 +148,10 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `meta-ig-18118125689239257` Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS! | Sonstiges · Bedingung | Bis 2027-01-06 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ad-2244387576157293` Zu jedem Sandwich gibt’s einen FLAMA AYRAN GRATIS! | Sonstiges · Bedingung | Bis 2027-01-06 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `merchant-web-6b3c311f6bd1246da818` IKEA Family Angebot: Gratis Kindermenü : Angebot gültig vom 18.12.2026 bis 09.01.202 | Sonstiges · Bedingung | Bis 2027-01-09 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `meta-ig-18180371446455416` 🇦🇹 IKEA Knut Sale — %80'e kadar indirim 🛋️ Sadece mağazada, IKEA Family + Scan &  | Sonstiges | Bis 2027-01-09 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `meta-ig-18040070615880238` 🇦🇹 IKEA Knut Sale — %80'e kadar indirim 🛋️ Sadece mağazada, IKEA Family + Scan &  | Sonstiges | Bis 2027-01-09 | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 
-### Übrige offene Karten · 56
+### Übrige offene Karten · 58
 
 | ID und Karte | Hinweis | Termin | Status | Nächster Schritt |
 |---|---|---|---|---|
@@ -182,7 +186,6 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-430554` Last Minute Angebote: bis zu 35% Rabatt bei Aldiana | Begrenzter Rabatt · 35 % | Wiederkehrend | Offen | Höchstwert und Rabatt für den gesamten Einkauf unterscheiden. |
 | `gs-440675` 25% Rabattcode für zwei Lieblingsprodukte bei BIPA | Rabatt · 25 % | Wiederkehrend | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 | `gs-353778` Top Deals: Bis zu 20% Rabatt bei foodora | Begrenzter Rabatt · 20 % | Wiederkehrend | Offen | Höchstwert und Rabatt für den gesamten Einkauf unterscheiden. |
-| `meta-ig-18220479031361844` 10% Rabatt mit dem Code “wienmalanders11” bei wienmalanders auf alle original Erlebn | Rabatt · 10 % · Bedingung | Nur Prüffrist | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 | `meta-ig-18667398313058865` 10% Rabattcode LISA10 auf alle Erlebnisse bei crimeclub alleskrimi Ein spannender Kr | Rabatt · 10 % · Bedingung | Wiederkehrend | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 | `meta-ig-17974416867229048` 10% Rabattcode LISAMARIA10 bei golfrauschvienna golfrauschvienna | Rabatt · 10 % | Nur Prüffrist | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
 | `meta-ig-17963045901319954` 10 % Rabatt | Rabatt · 10 % · Bedingung | Nur Prüffrist | Offen | Vergleichspreis, Produkt und Kosten abgleichen. |
@@ -196,19 +199,22 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `meta-ig-17922230160472835` 03:15 · Vienna · A400M Atlas 07:30 · Salzburg · Twin Otter 08:35 · Lindau · DHC-2 Be | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18186570967437141` ✨ What makes it special: it’s supersized, you can get it plain or filled, and it’s p | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17924416860494180` 🕺🏼 📍 Lassallestraße 11, 1020 Wien 🕓 Daily from 16:00 to 02:00 🚗 Delivery to dis | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `power-food-a2c469f9a3ca` Für nur 5€ bekommst du einen ausgewählten Beef oder Chicken Burger mit Small Pommes  | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18112236218633477` ✨ Ecksofa EIDE · 295 × 190 cm nur 799 € ✅ Gratis Lieferung in Wien (1–3 Tage) ✅ Zahl | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18151078990605151` BRUCHKANTE + ACHSE im Set um 189 € • Massives Armband BRUCHKANTE – 13 mm breit, ca | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18116846882462171` 10% if you use the code CASEY) you can attend two coached classes - reformer pilates | Sonstiges · Bedingung | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `fc4g-1ehni46` nuss.cafe: NEW YEAR'S MATINÉE AT NUSS 🥂 Celebrate the last day ... | Sonstiges | Ende offen | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18079876715786499` Lieferung verfügbarv 📞 …Alle werden vom Preis schockiert sein ‼️‼️ Komplette Platte | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `meta-ig-18235238965335190` Hol dir deinen gratis Silvester-Spieleabend: freizeit360.com/tisch (Link in der Bio) | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-18125757812083874` 👉 Kostenlose Erstberatung für Wien, Niederösterreich und Burgenland: www.dokro.at · | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-17514` 15% Gutschein bei Matratzen Discount | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
-| `meta-ig-18235238965335190` Hol dir deinen gratis Silvester-Spieleabend: freizeit360.com/tisch (Link in der Bio) | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17890722261510907` Free tour: Jewish Traces and Hitler’s Vienna | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `meta-ig-17880430344594940` Super Special: Diddi Cheese 8 €; Chicken Burger 9 € | Sonstiges | Nur Prüffrist | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 | `gs-16082` 5%-Gutschein für alles | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `meta-ig-18660610453041079` 👉 Den ganzen Artikel findest du auf bodymindjourney.at/3-uebungen (Link auch in mei | Sonstiges | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
+| `gs-17634` 5% Gutscheincode für zahlreiche Artikel bei GUESS | Sonstiges · Bedingung | Wiederkehrend | Offen | Original, Einlöseweg und Zeitraum prüfen. |
 
-### Übrige Sperren · 56
+### Übrige Sperren · 54
 
 | ID und Karte | Hinweis | Termin | Status | Nächster Schritt |
 |---|---|---|---|---|
@@ -218,7 +224,6 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-650636` Wintersale: bis zu 50 % Rabatt bei Bergspezl | Begrenzter Rabatt · 50 % · Bedingung | Bis 2027-01-03 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Das Produkt ist für eine Abbildung nicht eindeutig belegt. Originalmotiv und Variante klären. |
 | `gs-651322` Bis zu 50 % auf Vinylböden | Begrenzter Rabatt · 50 % | Bis 2027-01-04 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen · Textaufbereitung ändert die Bildzuordnung. Angebotsfassung vor dem nächsten Versuch prüfen. | Die visuelle Prüfung hat das Bild abgelehnt. Neues passendes Motiv separat prüfen. |
 | `gs-651565` Bis zu 50 % auf ausgewählte Artikel | Begrenzter Rabatt · 50 % | Bis 2027-01-06 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Passendes Motiv separat prüfen. Bildfreigabe einholen. |
-| `instagram-ai-a1f3cb097992` Gutschein für eine Kosmetikbehandlung oder Bioresonanz-Sitzung | Sonstiges · Bedingung | Bis 2027-01-06 | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `power-food-9e109bce4885` IKEA Family Angebot: Gratis Kindermenü | Sonstiges · Bedingung | Bis 2027-01-09 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen | Das Produkt ist für eine Abbildung nicht eindeutig belegt. Originalmotiv und Variante klären. |
 | `meta-ig-17934660867425173` Nutze die Möglichkeit, den Kurs innerhalb von 6 Monaten nach Abschluss kostenlos zu  | Sonstiges | Bis 2027-01-11 | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `flight-2e973b70cc95fb080aa7` Hin & zurück nach Larnaca ab €41.98 | Sonstiges | Bis 2027-01-17 | Zustimmung · Freigabe gesperrt · Bildfreigabe offen · Dieselbe Flugvariante ist mit Bildbeleg archiviert. | Mit der archivierten Flugvariante abgleichen. Preis und Verfügbarkeit vor einer Anzeige neu prüfen. |
@@ -233,6 +238,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `power-food-c7b06d8539c4` Pasta del Giorno mit der VAPIANO Lovers App um 9,90 € statt 10,90 € | Rabatt · 9 % · Bedingung | Ab 2026-10-22 | Zustimmung · Freigabe gesperrt · Ort nicht belegt · Aktueller Originalbeleg fehlt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `gs-225903` Angebote mit bis zu 25% Rabatt bei Jalousiescout | Begrenzter Rabatt · 25 % | Wiederkehrend | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `fc4g-1xha0hc` Elbenwald Sortiment 2 - Wien | Rabatt · 10 % | Ende offen | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
+| `meta-ig-18220479031361844` 10% Rabatt mit dem Code “wienmalanders11” bei wienmalanders auf alle original Erlebn | Rabatt · 10 % · Bedingung | Ende offen | Validierung gesperrt · Ort nicht belegt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `merchant-web-9935f512e1795b593d1c` 3+1 gratis auf ausgewählte Süßwaren | Mehrkauf | Wiederkehrend | Validierung gesperrt · Sperrgrund in Originalkarte prüfen | Sperrgrund mit neuem Beleg klären. |
 | `g2-17oj5vl` Unbegrenztes Mittagsbuffet um 7 € (Gravy aus der Lunchkarte mit Reis oder Naan); Stu | Sonstiges · Bedingung | Ende offen | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Vorteil ungeklärt | Sperrgrund mit neuem Beleg klären. |
 | `fc4g-133yfhm` €5 off orders over €16 (31.25% discount at the minimum spend | Sonstiges | Ende offen | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Vorteil ungeklärt | Sperrgrund mit neuem Beleg klären. |
@@ -240,7 +246,6 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `g2-1rns6ax` IKEA Frühstück um 2,99 € | Sonstiges | Ende offen | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Vorteil ungeklärt · Aktueller Originalbeleg fehlt | Sperrgrund mit neuem Beleg klären. |
 | `g2-1fkbfpb` Red Bull Angebote in Wien | Sonstiges | Ende offen | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Vorteil ungeklärt | Sperrgrund mit neuem Beleg klären. |
 | `meta-ig-18082804361772890` 🍔 Burger kaufen – 2. Burger nur 1 €! | Sonstiges · Bedingung | Wiederkehrend | Zustimmung · Freigabe gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
-| `instagram-ai-ae62887e571d` Mittagsteller für 10,80 € | Sonstiges | Wiederkehrend | Validierung gesperrt · Quelle zu alt · Graph-Widerspruch | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `instagram-ai-3443fd4344bf` Grau draußen, heiß am Teller. 🔥🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um | Sonstiges | Wiederkehrend | Validierung gesperrt · Quelle zu alt · Graph-Widerspruch | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `meta-ig-18136617883917426` 👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Weiterleiten und Datum f | Sonstiges · Bedingung | Wiederkehrend | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `meta-ig-18153179698571286` 👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü! | Sonstiges · Bedingung | Wiederkehrend | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
@@ -258,7 +263,6 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-377372` 10% Gutschein für alles bei Fleurop | Sonstiges · Bedingung | Wiederkehrend | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `meta-ig-18104252051432213` 🌯 7 Döner kaufen und den 8. GRATIS bekommen! | Sonstiges · Bedingung | Wiederkehrend | Validierung gesperrt · Quelle zu alt · Graph-Widerspruch | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 | `meta-ig-18103470041538315` Lunch special: 8 dishes to choose from, €12.90 each, with a mini spring roll or hot- | Sonstiges | Wiederkehrend | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
-| `power-food-a2c469f9a3ca` Für nur 5€ bekommst du einen ausgewählten Beef oder Chicken Burger mit Small Pommes  | Sonstiges · Bedingung | Wiederkehrend | Validierung gesperrt · Aktueller Originalbeleg fehlt | Sperrgrund mit neuem Beleg klären. |
 | `meta-ig-18080722955466770` Die Wien-Socken von Glein gibt's mit Heurigen-, Punschkrapferl- oder Kaffeehaus-Desi | Sonstiges · Bedingung | Ende offen | Validierung gesperrt · Quelle zu alt · Ort nicht belegt · Graph-Widerspruch | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `meta-ig-18101981372136017` Elegante Abendkleider ab nur 35 €! | Sonstiges | Ende offen | Validierung gesperrt · Quelle zu alt · Ort nicht belegt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `meta-ig-18201083971398776` Unser Bluttest um 135 € liefert alle 9, das biologische Alter ist inklusive | Sonstiges · Bedingung | Ende offen | Validierung gesperrt · Quelle zu alt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
@@ -269,7 +273,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `meta-ig-18118400660200610` Krank über Weihnachten? | Sonstiges | Ende offen | Validierung gesperrt · Quelle zu alt · Ort nicht belegt | Einlösestelle anhand einer offiziellen Ortsangabe belegen. |
 | `meta-ig-18061817219581246` Gratis Lieferung in ganz Wien Direkt bis vor deine Haustür Jetzt bestellen: DessertG | Sonstiges | Ende offen | Validierung gesperrt · Quelle zu alt · Vorteil ungeklärt | Aktuellen Originalbeleg für dieselbe Aktion einholen. |
 
-### Abgelaufen, bereits live oder abgelehnt · 37
+### Abgelaufen, bereits live oder abgelehnt · 38
 
 | ID und Karte | Hinweis | Termin | Status | Nächster Schritt |
 |---|---|---|---|---|
@@ -307,6 +311,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 | `gs-647389` 21€ Rabatt auf Impact Whey Protein | Sonstiges | Abgelaufen 2026-12-31 | Zustimmung · Freigabe gesperrt · Ablauf gemeldet | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
 | `g2-vfbuki` Für Magenta-Kund 2 x 30-cm-Sub, 1 Getränk und 1 Cookie/Chips für etwa 14–15 € statt  | Rabatt · 50 % · Bedingung | Abgelaufen 2027-01-01 | Zustimmung · Freigabe gesperrt · Quelle zu alt | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
 | `social-food-review-1mikyey` 1+1 Fruchttee Bubbletea Aktion bei Dimsumbabe | 1+1 · Bedingung | Nur Prüffrist | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Ablauf gemeldet · Quelle zu alt · Ort nicht belegt · Graph-Widerspruch | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
+| `instagram-ai-59d08ac537c2` Dahab Döner: 1+1 gratis am 31.12. in Floridsdorf | 1+1 | Ende offen | Zustimmung · Freigabe gesperrt · Validierung gesperrt · Ablauf gemeldet · Graph-Widerspruch | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
 | `meta-ig-18085384643392957` No fireworks needed, the whole city waltzes 🎆 Vienna New Year’s Eve: 5 free spots o | Gratis-Hinweis | Nur Prüffrist | Validierung gesperrt · Ablauf gemeldet | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
 | `meta-ig-18032025479920437` Free, family-friendly Silvesterpfad trail | Gratis-Hinweis | Nur Prüffrist | Validierung gesperrt · Ablauf gemeldet · Graph-Widerspruch | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
 | `meta-ad-1195183779688870` BBQ Burger, Pommes und ein Getränk um 12,24 € statt 16,83 € | Rabatt · 27 % | Wiederkehrend | Validierung gesperrt · Ablauf gemeldet · Quelle zu alt | Nur mit neuem Zeitraum und neuem Original erneut prüfen. |
@@ -314,7 +319,7 @@ Weitere Karten derselben Originalseite einzeln prüfen.
 
 ## Freigabe und Einloesung
 
-- 50 Pilotfaelle aktuell, 5302 fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.
+- 50 Pilotfaelle aktuell, 5304 fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.
 - Aktueller, unbewerteter Pruefbogen: 50 Faelle; reviews/automatic-publication-review-pack.json. Keine unabhaengige menschliche Bewertung erfunden.
 - Quellengepruefte Einloese-/Buchungswege: 8 von 124; 0 ausdruecklich unbestaetigte, 116 fehlende aktuelle Einloesepruefungen. Besuchsinfos sind keine Gutscheine; ein Buchungslink bestaetigt keinen aktuellen Flugpreis.
 - Karte frisch lokal geprueft: {"mapped":100,"needs-review":11,"online-only":13}.
@@ -327,25 +332,25 @@ Lokal geprüfte Produktfotos bei blockierten Freigaben · 0 ohne passenden Treff
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 401.62 | unbekannt | 2027-01-02T13:32:46.787Z |
-| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 401.55 | unbekannt | 2027-01-02T13:32:46.787Z |
-| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 400.33 | unbekannt | 2027-01-02T13:32:46.787Z |
-| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 400.21 | unbekannt | 2027-01-02T13:32:46.787Z |
-| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 399.98 | unbekannt | 2027-01-02T13:32:46.787Z |
-| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 91.04 | unbekannt | 2027-01-02T13:32:46.787Z |
-| meta-ig-18116698022227086 | map · waiting · venue-verification-needed · verify-venue | 50.67 | unbekannt | 2027-01-02T13:32:46.787Z |
-| meta-ig-17927558202532483 | map · waiting · venue-verification-needed · verify-venue | 50.23 | 2027-01-01T20:14:03.607Z | 2027-01-02T13:32:46.787Z |
-| meta-ig-18197727475407221 | description · waiting · not-due · not-due · review-copy-in-existing-lane | 46.51 | 2027-01-02T09:27:04.521Z | 2027-01-03T09:27:04.521Z |
-| fc4g-zz2f5b | approval-review-required | 2091.9 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 2079.42 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 2075.82 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1854.96 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 1745.24 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 1612.44 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 1600.6 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 4.74 | 2027-01-02T08:26:34.225Z | unbekannt |
-| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 1.24 | 2027-01-02T11:56:15.341Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 1008.78 | 2026-11-21T12:23:49.692Z | unbekannt |
+| power-food-fea2efd7d1c2 | map · waiting · venue-verification-needed · verify-venue | 407.76 | unbekannt | 2027-01-02T20:18:00.870Z |
+| power-food-95f20390bfdc | map · waiting · venue-verification-needed · verify-venue | 407.69 | unbekannt | 2027-01-02T20:18:00.870Z |
+| power-food-84e29363984e | map · waiting · venue-verification-needed · verify-venue | 406.47 | unbekannt | 2027-01-02T20:18:00.870Z |
+| power-food-eca409ce31f3 | map · waiting · venue-verification-needed · verify-venue | 406.35 | unbekannt | 2027-01-02T20:18:00.870Z |
+| power-food-9b26ff9591c7 | map · waiting · venue-verification-needed · verify-venue | 406.12 | unbekannt | 2027-01-02T20:18:00.870Z |
+| power-food-a1c53c99149a | map · waiting · venue-verification-needed · verify-venue | 97.18 | unbekannt | 2027-01-02T20:18:00.870Z |
+| meta-ig-18116698022227086 | map · waiting · venue-verification-needed · verify-venue | 56.81 | unbekannt | 2027-01-02T20:18:00.870Z |
+| meta-ig-17927558202532483 | map · waiting · venue-verification-needed · verify-venue | 56.37 | 2027-01-01T20:14:03.607Z | 2027-01-02T20:18:00.870Z |
+| meta-ig-18197727475407221 | description · waiting · not-due · not-due · review-copy-in-existing-lane | 52.65 | 2027-01-02T09:27:04.521Z | 2027-01-03T09:27:04.521Z |
+| fc4g-zz2f5b | approval-review-required | 2098.04 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 2085.56 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 2081.96 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1861.1 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 1751.38 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 1618.58 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 1606.74 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 3.11 | 2027-01-02T16:12:40.009Z | unbekannt |
+| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 3.57 | 2027-01-02T15:45:03.230Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 1014.92 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -353,36 +358,36 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 | Quelle | Zeitplan und letzter regulärer Lauf | Quellenbefund | Belegte Kennzahlen | Neu beobachtete IDs | Bekannte Wartezeit bis |
 |---|---|---|---|---:|---|
-| Meta Instagram · Graph und Ad Library | scheduled-run-overdue · UTC 17 * * * * · erwartet seit 2027-01-02T11:17:00.000Z · [53258751061](https://github.com/ataalla24-ux/deal-finder/actions/runs/53258751061) success 2027-01-02T06:14:03.000Z | no-new-candidates · ok · letzter belegter Rücklauf 2027-01-02T11:37:55.435Z · zuletzt neu 2026-12-31T20:07:06.970Z | Abgerufene Datensätze 235 · Neue bestätigte Kandidaten 0 · Im Ausgang 65 | 0 | unbekannt |
-| Apify Instagram | workflow-succeeded · UTC 40 */6 * * * · erwartet seit 2027-01-02T06:40:00.000Z · [53263930831](https://github.com/ataalla24-ux/deal-finder/actions/runs/53263930831) success 2027-01-02T07:05:16.000Z | collection-failed · failed · letzter belegter Rücklauf 2027-01-02T05:55:21.060Z | Geprüft 0 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
+| Meta Instagram · Graph und Ad Library | scheduled-run-overdue · UTC 17 * * * * · erwartet seit 2027-01-02T18:17:00.000Z · [53306035074](https://github.com/ataalla24-ux/deal-finder/actions/runs/53306035074) success 2027-01-02T13:47:55.000Z | no-new-candidates · ok · letzter belegter Rücklauf 2027-01-02T18:43:16.477Z · zuletzt neu 2026-12-31T20:07:06.970Z | Abgerufene Datensätze 210 · Neue bestätigte Kandidaten 0 · Im Ausgang 67 | 6 | unbekannt |
+| Apify Instagram | workflow-succeeded · UTC 40 */6 * * * · erwartet seit 2027-01-02T12:40:00.000Z · [53341019432](https://github.com/ataalla24-ux/deal-finder/actions/runs/53341019432) success 2027-01-02T18:42:18.000Z | collector-ran · healthy · letzter belegter Rücklauf 2027-01-02T18:43:52.962Z | Abgerufene Datensätze 1 · Geprüft 3 · Neu entdeckte Posts 0 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 1 | unbekannt |
 | Apify 2 · Vienna Food | workflow-succeeded · UTC 25 5,17 * * * · erwartet seit 2027-01-02T05:25:00.000Z · [53297436421](https://github.com/ataalla24-ux/deal-finder/actions/runs/53297436421) success 2027-01-02T12:28:45.000Z | awaiting-post-hold-observation · Bericht älter als Lauf · deferred · letzter belegter Rücklauf 2027-01-01T09:25:29.952Z | Neue bestätigte Kandidaten 0 · Im Ausgang 0 | 0 | unbekannt |
-| Instagram AI · Suche und Profile | workflow-succeeded · UTC 15 1,7,13,19 * * * · erwartet seit 2027-01-02T07:15:00.000Z · [53267476102](https://github.com/ataalla24-ux/deal-finder/actions/runs/53267476102) success 2027-01-02T07:40:36.000Z | partially-available | Entdeckte Kandidaten 7 · Akzeptiert 9 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 9 | 0 | 2027-01-03T05:11:02.524Z |
+| Instagram AI · Suche und Profile | workflow-succeeded · UTC 15 1,7,13,19 * * * · erwartet seit 2027-01-02T13:15:00.000Z · [53342552137](https://github.com/ataalla24-ux/deal-finder/actions/runs/53342552137) success 2027-01-02T18:55:12.000Z | partially-available · Bericht älter als Lauf | Entdeckte Kandidaten 9 · Akzeptiert 10 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 10 | 1 | 2027-01-03T05:11:02.524Z |
 | Instagram · Öffentliche Profile | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296685605](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296685605) success 2027-01-02T12:21:46.000Z | collector-ran · Bericht älter als Lauf · collected · letzter belegter Rücklauf 2026-12-07T07:11:30.821Z | Abgerufene Datensätze 32 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 3 | 0 | unbekannt |
 | Instagram · Veraltete private Web-Route | disabled | disabled | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | TikTok · Cloud-Suche | disabled | disabled · discovery-degraded · letzter belegter Rücklauf 2026-12-14T16:43:06.678Z | Geprüft 5 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
 | TikTok · Browser-Import | manual-only | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
 | TikTok · Offizielle APIs | workflow-succeeded · UTC 45 5,17 * * * · erwartet seit 2027-01-02T05:45:00.000Z · [53298606412](https://github.com/ataalla24-ux/deal-finder/actions/runs/53298606412) success 2027-01-02T12:39:28.000Z | partially-available · api-observed · degraded · letzter belegter Rücklauf 2027-01-02T12:41:17.396Z | Vollständige Beiträge 0 · Verschiedene Videolinks 28 · API-Aufrufe 18 · Neue bestätigte Kandidaten 0 | unbekannt | unbekannt |
-| Wien Deals Combined | workflow-succeeded · UTC 35 */6 * * * · erwartet seit 2027-01-02T06:35:00.000Z · [53263165673](https://github.com/ataalla24-ux/deal-finder/actions/runs/53263165673) success 2027-01-02T06:57:44.000Z | collector-ran · healthy · letzter belegter Rücklauf 2027-01-02T06:59:41.709Z | Abgerufene Datensätze 14 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 8 | 0 | unbekannt |
+| Wien Deals Combined | workflow-succeeded · UTC 35 */6 * * * · erwartet seit 2027-01-02T12:35:00.000Z · [53340733972](https://github.com/ataalla24-ux/deal-finder/actions/runs/53340733972) success 2027-01-02T18:40:00.000Z | collector-ran · healthy · letzter belegter Rücklauf 2027-01-02T18:43:43.005Z | Abgerufene Datensätze 14 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 8 | 0 | unbekannt |
 | Firecrawl Key 1 · Gastro | workflow-succeeded · UTC 0 1 * * * · erwartet seit 2027-01-02T01:00:00.000Z · [53266885772](https://github.com/ataalla24-ux/deal-finder/actions/runs/53266885772) success 2027-01-02T07:34:36.000Z | partially-available · Bericht älter als Lauf · completed-with-errors · letzter belegter Rücklauf 2026-12-29T16:31:37.379Z | Abgerufene Datensätze 33 · Akzeptiert 9 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
-| Firecrawl Key 2 · Food | workflow-succeeded · UTC 0 2 * * * · erwartet seit 2027-01-02T02:00:00.000Z · [53274919322](https://github.com/ataalla24-ux/deal-finder/actions/runs/53274919322) success 2027-01-02T08:54:22.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2027-01-01T17:58:21.739Z | Abgerufene Datensätze 8 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
+| Firecrawl Key 2 · Food | workflow-succeeded · UTC 0 2 * * * · erwartet seit 2027-01-02T02:00:00.000Z · [53274919322](https://github.com/ataalla24-ux/deal-finder/actions/runs/53274919322) success 2027-01-02T08:54:22.000Z | collector-ran · completed · letzter belegter Rücklauf 2027-01-02T18:40:40.187Z | Abgerufene Datensätze 26 · Akzeptiert 2 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 1 | unbekannt |
 | Firecrawl Key 3 · Consumables | workflow-succeeded · UTC 0 3 * * * · erwartet seit 2027-01-02T03:00:00.000Z · [53280243364](https://github.com/ataalla24-ux/deal-finder/actions/runs/53280243364) success 2027-01-02T09:45:34.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2027-01-01T21:58:13.066Z | Abgerufene Datensätze 9 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 1 | 0 | unbekannt |
-| Firecrawl Key 4 · Gastro Discovery | scheduled-run-overdue · UTC 0 7 * * * · erwartet seit 2027-01-02T07:00:00.000Z · [53159960031](https://github.com/ataalla24-ux/deal-finder/actions/runs/53159960031) success 2027-01-01T15:37:59.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2027-01-01T13:16:07.463Z | Abgerufene Datensätze 21 · Akzeptiert 8 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 4 | 0 | unbekannt |
+| Firecrawl Key 4 · Gastro Discovery | workflow-succeeded · UTC 0 7 * * * · erwartet seit 2027-01-02T07:00:00.000Z · [53309202757](https://github.com/ataalla24-ux/deal-finder/actions/runs/53309202757) success 2027-01-02T14:16:09.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2027-01-02T14:01:21.899Z | Abgerufene Datensätze 27 · Akzeptiert 8 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 6 | 2 | unbekannt |
 | Firecrawl Key 5 · Instagram Gastro | workflow-succeeded · UTC 0 4 * * * · erwartet seit 2027-01-02T04:00:00.000Z · [53288630744](https://github.com/ataalla24-ux/deal-finder/actions/runs/53288630744) success 2027-01-02T11:06:20.000Z | collector-ran · Bericht älter als Lauf · completed · letzter belegter Rücklauf 2027-01-01T22:10:47.300Z | Abgerufene Datensätze 8 · Akzeptiert 0 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
-| Power Scraper | workflow-succeeded · UTC 30 5,13 * * * · erwartet seit 2027-01-02T05:30:00.000Z · [53297402713](https://github.com/ataalla24-ux/deal-finder/actions/runs/53297402713) success 2027-01-02T12:28:26.000Z | partially-available · Bericht älter als Lauf · letzter belegter Rücklauf 2027-01-02T06:28:48.840Z | Akzeptiert 29 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 29 | 0 | 2027-01-03T06:26:24.033Z |
+| Power Scraper | workflow-succeeded · UTC 30 5,13 * * * · erwartet seit 2027-01-02T13:30:00.000Z · [53343061854](https://github.com/ataalla24-ux/deal-finder/actions/runs/53343061854) success 2027-01-02T18:59:41.000Z | partially-available · Bericht älter als Lauf · letzter belegter Rücklauf 2027-01-02T14:56:56.276Z | Akzeptiert 27 · Neue bestätigte Kandidaten unbekannt · Im Ausgang 27 | 2 | 2027-01-02T20:55:31.691Z |
 | Wiener Händlerseiten | workflow-succeeded · UTC 15 3 * * * · erwartet seit 2027-01-02T03:15:00.000Z · [53283064134](https://github.com/ataalla24-ux/deal-finder/actions/runs/53283064134) success 2027-01-02T10:12:51.000Z | partially-available · Bericht älter als Lauf · completed-with-errors | Neue bestätigte Kandidaten unbekannt · Im Ausgang 7 | 0 | unbekannt |
-| Food Provider Discovery | scheduled-run-overdue · UTC 45 7,11,15,19 * * * · erwartet seit 2027-01-02T07:45:00.000Z · [53226057411](https://github.com/ataalla24-ux/deal-finder/actions/runs/53226057411) success 2027-01-02T00:56:03.000Z | no-eligible-inputs · skipped | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | 2027-01-18T13:09:53.716Z |
-| jö · Öffentliche Angebote und privater Zugang | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296685605](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296685605) success 2027-01-02T12:21:46.000Z | partially-available · Bericht älter als Lauf · provider-rate-limited · degraded · letzter belegter Rücklauf 2027-01-01T17:26:10.555Z · zuletzt neu 2026-12-26T19:40:44.519Z | Neue bestätigte Kandidaten 0 · Im Ausgang 8 | 0 | 2027-01-05T17:26:04.001Z |
-| Vienna Promo Radar · RSS-Hinweise | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296685605](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296685605) success 2027-01-02T12:21:46.000Z | outbox-observed · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
+| Food Provider Discovery | scheduled-run-overdue · UTC 45 7,11,15,19 * * * · erwartet seit 2027-01-02T15:45:00.000Z · [53313099104](https://github.com/ataalla24-ux/deal-finder/actions/runs/53313099104) success 2027-01-02T14:49:59.000Z | partially-available · partial | Neue bestätigte Kandidaten 0 · Im Ausgang 0 | 0 | 2027-01-05T17:25:41.792Z |
+| jö · Öffentliche Angebote und privater Zugang | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296685605](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296685605) success 2027-01-02T12:21:46.000Z | partially-available · provider-rate-limit-cooldown · degraded · letzter belegter Rücklauf 2027-01-02T17:55:49.044Z · zuletzt neu 2026-12-26T19:40:44.519Z | Neue bestätigte Kandidaten 0 · Im Ausgang 8 | 0 | 2027-01-05T17:26:04.001Z |
+| Vienna Promo Radar · RSS-Hinweise | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296685605](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296685605) success 2027-01-02T12:21:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | Mitgliedervorteile | workflow-succeeded · UTC 20 5 * * * · erwartet seit 2027-01-02T05:20:00.000Z · [53296040455](https://github.com/ataalla24-ux/deal-finder/actions/runs/53296040455) success 2027-01-02T12:16:00.000Z | partially-available | Neue bestätigte Kandidaten unbekannt · Im Ausgang 16 | 0 | unbekannt |
-| Gutscheine.at | scheduled-run-overdue · UTC 30 6 * * * · erwartet seit 2027-01-02T06:30:00.000Z · [53157332433](https://github.com/ataalla24-ux/deal-finder/actions/runs/53157332433) success 2027-01-01T15:15:50.000Z | outbox-observed · completed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 33 | 0 | unbekannt |
+| Gutscheine.at | workflow-succeeded · UTC 30 6 * * * · erwartet seit 2027-01-02T06:30:00.000Z · [53307157711](https://github.com/ataalla24-ux/deal-finder/actions/runs/53307157711) success 2027-01-02T13:58:21.000Z | outbox-observed · completed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 34 | 2 | unbekannt |
 | Flüge ab Wien | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347149586](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347149586) success 2026-12-28T17:25:16.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 5 | 0 | unbekannt |
 | Kirchen · Verzeichnis | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347056953](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347056953) success 2026-12-28T17:24:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 3 | 0 | unbekannt |
 | Kirchen · Gottesdienste | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347056953](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347056953) success 2026-12-28T17:24:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
 | Kirchen · Veranstaltungen | workflow-succeeded · UTC 0 7 * * 1 · erwartet seit 2026-12-28T07:00:00.000Z · [52347056953](https://github.com/ataalla24-ux/deal-finder/actions/runs/52347056953) success 2026-12-28T17:24:46.000Z | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 2 | 0 | unbekannt |
 | Freikirchen · Separater Lauf | manual-only | outbox-observed | Neue bestätigte Kandidaten unbekannt · Im Ausgang 32 | 0 | unbekannt |
-| Community-Einreichungen | scheduled-run-overdue · UTC 2,17,32,47 * * * * · erwartet seit 2027-01-02T12:02:00.000Z · [53287275244](https://github.com/ataalla24-ux/deal-finder/actions/runs/53287275244) success 2027-01-02T10:53:19.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
-| Central · Validierung und Slack-Zustellung | scheduled-run-overdue · UTC 7,22,37,52 * * * * · erwartet seit 2027-01-02T12:07:00.000Z · [53287232795](https://github.com/ataalla24-ux/deal-finder/actions/runs/53287232795) success 2027-01-02T10:52:53.000Z | collector-ran · letzter belegter Rücklauf 2027-01-02T12:39:05.464Z | Abgerufene Datensätze 29 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
-| Slack-Freigabe · Regulärer Nachlauf | scheduled-run-overdue · UTC */15 * * * * · erwartet seit 2027-01-02T12:00:00.000Z · [53267711673](https://github.com/ataalla24-ux/deal-finder/actions/runs/53267711673) success 2027-01-02T07:42:58.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Community-Einreichungen | scheduled-run-overdue · UTC 2,17,32,47 * * * * · erwartet seit 2027-01-02T18:17:00.000Z · [53330576442](https://github.com/ataalla24-ux/deal-finder/actions/runs/53330576442) success 2027-01-02T17:16:22.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Central · Validierung und Slack-Zustellung | scheduled-run-overdue · UTC 7,22,37,52 * * * * · erwartet seit 2027-01-02T18:07:00.000Z · [53330787582](https://github.com/ataalla24-ux/deal-finder/actions/runs/53330787582) success 2027-01-02T17:18:06.000Z | collector-ran · letzter belegter Rücklauf 2027-01-02T19:11:36.301Z | Abgerufene Datensätze 30 · Akzeptiert 1 · Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
+| Slack-Freigabe · Regulärer Nachlauf | scheduled-run-overdue · UTC */15 * * * * · erwartet seit 2027-01-02T18:15:00.000Z · [53313115747](https://github.com/ataalla24-ux/deal-finder/actions/runs/53313115747) success 2027-01-02T14:50:07.000Z | report-missing · Bericht älter als Lauf | Neue bestätigte Kandidaten unbekannt | unbekannt | unbekannt |
 | Google Places · Lokaler Lauf | manual-only | report-timestamp-unverified | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | unbekannt | unbekannt |
 | Telegram · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
 | X/Twitter · Altbestand | inactive | inactive | Neue bestätigte Kandidaten unbekannt · Im Ausgang 0 | 0 | unbekannt |
@@ -402,21 +407,20 @@ Stand 2027-01-02T12:16:54.783Z
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2027-01-02T13:10:31.619Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2027-01-02T19:18:53.830Z.
 
 ### 7 Tage
 
 | Quelle | Essen zugestellt | Essen abgehakt | Essen öffentlich belegt | Weitere zugestellt | Weitere abgehakt | Weitere öffentlich belegt |
 |---|---:|---:|---:|---:|---:|---:|
-| Gesamt | 39 | 8 | 7 | 145 | 26 | 16 |
-| Meta Instagram Business Discovery | 11 | 4 | 4 | 20 | 3 | 3 |
+| Gesamt | 34 | 8 | 7 | 146 | 26 | 16 |
+| Meta Instagram Business Discovery | 10 | 4 | 4 | 18 | 3 | 3 |
 | instagram-ai-agent | 3 | 3 | 2 | 3 | 1 | 1 |
 | Firecrawl Gastro #2 Search | 2 | 1 | 1 | 0 | 0 | 0 |
-| Gutscheine.at | 3 | 0 | 0 | 72 | 11 | 3 |
-| Meta Instagram Hashtag API | 8 | 0 | 0 | 35 | 0 | 0 |
+| Gutscheine.at | 3 | 0 | 0 | 73 | 11 | 3 |
+| Meta Instagram Hashtag API | 6 | 0 | 0 | 37 | 0 | 0 |
 | Flights Vienna | 0 | 0 | 0 | 6 | 6 | 4 |
 | Meta Ad Library API | 1 | 0 | 0 | 3 | 2 | 2 |
-| Meta Instagram Graph | 3 | 0 | 0 | 0 | 0 | 0 |
 | Firecrawl Gastro #4 Search | 2 | 0 | 0 | 0 | 0 | 0 |
 | Firecrawl Key 3 - Consumables | 1 | 0 | 0 | 1 | 0 | 0 |
 | vienna-merchant-website | 2 | 0 | 0 | 0 | 0 | 0 |
@@ -424,6 +428,7 @@ Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Be
 | Firecrawl Gastro #2 | 1 | 0 | 0 | 0 | 0 | 0 |
 | MediaMarkt | 0 | 0 | 0 | 1 | 1 | 1 |
 | member-benefits-scraper | 0 | 0 | 0 | 1 | 1 | 1 |
+| Meta Instagram Graph | 1 | 0 | 0 | 0 | 0 | 0 |
 | power-official-food | 1 | 0 | 0 | 0 | 0 | 0 |
 | Sportscheck | 0 | 0 | 0 | 1 | 0 | 0 |
 | Wien Deals Combined | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -432,9 +437,9 @@ Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Be
 
 | Quelle | Essen zugestellt | Essen abgehakt | Essen öffentlich belegt | Weitere zugestellt | Weitere abgehakt | Weitere öffentlich belegt |
 |---|---:|---:|---:|---:|---:|---:|
-| Gesamt | 394 | 52 | 29 | 437 | 57 | 37 |
-| Meta Instagram Business Discovery | 77 | 11 | 8 | 69 | 7 | 4 |
-| Meta Instagram Hashtag API | 67 | 9 | 7 | 121 | 2 | 2 |
+| Gesamt | 389 | 51 | 28 | 440 | 57 | 37 |
+| Meta Instagram Business Discovery | 74 | 11 | 8 | 69 | 7 | 4 |
+| Meta Instagram Hashtag API | 65 | 8 | 6 | 123 | 2 | 2 |
 | Firecrawl Gastro #2 | 72 | 10 | 4 | 0 | 0 | 0 |
 | instagram-ai-agent | 18 | 5 | 4 | 14 | 1 | 1 |
 | vienna-merchant-website | 32 | 4 | 3 | 0 | 0 | 0 |
@@ -444,7 +449,7 @@ Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Be
 | Firecrawl Gastro #4 | 31 | 5 | 0 | 0 | 0 | 0 |
 | member-benefits-scraper | 5 | 4 | 0 | 5 | 3 | 2 |
 | Meta Instagram Graph | 38 | 1 | 0 | 0 | 0 | 0 |
-| Gutscheine.at | 4 | 0 | 0 | 170 | 15 | 3 |
+| Gutscheine.at | 4 | 0 | 0 | 171 | 15 | 3 |
 | Flights Vienna | 0 | 0 | 0 | 25 | 21 | 19 |
 | Meta Ad Library API | 7 | 0 | 0 | 6 | 2 | 2 |
 | tiktok-deals-scanner | 8 | 0 | 0 | 3 | 0 | 0 |
@@ -479,5 +484,5 @@ Jeder Deal zählt nach seiner ersten belegten Zustellung. Freigaben und öffentl
 - Lokaler Bestand mit 122 Kampagnen, 124 Varianten, 124 Versionen und 0 Widersprüchen.
 - Hinweise auf 16 Paare, 19 Gratisaktionen und 8 starke Rabatte. Bedingungen und Einlösung separat prüfen.
 - 0 offene Karten mit identischer Live-Version, 2 mit abweichenden Angaben derselben Kampagne. Keine automatische Zusammenlegung.
-- Öffentlicher Feed vollständig abgeglichen. Woche ab 2026-12-28 mit 24 neuen Zielaktionen seit Messbeginn, davon 3 mit rechnerischer Restzeit. Der Erstbestand zählt separat.
+- Öffentlicher Feed nicht versionsgleich bestätigt. Die Wochenzählung wurde nicht fortgeschrieben.
 - Ratgeber mit geänderter Angebotsfassung zur Prüfung – napoleon-gratis-kaffee-querfeld-bonusclub-wien, burgerista-westfield-club-menue-wien-donauzentrum.
