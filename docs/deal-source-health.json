@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T12:38:04.979Z",
+  "generatedAt": "2027-01-02T13:25:12.941Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2027-01-02T12:34:02.668Z",
+      "lastPublicCheck": "2027-01-02T13:10:31.619Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -65,9 +65,9 @@
       "windows": [
         {
           "days": 7,
-          "publicCampaigns": 22,
-          "fallbackIds": 18,
-          "observedIds": 22,
+          "publicCampaigns": 23,
+          "fallbackIds": 19,
+          "observedIds": 23,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -96,9 +96,9 @@
             {
               "sourceKey": "gutscheine",
               "mapped": true,
-              "publicCampaigns": 2,
-              "observedIds": 2,
-              "fallbackIds": 2,
+              "publicCampaigns": 3,
+              "observedIds": 3,
+              "fallbackIds": 3,
               "secondaryIds": 0
             },
             {
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 65,
-          "fallbackIds": 53,
-          "observedIds": 65,
+          "publicCampaigns": 66,
+          "fallbackIds": 54,
+          "observedIds": 66,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -374,7 +374,7 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "vienna-websites",
+              "sourceKey": "gutscheine",
               "mapped": true,
               "publicCampaigns": 3,
               "observedIds": 3,
@@ -382,11 +382,11 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "gutscheine",
+              "sourceKey": "vienna-websites",
               "mapped": true,
-              "publicCampaigns": 2,
-              "observedIds": 2,
-              "fallbackIds": 2,
+              "publicCampaigns": 3,
+              "observedIds": 3,
+              "fallbackIds": 3,
               "secondaryIds": 0
             },
             {
@@ -594,8 +594,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-02T11:56:15.348Z",
-      "lastPublicCheck": "2027-01-02T12:34:02.668Z",
+      "feedbackUpdatedAt": "2027-01-02T13:12:34.266Z",
+      "lastPublicCheck": "2027-01-02T13:10:31.619Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
         "confirmedApproved": 2,
@@ -676,9 +676,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
+        "coverageScore": 86,
         "totalDeals": 65,
-        "fresh1dCount": 11
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -837,7 +837,9 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [],
+      "failedSources": [
+        "instagram-apify"
+      ],
       "completedWithErrors": [
         "gastro2",
         "instagram-apify2",
@@ -1230,7 +1232,7 @@
       "uniqueDeals": 54,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
-      "fresh1dCount": 11,
+      "fresh1dCount": 10,
       "fresh7dCount": 62,
       "viennaCount": 51,
       "foodDrinkCount": 26,
@@ -1266,7 +1268,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 82,
+        "confirmedSlack": 78,
         "confirmedApproved": 9,
         "observedPublic": 9
       },
@@ -1320,7 +1322,7 @@
       ],
       "healthScore": 60,
       "missionFitScore": 44,
-      "coverageScore": 87,
+      "coverageScore": 86,
       "precisionScore": 59,
       "sourceWeightScore": 60
     },
@@ -1692,7 +1694,7 @@
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 75,
         "confirmedApproved": 11,
-        "observedPublic": 2
+        "observedPublic": 3
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
@@ -2813,27 +2815,25 @@
         "🥙 NEU 2027: ALL YOU LOVE TO EAT BRUNCH! ❤️ Orientalische Köstlichkeiten treffen auf Wiener Klassiker - und ma"
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2027-01-02T05:55:05.573Z",
-        "finishedAt": "2027-01-02T05:55:21.060Z",
-        "observedAt": "2027-01-02T05:55:21.060Z",
+        "status": "failed",
+        "outcome": "failed",
+        "startedAt": null,
+        "finishedAt": null,
+        "observedAt": "2027-01-02T12:40:27.791Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 1,
-          "freshlyVerified": 0,
-          "retained": 1
+          "checkedPosts": 0
         },
         "lastSuccessfulAt": "2027-01-02T05:55:21.060Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2862,7 +2862,7 @@
         }
       ],
       "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
+        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
@@ -3041,9 +3041,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2027-01-02T08:25:07.946Z",
+        "startedAt": "2027-01-02T12:40:11.909Z",
         "finishedAt": null,
-        "observedAt": "2027-01-02T08:25:07.946Z",
+        "observedAt": "2027-01-02T12:40:11.909Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
