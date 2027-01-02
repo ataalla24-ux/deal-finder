@@ -2,9 +2,73 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2027-01-01T14:12:10.321Z",
+  "updatedAt": "2027-01-02T06:28:48.840Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "53259782468",
+        "headSha": "1287c24916ada02b991478fe49edbedeb9c63990",
+        "checkoutSha": "1287c24916ada02b991478fe49edbedeb9c63990",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53259782468"
+      },
+      "runId": "power-2027-01-02T06:28:48.840Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2027-01-02T06:26:23.343Z",
+      "finishedAt": "2027-01-02T06:28:48.840Z",
+      "durationMs": 145497,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 29,
+        "normalizedCandidates": 29,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 29,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "sourceCount": 57,
+        "healthySources": 38,
+        "failedSources": 12,
+        "deferredSources": 7,
+        "degradedSources": 6,
+        "warningSources": 13,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: HTTP 429",
+        "Mömax Restaurant: deferred until 2027-01-03T15:01:46.641Z",
+        "Lets be Frank: deferred until 2027-01-08T05:55:54.174Z",
+        "Mussty: deferred until 2027-01-03T14:10:37.828Z",
+        "Gasthaus Maria: The operation was aborted due to timeout",
+        "Salieri: The operation was aborted due to timeout",
+        "Ströck: The operation was aborted due to timeout",
+        "NORDSEE: deferred until 2027-01-05T05:56:37.503Z",
+        "Burger King: browser-render-incomplete: expected visible landing-page content did not load",
+        "Bùi Viện Street: The operation was aborted due to timeout",
+        "Eva & Adam: The operation was aborted due to timeout",
+        "Spar: deferred until 2027-01-03T15:03:14.599Z",
+        "Müller: deferred until 2027-01-03T15:03:20.380Z",
+        "Conrad: HTTP 403",
+        "Decathlon: HTTP 403",
+        "XXXLutz: HTTP 403",
+        "Möbelix: HTTP 403",
+        "Lego Store: HTTP 403",
+        "Thalia: HTTP 403",
+        "Libro: deferred until 2027-01-06T16:12:29.493Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4909,56 +4973,6 @@
       "startedAt": "2026-11-08T12:02:44.824Z",
       "finishedAt": "2026-11-08T12:03:08.157Z",
       "durationMs": 23333,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 40,
-        "normalizedCandidates": 40,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 40,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 47,
-        "failedSources": 11,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-11-11T13:09:08.553Z",
-        "MediaMarkt: deferred until 2026-11-12T13:23:38.046Z",
-        "Saturn: deferred until 2026-11-13T13:06:44.863Z",
-        "Spar: deferred until 2026-11-13T13:06:46.721Z",
-        "Conrad: deferred until 2026-11-12T13:23:40.770Z",
-        "Decathlon: deferred until 2026-11-12T13:23:40.913Z",
-        "XXXLutz: deferred until 2026-11-12T13:23:42.127Z",
-        "Möbelix: deferred until 2026-11-12T13:23:42.274Z",
-        "Lego Store: deferred until 2026-11-12T13:23:42.412Z",
-        "Thalia: deferred until 2026-11-12T13:23:42.458Z",
-        "Libro: deferred until 2026-11-10T12:55:22.901Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runProvenance": {
-        "repository": "ataalla24-ux/deal-finder",
-        "runId": "42399691930",
-        "headSha": "b79804e546fd36052606b5a86d563fce181de971",
-        "event": "schedule",
-        "runAttempt": "1",
-        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/42399691930"
-      },
-      "runId": "power-2026-11-07T18:08:48.884Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-11-07T18:08:21.713Z",
-      "finishedAt": "2026-11-07T18:08:48.884Z",
-      "durationMs": 27171,
       "outputFile": "docs/deals-pending-power.json",
       "counts": {
         "rawCandidates": 40,
