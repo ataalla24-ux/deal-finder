@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T13:57:35.343Z",
+  "generatedAt": "2027-01-02T14:02:35.913Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,19 +594,19 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2027-01-02T13:52:09.898Z",
+      "feedbackUpdatedAt": "2027-01-02T13:59:06.741Z",
       "lastPublicCheck": "2027-01-02T13:10:31.619Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 9,
+        "confirmedSlack": 8,
         "confirmedApproved": 2,
         "observedPublic": 2
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 341,
-    "uniqueCandidates": 318,
-    "distinctCandidates": 329,
+    "totalCandidates": 342,
+    "uniqueCandidates": 319,
+    "distinctCandidates": 330,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -670,16 +670,16 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 90,
+        "coverageScore": 89,
         "totalDeals": 68,
         "fresh1dCount": 13
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 55,
-        "totalDeals": 33,
-        "fresh1dCount": 15
+        "coverageScore": 57,
+        "totalDeals": 34,
+        "fresh1dCount": 16
       },
       {
         "sourceKey": "events",
@@ -1263,7 +1263,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
+        "confirmedSlack": 78,
         "confirmedApproved": 9,
         "observedPublic": 9
       },
@@ -1318,7 +1318,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 44,
-      "coverageScore": 90,
+      "coverageScore": 89,
       "precisionScore": 59,
       "sourceWeightScore": 58
     },
@@ -1591,6 +1591,89 @@
       "sourceWeightScore": 31
     },
     {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 34,
+      "uniqueDeals": 34,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 16,
+      "fresh7dCount": 33,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 40 € Rabatt auf Pauschalreisen",
+        "50% Rabatt auf jedes ÖBB Standard-Ticket",
+        "Bis zu 60% Rabatt im Winter Sale"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 75,
+        "confirmedApproved": 11,
+        "observedPublic": 3
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.5,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 55.8,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 29
+        },
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 30
+        },
+        {
+          "value": "gutschein",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 15,
+      "coverageScore": 57,
+      "precisionScore": 22,
+      "sourceWeightScore": 28
+    },
+    {
       "sourceKey": "gemeinde",
       "file": "deals-pending-gemeinde.json",
       "inventoryAvailable": true,
@@ -1657,93 +1740,6 @@
       "coverageScore": 37,
       "precisionScore": 36,
       "sourceWeightScore": 31
-    },
-    {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 33,
-      "uniqueDeals": 33,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 15,
-      "fresh7dCount": 32,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bis zu 40 € Rabatt auf Pauschalreisen",
-        "50% Rabatt auf jedes ÖBB Standard-Ticket",
-        "Bis zu 60% Rabatt im Winter Sale"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 75,
-        "confirmedApproved": 11,
-        "observedPublic": 3
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.5,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 56.6,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 28
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 29
-        },
-        {
-          "value": "gutschein",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 11,
-      "coverageScore": 55,
-      "precisionScore": 20,
-      "sourceWeightScore": 26
     },
     {
       "sourceKey": "freikirchen",
