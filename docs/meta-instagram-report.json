@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2027-01-02T20:43:38.182Z",
+  "generatedAt": "2027-01-02T21:58:01.000Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53355000263",
-    "headSha": "2002b20727d1b9cf4e30992a6982eea49e4ddebf",
-    "checkoutSha": "2002b20727d1b9cf4e30992a6982eea49e4ddebf",
+    "runId": "53363864571",
+    "headSha": "cb3eba53df81da699d6e72cc681a7c526e66ea41",
+    "checkoutSha": "cb3eba53df81da699d6e72cc681a7c526e66ea41",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53355000263"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53363864571"
   },
   "source": "meta-instagram",
-  "status": "ok",
+  "status": "degraded",
   "configured": {
     "adLibrary": true,
     "instagramGraph": true
@@ -23,12 +23,12 @@
     "adMaxPagesPerTerm": 3,
     "adHeadRescanHours": 6,
     "adEmptyHeadRescanHours": 12,
-    "sharedRequestsBeforeAds": 12
+    "sharedRequestsBeforeAds": 6
   },
   "accountCatalogSize": 1273,
   "accountSourceSelection": {
     "foodOnly": true,
-    "catalogBeforeFilter": 1748,
+    "catalogBeforeFilter": 1749,
     "retained": 1273,
     "excluded": [
       {
@@ -889,6 +889,10 @@
       },
       {
         "username": "hallraum.vienna",
+        "reason": "no-food-source-evidence"
+      },
+      {
+        "username": "han.wien",
         "reason": "no-food-source-evidence"
       },
       {
@@ -1935,23 +1939,20 @@
   },
   "selectedAccounts": [
     {
-      "username": "restaurant_roth",
-      "category": "essen",
+      "username": "p14kitchen.at",
+      "category": "",
       "foodFocused": true,
-      "priority": 104,
+      "priority": 68,
       "verifiedVienna": false,
       "approvedDeals": 0,
       "rejectedDeals": 0,
       "selectionLane": "food-rotation",
-      "rescanHours": 4
+      "rescanHours": 6
     }
   ],
   "selectedHashtags": [
-    "viennafood",
-    "wien",
-    "viennaeats",
-    "wienessen",
-    "pizzawien"
+    "wienisst",
+    "wienfood"
   ],
   "discoveryBudget": {
     "maxAccountsPerRun": 300,
@@ -1967,23 +1968,31 @@
   "sources": {
     "adLibrary": {
       "status": "ok",
-      "fetched": 818,
+      "fetched": 757,
       "accepted": 0,
       "newAccepted": 0,
       "errors": [],
       "selectedTerms": [
         "gratis Kaffee",
-        "Wien Döner",
+        "Wien Kebap",
+        "Wien gratis Kaffee",
+        "Wien gratis Burger",
+        "Wien Burger 1+1",
+        "Wien Buffet Angebot",
+        "Wien Essen Gutschein",
+        "Wien Getränke Aktion",
+        "Wien Restaurant Neueröffnung",
+        "Wien Verkostung gratis",
+        "Wien Essen verschenken",
+        "Vienna free food",
+        "Vienna free drinks",
+        "Vienna buy one get one",
+        "Vienna coffee offer",
+        "Vienna opening food",
+        "gratis Döner",
+        "gratis Kebab",
         "gratis Essen",
-        "Wien Restaurant Eröffnung",
-        "Vienna free coffee",
-        "Wien gratis Pizza",
-        "Wien gratis Eis",
-        "Wien gratis Getränk",
-        "Wien aufs Haus",
-        "Wien Pizza 1+1",
-        "Wien Coffee gratis",
-        "Wien Frühstück Aktion"
+        "gratis Kebap"
       ],
       "cooldown": false,
       "budgetDeferred": false,
@@ -1993,23 +2002,23 @@
         "queries": 63,
         "pageSize": 1000,
         "requests": 24,
-        "pendingPages": 2,
+        "pendingPages": 17,
         "dueQueries": 0,
         "stopReason": "request-budget",
         "sharedRequestsUsed": 24,
-        "headRequests": 11,
-        "backfillRequests": 13
+        "headRequests": 18,
+        "backfillRequests": 6
       },
       "sharedQuota": {
         "limitPerHour": 190,
         "usageThreshold": 95,
-        "requests": 36,
-        "reserved": 40,
+        "requests": 30,
+        "reserved": 30,
         "stopped": false,
         "reason": "",
         "highestUsagePercent": 8,
         "waitedMs": 0,
-        "pacingMs": 25904,
+        "pacingMs": 10076,
         "retryAt": "",
         "adaptiveSafetyCeiling": 1000,
         "adaptiveIncreases": 0,
@@ -2018,12 +2027,20 @@
       }
     },
     "instagramGraph": {
-      "status": "ok",
-      "fetched": 93,
-      "accepted": 9,
-      "newAccepted": 2,
-      "errors": [],
-      "savedAwaitingMedia": 232,
+      "status": "degraded",
+      "fetched": 17,
+      "accepted": 6,
+      "newAccepted": 0,
+      "errors": [
+        {
+          "source": "@p14kitchen.at",
+          "status": 400,
+          "code": 110,
+          "message": "Meta API 400: Invalid user id for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28p14kitchen.at%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]",
+          "retryAt": "2027-02-01T21:58:18.529Z"
+        }
+      ],
+      "savedAwaitingMedia": 239,
       "hashtagSlack": {
         "available": true,
         "day": "2027-01-02",
@@ -3865,11 +3882,13 @@
         "slotDeferred": [],
         "progress": {
           "day": "2027-01-02",
-          "asOf": "2027-01-02T20:45:25.848Z",
+          "asOf": "2027-01-02T21:58:49.986Z",
           "complete": [
             "viennafood",
             "wiengastro",
+            "wienfood",
             "wienessen",
+            "wienisst",
             "viennaeats",
             "gratisinwien",
             "essenwien",
@@ -3877,9 +3896,7 @@
             "dönerwien"
           ],
           "partial": [
-            "wien",
-            "wienfood",
-            "wienisst"
+            "wien"
           ],
           "missing": [],
           "notDue": [
@@ -3909,7 +3926,9 @@
             "complete": [
               "viennafood",
               "wiengastro",
+              "wienfood",
               "wienessen",
+              "wienisst",
               "viennaeats",
               "gratisinwien",
               "essenwien",
@@ -3917,91 +3936,43 @@
               "dönerwien"
             ],
             "partial": [
-              "wien",
-              "wienfood",
-              "wienisst"
+              "wien"
             ]
           }
         },
         "freshReads": [
-          "viennafood",
-          "wien",
-          "viennaeats",
-          "wienessen",
-          "pizzawien"
+          "wienisst",
+          "wienfood"
         ],
         "captions": {
-          "posts": 90,
-          "matched": 11,
+          "posts": 17,
+          "matched": 3,
           "districts": {
-            "1": 2,
-            "2": 1,
             "7": 1,
-            "9": 1,
             "11": 1,
-            "12": 1,
-            "17": 1,
-            "19": 1
+            "15": 1
           },
-          "topics": {
-            "opening": 2
-          }
+          "topics": {}
         }
       },
       "coverage": [
         {
-          "source": "@restaurant_roth",
-          "pages": 1,
-          "uniquePosts": 25,
-          "newPosts": 0,
-          "stopReason": "exhausted",
-          "incomplete": false,
-          "resumed": false
-        },
-        {
-          "source": "#viennafood",
-          "pages": 2,
-          "uniquePosts": 20,
-          "newPosts": 9,
-          "stopReason": "exhausted",
-          "incomplete": false,
-          "resumed": true
-        },
-        {
-          "source": "#wien",
+          "source": "#wienisst",
           "pages": 3,
-          "uniquePosts": 20,
-          "newPosts": 20,
-          "stopReason": "page-limit",
-          "incomplete": true,
-          "resumed": true
-        },
-        {
-          "source": "#viennaeats",
-          "pages": 3,
-          "uniquePosts": 7,
-          "newPosts": 3,
+          "uniquePosts": 3,
+          "newPosts": 1,
           "stopReason": "exhausted",
           "incomplete": false,
           "resumed": true
         },
         {
-          "source": "#wienessen",
+          "source": "#wienfood",
           "pages": 2,
           "uniquePosts": 14,
-          "newPosts": 2,
+          "newPosts": 5,
           "stopReason": "exhausted",
           "incomplete": false,
-          "resumed": false
-        },
-        {
-          "source": "#pizzawien",
-          "pages": 1,
-          "uniquePosts": 7,
-          "newPosts": 2,
-          "stopReason": "exhausted",
-          "incomplete": false,
-          "resumed": false
+          "resumed": true
         }
       ],
       "accountTiming": {
@@ -4037,15 +4008,15 @@
       },
       "hashtagFieldPages": {
         "originals": {
-          "pages": 11,
-          "rows": 68,
-          "withMediaUrl": 52,
+          "pages": 5,
+          "rows": 17,
+          "withMediaUrl": 15,
           "previewOnly": 0,
-          "noAsset": 16
+          "noAsset": 2
         }
       },
       "requestBudget": {
-        "requests": 12,
+        "requests": 6,
         "maxRequests": 300,
         "highestUsagePercent": 8,
         "stopped": false,
@@ -4054,13 +4025,13 @@
       "sharedQuota": {
         "limitPerHour": 190,
         "usageThreshold": 95,
-        "requests": 36,
-        "reserved": 40,
+        "requests": 30,
+        "reserved": 30,
         "stopped": false,
         "reason": "",
         "highestUsagePercent": 8,
         "waitedMs": 0,
-        "pacingMs": 25904,
+        "pacingMs": 10076,
         "retryAt": "",
         "adaptiveSafetyCeiling": 1000,
         "adaptiveIncreases": 0,
@@ -4068,7 +4039,7 @@
         "stopKind": ""
       },
       "skippedCooldown": {
-        "accounts": 136,
+        "accounts": 135,
         "hashtags": 0
       },
       "sourceRetrySchedule": [
@@ -4089,12 +4060,6 @@
           "code": "media-collection-unavailable",
           "failures": 10,
           "retryAt": "2027-01-03T13:30:30.090Z"
-        },
-        {
-          "source": "@p14kitchen.at",
-          "code": "110",
-          "failures": 1,
-          "retryAt": "2027-01-02T20:44:56.074Z"
         },
         {
           "source": "@wohnzimmerdeincafeimdritten",
@@ -5295,6 +5260,12 @@
           "code": "110",
           "failures": 1,
           "retryAt": "2027-01-31T23:55:58.788Z"
+        },
+        {
+          "source": "@p14kitchen.at",
+          "code": "110",
+          "failures": 1,
+          "retryAt": "2027-02-01T21:58:18.529Z"
         }
       ],
       "videoRecovery": {
@@ -5304,24 +5275,21 @@
         "retained": 0
       },
       "accountAttempts": 1,
-      "successfulAccounts": 1,
+      "successfulAccounts": 0,
       "backfillAttempts": 0,
       "globalError": null,
       "budgetDeferred": false,
       "plannedHashtags": [
-        "viennafood",
-        "wien",
-        "viennaeats",
-        "wienessen",
-        "pizzawien"
+        "wienisst",
+        "wienfood"
       ],
-      "hashtagRequestReserve": 20,
+      "hashtagRequestReserve": 8,
       "mediaEvidence": {
-        "status": "ok",
-        "eligible": 100,
-        "selected": 0,
-        "cached": 362,
-        "analyzed": 0,
+        "status": "degraded",
+        "eligible": 113,
+        "selected": 2,
+        "cached": 358,
+        "analyzed": 2,
         "audioReady": true,
         "audioWindows": 0,
         "videoFrames": 0,
@@ -5337,43 +5305,50 @@
         "aiAccepted": 0,
         "aiSkippedLowIntent": 0,
         "aiSkippedUnrecoverable": 0,
-        "analysisWallTimeMs": 0,
-        "analysisTotalItemTimeMs": 0,
-        "analysisMaxItemTimeMs": 0,
+        "analysisWallTimeMs": 234,
+        "analysisTotalItemTimeMs": 271,
+        "analysisMaxItemTimeMs": 231,
         "aiWallTimeMs": 0,
         "aiTotalRequestTimeMs": 0,
         "aiMaxRequestTimeMs": 0,
         "inputTokens": 0,
         "outputTokens": 0,
         "totalTokens": 0,
-        "errors": [],
+        "errors": [
+          "media exceeds byte limit"
+        ],
         "warnings": [],
-        "downloadAttempts": 0,
+        "downloadAttempts": 2,
         "downloadRetries": 0,
         "originalDownloads": 0,
         "retryableFailures": 0,
-        "retriedCacheEntries": 88,
-        "aiRetryBudgetDeferred": 137,
+        "retriedCacheEntries": 96,
+        "aiRetryBudgetDeferred": 152,
         "ocrSlotsRecovered": 0,
-        "duplicateEntries": 3,
-        "skippedResolved": 31,
+        "duplicateEntries": 0,
+        "skippedResolved": 25,
         "aiSkippedCircuitOpen": 0,
         "aiCircuit": null,
-        "errorCounts": {},
+        "errorCounts": {
+          "byte-limit": 2
+        },
         "warningCounts": {},
         "llmConfigured": false,
         "visionConfigured": false,
-        "backlogResumed": 465,
+        "backlogResumed": 504,
         "backlogExpired": 0,
         "backlogInvalid": 0,
         "audit": {
-          "analyzedIds": [],
+          "analyzedIds": [
+            "8adbe5af3d40b95194f1318c54c226ae09ce40f14484e4579022bdba6a4fdd51",
+            "49ac66109d4cb3d59dc4f642fbe9b61c0e81a93340c54e67a1eef72cd295c2f9"
+          ],
           "aiCallIds": [],
           "contentReusedIds": [],
           "ocrReusedIds": [],
           "expiredIds": [],
           "expiredUnattempted": 0,
-          "retryDeferred": 18,
+          "retryDeferred": 16,
           "textScreenIds": [],
           "localReviewIds": [],
           "reelFilteredIds": []
@@ -5412,7 +5387,7 @@
           "carousel-next": 2,
           "video-next": 2
         },
-        "savedOcrScreened": 119,
+        "savedOcrScreened": 116,
         "tools": {
           "tesseract": true,
           "ffmpeg": true,
@@ -5426,14 +5401,14 @@
         "totalModelCalls": 0,
         "evaluationProfile": "instagram-evaluation",
         "localReview": {
-          "screened": 555,
-          "prior": 476,
-          "priorScreened": 476,
+          "screened": 521,
+          "prior": 511,
+          "priorScreened": 511,
           "bySignal": {
-            "possible-offer": 192,
-            "media-needed": 218,
-            "offer-hint": 16,
-            "uncertain": 128,
+            "media-needed": 206,
+            "possible-offer": 174,
+            "offer-hint": 13,
+            "uncertain": 127,
             "other-topic": 1
           },
           "closedBeforeOcr": 0,
@@ -5441,10 +5416,10 @@
           "closedAfterOcr": 0,
           "closed": 0,
           "remaining": {
-            "awaitingModel": 126,
+            "awaitingModel": 125,
             "mediaRetry": 18,
-            "unattempted": 21,
-            "recheck": 31,
+            "unattempted": 26,
+            "recheck": 37,
             "incomplete": 243
           }
         },
@@ -5461,15 +5436,15 @@
           "previewFailed": 0,
           "selected": 0
         },
-        "backlogPending": 439,
+        "backlogPending": 449,
         "backlogOldestAt": "2026-12-28T20:02:07.554Z",
         "dailyCoverage": {
           "version": 1,
           "available": 1,
-          "opening": 397,
-          "retained": 397,
-          "added": 42,
-          "open": 439,
+          "opening": 439,
+          "retained": 439,
+          "added": 10,
+          "open": 449,
           "exited": 0,
           "agedOut": 0,
           "agedOutNeverAttempted": 0,
@@ -5478,104 +5453,80 @@
           "reusedExits": 0,
           "unverifiedExits": 0,
           "expiredOutsideOpening": 0,
-          "over24Hours": 200,
-          "oldestOpenHours": 120,
+          "over24Hours": 205,
+          "oldestOpenHours": 121,
           "unknownAge": 0,
-          "neverAttempted": 21,
+          "neverAttempted": 26,
           "lastAttemptOver24Hours": 33,
-          "attemptedWithin24Hours": 370,
-          "unknownAttempt": 15,
+          "attemptedWithin24Hours": 388,
+          "unknownAttempt": 2,
           "overdue": 33,
           "missingOriginal": 150,
-          "missingEvidence": 118,
-          "awaitingModel": 126,
+          "missingEvidence": 121,
+          "awaitingModel": 125,
           "mediaRetry": 16,
-          "otherOpen": 29,
+          "otherOpen": 37,
           "freshDecisions": 0,
           "reusedDecisions": 0,
           "unconfirmedRequests": 7,
           "prefilterExits": 0
         }
       },
-      "newUniqueAccepted": 2,
-      "newUniqueDealIds": [
-        "meta-ig-18125390393596970",
-        "meta-ig-18669116548061693"
-      ],
-      "accountYield": {
-        "restaurant_roth": {
-          "recentFetched": 99.999,
-          "recentAccepted": 4.311,
-          "recentNewAccepted": 0.138
-        }
-      },
+      "newUniqueAccepted": 0,
+      "newUniqueDealIds": [],
+      "accountYield": {},
       "hashtagYield": {
-        "viennafood": {
-          "recentFetched": 82.221,
-          "recentAccepted": 2.112,
-          "recentNewAccepted": 1.014
-        },
-        "wien": {
-          "recentFetched": 80.001,
-          "recentAccepted": 5.618,
-          "recentNewAccepted": 4.492
-        },
-        "viennaeats": {
-          "recentFetched": 32.999,
-          "recentAccepted": 0.026,
+        "wienisst": {
+          "recentFetched": 21.591,
+          "recentAccepted": 0.002,
           "recentNewAccepted": 0.002
         },
-        "wienessen": {
-          "recentFetched": 65.737,
-          "recentAccepted": 8.455,
-          "recentNewAccepted": 1.193
-        },
-        "pizzawien": {
-          "recentFetched": 18.016,
-          "recentAccepted": 0.422,
-          "recentNewAccepted": 0.422
+        "wienfood": {
+          "recentFetched": 44.575,
+          "recentAccepted": 1.013,
+          "recentNewAccepted": 0.002
         }
       }
     }
   },
   "rejectionReasons": {
-    "post-too-old": 15,
-    "no-concrete-offer": 420,
-    "general-recommendation": 47,
+    "no-concrete-offer": 406,
+    "general-recommendation": 43,
     "excluded-promotion-type": 2,
-    "non-offer-content": 3,
-    "missing-text": 13,
     "weak-food-offer": 3,
     "media-ai-rejected-offer": 10,
-    "missing-vienna-evidence": 37,
+    "missing-vienna-evidence": 35,
     "offer-expired": 3,
-    "alcohol-offer": 75,
+    "missing-text": 13,
+    "alcohol-offer": 33,
     "conditional-game-prize": 1,
     "media-ai-required-for-ocr-offer": 2,
     "regular-priced-activity": 1,
-    "non-food-ad": 428,
-    "no-consumer-food-benefit": 268,
-    "paid-upsell-without-saving": 3,
-    "business-lead-generation": 2,
-    "missing-vienna-redemption-evidence": 1
+    "no-consumer-food-benefit": 211,
+    "non-food-ad": 423,
+    "employment-only-food-benefit": 17,
+    "business-lead-generation": 4,
+    "non-offer-content": 5,
+    "paid-upsell-without-saving": 2,
+    "ad-too-old": 1
   },
   "graphEvidence": {
     "status": "ok",
-    "observed": 558,
+    "observed": 521,
     "retained": 2000,
     "blocked": 94
   },
   "accountDiscovery": {
     "stored": 621,
-    "observedThisRun": 14,
-    "newThisRun": 1
+    "observedThisRun": 15,
+    "newThisRun": 0
   },
   "discardedWebsiteLeads": [],
-  "totalDeals": 68,
+  "totalDeals": 66,
   "mediaReviewDelegated": true,
   "mediaClassificationBudget": {
     "mode": "all-eligible",
-    "usedBeforeRun": 1338,
+    "usedBeforeRun": 1292,
     "allowedThisRun": null,
     "maxPer24Hours": null,
     "dailyRemaining": null,
@@ -5590,6 +5541,93 @@
     "pacingRemainingAfterRun": null
   },
   "candidateAudit": [
+    {
+      "id": "18482820397141495",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhtVb2rJLJ5/",
+      "title": "Zum ersten Mal bei Burgermeister in Wien Mitte 🍔 Wart ihr schon dort? #burgermeister #wienmitte #wienfood (Unbezahlte Werbung) *selbst bezahlt",
+      "text": "Zum ersten Mal bei Burgermeister in Wien Mitte 🍔 Wart ihr schon dort? #burgermeister #wienmitte #wienfood (Unbezahlte Werbung) *selbst bezahlt",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "burgermeister",
+      "pubDate": "2027-01-02T21:24:10.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
+    },
+    {
+      "id": "18000464649075996",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhtU7gBKx1D/",
+      "title": "22:15 Uhr, Kühlschrank leer, Hunger riesig? 😩🍕 Kein Stress, wir haben jeden Tag bis 23:00 Uhr offen! 🔥 Markier die Person, die um diese Zeit immer Hunger hat 👇 📍 Cardano Kebap",
+      "text": "22:15 Uhr, Kühlschrank leer, Hunger riesig? 😩🍕 Kein Stress, wir haben jeden Tag bis 23:00 Uhr offen! 🔥 Markier die Person, die um diese Zeit immer Hunger hat 👇 📍 Cardano Kebapizza, Etrichstraße 40/10A, 1110 Wien 🕚 Täglich 11:00 bis 23:00 Uhr #cardanokebapizza #simmering #wienisst #foodreels #döner",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2027-01-02T21:19:42.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienisst"
+    },
+    {
+      "id": "17967788219997888",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhtUM66JuzS/",
+      "title": "Zum ersten Mal bei Burgermeister in Wien Mitte 🍔 Wart ihr schon dort? #burgermeister #wienmitte #wienfood (Unbezahlte Werbung) *selbst bezahlt",
+      "text": "Zum ersten Mal bei Burgermeister in Wien Mitte 🍔 Wart ihr schon dort? #burgermeister #wienmitte #wienfood (Unbezahlte Werbung) *selbst bezahlt",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "burgermeister",
+      "pubDate": "2027-01-02T21:13:27.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
+    },
     {
       "id": "18115432057913696",
       "status": "rejected",
@@ -5707,93 +5745,6 @@
       "sourceName": "#wien"
     },
     {
-      "id": "18125390393596970",
-      "status": "collector-accepted",
-      "url": "https://www.instagram.com/reel/DhtQcQBOIDV/",
-      "title": "10 % Rabatt auf ein Konzertticket Eurer Wahl für 2027",
-      "text": "Dürfen wir Euch gelegentlich schreiben? Was wir gerade musikalisch aushecken, mit wem wir demnächst auf der Bühne stehen und an welchen ungewöhnlichen Orten wir unser Cello auspacken – das und mehr erfahrt Ihr in unserem Newsletter. Und als kleines Dankeschön für Eure Anmeldung gibt’s 10 % Rabatt auf ein Konzertticket Eurer Wahl für 2027. Wir freuen uns, wenn Ihr dabei seid! Peter Hudler & das Team von Cello Expansion Anmelden auf: www.celloexpansion.com⁠ #celloexpansion #wien #kammermusik #cello #konzerteinwien",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:40:38.000Z",
-      "rejectionReason": "",
-      "qualityScore": 78,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#wien",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
-      "id": "18406863628163494",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtQXeMqfqj/",
-      "title": "Meşgulüm, çünkü kendime iyi geliyorum 🤍 “Öyleyse bir işi bitirince diğerine koyul.” — İnşirah suresi Bir sipariş biter, diğeri başlar 🧶 Sipariş için DM 💌 Ich bin beschäftigt, we",
-      "text": "Meşgulüm, çünkü kendime iyi geliyorum 🤍 “Öyleyse bir işi bitirince diğerine koyul.” — İnşirah suresi Bir sipariş biter, diğeri başlar 🧶 Sipariş için DM 💌 Ich bin beschäftigt, weil es mir gut tut 🤍 Eine Bestellung endet, die nächste beginnt 🧶 Bestellungen per DM 💌 #amigurumi #örgü #elörgüsü #handmade #wien",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:39:54.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#wien",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
-      "id": "18256847005311259",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtQNdnk9hS/",
-      "title": "Vienna city glow hits different after dark! 🇦🇹 #Vienna #austria #Wien #night #viewers",
-      "text": "Vienna city glow hits different after dark! 🇦🇹 #Vienna #austria #Wien #night #viewers",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:38:36.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
       "id": "18097595747223283",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhtPww9pWXO/",
@@ -5804,64 +5755,6 @@
       "scoutUsername": "",
       "merchantUsername": "",
       "pubDate": "2027-01-02T20:38:30.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
-      "id": "18669116548061693",
-      "status": "collector-accepted",
-      "url": "https://www.instagram.com/reel/DhtQIJLqeIY/",
-      "title": "How many pull-ups could you do for a discount?",
-      "text": "How many pull-ups could you do for a discount? 👀 . . . . . #vienna #wien #gymrat #bodybuilding #pullups",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:38:08.000Z",
-      "rejectionReason": "",
-      "qualityScore": 78,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#vienna",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
-      "id": "18114668912631275",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtP3yqt6p-/",
-      "title": "Falling in love with this city, every day 🫶🏽 Vienna 🫶🏽 #vienna #viennastravel #wien",
-      "text": "Falling in love with this city, every day 🫶🏽 Vienna 🫶🏽 #vienna #viennastravel #wien",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:37:04.000Z",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": true,
@@ -6055,35 +5948,6 @@
       "sourceName": "#viennafood"
     },
     {
-      "id": "18111645521198917",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhtO-FOiFv_/",
-      "title": "Einmal um die Welt, ohne Wien zu verlassen. In Ottakring braucht man dafür nur einen Markt und Hunger. Erst raten, dann wischen. Brunnenmarkt: around the world in Ottakring. #vienn",
-      "text": "Einmal um die Welt, ohne Wien zu verlassen. In Ottakring braucht man dafür nur einen Markt und Hunger. Erst raten, dann wischen. Brunnenmarkt: around the world in Ottakring. #viennafood #wienessen #foodloversvienna #wienentdecken #viennafinds Mehr Wien-Tipps: ottakringerbrauerei stadtwien derstandardat",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:27:20.000Z",
-      "rejectionReason": "general-recommendation",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wienessen"
-    },
-    {
       "id": "18135620863847783",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhtO2k3qIl6/",
@@ -6099,35 +5963,6 @@
       "viennaVerified": false,
       "viennaEvidenceSource": "instagram-caption-hashtag",
       "viennaCaptionHashtag": "#wien",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wien"
-    },
-    {
-      "id": "18664979821011231",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtOq9wq-ud/",
-      "title": "Welcher Ort bedeutet dir am meisten? ❤️ Der erste Kuss, die erste Wohnung oder einfach Zuhause: Such deinen Ort aus, setz ein Herz darauf und schau dir deine Karte gleich in 3D an.",
-      "text": "Welcher Ort bedeutet dir am meisten? ❤️ Der erste Kuss, die erste Wohnung oder einfach Zuhause: Such deinen Ort aus, setz ein Herz darauf und schau dir deine Karte gleich in 3D an. Ich fertige sie dann in Wien aus Birkenholz und Acryl. Hier ist es Wien. Und bei dir? Schreib mir deinen Ort in die Kommentare 👇 Selbst gestalten: Link in der Bio #wien #holzkarte #stadtkarte #geschenkidee #handgemacht",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T20:25:51.000Z",
-      "rejectionReason": "excluded-promotion-type",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
       "mediaEvidence": {
         "analyzedAt": "",
         "ocrText": "",
@@ -6258,16 +6093,16 @@
       "sourceName": "#viennafood"
     },
     {
-      "id": "18241901665324431",
+      "id": "17930773125327863",
       "status": "rejected",
-      "url": "https://www.instagram.com/p/DhtOCuwigSQ/",
-      "title": "Bibim Bap, Bulgogi und Kimchi: Wo Wien so koreanisch isst, dass man fast Seoul hört. Erst raten, dann wischen. Where to eat Korean in Vienna. #viennafood #wienessen #foodloversvien",
-      "text": "Bibim Bap, Bulgogi und Kimchi: Wo Wien so koreanisch isst, dass man fast Seoul hört. Erst raten, dann wischen. Where to eat Korean in Vienna. #viennafood #wienessen #foodloversvienna #wienentdecken #viennafinds Mehr Wien-Tipps: han.wien 1000thingsmagazine kurier",
+      "url": "https://www.instagram.com/reel/DhtNF8HNGFo/",
+      "title": "Mochi cheesecake in Vienna: a soft, chewy skin outside and creamy cheesecake inside. You can find it at Kashtan, in all their Vienna cafés. Five colors. Which one goes first? And s",
+      "text": "Mochi cheesecake in Vienna: a soft, chewy skin outside and creamy cheesecake inside. You can find it at Kashtan, in all their Vienna cafés. Five colors. Which one goes first? And send this to whoever you’d take to Vienna. Video: foodiewien #mochicheesecake #viennafood #wienfood #mochi #cheesecake",
       "ownerUsername": "",
       "ownerRole": "unknown",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2027-01-02T20:19:14.000Z",
+      "pubDate": "2027-01-02T20:10:04.000Z",
       "rejectionReason": "general-recommendation",
       "qualityScore": 0,
       "viennaVerified": true,
@@ -6284,7 +6119,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#wienessen"
+      "sourceName": "#wienfood"
     },
     {
       "id": "17984283471138584",
@@ -6316,21 +6151,21 @@
       "sourceName": "#viennaeats"
     },
     {
-      "id": "17922850602259553",
+      "id": "18078220811598197",
       "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtFGfhDGkG/",
-      "title": "What time do you get hungry? 🍴 🥐 7 am: Semmel ☕ 10 am: Melange 🍋 12 noon: Schnitzel 🍰 3 pm: Sachertorte 🍲 6 pm: Goulash 🥞 9 pm: Kaiserschmarrn 🌭 2 am: Käsekrainer What's you",
-      "text": "What time do you get hungry? 🍴 🥐 7 am: Semmel ☕ 10 am: Melange 🍋 12 noon: Schnitzel 🍰 3 pm: Sachertorte 🍲 6 pm: Goulash 🥞 9 pm: Kaiserschmarrn 🌭 2 am: Käsekrainer What's your hour? Tell us below 👇 and send this to the friend who is always a 2 am. #Vienna #Wien #ViennaFood #AustrianFood #Schnitzel #Kaiserschmarrn #EatInVienna",
+      "url": "https://www.instagram.com/reel/DhtEr4OKCCg/",
+      "title": "Mein Mann, der Banause! Hauptsache mir gefällt‘s! 🥹 Die Snackplatte ist ein Geschenk zur Einweihung. Die Platte hat eine Freundin extra getöpfert, passend zum Geschirr der Gastgeb",
+      "text": "Mein Mann, der Banause! Hauptsache mir gefällt‘s! 🥹 Die Snackplatte ist ein Geschenk zur Einweihung. Die Platte hat eine Freundin extra getöpfert, passend zum Geschirr der Gastgeberin. Wie das ganze Essen auf die Wellen passen soll, habe ich mir leider erst beim Befüllen überlegt. Was darf bei euch auf dem Board nie fehlen? Snackplatte: petrafa_ #charcuterieboard #snackplatte #einweihungsgeschenk #keramikliebe #wienfood",
       "ownerUsername": "",
       "ownerRole": "unknown",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2027-01-02T19:01:32.000Z",
-      "rejectionReason": "general-recommendation",
+      "pubDate": "2027-01-02T19:07:03.000Z",
+      "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": false,
-      "viennaEvidenceSource": "instagram-caption-hashtag",
-      "viennaCaptionHashtag": "#vienna",
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
       "mediaEvidence": {
         "analyzedAt": "",
         "ocrText": "",
@@ -6342,7 +6177,36 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#viennafood"
+      "sourceName": "#wienfood"
+    },
+    {
+      "id": "17918386392569891",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhtDPg5AlqV/",
+      "title": "Drei Brötchen, drei Farben, eine Flagge 🇮🇹 Bei uns zuhause in der Küche entsteht gerade die Karte für unser eigenes Restaurant. Heute: Bruschetta, aber Itameshi. Also italienisch",
+      "text": "Drei Brötchen, drei Farben, eine Flagge 🇮🇹 Bei uns zuhause in der Küche entsteht gerade die Karte für unser eigenes Restaurant. Heute: Bruschetta, aber Itameshi. Also italienisch mit japanischem Twist. 🇯🇵 🟢 Grün: cremiges Basilikumpesto ⚪ Weiß: Tofu-Creme statt Käse 🔴 Rot: Tomate mit Rohschinken Noch fehlt uns das Lokal. Der Appetit ist schon da. Grün, Weiß oder Rot: Wonach greifst du zuerst? Begleite uns auf dem Weg von der eigenen Küche zum eigenen Restaurant. 🤍 Life doesn’t follow a script. #offscriptdeadline #itameshi #bruschetta #homecooking #wienfood",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2027-01-02T18:45:40.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
     },
     {
       "id": "17899485588438681",
@@ -6371,65 +6235,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#pizzawien"
-    },
-    {
-      "id": "18424392979095497",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtAgOKBYeo/",
-      "title": "Zwei gleich dicke Stücke, ein Ofen. Wer gewinnt den Schmelztest? 🧀 Tipp auf Brie oder Bergkäse, bevor Damla den Ofen öffnet. Lagst du richtig? 📍 P’AM Artisan · 1070 Wien #ViennaF",
-      "text": "Zwei gleich dicke Stücke, ein Ofen. Wer gewinnt den Schmelztest? 🧀 Tipp auf Brie oder Bergkäse, bevor Damla den Ofen öffnet. Lagst du richtig? 📍 P’AM Artisan · 1070 Wien #ViennaFood #Brie #bergkäse",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T18:22:10.000Z",
-      "rejectionReason": "excluded-promotion-type",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
-    },
-    {
-      "id": "18087943583413213",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhtAj9XBCRT/",
-      "title": "January in Vienna is boring? Not if you love food! 🍩 Save these 4: 🍩 All month: Krapfen season. The classic one is filled with apricot jam. 🍹 18 to 24 January: Mocktail Week. Tw",
-      "text": "January in Vienna is boring? Not if you love food! 🍩 Save these 4: 🍩 All month: Krapfen season. The classic one is filled with apricot jam. 🍹 18 to 24 January: Mocktail Week. Two for the price of one in selected bars, book online first. ⛸️ From 22 January: Wiener Eistraum, the big ice rink at City Hall. 🍫 30 and 31 January: Chocolate Festival in the Marx Halle. Which one are you going to? 👇 Send this to the friend who always says January is boring. 🇦🇹 Jänner in Wien ist fad? Nicht, wenn du gerne isst! Video clips made with AI. #eatinvienna #vienna #viennafood #krapfen #wien",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T18:21:44.000Z",
-      "rejectionReason": "general-recommendation",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
+      "sourceName": "#wienfood"
     },
     {
       "id": "18137632438761771",
@@ -6487,7 +6293,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#pizzawien"
+      "sourceName": "#wienfood"
     },
     {
       "id": "17994092838093804",
@@ -6535,35 +6341,6 @@
       "viennaEvidenceSource": "content",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2027-01-02T19:47:46.904Z",
-        "ocrText": "",
-        "assetCount": 1,
-        "imageCount": 0,
-        "videoFrameCount": 14,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wienfood"
-    },
-    {
-      "id": "17886139506566887",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhs6u39h4_p/",
-      "title": "Arbeit im Supermarkt 🚚 Lieferung in ganz Österreich. 👉 Bestell online: 𝐡𝐞𝐥𝐥𝐞𝐧𝐢𝐜𝐦𝐚𝐫𝐤𝐞𝐭.𝐚𝐭 📍 Besuche uns hier: 1. Filiale Wiedner Hauptstraße 45-47, 1040 Wien 2. F",
-      "text": "Arbeit im Supermarkt 🚚 Lieferung in ganz Österreich. 👉 Bestell online: 𝐡𝐞𝐥𝐥𝐞𝐧𝐢𝐜𝐦𝐚𝐫𝐤𝐞𝐭.𝐚𝐭 📍 Besuche uns hier: 1. Filiale Wiedner Hauptstraße 45-47, 1040 Wien 2. Filiale Nußdorfer Straße 27, 1090 Wien #HellenicMarket #GriechischerSupermarkt #ViennaFood #Austria #funnymemes",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T17:30:48.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
         "analyzedAt": "",
         "ocrText": "",
         "assetCount": 0,
@@ -6574,7 +6351,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#viennafood"
+      "sourceName": "#wienfood"
     },
     {
       "id": "18035887112876448",
@@ -6662,35 +6439,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wien"
-    },
-    {
-      "id": "18003657414023810",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhs5Z9bALIH/",
-      "title": "Sunlight, giant palm trees, and classic Viennese strudel 🌴☕️ Definitely one of the most iconic spots in the city ✨ 📍 Brasserie Palmenhaus, Vienna 🇦🇹 ​#visitvienna #viennafood #",
-      "text": "Sunlight, giant palm trees, and classic Viennese strudel 🌴☕️ Definitely one of the most iconic spots in the city ✨ 📍 Brasserie Palmenhaus, Vienna 🇦🇹 ​#visitvienna #viennafood #greenhousecafe #palmenhauswien #travelreels",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T17:21:21.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
     },
     {
       "id": "18009339267042756",
@@ -6806,7 +6554,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#viennafood"
+      "sourceName": "#wienisst"
     },
     {
       "id": "17902059213418137",
@@ -6823,64 +6571,6 @@
       "qualityScore": 0,
       "viennaVerified": true,
       "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
-    },
-    {
-      "id": "18355990384249386",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhs251Ageyh/",
-      "title": "POV: You said yes to a raclette date night in a gondola above Vienna 🧀✨ #ViennaEats #DateNightVienna #Dachshund #ViennaLife #VisitVienna",
-      "text": "POV: You said yes to a raclette date night in a gondola above Vienna 🧀✨ #ViennaEats #DateNightVienna #Dachshund #ViennaLife #VisitVienna",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T17:04:54.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennaeats"
-    },
-    {
-      "id": "18117250040088519",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhs3QwSKt0Q/",
-      "title": "Ein guter Kaffee, etwas Süßes dazu und noch ein bisserl sitzen bleiben. So lassen wir uns den Nachmittag gefallen ☕️ . . #stadtwirt #viennafood #traditionalfood #foodlover #finedin",
-      "text": "Ein guter Kaffee, etwas Süßes dazu und noch ein bisserl sitzen bleiben. So lassen wir uns den Nachmittag gefallen ☕️ . . #stadtwirt #viennafood #traditionalfood #foodlover #finedining andsocialagency",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T17:00:46.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
         "analyzedAt": "",
@@ -6983,64 +6673,6 @@
       "sourceName": "#viennafood"
     },
     {
-      "id": "18053442551824782",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhsyodvzIAj/",
-      "title": "Need I say more #hapsburg #sisi #instavienna #ExploreVienna #viennacity",
-      "text": "Need I say more #hapsburg #sisi #instavienna #ExploreVienna #viennacity",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T16:40:35.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
-    },
-    {
-      "id": "18053442551824782",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhsyodvzIAj/",
-      "title": "Need I say more #hapsburg #sisi #instavienna #ExploreVienna #viennacity",
-      "text": "Need I say more #hapsburg #sisi #instavienna #ExploreVienna #viennacity",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T16:40:35.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennaeats"
-    },
-    {
       "id": "18131626822938048",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/Dhs0VysgZfW/",
@@ -7067,36 +6699,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#viennafood"
-    },
-    {
-      "id": "17963412669334758",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhsxtz-A3b-/",
-      "title": "POV: You found the purr-fect café in Vienna. 🐈☕️🎀 Good food, cute cats and cozy vibes. Definitely a must-visit for every cat lover! 📍 DAS HOUSE, Vienna, Austria Save this for yo",
-      "text": "POV: You found the purr-fect café in Vienna. 🐈☕️🎀 Good food, cute cats and cozy vibes. Definitely a must-visit for every cat lover! 📍 DAS HOUSE, Vienna, Austria Save this for your next Vienna trip. 🐾 #CatCafeVienna #ViennaGuide #CatLovers #ViennaFood #TravelAustria",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T16:15:40.000Z",
-      "rejectionReason": "non-offer-content",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennafood"
+      "sourceName": "#wienfood"
     },
     {
       "id": "18146067835712539",
@@ -7244,6 +6847,35 @@
       "sourceName": "#pizzawien"
     },
     {
+      "id": "18201840250396828",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhspSjCxCyZ/",
+      "title": "🎁 GEWINNSPIEL: 2× 25 € Gutscheine für baboburger.at 🔥 ⠀ Wir verlosen an zwei Personen je einen 25 € Gutschein für Babo Burger auf der Mahü im 6. Bezirk. Smashburger mit Dry Aged ",
+      "text": "🎁 GEWINNSPIEL: 2× 25 € Gutscheine für baboburger.at 🔥 ⠀ Wir verlosen an zwei Personen je einen 25 € Gutschein für Babo Burger auf der Mahü im 6. Bezirk. Smashburger mit Dry Aged Beef aus Österreich, knusprige Nashville Tender, Animal Style Fries und zum Schluss Burnt Banana Cheesecake. Leute, den ganzen Burger in die Käsesoße tunken, das ist Endgegner 🤤 ⠀ So machst du mit: ❤️ Beitrag liken und speichern 👣 eatinvienna_ und baboburger.at folgen 👥 Eine Person markieren, mit der du Burger essen gehen willst 🚀 Beitrag in deiner Story teilen und eatinvienna_ markieren ⠀ 📅 Teilnahmeschluss: 15.01.2027 🏆 Die Gewinner werden per DM von eatinvienna_ benachrichtigt 📍 Babo Burger, Mariahilfer Straße 31, 1060 Wien ⠀ Das Gewinnspiel steht in keiner Verbindung zu Instagram und wird von Instagram weder gesponsert noch organisiert. ⠀ Viel Glück 🍀 ⠀ #eatinvienna #wien #gewinnspiel #smashburger #wienfood",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "baboburger.at",
+      "pubDate": "2027-01-02T15:00:12.000Z",
+      "rejectionReason": "excluded-promotion-type",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
+    },
+    {
       "id": "17939775018422592",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhspcoRgH0q/",
@@ -7271,6 +6903,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
+    },
+    {
+      "id": "18104876519537374",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DhsnOO3T9Fw/",
+      "title": "Jetzt weißt du, wofür das Plus steht. ➕🍗 Was ist dein Plus: Smashburger oder Mac’n’Cheese Bowl? Schreib’s in die Kommentare 👇 #chickenplus #wienfood #halalwien #smashburger #macn",
+      "text": "Jetzt weißt du, wofür das Plus steht. ➕🍗 Was ist dein Plus: Smashburger oder Mac’n’Cheese Bowl? Schreib’s in die Kommentare 👇 #chickenplus #wienfood #halalwien #smashburger #macncheese",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2027-01-02T14:40:49.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "viennaEvidenceSource": "",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
     },
     {
       "id": "18152386771598764",
@@ -7329,6 +6990,35 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wienessen"
+    },
+    {
+      "id": "18124251995277583",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhsjZ2GMr5R/",
+      "title": "Wo geht ihr in Wien halal essen, wo auch kein Alkohol angeboten wird? Schreibt uns alle Spots in die Kommentare, die ihr kennt. Ihr seid euch beim Alkohol nicht sicher? Schreibt de",
+      "text": "Wo geht ihr in Wien halal essen, wo auch kein Alkohol angeboten wird? Schreibt uns alle Spots in die Kommentare, die ihr kennt. Ihr seid euch beim Alkohol nicht sicher? Schreibt den Spot trotzdem dazu, wir checken das dann nochmal Daraus machen wir auf Suhba eine Liste für die ganze Community, rechtzeitig vor Ramadan, in sha Allah. Schickt den Post gerne an Leute weiter, die noch mehr Spots kennen. #halalwien #wienfood #muslimeinwien #halalfood #suhba",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2027-01-02T14:09:36.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienfood"
     },
     {
       "id": "18125730665080351",
@@ -7405,13 +7095,15 @@
       "viennaEvidenceSource": "instagram-caption-hashtag",
       "viennaCaptionHashtag": "#wien",
       "mediaEvidence": {
-        "analyzedAt": "",
+        "analyzedAt": "2027-01-02T21:58:01.000Z",
         "ocrText": "",
         "assetCount": 0,
         "imageCount": 0,
         "videoFrameCount": 0,
         "downloadRetries": 0,
-        "errors": [],
+        "errors": [
+          "media exceeds byte limit"
+        ],
         "ai": null
       },
       "sourceType": "hashtag",
@@ -7608,13 +7300,15 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "",
+        "analyzedAt": "2027-01-02T21:58:01.000Z",
         "ocrText": "",
         "assetCount": 0,
         "imageCount": 0,
         "videoFrameCount": 0,
         "downloadRetries": 0,
-        "errors": [],
+        "errors": [
+          "media exceeds byte limit"
+        ],
         "ai": null
       },
       "sourceType": "hashtag",
@@ -7708,35 +7402,6 @@
       "sourceName": "#wienessen"
     },
     {
-      "id": "18124888541098068",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhsP3ICAE-O/",
-      "title": "Après-ski, but make it Vienna ✨ Raclette in a heated gondola above the rooftops of Vienna, a glass of something sparkling, my favourite person and a little dachshund who clearly th",
-      "text": "Après-ski, but make it Vienna ✨ Raclette in a heated gondola above the rooftops of Vienna, a glass of something sparkling, my favourite person and a little dachshund who clearly thought the salami was for him. 🤍 #Vienna #Wien #RitzCarltonVienna #LilletWinterTerrace #Raclette",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T11:17:05.000Z",
-      "rejectionReason": "general-recommendation",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#viennaeats"
-    },
-    {
       "id": "18148865656742251",
       "status": "rejected",
       "url": "https://www.instagram.com/p/DhsPtERHp3H/",
@@ -7795,6 +7460,35 @@
       "sourceName": "#wienessen"
     },
     {
+      "id": "17901810030653875",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DhsKpMuFF9A/",
+      "title": "🇷🇴 Cu coaja ardeiului, focul se poartă aspru, iar cu miezul, neașteptat de blând. Coaja se încrețește, se pătează de negru și apoi e îndepărtată. Dedesubt rămâne pulpa moale și d",
+      "text": "🇷🇴 Cu coaja ardeiului, focul se poartă aspru, iar cu miezul, neașteptat de blând. Coaja se încrețește, se pătează de negru și apoi e îndepărtată. Dedesubt rămâne pulpa moale și dulceagă, cu o urmă discretă de fum, iar din ea iese o salată de ardei copți întru totul vegană. Când comanzi mâncare românească de la Donau Delta, pune ardeii în capul listei: știu să deschidă masa fără să ridice vocea. 🇦🇹 Roh knackt eine Paprikaschote beim Reinbeißen, geröstet gibt sie ohne jeden Widerspruch nach. In der Hitze wirft ihre Haut Blasen und bekommt dunkle Flecken, danach wird sie abgezogen. Darunter kommt weiches, süßliches Fruchtfleisch mit feiner Röstnote zum Vorschein, und genau davon lebt unser veganer Salat aus gerösteten Paprika. Lern die rumänische Küche von ihrer sanften Seite kennen und bestell dir diese Paprika im Donau Delta vorweg. 🇬🇧 Modest on paper, generous on the fork: roasting turns peppers soft, sweet and gently smoky for this vegan salad. Let it lead the way when you order Romanian food at Donau Delta in Vienna. 🫑 📍 Sechshauser Gürtel 7, 1150 Wien · 🕛 zilnic 12:00–22:30 📞 +43 650 564 1000 . #mancarecalamamaacasa #vegan #donaudelta #restaurantromanesc #romaniinviena #mancareromaneasca #romanidinaustria #rumänischesrestaurant #rumänischeküche #restaurantwien #wienisst #wien1150 #viena #rudolfsheimfünfhaus #romanianfood #viennafood #foodwien",
+      "ownerUsername": "",
+      "ownerRole": "unknown",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2027-01-02T10:30:21.000Z",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": true,
+      "viennaEvidenceSource": "content",
+      "viennaCaptionHashtag": "",
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "sourceType": "hashtag",
+      "sourceName": "#wienisst"
+    },
+    {
       "id": "18119485046163667",
       "status": "rejected",
       "url": "https://www.instagram.com/reel/DhsJFefTx5-/",
@@ -7821,7 +7515,7 @@
         "ai": null
       },
       "sourceType": "hashtag",
-      "sourceName": "#wienessen"
+      "sourceName": "#wienfood"
     },
     {
       "id": "18426264400085335",
@@ -8083,64 +7777,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#wien"
-    },
-    {
-      "id": "18003793307830461",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DhrzqiaMpY5/",
-      "title": "Unsere Klassiker 🍚 Bibimbap, Bulgogi, Kimchi-Jjigae, Jeyuk Bokkeum, Samgyeopsal & Doenjang Jjigae. Ab Montag, 4. Jänner, sind wir wieder für euch da! 📍 Franz-Josefs-Kai 29, 1010 ",
-      "text": "Unsere Klassiker 🍚 Bibimbap, Bulgogi, Kimchi-Jjigae, Jeyuk Bokkeum, Samgyeopsal & Doenjang Jjigae. Ab Montag, 4. Jänner, sind wir wieder für euch da! 📍 Franz-Josefs-Kai 29, 1010 Wien #Babida #KoreanFood #WienEssen #1010Wien #Bibimbap #Bulgogi",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T07:09:42.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wienessen"
-    },
-    {
-      "id": "17974608330209167",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhry5WCMGI7/",
-      "title": "Frohes neues Jahr! 🎍 BIBIMBAP 비빔밥 🍚 Reis, frisches Gemüse, Spiegelei und würzige Gochujang-Sauce – ein Klassiker der koreanischen Küche. Ab Montag, 4. Jänner, sind wir wieder für",
-      "text": "Frohes neues Jahr! 🎍 BIBIMBAP 비빔밥 🍚 Reis, frisches Gemüse, Spiegelei und würzige Gochujang-Sauce – ein Klassiker der koreanischen Küche. Ab Montag, 4. Jänner, sind wir wieder für euch da! 📍 Franz-Josefs-Kai 29, 1010 Wien #Babida #Bibimbap #비빔밥 #KoreanFood #WienEssen #1010Wien",
-      "ownerUsername": "",
-      "ownerRole": "unknown",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2027-01-02T07:02:58.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "hashtag",
-      "sourceName": "#wienessen"
     },
     {
       "id": "18143086669658783",
@@ -13044,35 +12680,6 @@
       "sourceName": "@lisa.maria.b"
     },
     {
-      "id": "18236364781336297",
-      "status": "collector-accepted",
-      "url": "https://www.instagram.com/p/Dhm7oVBAtgO/",
-      "title": "Mittagsteller um 11,50 € von Montag bis Freitag",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €11,50 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €11.50 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-31T09:42:54.000Z",
-      "rejectionReason": "",
-      "qualityScore": 88,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
       "id": "18133396405988494",
       "status": "rejected",
       "url": "https://www.instagram.com/p/Dhm6qV8DeCj/",
@@ -14212,35 +13819,6 @@
       },
       "sourceType": "hashtag",
       "sourceName": "#viennafood"
-    },
-    {
-      "id": "18116698022227086",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/Dhldydwxj9y/",
-      "title": "Top 5 Reels 2026 anzeige🔎 10% Rabattcode LISAMARIA10 Der Escape Room für alle, die Nervenkitzel lieben! 😱 crimerunners 📍Filiale Schottentor: Maria-Theresien-Str. 3/1a, 1090 Wien",
-      "text": "Top 5 Reels 2026 anzeige🔎 10% Rabattcode LISAMARIA10 Der Escape Room für alle, die Nervenkitzel lieben! 😱 crimerunners 📍Filiale Schottentor: Maria-Theresien-Str. 3/1a, 1090 Wien 📍Filiale Alser Straße: Hernalser Gürtel 24 Tür 1, 1090 Wien Kennt ihr schon Going Underground von Crime Runners in Wien? 👀 Dieser Escape Room ist wirklich nichts für schwache Nerven! Hier müsst ihr nicht nur knifflige Rätsel lösen und Hinweise finden, sondern auch kriechen, klettern und rutschen. 🔐 🏆 Going Underground wurde bereits international ausgezeichnet und zählt zu den bekanntesten Escape Rooms Österreichs. 💸 Spart 10 % mit meinem Rabattcode LISAMARIA10 bei eurer Buchung!",
-      "ownerUsername": "lisa.maria.b",
-      "ownerRole": "creator",
-      "scoutUsername": "lisa.maria.b",
-      "merchantUsername": "",
-      "pubDate": "2026-12-30T20:03:29.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@lisa.maria.b"
     },
     {
       "id": "18120978985833627",
@@ -18792,18 +18370,14 @@
       "viennaEvidenceSource": "content",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2027-01-01T21:22:20.145Z",
+        "analyzedAt": "",
         "ocrText": "",
-        "assetCount": 1,
+        "assetCount": 0,
         "imageCount": 0,
-        "videoFrameCount": 11,
+        "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": {
-          "isDeal": true,
-          "confidence": 0.99,
-          "exclusion": "none"
-        }
+        "ai": null
       },
       "sourceType": "account",
       "sourceName": "@foodiewien"
@@ -20053,18 +19627,14 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2027-01-01T21:22:20.145Z",
+        "analyzedAt": "",
         "ocrText": "",
-        "assetCount": 1,
+        "assetCount": 0,
         "imageCount": 0,
-        "videoFrameCount": 4,
+        "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": {
-          "isDeal": true,
-          "confidence": 0.98,
-          "exclusion": "none"
-        }
+        "ai": null
       },
       "sourceType": "account",
       "sourceName": "@hans_im_glueck_burgergrill"
@@ -21694,18 +21264,14 @@
       "viennaEvidenceSource": "",
       "viennaCaptionHashtag": "",
       "mediaEvidence": {
-        "analyzedAt": "2027-01-01T21:22:20.145Z",
+        "analyzedAt": "",
         "ocrText": "",
-        "assetCount": 1,
+        "assetCount": 0,
         "imageCount": 0,
-        "videoFrameCount": 4,
+        "videoFrameCount": 0,
         "downloadRetries": 0,
         "errors": [],
-        "ai": {
-          "isDeal": true,
-          "confidence": 0.99,
-          "exclusion": "none"
-        }
+        "ai": null
       },
       "sourceType": "account",
       "sourceName": "@stefflthedepartmentstore"
@@ -22035,726 +21601,30 @@
       },
       "sourceType": "account",
       "sourceName": "@doeneratelier"
-    },
-    {
-      "id": "17921450565510536",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhX3wgBjS1z/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-25T13:20:01.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18159130042534528",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DhGAy_KDZht/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-18T14:53:06.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17944803636404639",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dgz0AcWDdq3/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-11T13:15:02.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18151913188502527",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgpnoO3uYyE/",
-      "title": "Bei uns stehen Ihre Wünsche an erster Stelle. Manchmal sogar vor allem anderen. 😉 Wir nehmen Wiener Gastfreundschaft eben besonders ernst! #WienerGastfreundschaft #GastroHumor #Se",
-      "text": "Bei uns stehen Ihre Wünsche an erster Stelle. Manchmal sogar vor allem anderen. 😉 Wir nehmen Wiener Gastfreundschaft eben besonders ernst! #WienerGastfreundschaft #GastroHumor #ServiceMitHerz #Gastronomie",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-07T14:26:27.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18081782120720773",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dgh2gjPjRE_/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-04T13:50:33.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18080324210568017",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgcCGOtNZZx/",
-      "title": "Mit feinen Köstlichkeiten durch die Adventzeit ✨ Unsere aktuelle Monatskarte vereint saisonale Spezialitäten mit kulinarischer Raffinesse. Lassen Sie sich inspirieren und genießen ",
-      "text": "Mit feinen Köstlichkeiten durch die Adventzeit ✨ Unsere aktuelle Monatskarte vereint saisonale Spezialitäten mit kulinarischer Raffinesse. Lassen Sie sich inspirieren und genießen Sie genussvolle Stunden bei uns. Wir freuen uns auf Ihren Besuch 💖",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-12-02T07:37:10.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18137665267787913",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DgPyoVkDTK2/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-27T13:30:01.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18120603605044052",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgKgfixtL-8/",
-      "title": "Torte oder Taler – was ist Ihr Favorit? ❤️ Unsere Kaiser Franz Joseph Torte gibt’s in verschiedenen Varianten. Ob als Klassiker oder im kleinen Format – ein Stück kaiserlicher Genu",
-      "text": "Torte oder Taler – was ist Ihr Favorit? ❤️ Unsere Kaiser Franz Joseph Torte gibt’s in verschiedenen Varianten. Ob als Klassiker oder im kleinen Format – ein Stück kaiserlicher Genuss ist immer eine gute Idee 🤩 #WienerGastfreundschaft #KaiserFranzJosephTorte #SüßeAuszeit",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-25T12:17:22.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17917032369509132",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Df9vW2sDRGg/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-20T13:15:02.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18114194327580068",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DfzMw9UxncC/",
-      "title": "Neue Monatskarte, neue Genussmomente 🤎 Der November zeigt sich von seiner köstlichsten Seite – und wir haben die passenden Gerichte dazu 😍 Freuen Sie sich auf herzhafte Herbstkla",
-      "text": "Neue Monatskarte, neue Genussmomente 🤎 Der November zeigt sich von seiner köstlichsten Seite – und wir haben die passenden Gerichte dazu 😍 Freuen Sie sich auf herzhafte Herbstklassiker, saisonale Köstlichkeiten und besondere Geschmackserlebnisse, die perfekt zur gemütlichen Jahreszeit passen. 🍽️ 🍁 Neugierig geworden? Werfen Sie einen Blick auf unsere neue Monatskarte, reservieren Sie Ihren Tisch und genießen Sie den Herbst von seiner besten Seite. Wir freuen uns auf Ihren Besuch! ❤️ #Monatskarte #NovemberGenuss #Herbstküche #Genussmomente #wienergastfreundschaft",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-16T11:19:27.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18095658704665647",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DfrvgwJjVkj/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-13T13:30:04.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18021571814940959",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DfZsOuVDTn0/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-06T13:15:01.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18121284571965724",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DfWiHiRN3ri/",
-      "title": "Manche Liebeserklärungen gehen eben durch den Magen. ❤️ Entdecken Sie unsere süßen Versuchungen und gönnen Sie sich eine kleine Auszeit bei uns 🍰 #WienerGastfreundschaft",
-      "text": "Manche Liebeserklärungen gehen eben durch den Magen. ❤️ Entdecken Sie unsere süßen Versuchungen und gönnen Sie sich eine kleine Auszeit bei uns 🍰 #WienerGastfreundschaft",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-11-05T07:52:38.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18115810505127387",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DfHsZ-OjbT8/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-30T13:30:02.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17987012481083990",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/De10nhOjb4z/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-23T14:56:03.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17929225140182657",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/De10BcEDW8L/",
-      "title": "Knuspriges Gansl, herbstliche Aromen und traditionelle Klassiker, die Lust auf mehr machen. Entdecken Sie unsere Ganslspezialitäten und genießen Sie die schönste Seite des Herbstes",
-      "text": "Knuspriges Gansl, herbstliche Aromen und traditionelle Klassiker, die Lust auf mehr machen. Entdecken Sie unsere Ganslspezialitäten und genießen Sie die schönste Seite des Herbstes bei uns. 🍷 🍽️ Wir freuen uns auf Ihren Besuch! Jetzt Tisch reservieren und genießen 😋 #Ganslzeit #RestaurantROTH #WienerGastfreundschaft #Herbstgenuss",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-23T14:50:51.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17871962787642602",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dejl3PTDaVH/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-16T13:00:15.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17919831585243203",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DegjVp5NzsM/",
-      "title": "Liebe auf den ersten Bissen? Bei unserer KFJ Torte definitiv! 🤭🍰 So verführerisch, dass man am liebsten gleich alles vernaschen würde. 😋 #WienerGastfreundschaft #KaiserlicherGen",
-      "text": "Liebe auf den ersten Bissen? Bei unserer KFJ Torte definitiv! 🤭🍰 So verführerisch, dass man am liebsten gleich alles vernaschen würde. 😋 #WienerGastfreundschaft #KaiserlicherGenuss #Tortenliebe",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-15T08:41:50.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18090847943679917",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DeRipzcDQMW/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-09T12:46:25.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17953847676029748",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dd_SVtYDeoU/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-02T10:37:32.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18069007235777484",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DeELn5wBacA/",
-      "title": "Ein letzter Blick, ein kurzer Handgriff – und schon kann es losgehen. Denn bevor wir Sie willkommen heißen, sorgt unser Team auch hinter den Kulissen dafür, dass alles bereit ist. ",
-      "text": "Ein letzter Blick, ein kurzer Handgriff – und schon kann es losgehen. Denn bevor wir Sie willkommen heißen, sorgt unser Team auch hinter den Kulissen dafür, dass alles bereit ist. Mit einem Blick füreinander, viel Aufmerksamkeit und echter Freude daran, gemeinsam für Sie da zu sein. Wir freuen uns auf Ihren Besuch. 🤍",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-10-01T07:25:21.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "17883274302652899",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/Dd2_zBtNWrq/",
-      "title": "Lust auf etwas Süßes? Unser fluffiger Kaiserschmarrn ist genau das Richtige für eine kleine süße Auszeit. 😋",
-      "text": "Lust auf etwas Süßes? Unser fluffiger Kaiserschmarrn ist genau das Richtige für eine kleine süße Auszeit. 😋",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-09-29T05:22:44.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18104833082209894",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DdtgI_SjUqo/",
-      "title": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:",
-      "text": "Von Montag bis Freitag servieren wir Ihnen im Restaurant ROTH unseren abwechslungsreichen Mittagsteller für nur €10,80 – frisch, schnell und vor allem köstlich🍴 👉 Täglich von 11:30 bis 15:00 Uhr – ideal für Ihre Mittagspause Kommen Sie vorbei, gönnen Sie sich Genuss zum kleinen Preis und lassen Sie sich von uns verwöhnen❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Wien – wir freuen uns auf Ihren Besuch. Alle Speisen auch zum Mitnehmen ——————————————— From Monday to Friday we serve you our varied lunch special at Restaurant ROTH for only €10.80 – fresh, fast and above all delicious🍴 👉 Daily from 11:30 am to 3:00 pm – perfect for your lunch break Stop by, enjoy great taste at a small price and let us spoil you ❤️ Restaurant ROTH 📍Währinger Straße 1, 1090 Vienna – we look forward to welcoming you All dishes also for take-away! #LunchBreak #Lunchtime #RestaurantROTH #LunchSpecial #ViennaEats FoodMoments",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-09-25T12:51:48.000Z",
-      "rejectionReason": "post-too-old",
-      "qualityScore": 0,
-      "viennaVerified": true,
-      "viennaEvidenceSource": "content",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
-    },
-    {
-      "id": "18041142236832122",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DdqZe7-OvKO/",
-      "title": "Ein Fest für alle Sinne – und für die süßen Seiten des Lebens. 🥳 Bei unserer 130-Jahresfeier sorgte das Restaurant Roth mit einem echten Wiener Klassiker für besondere Genussmomen",
-      "text": "Ein Fest für alle Sinne – und für die süßen Seiten des Lebens. 🥳 Bei unserer 130-Jahresfeier sorgte das Restaurant Roth mit einem echten Wiener Klassiker für besondere Genussmomente und strahlende Gesichter. ❤️ Genau so fühlt sich #WienerGastfreundschaft an.",
-      "ownerUsername": "restaurant_roth",
-      "ownerRole": "merchant",
-      "scoutUsername": "",
-      "merchantUsername": "restaurant_roth",
-      "pubDate": "2026-09-24T07:55:07.000Z",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "viennaEvidenceSource": "",
-      "viennaCaptionHashtag": "",
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "sourceType": "account",
-      "sourceName": "@restaurant_roth"
     }
   ],
   "entityResolution": {
-    "scoutPosts": 127,
-    "resolvedMerchants": 262,
-    "unresolvedScoutPosts": 111
+    "scoutPosts": 126,
+    "resolvedMerchants": 240,
+    "unresolvedScoutPosts": 110
   },
   "outbox": {
-    "freshlyVerified": 8,
-    "retained": 60
+    "freshlyVerified": 5,
+    "retained": 61
   },
   "discoveryWork": {
-    "open": 34179,
+    "open": 34189,
     "candidates": 124,
     "receiptPending": 21,
     "archived": 2539,
     "receiptOnly": 6,
     "reconciliation": {
-      "captionExclusions": 3,
-      "outsideMediaWindow": 10,
+      "captionExclusions": 1,
+      "outsideMediaWindow": 0,
       "recheckedAds": 0,
       "adExclusions": 0,
-      "openAdsMissingVienna": 581,
-      "openPostsWithoutAsset": 244
+      "openAdsMissingVienna": 583,
+      "openPostsWithoutAsset": 245
     },
     "revisedCandidates": 5,
     "legacyRecovery": {
@@ -22771,20 +21641,20 @@
       "registeredAt": "2026-12-20T13:55:38.085Z"
     }
   },
-  "newDeals": 2,
+  "newDeals": 0,
   "repeatedDeals": 66,
-  "newVerifiedBeforeLimit": 2,
-  "verifiedBeforeLimit": 68,
+  "newVerifiedBeforeLimit": 0,
+  "verifiedBeforeLimit": 66,
   "outputLimit": null,
   "foodDiscovery": {
     "selectedFoodAccounts": 1,
     "selectedAccounts": 1,
-    "foodDeals": 31,
+    "foodDeals": 30,
     "newFoodDeals": 0,
     "lowPriceDeals": 0,
     "note": "Collector candidates, not Slack deliveries or manual approvals."
   },
-  "freshPostsFetched": 93,
+  "freshPostsFetched": 17,
   "accountCoverage": {
     "totalAccounts": 1273,
     "checkedAccounts": 1241,
@@ -22801,9 +21671,9 @@
         "remaining": 0,
         "paused": 136,
         "eligible": 1137,
-        "attempted": 1138,
-        "failedAttempts": 1,
-        "skipped": 135,
+        "attempted": 1139,
+        "failedAttempts": 2,
+        "skipped": 134,
         "pausedReasons": {
           "24": 0,
           "100": 0,
@@ -22857,8 +21727,8 @@
         },
         "run": {
           "attempted": 1,
-          "successful": 1,
-          "failed": 0
+          "successful": 0,
+          "failed": 1
         }
       },
       "previousDay": {
@@ -22932,9 +21802,9 @@
       }
     },
     "recovery": {
-      "within24h": 5,
+      "within24h": 4,
       "within7d": 23,
-      "later": 108,
+      "later": 109,
       "unknown": 0,
       "directory": 93,
       "linkedWebsite": 74,
@@ -22944,8 +21814,8 @@
     },
     "websiteAlternatives": {
       "day": "2027-01-02",
-      "profiles": 137,
-      "checked": 118,
+      "profiles": 136,
+      "checked": 117,
       "paused": 19,
       "remaining": 0,
       "run": {
@@ -22960,7 +21830,7 @@
       "food-rotation": 1
     }
   },
-  "verifiedDeals": 68,
-  "message": "8 freshly verified Meta candidates; 60 retained for Slack delivery (2 newly observed).",
-  "finishedAt": "2027-01-02T20:49:02.136Z"
+  "verifiedDeals": 66,
+  "message": "5 freshly verified Meta candidates; 61 retained for Slack delivery (0 newly observed).",
+  "finishedAt": "2027-01-02T22:02:28.402Z"
 }
