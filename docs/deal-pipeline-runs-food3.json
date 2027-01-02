@@ -2,9 +2,154 @@
   "schemaVersion": 1,
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "updatedAt": "2027-01-01T17:58:21.739Z",
+  "updatedAt": "2027-01-02T18:40:40.187Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "53340625399",
+        "headSha": "f7d854b3ac4d05dfd8ac22e269d40abe0bb719ff",
+        "checkoutSha": "f7d854b3ac4d05dfd8ac22e269d40abe0bb719ff",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53340625399"
+      },
+      "runId": "food3-2027-01-02T18:40:40.187Z",
+      "sourceKey": "food3",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "status": "completed",
+      "startedAt": "2027-01-02T18:40:13.834Z",
+      "finishedAt": "2027-01-02T18:40:40.187Z",
+      "durationMs": 26353,
+      "outputFile": "docs/deals-pending-food3.json",
+      "counts": {
+        "rawCandidates": 26,
+        "normalizedCandidates": 56,
+        "verifiedCandidates": 2,
+        "previousDeals": 1,
+        "acceptedDeals": 2,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "work": {
+          "opening": 111,
+          "received": 35,
+          "added": 31,
+          "repeated": 4,
+          "closed": 0,
+          "merged": 0,
+          "pending": 137,
+          "awaitingDelivery": 5,
+          "observed": 35,
+          "pendingByReason": {
+            "missing-original-offer": 43,
+            "missing-original-vienna": 1,
+            "outside-post-verification-window": 6,
+            "original-evidence-required": 15,
+            "graph-blocked": 1
+          },
+          "heldAgentResults": 0
+        },
+        "gastroYield": {
+          "schemaVersion": 1,
+          "indexRows": 35,
+          "successfulIndexes": 3,
+          "validUrls": 35,
+          "concreteUrls": 26,
+          "searchCandidates": 26,
+          "freshNormalized": 23,
+          "freshVerified": 1,
+          "newVerified": 1,
+          "newVerifiedPairs": 0
+        },
+        "agentStatus": "completed",
+        "creditsUsed": 0,
+        "configuredSources": 6,
+        "attemptedSources": 3,
+        "completedSources": 3,
+        "targetsPerRun": 3,
+        "agentTimeoutSeconds": 120,
+        "maxCreditsPerTarget": 300,
+        "sourceStats": [
+          {
+            "url": "https://www.instagram.com/explore/tags/wienessen/",
+            "status": "completed-search",
+            "rawCandidates": 10,
+            "searchCandidates": 10,
+            "creditsUsed": 0,
+            "indexRows": 12,
+            "validUrls": 12,
+            "concreteUrls": 10,
+            "normalizedCandidates": 11,
+            "freshNormalized": 7,
+            "freshVerified": 1,
+            "newVerified": 1,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 1,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/viennafood/",
+            "status": "completed-search",
+            "rawCandidates": 11,
+            "searchCandidates": 11,
+            "creditsUsed": 0,
+            "indexRows": 12,
+            "validUrls": 12,
+            "concreteUrls": 11,
+            "normalizedCandidates": 11,
+            "freshNormalized": 11,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/restaurantvienna/",
+            "status": "completed-search",
+            "rawCandidates": 5,
+            "searchCandidates": 5,
+            "creditsUsed": 0,
+            "searchOnly": true,
+            "replaces": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+            "indexRows": 11,
+            "validUrls": 11,
+            "concreteUrls": 5,
+            "normalizedCandidates": 5,
+            "freshNormalized": 5,
+            "freshVerified": 0,
+            "newVerified": 0,
+            "newVerifiedPairs": 0,
+            "agentNewVerified": 0,
+            "indexNewVerified": 0,
+            "indexNewVerifiedPairs": 0
+          }
+        ],
+        "uncertainAgentCharges": 0,
+        "retainedPreviousDeals": 0,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 1,
+        "verifier": {
+          "statusCounts": {
+            "verified-meta-graph": 2
+          },
+          "verifiedOriginalPosts": 0,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 0
+        }
+      },
+      "constraints": {},
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -13420,143 +13565,6 @@
       "errors": [
         "https://www.instagram.com/explore/tags/fooddealsvienna/: Firecrawl Agent nach 120s abgebrochen"
       ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "food3-2026-09-29T08:10:27.398Z",
-      "sourceKey": "food3",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "status": "completed",
-      "startedAt": "2026-09-29T08:08:42.000Z",
-      "finishedAt": "2026-09-29T08:10:27.398Z",
-      "durationMs": 105398,
-      "outputFile": "docs/deals-pending-food3.json",
-      "counts": {
-        "rawCandidates": 8,
-        "normalizedCandidates": 8,
-        "verifiedCandidates": 4,
-        "previousDeals": 1,
-        "acceptedDeals": 4,
-        "rejectedDeals": 5
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 5
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-txdglh",
-            "title": "Instagram: Happy hour every day from 5-9 PM Join us for good drinks ... - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdmqKXtuOV8/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-11vnb98",
-            "title": "Instagram: DRINKS · DJ · FOOD AFTERWORK, THE 748 WAY. THURSDAY 5PM ist ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddlug1DlVVw/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1ngqx2m",
-            "title": "KENKS Food + Drinks: Schüler- und Studenten-Menü: Smash Burger, Pommes, Dip und frische Limo",
-            "brand": "KENKS Food + Drinks",
-            "url": "https://www.instagram.com/p/DdV1XX9jIJY/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "innerhalb der letzten 7 Tage; exaktes Datum im zugänglichen Ergebnis nicht lesba",
-            "expires": "Dienstag bis Freitag, 12:00–17:00 Uhr; Aktion 1.–30. September",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-a5j6ic",
-            "title": "Santos Mexican Grill & Bar: Mini-Cocktails zum Lunch",
-            "brand": "Santos Mexican Grill & Bar",
-            "url": "https://www.instagram.com/p/DcsjdE-jWiZ/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "23.09.2026",
-            "expires": "Täglich, 11:00–16:00 Uhr",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-13xv0tt",
-            "title": "Instagram: Am 17. Oktober um 10 Uhr eröffnen wir endlich offiziell unseren Gut ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Ddy_SJIDpte/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "agentStatus": "completed",
-        "creditsUsed": 0,
-        "configuredSources": 6,
-        "attemptedSources": 3,
-        "completedSources": 3,
-        "targetsPerRun": 3,
-        "agentTimeoutSeconds": 120,
-        "maxCreditsPerTarget": 300,
-        "sourceStats": [
-          {
-            "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-            "status": "completed-search",
-            "rawCandidates": 2,
-            "searchCandidates": 2,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-            "status": "completed",
-            "rawCandidates": 5,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-            "status": "completed-search",
-            "rawCandidates": 1,
-            "searchCandidates": 1,
-            "creditsUsed": 0
-          }
-        ],
-        "retainedPreviousDeals": 1,
-        "prunedPreviousDeals": 0,
-        "duplicateCandidatesMerged": 0,
-        "verifier": {
-          "statusCounts": {
-            "verified-original-post": 3,
-            "verified-meta-graph": 1
-          },
-          "verifiedOriginalPosts": 3,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 0
-        }
-      },
-      "constraints": {},
-      "errors": []
     }
   ]
 }
