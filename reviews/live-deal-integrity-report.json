@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T20:12:49.772Z",
+  "checkedAt": "2027-01-02T20:42:34.780Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 11,
+    "current": 10,
     "original": 23,
     "partial": 86,
     "conflict": 0,
@@ -366,14 +366,6 @@
         "reason": "reviewed-offer-or-terms-changed",
         "receipt": "19bfe893e1e3c4508659674ef9411c730c00c2a85389fdc5881ee0167298434d",
         "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17957451630296459",
-        "level": "current",
-        "kind": "lieferando",
-        "reason": "current-restaurant-offer",
-        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
-        "verifiedAt": "2027-01-01T20:13:59.358Z"
       },
       {
         "id": "fc4g-1f2mc3",
@@ -1075,9 +1067,9 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-60e02db741d6add053b6",
+  "inputFeedVersion": "ff1-161db04b1142c68baf6f",
   "assessedCount": 124,
-  "finalCount": 124,
+  "finalCount": 123,
   "assessedIds": [
     "instagram-ai-0b5a3878328c",
     "meta-ig-18197727475407221",
@@ -1249,7 +1241,6 @@
     "meta-ig-18135640468834453",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
@@ -1330,7 +1321,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "7ec5501cdededfde279bb8cc6c40f3d3ec8f4beb52005f196cc5c3a8718e9eaa",
+  "finalAssessedCoreHash": "cec6b59d9767c8492e2f987b1d16b94888936f0bbd99f5634d9ab4f0525d02d6",
   "source": [
     {
       "id": "instagram-ai-0b5a3878328c",
@@ -2053,21 +2044,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "meta-ig-17957451630296459",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
       "id": "fc4g-1f2mc3",
       "status": "review",
       "quarantineEligible": false,
@@ -2184,7 +2160,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "g2-awsiz4",
@@ -3990,11 +3966,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17957451630296459",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "fc4g-1f2mc3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -5196,11 +5167,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 124,
+      "assessedCount": 123,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 124,
+      "keptCount": 123,
       "assessments": [
         {
           "id": "instagram-ai-0b5a3878328c",
@@ -5462,12 +5433,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-17957451630296459",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -5951,35 +5916,22 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [],
+  "quarantined": [
+    {
+      "id": "meta-ig-17957451630296459",
+      "kind": "lieferando-current-offer-unverified",
+      "decision": {
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
+      }
+    }
+  ],
   "lieferando": {
     "assessments": [
       {
         "id": "meta-ig-17957451630296459",
-        "status": "confirmed",
-        "reason": "current-super-deals-confirmed",
-        "provenance": {
-          "kind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "verifiedAt": "2027-01-01T20:13:59.358Z",
-          "checkedAt": "2027-01-01T20:13:59.358Z",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "currentRead": true
-        },
-        "correctionLineage": {
-          "version": 1,
-          "dealId": "meta-ig-17957451630296459",
-          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
-          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-          "observationClaimHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
-          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
-          "sourceKind": "lieferando-discovery-offer-v1",
-          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
-          "approvedAt": "2026-11-19T14:49:43.789Z",
-          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
-          "checkedAt": "2027-01-01T20:13:59.358Z"
-        }
+        "status": "unverified",
+        "reason": "current-offer-proof-stale-or-unbound"
       }
     ],
     "restored": [],
@@ -6027,7 +5979,6 @@
     "meta-ig-18135640468834453",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
-    "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
     "g2-1hlgnly",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
