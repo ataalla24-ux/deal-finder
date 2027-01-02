@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T17:21:42.455Z",
+  "generatedAt": "2027-01-02T17:45:30.896Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 30,
-    "allowed": 1,
+    "total": 31,
+    "allowed": 2,
     "blocked": 29,
-    "warnings": 1,
+    "warnings": 2,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -85,10 +85,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 3,
           "abgelaufen": 2,
@@ -109,6 +109,24 @@
     }
   },
   "allowed": [
+    {
+      "id": "meta-ig-18660610453041079",
+      "title": "👉 Den ganzen Artikel findest du auf bodymindjourney.at/3-uebungen (Link auch in meiner Bio): https://bodymindjourney.at/3-uebungen Kostenlo",
+      "brand": "Feldenkrais",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dhs5_FhASo3/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2027-01-02T17:23:58.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
     {
       "id": "meta-ad-1860757131842746",
       "title": "20 % auf Ihre Auszeit in Wien im Jahr 2027",
@@ -479,7 +497,7 @@
       "sourceDate": "2026-12-31T12:31:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-05T10:18:52.492Z",
+      "expiryDate": "2027-01-05T17:28:00.773Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -597,7 +615,7 @@
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "deal.meta-ad-delivery-start",
       "sourceAgeDays": 26,
-      "expiryDate": "2027-01-05T10:18:52.492Z",
+      "expiryDate": "2027-01-05T17:28:00.773Z",
       "expirySource": "deal.structured",
       "urlStatus": "unklar: HTTP 403"
     },
@@ -677,8 +695,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 165,
-    "selected": 30,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -694,6 +712,7 @@
     "held": {
       "promotion-without-saving": 6,
       "price-without-offer": 12,
+      "free-flow-without-saving": 1,
       "free-entry-with-minimum-spend": 1,
       "ticket-price-without-saving": 1,
       "housing-notification-service": 1
@@ -701,16 +720,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53330787582",
-    "headSha": "00ca2439c8fb622dcdb18ce5c2b31796c3ef2866",
-    "checkoutSha": "00ca2439c8fb622dcdb18ce5c2b31796c3ef2866",
-    "triggeringRun": null,
-    "event": "schedule",
+    "runId": "53333647902",
+    "headSha": "9cd15ec4f769d1bf535b5f86602cbdf88b16ad8d",
+    "checkoutSha": "9cd15ec4f769d1bf535b5f86602cbdf88b16ad8d",
+    "triggeringRun": {
+      "runId": "53331498785",
+      "headSha": "b457e22c643f0d1668e66dce8221545a98d9c756",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T17:23:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53331498785"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53330787582"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53333647902"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T17:21:57.287Z",
+    "checkedAt": "2027-01-02T17:45:56.872Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -838,7 +864,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T17:21:57.288Z",
+    "checkedAt": "2027-01-02T17:45:56.873Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
