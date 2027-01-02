@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T13:26:40.723Z",
+  "generatedAt": "2027-01-02T13:51:53.087Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 29,
-    "allowed": 1,
+    "total": 31,
+    "allowed": 3,
     "blocked": 28,
-    "warnings": 1,
+    "warnings": 3,
     "reasonCounts": {
       "URL ungültig (HTTP 404)": 8,
       "nicht eindeutig in Wien": 13,
@@ -83,10 +83,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 5,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 2,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "nicht Wien": 3,
           "abgelaufen": 2,
@@ -106,6 +106,40 @@
     }
   },
   "allowed": [
+    {
+      "id": "meta-ig-18144867034633664",
+      "title": "😍 Alle Infos für euren Besuch: 🏛️ Josefsplatz 1, 1010 Wien 🎟️ 12 € pro Person, unter 19 Jahren gratis 🕘 Dienstag bis Sonntag 9 bis 18 Uh",
+      "brand": "Prunksaal der Österreichischen Nationalbibliothek",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dhsgs5lxrCA/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2027-01-02T13:43:02.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-05-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18040070615880238",
+      "title": "🇦🇹 IKEA Knut Sale — %80'e kadar indirim 🛋️ Sadece mağazada, IKEA Family + Scan & Pay ile ek -%10 🌙 4–5 Ocak 19.00–21.00 Late Night: Hot",
+      "brand": "IKEA",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhsgMowMmIY/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2027-01-02T13:38:37.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-09T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
     {
       "id": "meta-ad-1860757131842746",
       "title": "20 % auf Ihre Auszeit in Wien im Jahr 2027",
@@ -534,7 +568,7 @@
       "sourceDate": "2026-12-31T12:31:37.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2027-01-05T00:56:25.982Z",
+      "expiryDate": "2027-01-05T13:43:00.198Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -657,8 +691,8 @@
   ],
   "discoveryScreen": {
     "day": "2027-01-02",
-    "input": 164,
-    "selected": 29,
+    "input": 166,
+    "selected": 31,
     "skipped": 135,
     "counts": {
       "directoryOnly": 135
@@ -680,16 +714,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "53303416022",
-    "headSha": "557eea859f7d01e0cf519ba8c5a2b3491f067811",
-    "checkoutSha": "557eea859f7d01e0cf519ba8c5a2b3491f067811",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "53306184509",
+    "headSha": "0d94b4263cf7a012a535a9a9dcdf96ff3aea2ff1",
+    "checkoutSha": "0d94b4263cf7a012a535a9a9dcdf96ff3aea2ff1",
+    "triggeringRun": {
+      "runId": "53305062577",
+      "headSha": "4d909789ba4ae063e34865ed65276a93523af429",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2027-01-02T13:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53305062577"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53303416022"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/53306184509"
   },
   "instagramDelivery": {
-    "checkedAt": "2027-01-02T13:26:59.161Z",
+    "checkedAt": "2027-01-02T13:52:19.705Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -817,7 +858,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2027-01-02T13:26:59.162Z",
+    "checkedAt": "2027-01-02T13:52:19.705Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
