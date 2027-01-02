@@ -1,17 +1,25 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T10:50:00.926Z",
+  "checkedAt": "2027-01-02T10:58:25.054Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
     "original": 23,
-    "partial": 85,
+    "partial": 86,
     "conflict": 0,
     "information": 4,
-    "open": 112,
-    "missingEvidence": 85,
+    "open": 113,
+    "missingEvidence": 86,
     "informationReview": 4,
     "rows": [
+      {
+        "id": "instagram-ai-0b5a3878328c",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "3fd32603c64afd2ffd9e2ba942d8f37dba630ebe8e2b8497ef7fef3479749e16",
+        "verifiedAt": null
+      },
       {
         "id": "meta-ig-18197727475407221",
         "review": "terms",
@@ -1069,10 +1077,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-06a2f46a10de3a88135d",
-  "assessedCount": 123,
-  "finalCount": 123,
+  "inputFeedVersion": "ff1-55749291f5c4e5b27cbf",
+  "assessedCount": 124,
+  "finalCount": 124,
   "assessedIds": [
+    "instagram-ai-0b5a3878328c",
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
@@ -1198,6 +1207,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "instagram-ai-0b5a3878328c",
     "meta-ig-18197727475407221",
     "meta-ig-18116698022227086",
     "meta-ig-17927558202532483",
@@ -1322,8 +1332,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "7a0b29b78aa7a45d6558b07d9100a03fcdf33dcc930e82834cb756e8fd148013",
+  "finalAssessedCoreHash": "f833c1a951ab0a06c5bf81b1095989166caa2cea2c249f37b8547f74e8c5f10f",
   "source": [
+    {
+      "id": "instagram-ai-0b5a3878328c",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "meta-ig-18197727475407221",
       "status": "consistent",
@@ -3781,6 +3806,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "instagram-ai-0b5a3878328c",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18197727475407221",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -4458,12 +4488,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 123,
+      "assessedCount": 124,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 123,
+      "keptCount": 124,
       "assessments": [
+        {
+          "id": "instagram-ai-0b5a3878328c",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18197727475407221",
           "eligible": false,
@@ -5206,12 +5242,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 123,
+      "assessedCount": 124,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 123,
+      "keptCount": 124,
       "assessments": [
+        {
+          "id": "instagram-ai-0b5a3878328c",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18197727475407221",
           "eligible": false,
@@ -5973,7 +6015,7 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2027-01-02T10:50:00.926Z",
+      "at": "2027-01-02T10:58:25.054Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -6020,6 +6062,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "instagram-ai-0b5a3878328c",
     "meta-ig-18116698022227086",
     "instagram-ai-59d08ac537c2",
     "community:ab866dc9-730a-464f-a73f-25d9db00ad37",
